@@ -42,6 +42,7 @@ let rec cty ?(q = "") (t : ty) =
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TExcType | TTraceback -> "void*"
+  | TEnum en -> q ^ Semantic.Names.cpp en.ename
 
 let param_ty ?(q = "") (t : ty) =
   match t with TClass c when c.value -> "const " ^ q ^ Semantic.Names.cpp c.cname ^ "&" | _ -> cty ~q t
@@ -295,6 +296,8 @@ let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cs
 let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
   | Int n -> ([], C.Id (int_literal n), if small_int n then KLit else KRaw)
+  | EnumMember (en, i) ->
+    ([], C.Id (Semantic.Names.cpp en.ename ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
   | Float (f, t) -> ([], C.Id (float_literal f t), KNone)
   | Bool b -> ([], C.Id (if b then "true" else "false"), KNone)
   | Str s when String.contains s '\000' ->
@@ -313,6 +316,25 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
     (pre, field_cpp fx o obj f, int_k e)
+  | Call (Builtin (EnumOf en), [ x ], _) ->
+    (* Color(value): the fault is raised here, so that it is reported at this line *)
+    let px, cx = lexpr fx sx x in
+    let n = Semantic.Names.cpp en.ename in
+    let pv, cv = match cx with
+      | C.Id _ -> ([], cx)
+      | _ ->
+        let v = fresh fx "value" in
+        Hashtbl.replace fx.temps v ();
+        ([ C.s (C.Decl (cty x.ty, v, C.Eq cx)) ], C.Id v) in
+    let at = fresh fx "member" in
+    Hashtbl.replace fx.temps at ();
+    (* enum_missing_ is not inlined, so the fault's return address lies on this line *)
+    let fault = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
+                                        [ C.Id "snakehead::FaultKind::ValueError";
+                                          C.Call (C.Id "enum_missing_", [ C.Id (n ^ "{}"); cv ]) ]))) ] in
+    (px @ pv @ [ C.s (C.Decl ("int", at, C.Eq (C.Call (C.Id "enum_index_", [ C.Id (n ^ "{}"); cv ]))));
+                 C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
+     C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
@@ -643,15 +665,25 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | DictSet -> C.Call (C.Dot (List.nth cargs 0, "set"), [ List.nth cargs 1; List.nth cargs 2 ])
       | DelItem -> C.Call (C.Dot (List.nth cargs 0, "erase"), [ List.nth cargs 1 ])
       | Sorted -> C.Call (C.Dot (List.hd cargs, "sorted"), [])
+      | StrOf when (match (List.hd args).ty with TEnum _ -> true | _ -> false) ->
+        C.Call (C.Id "snakehead::str", [ C.Call (C.Id "to_text", cargs) ])
       | StrOf ->
         (* to_str has Int, double and bool overloads: an int literal or std::int64_t is passed as a snakehead::Int *)
         let a, k = List.hd kargs in
         C.Call (C.Id "snakehead::to_str", [ (if (List.hd args).ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a) ])
+      | ReprOf when (List.hd args).ty <> TStr ->
+        (* an Enum member: its repr_text, found next to it *)
+        C.Call (C.Id "snakehead::str", [ C.Call (C.Id "repr_text", cargs) ])
       | ReprOf -> call "snakehead::repr"
       | Ord -> call "snakehead::ord"
       | Chr -> call "snakehead::chr"
       | ParseFloat -> call "snakehead::parse_float"
-      | StrSlice -> C.Call (C.Dot (List.nth cargs 0, "slice"), [ List.nth cargs 1; List.nth cargs 2 ]))
+      | StrSlice -> C.Call (C.Dot (List.nth cargs 0, "slice"), [ List.nth cargs 1; List.nth cargs 2 ])
+      (* an Enum's helpers take the enum type: Color{} picks the overload *)
+      | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
+      | EnumValue -> call "enum_value_"
+      | EnumOf _ -> assert false   (* lowered by lexpr_k *)
+      | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (Semantic.Names.cpp en.ename ^ "{}") ]))
   in
   let pre = pre_recv @ pre_args in
   (match callee with

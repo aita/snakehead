@@ -22,6 +22,17 @@ type ty =
   | TSet of ty  (** set[T]: iterated only through sorted() *)
   | TExcType  (** type[BaseException] (only in __exit__) *)
   | TTraceback  (** types.TracebackType (only in __exit__) *)
+  | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
+
+(* An Enum: its members in definition order, with their values (all ints or all strs). *)
+and enum_ = {
+  ename : string;
+  eloc : loc;
+  members : (string * evalue) list;
+  edoc : string option;
+}
+
+and evalue = EInt of int64 | EStr of string
 
 and cls = {
   cname : string;
@@ -134,6 +145,7 @@ and edesc =
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
+  | EnumMember of enum_ * int  (** Color.RED: the enum and the member's position *)
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
@@ -173,6 +185,10 @@ and builtin =
   | Chr
   | ParseFloat
   | StrSlice  (** s, start, stop *)
+  | EnumName  (** e.name *)
+  | EnumValue  (** e.value *)
+  | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
+  | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
 
 (* -- statements ------------------------------------------------------------------- *)
 
@@ -206,7 +222,7 @@ and handler = { htype : cls; hvar : var option; hbody : stmt list; hloc : loc }
 
 (* -- the module ------------------------------------------------------------------- *)
 
-type item = IClass of cls | IFunc of func | IConst of const
+type item = IClass of cls | IFunc of func | IConst of const | IEnum of enum_
 
 (* Where a host API's C++ comes from. *)
 type host_import = HostHeader of string | HostModule of string
@@ -249,6 +265,7 @@ let rec ty_name = function
   | TSet t -> "set[" ^ ty_name t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
+  | TEnum e -> e.ename
 
 let rec equal_ty a b =
   match (a, b) with
@@ -256,10 +273,12 @@ let rec equal_ty a b =
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
   | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
   | TClass c, TClass d -> c == d
+  | TEnum x, TEnum y -> x == y
+  | TEnum _, _ | _, TEnum _ -> false
   | _ -> a = b
 
 let is_value_ty = function
-  | TInt | TFloat | TBool -> true
+  | TInt | TFloat | TBool | TEnum _ -> true
   | TClass c -> c.value
   | _ -> false
 

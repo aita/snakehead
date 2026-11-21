@@ -25,7 +25,7 @@ let callee_faults = function
   | Func f -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
-  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem) -> true
+  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin _ -> false
 
@@ -161,7 +161,8 @@ let builtin_unsafe b (e : expr) (xs : expr list) =
   | SetLit -> Some "allocates a set"
   | DictSet -> Some "stores into a dict, which can allocate"
   | Sorted -> Some "allocates a list"
-  | StrOf | ReprOf | Chr | StrSlice -> Some "allocates a str"
+  | EnumValue when e.ty = TStr -> Some "allocates a str"
+  | StrOf | ReprOf | Chr | StrSlice | EnumName -> Some "allocates a str"
   | BMethod (("keys" | "values" | "items"), _, _) -> None   (* views *)
   | BMethod ("setdefault", _, _) -> Some "can insert into a dict, which can allocate"
   | BMethod ("add", _, _) -> Some "adds to a set, which can allocate"
@@ -350,4 +351,4 @@ let report (m : module_) =
           | Some _ -> Some (site f.floc_ "is a generator, whose call allocates its frame")
           | None -> f.unsafe) ]
       | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfaults me.munsafe) c.methods
-      | IConst _ -> []) m.items
+      | IConst _ | IEnum _ -> []) m.items

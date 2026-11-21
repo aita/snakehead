@@ -20,7 +20,8 @@ let module_names (m : module_) =
   List.concat_map (function
       | IClass c -> [ Semantic.Names.cpp c.cname ]
       | IFunc f -> [ Semantic.Names.cpp f.name ]
-      | IConst k -> [ Semantic.Names.cpp k.kname ]) m.items
+      | IConst k -> [ Semantic.Names.cpp k.kname ]
+      | IEnum en -> [ Semantic.Names.cpp en.ename ]) m.items
 
 let member_names (c : cls option) =
   match c with
@@ -272,7 +273,10 @@ let repr_method (c : cls) : C.member =
   let parts = List.concat (List.mapi (fun i f ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
       [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "="));
-        (if f.fty = TStr then C.Call (C.Id "snakehead::repr", [ v ]) else v) ]) c.fields) in
+        (match f.fty with
+         | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
+         | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
+         | _ -> v) ]) c.fields) in
   let parts = parts @ [ C.Id (c_string ")") ] in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = " const"; inits = []; body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
@@ -368,9 +372,78 @@ let lower_const (k : const) : C.decl =
     | TInt -> need "cstdint"; "std::int64_t"
     | TFloat -> "double"
     | TBool -> "bool"
-    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float and bool constants are supported yet"
+    | TEnum en -> Semantic.Names.cpp en.ename
+    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float, bool and Enum constants are supported yet"
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+
+(* An Enum: a C++ enum class of its members in order, and next to it the helpers
+   generated code calls (they take the enum type, so Color{} picks the overload)
+   and the ones the runtime finds by argument-dependent lookup: to_text (print,
+   f-strings), repr_text (in containers, repr()), hash_key and key_equal (dict
+   keys, sets). *)
+let lower_enum src (en : enum_) : C.decl list =
+  need "array";
+  need "cstdint";
+  need "string";
+  let n = Semantic.Names.cpp en.ename in
+  let members = List.map (fun (m, _) -> n ^ "::" ^ Semantic.Names.cpp m) en.members in
+  let is_str = match en.members with (_, EStr _) :: _ -> true | _ -> false in
+  let values = List.map (function
+      | _, EInt k -> int_literal k
+      | _, EStr s -> c_string s) en.members in
+  let value_text v = if is_str then "snakehead::repr(" ^ v ^ ").text()" else "snakehead::to_text(" ^ v ^ ")" in
+  let lines = [
+    Printf.sprintf "enum class %s { %s };" n (String.concat ", " (List.map (fun (m, _) -> Semantic.Names.cpp m) en.members));
+    "";
+    Printf.sprintf "inline constexpr std::array<%s, %d> enum_members_(%s)" n (List.length members) n;
+    "{";
+    Printf.sprintf "    return {%s};" (String.concat ", " members);
+    "}";
+    "";
+    Printf.sprintf "inline const char* enum_name_(%s c)" n;
+    "{";
+    Printf.sprintf "    constexpr const char* names[] = {%s};"
+      (String.concat ", " (List.map (fun (m, _) -> c_string m) en.members));
+    "    return names[static_cast<int>(c)];";
+    "}";
+    "";
+    Printf.sprintf "inline %s enum_value_(%s c)" (if is_str then "snakehead::str" else "snakehead::Int") n;
+    "{";
+    Printf.sprintf "    constexpr %s values[] = {%s};" (if is_str then "const char*" else "std::int64_t") (String.concat ", " values);
+    "    return values[static_cast<int>(c)];";
+    "}";
+    "";
+    Printf.sprintf "// %s(value): the member's position, -1 for none (then the caller faults: ValueError)" en.ename;
+    Printf.sprintf "inline int enum_index_(%s, %s value)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
+    "{";
+    Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
+    "        if (enum_value_(c) == value)";
+    "            return static_cast<int>(c);";
+    "    return -1;";
+    "}";
+    "";
+    "// the fault's message (not inlined: the fault is then reported at the caller's line)";
+    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, %s value)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
+    "{";
+    "    static std::string message;";
+    Printf.sprintf "    message = %s + \" is not a valid %s\";" (value_text "value") en.ename;
+    "    return message.c_str();";
+    "}";
+    "";
+    Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (en.ename ^ "."));
+    "";
+    Printf.sprintf "inline std::string repr_text(%s c)" n;
+    "{";
+    Printf.sprintf "    return std::string(%s) + enum_name_(c) + \": \" + %s + \">\";"
+      (c_string ("<" ^ en.ename ^ ".")) (value_text "enum_value_(c)");
+    "}";
+    "";
+    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }" n;
+    Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
+  ] in
+  C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)
+  :: List.map (fun l -> if l = "" then C.DBlank else C.DText l) lines
 
 (* -- the module ------------------------------------------------------------------- *)
 
@@ -394,9 +467,10 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   An.compute_levels m;
   let src = source_of m in
   let ns = m.mod_name in
-  (* C++ needs a class complete before its fields, bases and value uses: constants
-     first, then classes (a base or a value field before its user), then
+  (* C++ needs a class complete before its fields, bases and value uses: Enums and
+     constants first, then classes (a base or a value field before its user), then
      generators, then functions; methods using a later class move out of line *)
+  let enums = List.filter (function IEnum _ -> true | _ -> false) m.items in
   let consts = List.filter (function IConst _ -> true | _ -> false) m.items in
   let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
   let gens = List.filter (function IFunc f -> f.generator <> None | _ -> false) m.items in
@@ -416,7 +490,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
     end
   in
   List.iter place classes;
-  let ordered = consts @ List.map (fun c -> IClass c) !sorted @ gens @ funcs in
+  let ordered = enums @ consts @ List.map (fun c -> IClass c) !sorted @ gens @ funcs in
   let index name = let rec go i = function
       | [] -> max_int
       | x :: rest -> (match x with IClass c when c.cname = name -> i | IFunc f when f.name = name -> i | _ -> go (i + 1) rest) in
@@ -477,7 +551,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         Hashtbl.replace defined f.name ()
       | IClass c ->
         List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
-      | IConst _ -> ()) m.items;
+      | IConst _ | IEnum _ -> ()) m.items;
   (* forward declarations of classes named before their definition (by pointer
      fields, prototypes and out-of-line methods) *)
   let seen = Hashtbl.create 16 and forward = ref [] in
@@ -489,13 +563,14 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         List.iter (fun f -> note_ty f.fty) c.fields;
         List.iter (fun me -> List.iter (fun p -> note_ty p.pty) me.msig.params; note_ty me.msig.ret) c.methods
       | IFunc f -> List.iter (fun p -> note_ty p.pty) f.fsig.params; note_ty f.fsig.ret
-      | IConst _ -> ()) m.items;
+      | IConst _ | IEnum _ -> ()) m.items;
   let forward = List.filter (fun c -> List.exists (function IClass c' -> c' == c | _ -> false) m.items) !forward in
   (* C++ names must be distinct (_Foo and Foo_ both become Foo_) *)
   let cpp_names = List.map (function
       | IConst k -> Semantic.Names.cpp k.kname
       | IClass c -> Semantic.Names.cpp c.cname
-      | IFunc f -> Semantic.Names.cpp f.name) m.items in
+      | IFunc f -> Semantic.Names.cpp f.name
+      | IEnum en -> Semantic.Names.cpp en.ename) m.items in
   List.iter (fun n ->
       if List.length (List.filter (( = ) n) cpp_names) > 1 then
         Syntax.Diag.error Syntax.Ast.no_loc "two definitions have the C++ name %s: rename one" n) cpp_names;
@@ -504,10 +579,11 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
   let last_class = List.fold_left (fun acc x -> match x with IClass c -> Some c | _ -> acc) None m.items in
   let pieces = List.concat_map (fun item ->
-      let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name in
+      let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
       let exported = not (List.mem name m.private_names) in
       let ds = match item with
         | IConst k -> [ lower_const k ]
+        | IEnum en -> lower_enum src en
         | IClass c ->
           let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
           pending := !pending @ List.map (fun d -> (exported, d)) defs;

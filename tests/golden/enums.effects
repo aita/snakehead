@@ -1,0 +1,5 @@
+Unit.__init__: realtime
+Unit.hit: realtime
+next_state: realtime
+describe: not realtime: line 61 allocates a str
+main: may fault; not realtime: line 66 allocates a str

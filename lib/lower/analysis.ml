@@ -194,20 +194,22 @@ let place (body : stmt list) ~(params : var list) : placement =
       (* the deepest statement all paths share, or the first sibling where they part *)
       let rec go k =
         let at_k = List.map (fun p -> List.nth_opt p k) paths in
-        if List.exists Option.is_none at_k then `Stmt (List.nth (List.hd paths) (k - 1))
+        if List.exists Option.is_none at_k then (List.nth (List.hd paths) (k - 1), false)
         else
           let ids = List.map Option.get at_k in
           if List.for_all (( = ) (List.hd ids)) ids then go (k + 1)
-          else `Stmt (List.fold_left min max_int ids)
+          else (List.fold_left min max_int ids, true)
       in
-      let d = match go 0 with `Stmt id -> id in
+      (* [parted]: later siblings use it too, so a loop header or a with statement,
+         whose scope ends with it, cannot declare it; an assignment still can *)
+      let d, parted = go 0 in
       let s = Hashtbl.find stmts d in
       let decision =
         match s.s with
         | Assign (v', _) when v'.vid = vid -> Init d
         | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> Init d
-        | ForRange (v', _, _, _, _) | ForList (v', _, _) when v'.vid = vid -> Header d
-        | With (_, Some v', _, _, _) when v'.vid = vid -> Param d
+        | ForRange (v', _, _, _, _) | ForList (v', _, _) when v'.vid = vid && not parted -> Header d
+        | With (_, Some v', _, _, _) when v'.vid = vid && not parted -> Param d
         | _ -> Before d
       in
       Hashtbl.replace decisions vid decision;
