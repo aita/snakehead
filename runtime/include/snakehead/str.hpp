@@ -1,5 +1,7 @@
-// snakehead::str and text output: print(), repr of floats in Python's spelling, f-string
-// pieces. Step 0 keeps strings as UTF-8 std::string inside a heap object.
+// snakehead::str and text output: str's methods, print(), repr in Python's spelling,
+// f-string pieces. A str is immutable UTF-8 in a heap object, which also keeps
+// its length in code points: indexes and lengths are in code points, as in
+// Python, and a string that is all ASCII is indexed directly.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -10,12 +12,14 @@
 #endif
 
 #include "core.hpp"
+#include "list.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
 struct StrObject : Object {
     static const Descriptor descriptor;
     std::string text;
+    std::int64_t length = 0;   // in code points; text.size() when all ASCII
 };
 
 class str {
@@ -27,9 +31,136 @@ public:
     const std::string& text() const;
     std::string_view view() const;
 
+    Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
+
+    // s[i]: the code point at i as a str; negative indexes; IndexError past either end
+    SNAKEHEAD_INLINE str operator[](Int index) const
+    {
+        const std::int64_t n = size().value();
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault(FaultKind::IndexError, "string index out of range");
+        return unchecked(i);
+    }
+    str unchecked(std::int64_t i) const;
+
+    // s[start:stop], clamped as Python does (the compiler passes 0 and len(s) for
+    // omitted bounds)
+    str slice(Int start, Int stop) const;
+
+    bool contains(const str& part) const;   // part in s
+    bool startswith(const str& prefix) const;
+    bool endswith(const str& suffix) const;
+    Int find(const str& part) const;         // in code points; -1 when absent
+    Int count(const str& part) const;
+    str replace(const str& old, const str& replacement) const;
+
+    // Without an argument, Python's whitespace (str.isspace); with one, those characters.
+    str strip() const;
+    str lstrip() const;
+    str rstrip() const;
+    str strip(const str& chars) const;
+    str lstrip(const str& chars) const;
+    str rstrip(const str& chars) const;
+
+    list<str> split() const;   // on runs of whitespace, no empty parts
+    SNAKEHEAD_INLINE list<str> split(const str& separator) const
+    {
+        if (separator.view().empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "empty separator");
+        return split_on(separator);
+    }
+    list<str> split_on(const str& separator) const;
+    str join(const list<str>& parts) const;   // separator.join(parts)
+
 private:
     StrObject* o_;
 };
+
+// len(s)
+inline Int len(const str& s) { return s.size(); }
+
+// Comparison in code point order, which is UTF-8's byte order.
+inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
+inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
+inline bool operator<(const str& a, const str& b) { return a.view() < b.view(); }
+inline bool operator<=(const str& a, const str& b) { return a.view() <= b.view(); }
+inline bool operator>(const str& a, const str& b) { return a.view() > b.view(); }
+inline bool operator>=(const str& a, const str& b) { return a.view() >= b.view(); }
+
+str operator+(const str& a, const str& b);
+str repeat(const str& s, std::int64_t times);
+// s * n and n * s
+SNAKEHEAD_INLINE str operator*(const str& s, Int times)
+{
+    if (times.value() > 0 && static_cast<std::uint64_t>(s.view().size()) * static_cast<std::uint64_t>(times.value()) >
+                                 (std::uint64_t(1) << 40)) [[unlikely]]
+        fault(FaultKind::MemoryError, "repeated string is too long");
+    return repeat(s, times.value());
+}
+SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
+
+// repr(s): quoted and escaped as CPython does. Code points CPython escapes as not
+// printable: controls, C1 controls, separators other than space, format
+// characters, surrogates, private use and noncharacters, from a fixed list
+// rather than the Unicode tables (unassigned code points are shown as they are).
+str repr(const str& s);
+
+namespace detail {
+std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
+bool parse_float(std::string_view text, double& out);
+}  // namespace detail
+
+// ord(c)
+SNAKEHEAD_INLINE Int ord(const str& c)
+{
+    const std::int32_t code = detail::single_code_point(c);
+    if (code < 0) [[unlikely]] {
+        char message[96];
+        const int n = std::snprintf(message, sizeof message,
+                                    "ord() expected a character, but string of length %lld found",
+                                    static_cast<long long>(c.size().value()));
+        fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
+    }
+    return code;
+}
+
+str chr_unchecked(std::int64_t code);
+// chr(i)
+SNAKEHEAD_INLINE str chr(Int code)
+{
+    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+        fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
+    return chr_unchecked(code.value());
+}
+
+// float(s): Python's syntax (surrounding whitespace, underscores between digits,
+// inf/infinity/nan in any case); ValueError otherwise.
+SNAKEHEAD_INLINE double parse_float(const str& s)
+{
+    double value = 0.0;
+    if (!detail::parse_float(s.view(), value)) [[unlikely]] {
+        const std::string message = "could not convert string to float: " + repr(s).text();
+        fault_message(FaultKind::ValueError, message.data(), message.size());
+    }
+    return value;
+}
+
+// Dict keys and set elements: int, str, bool.
+inline std::uint64_t hash_key(Int v)
+{
+    auto x = static_cast<std::uint64_t>(v.value());   // splitmix64's finaliser
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+}
+inline std::uint64_t hash_key(bool v) { return hash_key(Int(v ? 1 : 0)); }
+std::uint64_t hash_key(const str& s);
+inline bool key_equal(Int a, Int b) { return a == b; }
+inline bool key_equal(bool a, bool b) { return a == b; }
+inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
 
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);
@@ -45,6 +176,35 @@ auto to_text(T* object) -> decltype(object->repr_(), std::string())
 {
     return object->repr_().text();
 }
+
+// An element as a container shows it: strs by repr, everything else as print does.
+inline std::string repr_text(const str& s) { return repr(s).text(); }
+template <class T>
+std::string repr_text(const T& v)
+{
+    return to_text(v);
+}
+
+// print([1, 'a'])
+template <class T>
+std::string to_text(const list<T>& xs)
+{
+    std::string out = "[";
+    bool first = true;
+    for (const T& x : xs) {
+        if (!first)
+            out += ", ";
+        out += repr_text(x);
+        first = false;
+    }
+    return out + "]";
+}
+
+// str(x)
+inline str to_str(const str& s) { return s; }
+inline str to_str(Int v) { return str(to_text(v)); }
+inline str to_str(double v) { return str(to_text(v)); }
+inline str to_str(bool v) { return str(to_text(v)); }
 
 // f"{x:.3f}"
 std::string fixed(double v, int digits);

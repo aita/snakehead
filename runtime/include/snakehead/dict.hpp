@@ -1,0 +1,392 @@
+// snakehead::dict<K, V> and snakehead::set<T>: handles to tables on the script heap, as
+// list<T> is to a list. Keys and elements are Int, str or bool.
+//
+// A dict keeps insertion order, as CPython's does, and iterating over one that
+// gains or loses a key faults as CPython raises RuntimeError. A set is never
+// iterated in hash order (the specification, section 3.1): sorted(s) is how a
+// program walks one, so no program depends on a hash function's order.
+#pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <algorithm>
+#include <cstdint>
+#include <initializer_list>
+#include <string>
+#include <utility>
+#include <vector>
+#endif
+
+#include "core.hpp"
+#include "list.hpp"
+#include "str.hpp"
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+namespace detail {
+
+struct NoValue {};
+
+// The table under dict and set, laid out as CPython's dict: the entries in
+// insertion order, and an open-addressed index of their positions. A removed
+// entry stays where it is, marked dead (and as a tombstone in the index), until
+// an insertion rebuilds the table; `version` counts insertions of new keys and
+// removals, which is what an iteration watches.
+template <class K, class V>
+struct Table {
+    struct Entry {
+        K key;
+        V value;
+        bool live;
+    };
+    std::vector<Entry> entries;
+    std::vector<std::int64_t> index;   // -1 empty, else a position in entries
+    std::int64_t used = 0;             // live entries
+    std::uint64_t version = 0;
+
+    // The position of key's entry, or -1.
+    std::int64_t find(const K& key) const
+    {
+        if (index.empty())
+            return -1;
+        const std::size_t mask = index.size() - 1;
+        for (auto slot = static_cast<std::size_t>(hash_key(key)) & mask;; slot = (slot + 1) & mask) {
+            const std::int64_t at = index[slot];
+            if (at < 0)
+                return -1;
+            const Entry& e = entries[static_cast<std::size_t>(at)];
+            if (e.live && key_equal(e.key, key))
+                return at;
+        }
+    }
+
+    // Insert or replace (a replaced key keeps its position); the entry's position.
+    std::int64_t insert(const K& key, V value)   // barrier: shade key and value
+    {
+        const std::int64_t at = find(key);
+        if (at >= 0) {
+            entries[static_cast<std::size_t>(at)].value = std::move(value);
+            return at;
+        }
+        if ((entries.size() + 1) * 3 > index.size() * 2)
+            rebuild(used + 1);
+        entries.push_back(Entry{key, std::move(value), true});
+        const auto position = static_cast<std::int64_t>(entries.size() - 1);
+        place(position);
+        used += 1;
+        version += 1;
+        return position;
+    }
+
+    void remove_at(std::int64_t at)
+    {
+        entries[static_cast<std::size_t>(at)].live = false;
+        used -= 1;
+        version += 1;
+    }
+
+    void clear()
+    {
+        entries.clear();
+        index.clear();
+        used = 0;
+        version += 1;
+    }
+
+private:
+    void place(std::int64_t position)
+    {
+        const std::size_t mask = index.size() - 1;
+        auto slot = static_cast<std::size_t>(hash_key(entries[static_cast<std::size_t>(position)].key)) & mask;
+        while (index[slot] >= 0)
+            slot = (slot + 1) & mask;
+        index[slot] = position;
+    }
+
+    // Drop the dead entries and size the index for `need` keys at most a third full.
+    void rebuild(std::int64_t need)
+    {
+        std::erase_if(entries, [](const Entry& e) { return !e.live; });
+        std::size_t size = 8;
+        while (size < static_cast<std::size_t>(need) * 3)
+            size *= 2;
+        index.assign(size, -1);
+        for (std::size_t i = 0; i < entries.size(); ++i)
+            place(static_cast<std::int64_t>(i));
+    }
+};
+
+// KeyError with the key's repr, as CPython reports it.
+template <class K>
+[[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
+{
+    const std::string text = repr_text(key);
+    fault_message(FaultKind::KeyError, text.data(), text.size());
+}
+
+}  // namespace detail
+
+template <class K, class V>
+struct DictObject : Object {
+    static const Descriptor descriptor;
+    detail::Table<K, V> table;
+};
+
+template <class K, class V>
+const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>)};
+
+template <class K, class V>
+class dict {
+public:
+    dict() : o_(make<DictObject<K, V>>()) {}
+    dict(std::initializer_list<std::pair<K, V>> items) : dict()
+    {
+        for (const auto& [key, value] : items)
+            o_->table.insert(key, value);
+    }
+
+    Int size() const { return o_->table.used; }
+
+    // d[key]: a KeyError fault when absent. The reference lasts until the next
+    // insertion of a new key.
+    SNAKEHEAD_INLINE V& operator[](const K& key) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(key);
+        return o_->table.entries[static_cast<std::size_t>(at)].value;
+    }
+
+    // d[key] = value
+    void set(const K& key, V value) const { o_->table.insert(key, std::move(value)); }
+    bool contains(const K& key) const { return o_->table.find(key) >= 0; }
+
+    V get(const K& key, V otherwise) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
+    }
+
+    // d.pop(key): a KeyError fault when absent
+    SNAKEHEAD_INLINE V pop(const K& key) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(key);
+        return take(at);
+    }
+    V pop(const K& key, V otherwise) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        return at < 0 ? otherwise : take(at);
+    }
+
+    // del d[key]: a KeyError fault when absent
+    SNAKEHEAD_INLINE void erase(const K& key) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(key);
+        o_->table.remove_at(at);
+    }
+
+    void clear() const { o_->table.clear(); }
+
+    V setdefault(const K& key, V otherwise) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        if (at >= 0)
+            return o_->table.entries[static_cast<std::size_t>(at)].value;
+        o_->table.insert(key, otherwise);
+        return otherwise;
+    }
+
+    // Iteration in insertion order. Gaining or losing a key while an iteration is
+    // under way faults when the iteration next steps, as CPython raises.
+    template <class Project>
+    class iterator {
+    public:
+        iterator(DictObject<K, V>* o) : o_(o), version_(o->table.version), used_(o->table.used) {}
+        SNAKEHEAD_INLINE bool operator!=(const iterator&)
+        {
+            const auto& table = o_->table;
+            if (table.version != version_) [[unlikely]]
+                fault(FaultKind::RuntimeError, table.used != used_ ? "dictionary changed size during iteration"
+                                                                   : "dictionary keys changed during iteration");
+            while (i_ < table.entries.size() && !table.entries[i_].live)
+                ++i_;
+            return i_ < table.entries.size();
+        }
+        decltype(auto) operator*() const { return Project{}(o_->table.entries[i_]); }
+        iterator& operator++()
+        {
+            ++i_;
+            return *this;
+        }
+
+    private:
+        DictObject<K, V>* o_;
+        std::size_t i_ = 0;
+        std::uint64_t version_;
+        std::int64_t used_;
+    };
+
+    using Entry = typename detail::Table<K, V>::Entry;
+    struct Key {
+        K operator()(const Entry& e) const { return e.key; }
+    };
+    struct Value {
+        V& operator()(Entry& e) const { return e.value; }
+    };
+    struct Item {
+        std::pair<K, V> operator()(const Entry& e) const { return {e.key, e.value}; }
+    };
+
+    template <class Project>
+    struct view {
+        DictObject<K, V>* o;
+        iterator<Project> begin() const { return {o}; }
+        iterator<Project> end() const { return {o}; }
+    };
+
+    // for key in d / d.keys() / d.values() / d.items(): `for (auto [k, v] : d.items())`
+    iterator<Key> begin() const { return {o_}; }
+    iterator<Key> end() const { return {o_}; }
+    view<Key> keys() const { return {o_}; }
+    view<Value> values() const { return {o_}; }
+    view<Item> items() const { return {o_}; }
+
+private:
+    V take(std::int64_t at) const
+    {
+        V value = o_->table.entries[static_cast<std::size_t>(at)].value;
+        o_->table.remove_at(at);
+        return value;
+    }
+
+    DictObject<K, V>* o_;
+};
+
+// len(d)
+template <class K, class V>
+Int len(const dict<K, V>& d)
+{
+    return d.size();
+}
+
+// print({'a': 1})
+template <class K, class V>
+std::string to_text(const dict<K, V>& d)
+{
+    std::string out = "{";
+    bool first = true;
+    for (auto [key, value] : d.items()) {
+        if (!first)
+            out += ", ";
+        out += repr_text(key) + ": " + repr_text(value);
+        first = false;
+    }
+    return out + "}";
+}
+
+template <class T>
+struct SetObject : Object {
+    static const Descriptor descriptor;
+    detail::Table<T, detail::NoValue> table;
+};
+
+template <class T>
+const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>)};
+
+template <class T>
+class set {
+public:
+    set() : o_(make<SetObject<T>>()) {}
+    set(std::initializer_list<T> items) : set()
+    {
+        for (const T& item : items)
+            add(item);
+    }
+
+    Int size() const { return o_->table.used; }
+    bool contains(const T& item) const { return o_->table.find(item) >= 0; }
+    void add(T item) const { o_->table.insert(item, {}); }
+
+    // s.remove(item): a KeyError fault when absent
+    SNAKEHEAD_INLINE void remove(const T& item) const
+    {
+        const std::int64_t at = o_->table.find(item);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(item);
+        o_->table.remove_at(at);
+    }
+
+    void discard(const T& item) const
+    {
+        const std::int64_t at = o_->table.find(item);
+        if (at >= 0)
+            o_->table.remove_at(at);
+    }
+
+    void clear() const { o_->table.clear(); }
+
+    // sorted(s): the one way to walk a set
+    list<T> sorted() const
+    {
+        std::vector<T> items;
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                items.push_back(e.key);
+        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
+        list<T> out;
+        for (const T& item : items)
+            out.append(item);
+        return out;
+    }
+
+    // a | b, a & b, a - b: new sets
+    friend set operator|(const set& a, const set& b)
+    {
+        set out;
+        a.each([&](const T& item) { out.add(item); });
+        b.each([&](const T& item) { out.add(item); });
+        return out;
+    }
+    friend set operator&(const set& a, const set& b)
+    {
+        set out;
+        a.each([&](const T& item) {
+            if (b.contains(item))
+                out.add(item);
+        });
+        return out;
+    }
+    friend set operator-(const set& a, const set& b)
+    {
+        set out;
+        a.each([&](const T& item) {
+            if (!b.contains(item))
+                out.add(item);
+        });
+        return out;
+    }
+
+private:
+    template <class F>
+    void each(F&& f) const
+    {
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                f(e.key);
+    }
+
+    SetObject<T>* o_;
+};
+
+// len(s)
+template <class T>
+Int len(const set<T>& s)
+{
+    return s.size();
+}
+
+}  // namespace snakehead

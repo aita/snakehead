@@ -1,4 +1,4 @@
-// Snakehead runtime, text: snakehead::str, float repr in Python's spelling, print.
+// Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <charconv>
@@ -15,34 +15,6 @@
 #endif
 
 namespace snakehead {
-
-const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject)};
-
-str::str(const char* text) : o_(make<StrObject>())
-{
-    o_->text = text;
-}
-
-str::str(std::string text) : o_(make<StrObject>())
-{
-    o_->text = std::move(text);
-}
-
-str::str(std::string_view text) : o_(make<StrObject>())
-{
-    o_->text.assign(text.data(), text.size());
-}
-
-std::string_view str::view() const
-{
-    return text();
-}
-
-const std::string& str::text() const
-{
-    static const std::string empty;
-    return o_ != nullptr ? o_->text : empty;
-}
 
 std::string to_text(const str& s) { return s.text(); }
 std::string to_text(const char* s) { return s; }

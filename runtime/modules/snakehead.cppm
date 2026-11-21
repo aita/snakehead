@@ -7,6 +7,7 @@
 // module (their include guards keep the headers from including them again).
 module;
 
+#include <algorithm>
 #include <cmath>
 #include <compare>
 #include <csetjmp>

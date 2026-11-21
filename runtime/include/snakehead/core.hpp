@@ -52,14 +52,18 @@ enum class FaultKind : std::uint8_t {
     AssertionError,
     RecursionError,
     MemoryError,
-    ValueError,   // math domain errors
+    ValueError,
+    RuntimeError,   // a dict changed size during iteration
+    TypeError,      // ord() of a string whose length is not 1
 };
 
 [[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
+// A fault whose message is made at the fault (a KeyError's key); the text is copied.
+[[noreturn]] SNAKEHEAD_COLD void fault_message(FaultKind kind, const char* text, std::size_t size);
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
-[[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // "float division by zero"
+[[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
 [[noreturn]] SNAKEHEAD_COLD void fault_math_domain();
 [[noreturn]] void refault();   // go on outward after a cleanup
@@ -267,6 +271,7 @@ struct FaultInfo {
     FaultKind kind = FaultKind::IndexError;
     const char* message = nullptr;
     void* address = nullptr;   // the return address of the fault function
+    char text[256] = {};       // the message, when made at the fault
 };
 
 struct Context {

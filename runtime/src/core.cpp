@@ -78,6 +78,8 @@ const char* kind_name(FaultKind kind)
     case FaultKind::RecursionError: return "RecursionError";
     case FaultKind::MemoryError: return "MemoryError";
     case FaultKind::ValueError: return "ValueError";
+    case FaultKind::RuntimeError: return "RuntimeError";
+    case FaultKind::TypeError: return "TypeError";
     }
     return "Fault";
 }
@@ -372,6 +374,15 @@ void fault(FaultKind kind, const char* message)
     fault_at(kind, message, SNAKEHEAD_RETURN_ADDRESS());
 }
 
+void fault_message(FaultKind kind, const char* text, std::size_t size)
+{
+    char* out = ctx().fault.text;
+    const std::size_t n = size < sizeof ctx().fault.text - 1 ? size : sizeof ctx().fault.text - 1;
+    std::memcpy(out, text, n);
+    out[n] = '\0';
+    fault_at(kind, out, SNAKEHEAD_RETURN_ADDRESS());
+}
+
 void fault_index(std::int64_t, std::int64_t)
 {
     // The index and length could go into the message; CPython's own has neither.
@@ -390,7 +401,7 @@ void fault_zero_division()
 
 void fault_float_division()
 {
-    fault_at(FaultKind::ZeroDivisionError, "float division by zero", SNAKEHEAD_RETURN_ADDRESS());
+    fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
 }
 
 void fault_recursion()

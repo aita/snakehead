@@ -45,6 +45,15 @@ public:
     T& unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
     void append(T value) const { o_->items.push_back(value); }   // barrier: shade value
 
+    // x in xs (heap objects by identity, which is what a class without __eq__ has)
+    bool contains(const T& value) const
+    {
+        for (const T& item : o_->items)
+            if (item == value)
+                return true;
+        return false;
+    }
+
     // Iteration as CPython does it: by index, rereading the length each step, so
     // appending inside the loop is safe.
     class iterator {
