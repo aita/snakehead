@@ -2,9 +2,11 @@
 // pieces. Step 0 keeps strings as UTF-8 std::string inside a heap object.
 #pragma once
 
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#endif
 
 #include "core.hpp"
 

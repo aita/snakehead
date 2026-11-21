@@ -26,4 +26,5 @@ module;
 export module snakehead;
 
 #define SNAKEHEAD_EXPORT export
+#define SNAKEHEAD_IN_MODULE
 #include "snakehead/snakehead.hpp"

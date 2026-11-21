@@ -3,24 +3,31 @@
 #include "snakehead/core.hpp"
 #endif
 
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <cctype>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#elif defined(__linux__)
+#include <dlfcn.h>
+#endif
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <dbghelp.h>
+#endif
+#endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
 #endif
 
-#if defined(__EMSCRIPTEN__)
-#include <emscripten.h>
-#endif
-
 #if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <dbghelp.h>
 #pragma comment(lib, "dbghelp.lib")
 #endif
 
@@ -28,8 +35,8 @@
 #define SNAKEHEAD_RETURN_ADDRESS() _ReturnAddress()
 #elif defined(__EMSCRIPTEN__)
 // WebAssembly has no addressable return address (Emscripten emulates one only
-// with -sUSE_OFFSET_CONVERTER, which is large); a fault there is reported without
-// its location for now.
+// with -sUSE_OFFSET_CONVERTER, which is large); the location is taken from the
+// JavaScript stack instead (wasm_location).
 #define SNAKEHEAD_RETURN_ADDRESS() nullptr
 #else
 #define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
@@ -169,6 +176,48 @@ bool cpp_line(std::string& file, unsigned long& line_number)
         line_number = line.LineNumber;
         return true;
     }
+#elif defined(__linux__)
+    // The return address as an offset into its file (dladdr), turned into lines
+    // by a symboliser that follows inline frames from the innermost outward
+    // (llvm-symbolizer; GNU addr2line 2.42 does not follow clang's DWARF 5
+    // inline chains, so it is only the fallback). The first frame outside the
+    // runtime's own headers is the generated code. A development aid: the
+    // symboliser must be installed and the program built with debug information.
+    Dl_info info{};
+    if (dladdr(ctx().fault.address, &info) == 0 || info.dli_fname == nullptr)
+        return false;
+    const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(ctx().fault.address) -
+                                                        reinterpret_cast<std::uintptr_t>(info.dli_fbase) - 1);
+    char command[2048];
+    std::snprintf(command, sizeof command,
+                  "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
+                  "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='%s' 0x%llx; done; "
+                  "exec addr2line -i -e '%s' 0x%llx",
+                  info.dli_fname, offset, info.dli_fname, offset);
+    std::FILE* pipe = popen(command, "r");
+    if (pipe == nullptr)
+        return false;
+    bool found = false;
+    char row[4096];
+    while (!found && std::fgets(row, sizeof row, pipe) != nullptr) {
+        std::string text(row);
+        while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
+            text.pop_back();
+        if (text.empty() || text[0] != '/' || text.find("include/snakehead/") != std::string::npos)
+            continue;   // a function name, or a frame in the runtime
+        // "path:line:column" (llvm-symbolizer) or "path:line" (addr2line)
+        auto colon = text.rfind(':');
+        if (colon == std::string::npos)
+            continue;
+        const auto before = text.rfind(':', colon - 1);
+        if (before != std::string::npos && std::isdigit(static_cast<unsigned char>(text[before + 1])))
+            colon = before;   // skip the column
+        file = text.substr(0, colon);
+        line_number = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
+        found = line_number != 0;
+    }
+    pclose(pipe);
+    return found;
 #else
     (void)file, (void)line_number;
 #endif

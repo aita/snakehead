@@ -4,9 +4,11 @@
 // index it writes `xs.unchecked(i)`.
 #pragma once
 
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstdint>
 #include <initializer_list>
 #include <vector>
+#endif
 
 #include "core.hpp"
 

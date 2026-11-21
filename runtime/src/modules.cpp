@@ -1,7 +1,9 @@
 // Snakehead runtime, modules: random (CPython's MT19937), time.perf_counter, sys.argv, int().
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"

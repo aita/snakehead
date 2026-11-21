@@ -2,8 +2,10 @@
 // so a seeded program draws the same numbers), time.perf_counter, sys.argv.
 #pragma once
 
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cmath>
 #include <cstdint>
+#endif
 
 #include "list.hpp"
 #include "str.hpp"

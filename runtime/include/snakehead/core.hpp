@@ -7,6 +7,7 @@
 // (section 5) replaces it in step 2.
 #pragma once
 
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <compare>
 #include <csetjmp>
 #include <cstddef>
@@ -14,6 +15,7 @@
 #include <new>
 #include <type_traits>
 #include <utility>
+#endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
 // snakehead.cppm), which includes these headers with SNAKEHEAD_EXPORT set to `export`.
