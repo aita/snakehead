@@ -7,6 +7,7 @@
 // module (their include guards keep the headers from including them again).
 module;
 
+#include <cmath>
 #include <compare>
 #include <csetjmp>
 #include <cstddef>
@@ -15,6 +16,7 @@ module;
 #include <initializer_list>
 #include <new>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)

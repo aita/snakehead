@@ -65,6 +65,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::AssertionError: return "AssertionError";
     case FaultKind::RecursionError: return "RecursionError";
     case FaultKind::MemoryError: return "MemoryError";
+    case FaultKind::ValueError: return "ValueError";
     }
     return "Fault";
 }
@@ -276,6 +277,11 @@ void fault_overflow()
 void fault_zero_division()
 {
     fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+void fault_math_domain()
+{
+    fault_at(FaultKind::ValueError, "math domain error", SNAKEHEAD_RETURN_ADDRESS());
 }
 
 void refault()

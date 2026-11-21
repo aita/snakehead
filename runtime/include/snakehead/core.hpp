@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <new>
+#include <type_traits>
 #include <utility>
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
@@ -49,12 +50,14 @@ enum class FaultKind : std::uint8_t {
     AssertionError,
     RecursionError,
     MemoryError,
+    ValueError,   // math domain errors
 };
 
 [[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
+[[noreturn]] SNAKEHEAD_COLD void fault_math_domain();
 [[noreturn]] void refault();   // go on outward after a cleanup
 const char* fault_name();      // "IndexError"
 
@@ -330,6 +333,93 @@ SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
     cleanup();
     if (pending != nullptr && !raised())
         raise(pending);
+}
+
+// The clauses of snakehead::try_: except<T>(handler), otherwise(body) for `else`,
+// and finally(cleanup).
+template <class T, class F>
+struct Except {
+    F handler;
+};
+template <class F>
+struct Otherwise {
+    F body;
+};
+template <class F>
+struct Finally {
+    F cleanup;
+};
+
+// except T as e: handler(e)    (except BaseException catches every user exception)
+template <class T, class F>
+Except<T, std::decay_t<F>> except(F&& handler)
+{
+    return {std::forward<F>(handler)};
+}
+
+// else: body()
+template <class F>
+Otherwise<std::decay_t<F>> otherwise(F&& body)
+{
+    return {std::forward<F>(body)};
+}
+
+// finally: cleanup()
+template <class F>
+Finally<std::decay_t<F>> finally(F&& cleanup)
+{
+    return {std::forward<F>(cleanup)};
+}
+
+namespace detail {
+
+template <class C>
+bool run_except(C&) { return false; }
+template <class T, class F>
+bool run_except(Except<T, F>& clause)
+{
+    if (!raised_is<T>())
+        return false;
+    clause.handler(take_raised<T>());
+    return true;
+}
+
+template <class C>
+void run_otherwise(C&) {}
+template <class F>
+void run_otherwise(Otherwise<F>& clause) { clause.body(); }
+
+template <class C>
+void run_finally(C&) {}
+template <class F>
+void run_finally(Finally<F>& clause) { clause.cleanup(); }
+
+template <class C>
+inline constexpr bool is_finally = false;
+template <class F>
+inline constexpr bool is_finally<Finally<F>> = true;
+
+}  // namespace detail
+
+// try: body()  except ...: ...  else: ...  finally: ...
+// The body returns early after a call that raised (`if (snakehead::raised()) return;`).
+// The first except clause whose type matches takes the exception; one no clause
+// matches stays pending and propagates, after the finally. With a finally the
+// whole statement is a cleanup region, so the cleanup also runs after a fault.
+template <class Body, class... Clauses>
+void try_(Body&& body, Clauses... clauses)
+{
+    auto statement = [&] {
+        body();
+        if (raised())
+            (detail::run_except(clauses) || ...);
+        else
+            (detail::run_otherwise(clauses), ...);
+    };
+    if constexpr ((detail::is_finally<Clauses> || ...))
+        try_finally(statement, [&] { (detail::run_finally(clauses), ...); });
+    else
+        statement();
 }
 
 // with manager as value: body(value)
