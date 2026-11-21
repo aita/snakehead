@@ -80,14 +80,14 @@ public:
     friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
     {
         std::int64_t r;
-        if (overflowed(add_wrap(a.v_, b.v_, r), a.v_, b.v_, r, '+')) [[unlikely]]
+        if (add_overflows(a.v_, b.v_, r)) [[unlikely]]
             fault_overflow();
         return r;
     }
     friend SNAKEHEAD_INLINE Int operator-(Int a, Int b)
     {
         std::int64_t r;
-        if (overflowed(sub_wrap(a.v_, b.v_, r), a.v_, b.v_, r, '-')) [[unlikely]]
+        if (sub_overflows(a.v_, b.v_, r)) [[unlikely]]
             fault_overflow();
         return r;
     }
@@ -123,33 +123,24 @@ public:
     friend constexpr bool operator>=(Int a, Int b) { return a.v_ >= b.v_; }
 
 private:
-    static SNAKEHEAD_INLINE bool add_wrap(std::int64_t a, std::int64_t b, std::int64_t& r)
+    // Each computes the wrapped result into r and returns whether it overflowed;
+    // without the builtins (MSVC) the flag comes from the signs, after r is set.
+    static SNAKEHEAD_INLINE bool add_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
     {
 #if defined(__clang__) || defined(__GNUC__)
         return __builtin_add_overflow(a, b, &r);
 #else
         r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) + static_cast<std::uint64_t>(b));
-        return false;
+        return ((a ^ r) & (b ^ r)) < 0;
 #endif
     }
-    static SNAKEHEAD_INLINE bool sub_wrap(std::int64_t a, std::int64_t b, std::int64_t& r)
+    static SNAKEHEAD_INLINE bool sub_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
     {
 #if defined(__clang__) || defined(__GNUC__)
         return __builtin_sub_overflow(a, b, &r);
 #else
         r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b));
-        return false;
-#endif
-    }
-    // With the builtins the flag is exact; without them (MSVC), decide from the signs.
-    static SNAKEHEAD_INLINE bool overflowed(bool flag, std::int64_t a, std::int64_t b, std::int64_t r, char op)
-    {
-#if defined(__clang__) || defined(__GNUC__)
-        (void)a, (void)b, (void)r, (void)op;
-        return flag;
-#else
-        (void)flag;
-        return op == '+' ? (((a ^ r) & (b ^ r)) < 0) : (((a ^ b) & (a ^ r)) < 0);
+        return ((a ^ b) & (a ^ r)) < 0;
 #endif
     }
     static SNAKEHEAD_INLINE bool mul_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
