@@ -1,12 +1,28 @@
-// pyrt core: the context, the counting allocator, faults and recovery.
-#include "pyrt/core.hpp"
+// Snakehead runtime, core: the context, the counting allocator, faults.
+#include "snakehead/core.hpp"
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
 
-#include "pyrt/str.hpp"
+#include "snakehead/str.hpp"
 
-namespace py {
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <dbghelp.h>
+#pragma comment(lib, "dbghelp.lib")
+#endif
+
+#if defined(_MSC_VER) && !defined(__clang__)
+#define SNAKEHEAD_RETURN_ADDRESS() _ReturnAddress()
+#else
+#define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
+#endif
+
+namespace snakehead {
 
 const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException)};
 const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception)};
@@ -24,7 +40,7 @@ void* allocate(std::size_t bytes)
     c.allocated_bytes += bytes;
     void* p = std::malloc(bytes);
     if (p == nullptr)
-        fault(FaultKind::MemoryError, "out of memory", nullptr);
+        fault(FaultKind::MemoryError, "out of memory");
     return p;
 }
 
@@ -42,47 +58,203 @@ static const char* kind_name(FaultKind kind)
     return "Fault";
 }
 
-// Jump to the innermost recovery record, popping it first.
+const char* fault_name()
+{
+    return kind_name(ctx().fault.kind);
+}
+
+// The generated C++ line of the fault being unwound, from debug information:
+// false without it.
+static bool cpp_line(std::string& file, unsigned long& line_number)
+{
+#if defined(_WIN32)
+    static bool ready = false;
+    HANDLE process = GetCurrentProcess();
+    if (!ready) {
+        SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_DEFERRED_LOADS);
+        ready = SymInitialize(process, nullptr, TRUE) != FALSE;
+    }
+    if (!ready)
+        return false;
+    // The return address is just after the call; step back into it.
+    const auto pc = reinterpret_cast<DWORD64>(ctx().fault.address) - 1;
+    // The check was inlined (into a guard's lambda, into the generated
+    // function...): walk the inline frames from the innermost outward and take
+    // the first one outside the runtime's own headers.
+    const DWORD frames = SymAddrIncludeInlineTrace(process, pc);
+    DWORD context = 0, frame_index = 0;
+    if (frames > 0 && SymQueryInlineTrace(process, pc, 0, pc, pc, &context, &frame_index)) {
+        for (DWORD f = 0; f <= frames; f++) {
+            IMAGEHLP_LINE64 line{};
+            line.SizeOfStruct = sizeof line;
+            DWORD displacement = 0;
+            if (!SymGetLineFromInlineContext(process, pc, context + f, 0, &displacement, &line))
+                continue;
+            if (std::strstr(line.FileName, "include\\snakehead\\") != nullptr ||
+                std::strstr(line.FileName, "include/snakehead/") != nullptr)
+                continue;
+            file = line.FileName;
+            line_number = line.LineNumber;
+            return true;
+        }
+    }
+    IMAGEHLP_LINE64 line{};
+    line.SizeOfStruct = sizeof line;
+    DWORD displacement = 0;
+    if (SymGetLineFromAddr64(process, pc, &displacement, &line)) {
+        file = line.FileName;
+        line_number = line.LineNumber;
+        return true;
+    }
+#else
+    (void)file, (void)line_number;
+#endif
+    return false;
+}
+
+// -- the source map (tools/sourcemap.py writes it; the compiler will) -----------------
+
+struct MapRecord {
+    unsigned long cpp_line;
+    unsigned long py_line;
+    std::string text;
+};
+
+struct MapFile {
+    std::string cpp_name;
+    std::string py_name;
+    std::vector<MapRecord> records;
+};
+
+// <program>.snkmap beside the executable, read once.
+static const std::vector<MapFile>& source_map()
+{
+    static std::vector<MapFile> files;
+    static bool loaded = false;
+    if (loaded)
+        return files;
+    loaded = true;
+    std::string path;
+#if defined(_WIN32)
+    char exe[MAX_PATH];
+    const DWORD n = GetModuleFileNameA(nullptr, exe, MAX_PATH);
+    path.assign(exe, n);
+#endif
+    const auto dot = path.find_last_of('.');
+    if (path.empty() || dot == std::string::npos)
+        return files;
+    path = path.substr(0, dot) + ".snkmap";
+    std::FILE* f = nullptr;
+#if defined(_MSC_VER)
+    if (fopen_s(&f, path.c_str(), "rb") != 0)
+        f = nullptr;
+#else
+    f = std::fopen(path.c_str(), "rb");
+#endif
+    if (f == nullptr)
+        return files;
+    char buf[1024];
+    while (std::fgets(buf, sizeof buf, f) != nullptr) {
+        std::string line(buf);
+        while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
+            line.pop_back();
+        if (line.rfind("file ", 0) == 0) {
+            const auto space = line.find(' ', 5);
+            files.push_back({line.substr(5, space - 5), line.substr(space + 1), {}});
+        } else if (!files.empty() && !line.empty() && line[0] >= '0' && line[0] <= '9') {
+            char* rest = nullptr;
+            const unsigned long cpp = std::strtoul(line.c_str(), &rest, 10);
+            const unsigned long py = std::strtoul(rest, &rest, 10);
+            files.back().records.push_back({cpp, py, std::string(*rest == ' ' ? rest + 1 : rest)});
+        }
+    }
+    std::fclose(f);
+    return files;
+}
+
+static const char* base_name(const std::string& path)
+{
+    const auto slash = path.find_last_of("\\/");
+    return path.c_str() + (slash == std::string::npos ? 0 : slash + 1);
+}
+
+void fault_report(char* out, std::size_t size)
+{
+    const Context& c = ctx();
+    std::string file;
+    unsigned long line = 0;
+    if (!cpp_line(file, line)) {
+        std::snprintf(out, size,
+                      "Traceback (most recent call last):\n  at address %p (no debug information)\n%s: %s\n",
+                      c.fault.address, kind_name(c.fault.kind), c.fault.message);
+        return;
+    }
+    const char* name = base_name(file);
+    for (const MapFile& m : source_map()) {
+        if (m.cpp_name != name)
+            continue;
+        const MapRecord* best = nullptr;
+        for (const MapRecord& r : m.records)
+            if (r.cpp_line <= line)
+                best = &r;
+        if (best != nullptr) {
+            std::snprintf(out, size,
+                          "Traceback (most recent call last):\n  File \"%s\", line %lu\n    %s\n"
+                          "  (generated C++: %s, line %lu)\n%s: %s\n",
+                          m.py_name.c_str(), best->py_line, best->text.c_str(), name, line,
+                          kind_name(c.fault.kind), c.fault.message);
+            return;
+        }
+    }
+    std::snprintf(out, size,
+                  "Traceback (most recent call last):\n  File \"%s\", line %lu (no source map)\n%s: %s\n",
+                  file.c_str(), line, kind_name(c.fault.kind), c.fault.message);
+}
+
+// Jump to the innermost recovery record, popping it.
 [[noreturn]] static void unwind()
 {
     Context& c = ctx();
     Recovery* r = c.recovery;
-    if (r == nullptr) {
-        // No recovery point at all: report and exit, as an uncaught exception would.
-        std::fprintf(stderr, "Traceback (most recent call last):\n");
-        if (c.fault.site != nullptr)
-            std::fprintf(stderr, "  File \"%s\", line %d\n", c.fault.site->file, c.fault.site->line);
-        std::fprintf(stderr, "%s: %s\n", kind_name(c.fault.kind), c.fault.text);
+    if (r == nullptr) {   // no recovery point at all (not under run_main): report and exit
+        char report[2048];
+        fault_report(report, sizeof report);
+        std::fflush(stdout);
+        std::fputs(report, stderr);
         std::exit(1);
     }
     c.recovery = r->outer;
     std::longjmp(r->jump, 1);
 }
 
-void fault(FaultKind kind, const char* message, const Site* site)
+[[noreturn]] static void fault_at(FaultKind kind, const char* message, void* address)
 {
     Context& c = ctx();
     c.fault.kind = kind;
     c.fault.message = message;
-    c.fault.site = site;
-    std::snprintf(c.fault.text, sizeof c.fault.text, "%s", message);
+    c.fault.address = address;
     unwind();
 }
 
-void fault_index(std::int64_t, std::int64_t, const Site* site)
+void fault(FaultKind kind, const char* message)
 {
-    // The values could go into the message; CPython's own message has none.
-    fault(FaultKind::IndexError, "list index out of range", site);
+    fault_at(kind, message, SNAKEHEAD_RETURN_ADDRESS());
 }
 
-void fault_overflow(const Site* site)
+void fault_index(std::int64_t, std::int64_t)
 {
-    fault(FaultKind::OverflowError, "integer overflow", site);
+    // The index and length could go into the message; CPython's own has neither.
+    fault_at(FaultKind::IndexError, "list index out of range", SNAKEHEAD_RETURN_ADDRESS());
 }
 
-void fault_zero_division(const Site* site)
+void fault_overflow()
 {
-    fault(FaultKind::ZeroDivisionError, "division by zero", site);
+    fault_at(FaultKind::OverflowError, "integer overflow", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+void fault_zero_division()
+{
+    fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
 }
 
 void refault()
@@ -90,50 +262,24 @@ void refault()
     unwind();
 }
 
-const char* fault_name()
-{
-    return kind_name(ctx().fault.kind);
-}
-
-void uncaught(const char* where)
-{
-    auto* e = static_cast<Object*>(ctx().raised);
-    std::fprintf(stderr, "Traceback (most recent call last):\n  in %s\n%s\n", where,
-                 e != nullptr ? e->type->name : "Exception");
-    std::exit(1);
-}
-
-static int saved_argc;
-static char** saved_argv;
-
 void init_argv(int argc, char** argv);
 
 int run_main(void (*body)(), int argc, char** argv)
 {
-    saved_argc = argc;
-    saved_argv = argv;
     init_argv(argc, argv);
-    Recovery entry;
-    entry.host_entry = true;
-    if (setjmp(entry.jump) != 0) {
-        Context& c = ctx();
-        std::fflush(stdout);
-        std::fprintf(stderr, "Traceback (most recent call last):\n");
-        if (c.fault.site != nullptr)
-            std::fprintf(stderr, "  File \"%s\", line %d\n", c.fault.site->file, c.fault.site->line);
-        std::fprintf(stderr, "%s: %s\n", kind_name(c.fault.kind), c.fault.text);
+    const bool faulted = guarded_call([&] { body(); });
+    std::fflush(stdout);
+    if (faulted) {
+        char report[2048];
+        fault_report(report, sizeof report);
+        std::fputs(report, stderr);
         return 1;
     }
-    push_recovery(&entry);
-    ctx().depth = 1;
-    body();
-    ctx().depth = 0;
-    pop_recovery(&entry);
     if (raised()) {
-        std::fflush(stdout);
-        uncaught("main");
+        std::fprintf(stderr, "Traceback (most recent call last):\n%s\n", ctx().raised->type->name);
+        return 1;
     }
     return 0;
 }
 
-}  // namespace py
+}  // namespace snakehead

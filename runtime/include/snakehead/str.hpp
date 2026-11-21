@@ -1,4 +1,4 @@
-// py::str and text output: print(), repr of floats in Python's spelling, f-string
+// snakehead::str and text output: print(), repr of floats in Python's spelling, f-string
 // pieces. Step 0 keeps strings as UTF-8 std::string inside a heap object.
 #pragma once
 
@@ -8,7 +8,7 @@
 
 #include "core.hpp"
 
-namespace py {
+namespace snakehead {
 
 struct StrObject : Object {
     static const Descriptor descriptor;
@@ -29,6 +29,7 @@ private:
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);
 std::string to_text(std::int64_t v);
+std::string to_text(Int v);
 std::string to_text(int v);
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);
@@ -74,4 +75,4 @@ void print_stderr(const Args&... args)
     write_line(stderr, line);
 }
 
-}  // namespace py
+}  // namespace snakehead

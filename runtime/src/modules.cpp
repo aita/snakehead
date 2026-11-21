@@ -1,11 +1,11 @@
-// pyrt modules: random (CPython's MT19937), time.perf_counter, sys.argv, int().
+// Snakehead runtime, modules: random (CPython's MT19937), time.perf_counter, sys.argv, int().
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
 
-#include "pyrt/modules.hpp"
+#include "snakehead/modules.hpp"
 
-namespace py::random {
+namespace snakehead::random {
 
 namespace {
 
@@ -91,8 +91,9 @@ MT& generator()
 
 }  // namespace
 
-void seed(std::int64_t n)
+void seed(Int seed_value)
 {
+    const std::int64_t n = seed_value.value();
     // CPython: the absolute value, split into 32-bit words, least significant first.
     std::uint64_t a = n < 0 ? static_cast<std::uint64_t>(-(n + 1)) + 1 : static_cast<std::uint64_t>(n);
     std::uint32_t key[2];
@@ -112,9 +113,9 @@ double random()
     return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);
 }
 
-}  // namespace py::random
+}  // namespace snakehead::random
 
-namespace py::time {
+namespace snakehead::time {
 
 double perf_counter()
 {
@@ -122,26 +123,26 @@ double perf_counter()
     return std::chrono::duration<double>(clock::now().time_since_epoch()).count();
 }
 
-}  // namespace py::time
+}  // namespace snakehead::time
 
-namespace py::sys {
+namespace snakehead::sys {
 
-py::list<py::str> argv{};
+snakehead::list<snakehead::str> argv{};
 
-}  // namespace py::sys
+}  // namespace snakehead::sys
 
-namespace py {
+namespace snakehead {
 
 void init_argv(int argc, char** argv)
 {
-    sys::argv = py::list<py::str>();
+    sys::argv = snakehead::list<snakehead::str>();
     for (int i = 0; i < argc; i++)
-        sys::argv.append(py::str(argv[i]));
+        sys::argv.append(snakehead::str(argv[i]));
 }
 
-std::int64_t parse_int(const str& s)
+Int parse_int(const str& s)
 {
-    return std::strtoll(s.text().c_str(), nullptr, 10);
+    return static_cast<std::int64_t>(std::strtoll(s.text().c_str(), nullptr, 10));
 }
 
-}  // namespace py
+}  // namespace snakehead

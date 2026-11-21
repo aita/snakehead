@@ -1,4 +1,4 @@
-// The snakehead runtime: include this from generated code.
+// The Snakehead runtime: include this from generated code.
 #pragma once
 
 #include "core.hpp"

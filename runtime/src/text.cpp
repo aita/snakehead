@@ -1,4 +1,4 @@
-// pyrt text: py::str, float repr in Python's spelling, print.
+// Snakehead runtime, text: snakehead::str, float repr in Python's spelling, print.
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -7,9 +7,9 @@
 #include <cstring>
 #include <string>
 
-#include "pyrt/str.hpp"
+#include "snakehead/str.hpp"
 
-namespace py {
+namespace snakehead {
 
 const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject)};
 
@@ -33,6 +33,7 @@ std::string to_text(const str& s) { return s.text(); }
 std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
+std::string to_text(Int v) { return to_text(v.value()); }
 
 std::string to_text(std::int64_t v)
 {
@@ -101,4 +102,4 @@ void write_line(std::FILE* stream, const std::string& line)
     std::fputc('\n', stream);
 }
 
-}  // namespace py
+}  // namespace snakehead

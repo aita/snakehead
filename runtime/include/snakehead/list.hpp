@@ -1,15 +1,16 @@
-// py::list<T>: a handle to a list on the script heap. Copying the handle copies the
-// reference, as assigning a list does in Python. Indexing does not check: the
-// generated code writes the check (py::check_index) on the line before, with
-// the Python site, so the compiler can leave it out where it proves the index.
+// snakehead::list<T>: a handle to a list on the script heap. Copying the handle copies
+// the reference, as assigning a list does in Python. `xs[i]` takes Python's
+// negative indexes and faults when out of range; where the compiler proves the
+// index it writes `xs.unchecked(i)`.
 #pragma once
 
 #include <cstdint>
+#include <initializer_list>
 #include <vector>
 
 #include "core.hpp"
 
-namespace py {
+namespace snakehead {
 
 template <class T>
 struct ListObject : Object {
@@ -26,8 +27,20 @@ public:
     list() : o_(make<ListObject<T>>()) {}
     list(std::initializer_list<T> items) : o_(make<ListObject<T>>()) { o_->items = items; }
 
-    std::int64_t size() const { return static_cast<std::int64_t>(o_->items.size()); }
-    T& operator[](std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
+    Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
+
+    SNAKEHEAD_INLINE T& operator[](Int index) const
+    {
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_index(index.value(), n);
+        return o_->items[static_cast<std::size_t>(i)];
+    }
+
+    T& unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
     void append(T value) const { o_->items.push_back(value); }   // barrier: shade value
 
     // Iteration as CPython does it: by index, rereading the length each step, so
@@ -54,4 +67,11 @@ private:
     ListObject<T>* o_;
 };
 
-}  // namespace py
+// len(xs)
+template <class T>
+Int len(const list<T>& xs)
+{
+    return xs.size();
+}
+
+}  // namespace snakehead

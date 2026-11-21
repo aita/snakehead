@@ -1,0 +1,382 @@
+// Snakehead runtime, core: faults, snakehead::Int, objects, user exceptions, and the
+// guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
+//
+// Step 0 version (hand-written, see ../../../README.md): no collector yet.
+// Objects come from a counting allocator and are never freed, which is enough
+// to count allocation per frame; the collector of the specification
+// (section 5) replaces it in step 2.
+#pragma once
+
+#include <compare>
+#include <csetjmp>
+#include <cstddef>
+#include <cstdint>
+#include <new>
+#include <utility>
+
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>
+#define SNAKEHEAD_COLD __declspec(noinline)
+#define SNAKEHEAD_NOINLINE __declspec(noinline)
+#define SNAKEHEAD_INLINE __forceinline
+#else
+#define SNAKEHEAD_COLD [[gnu::cold]] [[gnu::noinline]]
+#define SNAKEHEAD_NOINLINE [[gnu::noinline]]
+#define SNAKEHEAD_INLINE __attribute__((always_inline)) inline
+#endif
+
+namespace snakehead {
+
+// -- faults ------------------------------------------------------------------------------
+//
+// A fault is reported where it happened by the return address of the fault
+// function: the checks are inlined into the generated function, so that
+// address is inside it, and debug information (and later the compiler's source
+// map) turns it into a C++ and a Python line. No location is passed at the
+// check, which keeps `a + b` and `xs[i]` plain.
+
+enum class FaultKind : std::uint8_t {
+    IndexError,
+    KeyError,
+    ZeroDivisionError,
+    OverflowError,
+    AssertionError,
+    RecursionError,
+    MemoryError,
+};
+
+[[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
+[[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
+[[noreturn]] SNAKEHEAD_COLD void fault_overflow();
+[[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
+[[noreturn]] void refault();   // go on outward after a cleanup
+const char* fault_name();      // "IndexError"
+
+// -- snakehead::Int: Python's int ------------------------------------------------------------
+//
+// 64 bits; every operation that can overflow is checked and faults (the
+// specification, section 3.3). Where the compiler proves a value's range it
+// writes std::int64_t instead, and no check is made. There is no implicit
+// conversion back to std::int64_t, so no unchecked arithmetic happens by accident.
+
+class Int {
+public:
+    constexpr Int() = default;
+    constexpr Int(std::int64_t v) : v_(v) {}
+    constexpr Int(int v) : v_(v) {}
+    constexpr std::int64_t value() const { return v_; }
+
+    friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
+    {
+        std::int64_t r;
+        if (overflowed(add_wrap(a.v_, b.v_, r), a.v_, b.v_, r, '+')) [[unlikely]]
+            fault_overflow();
+        return r;
+    }
+    friend SNAKEHEAD_INLINE Int operator-(Int a, Int b)
+    {
+        std::int64_t r;
+        if (overflowed(sub_wrap(a.v_, b.v_, r), a.v_, b.v_, r, '-')) [[unlikely]]
+            fault_overflow();
+        return r;
+    }
+    friend SNAKEHEAD_INLINE Int operator*(Int a, Int b)
+    {
+        std::int64_t r;
+        if (mul_overflows(a.v_, b.v_, r)) [[unlikely]]
+            fault_overflow();
+        return r;
+    }
+    friend SNAKEHEAD_INLINE Int operator-(Int a) { return Int(0) - a; }
+    // Python's %: the sign of the divisor.
+    friend SNAKEHEAD_INLINE Int operator%(Int a, Int b)
+    {
+        if (b.v_ == 0) [[unlikely]]
+            fault_zero_division();
+        if (b.v_ == -1)
+            return 0;
+        std::int64_t m = a.v_ % b.v_;
+        return (m != 0 && ((m < 0) != (b.v_ < 0))) ? m + b.v_ : m;
+    }
+    SNAKEHEAD_INLINE Int& operator+=(Int b) { return *this = *this + b; }
+    SNAKEHEAD_INLINE Int& operator-=(Int b) { return *this = *this - b; }
+    SNAKEHEAD_INLINE Int& operator*=(Int b) { return *this = *this * b; }
+
+    friend constexpr bool operator==(Int, Int) = default;
+    friend constexpr auto operator<=>(Int, Int) = default;
+
+private:
+    static SNAKEHEAD_INLINE bool add_wrap(std::int64_t a, std::int64_t b, std::int64_t& r)
+    {
+#if defined(__clang__) || defined(__GNUC__)
+        return __builtin_add_overflow(a, b, &r);
+#else
+        r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) + static_cast<std::uint64_t>(b));
+        return false;
+#endif
+    }
+    static SNAKEHEAD_INLINE bool sub_wrap(std::int64_t a, std::int64_t b, std::int64_t& r)
+    {
+#if defined(__clang__) || defined(__GNUC__)
+        return __builtin_sub_overflow(a, b, &r);
+#else
+        r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b));
+        return false;
+#endif
+    }
+    // With the builtins the flag is exact; without them (MSVC), decide from the signs.
+    static SNAKEHEAD_INLINE bool overflowed(bool flag, std::int64_t a, std::int64_t b, std::int64_t r, char op)
+    {
+#if defined(__clang__) || defined(__GNUC__)
+        (void)a, (void)b, (void)r, (void)op;
+        return flag;
+#else
+        (void)flag;
+        return op == '+' ? (((a ^ r) & (b ^ r)) < 0) : (((a ^ b) & (a ^ r)) < 0);
+#endif
+    }
+    static SNAKEHEAD_INLINE bool mul_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
+    {
+#if defined(__clang__) || defined(__GNUC__)
+        return __builtin_mul_overflow(a, b, &r);
+#else
+        std::int64_t hi;
+        r = _mul128(a, b, &hi);
+        return hi != (r >> 63);
+#endif
+    }
+
+    std::int64_t v_ = 0;
+};
+
+// a // b (no C++ operator spells it).
+SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
+{
+    if (b.value() == 0) [[unlikely]]
+        fault_zero_division();
+    if (b.value() == -1)
+        return -a;
+    std::int64_t q = a.value() / b.value();
+    return ((a.value() % b.value() != 0) && ((a.value() < 0) != (b.value() < 0))) ? q - 1 : q;
+}
+
+// float(i)
+inline double to_float(Int i) { return static_cast<double>(i.value()); }
+
+// -- recovery points ---------------------------------------------------------------------
+
+// A record on the runtime's recovery stack. A fault jumps to the innermost
+// record, popping it: a cleanup record runs its cleanup and calls refault(); a
+// host-entry record returns "faulted" to the host. Generated code does not use
+// these directly; the guards below do.
+struct Recovery {
+    std::jmp_buf jump;
+    Recovery* outer = nullptr;
+};
+
+struct BaseException;
+
+struct FaultInfo {
+    FaultKind kind = FaultKind::IndexError;
+    const char* message = nullptr;
+    void* address = nullptr;   // the return address of the fault function
+};
+
+struct Context {
+    Recovery* recovery = nullptr;    // innermost record
+    BaseException* raised = nullptr; // the pending user exception
+    FaultInfo fault;                 // the fault being unwound
+    std::uint64_t allocations = 0;   // counting allocator
+    std::uint64_t allocated_bytes = 0;
+};
+
+Context& ctx();
+
+inline void push_recovery(Recovery* r)
+{
+    Context& c = ctx();
+    r->outer = c.recovery;
+    c.recovery = r;
+}
+
+inline void pop_recovery(Recovery* r)
+{
+    ctx().recovery = r->outer;
+}
+
+// A traceback of the fault being unwound, in CPython's form: the Python file,
+// line and source from the source map (<program>.snkmap beside the executable)
+// and the generated C++ line from debug information; less without them.
+void fault_report(char* out, std::size_t size);
+
+// -- objects -----------------------------------------------------------------------------
+
+// One per heap type: what the collector (and later a VM) needs to know about it.
+struct Descriptor {
+    const char* name;
+    const Descriptor* base;
+    std::size_t size;
+};
+
+struct Object {
+    const Descriptor* type;
+};
+
+void* allocate(std::size_t bytes);
+
+// `T(args...)` on the script heap.
+template <class T, class... Args>
+T* make(Args&&... args)
+{
+    void* p = allocate(sizeof(T));
+    T* o = ::new (p) T(std::forward<Args>(args)...);
+    o->type = &T::descriptor;
+    return o;
+}
+
+inline bool is_instance(const Object* o, const Descriptor* d)
+{
+    for (const Descriptor* t = o->type; t != nullptr; t = t->base)
+        if (t == d)
+            return true;
+    return false;
+}
+
+// A pointer field of a heap object; its assignment is where the collector's
+// write barrier goes (empty in step 0, which has no collector).
+template <class T>
+class member {
+public:
+    member() = default;
+    member(T* p) : p_(p) {}
+    member& operator=(T* p)
+    {
+        p_ = p;   // barrier: shade p while marking
+        return *this;
+    }
+    T* operator->() const { return p_; }
+    T& operator*() const { return *p_; }
+    operator T*() const { return p_; }
+
+private:
+    T* p_ = nullptr;
+};
+
+// -- user exceptions ---------------------------------------------------------------------
+
+struct BaseException : Object {
+    static const Descriptor descriptor;
+};
+
+struct Exception : BaseException {
+    static const Descriptor descriptor;
+};
+
+inline void raise(BaseException* e) { ctx().raised = e; }
+inline bool raised() { return ctx().raised != nullptr; }
+
+template <class T>
+bool raised_is()
+{
+    BaseException* e = ctx().raised;
+    return e != nullptr && is_instance(e, &T::descriptor);
+}
+
+// The pending exception, which is no longer pending (an `except` that caught it).
+template <class T = BaseException>
+T* take_raised()
+{
+    BaseException* e = ctx().raised;
+    ctx().raised = nullptr;
+    return static_cast<T*>(e);
+}
+
+// -- guards: the setjmp is here, not in generated code -----------------------------------
+//
+// A function that calls setjmp must still be running when longjmp comes back,
+// which holds for these: the body runs inside them. Locals of the generated
+// function are captured by reference, so they are in memory and current after
+// a longjmp (C leaves only non-volatile locals of the setjmp caller itself
+// indeterminate).
+
+// try: body()  finally: cleanup()
+// The cleanup runs after a normal exit, after a user exception (which stays
+// pending unless the cleanup raises its own), and after a fault (which then
+// goes on outward).
+template <class Body, class Cleanup>
+SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
+{
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        cleanup();
+        refault();
+    }
+    push_recovery(&r);
+    body();
+    pop_recovery(&r);
+    BaseException* pending = take_raised();
+    cleanup();
+    if (pending != nullptr && !raised())
+        raise(pending);
+}
+
+// with manager as value: body(value)
+// __exit__ gets the user exception leaving the block, or nullptr (also for a
+// fault, which has no exception object in step 0); its true return suppresses
+// a user exception, never a fault.
+template <class Manager, class Body>
+SNAKEHEAD_NOINLINE void with_(Manager* manager, Body&& body)
+{
+    auto* value = manager->enter_();
+    if (raised())
+        return;
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        manager->exit_(nullptr);
+        refault();
+    }
+    push_recovery(&r);
+    body(value);
+    pop_recovery(&r);
+    BaseException* pending = take_raised();
+    const bool suppress = manager->exit_(pending);
+    if (pending != nullptr && !suppress && !raised())
+        raise(pending);
+}
+
+// For the host: run f(); true if it faulted (the fault was caught here, the
+// host reports it).
+template <class F>
+SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
+{
+    Recovery r;
+    if (setjmp(r.jump) != 0)
+        return true;
+    push_recovery(&r);
+    f();
+    pop_recovery(&r);
+    return false;
+}
+
+// For the host: body(i) for i in [0, count) under one recovery point; after a
+// fault in body(i), on_fault(i) runs and the loop goes on with i + 1.
+template <class Body, class OnFault>
+SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& on_fault)
+{
+    volatile std::int64_t i = 0;   // a local of the setjmp caller, read after longjmp
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        on_fault(static_cast<std::int64_t>(i));
+        i = i + 1;
+    }
+    push_recovery(&r);
+    for (; i < count; i = i + 1)
+        body(static_cast<std::int64_t>(i));
+    pop_recovery(&r);
+}
+
+// The entry of a stand-alone program: a fault or an uncaught user exception
+// ends it the way an uncaught exception ends a CPython program (exit status 1).
+int run_main(void (*body)(), int argc, char** argv);
+
+}  // namespace snakehead

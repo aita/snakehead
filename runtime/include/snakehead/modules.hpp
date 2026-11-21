@@ -7,28 +7,28 @@
 #include "list.hpp"
 #include "str.hpp"
 
-namespace py::random {
+namespace snakehead::random {
 
-void seed(std::int64_t n);   // random.seed(n) for an int n
+void seed(Int n);   // random.seed(n) for an int n
 double random();             // random.random()
 
-}  // namespace py::random
+}  // namespace snakehead::random
 
-namespace py::time {
+namespace snakehead::time {
 
 double perf_counter();
 
-}  // namespace py::time
+}  // namespace snakehead::time
 
-namespace py::sys {
+namespace snakehead::sys {
 
-extern py::list<py::str> argv;
+extern snakehead::list<snakehead::str> argv;
 
-}  // namespace py::sys
+}  // namespace snakehead::sys
 
-namespace py {
+namespace snakehead {
 
 // int(s) for a decimal string (ValueError is not needed by the step 0 corpus).
-std::int64_t parse_int(const str& s);
+Int parse_int(const str& s);
 
-}  // namespace py
+}  // namespace snakehead
