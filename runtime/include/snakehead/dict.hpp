@@ -282,7 +282,9 @@ std::string to_text(const dict<K, V>& d)
     for (auto [key, value] : d.items()) {
         if (!first)
             out += ", ";
-        out += repr_text(key) + ": " + repr_text(value);
+        out += repr_text(key);
+        out += ": ";
+        out += repr_text(value);
         first = false;
     }
     return out + "}";

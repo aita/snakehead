@@ -26,8 +26,10 @@ class str {
 public:
     str() : o_(nullptr) {}
     str(const char* text);
-    str(std::string text);
-    str(std::string_view text);   // the host boundary: UTF-8 with a length
+    // Explicit, so that std::string arithmetic inside the runtime never turns into
+    // str arithmetic; a C string literal converts implicitly, as generated code needs.
+    explicit str(std::string text);
+    explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
     const std::string& text() const;
     std::string_view view() const;
 
@@ -142,7 +144,8 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 {
     double value = 0.0;
     if (!detail::parse_float(s.view(), value)) [[unlikely]] {
-        const std::string message = "could not convert string to float: " + repr(s).text();
+        std::string message = "could not convert string to float: ";
+        message += repr(s).view();
         fault_message(FaultKind::ValueError, message.data(), message.size());
     }
     return value;
@@ -170,6 +173,7 @@ std::string to_text(int v);
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);
 std::string to_text(const char* s);
+inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 
 template <class T>
 auto to_text(T* object) -> decltype(object->repr_(), std::string())
