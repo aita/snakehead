@@ -1,0 +1,113 @@
+"""Programs that once compiled to something other than what CPython does (found
+by review), each a small function; the comments name what went wrong."""
+from collections.abc import Iterator
+
+
+class Stop(Exception):
+    pass
+
+
+class A:
+    def name(self) -> str:
+        return "A"
+
+
+class B(A):
+    def name(self) -> str:   # called through an A: a virtual function
+        return "B"
+
+
+def uses_later() -> int:
+    return Later(4).twice()   # a class defined after its first use
+
+
+class Later:
+    def __init__(self, v: int) -> None:
+        self.v = v
+
+    def twice(self) -> int:
+        return self.v * 2
+
+
+def trace(label: str, v: int) -> int:
+    print("eval", label)
+    return v
+
+
+def comment_ends_in_backslash(n: int) -> int:
+    if n > 0:
+        raise Stop()  # a comment ending in a backslash: C:\notes\
+    return n
+
+
+def else_after_jumps() -> None:
+    for i in range(3):
+        try:
+            if i == 0:
+                continue   # leaves the try: its else does not run
+            if i == 2:
+                break
+        except Stop:
+            pass
+        else:
+            print("else", i)
+
+
+def literal_ints(c: bool) -> None:
+    print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
+    print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
+
+
+def nested_same_counter() -> None:
+    for i in range(3):
+        for i in range(2):   # one Python variable for both loops
+            pass
+        print("i", i)
+
+
+def chain_order() -> bool:
+    return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+
+
+def aug_target_once(xs: list[int]) -> None:
+    xs[trace("index", 1)] //= 3   # the index is evaluated once
+    print(xs[0], xs[1], xs[2])
+
+
+def range_bounds() -> int:
+    s = 0
+    for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+        s += k
+    return s
+
+
+def generator_with_check(n: int) -> Iterator[int]:
+    for i in range(n):
+        if trace("check", i) >= 1:   # a temporary before a yield
+            yield i
+
+
+def shift(p: float, by: float) -> float:
+    p = p + by   # assigning a parameter
+    return p
+
+
+def main() -> None:
+    print(B().name(), uses_later())
+    try:
+        comment_ends_in_backslash(1)
+    except Stop:
+        print("caught")
+    else_after_jumps()
+    literal_ints(True)
+    nested_same_counter()
+    print(chain_order())
+    aug_target_once([3, 9, 27])
+    print(range_bounds())
+    for g in generator_with_check(3):
+        print("yield", g)
+    print(shift(1.5, 2.0), "a\0b")
+
+
+if __name__ == "__main__":
+    main()

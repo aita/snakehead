@@ -1,0 +1,78 @@
+(* The C++-shaped tree the lowering produces and the emitter prints. Statements
+   carry the HIR node id they come from, for the source map. *)
+
+type expr =
+  | Id of string  (** a name or a literal *)
+  | Call of expr * expr list
+  | Bin of string * expr * expr
+  | Un of string * expr
+  | Dot of expr * string
+  | Arrow of expr * string
+  | Index of expr * expr
+  | Cond of expr * expr * expr
+  | Braced of string option * expr list  (** T{a, b} or {a, b} *)
+  | Post of string * expr  (** i++ *)
+
+type init = NoInit | Eq of expr | Brace of expr list
+
+type stmt = { st : sdesc; src : int option }
+
+and sdesc =
+  | Comment of string list
+  | Decl of string * string * init  (** type, name, initialiser *)
+  | ExprS of expr
+  | Return of expr option
+  | If of expr * stmt list * stmt list
+  | Check of expr * stmt  (** if (c) one statement, without braces: the raised checks *)
+  | While of expr * stmt list
+  | For of for_head * stmt list
+  | ForEach of string * string * expr * stmt list
+  | Block of stmt list
+  | Break
+  | Continue
+  | Switch of expr * stmt list
+  | Case of string  (** a case label, `case 1:;` *)
+  | TryGuard of stmt list * (string * string option * stmt list) list * stmt list option * stmt list option
+      (** body, except clauses (type, variable, body), else, finally *)
+  | WithGuard of expr * string * string option * stmt list  (** manager, value type, value name, body *)
+  | Blank
+
+(* for (type var = start; cond; step): the type is absent when the variable exists already. *)
+and for_head = { ftype : string option; fvar : string; fstart : expr; fcond : expr; fstep : expr }
+
+let s ?src st = { st; src }
+
+type func = {
+  comment : string list;
+  ret : string;  (** empty for a constructor *)
+  name : string;
+  params : string list;  (** "type name" *)
+  qual : string;  (** " const" *)
+  inits : (string * expr) list;  (** a constructor's member initialisers *)
+  body : stmt list;
+  fsrc : int option;
+  prefix : string;  (** "explicit " *)
+}
+
+type member =
+  | MField of string * string * init
+  | MText of string
+  | MFunc of func
+  | MBlank
+
+type decl =
+  | DComment of string list
+  | DText of string
+  | DStruct of string list * string * string option * member list * int option  (** comment, name, base, members *)
+  | DFunc of func
+  | DNamespace of string * bool * decl list  (** name, exported *)
+  | DBlank
+
+type file = {
+  header : string list;  (** comment lines at the top *)
+  includes : string list;
+  local_includes : string list;  (** #include "..." (host headers) *)
+  module_name : string option;
+  imports : string list;
+  decls : decl list;
+}

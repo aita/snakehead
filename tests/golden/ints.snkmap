@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file ints.cppm ints.py
+29 16 def triangle(n: int) -> int:
+31 17 total = 0
+32 18 for i in range(n):
+33 19 total += i
+35 20 return total
+39 23 def mixed(n: int) -> float:
+41 24 acc = 0.0
+42 25 for i in range(1, n, 2):
+43 26 acc += i / n + float(i * STEP)
+45 27 return acc
+49 30 def floors() -> None:
+51 31 for a in [-7, -1, 0, 1, 7]:
+52 32 print(a // 2, a % 3, -a // 3, a % -4)
+57 35 def weighted(xs: list[int]) -> int:
+59 36 s = 0
+60 37 for i in range(len(xs)):
+61 38 s += (i + 1) * xs[i]
+63 39 return s
+67 42 def last_index(xs: list[int], target: int) -> int:
+69 43 found = -1
+70 44 for i in range(len(xs)):
+71 45 if xs[i] == target:
+72 46 found = i
+75 47 return found
+79 50 def countdown(n: int) -> int:
+81 51 steps = 0
+82 52 for k in range(n, 0, -1):
+83 53 steps += k % STEP
+85 54 return steps
+89 57 def main() -> None:
+91 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+92 59 floors()
+93 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)

@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file locals.cppm locals.py
+26 11 class Node:
+31 12 def __init__(self, value: int) -> None:
+36 17 def sign(x: int) -> str:
+39 18 if x < 0:
+40 19 word = "negative"
+41 20 elif x == 0:
+42 21 word = "zero"
+44 23 word = "positive"
+46 24 return word
+50 27 def bounds(xs: list[int]) -> tuple[int, int]:
+52 28 lo = xs[0]
+53 29 hi = xs[0]
+54 30 for x in xs:
+55 31 if x < lo:
+56 32 lo = x
+58 33 if x > hi:
+59 34 hi = x
+62 35 return lo, hi
+66 38 def last_even(xs: list[int]) -> int:
+68 39 x = -1
+69 40 for x in xs:
+71 41 if x % 2 == 0:
+72 42 break
+75 43 return x
+79 46 def chain(n: int) -> Node:
+81 47 head = Node(0)
+82 48 cur = head
+83 49 for i in range(1, n):
+84 50 nxt = Node(i)
+85 51 cur.next = nxt
+86 52 cur = nxt
+88 53 return head
+92 56 def total(node: Node | None) -> int:
+94 57 s = 0
+95 58 while node is not None:
+96 59 s += node.value
+97 60 node = node.next
+99 61 return s
+103 64 def first_value(node: Node | None) -> int:
+105 65 if node is not None:
+106 66 return node.value
+108 67 return -1
+112 70 def main() -> None:
+114 71 print(sign(-3), sign(0), sign(8))
+115 72 lo, hi = bounds([4, -2, 9, 0])
+116 73 print(lo, hi, last_even([1, 3, 4, 5]))
+118 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))

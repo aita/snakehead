@@ -1,0 +1,320 @@
+(* The emitter: prints the C++ tree with its own formatting (4-space indents,
+   functions with the brace on its own line, statements K&R style) and records
+   which C++ line each statement starts on, for the source map. *)
+
+open Cpp
+
+(* -- expressions ------------------------------------------------------------------ *)
+
+let bin_prec = function
+  | "*" | "/" | "%" -> 12
+  | "+" | "-" -> 11
+  | "<" | "<=" | ">" | ">=" -> 9
+  | "==" | "!=" -> 8
+  | "&&" -> 4
+  | "||" -> 3
+  | "=" | "+=" | "-=" | "*=" | "/=" -> 2
+  | _ -> 1
+
+let prec = function
+  | Id s -> if String.length s > 0 && s.[0] = '-' then 14 else 16
+  | Call _ | Dot _ | Arrow _ | Index _ | Braced _ | Post _ -> 15
+  | Un _ -> 14
+  | Bin (op, _, _) -> bin_prec op
+  | Cond _ -> 2
+
+let rec expr e =
+  match e with
+  | Id s -> s
+  | Call (f, args) -> postfix f ^ "(" ^ String.concat ", " (List.map expr args) ^ ")"
+  | Dot (b, m) -> postfix b ^ "." ^ m
+  | Arrow (b, m) -> postfix b ^ "->" ^ m
+  | Index (b, i) -> postfix b ^ "[" ^ expr i ^ "]"
+  | Braced (t, xs) -> Option.value t ~default:"" ^ "{" ^ String.concat ", " (List.map expr xs) ^ "}"
+  | Post (op, a) -> postfix a ^ op
+  | Un (op, a) ->
+    let inner = expr a in
+    let needs = prec a < 14 || (String.length inner > 0 && inner.[0] = op.[0]) in
+    op ^ if needs then "(" ^ inner ^ ")" else inner
+  | Bin (op, a, b) ->
+    let p = bin_prec op in
+    let right_assoc = p = 2 in
+    let l = if prec a < p || (right_assoc && prec a <= p) then "(" ^ expr a ^ ")" else expr a in
+    let r = if prec b < p || ((not right_assoc) && prec b <= p) then "(" ^ expr b ^ ")" else expr b in
+    l ^ " " ^ op ^ " " ^ r
+  | Cond (c, a, b) ->
+    let wrap x = if prec x <= 2 then "(" ^ expr x ^ ")" else expr x in
+    wrap c ^ " ? " ^ wrap a ^ " : " ^ (match b with Cond _ -> expr b | _ -> wrap b)
+
+and postfix e = if prec e < 15 then "(" ^ expr e ^ ")" else expr e
+
+(* -- output with line numbers ----------------------------------------------------- *)
+
+type out = { buf : Buffer.t; mutable line : int; mutable records : (int * int) list }
+
+(* A line longer than 100 columns is broken after the commas of its first
+   argument list (a call's or a brace initialiser's), the continuation lines
+   aligned after the opening bracket, as many arguments to a line as fit. *)
+let width = 100
+
+(* Without an argument list to break: after the last operator outside brackets
+   that fits, the rest aligned under the start of the expression. *)
+let rec wrap_binary ~indent text =
+  let n = String.length text in
+  let ops = [ " / "; " * "; " + "; " - "; " && "; " || " ] in
+  let depth = ref 0 and quote = ref false and best = ref None and expr_start = ref 0 in
+  let i = ref 0 in
+  while !i < n do
+    let c = text.[!i] in
+    if !quote then (if c = '\\' then incr i else if c = '"' then quote := false)
+    else begin
+      (match c with
+       | '"' -> quote := true
+       | '(' | '{' | '[' -> incr depth
+       | ')' | '}' | ']' -> decr depth
+       | _ -> ());
+      if !depth = 0 then begin
+        if !expr_start = 0 && !i + 3 <= n && String.sub text !i 3 = " = " then expr_start := !i + 3;
+        if !expr_start = 0 && !i = 0 && n > 7 && String.sub text 0 7 = "return " then expr_start := 7;
+        List.iter (fun op ->
+            let k = String.length op in
+            if !i + k <= n && String.sub text !i k = op && indent + !i + k - 1 <= width && !i > !expr_start then
+              best := Some (!i, k)) ops
+      end
+    end;
+    incr i
+  done;
+  match !best with
+  | Some (pos, k) ->
+    let first = String.sub text 0 (pos + k - 1) in
+    let rest = String.make !expr_start ' ' ^ String.sub text (pos + k) (n - pos - k) in
+    if String.length rest >= n then [ text ] else first :: wrap_binary ~indent rest
+  | None -> [ text ]
+
+let wrap ~indent text =
+  let n = String.length text in
+  if indent + n <= width || (n >= 2 && String.sub text 0 2 = "//") then [ text ]
+  else begin
+    (* the first bracket whose contents have commas at their top level *)
+    let rec find start =
+      if start >= n then None
+      else
+        let a = String.index_from_opt text start '(' and b = String.index_from_opt text start '{' in
+        match (a, b) with
+        | None, None -> None
+        | _ ->
+          let o = match (a, b) with Some x, Some y -> min x y | Some x, None | None, Some x -> x | _ -> assert false in
+          let depth = ref 0 and commas = ref [] and close = ref (-1) and quote = ref false in
+          let i = ref (o + 1) in
+          while !close < 0 && !i < n do
+            let c = text.[!i] in
+            if !quote then (if c = '\\' then incr i else if c = '"' then quote := false)
+            else begin
+              match c with
+              | '"' -> quote := true
+              | '(' | '{' | '[' -> incr depth
+              | ')' | '}' | ']' -> if !depth = 0 then close := !i else decr depth
+              | ',' when !depth = 0 -> commas := !i :: !commas
+              | _ -> ()
+            end;
+            incr i
+          done;
+          if !commas <> [] && !close > 0 then Some (o, List.rev !commas, !close) else find (o + 1)
+    in
+    match find 0 with
+    | None -> wrap_binary ~indent text
+    | Some (o, commas, close) ->
+      let starts = (o + 1) :: List.map (fun c -> c + 2) commas in
+      let ends = List.map (fun c -> c + 1) commas @ [ close ] in
+      let pieces = List.map2 (fun a b -> String.sub text a (b - a)) starts ends in
+      let head = String.sub text 0 (o + 1) and tail = String.sub text close (n - close) in
+      let pad = String.make (o + 1) ' ' in
+      let lines = ref [] and cur = ref head in
+      let count = List.length pieces in
+      List.iteri (fun k p ->
+          let p = if k = count - 1 then p ^ tail else p in
+          let candidate = if k = 0 then !cur ^ p else !cur ^ " " ^ p in
+          if k = 0 || indent + String.length candidate <= width then cur := candidate
+          else begin
+            lines := !cur :: !lines;
+            cur := pad ^ p
+          end) pieces;
+      List.rev (!cur :: !lines)
+  end
+
+let line o indent text =
+  if text = "" then (Buffer.add_char o.buf '\n'; o.line <- o.line + 1)
+  else
+    List.iter (fun t ->
+        Buffer.add_string o.buf (String.make (indent * 4) ' ');
+        Buffer.add_string o.buf t;
+        Buffer.add_char o.buf '\n';
+        o.line <- o.line + 1) (wrap ~indent:(indent * 4) text)
+
+let record o = function Some id -> o.records <- (o.line, id) :: o.records | None -> ()
+
+let init_text = function
+  | NoInit -> ""
+  | Eq e -> " = " ^ expr e
+  | Brace xs -> "{" ^ String.concat ", " (List.map expr xs) ^ "}"
+
+(* A comment line. A backslash at its end would splice the next line of C++
+   into the comment, so such a line gets a closing mark. *)
+let comment_line l =
+  if l = "" then "//"
+  else if l.[String.length l - 1] = '\\' then "// " ^ l ^ " (end of line)"
+  else "// " ^ l
+
+(* -- statements ------------------------------------------------------------------- *)
+
+let rec stmt o ind (x : stmt) =
+  (match x.st with Comment _ | Blank -> () | _ -> record o x.src);
+  match x.st with
+  | Comment ls -> List.iter (fun l -> line o ind (comment_line l)) ls
+  | Blank -> line o 0 ""
+  | Decl (t, n, i) -> line o ind (t ^ " " ^ n ^ init_text i ^ ";")
+  | ExprS e -> line o ind (expr e ^ ";")
+  | Return None -> line o ind "return;"
+  | Return (Some e) -> line o ind ("return " ^ expr e ^ ";")
+  | Break -> line o ind "break;"
+  | Continue -> line o ind "continue;"
+  | Check (c, body) ->
+    line o ind ("if (" ^ expr c ^ ")");
+    stmt o (ind + 1) body
+  | If (c, b, e) ->
+    line o ind ("if (" ^ expr c ^ ") {");
+    block o (ind + 1) b;
+    else_part o ind e
+  | While (c, b) ->
+    line o ind ("while (" ^ expr c ^ ") {");
+    block o (ind + 1) b;
+    line o ind "}"
+  | For (h, b) ->
+    let init = (match h.ftype with Some t -> t ^ " " | None -> "") ^ h.fvar ^ " = " ^ expr h.fstart in
+    line o ind ("for (" ^ init ^ "; " ^ expr h.fcond ^ "; " ^ expr h.fstep ^ ") {");
+    block o (ind + 1) b;
+    line o ind "}"
+  | ForEach (t, n, r, b) ->
+    line o ind ("for (" ^ t ^ " " ^ n ^ " : " ^ expr r ^ ") {");
+    block o (ind + 1) b;
+    line o ind "}"
+  | Block b ->
+    line o ind "{";
+    block o (ind + 1) b;
+    line o ind "}"
+  | Switch (c, b) ->
+    line o ind ("switch (" ^ expr c ^ ") {");
+    block o (ind + 1) b;
+    line o ind "}"
+  | Case l -> line o (max 0 (ind - 1)) l
+  | TryGuard (body, excepts, otherwise, finally) ->
+    line o ind "snakehead::try_(";
+    let clauses =
+      List.map (fun (t, v, b) ->
+          let param = t ^ "*" ^ (match v with Some v -> " " ^ v | None -> "") in
+          (Printf.sprintf "snakehead::except<%s>([&](%s) {" t param, b, "})")) excepts
+      @ (match otherwise with Some b -> [ ("snakehead::otherwise([&] {", b, "})") ] | None -> [])
+      @ (match finally with Some b -> [ ("snakehead::finally([&] {", b, "})") ] | None -> [])
+    in
+    line o (ind + 1) "[&] {";
+    block o (ind + 2) body;
+    let n = List.length clauses in
+    line o (ind + 1) (if n = 0 then "});" else "},");
+    List.iteri (fun i (head, b, tail) ->
+        line o (ind + 1) head;
+        block o (ind + 2) b;
+        line o (ind + 1) (tail ^ if i = n - 1 then ");" else ",")) clauses
+  | WithGuard (m, t, v, body) ->
+    let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
+    line o ind (Printf.sprintf "snakehead::with_(%s, [&](%s) {" (expr m) param);
+    block o (ind + 1) body;
+    line o ind "});"
+
+and else_part o ind = function
+  | [] -> line o ind "}"
+  | [ ({ st = If (c, b, e); _ } as x) ] ->
+    record o x.src;
+    line o ind ("} else if (" ^ expr c ^ ") {");
+    block o (ind + 1) b;
+    else_part o ind e
+  | e ->
+    line o ind "} else {";
+    block o (ind + 1) e;
+    line o ind "}"
+
+and block o ind b = List.iter (stmt o ind) b
+
+(* -- declarations ----------------------------------------------------------------- *)
+
+let one_line (x : stmt) = match x.st with Return (Some e) -> "return " ^ expr e ^ ";" | _ -> ""
+
+let signature (f : func) =
+  (if f.ret = "" then "" else f.ret ^ " ") ^ f.name ^ "(" ^ String.concat ", " f.params ^ ")" ^ f.qual
+
+let func o ind ~inline (f : func) =
+  List.iter (fun l -> line o ind (comment_line l)) f.comment;
+  record o f.fsrc;
+  let sig_ = f.prefix ^ signature f in
+  match (f.inits, f.body) with
+  | [], [] when f.ret = "" -> line o ind (sig_ ^ " {}")
+  | [], [ ({ st = Return (Some _); _ } as r) ]
+    when inline && String.length sig_ + String.length (one_line r) + (ind * 4) + 6 <= 100 ->
+    record o r.src;
+    line o ind (sig_ ^ " { " ^ one_line r ^ " }")
+  | inits, body ->
+    let init_texts = List.map (fun (n, e) -> n ^ "(" ^ expr e ^ ")") inits in
+    let one = sig_ ^ (if inits = [] then "" else " : " ^ String.concat ", " init_texts) in
+    if body = [] && String.length one + (ind * 4) + 3 <= 100 then line o ind (one ^ " {}")
+    else begin
+      if inits <> [] && String.length one + (ind * 4) > 100 then begin
+        line o ind sig_;
+        List.iteri (fun i t ->
+            let last = i = List.length init_texts - 1 in
+            line o (ind + 1) ((if i = 0 then ": " else "  ") ^ t ^ if last then "" else ",")) init_texts
+      end else line o ind one;
+      line o ind "{";
+      block o (ind + 1) body;
+      line o ind "}"
+    end
+
+let rec decl o ind = function
+  | DComment ls -> List.iter (fun l -> line o ind (comment_line l)) ls
+  | DText t -> line o ind t
+  | DBlank -> line o 0 ""
+  | DFunc f -> func o ind ~inline:false f
+  | DStruct (comment, name, base, members, src) ->
+    List.iter (fun l -> line o ind (comment_line l)) comment;
+    record o src;
+    line o ind ("struct " ^ name ^ (match base with Some b -> " : " ^ b | None -> "") ^ " {");
+    List.iter (function
+        | MField (t, n, i) -> line o (ind + 1) (t ^ " " ^ n ^ init_text i ^ ";")
+        | MText t -> line o (ind + 1) t
+        | MBlank -> line o 0 ""
+        | MFunc f -> func o (ind + 1) ~inline:true f) members;
+    line o ind "};"
+  | DNamespace (n, exported, ds) ->
+    line o ind ((if exported then "export " else "") ^ "namespace " ^ n ^ " {");
+    line o 0 "";
+    List.iter (decl o ind) ds;
+    line o 0 "";
+    line o ind ("}  // namespace " ^ n)
+
+let file (f : file) =
+  let o = { buf = Buffer.create 8192; line = 1; records = [] } in
+  List.iter (fun l -> line o 0 (comment_line l)) f.header;
+  (match f.module_name with
+   | Some m ->
+     if f.includes <> [] || f.local_includes <> [] then begin
+       (* the global module fragment: headers stay outside the module *)
+       line o 0 "module;";
+       line o 0 "";
+       List.iter (fun i -> line o 0 ("#include <" ^ i ^ ">")) f.includes;
+       List.iter (fun i -> line o 0 ("#include \"" ^ i ^ "\"")) f.local_includes;
+       line o 0 ""
+     end;
+     line o 0 ("export module " ^ m ^ ";");
+     line o 0 ""
+   | None -> ());
+  List.iter (fun i -> line o 0 ("import " ^ i ^ ";")) f.imports;
+  List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
+  (Buffer.contents o.buf, List.rev o.records)

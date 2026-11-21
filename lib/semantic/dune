@@ -1,0 +1,3 @@
+(library
+ (name semantic)
+ (libraries syntax hir))

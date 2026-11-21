@@ -1,0 +1,81 @@
+"""Differential parser test (specification 7.1): snakehead's tree against CPython's.
+
+    python tests/parser/diff_test.py [--snakehead PATH] [FILE_OR_DIR ...]
+
+For every file (default: corpus/*.py and tests/parser/cases/*.py) the normalised
+dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
+CPython's `ast`. With `--allow-reject`, a file snakehead rejects with a syntax error
+counts as passing (for running over files outside the subset, such as CPython's
+own Lib); a file it accepts must still give an equal tree.
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+
+import ast_dump  # noqa: E402
+
+
+def default_snakehead() -> Path:
+    return ROOT / "_build" / "default" / "bin" / "main.exe"
+
+
+def files(args: list[str]) -> list[Path]:
+    if not args:
+        return sorted((ROOT / "corpus").glob("*.py")) + sorted((HERE / "cases").glob("*.py"))
+    out: list[Path] = []
+    for a in args:
+        p = Path(a)
+        out += sorted(p.rglob("*.py")) if p.is_dir() else [p]
+    return out
+
+
+def first_difference(a: str, b: str) -> str:
+    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+    lo = max(0, i - 120)
+    return f"  snakehead:   ...{a[lo:i + 80]}\n  CPython: ...{b[lo:i + 80]}"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=default_snakehead())
+    ap.add_argument("--allow-reject", action="store_true")
+    ap.add_argument("-q", "--quiet", action="store_true")
+    ap.add_argument("paths", nargs="*")
+    args = ap.parse_args()
+    passed = rejected = failed = skipped = 0
+    for f in files(args.paths):
+        try:
+            source = f.read_bytes()
+            expected = ast_dump.node(ast_dump.ast.parse(source, filename=str(f)))
+        except (SyntaxError, ValueError, UnicodeDecodeError, RecursionError):
+            skipped += 1   # not valid Python for this CPython
+            continue
+        r = subprocess.run([str(args.snakehead), "parse", "--dump", str(f)], capture_output=True)
+        if r.returncode != 0:
+            if args.allow_reject:
+                rejected += 1
+                if not args.quiet:
+                    print(f"rejected {f}: {r.stderr.decode(errors='replace').strip()}")
+                continue
+            failed += 1
+            print(f"FAIL {f}: {r.stderr.decode(errors='replace').strip()}")
+            continue
+        got = r.stdout.decode("ascii", errors="replace").strip()
+        if got == expected:
+            passed += 1
+        else:
+            failed += 1
+            print(f"FAIL {f}: trees differ\n{first_difference(got, expected)}")
+    print(f"{passed} equal, {rejected} rejected, {failed} different, {skipped} not valid Python")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

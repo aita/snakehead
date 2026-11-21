@@ -1,0 +1,590 @@
+(* Functions, classes, generators and the module: one C++ module per Python
+   module (specification 7.5), plus the entry point's translation unit. *)
+
+open Hir
+open Lower
+module C = Cppgen.Cpp
+module An = Analysis
+
+(* -- per-function setup ----------------------------------------------------------- *)
+
+let rec collect_vars acc (body : stmt list) =
+  List.fold_left (fun acc (s : stmt) ->
+      let acc = List.fold_left (fun acc v -> if List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (An.own_vars s) in
+      let acc = match s.s with
+        | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
+        | _ -> acc in
+      List.fold_left collect_vars acc (An.blocks_of s)) acc body
+
+let module_names (m : module_) =
+  List.concat_map (function
+      | IClass c -> [ Semantic.Names.cpp c.cname ]
+      | IFunc f -> [ Semantic.Names.cpp f.name ]
+      | IConst k -> [ Semantic.Names.cpp k.kname ]) m.items
+
+let member_names (c : cls option) =
+  match c with
+  | None -> []
+  | Some c ->
+    let rec all c = List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
+                    @ List.map method_cpp_name c.methods
+                    @ (match c.base with Some b -> all b | None -> []) in
+    all c
+
+let def_id (m : module_) (loc : Syntax.Ast.loc) =
+  let id = fresh_id () in
+  Hashtbl.replace m.stmt_locs id loc;
+  id
+
+let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
+  let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
+  let pvars = List.map (fun p -> p.pvar) params in
+  let vars = collect_vars pvars body in
+  List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
+  let members = member_names self_cls in
+  List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
+  List.iter (fun (v : var) ->
+      Hashtbl.replace names v.cname_ ();
+      if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
+  let rec handler_vars acc (b : stmt list) =
+    List.fold_left (fun acc (s : stmt) ->
+        let acc = match s.s with
+          | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
+          | _ -> acc in
+        List.fold_left handler_vars acc (An.blocks_of s)) acc b in
+  let place = An.place body ~params:(pvars @ handler_vars [] body) in
+  let tail_guard =
+    match List.rev body with
+    | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id
+    | _ -> None
+  in
+  let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
+             need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
+             tail_guard } in
+  let fx = { fx with result_name = fresh_plain fx "result" } in
+  let fx = { fx with returning_name = fresh_plain fx "returning" } in
+  fx
+
+let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = []; main = None; externs = [];
+                     host_imports = []; private_names = [];
+                     stmt_locs = Hashtbl.create 1 }
+
+let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
+
+(* The body with the flow variables it needs. *)
+let finish_body fx (body : C.stmt list) =
+  let flow =
+    (if fx.need_result && fx.ret <> TNone then
+       [ C.s (C.Decl (cty fx.ret, fx.result_name, (match error_value fx.ret with Some e -> C.Eq e | None -> C.NoInit))) ]
+     else [])
+    @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
+  in
+  let body = flow @ renumber_temps fx body in
+  if fx.ret = TNone && not fx.is_exit then drop_trailing_return body else body
+
+(* A context for constant expressions (defaults, module constants). *)
+let const_fctx () =
+  { m = dummy_module; src = { lines = [||] }; ret = TNone; self_cls = None; names = Hashtbl.create 1;
+    shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
+    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
+    need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None }
+
+let default_text (p : param) =
+  match p.pdefault with
+  | None -> ""
+  | Some d ->
+    let _, e = lexpr (const_fctx ()) top_sx d in
+    " = " ^ Cppgen.Emit.expr e
+
+(* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
+   [defaults]: false on a prototype, whose definition has them. *)
+let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
+  (if List.mem p.pvar.vid by_value then cty ~q p.pty else param_ty ~q p.pty)
+  ^ " " ^ p.pvar.cname_ ^ (if defaults then default_text p else "")
+
+let assigned_params (ps : param list) (body : stmt list) =
+  List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
+
+(* -- functions -------------------------------------------------------------------- *)
+
+(* The first statement of a function on a recursive cycle: it counts the depth and
+   faults with RecursionError past the limit (specification 4.3). *)
+let depth_guard fx = C.s (C.Decl ("snakehead::recursion_guard", fresh_plain fx "depth", C.NoInit))
+
+let lower_func (m : module_) src (f : func) : C.decl =
+  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
+  let body = finish_body fx (lblock fx top_sx f.body) in
+  let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
+  C.DFunc { comment = header_comment src ~decorators:[] f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
+            name = Semantic.Names.cpp f.name; params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
+            qual = ""; inits = [];
+            body; fsrc = Some (def_id m f.floc_); prefix = "" }
+
+(* A generator: a heap object whose next() is a switch-based state machine. *)
+let lower_generator (m : module_) src (f : func) : C.decl list =
+  let elt = Option.get f.generator in
+  let g = { next_state = 0; state_var = "state"; exit_value = "-1"; tries = 0; extra = [];
+            closers = []; elt_ty = cty elt } in
+  let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
+  List.iter (fun (s : stmt) ->
+      let rec bad (s : stmt) =
+        match s.s with
+        | Try (_, [], [], _) -> List.iter (List.iter bad) (An.blocks_of s)   (* try/finally: lowered by lgen_try *)
+        | Try _ | With _ -> Syntax.Diag.error s.sloc "try with except or else, and with, in a generator are not supported yet"
+        | _ -> List.iter (List.iter bad) (An.blocks_of s)
+      in
+      bad s) f.body;
+  let body = lblock fx top_sx f.body in
+  (* temporaries become fields too: next() resumes by jumping into the middle of
+     its body, past where they would be declared *)
+  let temps = ref [] in
+  let rec hoist (xs : C.stmt list) : C.stmt list =
+    List.concat_map (fun (x : C.stmt) ->
+        let sub = hoist in
+        match x.st with
+        | C.Decl (t, n, init) ->
+          temps := !temps @ [ C.MField (t, n, C.NoInit) ];
+          (match init with
+           | C.NoInit -> []
+           | C.Eq e -> [ { x with st = C.ExprS (C.Bin ("=", C.Id n, e)) } ]
+           | C.Brace es -> [ { x with st = C.ExprS (C.Bin ("=", C.Id n, C.Braced (Some t, es))) } ])
+        | C.If (c, a, b) -> [ { x with st = C.If (c, sub a, sub b) } ]
+        | C.While (c, a) -> [ { x with st = C.While (c, sub a) } ]
+        | C.For (h, a) -> [ { x with st = C.For (h, sub a) } ]
+        | C.ForEach (t, n, r, a) -> [ { x with st = C.ForEach (t, n, r, sub a) } ]
+        | C.Block a -> sub a
+        | C.Switch (c, a) -> [ { x with st = C.Switch (c, sub a) } ]
+        | _ -> [ x ]) xs
+  in
+  let body = hoist body in
+  (* the try bodies' own machines need the same treatment *)
+  let extra = List.map (function
+      | C.MFunc fn -> C.MFunc { fn with body = hoist fn.body }
+      | m -> m) g.extra in
+  let close =
+    if g.closers = [] then []
+    else
+      [ C.MBlank;
+        C.MFunc { comment = [ "What CPython does when a loop lets go of the generator: a generator suspended";
+                              "inside a try runs its finally." ];
+                  ret = "void"; name = "close"; params = []; qual = ""; inits = []; prefix = ""; fsrc = None;
+                  body = List.map (fun (flag, fin) -> C.s (C.Check (C.Id flag, C.s (C.ExprS (C.Call (C.Id fin, [])))))) g.closers
+                         @ [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] } ]
+  in
+  let pvars = List.map (fun p -> p.pvar) f.fsig.params in
+  let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
+  let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
+  let gname = Semantic.Names.cpp f.name in
+  List.iter (fun (v : var) -> if v.cname_ = gname || v.cname_ = "next" then
+                Syntax.Diag.error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname) (locals @ pvars);
+  let fields =
+    List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
+    @ List.map (fun (v : var) ->
+        if v.raw then C.MField ("std::int64_t", v.cname_, C.Eq (C.Id "0"))
+        else C.MField (cty v.vty, v.cname_, C.NoInit)) locals
+    @ !temps
+    @ [ C.MField ("int", "state", C.Eq (C.Id "0")) ]
+  in
+  let ctor = { C.comment = []; ret = ""; name = gname; params = List.map (fun p -> param_decl p) f.fsig.params;
+               qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
+               body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
+  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ]; ret = "bool";
+               name = "next"; params = [ cty elt ^ "& out" ]; qual = ""; inits = [];
+               body = [ C.s (C.Switch (C.Id "state", C.s (C.Case "case 0:") :: body));
+                        C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
+                        C.s (C.Return (Some (C.Id "false"))) ];
+               fsrc = None; prefix = "" } in
+  let comment = header_comment src ~decorators:[] f.floc_ @ doc_comment f.fdoc
+                @ [ "A generator: a state machine on the heap; `state` says where next() resumes." ] in
+  [ C.DStruct (comment, gname, Some "snakehead::Object",
+               (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ List.filter (function C.MField _ -> true | _ -> false) extra)
+               @ [ C.MBlank; C.MFunc ctor ]
+               @ List.filter (function C.MField _ -> false | _ -> true) extra
+               @ [ C.MBlank; C.MFunc next ] @ close,
+               Some (def_id m f.floc_));
+    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s)};" gname f.name gname) ]
+
+(* -- classes ---------------------------------------------------------------------- *)
+
+let rec constant_init (x : expr) =
+  match x.e with
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
+  | Neg a -> constant_init a
+  | ListLit xs -> List.for_all constant_init xs
+  | Call (Ctor c, xs, _) -> c.value && List.for_all constant_init xs
+  | _ -> false
+
+let rec reads_self (x : expr) =
+  match x.e with
+  | Self -> true
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> reads_self y
+  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists reads_self xs
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> reads_self a || reads_self b
+  | IfExp (a, b, c) -> reads_self a || reads_self b || reads_self c
+  | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> reads_self y) ps
+  | _ -> false
+
+let init_of fx (x : expr) : C.init =
+  let pre, init = lvalue_init fx top_sx x ~decl:true in
+  if pre <> [] then Syntax.Diag.error x.loc "this initial value is not supported yet";
+  init
+
+(* A method overriding a host class's virtual function. *)
+let overrides_host (c : cls) (me : meth) =
+  match Option.bind c.base (fun b -> find_method b me.mname) with
+  | Some bm -> bm.mvirtual
+  | None -> false
+
+let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+  let is_exit = me.mname = "__exit__" in
+  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
+  let body = finish_body fx (lblock fx top_sx me.mbody) in
+  let body = if Semantic.Effects.is_recursive_meth me then depth_guard fx :: body else body in
+  let used = collect_vars [] me.mbody in
+  let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
+  let params, ret =
+    if is_exit then begin
+      match me.msig.params with
+      | [ et; exc; tb ] ->
+        if is_used et || is_used tb then Syntax.Diag.error me.mloc "__exit__ may use only its exception argument yet";
+        ([ "snakehead::BaseException*" ^ if is_used exc then " " ^ exc.pvar.cname_ else "" ], "bool")
+      | _ -> Syntax.Diag.error me.mloc "__exit__ must take (exc_type, exc, tb)"
+    end else (List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody)) me.msig.params, cty me.msig.ret)
+  in
+  let params_def =
+    if is_exit then params
+    else List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false) me.msig.params in
+  let body =
+    if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let f = { C.comment = header_comment src ~decorators:[] me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
+             params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
+             fsrc = Some (def_id m me.mloc);
+             prefix = (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") } in
+  if not out_of_line then (C.MFunc f, [])
+  else
+    (* declared in the struct, defined after every class (it uses one defined later) *)
+    (C.MText (Printf.sprintf "%s%s %s(%s)%s;" f.prefix ret f.name (String.concat ", " params) f.qual),
+     [ C.DBlank;
+       C.DFunc { f with name = Semantic.Names.cpp c.cname ^ "::" ^ f.name; params = params_def; prefix = "";
+                        qual = (if c.value then " const" else "") } ])
+
+let repr_method (c : cls) : C.member =
+  let parts = List.concat (List.mapi (fun i f ->
+      [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "=")); C.Id (Semantic.Names.cpp f.fname) ]) c.fields) in
+  let parts = parts @ [ C.Id (c_string ")") ] in
+  C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
+            qual = " const"; inits = []; body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
+            fsrc = None; prefix = "" }
+
+let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+  let comment = header_comment src ~decorators:c.decorators c.cloc @ doc_comment c.doc in
+  let field_inits = Hashtbl.create 8 in
+  let ctor =
+    if c.value then None   (* an aggregate: built with braces *)
+    else if c.dataclass then begin
+      let params = List.map (fun f -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
+                                                                 ^ (match f.fdefault with Some d -> default_text { pname = f.fname; pty = f.fty; pdefault = Some d; pvar = Semantic.Check.new_var f.fname f.fty } | None -> "")) c.fields in
+      Some { C.comment = []; ret = ""; name = Semantic.Names.cpp c.cname; params;
+             qual = ""; inits = List.map (fun f -> let n = Semantic.Names.cpp f.fname in (n, C.Id n)) c.fields;
+             body = []; fsrc = None; prefix = (if List.length c.fields = 1 then "explicit " else "") }
+    end else
+      match find_method c "__init__" with
+      | Some init when init.mcls == c ->
+        let fx = make_fctx m src ~ret:TNone ~self_cls:(Some c) ~params:init.msig.params ~body:init.mbody ~gen:None ~is_exit:false in
+        if init.mraises <> [] then Syntax.Diag.error init.mloc "an __init__ that can raise is not supported yet (two-phase construction)";
+        let assigned = Hashtbl.create 8 in
+        let simple = List.for_all (fun (s : stmt) ->
+            match s.s with
+            | SetField ({ e = Self; _ }, _, f, x) ->
+              let ok = not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) in
+              Hashtbl.replace assigned f.fname ();
+              ok && (constant_init x || not (reads_self x))
+            | SuperInit | Pass -> true
+            | _ -> false) init.mbody in
+        let inits = ref [] and body = ref [] in
+        if simple then
+          List.iter (fun (s : stmt) ->
+              match s.s with
+              | SetField ({ e = Self; _ }, _, f, x) ->
+                if constant_init x then Hashtbl.replace field_inits f.fname (init_of fx x)
+                else begin
+                  let pre, ce = lexpr fx top_sx x in
+                  if pre <> [] then Syntax.Diag.error x.loc "this initial value is not supported yet";
+                  inits := !inits @ [ (Semantic.Names.cpp f.fname, ce) ]
+                end
+              | _ -> ()) init.mbody
+        else body := finish_body fx (lblock fx top_sx init.mbody);
+        (* no parameters and every field in a default member initialiser: the implicit constructor does *)
+        if init.msig.params = [] && !inits = [] && !body = [] then None
+        else
+          Some { C.comment = (if simple then [] else header_comment src ~decorators:[] init.mloc); ret = ""; name = Semantic.Names.cpp c.cname;
+                 params = List.map param_decl init.msig.params; qual = ""; inits = !inits; body = !body;
+                 fsrc = Some (def_id m init.mloc); prefix = (if List.length init.msig.params = 1 then "explicit " else "") }
+      | _ -> None
+  in
+  let fields = List.map (fun f ->
+      let init = match Hashtbl.find_opt field_inits f.fname with
+        | Some i -> i
+        | None -> (match f.fdefault with
+            | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
+            | _ -> C.NoInit) in
+      C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+  let methods = List.filter (fun me -> me.mname <> "__init__") c.methods in
+  let members =
+    (if c.value then [] else [ C.MText "static const snakehead::Descriptor descriptor;" ])
+    @ fields
+    @ (match ctor with
+        | Some k -> [ C.MBlank; C.MFunc k ]
+        | None -> (
+          (* no __init__ of its own: the base class's constructor, as Python inherits it *)
+          match c.base with
+          | Some b when (not b.cbuiltin) && b.chost = None && Semantic.Check.ctor_params c <> [] -> [ C.MBlank; C.MText (let n = Semantic.Names.cpp b.cname in Printf.sprintf "using %s::%s;" n n) ]
+          | _ -> []))
+    @ (if c.printed then [ C.MBlank; repr_method c ] else [])
+    @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
+  in
+  let base = match c.base with
+    | Some { chost = Some q; _ } -> Some q
+    | Some b when b.cbuiltin -> Some ("snakehead::" ^ b.cname)
+    | Some b -> Some (Semantic.Names.cpp b.cname)
+    | None -> if c.value then None else Some "snakehead::Object" in
+  let base_desc = match c.base with
+    | Some { chost = Some q; _ } -> "&" ^ q ^ "::descriptor"
+    | Some b when b.cbuiltin -> "&snakehead::" ^ b.cname ^ "::descriptor"
+    | Some b -> "&" ^ Semantic.Names.cpp b.cname ^ "::descriptor"
+    | None -> "nullptr" in
+  let cn = Semantic.Names.cpp c.cname in
+  let defs = if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else [] in
+  (C.DStruct (comment, cn, base, members, Some (def_id m c.cloc))
+   :: (if c.value then []
+       else [ C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s)};" cn c.cname base_desc cn) ]),
+   defs)
+
+let lower_const (k : const) : C.decl =
+  let _, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let t = match k.kty with
+    | TInt -> need "cstdint"; "std::int64_t"
+    | TFloat -> "double"
+    | TBool -> "bool"
+    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float and bool constants are supported yet"
+  in
+  C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+
+(* -- the module ------------------------------------------------------------------- *)
+
+let rec classes_in_ty acc = function
+  | TClass c when not c.cbuiltin -> c :: acc
+  | TList t | TOptional t | TIter t -> classes_in_ty acc t
+  | TTuple ts -> List.fold_left classes_in_ty acc ts
+  | _ -> acc
+
+type output = { cppm : C.file; main_cpp : C.file option }
+
+let split_cpp_name s =
+  match String.rindex_opt s ':' with
+  | Some k when k > 0 && s.[k - 1] = ':' -> (Some (String.sub s 0 (k - 1)), String.sub s (k + 1) (String.length s - k - 1))
+  | _ -> (None, s)
+
+(* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
+   without it, the module's `main`; with build(main=...) no main is generated. *)
+let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
+  Hashtbl.reset includes;
+  An.compute_levels m;
+  let src = source_of m in
+  let ns = m.mod_name in
+  (* C++ needs a class complete before its fields, bases and value uses: constants
+     first, then classes (a base or a value field before its user), then
+     generators, then functions; methods using a later class move out of line *)
+  let consts = List.filter (function IConst _ -> true | _ -> false) m.items in
+  let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
+  let gens = List.filter (function IFunc f -> f.generator <> None | _ -> false) m.items in
+  let funcs = List.filter (function IFunc f -> f.generator = None | _ -> false) m.items in
+  let in_module (d : cls) = List.memq d classes in
+  let needs (c : cls) =
+    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
+  in
+  let sorted = ref [] and visiting = ref [] in
+  let rec place (c : cls) =
+    if not (List.memq c !sorted) then begin
+      if List.memq c !visiting then Syntax.Diag.error c.cloc "value classes that contain each other are not supported";
+      visiting := c :: !visiting;
+      List.iter place (needs c);
+      sorted := !sorted @ [ c ]
+    end
+  in
+  List.iter place classes;
+  let ordered = consts @ List.map (fun c -> IClass c) !sorted @ gens @ funcs in
+  let index name = let rec go i = function
+      | [] -> max_int
+      | x :: rest -> (match x with IClass c when c.cname = name -> i | IFunc f when f.name = name -> i | _ -> go (i + 1) rest) in
+    go 0 ordered in
+  (* classes and generators a method body names *)
+  let rec named_in_expr acc (x : expr) =
+    let acc = classes_in_ty acc x.ty in
+    let acc = match x.e with
+      | Call (Ctor c, _, _) -> c :: acc
+      | Call (Method mm, _, _) -> mm.mcls :: acc
+      | Field (_, c, _) -> c :: acc
+      | _ -> acc in
+    List.fold_left named_in_expr acc (match x.e with
+        | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+        | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+        | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
+        | IfExp (a, b, c) -> [ a; b; c ]
+        | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+        | _ -> [])
+  in
+  let rec named_in_body (body : stmt list) =
+    List.concat_map (fun (s : stmt) ->
+        List.concat_map (named_in_expr []) (Semantic.Effects.exprs_of_stmt s)
+        @ List.concat_map named_in_body (An.blocks_of s)) body
+  in
+  let rec gens_in_body (body : stmt list) =
+    List.concat_map (fun (s : stmt) ->
+        (match s.s with ForIter (_, { e = Call (Func g, _, _); _ }, _) -> [ g.name ] | _ -> [])
+        @ List.concat_map gens_in_body (An.blocks_of s)) body
+  in
+  let out_of_line (c : cls) =
+    let i = index c.cname in
+    List.exists (fun me ->
+        List.exists (fun (d : cls) -> d != c && in_module d && index d.cname > i) (named_in_body me.mbody)
+        || List.exists (fun g -> index g > i) (gens_in_body me.mbody)) c.methods
+  in
+  let m = { m with items = ordered } in
+  (* function prototypes for calls before the definition *)
+  let defined = Hashtbl.create 16 in
+  let used_early = Hashtbl.create 16 in
+  let rec calls_in (body : stmt list) =
+    List.concat_map (fun (s : stmt) ->
+        let rec e (x : expr) =
+          (match x.e with Call (Func f, _, _) when f.extern = None -> [ f ] | _ -> [])
+          @ List.concat_map e (match x.e with
+              | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+              | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+              | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
+              | IfExp (a, b, c) -> [ a; b; c ]
+              | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+              | _ -> [])
+        in
+        List.concat_map e (Semantic.Effects.exprs_of_stmt s) @ List.concat_map calls_in (An.blocks_of s)) body
+  in
+  List.iter (function
+      | IFunc f ->
+        List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) && g.name <> f.name then Hashtbl.replace used_early g.name g) (calls_in f.body);
+        Hashtbl.replace defined f.name ()
+      | IClass c ->
+        List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
+      | IConst _ -> ()) m.items;
+  (* forward declarations of classes named before their definition (by pointer
+     fields, prototypes and out-of-line methods) *)
+  let seen = Hashtbl.create 16 and forward = ref [] in
+  let note_ty t = List.iter (fun (c : cls) -> if not (Hashtbl.mem seen c.cname) && not (List.memq c !forward) then forward := !forward @ [ c ]) (classes_in_ty [] t) in
+  Hashtbl.iter (fun _ (g : func) -> List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret) used_early;
+  List.iter (function
+      | IClass c ->
+        Hashtbl.replace seen c.cname ();   (* named in its own body: declared by `struct C {` *)
+        List.iter (fun f -> note_ty f.fty) c.fields;
+        List.iter (fun me -> List.iter (fun p -> note_ty p.pty) me.msig.params; note_ty me.msig.ret) c.methods
+      | IFunc f -> List.iter (fun p -> note_ty p.pty) f.fsig.params; note_ty f.fsig.ret
+      | IConst _ -> ()) m.items;
+  let forward = List.filter (fun c -> List.exists (function IClass c' -> c' == c | _ -> false) m.items) !forward in
+  (* C++ names must be distinct (_Foo and Foo_ both become Foo_) *)
+  let cpp_names = List.map (function
+      | IConst k -> Semantic.Names.cpp k.kname
+      | IClass c -> Semantic.Names.cpp c.cname
+      | IFunc f -> Semantic.Names.cpp f.name) m.items in
+  List.iter (fun n ->
+      if List.length (List.filter (( = ) n) cpp_names) > 1 then
+        Syntax.Diag.error Syntax.Ast.no_loc "two definitions have the C++ name %s: rename one" n) cpp_names;
+  (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
+  let prev_const = ref false in
+  let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
+  let last_class = List.fold_left (fun acc x -> match x with IClass c -> Some c | _ -> acc) None m.items in
+  let pieces = List.concat_map (fun item ->
+      let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name in
+      let exported = not (List.mem name m.private_names) in
+      let ds = match item with
+        | IConst k -> [ lower_const k ]
+        | IClass c ->
+          let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
+          pending := !pending @ List.map (fun d -> (exported, d)) defs;
+          ds
+        | IFunc f when f.generator <> None -> lower_generator m src f
+        | IFunc f -> [ lower_func m src f ]
+      in
+      let is_const = match item with IConst _ -> true | _ -> false in
+      let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
+      prev_const := is_const;
+      let after = match (item, last_class) with
+        | IClass c, Some l when c == l -> let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p
+        | _ -> [] in
+      (exported, sep @ ds) :: after) m.items in
+  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
+               |> List.filter (fun (g : func) -> g.generator = None)
+               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
+               |> List.map (fun (g : func) ->
+                   (not (List.mem g.name m.private_names),
+                    C.DText (Printf.sprintf "%s %s(%s);" (cty g.fsig.ret) (Semantic.Names.cpp g.name)
+                               (String.concat ", " (List.map (param_decl ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false) g.fsig.params))))) in
+  let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names), C.DText (Printf.sprintf "struct %s;" (Semantic.Names.cpp c.cname)))) forward in
+  let pre = fwd @ protos in
+  let pieces = (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
+  (* consecutive pieces of the same visibility share one namespace block *)
+  let rec group = function
+    | [] -> []
+    | (e, ds) :: rest -> (
+      match group rest with
+      | (e', ds') :: more when e' = e -> (e, ds @ ds') :: more
+      | g -> (e, ds) :: g)
+  in
+  let trim ds =
+    let rec drop = function C.DBlank :: r -> drop r | r -> r in
+    List.rev (drop (List.rev (drop ds)))
+  in
+  let decls = List.map (fun (exported, ds) -> C.DNamespace (ns, exported, trim ds)) (group pieces) in
+  let header = [ "Snakehead source: " ^ m.file; "";
+                 "Generated by snakehead from " ^ m.file ^ ". Class and function definitions carry their Python";
+                 "line and signature; a statement carries its Python line only where the C++";
+                 "does not read like the Python." ]
+               @ (match m.doc with Some d -> "" :: doc_comment (Some d) | None -> []) in
+  let incs = List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) includes []) in
+  let host_headers = List.filter_map (function HostHeader h -> Some (Filename.basename h) | HostModule _ -> None) m.host_imports in
+  let host_modules = List.filter_map (function HostModule n -> Some n | HostHeader _ -> None) m.host_imports in
+  let cppm = { C.header; includes = incs; local_includes = host_headers; module_name = Some ns;
+               imports = "snakehead" :: host_modules; decls } in
+  let entry = match (entry, m.main) with
+    | Some e, _ -> Some e
+    | None, Some f -> Some (ns ^ "::" ^ f.name)
+    | None, None -> None
+  in
+  let main_cpp =
+    if hand_written_main then None
+    else match entry with
+      | None -> Syntax.Diag.error Syntax.Ast.no_loc
+                  "no entry point: add `if __name__ == \"__main__\": main()`, or build(entry=...) or build(main=...) in snakehead.build"
+      | Some entry ->
+        Some { C.header = [ Printf.sprintf "The entry point of the %s program (generated by snakehead). It is an ordinary" ns;
+                            "translation unit, not part of the module, because `main` may not belong to a named module." ];
+               includes = []; local_includes = []; module_name = None; imports = [ "snakehead"; ns ];
+               decls = [ C.DFunc { comment = []; ret = "int"; name = "main"; params = [ "int argc"; "char** argv" ];
+                                   qual = ""; inits = []; prefix = ""; fsrc = None;
+                                   body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::run_main", [ C.Id entry; C.Id "argc"; C.Id "argv" ])))) ] } ] }
+  in
+  { cppm; main_cpp }
+
+(* The source map (specification 7.5): `file <C++ file> <Python file>`, then
+   `<C++ line> <Python line> <Python source>` records. *)
+let source_map (m : module_) ~cpp_name (records : (int * int) list) =
+  let src = source_of m in
+  let b = Buffer.create 4096 in
+  Buffer.add_string b "snakehead-sourcemap 1\n";
+  Buffer.add_string b (Printf.sprintf "file %s %s\n" cpp_name m.file);
+  let last = ref (-1) in
+  List.iter (fun (cpp_line, id) ->
+      match Hashtbl.find_opt m.stmt_locs id with
+      | Some (loc : Syntax.Ast.loc) when loc.line <> !last ->
+        last := loc.line;
+        Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))
+      | _ -> ()) records;
+  Buffer.contents b

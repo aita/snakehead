@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file generators.cppm generators.py
+21 6 def squares(n: int) -> Iterator[int]:
+34 7 for i in range(n):
+36 8 yield i * i
+50 11 def collatz(n: int) -> Iterator[int]:
+62 12 while n != 1:
+64 13 yield n
+68 14 if n % 2 == 0:
+69 15 n = n // 2
+71 17 n = 3 * n + 1
+75 18 yield 1
+88 21 def framed(n: int) -> Iterator[int]:
+102 22 yield -1
+106 23 for i in range(n):
+107 24 if i % 2 == 1:
+108 25 continue
+111 26 yield i
+117 27 yield -2
+129 30 def main() -> None:
+131 31 total = 0
+133 32 for s in squares(5):
+135 33 total += s
+137 34 print("squares", total)
+139 35 for c in collatz(6):
+141 36 print("collatz", c)
+144 37 for f in framed(5):
+146 38 print("framed", f)

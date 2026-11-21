@@ -1,0 +1,54 @@
+"""mypy --strict over the support package, the corpus, the test programs and the
+host tests (specification 8).
+
+    python tests/mypy_test.py
+
+In a host test directory, script files are checked against the host API stubs
+(`host.pyi` wins over `host.py`, as it does for any mypy user), and each CPython
+twin of a stub (`host.py`) is checked on its own.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, str]:
+    env = dict(os.environ)
+    env["MYPYPATH"] = os.pathsep.join(str(p) for p in [ROOT / "python", *extra_path])
+    r = subprocess.run([sys.executable, "-m", "mypy", "--strict", "--no-incremental",
+                        *[str(f.relative_to(cwd)) for f in files]],
+                       cwd=cwd, env=env, capture_output=True, text=True)
+    return r.returncode == 0, r.stdout.strip()
+
+
+def main() -> int:
+    groups: list[tuple[str, list[Path], Path, list[Path]]] = [
+        ("python/snakehead", [ROOT / "python" / "snakehead" / "__init__.py"], ROOT, []),
+        ("corpus", sorted((ROOT / "corpus").glob("*.py")), ROOT, []),
+        ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
+    ]
+    for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
+        twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
+        scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
+        groups.append((f"{d.relative_to(ROOT).as_posix()} (script)", scripts, d, [d]))
+        for t in sorted(twins):
+            if t.exists():
+                groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
+    failed = 0
+    for name, files, cwd, extra in groups:
+        ok, out = mypy(files, cwd, extra)
+        print(f"{'ok  ' if ok else 'FAIL'} {name}")
+        if not ok:
+            failed += 1
+            print("    " + out.replace("\n", "\n    "))
+    print(f"{len(groups) - failed} of {len(groups)} groups clean")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

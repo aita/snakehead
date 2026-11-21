@@ -1,0 +1,12 @@
+snakehead-sourcemap 1
+file visibility.cppm visibility.py
+28 9 class _Helper:
+32 10 def __init__(self, base: int) -> None:
+35 13 def apply(self, x: int) -> int:
+35 14 return self.base + x * SCALE
+40 17 def _shifted(x: int) -> int:
+42 18 return x + _OFFSET
+50 21 def compute(x: int) -> int:
+52 22 return _Helper(_shifted(x)).apply(x)
+56 25 def main() -> None:
+58 26 print(compute(2), compute(-1))

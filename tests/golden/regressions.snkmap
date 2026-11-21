@@ -1,0 +1,69 @@
+snakehead-sourcemap 1
+file regressions.cppm regressions.py
+24 6 class Stop(Exception):
+30 10 class A:
+34 11 def name(self) -> str:
+34 12 return "A"
+39 15 class B(A):
+43 16 def name(self) -> str:   # called through an A: a virtual function
+43 17 return "B"
+48 24 class Later:
+52 25 def __init__(self, v: int) -> None:
+55 28 def twice(self) -> int:
+55 29 return self.v * 2
+61 84 def generator_with_check(n: int) -> Iterator[int]:
+74 85 for i in range(n):
+75 86 if trace("check", i) >= 1:   # a temporary before a yield
+77 87 yield i
+92 20 def uses_later() -> int:
+94 21 return Later(4).twice()   # a class defined after its first use
+98 32 def trace(label: str, v: int) -> int:
+100 33 print("eval", label)
+101 34 return v
+105 37 def comment_ends_in_backslash(n: int) -> int:
+107 38 if n > 0:
+109 39 raise Stop()  # a comment ending in a backslash: C:\notes\
+112 40 return n
+116 43 def else_after_jumps() -> None:
+118 44 for i in range(3):
+121 45 try:
+123 46 if i == 0:
+124 47 continue   # leaves the try: its else does not run
+127 48 if i == 2:
+128 49 break
+137 53 print("else", i)
+139 45 try:
+147 56 def literal_ints(c: bool) -> None:
+149 57 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
+150 58 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
+155 61 def nested_same_counter() -> None:
+157 62 for i in range(3):
+159 63 for i in range(2):   # one Python variable for both loops
+162 65 print("i", i)
+167 68 def chain_order() -> bool:
+170 69 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+176 72 def aug_target_once(xs: list[int]) -> None:
+179 73 xs[trace("index", 1)] //= 3   # the index is evaluated once
+181 74 print(xs[0], xs[1], xs[2])
+185 77 def range_bounds() -> int:
+187 78 s = 0
+190 79 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+193 80 s += k
+195 81 return s
+199 90 def shift(p: float, by: float) -> float:
+201 91 p = p + by   # assigning a parameter
+202 92 return p
+206 95 def main() -> None:
+208 96 print(B().name(), uses_later())
+209 97 try:
+211 98 comment_ends_in_backslash(1)
+216 100 print("caught")
+218 101 else_after_jumps()
+219 102 literal_ints(True)
+220 103 nested_same_counter()
+221 104 print(chain_order())
+222 105 aug_target_once([3, 9, 27])
+223 106 print(range_bounds())
+225 107 for g in generator_with_check(3):
+227 108 print("yield", g)
+229 109 print(shift(1.5, 2.0), "a\0b")

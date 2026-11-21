@@ -1,0 +1,507 @@
+/* The grammar of the subset (and a little more, so that the parser can be
+   compared with CPython's over ordinary Python files): statements, expressions,
+   comprehensions, decorators, f-strings (already split by the lexer). Anything
+   else is a syntax error at its token. Locations follow CPython: a node spans
+   its first to its last token, parentheses around an operand included in the
+   enclosing node. */
+
+%{
+open Ast
+
+let loc (s : Lexing.position) (e : Lexing.position) =
+  { line = s.pos_lnum; col = s.pos_cnum; end_line = e.pos_lnum; end_col = e.pos_cnum }
+
+let st desc s e = { s = desc; sloc = loc s e }
+
+(* The end of a compound statement: the end of the last statement of its last block. *)
+let last_end (stmts : stmt list) =
+  match List.rev stmts with [] -> no_loc | x :: _ -> x.sloc
+
+let compound desc (s : Lexing.position) (e : Lexing.position) = { s = desc; sloc = loc s e }
+
+let tuple elts s e = mk (Tuple elts) (loc s e)
+
+(* Adjacent string literals: plain ones become one Constant, any f-string makes
+   the whole a JoinedStr whose adjacent literal pieces are merged. *)
+let join_strings (parts : [ `S of constant | `F of expr list ] list) l =
+  let is_f = List.exists (function `F _ -> true | `S _ -> false) parts in
+  if not is_f then begin
+    match parts with
+    | [ `S c ] -> mk (Constant c) l
+    | _ ->
+      let bytes = List.exists (function `S (Bytes _) -> true | _ -> false) parts in
+      let strs = List.exists (function `S (Str _) -> true | _ -> false) parts in
+      if bytes && strs then raise (Diag.Error (l, "cannot mix bytes and nonbytes literals"));
+      let text = String.concat "" (List.map (function `S (Str s) | `S (Bytes s) -> s | _ -> "") parts) in
+      mk (Constant (if bytes then Bytes text else Str text)) l
+  end else begin
+    let pieces =
+      List.concat_map
+        (function
+          | `S (Str s) -> [ mk (Constant (Str s)) no_loc ]
+          | `S _ -> raise (Diag.Error (l, "cannot mix bytes and nonbytes literals"))
+          | `F ps -> ps)
+        parts
+    in
+    let rec merge = function
+      | { desc = Constant (Str a); _ } :: { desc = Constant (Str b); _ } :: rest ->
+        merge (mk (Constant (Str (a ^ b))) no_loc :: rest)
+      | { desc = Constant (Str ""); _ } :: rest -> merge rest
+      | x :: rest -> x :: merge rest
+      | [] -> []
+    in
+    mk (JoinedStr (merge pieces)) l
+  end
+
+type param =
+  | P_plain of arg * expr option
+  | P_slash
+  | P_star
+  | P_vararg of arg
+  | P_kwarg of arg
+
+let build_arguments l (ps : param list) =
+  let bad () = raise (Diag.Error (l, "invalid parameter list")) in
+  let posonly = ref [] and args = ref [] and defaults = ref [] in
+  let vararg = ref None and kwonly = ref [] and kw_defaults = ref [] and kwarg = ref None in
+  let seen_star = ref false in
+  List.iter
+    (function
+      | P_plain (a, d) ->
+        if !kwarg <> None then bad ();
+        if !seen_star then (kwonly := a :: !kwonly; kw_defaults := d :: !kw_defaults)
+        else begin
+          args := a :: !args;
+          match d with
+          | Some d -> defaults := d :: !defaults
+          | None -> if !defaults <> [] then bad ()
+        end
+      | P_slash ->
+        if !seen_star || !posonly <> [] || !args = [] then bad ();
+        posonly := !args;
+        args := []
+      | P_star -> if !seen_star then bad () else seen_star := true
+      | P_vararg a -> if !seen_star then bad () else (seen_star := true; vararg := Some a)
+      | P_kwarg a -> if !kwarg <> None then bad () else kwarg := Some a)
+    ps;
+  { posonlyargs = List.rev !posonly; args = List.rev !args; vararg = !vararg;
+    kwonlyargs = List.rev !kwonly; kw_defaults = List.rev !kw_defaults; kwarg = !kwarg;
+    defaults = List.rev !defaults }
+
+let no_arguments =
+  { posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None;
+    defaults = [] }
+
+type call_arg = A_pos of expr | A_kw of keyword
+
+let split_args l (xs : call_arg list) =
+  let pos = List.filter_map (function A_pos e -> Some e | A_kw _ -> None) xs in
+  let kws = List.filter_map (function A_kw k -> Some k | A_pos _ -> None) xs in
+  ignore l;
+  (pos, kws)
+
+let simple_target (e : expr) = match e.desc with Name _ -> true | _ -> false
+%}
+
+%token <string> NAME
+%token <Ast.constant> NUMBER
+%token <Ast.constant> STRING
+%token <Ast.expr list> FSTRING
+%token NEWLINE INDENT DEDENT EOF
+%token FALSE NONE TRUE AND AS ASSERT ASYNC AWAIT BREAK CLASS CONTINUE DEF DEL ELIF ELSE
+%token EXCEPT FINALLY FOR FROM GLOBAL IF IMPORT IN IS LAMBDA NONLOCAL NOT OR PASS RAISE
+%token RETURN TRY WHILE WITH YIELD
+%token LPAR RPAR LSQB RSQB LBRACE RBRACE COMMA COLON SEMI DOT EQUAL ARROW ELLIPSIS AT
+%token COLONEQUAL PLUS MINUS STAR SLASH DSLASH PERCENT DSTAR TILDE AMPER VBAR CIRCUMFLEX
+%token LSHIFT RSHIFT LESS GREATER LESSEQ GREATEREQ EQEQ NOTEQ
+%token <Ast.binop> AUGASSIGN
+
+%left VBAR
+%left CIRCUMFLEX
+%left AMPER
+%left LSHIFT RSHIFT
+%left PLUS MINUS
+%left STAR SLASH PERCENT DSLASH AT
+%nonassoc UNARY
+%right DSTAR
+
+%start <Ast.module_> file_input
+%start <Ast.expr> expr_input
+
+%%
+
+file_input:
+  | body = list(stmt) EOF { { body = List.concat body } }
+
+expr_input:
+  | e = testlist_star_expr EOF { e }
+  | e = yield_expr EOF { e }
+
+stmt:
+  | s = simple_stmts { s }
+  | s = compound_stmt { [ s ] }
+
+simple_stmts:
+  | s = small_stmt rest = simple_tail { s :: rest }
+
+simple_tail:
+  | NEWLINE { [] }
+  | SEMI NEWLINE { [] }
+  | SEMI s = small_stmt rest = simple_tail { s :: rest }
+
+block:
+  | NEWLINE INDENT body = nonempty_list(stmt) DEDENT { List.concat body }
+  | s = simple_stmts { s }
+
+/* -- simple statements ------------------------------------------------------------ */
+
+small_stmt:
+  | e = testlist_star_expr { st (Expr e) $startpos $endpos }
+  | e = yield_expr { st (Expr e) $startpos $endpos }
+  | t = testlist_star_expr COLON a = test v = preceded(EQUAL, rhs)?
+    { st (AnnAssign (t, a, v, simple_target t && t.loc.col = $startpos.Lexing.pos_cnum && t.loc.line = $startpos.Lexing.pos_lnum)) $startpos $endpos }
+  | t = testlist_star_expr op = AUGASSIGN v = rhs { st (AugAssign (t, op, v)) $startpos $endpos }
+  | t = testlist_star_expr EQUAL r = assign_rhs
+    { let (ts, v) = r in st (Assign (t :: ts, v)) $startpos $endpos }
+  | PASS { st Pass $startpos $endpos }
+  | BREAK { st Break $startpos $endpos }
+  | CONTINUE { st Continue $startpos $endpos }
+  | RETURN v = testlist_star_expr? { st (Return v) $startpos $endpos }
+  | RAISE { st (Raise (None, None)) $startpos $endpos }
+  | RAISE e = test c = preceded(FROM, test)? { st (Raise (Some e, c)) $startpos $endpos }
+  | GLOBAL ns = separated_nonempty_list(COMMA, NAME) { st (Global ns) $startpos $endpos }
+  | NONLOCAL ns = separated_nonempty_list(COMMA, NAME) { st (Nonlocal ns) $startpos $endpos }
+  | DEL ts = exprlist { st (Delete (match ts.desc with Tuple xs when ts.loc.col = (List.hd xs).loc.col -> xs | _ -> [ ts ])) $startpos $endpos }
+  | ASSERT t = test m = preceded(COMMA, test)? { st (Assert (t, m)) $startpos $endpos }
+  | IMPORT names = separated_nonempty_list(COMMA, dotted_as_name) { st (Import names) $startpos $endpos }
+  | FROM m = import_from_module IMPORT names = import_names
+    { let (level, modname) = m in st (ImportFrom (modname, names, level)) $startpos $endpos }
+
+rhs:
+  | e = testlist_star_expr { e }
+  | e = yield_expr { e }
+
+assign_rhs:
+  | v = rhs { ([], v) }
+  | t = rhs EQUAL r = assign_rhs { let (ts, v) = r in (t :: ts, v) }
+
+dotted_name:
+  | n = NAME { n }
+  | d = dotted_name DOT n = NAME { d ^ "." ^ n }
+
+dotted_as_name:
+  | n = dotted_name a = preceded(AS, NAME)? { { aname = n; asname = a; alias_loc = loc $startpos $endpos } }
+
+import_as_name:
+  | n = NAME a = preceded(AS, NAME)? { { aname = n; asname = a; alias_loc = loc $startpos $endpos } }
+
+dots:
+  | DOT { 1 }
+  | ELLIPSIS { 3 }
+  | d = dots DOT { d + 1 }
+  | d = dots ELLIPSIS { d + 3 }
+
+import_from_module:
+  | m = dotted_name { (0, Some m) }
+  | d = dots m = dotted_name { (d, Some m) }
+  | d = dots { (d, None) }
+
+import_names:
+  | STAR { [ { aname = "*"; asname = None; alias_loc = loc $startpos $endpos } ] }
+  | ns = import_as_names { ns }
+  | LPAR ns = import_as_names RPAR { ns }
+
+import_as_names:
+  | n = import_as_name { [ n ] }
+  | n = import_as_name COMMA { [ n ] }
+  | n = import_as_name COMMA rest = import_as_names { n :: rest }
+
+/* -- compound statements ---------------------------------------------------------- */
+
+compound_stmt:
+  | s = if_stmt { s }
+  | WHILE t = namedexpr_test COLON b = block e = preceded(pair(ELSE, COLON), block)?
+    { let e = Option.value e ~default:[] in compound (While (t, b, e)) $startpos $endpos }
+  | FOR t = exprlist IN it = testlist_star_expr COLON b = block e = preceded(pair(ELSE, COLON), block)?
+    { let e = Option.value e ~default:[] in compound (For (t, it, b, e)) $startpos $endpos }
+  | TRY COLON b = block hs = nonempty_list(handler) e = preceded(pair(ELSE, COLON), block)?
+    f = preceded(pair(FINALLY, COLON), block)?
+    { let e = Option.value e ~default:[] and f = Option.value f ~default:[] in
+      compound (Try (b, hs, e, f)) $startpos $endpos }
+  | TRY COLON b = block FINALLY COLON f = block { compound (Try (b, [], [], f)) $startpos $endpos }
+  | WITH items = separated_nonempty_list(COMMA, with_item) COLON b = block
+    { compound (With (items, b)) $startpos $endpos }
+  | ds = list(decorator) kw = DEF n = NAME LPAR ps = params RPAR r = preceded(ARROW, test)? COLON b = block
+    { let s = $startpos(kw) in ignore kw;
+      compound (FunctionDef { fname = n; fargs = build_arguments (loc $startpos $endpos) ps; body = b;
+                              decorators = ds; returns = r }) s $endpos }
+  | ds = list(decorator) kw = CLASS n = NAME args = class_args COLON b = block
+    { let s = $startpos(kw) in ignore kw;
+      let (bases, kws) = args in
+      compound (ClassDef { cname = n; bases; keywords = kws; cbody = b; cdecorators = ds }) s $endpos }
+
+class_args:
+  | { ([], []) }
+  | LPAR RPAR { ([], []) }
+  | LPAR a = arglist RPAR { split_args (loc $startpos $endpos) a }
+
+decorator:
+  | AT e = namedexpr_test NEWLINE { e }
+
+if_stmt:
+  | IF t = namedexpr_test COLON b = block rest = elif_chain
+    { compound (If (t, b, rest)) $startpos $endpos }
+
+elif_chain:
+  | { [] }
+  | ELSE COLON b = block { b }
+  | ELIF t = namedexpr_test COLON b = block rest = elif_chain
+    { [ compound (If (t, b, rest)) $startpos $endpos ] }
+
+handler:
+  | EXCEPT COLON b = block { { htype = None; hname = None; hbody = b; hloc = loc $startpos $endpos } }
+  | EXCEPT t = test n = preceded(AS, NAME)? COLON b = block
+    { { htype = Some t; hname = n; hbody = b; hloc = loc $startpos $endpos } }
+
+with_item:
+  | e = test v = preceded(AS, star_target)?
+    { (match e.desc with
+       | Tuple _ when v = None && e.loc.col = $startpos.Lexing.pos_cnum ->
+         raise (Diag.Error (e.loc, "a parenthesized with statement is not supported"))
+       | _ -> ());
+      { context_expr = e; optional_vars = v } }
+
+star_target:
+  | e = expr { e }
+
+params:
+  | { [] }
+  | ps = param_list { ps }
+
+param_list:
+  | p = param { [ p ] }
+  | p = param COMMA { [ p ] }
+  | p = param COMMA rest = param_list { p :: rest }
+
+param:
+  | a = typed_arg d = preceded(EQUAL, test)? { P_plain (a, d) }
+  | SLASH { P_slash }
+  | STAR { P_star }
+  | STAR a = typed_arg { P_vararg a }
+  | DSTAR a = typed_arg { P_kwarg a }
+
+typed_arg:
+  | n = NAME t = preceded(COLON, test)? { { name = n; annotation = t; aloc = loc $startpos $endpos } }
+
+lambda_params:
+  | p = lambda_param { [ p ] }
+  | p = lambda_param COMMA { [ p ] }
+  | p = lambda_param COMMA rest = lambda_params { p :: rest }
+
+lambda_param:
+  | a = plain_arg d = preceded(EQUAL, test)? { P_plain (a, d) }
+  | SLASH { P_slash }
+  | STAR { P_star }
+  | STAR a = plain_arg { P_vararg a }
+  | DSTAR a = plain_arg { P_kwarg a }
+
+plain_arg:
+  | n = NAME { { name = n; annotation = None; aloc = loc $startpos $endpos } }
+
+/* -- expressions ------------------------------------------------------------------ */
+
+elem:
+  | e = test { e }
+  | e = star_expr { e }
+
+elems:
+  | e = elem { [ e ] }
+  | e = elem COMMA { [ e ] }
+  | e = elem COMMA rest = elems { e :: rest }
+
+testlist_star_expr:
+  | e = elem { e }
+  | e = elem COMMA { tuple [ e ] $startpos $endpos }
+  | e = elem COMMA rest = elems { tuple (e :: rest) $startpos $endpos }
+
+star_expr:
+  | STAR e = expr { mk (Starred e) (loc $startpos $endpos) }
+
+expr_or_star:
+  | e = expr { e }
+  | e = star_expr { e }
+
+exprlist_rest:
+  | e = expr_or_star { [ e ] }
+  | e = expr_or_star COMMA { [ e ] }
+  | e = expr_or_star COMMA rest = exprlist_rest { e :: rest }
+
+exprlist:
+  | e = expr_or_star { e }
+  | e = expr_or_star COMMA { tuple [ e ] $startpos $endpos }
+  | e = expr_or_star COMMA rest = exprlist_rest { tuple (e :: rest) $startpos $endpos }
+
+yield_expr:
+  | YIELD { mk (Yield None) (loc $startpos $endpos) }
+  | YIELD FROM e = test { mk (YieldFrom e) (loc $startpos $endpos) }
+  | YIELD e = testlist_star_expr { mk (Yield (Some e)) (loc $startpos $endpos) }
+
+namedexpr_test:
+  | e = test { e }
+  | n = NAME COLONEQUAL v = test
+    { mk (NamedExpr (mk (Name n) (loc $startpos(n) $endpos(n)), v)) (loc $startpos $endpos) }
+
+test:
+  | e = or_test { e }
+  | b = or_test IF t = or_test ELSE o = test { mk (IfExp (t, b, o)) (loc $startpos $endpos) }
+  | LAMBDA ps = loption(lambda_params) COLON b = test
+    { mk (Lambda (build_arguments (loc $startpos $endpos) ps, b)) (loc $startpos $endpos) }
+
+test_nocond:
+  | e = or_test { e }
+
+or_test:
+  | e = and_test { e }
+  | e = and_test rest = nonempty_list(preceded(OR, and_test)) { mk (BoolOp (Or, e :: rest)) (loc $startpos $endpos) }
+
+and_test:
+  | e = not_test { e }
+  | e = not_test rest = nonempty_list(preceded(AND, not_test)) { mk (BoolOp (And, e :: rest)) (loc $startpos $endpos) }
+
+not_test:
+  | NOT e = not_test { mk (UnaryOp (Not, e)) (loc $startpos $endpos) }
+  | e = comparison { e }
+
+comparison:
+  | e = expr { e }
+  | e = expr rest = nonempty_list(pair(comp_op, expr))
+    { mk (Compare (e, List.map fst rest, List.map snd rest)) (loc $startpos $endpos) }
+
+comp_op:
+  | LESS { Lt }
+  | GREATER { Gt }
+  | EQEQ { Eq }
+  | GREATEREQ { GtE }
+  | LESSEQ { LtE }
+  | NOTEQ { NotEq }
+  | IN { In }
+  | NOT IN { NotIn }
+  | IS { Is }
+  | IS NOT { IsNot }
+
+expr:
+  | a = expr VBAR b = expr { mk (BinOp (a, BitOr, b)) (loc $startpos $endpos) }
+  | a = expr CIRCUMFLEX b = expr { mk (BinOp (a, BitXor, b)) (loc $startpos $endpos) }
+  | a = expr AMPER b = expr { mk (BinOp (a, BitAnd, b)) (loc $startpos $endpos) }
+  | a = expr LSHIFT b = expr { mk (BinOp (a, LShift, b)) (loc $startpos $endpos) }
+  | a = expr RSHIFT b = expr { mk (BinOp (a, RShift, b)) (loc $startpos $endpos) }
+  | a = expr PLUS b = expr { mk (BinOp (a, Add, b)) (loc $startpos $endpos) }
+  | a = expr MINUS b = expr { mk (BinOp (a, Sub, b)) (loc $startpos $endpos) }
+  | a = expr STAR b = expr { mk (BinOp (a, Mult, b)) (loc $startpos $endpos) }
+  | a = expr SLASH b = expr { mk (BinOp (a, Div, b)) (loc $startpos $endpos) }
+  | a = expr PERCENT b = expr { mk (BinOp (a, Mod, b)) (loc $startpos $endpos) }
+  | a = expr DSLASH b = expr { mk (BinOp (a, FloorDiv, b)) (loc $startpos $endpos) }
+  | a = expr AT b = expr { mk (BinOp (a, MatMult, b)) (loc $startpos $endpos) }
+  | a = expr DSTAR b = expr { mk (BinOp (a, Pow, b)) (loc $startpos $endpos) }
+  | MINUS e = expr %prec UNARY { mk (UnaryOp (USub, e)) (loc $startpos $endpos) }
+  | PLUS e = expr %prec UNARY { mk (UnaryOp (UAdd, e)) (loc $startpos $endpos) }
+  | TILDE e = expr %prec UNARY { mk (UnaryOp (Invert, e)) (loc $startpos $endpos) }
+  | e = primary { e }
+
+primary:
+  | e = atom { e }
+  | f = primary LPAR a = loption(arglist) RPAR
+    { let (pos, kws) = split_args (loc $startpos $endpos) a in mk (Call (f, pos, kws)) (loc $startpos $endpos) }
+  | f = primary lp = LPAR g = test c = comp_for rp = RPAR
+    { ignore lp; ignore rp;
+      mk (Call (f, [ mk (GeneratorExp (g, c)) (loc $startpos(lp) $endpos(rp)) ], [])) (loc $startpos $endpos) }
+  | v = primary LSQB s = subscriptlist RSQB { mk (Subscript (v, s)) (loc $startpos $endpos) }
+  | v = primary DOT n = NAME { mk (Attribute (v, n)) (loc $startpos $endpos) }
+
+arglist:
+  | a = argument { [ a ] }
+  | a = argument COMMA { [ a ] }
+  | a = argument COMMA rest = arglist { a :: rest }
+
+argument:
+  | e = test { A_pos e }
+  | n = NAME EQUAL v = test { A_kw { arg = Some n; value = v; kloc = loc $startpos $endpos } }
+  | STAR e = test { A_pos (mk (Starred e) (loc $startpos $endpos)) }
+  | DSTAR e = test { A_kw { arg = None; value = e; kloc = loc $startpos $endpos } }
+  | n = NAME COLONEQUAL v = test
+    { A_pos (mk (NamedExpr (mk (Name n) (loc $startpos(n) $endpos(n)), v)) (loc $startpos $endpos)) }
+
+subscriptlist:
+  | s = subscript { s }
+  | s = subscript COMMA { tuple [ s ] $startpos $endpos }
+  | s = subscript COMMA rest = subscript_rest { tuple (s :: rest) $startpos $endpos }
+
+subscript_rest:
+  | s = subscript { [ s ] }
+  | s = subscript COMMA { [ s ] }
+  | s = subscript COMMA rest = subscript_rest { s :: rest }
+
+subscript:
+  | e = test { e }
+  | e = star_expr { e }
+  | lo = test COLON r = slice_rest { let (hi, step) = r in mk (Slice (Some lo, hi, step)) (loc $startpos $endpos) }
+  | COLON r = slice_rest { let (hi, step) = r in mk (Slice (None, hi, step)) (loc $startpos $endpos) }
+
+slice_rest:
+  | { (None, None) }
+  | hi = test { (Some hi, None) }
+  | COLON { (None, None) }
+  | hi = test COLON { (Some hi, None) }
+  | COLON step = test { (None, Some step) }
+  | hi = test COLON step = test { (Some hi, Some step) }
+
+atom:
+  | n = NAME { mk (Name n) (loc $startpos $endpos) }
+  | c = NUMBER { mk (Constant c) (loc $startpos $endpos) }
+  | ss = nonempty_list(string) { join_strings ss (loc $startpos $endpos) }
+  | ELLIPSIS { mk (Constant Ellipsis) (loc $startpos $endpos) }
+  | NONE { mk (Constant None_) (loc $startpos $endpos) }
+  | TRUE { mk (Constant (Bool true)) (loc $startpos $endpos) }
+  | FALSE { mk (Constant (Bool false)) (loc $startpos $endpos) }
+  | LPAR RPAR { tuple [] $startpos $endpos }
+  | LPAR e = yield_expr RPAR { e }
+  | LPAR e = namedexpr_test RPAR { e }
+  | LPAR e = elem COMMA RPAR { tuple [ e ] $startpos $endpos }
+  | LPAR e = elem COMMA rest = elems RPAR { tuple (e :: rest) $startpos $endpos }
+  | LPAR e = star_expr RPAR { e }
+  | LPAR g = namedexpr_test c = comp_for RPAR { mk (GeneratorExp (g, c)) (loc $startpos $endpos) }
+  | LSQB RSQB { mk (List []) (loc $startpos $endpos) }
+  | LSQB es = list_elems RSQB { mk (List es) (loc $startpos $endpos) }
+  | LSQB g = namedexpr_test c = comp_for RSQB { mk (ListComp (g, c)) (loc $startpos $endpos) }
+  | LBRACE RBRACE { mk (Dict ([], [])) (loc $startpos $endpos) }
+  | LBRACE es = list_elems RBRACE { mk (Set es) (loc $startpos $endpos) }
+  | LBRACE g = namedexpr_test c = comp_for RBRACE { mk (SetComp (g, c)) (loc $startpos $endpos) }
+  | LBRACE kvs = dict_items RBRACE
+    { mk (Dict (List.map fst kvs, List.map snd kvs)) (loc $startpos $endpos) }
+  | LBRACE k = test COLON v = test c = comp_for RBRACE { mk (DictComp (k, v, c)) (loc $startpos $endpos) }
+
+list_elems:
+  | e = list_elem { [ e ] }
+  | e = list_elem COMMA { [ e ] }
+  | e = list_elem COMMA rest = list_elems { e :: rest }
+
+list_elem:
+  | e = namedexpr_test { e }
+  | e = star_expr { e }
+
+dict_items:
+  | kv = dict_item { [ kv ] }
+  | kv = dict_item COMMA { [ kv ] }
+  | kv = dict_item COMMA rest = dict_items { kv :: rest }
+
+dict_item:
+  | k = test COLON v = test { (Some k, v) }
+  | DSTAR v = expr { (None, v) }
+
+string:
+  | s = STRING { `S s }
+  | f = FSTRING { `F f }
+
+comp_for:
+  | FOR t = exprlist IN it = or_test ifs = list(preceded(IF, test_nocond)) rest = loption(comp_for)
+    { { target = t; iter = it; ifs } :: rest }

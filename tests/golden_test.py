@@ -1,0 +1,57 @@
+"""Golden C++ (specification 8): the generated files for small programs that
+each exercise one part of the lowering (tests/cases: integers, evaluation order,
+errors, generators, classes, locals, visibility) and the host API tests, checked
+in so that a change to the compiler shows as a diff in review.
+
+    python tests/golden_test.py            # compare
+    python tests/golden_test.py --update   # rewrite tests/golden/
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GOLDEN = ROOT / "tests" / "golden"
+
+PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
+            + ["tests/hosts/reentry/reentry.py", "tests/hosts/counter/tally.py"])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--update", action="store_true")
+    args = ap.parse_args()
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for source in PROGRAMS:
+            program = Path(source).stem
+            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp]
+            subprocess.run(cmd, check=True, capture_output=True)
+            for suffix in (".cppm", "_main.cpp", ".snkmap"):
+                if not Path(tmp, program + suffix).exists():
+                    continue   # a hand-written main (build(main=...))
+                got = Path(tmp, program + suffix).read_bytes()
+                golden = GOLDEN / (program + suffix)
+                if args.update:
+                    GOLDEN.mkdir(parents=True, exist_ok=True)
+                    golden.write_bytes(got)
+                elif not golden.exists() or golden.read_bytes() != got:
+                    failed += 1
+                    old = golden.read_text(encoding="utf-8").splitlines() if golden.exists() else []
+                    diff = difflib.unified_diff(old, got.decode("utf-8").splitlines(), str(golden), "generated", lineterm="")
+                    print("\n".join(list(diff)[:60]))
+    if args.update:
+        print(f"updated {GOLDEN}")
+        return 0
+    print("golden files equal" if not failed else f"{failed} golden file(s) differ (run with --update if intended)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

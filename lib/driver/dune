@@ -1,0 +1,3 @@
+(library
+ (name driver)
+ (libraries syntax hir semantic cppgen lowering unix str yojson))

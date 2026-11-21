@@ -1,0 +1,119 @@
+(* The snakehead command: check, cpp, build, run (specification 7.6). *)
+
+let usage =
+  {|usage: snakehead COMMAND FILE [options]
+
+  check FILE         parse and check; compare the tree with CPython's ast when python is present
+  cpp FILE           write FILE's C++ module, entry point and source map (-o DIR, default .)
+  build FILE         compile to an executable (in DIR/<toolchain>/, -o DIR, default build)
+  run FILE [-- ARGS] build, then run with ARGS
+  parse --dump FILE  print the normalised syntax tree (the parser's differential test)
+  stubgen [FILE.snkstub ...] [--check]
+                     generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
+
+options:
+  --project FILE     the project file (default: snakehead.build found upward from FILE)
+  --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc
+  --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
+  --no-debug         build without debug information (fault reports then lack the Python line)
+  --no-ast-compare   check without comparing with CPython's ast
+|}
+
+type opts = {
+  mutable file : string option;
+  mutable out : string option;
+  mutable cc : string;
+  mutable runtime : string option;
+  mutable debug : bool;
+  mutable ast_compare : bool;
+  mutable args : string list;
+  mutable project : string option;
+}
+
+let parse_opts args =
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; args = []; project = None } in
+  let rec go = function
+    | [] -> ()
+    | "--" :: rest -> o.args <- rest
+    | "-o" :: d :: rest -> o.out <- Some d; go rest
+    | "--project" :: p :: rest -> o.project <- Some p; go rest
+    | "--cc" :: c :: rest -> o.cc <- c; go rest
+    | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
+    | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
+    | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
+    | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+  in
+  go args;
+  o
+
+let toolchain o ~build_dir =
+  match String.split_on_char '=' o.cc with
+  | [ "clang" ] -> Driver.Toolchain.clang ~debug:o.debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~debug:o.debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~debug:o.debug ()
+  | _ -> failwith ("unknown toolchain " ^ o.cc)
+
+let () =
+  let argv = Array.to_list Sys.argv in
+  let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
+  if cmd = "parse" then begin
+    match rest with
+    | [ "--dump"; file ] -> (
+      try print_endline (Syntax.Dump.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file file))); exit 0
+      with Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1)
+    | _ -> prerr_string usage; exit 2
+  end;
+  if cmd = "stubgen" then begin
+    (* snakehead stubgen [FILE.snkstub ...] [--check] [--project FILE] [--cc clang[=PATH]] *)
+    let files = List.filter (fun a -> Filename.check_suffix a ".snkstub") rest in
+    let rest' = List.filter (fun a -> not (Filename.check_suffix a ".snkstub") && a <> "--check") rest in
+    let o = parse_opts rest' in
+    let check = List.mem "--check" rest in
+    try
+      let specs =
+        if files <> [] then List.map Semantic.Project.read_snkstub files
+        else
+          let proj = match o.project with
+            | Some p -> Semantic.Project.read p
+            | None -> (match Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py") with
+                | Some p -> Semantic.Project.read p
+                | None -> failwith "no .snkstub files given and no snakehead.build found") in
+          proj.stubs
+      in
+      let build_dir = Option.value o.out ~default:"build" in
+      let t = toolchain o ~build_dir in
+      exit (if Driver.Build.stubgen t ?runtime:o.runtime ~build_dir ~check specs > 0 then 1 else 0)
+    with
+    | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
+    | Failure msg -> prerr_endline ("snakehead: " ^ msg); exit 1
+  end;
+  let o = parse_opts rest in
+  let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
+  try
+    let project = Semantic.Project.load ?project:o.project file in
+    match cmd with
+    | "check" ->
+      (* the lowering too: some constructs are rejected only there *)
+      ignore (Lowering.Decls.lower_module ~hand_written_main:true (Semantic.Front.load ~project file));
+      (if o.ast_compare then
+         let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
+         match Driver.Astcheck.compare ~root file with
+         | Driver.Astcheck.Same -> ()
+         | Driver.Astcheck.Different d -> prerr_endline (file ^ ": the tree differs from CPython's ast\n  " ^ d); exit 1
+         | Driver.Astcheck.Unavailable why -> prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")"));
+      print_endline (file ^ ": ok")
+    | "cpp" ->
+      let g = Driver.Build.generate ~project file in
+      let cppm, main_cpp, smap = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      List.iter print_endline ([ cppm ] @ Option.to_list main_cpp @ [ smap ])
+    | "build" | "run" ->
+      let build_dir = Option.value o.out ~default:"build" in
+      let t = toolchain o ~build_dir in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~build_dir file in
+      if cmd = "build" then print_endline exe
+      else exit (Driver.Toolchain.run exe o.args)
+    | _ -> prerr_string usage; exit 2
+  with
+  | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+  | Failure msg -> prerr_endline ("snakehead: " ^ msg); exit 1

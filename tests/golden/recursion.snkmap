@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file recursion.cppm recursion.py
+19 5 class Tree:
+25 6 def __init__(self, depth: int) -> None:
+28 11 def size(self) -> int:
+31 12 n = 1
+32 13 left = self.left
+33 14 if left is not None:
+34 15 n += left.size()
+36 16 right = self.right
+37 17 if right is not None:
+38 18 n += right.size()
+40 19 return n
+46 22 def build(depth: int) -> Tree:
+49 23 t = Tree(depth)
+50 24 if depth > 0:
+51 25 t.left = build(depth - 1)
+52 26 t.right = build(depth - 1)
+54 27 return t
+58 30 def fib(n: int) -> int:
+61 31 if n < 2:
+62 32 return n
+64 33 return fib(n - 1) + fib(n - 2)
+68 36 def is_even(n: int) -> bool:
+71 37 if n == 0:
+72 38 return True
+74 39 return is_odd(n - 1)
+78 42 def is_odd(n: int) -> bool:
+81 43 if n == 0:
+82 44 return False
+84 45 return is_even(n - 1)
+88 48 def square(n: int) -> int:
+90 49 return n * n
+94 52 def main() -> None:
+96 53 print(fib(20), is_even(10), is_odd(7), square(9))
+97 54 print(build(6).size())

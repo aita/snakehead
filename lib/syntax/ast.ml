@@ -1,0 +1,127 @@
+(* The syntax tree: the part of Python's grammar the subset needs, shaped like
+   CPython's `ast` so that the two can be compared (tests/parser). Columns are
+   byte offsets from the start of the line, as in CPython. *)
+
+type loc = { line : int; col : int; end_line : int; end_col : int }
+
+let no_loc = { line = 0; col = 0; end_line = 0; end_col = 0 }
+
+let span a b = { line = a.line; col = a.col; end_line = b.end_line; end_col = b.end_col }
+
+type constant =
+  | Int of string  (** the literal as written, without underscores *)
+  | Float of float * string  (** the value, and the literal as written *)
+  | Imag of float
+  | Str of string  (** UTF-8 *)
+  | Bytes of string
+  | Bool of bool
+  | None_
+  | Ellipsis
+
+type boolop = And | Or
+
+type binop =
+  | Add | Sub | Mult | MatMult | Div | Mod | Pow | LShift | RShift
+  | BitOr | BitXor | BitAnd | FloorDiv
+
+type unaryop = Invert | Not | UAdd | USub
+
+type cmpop = Eq | NotEq | Lt | LtE | Gt | GtE | Is | IsNot | In | NotIn
+
+type expr = { desc : expr_desc; loc : loc }
+
+and expr_desc =
+  | BoolOp of boolop * expr list
+  | NamedExpr of expr * expr
+  | BinOp of expr * binop * expr
+  | UnaryOp of unaryop * expr
+  | Lambda of arguments * expr
+  | IfExp of expr * expr * expr  (** test, body, orelse *)
+  | Dict of expr option list * expr list
+  | Set of expr list
+  | ListComp of expr * comprehension list
+  | SetComp of expr * comprehension list
+  | DictComp of expr * expr * comprehension list
+  | GeneratorExp of expr * comprehension list
+  | Yield of expr option
+  | YieldFrom of expr
+  | Compare of expr * cmpop list * expr list
+  | Call of expr * expr list * keyword list
+  | FormattedValue of expr * int * expr option  (** value, conversion, format spec *)
+  | JoinedStr of expr list
+  | Constant of constant
+  | Attribute of expr * string
+  | Subscript of expr * expr
+  | Starred of expr
+  | Name of string
+  | List of expr list
+  | Tuple of expr list
+  | Slice of expr option * expr option * expr option
+
+and comprehension = { target : expr; iter : expr; ifs : expr list }
+
+and keyword = { arg : string option; value : expr; kloc : loc }
+
+and arguments = {
+  posonlyargs : arg list;
+  args : arg list;
+  vararg : arg option;
+  kwonlyargs : arg list;
+  kw_defaults : expr option list;
+  kwarg : arg option;
+  defaults : expr list;
+}
+
+and arg = { name : string; annotation : expr option; aloc : loc }
+
+type alias = { aname : string; asname : string option; alias_loc : loc }
+
+type stmt = { s : stmt_desc; sloc : loc }
+
+and stmt_desc =
+  | FunctionDef of funcdef
+  | ClassDef of classdef
+  | Return of expr option
+  | Delete of expr list
+  | Assign of expr list * expr
+  | AugAssign of expr * binop * expr
+  | AnnAssign of expr * expr * expr option * bool  (** target, annotation, value, simple *)
+  | For of expr * expr * stmt list * stmt list
+  | While of expr * stmt list * stmt list
+  | If of expr * stmt list * stmt list
+  | With of withitem list * stmt list
+  | Raise of expr option * expr option
+  | Try of stmt list * handler list * stmt list * stmt list
+  | Assert of expr * expr option
+  | Import of alias list
+  | ImportFrom of string option * alias list * int
+  | Global of string list
+  | Nonlocal of string list
+  | Expr of expr
+  | Pass
+  | Break
+  | Continue
+
+and funcdef = {
+  fname : string;
+  fargs : arguments;
+  body : stmt list;
+  decorators : expr list;
+  returns : expr option;
+}
+
+and classdef = {
+  cname : string;
+  bases : expr list;
+  keywords : keyword list;
+  cbody : stmt list;
+  cdecorators : expr list;
+}
+
+and withitem = { context_expr : expr; optional_vars : expr option }
+
+and handler = { htype : expr option; hname : string option; hbody : stmt list; hloc : loc }
+
+type module_ = { body : stmt list }
+
+let mk desc loc = { desc; loc }

@@ -1,0 +1,172 @@
+(* The project file `snakehead.build` and the stub generator's `.snkstub` files.
+   Both are Python syntax restricted to literals and a few known calls; they are
+   read by snakehead's own parser, never executed. Paths are relative to the file
+   that writes them. *)
+
+module A = Syntax.Ast
+
+let error = Syntax.Diag.error
+
+(* -- literal values ------------------------------------------------------------- *)
+
+type value =
+  | VStr of string
+  | VInt of int
+  | VBool of bool
+  | VNone
+  | VList of value list
+  | VDict of (string * value) list
+  | VCall of string * (string * value) list  (** a known constructor: function(...) *)
+
+let rec value (e : A.expr) : value =
+  match e.desc with
+  | A.Constant (A.Str s) -> VStr s
+  | A.Constant (A.Int s) -> VInt (int_of_string s)
+  | A.Constant (A.Bool b) -> VBool b
+  | A.Constant A.None_ -> VNone
+  | A.List xs | A.Tuple xs -> VList (List.map value xs)
+  | A.Dict (ks, vs) ->
+    VDict (List.map2 (fun (k : A.expr option) v ->
+        match k with
+        | Some { desc = A.Constant (A.Str s); _ } -> (s, value v)
+        | _ -> error e.loc "dictionary keys must be strings") ks vs)
+  | A.Call ({ desc = A.Name f; _ }, [], kws) -> VCall (f, keywords kws)
+  | _ -> error e.loc "only literals (strings, numbers, lists, dicts) are allowed here"
+
+and keywords (kws : A.keyword list) =
+  List.map (fun (k : A.keyword) ->
+      match k.arg with
+      | Some n -> (n, value k.value)
+      | None -> error k.kloc "** is not allowed here") kws
+
+(* Each statement of the file: (loc, function name, positional args, keywords). *)
+let calls path =
+  let src = Syntax.Parse.read_file path in
+  let m = Syntax.Parse.module_ src in
+  List.filter_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Constant (A.Str _); _ } -> None   (* a docstring *)
+      | A.Expr { desc = A.Call ({ desc = A.Name f; _ }, args, kws); loc } ->
+        Some (loc, f, List.map value args, keywords kws)
+      | _ -> error s.sloc "only calls such as build(...) are allowed in %s" (Filename.basename path)) m.body
+
+let str loc what = function VStr s -> s | _ -> error loc "%s must be a string" what
+let strs loc what = function VList xs -> List.map (str loc what) xs | VStr s -> [ s ] | _ -> error loc "%s must be a list of strings" what
+let bool_ loc what = function VBool b -> b | _ -> error loc "%s must be True or False" what
+
+let resolve dir p = if Filename.is_relative p then Filename.concat dir p else p
+
+(* -- .snkstub -------------------------------------------------------------------- *)
+
+type fnspec = { reenters : bool; rename : string option }
+
+type stubspec = {
+  spfile : string;
+  header : string option;
+  module_interface : string option;
+  output : string;
+  module_name : string;
+  namespace : string option;
+  clang_args : string list;
+  exclude : string list;
+  functions : (string * fnspec) list;
+}
+
+let read_snkstub path : stubspec =
+  let dir = Filename.dirname path in
+  match calls path with
+  | [ (loc, "stubgen", [], kws) ] ->
+    let get k = List.assoc_opt k kws in
+    let req k = match get k with Some v -> v | None -> error loc "stubgen(...) needs %s=" k in
+    List.iter (fun (k, _) ->
+        if not (List.mem k [ "header"; "module_interface"; "output"; "module"; "namespace"; "clang_args"; "exclude"; "functions" ])
+        then error loc "unknown stubgen argument %s" k) kws;
+    let header = Option.map (fun v -> resolve dir (str loc "header" v)) (get "header") in
+    let module_interface = Option.map (fun v -> resolve dir (str loc "module_interface" v)) (get "module_interface") in
+    if (header = None) = (module_interface = None) then error loc "stubgen(...) needs header= or module_interface=, not both";
+    let functions =
+      match get "functions" with
+      | None -> []
+      | Some (VDict kvs) ->
+        List.map (fun (name, v) ->
+            match v with
+            | VCall ("function", ks) ->
+              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "name" ]) then error loc "unknown function argument %s" k) ks;
+              (name, { reenters = (match List.assoc_opt "reenters" ks with Some b -> bool_ loc "reenters" b | None -> false);
+                       rename = Option.map (str loc "name") (List.assoc_opt "name" ks) })
+            | _ -> error loc "functions values must be function(...)") kvs
+      | Some _ -> error loc "functions= must be a dict"
+    in
+    { spfile = path; header; module_interface;
+      output = resolve dir (str loc "output" (req "output"));
+      module_name = str loc "module" (req "module");
+      namespace = Option.map (str loc "namespace") (get "namespace");
+      clang_args = (match get "clang_args" with Some v -> strs loc "clang_args" v | None -> []);
+      exclude = (match get "exclude" with Some v -> strs loc "exclude" v | None -> []);
+      functions }
+  | [] -> error A.no_loc "%s: expected one stubgen(...) call" path
+  | (loc, _, _, _) :: _ -> error loc "a .snkstub file holds exactly one stubgen(...) call"
+
+(* -- snakehead.build ---------------------------------------------------------------- *)
+
+type t = {
+  pfile : string option;
+  entry : string option;  (** the C++ function the generated main calls *)
+  main : string option;  (** a hand-written translation unit with main() instead *)
+  sources : string list;  (** host C++: module interfaces first, then the rest, as listed *)
+  stubs : stubspec list;
+}
+
+let empty = { pfile = None; entry = None; main = None; sources = []; stubs = [] }
+
+let read path : t =
+  let dir = Filename.dirname path in
+  let p = ref { empty with pfile = Some path } in
+  let seen_build = ref false in
+  List.iter (fun (loc, f, args, kws) ->
+      match f with
+      | "build" ->
+        if !seen_build then error loc "build(...) may appear only once";
+        seen_build := true;
+        if args <> [] then error loc "build(...) takes keyword arguments";
+        List.iter (fun (k, v) ->
+            match k with
+            | "entry" -> p := { !p with entry = Some (str loc "entry" v) }
+            | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
+            | _ -> error loc "unknown build argument %s" k) kws;
+        if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both"
+      | "sources" ->
+        if kws <> [] then error loc "sources(...) takes file names";
+        p := { !p with sources = !p.sources @ List.map (fun v -> resolve dir (str loc "a source" v)) args }
+      | "stubgen_files" ->
+        if kws <> [] then error loc "stubgen_files(...) takes file names";
+        let files = List.map (fun v -> resolve dir (str loc "a .snkstub file" v)) args in
+        p := { !p with stubs = !p.stubs @ List.map read_snkstub files }
+      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files)" f) (calls path);
+  (* one stub file per Python module *)
+  let rec dups = function
+    | [] -> ()
+    | s :: rest ->
+      (match List.find_opt (fun o -> o.module_name = s.module_name) rest with
+       | Some o -> failwith (Printf.sprintf "module %s is generated by both %s and %s" s.module_name s.spfile o.spfile)
+       | None -> ());
+      dups rest
+  in
+  dups !p.stubs;
+  !p
+
+(* snakehead.build in the source's directory or above it. *)
+let find_for source =
+  let rec up d =
+    let cand = Filename.concat d "snakehead.build" in
+    if Sys.file_exists cand then Some cand
+    else
+      let parent = Filename.dirname d in
+      if parent = d then None else up parent
+  in
+  let dir = Filename.dirname source in
+  up (if Filename.is_relative dir then Filename.concat (Sys.getcwd ()) dir else dir)
+
+let load ?project source = match (match project with Some p -> Some p | None -> find_for source) with
+  | Some f -> read f
+  | None -> empty

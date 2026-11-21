@@ -1,0 +1,101 @@
+"""The corpus, compiled by snakehead, against CPython (specification 8).
+
+    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--snakehead PATH]
+
+Builds every corpus program and tests/cases/* with `snakehead build` for each toolchain (default:
+clang++ on PATH, the clang 23 install if present, MSVC if found) and checks
+that its stdout, exit status and the type of an uncaught exception equal
+CPython's for the same arguments.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build" / "corpus"
+
+# (name, the file CPython runs, the file snakehead builds, arguments). A file under a
+# directory with a snakehead.build is built as that project says (host APIs, main).
+PROGRAMS = [
+    ("aobench", "corpus/aobench.py", "corpus/aobench.py", ["16", "1"]),
+    ("paths", "corpus/paths.py", "corpus/paths.py", []),
+    # a host API from a header (tests/hosts/counter)
+    ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),
+]
+
+# the feature programs of the golden C++ (tests/cases), run without arguments
+PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
+             for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
+
+CLANG23 = Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "llvm-23.1.6", "LLVM", "bin", "clang++.exe")
+
+
+def exception_type(stderr: str) -> str:
+    lines = [ln for ln in stderr.strip().splitlines() if ln and not ln.startswith(" ")]
+    if not any(ln.startswith("Traceback") for ln in lines):
+        return ""
+    return lines[-1].split(":")[0]
+
+
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def default_toolchains() -> list[str]:
+    out = []
+    if shutil.which("clang++"):
+        out.append("clang")
+    if CLANG23.exists():
+        out.append(f"clang={CLANG23}")
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                   "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if vswhere.exists():
+        out.append("msvc")
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--cc", action="append", default=[])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    args = ap.parse_args()
+    toolchains = args.cc or default_toolchains()
+    rows = ["| program | toolchain | stdout | exit status | exception |", "|---|---|---|---|---|"]
+    ok = True
+    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")):
+        r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
+        if r.returncode != 0:
+            ok = False
+            print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
+    for program, py_file, snakehead_file, pargs in PROGRAMS:
+        py = run([sys.executable, str(ROOT / py_file), *pargs])
+        for cc in toolchains:
+            label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
+            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(BUILD / label.replace(" ", "-"))]
+            b = run(cmd)
+            if b.returncode != 0:
+                ok = False
+                rows.append(f"| {program} | {label} | BUILD FAILED | | |")
+                sys.stderr.write(b.stdout + b.stderr)
+                continue
+            exe = b.stdout.strip().splitlines()[-1]
+            r = run([exe, *pargs])
+            same = (r.stdout == py.stdout, r.returncode == py.returncode,
+                    exception_type(r.stderr) == exception_type(py.stderr))
+            ok = ok and all(same)
+            exc = exception_type(py.stderr) or "none"
+            rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
+                        f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
+                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) |")
+    print("\n".join(rows))
+    print("\nAll equal." if ok else "\n**Differences found.**")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

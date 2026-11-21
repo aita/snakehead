@@ -1,0 +1,249 @@
+(* The HIR: the checked program. Names are resolved (locals, fields, methods,
+   functions, builtins), calls carry their arguments in parameter order with
+   defaults filled in, conversions are explicit, and every statement has a
+   stable node id that the source map is written from (specification 7.3). *)
+
+type loc = Syntax.Ast.loc
+
+(* -- types ------------------------------------------------------------------------ *)
+
+type ty =
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TNone
+  | TList of ty
+  | TTuple of ty list
+  | TClass of cls
+  | TOptional of ty  (** T | None, T a reference type *)
+  | TIter of ty  (** Iterator[T]: a generator *)
+  | TExcType  (** type[BaseException] (only in __exit__) *)
+  | TTraceback  (** types.TracebackType (only in __exit__) *)
+
+and cls = {
+  cname : string;
+  cloc : loc;
+  cbuiltin : bool;  (** BaseException, Exception *)
+  chost : string option;  (** a host class (from a stub): its C++ name *)
+  mutable base : cls option;
+  mutable dataclass : bool;
+  mutable frozen : bool;
+  mutable value : bool;  (** a frozen dataclass of value fields: a C++ value struct *)
+  mutable fields : field list;
+  mutable methods : meth list;
+  mutable fields_done : bool;
+  mutable decorators : loc list;  (** for the definition comment *)
+  mutable doc : string option;
+  mutable printed : bool;  (** printed or formatted somewhere: needs repr_() *)
+  mutable host_export : bool;
+}
+
+and field = {
+  fname : string;
+  fty : ty;
+  mutable fdefault : expr option;  (** dataclass default, or a constant initial value *)
+  floc : loc;
+}
+
+and meth = {
+  mname : string;
+  mcls : cls;
+  msig : signature;
+  mutable mbody : stmt list;
+  mloc : loc;
+  mdoc : string option;
+  mast : Syntax.Ast.funcdef;
+  mutable mraises : cls list;
+  mutable mfaults : bool;
+  mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
+  mutable moverrides : meth list;  (** the methods of subclasses that override it *)
+}
+
+and signature = { params : param list; ret : ty }
+
+and param = { pname : string; pty : ty; pdefault : expr option; pvar : var }
+
+(* -- variables -------------------------------------------------------------------- *)
+
+and var = {
+  vname : string;
+  vty : ty;
+  vid : int;
+  mutable raw : bool;  (** a range()-proven counter: std::int64_t *)
+  mutable cname_ : string;  (** its C++ name *)
+}
+
+(* -- functions -------------------------------------------------------------------- *)
+
+and func = {
+  name : string;
+  fsig : signature;
+  mutable body : stmt list;
+  floc_ : loc;
+  fdoc : string option;
+  fast : Syntax.Ast.funcdef;
+  generator : ty option;  (** the element type of a generator *)
+  mutable locals : var list;
+  mutable raises : cls list;
+  mutable faults : bool;
+  extern : extern option;  (** a host function *)
+}
+
+and extern = { cpp : string; reenters : bool }
+
+(* -- expressions ------------------------------------------------------------------ *)
+
+and expr = { e : edesc; ty : ty; loc : loc }
+
+and edesc =
+  | Int of int64
+  | Float of float * string  (** value and the literal as written *)
+  | Bool of bool
+  | Str of string
+  | None_
+  | Local of var
+  | Const of const
+  | Self
+  | Field of expr * cls * field
+  | Call of callee * expr list * int list
+      (** arguments in parameter order; their evaluation order (source order) *)
+  | Arith of Syntax.Ast.binop * expr * expr  (** int or float operands, same type *)
+  | Neg of expr
+  | Not of expr
+  | Compare of Syntax.Ast.cmpop * expr * expr
+  | Chain of expr list * Syntax.Ast.cmpop list  (** a < b < c *)
+  | And of expr list
+  | Or of expr list
+  | IfExp of expr * expr * expr
+  | Index of expr * expr
+  | ListLit of expr list
+  | TupleLit of expr list
+  | Format of fpart list
+  | ToFloat of expr  (** an int used as a float *)
+  | Truth of expr  (** a non-bool condition *)
+  | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
+  | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
+
+and fpart = FLit of string | FValue of expr | FFixed of expr * int
+
+and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option }
+
+and callee =
+  | Func of func
+  | Method of meth  (** the receiver is the first argument *)
+  | Ctor of cls
+  | Builtin of builtin
+
+and builtin =
+  | Print of bool  (** to stderr *)
+  | Len
+  | ParseInt
+  | FloatToInt
+  | Abs
+  | MathSqrt
+  | MathSin
+  | MathCos
+  | MathFabs
+  | RandomRandom
+  | RandomSeed
+  | PerfCounter
+  | Append  (** list.append: the list is the first argument *)
+
+(* -- statements ------------------------------------------------------------------- *)
+
+and stmt = { s : sdesc; id : int; sloc : loc }
+
+and sdesc =
+  | Assign of var * expr
+  | SetField of expr * cls * field * expr
+  | SetIndex of expr * expr * expr
+  | AugLocal of var * Syntax.Ast.binop * expr
+  | AugField of expr * cls * field * Syntax.Ast.binop * expr
+  | AugIndex of expr * expr * Syntax.Ast.binop * expr
+  | Unpack of var list * expr
+  | ExprStmt of expr
+  | If of expr * stmt list * stmt list
+  | While of expr * stmt list
+  | ForRange of var * expr * expr * int64 * stmt list  (** var, start, stop, step *)
+  | ForList of var * expr * stmt list
+  | ForIter of var * expr * stmt list  (** over a generator call *)
+  | Return of expr option
+  | Break
+  | Continue
+  | Pass
+  | Raise of expr option * var option  (** a new exception, or the handler's to re-raise *)
+  | Try of stmt list * handler list * stmt list * stmt list
+  | With of expr * var option * meth * meth * stmt list  (** manager, as, __enter__, __exit__ *)
+  | Yield of expr
+  | SuperInit  (** super().__init__() of a built-in base: nothing to do *)
+
+and handler = { htype : cls; hvar : var option; hbody : stmt list; hloc : loc }
+
+(* -- the module ------------------------------------------------------------------- *)
+
+type item = IClass of cls | IFunc of func | IConst of const
+
+(* Where a host API's C++ comes from. *)
+type host_import = HostHeader of string | HostModule of string
+
+type module_ = {
+  mod_name : string;
+  file : string;
+  source : string;
+  doc : string option;
+  items : item list;  (** in source order, only what is reachable *)
+  main : func option;
+  externs : func list;
+  host_imports : host_import list;
+  private_names : string list;  (** not exported from the C++ module *)
+  stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)
+}
+
+(* -- helpers ---------------------------------------------------------------------- *)
+
+let next_id = ref 0
+
+let fresh_id () =
+  incr next_id;
+  !next_id
+
+let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
+
+let rec ty_name = function
+  | TInt -> "int"
+  | TFloat -> "float"
+  | TBool -> "bool"
+  | TStr -> "str"
+  | TNone -> "None"
+  | TList t -> "list[" ^ ty_name t ^ "]"
+  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
+  | TClass c -> c.cname
+  | TOptional t -> ty_name t ^ " | None"
+  | TIter t -> "Iterator[" ^ ty_name t ^ "]"
+  | TExcType -> "type[BaseException]"
+  | TTraceback -> "TracebackType"
+
+let rec equal_ty a b =
+  match (a, b) with
+  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y -> equal_ty x y
+  | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
+  | TClass c, TClass d -> c == d
+  | _ -> a = b
+
+let is_value_ty = function
+  | TInt | TFloat | TBool -> true
+  | TClass c -> c.value
+  | _ -> false
+
+let rec find_method c name =
+  match List.find_opt (fun m -> m.mname = name) c.methods with
+  | Some m -> Some m
+  | None -> ( match c.base with Some b -> find_method b name | None -> None)
+
+let rec find_field c name =
+  match List.find_opt (fun f -> f.fname = name) c.fields with
+  | Some f -> Some f
+  | None -> ( match c.base with Some b -> find_field b name | None -> None)
+
+let mk e ty loc = { e; ty; loc }

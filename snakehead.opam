@@ -1,0 +1,19 @@
+opam-version: "2.0"
+name: "snakehead"
+version: "0.0.0"
+synopsis: "Snakehead: a compiler from a typed subset of Python to readable C++"
+description: """
+Experimental. Compiles a typed subset of Python to one C++20 module per Python
+module, against the snakehead runtime (runtime/). Specification: SPEC.md.
+"""
+maintainer: "aita"
+authors: "aita"
+license: "proprietary"
+depends: [
+  "ocaml" {>= "5.1"}
+  "dune" {>= "3.0"}
+  "menhir" {>= "20230608"}
+]
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]

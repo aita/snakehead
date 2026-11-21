@@ -1,0 +1,3 @@
+(library
+ (name lowering)
+ (libraries syntax hir semantic cppgen))

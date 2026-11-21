@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file order.cppm order.py
+22 12 class Counter:
+27 16 def bump(self, by: int) -> int:
+29 17 self.n += by
+30 18 return self.n
+36 21 class Empty(Exception):
+42 25 def trace(label: str, v: int) -> int:
+44 26 print("eval", label)
+45 27 return v
+49 30 def pair(first: int, second: int) -> int:
+51 31 return first * 10 + second
+55 34 def must(v: int) -> int:
+57 35 if v == 0:
+59 36 raise Empty()
+62 37 return v
+66 40 def main() -> None:
+69 41 print(pair(trace("a", 1), trace("b", 2)))
+73 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
+77 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
+81 44 c = Counter()
+83 45 c.n += c.bump(5)
+85 46 print("counter", c.n)
+87 47 print(0 < c.bump(1) < 20, c.n)
+89 48 try:
+92 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+100 50 print("ok", ok)
+103 52 print("empty")

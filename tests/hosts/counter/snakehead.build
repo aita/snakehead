@@ -1,0 +1,2 @@
+"""The counter test: a program against a host API from a header."""
+stubgen_files("counter.snkstub")

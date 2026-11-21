@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file classes.cppm classes.py
+29 16 class P:
+34 20 def __add__(self, o: "P") -> "P":
+34 21 return P(self.x + o.x, self.y + o.y)
+37 23 def norm1(self) -> float:
+37 24 return abs(self.x) + abs(self.y)
+42 28 class Item:
+58 33 class Box:
+64 34 def __init__(self, size: int) -> None:
+69 40 class Shelf:
+75 41 def __init__(self, n: int) -> None:
+77 42 self.boxes: list[Box] = []
+78 43 for i in range(n):
+79 44 self.boxes.append(Box(i + 1))
+81 45 self.total = n
+87 48 class Base:
+91 49 def __init__(self, tag: int) -> None:
+94 52 def describe(self) -> int:
+94 53 return self.tag * 10
+99 56 class Derived(Base):
+105 57 def twice(self) -> int:
+105 58 return self.describe() * 2
+110 61 class Cursor:
+115 65 def move(self, x: int) -> int:
+117 66 self.x += x
+118 67 return self.x
+124 70 def main() -> None:
+126 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+127 72 print(p.x, p.y, p.norm1())
+128 73 b = Box(3)
+129 74 b.items.append(Item(2))
+130 75 b.items.append(Item(5, 0.25))
+131 76 print(b.size, len(b.items), b.items[1], b.opened)
+132 77 s = Shelf(3)
+133 78 print(s.total, s.boxes[2].size)
+134 79 print(Derived(4).twice())
+135 80 c = Cursor()
+136 81 c.move(3)
+137 82 print(c.move(4))

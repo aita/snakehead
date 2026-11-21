@@ -1,0 +1,4 @@
+"""How the reentry test is built: the host module, its stub and the driver."""
+build(main="reentry_run.cpp")
+sources("host.cppm")
+stubgen_files("host.snkstub")

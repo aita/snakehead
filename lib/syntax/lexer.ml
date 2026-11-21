@@ -1,0 +1,495 @@
+(* The hand-written lexer: indentation (INDENT, DEDENT, NEWLINE), implicit line
+   joining inside brackets, numbers, strings with their escapes, and f-strings,
+   whose replacement fields are parsed as expressions through [fstring_hook]
+   (set by Parse) on the same source text, so their locations are right. *)
+
+open Parser
+
+type pos = { pline : int; pcol : int }
+
+type tok = { t : token; s : pos; e : pos }
+
+(* Parses src.[start, stop) as an expression; line and bol locate start. *)
+let fstring_hook : (string -> int -> int -> int -> int -> Ast.expr) ref =
+  ref (fun _ _ _ _ _ -> failwith "fstring_hook not set")
+
+type st = {
+  src : string;
+  stop : int;
+  expr_mode : bool;
+  mutable i : int;
+  mutable line : int;
+  mutable bol : int;
+  mutable depth : int;
+  mutable indents : int list;
+  mutable at_bol : bool;
+  mutable toks : tok list;
+  mutable last_end : pos;
+  mutable line_has_tokens : bool;
+}
+
+let pos st = { pline = st.line; pcol = st.i - st.bol }
+
+let loc_of a b = { Ast.line = a.pline; col = a.pcol; end_line = b.pline; end_col = b.pcol }
+
+let err st start msg = raise (Diag.Error (loc_of start (pos st), msg))
+
+let peek st k = if st.i + k < st.stop then st.src.[st.i + k] else '\000'
+
+let emit st t s =
+  let e = pos st in
+  st.toks <- { t; s; e } :: st.toks;
+  st.last_end <- e;
+  st.line_has_tokens <- true
+
+let emit_synthetic st t = st.toks <- { t; s = st.last_end; e = st.last_end } :: st.toks
+
+let keywords =
+  [ ("False", FALSE); ("None", NONE); ("True", TRUE); ("and", AND); ("as", AS);
+    ("assert", ASSERT); ("async", ASYNC); ("await", AWAIT); ("break", BREAK);
+    ("class", CLASS); ("continue", CONTINUE); ("def", DEF); ("del", DEL); ("elif", ELIF);
+    ("else", ELSE); ("except", EXCEPT); ("finally", FINALLY); ("for", FOR); ("from", FROM);
+    ("global", GLOBAL); ("if", IF); ("import", IMPORT); ("in", IN); ("is", IS);
+    ("lambda", LAMBDA); ("nonlocal", NONLOCAL); ("not", NOT); ("or", OR); ("pass", PASS);
+    ("raise", RAISE); ("return", RETURN); ("try", TRY); ("while", WHILE); ("with", WITH);
+    ("yield", YIELD) ]
+
+let is_ident_start c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '_' || Char.code c >= 0x80
+let is_ident_char c = is_ident_start c || (c >= '0' && c <= '9')
+let is_digit c = c >= '0' && c <= '9'
+
+(* -- numbers ---------------------------------------------------------------------- *)
+
+(* A non-negative integer in base [base] (digits as a string) as decimal digits. *)
+let to_decimal base digits =
+  let acc = ref [ 0 ] in   (* little-endian base-10 digits *)
+  String.iter
+    (fun c ->
+      let d =
+        match c with
+        | '0' .. '9' -> Char.code c - 48
+        | 'a' .. 'f' -> Char.code c - 87
+        | 'A' .. 'F' -> Char.code c - 55
+        | _ -> 0
+      in
+      let carry = ref d in
+      acc :=
+        List.map
+          (fun x ->
+            let v = (x * base) + !carry in
+            carry := v / 10;
+            v mod 10)
+          !acc;
+      while !carry > 0 do
+        acc := !acc @ [ !carry mod 10 ];
+        carry := !carry / 10
+      done)
+    digits;
+  let s = String.concat "" (List.rev_map string_of_int !acc) in
+  let n = String.length s in
+  let k = ref 0 in
+  while !k < n - 1 && s.[!k] = '0' do incr k done;
+  String.sub s !k (n - !k)
+
+let strip_underscores s = String.concat "" (String.split_on_char '_' s)
+
+let read_number st =
+  let start = pos st in
+  let i0 = st.i in
+  let c1 = peek st 1 in
+  if peek st 0 = '0' && (c1 = 'x' || c1 = 'X' || c1 = 'o' || c1 = 'O' || c1 = 'b' || c1 = 'B') then begin
+    let base = match c1 with 'x' | 'X' -> 16 | 'o' | 'O' -> 8 | _ -> 2 in
+    st.i <- st.i + 2;
+    let d0 = st.i in
+    while
+      let c = peek st 0 in
+      c = '_' || is_digit c || (base = 16 && ((c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+    do st.i <- st.i + 1 done;
+    let digits = strip_underscores (String.sub st.src d0 (st.i - d0)) in
+    if digits = "" then err st start "invalid number literal";
+    emit st (NUMBER (Ast.Int (to_decimal base digits))) start
+  end else begin
+    let is_float = ref false in
+    while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done;
+    if peek st 0 = '.' then begin
+      is_float := true;
+      st.i <- st.i + 1;
+      while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done
+    end;
+    (match peek st 0 with
+     | ('e' | 'E') when is_digit (peek st 1) || ((peek st 1 = '+' || peek st 1 = '-') && is_digit (peek st 2)) ->
+       is_float := true;
+       st.i <- st.i + 2;
+       while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done
+     | _ -> ());
+    let text = strip_underscores (String.sub st.src i0 (st.i - i0)) in
+    if peek st 0 = 'j' || peek st 0 = 'J' then begin
+      st.i <- st.i + 1;
+      emit st (NUMBER (Ast.Imag (float_of_string text))) start
+    end else if !is_float then emit st (NUMBER (Ast.Float (float_of_string text, text))) start
+    else begin
+      let n = String.length text in
+      let k = ref 0 in
+      while !k < n - 1 && text.[!k] = '0' do incr k done;
+      emit st (NUMBER (Ast.Int (String.sub text !k (n - !k)))) start
+    end
+  end
+
+(* -- strings ---------------------------------------------------------------------- *)
+
+let add_utf8 buf cp =
+  let add i = Buffer.add_char buf (Char.chr i) in
+  if cp < 0x80 then add cp
+  else if cp < 0x800 then (add (0xC0 lor (cp lsr 6)); add (0x80 lor (cp land 0x3F)))
+  else if cp < 0x10000 then (
+    add (0xE0 lor (cp lsr 12));
+    add (0x80 lor ((cp lsr 6) land 0x3F));
+    add (0x80 lor (cp land 0x3F)))
+  else (
+    add (0xF0 lor (cp lsr 18));
+    add (0x80 lor ((cp lsr 12) land 0x3F));
+    add (0x80 lor ((cp lsr 6) land 0x3F));
+    add (0x80 lor (cp land 0x3F)))
+
+let newline_at st =
+  match peek st 0 with
+  | '\n' -> Some 1
+  | '\r' -> Some (if peek st 1 = '\n' then 2 else 1)
+  | _ -> None
+
+let consume_newline st n =
+  st.i <- st.i + n;
+  st.line <- st.line + 1;
+  st.bol <- st.i
+
+type quote = { q : char; triple : bool }
+
+let at_close st qt =
+  peek st 0 = qt.q && ((not qt.triple) || (peek st 1 = qt.q && peek st 2 = qt.q))
+
+(* One character (or escape) of a string body into buf. *)
+let string_char st start buf qt ~raw ~bytes =
+  match newline_at st with
+  | Some n ->
+    if not qt.triple then err st start "unterminated string literal";
+    Buffer.add_char buf '\n';
+    consume_newline st n
+  | None ->
+    let c = peek st 0 in
+    if c = '\\' && raw then begin
+      Buffer.add_char buf '\\';
+      st.i <- st.i + 1;
+      match newline_at st with
+      | Some n -> Buffer.add_char buf '\n'; consume_newline st n
+      | None ->
+        if st.i < st.stop then (Buffer.add_char buf (peek st 0); st.i <- st.i + 1)
+    end else if c = '\\' then begin
+      st.i <- st.i + 1;
+      let code cp = if bytes then Buffer.add_char buf (Char.chr (cp land 0xFF)) else add_utf8 buf cp in
+      let hex n =
+        let s = String.sub st.src st.i (min n (st.stop - st.i)) in
+        if String.length s < n || not (String.for_all (fun c -> is_digit c || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) s)
+        then err st start "invalid escape in string literal";
+        st.i <- st.i + n;
+        int_of_string ("0x" ^ s)
+      in
+      match newline_at st with
+      | Some n -> consume_newline st n
+      | None ->
+        let e = peek st 0 in
+        st.i <- st.i + 1;
+        (match e with
+         | '\\' -> Buffer.add_char buf '\\'
+         | '\'' -> Buffer.add_char buf '\''
+         | '"' -> Buffer.add_char buf '"'
+         | 'a' -> Buffer.add_char buf '\007'
+         | 'b' -> Buffer.add_char buf '\b'
+         | 'f' -> Buffer.add_char buf '\012'
+         | 'n' -> Buffer.add_char buf '\n'
+         | 'r' -> Buffer.add_char buf '\r'
+         | 't' -> Buffer.add_char buf '\t'
+         | 'v' -> Buffer.add_char buf '\011'
+         | 'x' -> code (hex 2)
+         | 'u' when not bytes -> add_utf8 buf (hex 4)
+         | 'U' when not bytes -> add_utf8 buf (hex 8)
+         | 'N' when not bytes -> err st start "\\N{...} escapes are not supported"
+         | '0' .. '7' ->
+           let v = ref (Char.code e - 48) in
+           let k = ref 1 in
+           while !k < 3 && peek st 0 >= '0' && peek st 0 <= '7' do
+             v := (!v * 8) + Char.code (peek st 0) - 48;
+             st.i <- st.i + 1;
+             incr k
+           done;
+           code !v
+         | _ ->
+           Buffer.add_char buf '\\';
+           st.i <- st.i - 1)
+    end else begin
+      Buffer.add_char buf c;
+      st.i <- st.i + 1
+    end
+
+let open_quote st =
+  let q = peek st 0 in
+  let triple = peek st 1 = q && peek st 2 = q in
+  st.i <- st.i + (if triple then 3 else 1);
+  { q; triple }
+
+let close_quote st qt = st.i <- st.i + (if qt.triple then 3 else 1)
+
+let read_plain_string st start ~raw ~bytes =
+  let qt = open_quote st in
+  let buf = Buffer.create 32 in
+  while not (at_close st qt) do
+    if st.i >= st.stop then err st start "unterminated string literal";
+    string_char st start buf qt ~raw ~bytes
+  done;
+  close_quote st qt;
+  let v = Buffer.contents buf in
+  emit st (STRING (if bytes then Ast.Bytes v else Ast.Str v)) start
+
+(* Skip a string literal inside an f-string replacement field. *)
+let skip_nested_string st start =
+  let qt = open_quote st in
+  let buf = Buffer.create 16 in
+  while not (at_close st qt) do
+    if st.i >= st.stop then err st start "unterminated string literal";
+    string_char st start buf qt ~raw:true ~bytes:false
+  done;
+  close_quote st qt
+
+let fconst s = Ast.mk (Ast.Constant (Ast.Str s)) Ast.no_loc
+
+(* The pieces of an f-string up to its closing quote (or, for a format spec, up
+   to the '}' that ends it). *)
+let rec fstring_parts st start qt ~raw ~in_spec =
+  let parts = ref [] in
+  let buf = Buffer.create 32 in
+  let flush () =
+    if Buffer.length buf > 0 then (parts := fconst (Buffer.contents buf) :: !parts; Buffer.clear buf)
+  in
+  let finished = ref false in
+  while not !finished do
+    if st.i >= st.stop then err st start "unterminated f-string";
+    if in_spec && peek st 0 = '}' then finished := true
+    else if (not in_spec) && at_close st qt then finished := true
+    else
+      match peek st 0 with
+      | '{' when peek st 1 = '{' && not in_spec -> Buffer.add_char buf '{'; st.i <- st.i + 2
+      | '}' when peek st 1 = '}' && not in_spec -> Buffer.add_char buf '}'; st.i <- st.i + 2
+      | '{' ->
+        flush ();
+        st.i <- st.i + 1;
+        parts := replacement_field st start qt ~raw :: !parts
+      | '}' -> err st start "f-string: single '}' is not allowed"
+      | _ -> string_char st start buf qt ~raw ~bytes:false
+  done;
+  flush ();
+  List.rev !parts
+
+and replacement_field st start qt ~raw =
+  let e_start = st.i and e_line = st.line and e_bol = st.bol in
+  let depth = ref 0 in
+  let stop = ref false in
+  while not !stop do
+    if st.i >= st.stop then
+      err st start "f-string: expecting '}'";
+    let c = peek st 0 in
+    match c with
+    | '(' | '[' | '{' -> incr depth; st.i <- st.i + 1
+    | ')' | ']' -> decr depth; st.i <- st.i + 1
+    | '}' -> if !depth = 0 then stop := true else (decr depth; st.i <- st.i + 1)
+    | '\'' | '"' ->
+      skip_nested_string st start
+    | '!' when !depth = 0 && peek st 1 <> '=' -> stop := true
+    | ':' when !depth = 0 -> stop := true
+    | '=' when !depth = 0 && peek st 1 <> '=' && (st.i = e_start || not (String.contains "=!<>" st.src.[st.i - 1])) ->
+      err st start "f-string debug specifiers ('=') are not supported"
+    | '#' -> err st start "f-string: comments are not allowed in replacement fields"
+    | _ -> (
+      match newline_at st with
+      | Some n -> consume_newline st n
+      | None -> st.i <- st.i + 1)
+  done;
+  let e_stop = st.i in
+  let value = !fstring_hook st.src e_start e_stop e_line e_bol in
+  let conversion =
+    if peek st 0 = '!' then begin
+      let c = peek st 1 in
+      st.i <- st.i + 2;
+      match c with
+      | 'r' -> 114
+      | 's' -> 115
+      | 'a' -> 97
+      | _ -> err st start "f-string: invalid conversion character"
+    end else -1
+  in
+  let spec =
+    if peek st 0 = ':' then begin
+      st.i <- st.i + 1;
+      let parts = fstring_parts st start qt ~raw ~in_spec:true in
+      Some (Ast.mk (Ast.JoinedStr parts) Ast.no_loc)
+    end else None
+  in
+  if peek st 0 <> '}' then err st start "f-string: expecting '}'";
+  st.i <- st.i + 1;
+  Ast.mk (Ast.FormattedValue (value, conversion, spec)) Ast.no_loc
+
+let read_fstring st start ~raw =
+  let qt = open_quote st in
+  let parts = fstring_parts st start qt ~raw ~in_spec:false in
+  close_quote st qt;
+  emit st (FSTRING parts) start
+
+(* -- operators -------------------------------------------------------------------- *)
+
+let operators =
+  [ ("**=", AUGASSIGN Ast.Pow); ("//=", AUGASSIGN Ast.FloorDiv); (">>=", AUGASSIGN Ast.RShift);
+    ("<<=", AUGASSIGN Ast.LShift); ("...", ELLIPSIS); ("**", DSTAR); ("//", DSLASH);
+    (">>", RSHIFT); ("<<", LSHIFT); ("<=", LESSEQ); (">=", GREATEREQ); ("==", EQEQ);
+    ("!=", NOTEQ); ("->", ARROW); (":=", COLONEQUAL); ("+=", AUGASSIGN Ast.Add);
+    ("-=", AUGASSIGN Ast.Sub); ("*=", AUGASSIGN Ast.Mult); ("/=", AUGASSIGN Ast.Div);
+    ("%=", AUGASSIGN Ast.Mod); ("&=", AUGASSIGN Ast.BitAnd); ("|=", AUGASSIGN Ast.BitOr);
+    ("^=", AUGASSIGN Ast.BitXor); ("@=", AUGASSIGN Ast.MatMult); ("+", PLUS); ("-", MINUS);
+    ("*", STAR); ("/", SLASH); ("%", PERCENT); ("&", AMPER); ("|", VBAR); ("^", CIRCUMFLEX);
+    ("~", TILDE); ("<", LESS); (">", GREATER); ("(", LPAR); (")", RPAR); ("[", LSQB);
+    ("]", RSQB); ("{", LBRACE); ("}", RBRACE); (",", COMMA); (":", COLON); (";", SEMI);
+    (".", DOT); ("=", EQUAL); ("@", AT) ]
+
+let read_operator st =
+  let start = pos st in
+  let matches (s, _) =
+    let n = String.length s in
+    st.i + n <= st.stop && String.sub st.src st.i n = s
+  in
+  match List.find_opt matches operators with
+  | None -> err st start (Printf.sprintf "invalid character %C" (peek st 0))
+  | Some (s, t) ->
+    st.i <- st.i + String.length s;
+    (match t with
+     | LPAR | LSQB | LBRACE -> st.depth <- st.depth + 1
+     | RPAR | RSQB | RBRACE -> st.depth <- max 0 (st.depth - 1)
+     | _ -> ());
+    emit st t start
+
+(* -- the main loop ---------------------------------------------------------------- *)
+
+let indentation st =
+  let col = ref 0 and j = ref st.i in
+  let continue = ref true in
+  while !continue && !j < st.stop do
+    match st.src.[!j] with
+    | ' ' -> incr col; incr j
+    | '\t' -> col := ((!col / 8) + 1) * 8; incr j
+    | '\012' -> col := 0; incr j
+    | _ -> continue := false
+  done;
+  st.i <- !j;
+  st.at_bol <- false;
+  let blank = !j >= st.stop || st.src.[!j] = '#' || st.src.[!j] = '\n' || st.src.[!j] = '\r' in
+  if not blank then begin
+    let top = List.hd st.indents in
+    if !col > top then begin
+      st.indents <- !col :: st.indents;
+      emit_synthetic st INDENT
+    end else if !col < top then begin
+      while !col < List.hd st.indents do
+        st.indents <- List.tl st.indents;
+        emit_synthetic st DEDENT
+      done;
+      if !col <> List.hd st.indents then
+        err st (pos st) "unindent does not match any outer indentation level"
+    end
+  end
+
+let rec scan st =
+  if st.at_bol && st.depth = 0 && not st.expr_mode then indentation st;
+  if st.i >= st.stop then ()
+  else begin
+    let c = peek st 0 in
+    (match c with
+     | ' ' | '\t' | '\012' -> st.i <- st.i + 1
+     | '#' -> while st.i < st.stop && newline_at st = None do st.i <- st.i + 1 done
+     | '\\' when newline_at { st with i = st.i + 1 } <> None ->
+       st.i <- st.i + 1;
+       (match newline_at st with Some n -> consume_newline st n | None -> ())
+     | '\n' | '\r' ->
+       if st.depth = 0 && st.line_has_tokens && not st.expr_mode then begin
+         emit_synthetic st NEWLINE;
+         st.line_has_tokens <- false
+       end;
+       (match newline_at st with Some n -> consume_newline st n | None -> ());
+       if st.depth = 0 then st.at_bol <- true
+     | _ when is_digit c || (c = '.' && is_digit (peek st 1)) -> read_number st
+     | '\'' | '"' -> read_plain_string st (pos st) ~raw:false ~bytes:false
+     | _ when is_ident_start c ->
+       let start = pos st in
+       let i0 = st.i in
+       while st.i < st.stop && is_ident_char (peek st 0) do st.i <- st.i + 1 done;
+       let word = String.sub st.src i0 (st.i - i0) in
+       if String.exists (fun c -> Char.code c >= 0x80) word then
+         err st start "non-ASCII identifiers are not supported";
+       let q = peek st 0 in
+       if (q = '\'' || q = '"') && String.length word <= 2 then begin
+         match String.lowercase_ascii word with
+         | "r" -> read_plain_string st start ~raw:true ~bytes:false
+         | "u" -> read_plain_string st start ~raw:false ~bytes:false
+         | "b" -> read_plain_string st start ~raw:false ~bytes:true
+         | "br" | "rb" -> read_plain_string st start ~raw:true ~bytes:true
+         | "f" -> read_fstring st start ~raw:false
+         | "fr" | "rf" -> read_fstring st start ~raw:true
+         | "t" | "tr" | "rt" -> err st start "template strings are not supported"
+         | _ -> emit st (NAME word) start
+       end else
+         emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start
+     | _ -> read_operator st);
+    scan st
+  end
+
+let make src ~start ~stop ~line ~bol ~expr_mode =
+  { src; stop; expr_mode; i = start; line; bol; depth = (if expr_mode then 1 else 0);
+    indents = [ 0 ]; at_bol = not expr_mode; toks = [];
+    last_end = { pline = line; pcol = start - bol }; line_has_tokens = false }
+
+let finish st =
+  if not st.expr_mode then begin
+    if st.line_has_tokens then emit_synthetic st NEWLINE;
+    List.iter (fun n -> if n > 0 then emit_synthetic st DEDENT) st.indents
+  end;
+  emit_synthetic st EOF;
+  Array.of_list (List.rev st.toks)
+
+(* A source encoding other than UTF-8 (PEP 263) is not supported. *)
+let check_coding src =
+  let lines = String.split_on_char '
+' src in
+  let first = match lines with a :: b :: _ -> [ (1, a); (2, b) ] | [ a ] -> [ (1, a) ] | [] -> [] in
+  List.iter
+    (fun (n, l) ->
+      let l = String.lowercase_ascii l in
+      let t = String.trim l in
+      if String.length t > 0 && t.[0] = '#' then
+        match String.index_opt l 'c' with
+        | _ ->
+          let has sub =
+            let k = String.length sub in
+            let rec go i = i + k <= String.length l && (String.sub l i k = sub || go (i + 1)) in
+            go 0
+          in
+          if (has "coding:" || has "coding=") && not (has "utf-8" || has "utf8") then
+            raise (Diag.Error ({ Ast.line = n; col = 0; end_line = n; end_col = 0 },
+                               "source encodings other than UTF-8 are not supported")))
+    first
+
+let tokenize src =
+  check_coding src;
+  let start = if String.length src >= 3 && String.sub src 0 3 = "\xEF\xBB\xBF" then 3 else 0 in
+  let st = make src ~start ~stop:(String.length src) ~line:1 ~bol:start ~expr_mode:false in
+  scan st;
+  finish st
+
+let tokenize_expr src ~start ~stop ~line ~bol =
+  let st = make src ~start ~stop ~line ~bol ~expr_mode:true in
+  scan st;
+  finish st
