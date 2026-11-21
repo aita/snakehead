@@ -1,0 +1,8 @@
+Tree.__init__: realtime
+Tree.size: may fault; realtime
+build: may fault; not realtime: line 23 allocates a Tree object
+fib: may fault; realtime
+is_even: may fault; realtime
+is_odd: may fault; realtime
+square: may fault; realtime
+main: may fault; not realtime: line 54 calls build, which allocates a Tree object (line 23)

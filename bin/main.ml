@@ -17,6 +17,7 @@ options:
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --no-debug         build without debug information (fault reports then lack the Python line)
   --no-ast-compare   check without comparing with CPython's ast
+  --effects          check: print each function's effects (raises, faults, realtime)
 |}
 
 type opts = {
@@ -26,12 +27,13 @@ type opts = {
   mutable runtime : string option;
   mutable debug : bool;
   mutable ast_compare : bool;
+  mutable effects : bool;
   mutable args : string list;
   mutable project : string option;
 }
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; args = []; project = None } in
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; args = []; project = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -41,6 +43,7 @@ let parse_opts args =
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
+    | "--effects" :: rest -> o.effects <- true; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -95,7 +98,9 @@ let () =
     match cmd with
     | "check" ->
       (* the lowering too: some constructs are rejected only there *)
-      ignore (Lowering.Decls.lower_module ~hand_written_main:true (Semantic.Front.load ~project file));
+      let m = Semantic.Front.load ~project file in
+      ignore (Lowering.Decls.lower_module ~hand_written_main:true m);
+      if o.effects then List.iter print_endline (Semantic.Effects.report m);
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
          match Driver.Astcheck.compare ~root file with

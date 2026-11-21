@@ -1,0 +1,4 @@
+squares: may fault; not realtime: line 6 is a generator, whose call allocates its frame
+collatz: may fault; not realtime: line 11 is a generator, whose call allocates its frame
+framed: may fault; not realtime: line 21 is a generator, whose call allocates its frame
+main: may fault; not realtime: line 32 creates a generator, which allocates its frame

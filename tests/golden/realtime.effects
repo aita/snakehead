@@ -1,0 +1,9 @@
+Vec.__add__: realtime
+Vec.scaled: realtime
+Body.__init__: realtime
+Body.step: realtime
+clamp: realtime
+total: may fault; realtime
+fib: may fault; realtime
+count_in: may fault; realtime
+main: may fault; not realtime: line 67 allocates a Body object

@@ -1,0 +1,16 @@
+A.name: realtime
+B.name: realtime
+uses_later: may fault; not realtime: line 21 allocates a Later object
+Later.__init__: realtime
+Later.twice: may fault; realtime
+trace: realtime
+comment_ends_in_backslash: may raise Stop; not realtime: line 39 raises Stop, which allocates the exception
+else_after_jumps: realtime
+literal_ints: may fault; realtime
+nested_same_counter: realtime
+chain_order: realtime
+aug_target_once: may fault; realtime
+range_bounds: realtime
+generator_with_check: not realtime: line 84 is a generator, whose call allocates its frame
+shift: realtime
+main: may fault; not realtime: line 96 allocates a B object

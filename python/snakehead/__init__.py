@@ -4,7 +4,9 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
 
 - Decorators of host API stubs (`snakehead stubgen` writes them): `cpp`, `reenters`,
   `virtual`. They return what they decorate.
-- `realtime`: a claim checked by the compiler later (specification 7.4); a no-op here.
+- `realtime`: a claim the compiler checks (specification 4.3, 7.2): the function does not
+  allocate, raise a user exception or call a host function that can re-enter script
+  code. A no-op here.
 - Fixed-width storage types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
   Arithmetic is done in Python's `int` and `float` (compiled: int64 and double),
   so the result of `a + b` is a plain `int`; storing it as a fixed-width value is
@@ -49,7 +51,7 @@ def virtual(f: T) -> T:
 
 
 def realtime(f: T) -> T:
-    """The function claims to be realtime-safe (checked by the compiler later)."""
+    """The function claims to be realtime: snakehead build fails when it is not."""
     return f
 
 

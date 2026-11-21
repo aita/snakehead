@@ -60,6 +60,8 @@ and meth = {
   mutable mfaults : bool;
   mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
   mutable moverrides : meth list;  (** the methods of subclasses that override it *)
+  mrealtime : loc option;  (** claimed @realtime *)
+  mutable munsafe : unsafe option;  (** why it is not realtime *)
 }
 
 and signature = { params : param list; ret : ty }
@@ -90,9 +92,15 @@ and func = {
   mutable raises : cls list;
   mutable faults : bool;
   extern : extern option;  (** a host function *)
+  realtime : loc option;  (** claimed @realtime *)
+  mutable unsafe : unsafe option;  (** why it is not realtime *)
 }
 
 and extern = { cpp : string; reenters : bool }
+
+(* Why a function is not realtime: its first site [at] that breaks the rule, the
+   functions called from there down to the root site, and what the root does. *)
+and unsafe = { at : loc; path : string list; root_at : loc; root : string }
 
 (* -- expressions ------------------------------------------------------------------ *)
 

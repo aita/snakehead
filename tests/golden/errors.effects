@@ -1,0 +1,11 @@
+Oops.__init__: realtime
+Scope.__init__: realtime
+Scope.__enter__: realtime
+Scope.__exit__: realtime
+check: may raise Oops, Worse; may fault; not realtime: line 33 raises Oops, which allocates the exception
+total: may fault; not realtime: line 43 calls check, which raises Oops, which allocates the exception (line 33)
+first_big: may fault; not realtime: line 59 allocates a Scope object
+relay: may raise Oops; may fault; not realtime: line 68 calls check, which raises Oops, which allocates the exception (line 33)
+outer: may fault; not realtime: line 76 calls relay, which calls check, which raises Oops, which allocates the exception (line 33)
+count_down: may fault; not realtime: line 87 calls check, which raises Oops, which allocates the exception (line 33)
+main: may fault; not realtime: line 95 calls total, which calls check, which raises Oops, which allocates the exception (line 33)

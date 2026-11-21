@@ -1,0 +1,8 @@
+Node.__init__: realtime
+sign: realtime
+bounds: may fault; realtime
+last_even: may fault; realtime
+chain: not realtime: line 47 allocates a Node object
+total: realtime
+first_value: may fault; realtime
+main: may fault; not realtime: line 72 allocates a list

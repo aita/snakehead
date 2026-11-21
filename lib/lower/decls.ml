@@ -115,7 +115,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
-  C.DFunc { comment = header_comment src ~decorators:[] f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
+  C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = Semantic.Names.cpp f.name; params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = "" }
@@ -194,7 +194,7 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
                         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
                         C.s (C.Return (Some (C.Id "false"))) ];
                fsrc = None; prefix = "" } in
-  let comment = header_comment src ~decorators:[] f.floc_ @ doc_comment f.fdoc
+  let comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc
                 @ [ "A generator: a state machine on the heap; `state` says where next() resumes." ] in
   [ C.DStruct (comment, gname, Some "snakehead::Object",
                (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ List.filter (function C.MField _ -> true | _ -> false) extra)
@@ -256,7 +256,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     else List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false) me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let f = { C.comment = header_comment src ~decorators:[] me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
+  let f = { C.comment = header_comment src ~decorators:(Option.to_list me.mrealtime) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
              fsrc = Some (def_id m me.mloc);
              prefix = (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") } in

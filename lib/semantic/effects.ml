@@ -1,7 +1,8 @@
-(* Effects (specification 7.3, 7.4): which user exceptions a function may raise
-   and whether it may fault, as a fixed point over the call graph. The raise set
-   decides where the error lowering checks after a call; the fault flag rejects
-   `except Exception` around code that can fault (4.1). *)
+(* Effects (specification 7.2, 7.3, 7.4): which user exceptions a function may
+   raise, whether it may fault, and whether it is realtime, as fixed points over
+   the call graph. The raise set decides where the error lowering checks after a
+   call; the fault flag rejects `except Exception` around code that can fault
+   (4.1); realtime checks the @realtime claims. *)
 
 open Hir
 
@@ -123,6 +124,126 @@ let rec reject_broad_handlers body =
         reject_broad_handlers b
       | _ -> ()) body
 
+(* -- realtime (specification 4.3, 5, 7.2) ------------------------------------------- *)
+
+(* Realtime code does not allocate (so it triggers no collector work), raises no
+   user exception (that allocates the exception) and calls no host function that
+   can re-enter script code. Faulting is allowed: a fault does not unwind. Each
+   function's first site that breaks this, in source order, with what it does. *)
+
+let first a b = match a with Some _ -> a | None -> Lazy.force b
+
+let rec first_of f = function [] -> None | x :: xs -> first (f x) (lazy (first_of f xs))
+
+let meth_name (m : meth) = m.mcls.cname ^ "." ^ m.mname
+
+(* what an unsafe site does, as a phrase after "this" *)
+let describe (u : unsafe) =
+  match u.path with
+  | [] -> u.root
+  | names -> Printf.sprintf "calls %s, which %s (line %d)" (String.concat ", which calls " names) u.root u.root_at.line
+
+(* a call at [at] to [name], which is unsafe for [u] *)
+let via at name (u : unsafe) = { u with at; path = name :: u.path }
+
+let site at root = { at; path = []; root_at = at; root }
+
+let meth_unsafe at (m : meth) =
+  first (Option.map (via at (meth_name m)) m.munsafe)
+    (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) m.moverrides))
+
+let str_or_list (e : expr) = match e.ty with TStr -> Some "allocates a str" | TList _ -> Some "allocates a list" | _ -> None
+
+let builtin_unsafe b (e : expr) (xs : expr list) =
+  match b with
+  | Append -> Some "appends to a list, which can allocate"
+  | DictLit -> Some "allocates a dict"
+  | SetLit -> Some "allocates a set"
+  | DictSet -> Some "stores into a dict, which can allocate"
+  | Sorted -> Some "allocates a list"
+  | StrOf | ReprOf | Chr | StrSlice -> Some "allocates a str"
+  | BMethod (("keys" | "values" | "items"), _, _) -> None   (* views *)
+  | BMethod ("setdefault", _, _) -> Some "can insert into a dict, which can allocate"
+  | BMethod ("add", _, _) -> Some "adds to a set, which can allocate"
+  | BMethod (_, _, _) -> ( match xs with { ty = TStr; _ } :: _ -> str_or_list e | _ -> None)
+  | _ -> None
+
+let rec expr_unsafe (e : expr) : unsafe option =
+  let here why = Option.map (site e.loc) why in
+  let subs xs = first_of expr_unsafe xs in
+  match e.e with
+  | Call (c, xs, _) ->
+    first (subs xs) (lazy (
+      match c with
+      | Builtin b -> here (builtin_unsafe b e xs)
+      | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
+      | Func { extern = Some { reenters = true; _ }; name; _ } ->
+        here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
+      | Func f -> Option.map (via e.loc f.name) f.unsafe
+      | Method m -> meth_unsafe e.loc m
+      | Ctor c when not c.value -> here (Some (Printf.sprintf "allocates a %s object" c.cname))
+      | Ctor c -> Option.bind (find_method c "__init__") (meth_unsafe e.loc)))
+  | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
+  | Format parts ->
+    first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
+      (lazy (here (Some "allocates a str")))
+  | Arith (_, a, b) ->
+    first (subs [ a; b ]) (lazy (here (
+      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | _ -> None)))
+  | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
+  | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> expr_unsafe x
+  | And xs | Or xs | TupleLit xs | Chain (xs, _) -> subs xs
+  | Compare (_, a, b) -> subs [ a; b ]
+  | IfExp (a, b, c) -> subs [ a; b; c ]
+  | _ -> None
+
+(* x op= y on a str or a set makes a new one *)
+let aug_unsafe loc ty =
+  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | _ -> None
+
+let rec block_unsafe body = first_of stmt_unsafe body
+
+and stmt_unsafe (s : stmt) =
+  match s.s with
+  | Raise (Some x, _) ->
+    let name = match x.ty with TClass c -> c.cname | _ -> "an exception" in
+    Some (site s.sloc (Printf.sprintf "raises %s, which allocates the exception" name))
+  | _ ->
+    first (first_of expr_unsafe (exprs_of_stmt s)) (lazy (
+      match s.s with
+      | AugLocal (v, _, _) -> aug_unsafe s.sloc v.vty
+      | AugField (_, _, f, _, _) -> aug_unsafe s.sloc f.fty
+      | AugIndex (l, _, _, _) -> ( match l.ty with TList t | TDict (_, t) -> aug_unsafe s.sloc t | _ -> None)
+      | If (_, b, o) -> first (block_unsafe b) (lazy (block_unsafe o))
+      | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> block_unsafe b
+      | Try (b, hs, o, f) -> first_of block_unsafe ((b :: List.map (fun h -> h.hbody) hs) @ [ o; f ])
+      | With (_, _, enter, exit, body) ->
+        first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
+      | _ -> None))
+
+(* The @realtime claims: each claimed function (and every override of a claimed
+   method, which a call may dispatch to) must have no unsafe site. *)
+let check_realtime funcs meths =
+  let fail name (claim : loc) (u : unsafe) =
+    Syntax.Diag.error u.at "%s is claimed @realtime (line %d), but this %s" name claim.line (describe u)
+  in
+  List.iter (fun (f : func) ->
+      match f.realtime with
+      | Some claim when f.generator <> None ->
+        Syntax.Diag.error claim "a generator cannot be @realtime: calling it allocates its frame"
+      | Some claim -> Option.iter (fail f.name claim) f.unsafe
+      | None -> ()) funcs;
+  List.iter (fun (m : meth) ->
+      match m.mrealtime with
+      | Some claim ->
+        Option.iter (fail (meth_name m) claim) m.munsafe;
+        List.iter (fun (o : meth) ->
+            Option.iter (fun (u : unsafe) ->
+                Syntax.Diag.error u.at "%s overrides %s, which is claimed @realtime (line %d), but this %s"
+                  (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) m.moverrides
+      | None -> ()) meths
+
 let run (m : module_) =
   let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items in
   let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
@@ -186,6 +307,18 @@ let run (m : module_) =
         let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
         if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
   done;
+  (* realtime: a fixed point too (a site only ever appears) *)
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    List.iter (fun (f : func) ->
+        if f.unsafe = None && f.extern = None then
+          match block_unsafe f.body with Some r -> f.unsafe <- Some r; changed := true | None -> ()) funcs;
+    List.iter (fun (me : meth) ->
+        if me.munsafe = None then
+          match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; changed := true | None -> ()) meths
+  done;
+  check_realtime funcs meths;
   (* an override may not raise what the method it overrides does not (4.2) *)
   List.iter (fun (me : meth) ->
       List.iter (fun (o : meth) ->
@@ -199,3 +332,22 @@ let run (m : module_) =
   List.iter (fun (me : meth) ->
       if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
+
+(* The effects report (snakehead check --effects): one line per function and method. *)
+let report (m : module_) =
+  let line name raises faults unsafe =
+    let parts =
+      (if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map (fun c -> c.cname) raises) ])
+      @ (if faults then [ "may fault" ] else [])
+      @ [ (match unsafe with
+          | None -> "realtime"
+          | Some u -> Printf.sprintf "not realtime: line %d %s" u.at.line (describe u)) ]
+    in
+    Printf.sprintf "%s: %s" name (String.concat "; " parts)
+  in
+  List.concat_map (function
+      | IFunc f -> [ line f.name f.raises f.faults (match f.generator with
+          | Some _ -> Some (site f.floc_ "is a generator, whose call allocates its frame")
+          | None -> f.unsafe) ]
+      | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfaults me.munsafe) c.methods
+      | IConst _ -> []) m.items

@@ -1,0 +1,2 @@
+say: realtime
+main: may fault; not realtime: line 11 allocates a list

@@ -42,8 +42,12 @@ def exception_type(stderr: str) -> str:
     return lines[-1].split(":")[0]
 
 
-def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True)
+# CPython finds the support package (`from snakehead import realtime`) in python/
+PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+
+
+def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, capture_output=True, text=True, env=env)
 
 
 def default_toolchains() -> list[str]:
@@ -73,7 +77,7 @@ def main() -> int:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
-        py = run([sys.executable, str(ROOT / py_file), *pargs])
+        py = run([sys.executable, str(ROOT / py_file), *pargs], env=PY_ENV)
         for cc in toolchains:
             label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(BUILD / label.replace(" ", "-"))]

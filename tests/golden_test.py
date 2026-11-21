@@ -1,7 +1,8 @@
 """Golden C++ (specification 8): the generated files for small programs that
 each exercise one part of the lowering (tests/cases: integers, evaluation order,
-errors, generators, classes, locals, visibility) and the host API tests, checked
-in so that a change to the compiler shows as a diff in review.
+errors, generators, classes, locals, visibility) and the host API tests, with
+their effects reports (snakehead check --effects), checked in so that a change to
+the compiler shows as a diff in review.
 
     python tests/golden_test.py            # compare
     python tests/golden_test.py --update   # rewrite tests/golden/
@@ -33,7 +34,12 @@ def main() -> int:
             program = Path(source).stem
             cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp]
             subprocess.run(cmd, check=True, capture_output=True)
-            for suffix in (".cppm", "_main.cpp", ".snkmap"):
+            # the effects report, without check's closing "FILE: ok"
+            r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
+                               check=True, capture_output=True, text=True)
+            report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
+            Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
+            for suffix in (".cppm", "_main.cpp", ".snkmap", ".effects"):
                 if not Path(tmp, program + suffix).exists():
                     continue   # a hand-written main (build(main=...))
                 got = Path(tmp, program + suffix).read_bytes()

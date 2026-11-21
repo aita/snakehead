@@ -1,0 +1,2 @@
+word_counts: not realtime: line 6 allocates a dict
+main: may fault; not realtime: line 16 allocates a list

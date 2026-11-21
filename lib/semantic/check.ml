@@ -1422,7 +1422,8 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
               | msig ->
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfaults = true;
-                                                 mvirtual = has_decorator "virtual" f.decorators; moverrides = [] } ])
+                                                 mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
+                                                 mrealtime = None; munsafe = None } ])
             | _ -> ()) c.cbody
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with
@@ -1431,7 +1432,8 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
           let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators } in
           Hashtbl.replace globals f.fname
             (GFunc { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = None; fast = f; generator = None; locals = [];
-                     raises = []; faults = true; extern = Some ext }))
+                     raises = []; faults = true; extern = Some ext;
+                     realtime = None; unsafe = None }))
       | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
         origin := Some (HostModule n)
       | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->
@@ -1458,6 +1460,18 @@ let rec pure_expr (e : A.expr) =
   | A.BoolOp (_, xs) -> List.for_all pure_expr xs
   | _ -> false
 
+(* @realtime (from snakehead): a claim checked by the effects pass, not run at import time *)
+let is_realtime (d : A.expr) = match d.desc with A.Name "realtime" -> true | _ -> false
+
+let realtime_claim menv what (ds : A.expr list) =
+  match ds with
+  | [] -> None
+  | [ ({ desc = A.Name "realtime"; _ } as d) ] -> (
+    match Hashtbl.find_opt menv.globals "realtime" with
+    | Some (GTyping "realtime") -> Some d.loc
+    | _ -> error d.loc "@realtime needs `from snakehead import realtime`")
+  | d :: _ -> error d.loc "%s decorators other than @realtime are not supported yet" what
+
 let module_shape (body : A.stmt list) =
   let known_decorator (d : A.expr) =
     match d.desc with
@@ -1474,7 +1488,7 @@ let module_shape (body : A.stmt list) =
       | A.Import _ | A.ImportFrom _ -> ()
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
       | A.FunctionDef f ->
-        List.iter (fun d -> error d.A.loc "function decorators are not supported yet") f.decorators;
+        List.iter (fun d -> if not (is_realtime d) then error d.A.loc "function decorators are not supported yet") f.decorators;
         defaults f
       | A.ClassDef c ->
         List.iter known_decorator c.cdecorators;
@@ -1485,7 +1499,7 @@ let module_shape (body : A.stmt list) =
             | A.AnnAssign (_, _, None, _) -> ()
             | A.AnnAssign (_, _, Some v, _) -> if not (pure_expr v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
-              List.iter (fun d -> error d.A.loc "method decorators are not supported yet") f.decorators;
+              List.iter (fun d -> if not (is_realtime d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
@@ -1537,7 +1551,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         List.iter (fun (a : A.alias) ->
             let ok = match (modname, a.aname) with
               | "dataclasses", "dataclass" | "typing", "Final" | "collections.abc", "Iterator"
-              | "typing", "Iterator" | "types", "TracebackType" -> true
+              | "typing", "Iterator" | "types", "TracebackType" | "snakehead", "realtime" -> true
               | _ -> false in
             if not ok || a.asname <> None then
               error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname;
@@ -1634,7 +1648,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
             let fdefault = Option.map (fun d -> let x = const_expr menv d in expect_ty d.A.loc ~target:ty x; x) d in
             cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault; floc = loc } ]
           | A.FunctionDef f ->
-            if f.decorators <> [] then error s.sloc "method decorators are not supported yet";
+            let mrealtime = realtime_claim menv "method" f.decorators in
             let msig = signature ~loc:s.sloc menv f ~is_method:true in
             if contains_yield f.body then error s.sloc "generator methods are not supported yet";
             if cls.dataclass && List.mem f.fname [ "__post_init__"; "__str__"; "__repr__"; "__eq__"; "__hash__" ] then
@@ -1652,7 +1666,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
                if not same then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
              | _ -> ());
             let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc = docstring f.body;
-                      mast = f; mraises = []; mfaults = false; mvirtual = false; moverrides = [] } in
+                      mast = f; mraises = []; mfaults = false; mvirtual = false; moverrides = [];
+                      mrealtime; munsafe = None } in
             cls.methods <- cls.methods @ [ m ]
           | _ -> error s.sloc "unsupported statement in a class body") c.cbody;
       if cls.dataclass then begin
@@ -1697,7 +1712,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   let funcs = List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
-        if f.decorators <> [] then error s.sloc "function decorators are not supported yet";
+        let realtime = realtime_claim menv "function" f.decorators in
         let fsig = signature ~loc:s.sloc menv f ~is_method:false in
         let generator =
           if contains_yield f.body then
@@ -1707,7 +1722,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
           else None
         in
         let fn = { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f; generator;
-                   locals = []; raises = []; faults = false; extern = None } in
+                   locals = []; raises = []; faults = false; extern = None;
+                   realtime; unsafe = None } in
         Hashtbl.replace globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered in

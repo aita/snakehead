@@ -1,0 +1,3 @@
+Mover.__init__: may fault; not realtime: line 19 allocates a list
+Mover.update: may fault; not realtime: line 26 calls the host function emit, which can re-enter script code
+Mover.on_bounce: realtime

@@ -1,0 +1,6 @@
+Counter.__init__: realtime
+Counter.bump: realtime
+trace: realtime
+pair: may fault; realtime
+must: may raise Empty; not realtime: line 36 raises Empty, which allocates the exception
+main: may fault; not realtime: line 44 allocates a Counter object
