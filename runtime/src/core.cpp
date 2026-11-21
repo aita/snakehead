@@ -22,6 +22,11 @@
 
 #if defined(_MSC_VER) && !defined(__clang__)
 #define SNAKEHEAD_RETURN_ADDRESS() _ReturnAddress()
+#elif defined(__EMSCRIPTEN__)
+// WebAssembly has no addressable return address (Emscripten emulates one only
+// with -sUSE_OFFSET_CONVERTER, which is large); a fault there is reported without
+// its location for now.
+#define SNAKEHEAD_RETURN_ADDRESS() nullptr
 #else
 #define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
 #endif
