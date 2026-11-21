@@ -44,7 +44,9 @@ void* allocate(std::size_t bytes)
     return p;
 }
 
-static const char* kind_name(FaultKind kind)
+namespace {
+
+const char* kind_name(FaultKind kind)
 {
     switch (kind) {
     case FaultKind::IndexError: return "IndexError";
@@ -58,14 +60,18 @@ static const char* kind_name(FaultKind kind)
     return "Fault";
 }
 
+}  // namespace
+
 const char* fault_name()
 {
     return kind_name(ctx().fault.kind);
 }
 
+namespace {
+
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it.
-static bool cpp_line(std::string& file, unsigned long& line_number)
+bool cpp_line(std::string& file, unsigned long& line_number)
 {
 #if defined(_WIN32)
     static bool ready = false;
@@ -127,7 +133,7 @@ struct MapFile {
 };
 
 // <program>.snkmap beside the executable, read once.
-static const std::vector<MapFile>& source_map()
+const std::vector<MapFile>& source_map()
 {
     static std::vector<MapFile> files;
     static bool loaded = false;
@@ -172,11 +178,13 @@ static const std::vector<MapFile>& source_map()
     return files;
 }
 
-static const char* base_name(const std::string& path)
+const char* base_name(const std::string& path)
 {
     const auto slash = path.find_last_of("\\/");
     return path.c_str() + (slash == std::string::npos ? 0 : slash + 1);
 }
+
+}  // namespace
 
 void fault_report(char* out, std::size_t size)
 {
@@ -211,8 +219,10 @@ void fault_report(char* out, std::size_t size)
                   file.c_str(), line, kind_name(c.fault.kind), c.fault.message);
 }
 
+namespace {
+
 // Jump to the innermost recovery record, popping it.
-[[noreturn]] static void unwind()
+[[noreturn]] void unwind()
 {
     Context& c = ctx();
     Recovery* r = c.recovery;
@@ -227,7 +237,7 @@ void fault_report(char* out, std::size_t size)
     std::longjmp(r->jump, 1);
 }
 
-[[noreturn]] static void fault_at(FaultKind kind, const char* message, void* address)
+[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address)
 {
     Context& c = ctx();
     c.fault.kind = kind;
@@ -235,6 +245,8 @@ void fault_report(char* out, std::size_t size)
     c.fault.address = address;
     unwind();
 }
+
+}  // namespace
 
 void fault(FaultKind kind, const char* message)
 {
