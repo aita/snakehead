@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <string_view>
 #endif
 
 #include "core.hpp"
@@ -22,7 +23,9 @@ public:
     str() : o_(nullptr) {}
     str(const char* text);
     str(std::string text);
+    str(std::string_view text);   // the host boundary: UTF-8 with a length
     const std::string& text() const;
+    std::string_view view() const;
 
 private:
     StrObject* o_;

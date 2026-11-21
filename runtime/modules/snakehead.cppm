@@ -16,6 +16,7 @@ module;
 #include <initializer_list>
 #include <new>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>

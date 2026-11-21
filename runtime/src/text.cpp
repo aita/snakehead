@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <string_view>
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -25,6 +26,16 @@ str::str(const char* text) : o_(make<StrObject>())
 str::str(std::string text) : o_(make<StrObject>())
 {
     o_->text = std::move(text);
+}
+
+str::str(std::string_view text) : o_(make<StrObject>())
+{
+    o_->text.assign(text.data(), text.size());
+}
+
+std::string_view str::view() const
+{
+    return text();
 }
 
 const std::string& str::text() const

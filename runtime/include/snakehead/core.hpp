@@ -59,6 +59,8 @@ enum class FaultKind : std::uint8_t {
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
+[[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // "float division by zero"
+[[noreturn]] SNAKEHEAD_COLD void fault_recursion();
 [[noreturn]] SNAKEHEAD_COLD void fault_math_domain();
 [[noreturn]] void refault();   // go on outward after a cleanup
 const char* fault_name();      // "IndexError"
@@ -74,6 +76,10 @@ class Int {
 public:
     constexpr Int() = default;
     constexpr Int(std::int64_t v) : v_(v) {}
+    // No silent float to int: int(x) is snakehead::to_int, which checks the range.
+    template <class F>
+        requires std::is_floating_point_v<F>
+    Int(F) = delete;
     constexpr Int(int v) : v_(v) {}
     constexpr std::int64_t value() const { return v_; }
 
@@ -171,6 +177,78 @@ SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
 // float(i)
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 
+// -- int and float together --------------------------------------------------------------
+
+namespace detail {
+inline constexpr std::int64_t exact_in_double = std::int64_t(1) << 53;
+inline constexpr bool exact(std::int64_t v) { return v >= -exact_in_double && v <= exact_in_double; }
+double truediv_rounded(std::int64_t a, std::int64_t b);
+}  // namespace detail
+
+// a / b for ints: the quotient correctly rounded, as CPython gives it. Converting
+// both to double first would round twice once |a| or |b| exceeds 2^53.
+SNAKEHEAD_INLINE double truediv(Int a, Int b)
+{
+    if (b.value() == 0) [[unlikely]]
+        fault_zero_division();
+    if (detail::exact(a.value()) && detail::exact(b.value()))
+        return static_cast<double>(a.value()) / static_cast<double>(b.value());
+    return detail::truediv_rounded(a.value(), b.value());
+}
+
+// a / b for floats: a zero divisor faults instead of giving inf or nan.
+SNAKEHEAD_INLINE double div(double a, double b)
+{
+    if (b == 0.0) [[unlikely]]
+        fault_float_division();
+    return a / b;
+}
+
+namespace detail {
+// i against d, exactly as CPython compares an int with a float: -1, 0 or 1, and
+// 2 when d is nan (every comparison false but !=).
+SNAKEHEAD_INLINE int compare_exact(std::int64_t i, double d)
+{
+    if (d != d)
+        return 2;
+    if (exact(i)) {
+        const double x = static_cast<double>(i);
+        return x < d ? -1 : (x > d ? 1 : 0);
+    }
+    if (d >= 9223372036854775808.0)   // 2^63, also inf
+        return -1;
+    if (d < -9223372036854775808.0)
+        return 1;
+    const auto whole = static_cast<std::int64_t>(d);   // exact: d is within int64
+    if (i != whole)
+        return i < whole ? -1 : 1;
+    const double fraction = d - static_cast<double>(whole);
+    return fraction > 0.0 ? -1 : (fraction < 0.0 ? 1 : 0);
+}
+}  // namespace detail
+
+// Int against double, exactly (9007199254740993 == 9007199254740992.0 is False).
+SNAKEHEAD_INLINE bool operator==(Int a, double b) { return detail::compare_exact(a.value(), b) == 0; }
+SNAKEHEAD_INLINE bool operator!=(Int a, double b) { return detail::compare_exact(a.value(), b) != 0; }
+SNAKEHEAD_INLINE bool operator<(Int a, double b) { return detail::compare_exact(a.value(), b) == -1; }
+SNAKEHEAD_INLINE bool operator<=(Int a, double b)
+{
+    const int c = detail::compare_exact(a.value(), b);
+    return c == -1 || c == 0;
+}
+SNAKEHEAD_INLINE bool operator>(Int a, double b) { return detail::compare_exact(a.value(), b) == 1; }
+SNAKEHEAD_INLINE bool operator>=(Int a, double b)
+{
+    const int c = detail::compare_exact(a.value(), b);
+    return c == 1 || c == 0;
+}
+SNAKEHEAD_INLINE bool operator==(double a, Int b) { return b == a; }
+SNAKEHEAD_INLINE bool operator!=(double a, Int b) { return b != a; }
+SNAKEHEAD_INLINE bool operator<(double a, Int b) { return b > a; }
+SNAKEHEAD_INLINE bool operator<=(double a, Int b) { return b >= a; }
+SNAKEHEAD_INLINE bool operator>(double a, Int b) { return b < a; }
+SNAKEHEAD_INLINE bool operator>=(double a, Int b) { return b <= a; }
+
 // -- recovery points ---------------------------------------------------------------------
 
 // A record on the runtime's recovery stack. A fault jumps to the innermost
@@ -180,6 +258,7 @@ inline double to_float(Int i) { return static_cast<double>(i.value()); }
 struct Recovery {
     std::jmp_buf jump;
     Recovery* outer = nullptr;
+    std::uint32_t depth = 0;   // the recursion depth to go back to
 };
 
 struct BaseException;
@@ -194,6 +273,8 @@ struct Context {
     Recovery* recovery = nullptr;    // innermost record
     BaseException* raised = nullptr; // the pending user exception
     FaultInfo fault;                 // the fault being unwound
+    std::uint32_t depth = 0;         // calls of recursive functions under way
+    std::uint32_t depth_limit = 1000;
     std::uint64_t allocations = 0;   // counting allocator
     std::uint64_t allocated_bytes = 0;
 };
@@ -204,6 +285,7 @@ inline void push_recovery(Recovery* r)
 {
     Context& c = ctx();
     r->outer = c.recovery;
+    r->depth = c.depth;
     c.recovery = r;
 }
 
@@ -211,6 +293,25 @@ inline void pop_recovery(Recovery* r)
 {
     ctx().recovery = r->outer;
 }
+
+// The compiler declares one at the entry of each function on a recursive cycle
+// (`snakehead::recursion_guard depth;`): past ctx().depth_limit nested calls it
+// faults with RecursionError. A fault does not run the destructor; the recovery
+// point it lands on puts the depth back instead.
+class recursion_guard {
+public:
+    SNAKEHEAD_INLINE recursion_guard() : c_(ctx())
+    {
+        if (++c_.depth > c_.depth_limit) [[unlikely]]
+            fault_recursion();
+    }
+    SNAKEHEAD_INLINE ~recursion_guard() { --c_.depth; }
+    recursion_guard(const recursion_guard&) = delete;
+    recursion_guard& operator=(const recursion_guard&) = delete;
+
+private:
+    Context& c_;
+};
 
 // A traceback of the fault being unwound, in CPython's form: the Python file,
 // line and source from the source map (<program>.snkmap beside the executable)

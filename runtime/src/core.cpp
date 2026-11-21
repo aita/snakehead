@@ -5,6 +5,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -348,6 +349,7 @@ namespace {
         std::exit(1);
     }
     c.recovery = r->outer;
+    c.depth = r->depth;
     std::longjmp(r->jump, 1);
 }
 
@@ -386,6 +388,16 @@ void fault_zero_division()
     fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
 }
 
+void fault_float_division()
+{
+    fault_at(FaultKind::ZeroDivisionError, "float division by zero", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+void fault_recursion()
+{
+    fault_at(FaultKind::RecursionError, "maximum recursion depth exceeded", SNAKEHEAD_RETURN_ADDRESS());
+}
+
 void fault_math_domain()
 {
     fault_at(FaultKind::ValueError, "math domain error", SNAKEHEAD_RETURN_ADDRESS());
@@ -395,6 +407,50 @@ void refault()
 {
     unwind();
 }
+
+namespace detail {
+
+// a / b correctly rounded to double (round half to even), for when |a| or |b|
+// exceeds 2^53: long division on the magnitudes until the quotient has 55
+// significant bits, then one rounding with the remainder as the sticky bit.
+// The quotient lies within [2^-63, 2^63], so it never overflows or goes subnormal.
+double truediv_rounded(std::int64_t a, std::int64_t b)
+{
+    const bool negative = (a < 0) != (b < 0);
+    if (a == 0)
+        return negative ? -0.0 : 0.0;
+    const auto magnitude = [](std::int64_t v) {
+        return v < 0 ? std::uint64_t(0) - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
+    };
+    const auto bits = [](std::uint64_t v) {
+        int count = 0;
+        for (; v != 0; v >>= 1)
+            ++count;
+        return count;
+    };
+    const std::uint64_t n = magnitude(a), d = magnitude(b);
+    std::uint64_t q = n / d, r = n % d;   // r < d <= 2^63, so 2r fits
+    int exponent = 0;
+    while (bits(q) < 55) {
+        r <<= 1;
+        q <<= 1;
+        if (r >= d) {
+            r -= d;
+            q |= 1;
+        }
+        --exponent;
+    }
+    const int shift = bits(q) - 53;
+    std::uint64_t mantissa = q >> shift;
+    const std::uint64_t rest = q & ((std::uint64_t(1) << shift) - 1);
+    const std::uint64_t half = std::uint64_t(1) << (shift - 1);
+    if (rest > half || (rest == half && (r != 0 || (mantissa & 1) != 0)))
+        ++mantissa;
+    const double result = std::ldexp(static_cast<double>(mantissa), exponent + shift);
+    return negative ? -result : result;
+}
+
+}  // namespace detail
 
 void init_argv(int argc, char** argv);
 
