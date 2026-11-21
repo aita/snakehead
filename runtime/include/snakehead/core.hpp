@@ -422,6 +422,30 @@ void try_(Body&& body, Clauses... clauses)
         statement();
 }
 
+// A generator's resumption inside a `try`/`finally`: body() runs the stretch up to
+// the next yield; cleanup() (the finally) runs only if the body unwinds, by a
+// fault (which then goes on outward) or by a user exception (which stays
+// pending). Reaching a yield does not run it: the generator runs the finally
+// itself when the try ends, or when it is closed.
+template <class Body, class Cleanup>
+SNAKEHEAD_NOINLINE void finally_on_unwind(Body&& body, Cleanup&& cleanup)
+{
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        cleanup();
+        refault();
+    }
+    push_recovery(&r);
+    body();
+    pop_recovery(&r);
+    if (raised()) {
+        BaseException* pending = take_raised();
+        cleanup();
+        if (!raised())
+            raise(pending);
+    }
+}
+
 // with manager as value: body(value)
 // __exit__ gets the user exception leaving the block, or nullptr (also for a
 // fault, which has no exception object in step 0); its true return suppresses

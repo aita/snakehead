@@ -19,6 +19,9 @@ module;
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
 #endif
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>

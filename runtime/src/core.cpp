@@ -13,6 +13,10 @@
 #include "snakehead/str.hpp"
 #endif
 
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
+
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -78,6 +82,49 @@ const char* fault_name()
 }
 
 namespace {
+
+#if defined(__EMSCRIPTEN__)
+// WebAssembly has no return address to resolve later, so the location is taken
+// at the fault from the JavaScript stack, whose wasm frames read
+// "    at <program>.wasm.<function> (wasm://wasm/<id>:wasm-function[<n>]:0x<offset>)". With -g
+// the functions have their C++ names; the first frame outside the runtime is
+// the generated function. Its offset turns into a file and line with
+// Emscripten's emsymbolizer (Emscripten 4 no longer resolves source maps here).
+std::string wasm_file;   // the generated function's name
+unsigned long wasm_line = 0;   // unused: no line without a symboliser
+std::string wasm_offset;
+
+void wasm_location()
+{
+    wasm_file.clear();
+    wasm_offset.clear();
+    char stack[16384];
+    if (emscripten_get_callstack(EM_LOG_JS_STACK, stack, sizeof stack) <= 0)
+        return;
+    for (char* line = std::strtok(stack, "\n"); line != nullptr; line = std::strtok(nullptr, "\n")) {
+        const std::string text(line);
+        const auto wasm = text.find("wasm-function[");
+        if (wasm == std::string::npos)
+            continue;
+        const auto at = text.find("at ");
+        const auto open = text.rfind(" (", wasm);
+        if (at == std::string::npos || open == std::string::npos || open < at)
+            continue;
+        std::string function = text.substr(at + 3, open - at - 3);
+        const auto module_name = function.find(".wasm.");   // "<program>.wasm.<function>"
+        if (module_name != std::string::npos)
+            function = function.substr(module_name + 6);
+        if (function.rfind("snakehead::", 0) == 0 || function.find("emscripten") != std::string::npos ||
+            function.find("$") == 0)
+            continue;   // the runtime's own frames
+        wasm_file = function;
+        const auto off = text.find(":0x", wasm);
+        if (off != std::string::npos)
+            wasm_offset = text.substr(off + 1, text.find(')', off) - off - 1);
+        return;
+    }
+}
+#endif
 
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it.
@@ -201,6 +248,14 @@ void fault_report(char* out, std::size_t size)
     const Context& c = ctx();
     std::string file;
     unsigned long line = 0;
+#if defined(__EMSCRIPTEN__)
+    if (!wasm_file.empty()) {
+        std::snprintf(out, size,
+                      "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s: %s\n",
+                      wasm_file.c_str(), wasm_offset.c_str(), kind_name(c.fault.kind), c.fault.message);
+        return;
+    }
+#endif
     if (!cpp_line(file, line)) {
         std::snprintf(out, size,
                       "Traceback (most recent call last):\n  at address %p (no debug information)\n%s: %s\n",
@@ -253,6 +308,9 @@ namespace {
     c.fault.kind = kind;
     c.fault.message = message;
     c.fault.address = address;
+#if defined(__EMSCRIPTEN__)
+    wasm_location();
+#endif
     unwind();
 }
 
