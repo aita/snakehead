@@ -70,7 +70,9 @@ let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Proje
   let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include" ] in
   List.fold_left (fun stale (spec : Semantic.Project.stubspec) ->
       let text = Stubgen.generate spec ~clang ~extra_args:extra in
-      let old = if Sys.file_exists spec.output then Some (Syntax.Parse.read_file spec.output) else None in
+      (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
+      let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
+      let old = if Sys.file_exists spec.output then Some (lf (Syntax.Parse.read_file spec.output)) else None in
       if check then begin
         if old <> Some text then (prerr_endline (spec.output ^ ": out of date (run snakehead stubgen)"); stale + 1) else stale
       end else begin

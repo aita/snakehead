@@ -41,7 +41,9 @@ def main() -> int:
                 if args.update:
                     GOLDEN.mkdir(parents=True, exist_ok=True)
                     golden.write_bytes(got)
-                elif not golden.exists() or golden.read_bytes() != got:
+                # A checkout may turn the golden files' LF into CRLF (core.autocrlf), as
+                # stubgen --check allows for its stubs.
+                elif not golden.exists() or golden.read_bytes().replace(b"\r", b"") != got:
                     failed += 1
                     old = golden.read_text(encoding="utf-8").splitlines() if golden.exists() else []
                     diff = difflib.unified_diff(old, got.decode("utf-8").splitlines(), str(golden), "generated", lineterm="")
