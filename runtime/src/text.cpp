@@ -7,7 +7,9 @@
 #include <cstring>
 #include <string>
 
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
+#endif
 
 namespace snakehead {
 

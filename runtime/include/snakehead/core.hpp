@@ -14,6 +14,12 @@
 #include <new>
 #include <utility>
 
+// The runtime can also be used as the C++ module `snakehead` (runtime/modules/
+// snakehead.cppm), which includes these headers with SNAKEHEAD_EXPORT set to `export`.
+#ifndef SNAKEHEAD_EXPORT
+#define SNAKEHEAD_EXPORT
+#endif
+
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
 #define SNAKEHEAD_COLD __declspec(noinline)
@@ -25,7 +31,7 @@
 #define SNAKEHEAD_INLINE __attribute__((always_inline)) inline
 #endif
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 
 // -- faults ------------------------------------------------------------------------------
 //
@@ -102,8 +108,14 @@ public:
     SNAKEHEAD_INLINE Int& operator-=(Int b) { return *this = *this - b; }
     SNAKEHEAD_INLINE Int& operator*=(Int b) { return *this = *this * b; }
 
-    friend constexpr bool operator==(Int, Int) = default;
-    friend constexpr auto operator<=>(Int, Int) = default;
+    // Written out rather than `= default`ed through <=>: MSVC wants <compare> in
+    // every translation unit that compares, which a module importer may not have.
+    friend constexpr bool operator==(Int a, Int b) { return a.v_ == b.v_; }
+    friend constexpr bool operator!=(Int a, Int b) { return a.v_ != b.v_; }
+    friend constexpr bool operator<(Int a, Int b) { return a.v_ < b.v_; }
+    friend constexpr bool operator<=(Int a, Int b) { return a.v_ <= b.v_; }
+    friend constexpr bool operator>(Int a, Int b) { return a.v_ > b.v_; }
+    friend constexpr bool operator>=(Int a, Int b) { return a.v_ >= b.v_; }
 
 private:
     static SNAKEHEAD_INLINE bool add_wrap(std::int64_t a, std::int64_t b, std::int64_t& r)

@@ -1,0 +1,33 @@
+// The implementation unit of the C++ module `snakehead`: the runtime's sources
+// (runtime/src), compiled as part of the module so that their definitions
+// belong to it. The headers they include for the plain build are skipped
+// (SNAKEHEAD_IN_MODULE); everything else they include comes first, in the global
+// module fragment.
+module;
+
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cmath>
+#include <csetjmp>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
+#endif
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <dbghelp.h>
+#endif
+
+module snakehead;
+
+#define SNAKEHEAD_IN_MODULE
+#include "../src/core.cpp"
+#include "../src/modules.cpp"
+#include "../src/text.cpp"

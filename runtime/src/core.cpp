@@ -1,5 +1,7 @@
 // Snakehead runtime, core: the context, the counting allocator, faults.
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -7,7 +9,9 @@
 #include <string>
 #include <vector>
 
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
+#endif
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN

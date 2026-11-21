@@ -10,7 +10,7 @@
 
 #include "core.hpp"
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 
 template <class T>
 struct ListObject : Object {

@@ -7,26 +7,26 @@
 #include "list.hpp"
 #include "str.hpp"
 
-namespace snakehead::random {
+SNAKEHEAD_EXPORT namespace snakehead::random {
 
 void seed(Int n);   // random.seed(n) for an int n
 double random();             // random.random()
 
 }  // namespace snakehead::random
 
-namespace snakehead::time {
+SNAKEHEAD_EXPORT namespace snakehead::time {
 
 double perf_counter();
 
 }  // namespace snakehead::time
 
-namespace snakehead::sys {
+SNAKEHEAD_EXPORT namespace snakehead::sys {
 
 extern snakehead::list<snakehead::str> argv;
 
 }  // namespace snakehead::sys
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 
 // int(s) for a decimal string (ValueError is not needed by the step 0 corpus).
 Int parse_int(const str& s);

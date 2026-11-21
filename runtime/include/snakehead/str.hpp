@@ -8,7 +8,7 @@
 
 #include "core.hpp"
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 
 struct StrObject : Object {
     static const Descriptor descriptor;

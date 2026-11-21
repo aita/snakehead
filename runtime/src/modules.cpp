@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <cstdlib>
 
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#endif
 
 namespace snakehead::random {
 
