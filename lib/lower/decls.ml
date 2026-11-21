@@ -270,7 +270,9 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
 
 let repr_method (c : cls) : C.member =
   let parts = List.concat (List.mapi (fun i f ->
-      [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "=")); C.Id (Semantic.Names.cpp f.fname) ]) c.fields) in
+      let v = C.Id (Semantic.Names.cpp f.fname) in
+      [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "="));
+        (if f.fty = TStr then C.Call (C.Id "snakehead::repr", [ v ]) else v) ]) c.fields) in
   let parts = parts @ [ C.Id (c_string ")") ] in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = " const"; inits = []; body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];

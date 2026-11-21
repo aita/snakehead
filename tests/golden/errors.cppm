@@ -119,7 +119,7 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
 {
     snakehead::Int result = 0;
     bool returning = false;
-    snakehead::with_(snakehead::make<Scope>(snakehead::str("search")), [&](Scope* sc) {
+    snakehead::with_(snakehead::make<Scope>("search"), [&](Scope* sc) {
         for (snakehead::Int x : xs) {
             if (x > bound) {
                 result = x * sc->depth;
@@ -212,7 +212,7 @@ void main()
     snakehead::print("count_down", count_down(17));
     snakehead::try_(
         [&] {
-            snakehead::with_(snakehead::make<Scope>(snakehead::str("fails")), [&](Scope*) {
+            snakehead::with_(snakehead::make<Scope>("fails"), [&](Scope*) {
                 check(3);
                 if (snakehead::raised())
                     return;

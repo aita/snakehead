@@ -71,6 +71,9 @@ let is_reference = function
   | TExcType | TTraceback -> true
   | _ -> false
 
+(* What can be a dict key or a set element yet. *)
+let hashable = function TInt | TStr | TBool -> true | _ -> false
+
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name "int" -> TInt
@@ -95,7 +98,15 @@ let rec ann_ty menv (e : A.expr) : ty =
       if is_reference t then TOptional t
       else error e.loc "`%s | None` is not supported yet: only objects can be None" (ty_name t)
     | _ -> error e.loc "unions other than `T | None` are not supported yet")
-  | A.Subscript ({ desc = A.Name ("dict" | "set"); _ }, _) -> error e.loc "dict and set are not supported yet"
+  | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
+    let kt = ann_ty menv k in
+    if not (hashable kt) then error k.loc "dict keys must be int, str or bool yet";
+    TDict (kt, ann_ty menv v)
+  | A.Subscript ({ desc = A.Name "set"; _ }, t) ->
+    let et = ann_ty menv t in
+    if not (hashable et) then error t.loc "set elements must be int, str or bool yet";
+    TSet et
+  | A.Subscript ({ desc = A.Name ("dict" | "set"); _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | _ -> error e.loc "unsupported type annotation"
 
 (* -- expressions ------------------------------------------------------------------ *)
@@ -152,10 +163,15 @@ let printable_check (loc : A.loc) (t : ty) =
     | TInt | TFloat | TBool | TStr -> true
     | TClass c when c.dataclass && not c.value ->
       c.printed <- true;
-      List.for_all (fun f -> match f.fty with TStr -> false | t -> ok t) c.fields
+      List.for_all (fun f -> ok f.fty) c.fields
+    | TList t -> ok t
+    | TDict (k, v) -> ok k && ok v
+    | TSet _ -> false   (* its order is CPython's hash order *)
     | _ -> false
   in
   if not (ok t) then error loc "printing a %s is not supported yet" (ty_name t)
+
+let call_builtin_ b ty loc args order = mk (Call (Builtin b, args, order)) ty loc
 
 let math_fn = function
   | "sqrt" -> Some MathSqrt
@@ -192,6 +208,12 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
     | _ -> error loc "unsupported literal")
   | A.Name n -> check_name fs loc n
   | A.Attribute (base, attr) -> check_attribute fs loc base attr
+  | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> lookup_local fs "set" = None | _ -> false) ->
+    call_builtin_ SetLit (Option.get expected) loc [] []
+  | A.Call ({ desc = A.Name "dict"; _ }, [], []) when (match expected with Some (TDict _) -> lookup_local fs "dict" = None | _ -> false) ->
+    call_builtin_ DictLit (Option.get expected) loc [] []
+  | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None ->
+    error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs loc f args kws
   | A.BinOp (a, op, b) -> check_binop fs loc op (check_expr fs a) (check_expr fs b)
   | A.UnaryOp (A.USub, a) -> (
@@ -222,7 +244,24 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
   | A.Subscript (v, i) -> (
     let v = check_expr fs v in
     match (v.ty, i.desc) with
-    | _, A.Slice _ -> error loc "slices are not supported yet"
+    | TStr, A.Slice (lo, hi, None) ->
+      let bound d = function
+        | None -> mk (Int d) TInt loc
+        | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
+      let lo = bound 0L lo in
+      let hi = match (hi, v.e) with
+        | None, (Local _ | Str _ | Const _) -> call_builtin_ Len TInt loc [ v ] [ 0 ]
+        | _ -> bound Int64.max_int hi in
+      call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
+    | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str slices without a step are)" (ty_name v.ty)
+    | TDict (k, t), _ ->
+      let i' = check_expr fs ~expected:k i in
+      expect_ty i.loc ~target:k i';
+      mk (Index (v, i')) t loc
+    | TStr, _ ->
+      let i = check_expr fs i in
+      if i.ty <> TInt then error i.loc "a str index must be an int";
+      mk (Index (v, i)) TStr loc
     | TList t, _ ->
       let i = check_expr fs i in
       if i.ty <> TInt then error i.loc "a list index must be an int";
@@ -248,8 +287,10 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
       match p.desc with
       | A.Constant (A.Str s) -> FLit s
       | A.FormattedValue (v, conv, spec) -> (
-        if conv <> -1 then error v.loc "f-string conversions (!r, !s, !a) are not supported yet";
+        if conv = 97 then error v.loc "f-string conversion !a is not supported";
         let v' = check_expr fs v in
+        (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
+        let v' = if conv = 114 && v'.ty = TStr then call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ] else v' in
         match spec with
         | None ->
           printable_check v.loc v'.ty;
@@ -266,7 +307,24 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
     in
     mk (Format (List.map part parts)) TStr loc
   | A.ListComp _ -> error loc "list comprehensions are not supported yet"
-  | A.Dict _ | A.Set _ | A.DictComp _ | A.SetComp _ -> error loc "dict and set are not supported yet"
+  | A.Dict (ks, vs) -> (
+    let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
+    match (expected, keys) with
+    | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
+    | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
+    | _, k :: _ ->
+      let k' = check_expr fs k and v' = check_expr fs (List.hd vs) in
+      if not (hashable k'.ty) then error k.loc "dict keys must be int, str or bool yet";
+      dict_lit fs loc k'.ty v'.ty keys vs)
+  | A.Set elts -> (
+    let et = match (expected, elts) with
+      | Some (TSet t), _ -> t
+      | _, first :: _ -> (check_expr fs first).ty
+      | _, [] -> error loc "unexpected empty set" in
+    if not (hashable et) then error loc "set elements must be int, str or bool yet";
+    let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x'; x') elts in
+    call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
+  | A.DictComp _ | A.SetComp _ -> error loc "dict and set comprehensions are not supported yet"
   | A.Lambda _ -> error loc "lambdas are not supported yet"
   | A.GeneratorExp _ -> error loc "generator expressions are not supported yet"
   | A.Yield _ | A.YieldFrom _ -> error loc "yield is supported only as a statement"
@@ -286,7 +344,7 @@ and check_cond fs (e : A.expr) : expr =
     let x = check_expr fs e in
     match x.ty with
     | TBool -> x
-    | TInt | TFloat | TOptional _ | TList _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
 and check_name fs loc n =
@@ -365,7 +423,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
         expect_ty loc ~target:p.pty b;
         mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
-  | TStr, TStr -> error loc "string concatenation is not supported yet: use an f-string"
+  | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
+  | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
+  | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub) -> mk (Arith (op, a, b)) a.ty loc
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
 
 and check_compare fs loc (a : A.expr) ops cs =
@@ -376,10 +436,21 @@ and check_compare fs loc (a : A.expr) ops cs =
      | TOptional _ | TNone -> ()
      | _ -> error loc "this value is never None");
     mk (IsNone (x, op = A.Is)) TBool loc
+  | [ ((A.In | A.NotIn) as op) ], [ c ] ->
+    let x = check_expr fs a in
+    let c' = check_expr fs c in
+    let elt = match c'.ty with
+      | TDict (k, _) -> k
+      | TSet t | TList t -> t
+      | TStr -> TStr
+      | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
+    expect_ty a.loc ~target:elt x;
+    (* x is evaluated first *)
+    call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
   | _ ->
     List.iter (fun op -> match op with
         | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`"
-        | A.In | A.NotIn -> error loc "`in` is not supported yet"
+        | A.In | A.NotIn -> error loc "`in` in a comparison chain is not supported yet"
         | _ -> ()) ops;
     let xs = List.map (check_expr fs) (a :: cs) in
     let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
@@ -388,6 +459,7 @@ and check_compare fs loc (a : A.expr) ops cs =
       if numeric then (ignore any_float; xs)
       else if List.for_all (fun (x : expr) -> x.ty = TBool) xs
            && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
+      else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
       else error loc "comparing %s is not supported yet"
           (String.concat " and " (List.sort_uniq compare (List.map (fun (x : expr) -> ty_name x.ty) xs)))
     in
@@ -456,7 +528,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
       call_builtin (Print !stderr) TNone loc xs
     | "len" -> (
       match simple_args fs loc n args kws 1 with
-      | [ ({ ty = TList _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+      | [ ({ ty = TList _ | TStr | TDict _ | TSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
       | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "int" -> (
@@ -470,6 +542,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TInt; _ } as x) ] -> mk (ToFloat x) TFloat loc
       | [ ({ ty = TFloat; _ } as x) ] -> x
+      | [ ({ ty = TStr; _ } as x) ] -> call_builtin ParseFloat TFloat loc [ x ]
       | [ x ] -> error loc "float() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "abs" -> (
@@ -479,8 +552,39 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | _ -> assert false)
     | "range" -> error loc "range() is supported only in a for loop"
     | "super" -> error loc "super() is supported only as super().__init__() in __init__"
-    | "isinstance" | "type" | "getattr" | "setattr" | "eval" | "exec" | "sorted" | "min" | "max"
-    | "sum" | "str" | "repr" | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
+    | "str" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TStr; _ } as x) ] -> x
+      | [ ({ ty = TInt | TFloat | TBool; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
+      | [ x ] -> error loc "str() of a %s is not supported yet" (ty_name x.ty)
+      | _ -> assert false)
+    | "repr" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TStr; _ } as x) ] -> call_builtin ReprOf TStr loc [ x ]
+      | [ ({ ty = TInt | TFloat | TBool; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
+      | [ x ] -> error loc "repr() of a %s is not supported yet" (ty_name x.ty)
+      | _ -> assert false)
+    | "bool" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TBool; _ } as x) ] -> x
+      | [ ({ ty = TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TOptional _; _ } as x) ] -> mk (Truth x) TBool loc
+      | [ x ] -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
+      | _ -> assert false)
+    | "ord" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TStr; _ } as x) ] -> call_builtin Ord TInt loc [ x ]
+      | _ -> error loc "ord() takes a str")
+    | "chr" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TInt; _ } as x) ] -> call_builtin Chr TStr loc [ x ]
+      | _ -> error loc "chr() takes an int")
+    | "sorted" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TSet t; _ } as x) ] -> call_builtin Sorted (TList t) loc [ x ]
+      | [ x ] -> error loc "sorted() of a %s is not supported yet (of a set it is)" (ty_name x.ty)
+      | _ -> assert false)
+    | "isinstance" | "type" | "getattr" | "setattr" | "eval" | "exec" | "min" | "max"
+    | "sum" | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
       error loc "%s() is not supported yet" n
     | _ -> error loc "unknown function %s" n)
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> (
@@ -533,10 +637,49 @@ and check_call fs loc (f : A.expr) args kws : expr =
           mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
         | _ -> error loc "append() takes one argument")
       | TList _ -> error loc "list.%s() is not supported yet" attr
-      | TStr -> error loc "str methods are not supported yet"
+      | (TDict _ | TSet _ | TStr) as t -> (
+        let xs = List.map (fun (a : A.expr) -> a) args in
+        if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
+        match container_method t attr (List.length xs) with
+        | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
+        | Some (ptys, ret, writes, faults) ->
+          let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x; x) xs ptys in
+          mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
       | TOptional _ -> error loc "this value may be None: test `is not None` first"
       | t -> error loc "%s has no method %s" (ty_name t) attr))
   | _ -> error loc "this call is not supported"
+
+(* The methods of dict, set and str snakehead supports: by receiver, name and number of
+   arguments, their parameter types, result, whether they write the receiver and
+   whether they can fault. *)
+and container_method t name nargs =
+  match (t, name, nargs) with
+  | TDict (k, v), "get", 2 -> Some ([ k; v ], v, false, false)
+  | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
+  | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
+  | TDict _, "clear", 0 -> Some ([], TNone, true, false)
+  | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
+  | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)
+  | TSet t, "discard", 1 -> Some ([ t ], TNone, true, false)
+  | TSet _, "clear", 0 -> Some ([], TNone, true, false)
+  | TStr, ("startswith" | "endswith"), 1 -> Some ([ TStr ], TBool, false, false)
+  | TStr, ("find" | "count"), 1 -> Some ([ TStr ], TInt, false, false)
+  | TStr, "replace", 2 -> Some ([ TStr; TStr ], TStr, false, false)
+  | TStr, ("strip" | "lstrip" | "rstrip"), 0 -> Some ([], TStr, false, false)
+  | TStr, ("strip" | "lstrip" | "rstrip"), 1 -> Some ([ TStr ], TStr, false, false)
+  | TStr, "split", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "split", 1 -> Some ([ TStr ], TList TStr, false, true)   (* an empty separator: ValueError *)
+  | TStr, "join", 1 -> Some ([ TList TStr ], TStr, false, false)
+  | _ -> None
+
+and dict_lit fs loc kt vt (keys : A.expr list) (vs : A.expr list) =
+  let items = List.concat (List.map2 (fun (k : A.expr) (v : A.expr) ->
+      let k' = check_expr fs ~expected:kt k and v' = check_expr fs ~expected:vt v in
+      expect_ty k.loc ~target:kt k';
+      expect_ty v.loc ~target:vt v';
+      [ k'; v' ]) keys vs) in
+  call_builtin_ DictLit (TDict (kt, vt)) loc items (List.mapi (fun i _ -> i) items)
 
 (* The constructor's parameters: the dataclass fields or __init__'s. *)
 and ctor_params c =
@@ -704,7 +847,17 @@ and check_stmt fs (st : A.stmt) : stmt list =
     one (While (c, b))
   | A.For (target, iter, body, orelse) ->
     if orelse <> [] then error loc "for ... else is not supported yet";
-    let name = match target.desc with A.Name n -> n | _ -> error target.loc "only a name is supported as a loop target yet" in
+    (* a tuple target: a hidden loop variable unpacked at the top of the body *)
+    let name, body =
+      match target.desc with
+      | A.Name n -> (n, body)
+      | A.Tuple names when List.for_all (fun (n : A.expr) -> match n.desc with A.Name _ -> true | _ -> false) names ->
+        let item = "_item" ^ string_of_int target.loc.line ^ "_" ^ string_of_int target.loc.col in
+        let first_line = { loc with end_line = loc.line; end_col = loc.col } in
+        (item, { A.s = A.Assign ([ target ], A.mk (A.Name item) target.loc); sloc = first_line } :: body)
+      | _ -> error target.loc "only a name or a tuple of names is supported as a loop target yet"
+    in
+    if String.length name > 5 && String.sub name 0 5 = "_item" then Hashtbl.replace fs.local_names name ();
     let loop make =
       (* the body runs again after itself: no narrowing it may undo *)
       fs.narrowed <- kill_assigned fs fs.narrowed body;
@@ -739,12 +892,25 @@ and check_stmt fs (st : A.stmt) : stmt list =
        let call = mk (Call (Func fn, xs, order)) fn.fsig.ret iter.loc in
        let var = declare_var fs target.loc name (Option.get fn.generator) in
        loop (fun b -> ForIter (var, call, b))
+     | A.Call ({ desc = A.Attribute (d, (("keys" | "values" | "items") as view)); _ }, [], []) when
+         (match (check_expr fs d).ty with TDict _ -> true | _ -> false) ->
+       let d' = check_expr fs d in
+       let k, v = match d'.ty with TDict (k, v) -> (k, v) | _ -> assert false in
+       let elt = match view with "keys" -> k | "values" -> v | _ -> TTuple [ k; v ] in
+       (* the view is an iterable of the loop only (as a list type here) *)
+       let it = call_builtin_ (BMethod (view, false, false)) (TList elt) iter.loc [ d' ] [ 0 ] in
+       let var = declare_var fs target.loc name elt in
+       loop (fun b -> ForList (var, it, b))
      | _ -> (
        let it = check_expr fs iter in
        match it.ty with
        | TList t ->
          let var = declare_var fs target.loc name t in
          loop (fun b -> ForList (var, it, b))
+       | TDict (k, _) ->   (* a dict iterates its keys *)
+         let var = declare_var fs target.loc name k in
+         loop (fun b -> ForList (var, it, b))
+       | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
        | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)))
   | A.Return (Some { desc = A.Constant A.None_; _ }) when fs.ret = TNone && fs.gen_elt = None ->
     check_stmt fs { st with s = A.Return None }
@@ -845,7 +1011,13 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.Assert _ -> error loc "assert is not supported yet"
   | A.Global _ -> error loc "global in functions is not supported"
   | A.Nonlocal _ -> error loc "nonlocal is not supported"
-  | A.Delete _ -> error loc "del is not supported"
+  | A.Delete [ ({ desc = A.Subscript (d, k); _ } as t) ] -> (
+    match (check_expr fs t).e with
+    | Index (d', k') when (match d'.ty with TDict _ -> true | _ -> false) ->
+      ignore d; ignore k;
+      one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
+    | _ -> error loc "del is supported only as del d[k] for a dict yet")
+  | A.Delete _ -> error loc "del is supported only as del d[k] for a dict yet"
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
   | A.FunctionDef _ -> error loc "nested functions are not supported yet"
   | A.ClassDef _ -> error loc "nested classes are not supported"
@@ -884,6 +1056,12 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Subscript _ -> (
     let t = check_expr fs target in
     match t.e with
+    | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
+      let x = check_expr fs ~expected:t.ty value in
+      expect_ty value.loc ~target:t.ty x;
+      (* d[k] = v: v first, then d, then k *)
+      one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
+    | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
     | Index (l, i) ->
       let x = check_expr fs ~expected:t.ty value in
       expect_ty value.loc ~target:t.ty x;

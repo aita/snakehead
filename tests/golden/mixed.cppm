@@ -148,9 +148,9 @@ void main()
     Item* c = make(5, 0.25, 7);
     snakehead::print(a, b, c);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    snakehead::Int tick_1 = tick(snakehead::str("ab"), 2);
-    snakehead::Int tick_2 = tick(snakehead::str("cde"), 3);
-    snakehead::Int tick_3 = tick(snakehead::str("f"), 1);
+    snakehead::Int tick_1 = tick("ab", 2);
+    snakehead::Int tick_2 = tick("cde", 3);
+    snakehead::Int tick_3 = tick("f", 1);
     snakehead::print(tick_1 + tick_2 * tick_3);
     // L78: print(length(chain(5)), length(None))
     snakehead::Int length_1 = length(chain(5));

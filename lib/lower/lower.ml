@@ -39,6 +39,8 @@ let rec cty ?(q = "") (t : ty) =
   | TClass c -> q ^ Semantic.Names.cpp c.cname ^ if c.value then "" else "*"
   | TOptional t -> cty ~q t
   | TIter t -> cty ~q t
+  | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
+  | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TExcType | TTraceback -> "void*"
 
 let param_ty ?(q = "") (t : ty) =
@@ -257,7 +259,7 @@ let rec fits_int (x : expr) =
   | _ -> false
 
 let binop_text = function
-  | Syntax.Ast.Add -> "+" | Sub -> "-" | Mult -> "*" | Div -> "/" | Mod -> "%" | _ -> "?"
+  | Syntax.Ast.Add -> "+" | Sub -> "-" | Mult -> "*" | Div -> "/" | Mod -> "%" | BitOr -> "|" | BitAnd -> "&" | _ -> "?"
 
 let cmp_text = function
   | Syntax.Ast.Eq -> "==" | NotEq -> "!=" | Lt -> "<" | LtE -> "<=" | Gt -> ">" | GtE -> ">=" | _ -> "?"
@@ -299,7 +301,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* a C string literal would end at the NUL: give the length *)
     need "string";
     ([], C.Call (C.Id "snakehead::str", [ C.Call (C.Id "std::string", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ]) ]), KNone)
-  | Str s -> ([], (if text then C.Id (c_string s) else C.Call (C.Id "snakehead::str", [ C.Id (c_string s) ])), KNone)
+  | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
   | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
   | Const k -> (
@@ -336,16 +338,25 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     else if op = Div && not (Semantic.Effects.nonzero b) then
       (* a float division whose divisor may be zero: checked (ZeroDivisionError) *)
       (pre, C.Call (C.Id "snakehead::div", [ ca; cb ]), KNone)
+    else if a.ty = TStr || b.ty = TStr then begin
+      (* "a" + "b": at least one side a snakehead::str *)
+      let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
+      (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
+    end
     else (pre, C.Bin (binop_text op, ca, cb), KNone))
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, C.Un ("-", x), k)
+  | Not { e = Truth x; _ } when (match x.ty with TList _ | TStr | TDict _ | TSet _ -> true | _ -> false) ->
+    let pre, c = lexpr fx sx x in
+    (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
   | Compare (op, a, b) ->
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
     (pre, C.Bin (cmp_text op, exact_cmp a ka b ca, exact_cmp b kb a cb), KNone)
   | Chain (xs, ops) ->
     (* a < b < c: b is evaluated once, c only if a < b *)
@@ -410,6 +421,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Index (l, i) ->
     let pre, xs = seq fx sx [ (l, "", false); (i, "", false) ] in
     let cl, ci = (List.nth xs 0, List.nth xs 1) in
+    let cl = as_str_object l cl in
     (pre, (if unchecked_index l i then C.Call (C.Dot (cl, "unchecked"), [ ci ]) else C.Index (cl, ci)), int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
@@ -438,7 +450,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (pre, (match x.ty with
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
-         | TList _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
+         | TList _ | TStr | TDict _ | TSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
   | IsNone (x, is) ->
     let pre, c = lexpr fx sx x in
@@ -446,6 +458,11 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     (pre, C.Bin (sym, List.nth xs 0, List.nth xs 1), int_k e)
+
+(* A str literal where a C++ string literal would mean something else: as the
+   object of a method or an index, or with another literal across an operator. *)
+and as_str_object (h : expr) (c : C.expr) =
+  match h.e with Str s when not (String.contains s '\000') -> C.Call (C.Id "snakehead::str", [ c ]) | _ -> c
 
 and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
@@ -562,6 +579,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         (p @ [ C.s (C.Decl (cty r.ty, t, C.Eq c)) ], Some (C.Id t))
       end else (p, Some c)
   in
+  (* the object of a dict, set or str method is a snakehead::str even when it is a literal *)
+  (match callee with
+   | Builtin (BMethod _ | Contains _ | Sorted | StrSlice) -> by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
+   | _ -> ());
   let kargs = Array.to_list by_param in
   let cargs = List.map fst kargs in
   let ce =
@@ -610,7 +631,27 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | RandomRandom -> call "snakehead::random::random"
       | RandomSeed -> call "snakehead::random::seed"
       | PerfCounter -> call "snakehead::time::perf_counter"
-      | Append -> C.Call (C.Dot (List.hd cargs, "append"), List.tl cargs))
+      | Append -> C.Call (C.Dot (List.hd cargs, "append"), List.tl cargs)
+      | BMethod (name, _, _) -> C.Call (C.Dot (List.hd cargs, name), List.tl cargs)
+      | Contains neg ->
+        let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
+        if neg then C.Un ("!", c) else c
+      | DictLit ->
+        let rec pairs = function k :: v :: rest -> C.Braced (None, [ k; v ]) :: pairs rest | _ -> [] in
+        if cargs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), pairs cargs)
+      | SetLit -> if cargs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cargs)
+      | DictSet -> C.Call (C.Dot (List.nth cargs 0, "set"), [ List.nth cargs 1; List.nth cargs 2 ])
+      | DelItem -> C.Call (C.Dot (List.nth cargs 0, "erase"), [ List.nth cargs 1 ])
+      | Sorted -> C.Call (C.Dot (List.hd cargs, "sorted"), [])
+      | StrOf ->
+        (* to_str has Int, double and bool overloads: an int literal or std::int64_t is passed as a snakehead::Int *)
+        let a, k = List.hd kargs in
+        C.Call (C.Id "snakehead::to_str", [ (if (List.hd args).ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a) ])
+      | ReprOf -> call "snakehead::repr"
+      | Ord -> call "snakehead::ord"
+      | Chr -> call "snakehead::chr"
+      | ParseFloat -> call "snakehead::parse_float"
+      | StrSlice -> C.Call (C.Dot (List.nth cargs 0, "slice"), [ List.nth cargs 1; List.nth cargs 2 ]))
   in
   let pre = pre_recv @ pre_args in
   (match callee with
@@ -646,6 +687,7 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
     let pre, ce = lcall fx sx ~top:true x (Ctor c) args order in
     (match ce with C.Braced (_, xs) when decl -> (pre, C.Brace xs) | C.Braced (_, xs) -> (pre, C.Eq (C.Braced (None, xs))) | _ -> (pre, C.Eq ce))
   | ListLit [] when decl -> ([], C.NoInit)
+  | Call (Builtin (DictLit | SetLit), [], _) when decl -> ([], C.NoInit)
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in
     match ce with C.Braced (_, xs) -> (pre, C.Brace xs) | _ -> (pre, C.Eq ce))
@@ -773,21 +815,34 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     if pre = [] then mark [ C.s (C.While (cc, body)) ]
     else comment () :: mark [ C.s (C.While (C.Id "true", pre @ [ C.s (C.Check (C.Un ("!", cc), C.s C.Break)) ] @ body)) ]
   | ForRange (v, start, stop, step, b) -> lfor_range fx sx s v start stop step b
-  | ForList (v, l, b) ->
+  | ForList (v, l, b) -> (
     let lp = { break_flag = None; cont_flag = None } in
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
-    let body = loop_flags lp (lblock fx sx' b) in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if fx.gen <> None then error s.sloc "iterating a list in a generator is not supported yet";
-    let elem_ty = match v.vty with
-      | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ Semantic.Names.cpp c.cname ^ "&"
-      | t -> cty t in
-    if header then split pre [ C.s (C.ForEach (elem_ty, v.cname_, cl, body)) ]
-    else begin
-      let it = fresh fx (v.cname_ ^ "_item") in
-      split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id it))) :: body)) ]
-    end
+    (* `for k, v in ...`: the hidden loop variable unpacked first becomes a structured binding *)
+    let unpacked = match b with
+      | { s = Unpack (vs, { e = Local h; _ }); id; _ } :: rest
+        when h.vid = v.vid && header
+             && List.for_all (fun (x : var) -> Hashtbl.find_opt fx.place.decisions x.vid = Some (An.Init id)) vs ->
+        Some (vs, rest)
+      | _ -> None
+    in
+    match unpacked with
+    | Some (vs, rest) ->
+      let body = loop_flags lp (lblock fx sx' rest) in
+      split pre [ C.s (C.ForEach ("auto", "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]", cl, body)) ]
+    | None ->
+      let body = loop_flags lp (lblock fx sx' b) in
+      let elem_ty = match v.vty with
+        | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ Semantic.Names.cpp c.cname ^ "&"
+        | t -> cty t in
+      if header then split pre [ C.s (C.ForEach (elem_ty, v.cname_, cl, body)) ]
+      else begin
+        let it = fresh fx (v.cname_ ^ "_item") in
+        split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id it))) :: body)) ]
+      end)
   | ForIter (v, g, b) ->
     if fx.gen <> None then error s.sloc "iterating a generator inside a generator is not supported yet";
     let lp = { break_flag = None; cont_flag = None } in

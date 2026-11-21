@@ -18,6 +18,8 @@ type ty =
   | TClass of cls
   | TOptional of ty  (** T | None, T a reference type *)
   | TIter of ty  (** Iterator[T]: a generator *)
+  | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
+  | TSet of ty  (** set[T]: iterated only through sorted() *)
   | TExcType  (** type[BaseException] (only in __exit__) *)
   | TTraceback  (** types.TracebackType (only in __exit__) *)
 
@@ -149,6 +151,20 @@ and builtin =
   | RandomSeed
   | PerfCounter
   | Append  (** list.append: the list is the first argument *)
+  | BMethod of string * bool * bool
+      (** a method of dict, set, str: name, writes its receiver (the first argument), can fault *)
+  | Contains of bool  (** container, x: `x in c`, negated for `not in`; evaluated x first *)
+  | DictLit  (** k1, v1, k2, v2, ... *)
+  | SetLit
+  | DictSet  (** d, k, v: d[k] = v (v evaluated first) *)
+  | DelItem  (** d, k: del d[k] *)
+  | Sorted  (** sorted(set) *)
+  | StrOf  (** str(x) *)
+  | ReprOf  (** repr(x), f"{x!r}" *)
+  | Ord
+  | Chr
+  | ParseFloat
+  | StrSlice  (** s, start, stop *)
 
 (* -- statements ------------------------------------------------------------------- *)
 
@@ -221,12 +237,15 @@ let rec ty_name = function
   | TClass c -> c.cname
   | TOptional t -> ty_name t ^ " | None"
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
+  | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
+  | TSet t -> "set[" ^ ty_name t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y -> equal_ty x y
+  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> equal_ty x y
+  | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
   | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
   | TClass c, TClass d -> c == d
   | _ -> a = b

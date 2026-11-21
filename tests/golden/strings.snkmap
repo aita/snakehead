@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file strings.cppm strings.py
+17 7 class Named:
+33 12 def main() -> None:
+35 13 s = "héllo, world"
+36 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+38 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+40 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+41 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+43 18 parts = "a,b,,c".split(",")
+44 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+46 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+49 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+50 22 t = ""
+51 23 if not t:
+52 24 print("empty")
+54 25 print("x".split(""))

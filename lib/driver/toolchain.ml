@@ -107,10 +107,15 @@ let msvc ~build_dir ~debug () =
       mkdir_p build_dir;
       let script = Filename.concat build_dir "msvc_env.bat" in
       write_file script (Printf.sprintf "@call \"%s\" >nul 2>nul\r\n@set\r\n" bat);
-      let out = capture "cmd" [ "/c"; script ] in
+      (* cmd reads a forward slash as the start of an option: give it a Windows path *)
+      let abs = if Filename.is_relative script then Filename.concat (Sys.getcwd ()) script else script in
+      let win = String.map (fun c -> if c = '/' then '\\' else c) abs in
+      let out = capture "cmd" [ "/c"; win ] in
       let lines = List.filter (fun l -> String.contains l '=')
           (List.map (fun l -> String.trim l) (String.split_on_char '\n' out)) in
-      write_file cache (String.concat "\n" lines);
+      (* cache only an environment with a PATH: a failed capture is not kept *)
+      if List.exists (fun l -> String.length l > 5 && String.uppercase_ascii (String.sub l 0 5) = "PATH=") lines then
+        write_file cache (String.concat "\n" lines);
       lines
     end
   in

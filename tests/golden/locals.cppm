@@ -37,11 +37,11 @@ snakehead::str sign(snakehead::Int x)
 {
     snakehead::str word;
     if (x < 0) {
-        word = snakehead::str("negative");
+        word = "negative";
     } else if (x == 0) {
-        word = snakehead::str("zero");
+        word = "zero";
     } else {
-        word = snakehead::str("positive");
+        word = "positive";
     }
     return word;
 }

@@ -31,7 +31,7 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L11: def name(self) -> str:
-    virtual snakehead::str name() { return snakehead::str("A"); }
+    virtual snakehead::str name() { return "A"; }
 };
 const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A)};
 
@@ -40,7 +40,7 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L16: def name(self) -> str:
-    snakehead::str name() override { return snakehead::str("B"); }
+    snakehead::str name() override { return "B"; }
 };
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B)};
 
@@ -72,7 +72,7 @@ struct generator_with_check : snakehead::Object {
         switch (state) {
         case 0:
             for (i = 0; i < n; i++) {
-                if (trace(snakehead::str("check"), i) >= 1) {
+                if (trace("check", i) >= 1) {
                     // L87: yield i
                     out = i;
                     state = 1;
@@ -167,16 +167,16 @@ void nested_same_counter()
 bool chain_order()
 {
     // L69: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-    snakehead::Int tmp_1 = trace(snakehead::str("first"), 5);
-    snakehead::Int tmp_2 = trace(snakehead::str("middle"), 2);
-    return tmp_1 < tmp_2 && tmp_2 < trace(snakehead::str("last"), 3);
+    snakehead::Int tmp_1 = trace("first", 5);
+    snakehead::Int tmp_2 = trace("middle", 2);
+    return tmp_1 < tmp_2 && tmp_2 < trace("last", 3);
 }
 
 // L72: def aug_target_once(xs: list[int]) -> None:
 void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
     // L73: xs[trace("index", 1)] //= 3   # the index is evaluated once
-    snakehead::Int target_1 = trace(snakehead::str("index"), 1);
+    snakehead::Int target_1 = trace("index", 1);
     xs[target_1] = snakehead::floordiv(xs[target_1], 3);
     snakehead::print(xs[0], xs[1], xs[2]);
 }
@@ -187,8 +187,8 @@ snakehead::Int range_bounds()
     snakehead::Int s = 0;
     // L79: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
     //          s += k
-    std::int64_t k_start_1 = trace(snakehead::str("start"), 0).value();
-    snakehead::Int k_stop_1 = trace(snakehead::str("stop"), 3);
+    std::int64_t k_start_1 = trace("start", 0).value();
+    snakehead::Int k_stop_1 = trace("stop", 3);
     for (std::int64_t k = k_start_1; k < k_stop_1; k++) {
         s += k;
     }

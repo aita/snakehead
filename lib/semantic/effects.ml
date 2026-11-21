@@ -24,7 +24,8 @@ let callee_faults = function
   | Func f -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
-  | Builtin (ParseInt | FloatToInt | MathSqrt) -> true
+  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem) -> true
+  | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin _ -> false
 
 let rec expr_raises (e : expr) =
