@@ -22,6 +22,13 @@ def main() -> None:
     t = ""
     if not t:
         print("empty")
+    acc = ""
+    for part in ["a", "b", "c"]:
+        acc += part
+    acc *= 2
+    tags = {"k": "x"}
+    tags["k"] += "y"
+    print(acc, tags)
     print("x".split(""))
 
 

@@ -61,6 +61,12 @@ void main()
     flags[1] = true;
     flags.append(false);
     snakehead::print(flags, flags[0], flags.count(true), flags.contains(true));
+    snakehead::list<snakehead::Int> grow{1, 2};
+    snakehead::list<snakehead::Int> alias = grow;
+    grow += snakehead::list<snakehead::Int>{3};
+    grow += grow;
+    alias *= 2;
+    snakehead::print(grow, alias, snakehead::len(alias));
     snakehead::list<snakehead::Int> zs;
     zs.clear();
     if (snakehead::len(snakehead::sys::argv) > 0) {

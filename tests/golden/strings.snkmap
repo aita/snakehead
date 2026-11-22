@@ -14,4 +14,11 @@ file strings.cppm strings.py
 50 22 t = ""
 51 23 if not t:
 52 24 print("empty")
-54 25 print("x".split(""))
+54 25 acc = ""
+55 26 for part in ["a", "b", "c"]:
+56 27 acc += part
+58 28 acc *= 2
+59 29 tags = {"k": "x"}
+60 30 tags["k"] += "y"
+61 31 print(acc, tags)
+62 32 print("x".split(""))

@@ -35,6 +35,12 @@ def main() -> None:
     flags[1] = True
     flags.append(False)
     print(flags, flags[0], flags.count(True), True in flags)
+    grow = [1, 2]
+    alias = grow
+    grow += [3]
+    grow += grow
+    alias *= 2
+    print(grow, alias, len(alias))
     zs: list[int] = []
     zs.clear()
     if len(sys.argv) > 0:

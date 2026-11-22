@@ -31,7 +31,13 @@ file lists.cppm lists.py
 61 35 flags[1] = True
 62 36 flags.append(False)
 63 37 print(flags, flags[0], flags.count(True), True in flags)
-64 38 zs: list[int] = []
-65 39 zs.clear()
-66 40 if len(sys.argv) > 0:
-67 41 print(zs.pop())
+64 38 grow = [1, 2]
+65 39 alias = grow
+66 40 grow += [3]
+67 41 grow += grow
+68 42 alias *= 2
+69 43 print(grow, alias, len(alias))
+70 44 zs: list[int] = []
+71 45 zs.clear()
+72 46 if len(sys.argv) > 0:
+73 47 print(zs.pop())

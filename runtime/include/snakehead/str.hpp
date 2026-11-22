@@ -175,6 +175,18 @@ SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 
+// s += t and s *= n: a new str in s, as in Python (a str is immutable)
+inline str& operator+=(str& a, const str& b)
+{
+    a = a + b;
+    return a;
+}
+SNAKEHEAD_INLINE str& operator*=(str& s, Int times)
+{
+    s = s * times;
+    return s;
+}
+
 // repr(s): quoted and escaped as CPython does. Code points CPython escapes as not
 // printable: controls, C1 controls, separators other than space, format
 // characters, surrogates, private use and noncharacters, from a fixed list

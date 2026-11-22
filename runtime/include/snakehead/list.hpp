@@ -192,6 +192,23 @@ public:
     }
     friend list operator*(Int n, const list& a) { return a * n; }
 
+    // xs += ys and xs *= n change the list itself, as in Python (other names for it see the
+    // change); xs += xs doubles it
+    friend const list& operator+=(const list& a, const list& b)
+    {
+        const auto copy = b.o_->items;
+        a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());
+        return a;
+    }
+    friend const list& operator*=(const list& a, Int n)
+    {
+        const auto copy = a.o_->items;
+        a.o_->items.clear();
+        for (std::int64_t k = 0; k < n.value(); ++k)
+            a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());
+        return a;
+    }
+
     // Iteration as CPython does it: by index, rereading the length each step, so
     // appending inside the loop is safe.
     class iterator {

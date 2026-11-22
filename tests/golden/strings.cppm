@@ -51,6 +51,14 @@ void main()
     if (snakehead::len(t) == 0) {
         snakehead::print("empty");
     }
+    snakehead::str acc = "";
+    for (snakehead::str part : snakehead::list<snakehead::str>{"a", "b", "c"}) {
+        acc += part;
+    }
+    acc *= 2;
+    snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k", "x"}};
+    tags["k"] += "y";
+    snakehead::print(acc, tags);
     snakehead::print(snakehead::str("x").split(""));
 }
 
