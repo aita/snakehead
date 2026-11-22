@@ -18,5 +18,6 @@ let load ?(project : Project.t = Project.empty) file : Hir.module_ =
       | Hir.IClass c -> List.iter Defassign.check_meth c.methods
       | Hir.IConst _ | Hir.IEnum _ -> ()) m.items;
   List.iter (fun ((c : Hir.func), _) -> Defassign.check_func c) m.closures;
+  List.iter (fun ((c : Hir.func), _) -> Defassign.check_func c) m.method_closures;
   Effects.run m;
   m

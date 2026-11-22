@@ -6,8 +6,8 @@
 //
 // Operators added after the first slice: ** (int with a constant exponent, float), bitwise
 // & | ^ ~ << >> on ints, % and // on floats with CPython's signs, augmented forms of them;
-// assert; list comprehensions (with conditions, several fors, a tuple target, nested, as an
-// assignment's or a return's value). The last assert fails (AssertionError).
+// assert; list, dict and set comprehensions (with conditions, several fors, a tuple target,
+// nested, as an assignment's or a return's value). The last assert fails (AssertionError).
 module;
 
 #include <cstdint>
@@ -120,16 +120,43 @@ void main()
     }
     snakehead::list<double> halves = _comp_44_26;
     snakehead::print(lengths, pairs, names, grid, halves);
+    snakehead::dict<snakehead::str, snakehead::Int> _comp_46_17;
+    for (snakehead::str w_46_17 : words) {
+        if (w_46_17 != "fig") {
+            _comp_46_17.set(w_46_17, snakehead::len(w_46_17));
+        }
+    }
+    snakehead::dict<snakehead::str, snakehead::Int> squares_of = _comp_46_17;
+    snakehead::set<snakehead::str> _comp_47_15;
+    for (snakehead::str w_47_15 : words) {
+        _comp_47_15.add(w_47_15[0]);
+    }
+    snakehead::set<snakehead::str> initials = _comp_47_15;
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> _comp_48_13;
+    for (auto [k_48_13, v_48_13] : ages.items()) {
+        snakehead::list<snakehead::Int> _comp_48_17;
+        for (std::int64_t i_48_17 = 0; i_48_17 < 3; i_48_17++) {
+            _comp_48_17.append(v_48_13 * i_48_17);
+        }
+        _comp_48_13.set(k_48_13, _comp_48_17);
+    }
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = _comp_48_13;
+    snakehead::set<snakehead::Int> _comp_49_11;
+    for (std::int64_t x_49_11 = 0; x_49_11 < 10; x_49_11++) {
+        _comp_49_11.add(snakehead::Int(x_49_11) % 3);
+    }
+    snakehead::set<snakehead::Int> mods = _comp_49_11;
+    snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));
     if (!(snakehead::len(words) == 3)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
-                     snakehead::assertion_text(snakehead::str("three words"), 46));
+                     snakehead::assertion_text(snakehead::str("three words"), 51));
     }
     if (!(x > 0)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(47));
+        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(52));
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
-                     snakehead::assertion_text(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"), 48));
+                     snakehead::assertion_text(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"), 53));
     }
 }
 

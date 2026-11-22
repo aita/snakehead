@@ -1,7 +1,7 @@
 """Operators added after the first slice: ** (int with a constant exponent, float), bitwise
 & | ^ ~ << >> on ints, % and // on floats with CPython's signs, augmented forms of them;
-assert; list comprehensions (with conditions, several fors, a tuple target, nested, as an
-assignment's or a return's value). The last assert fails (AssertionError)."""
+assert; list, dict and set comprehensions (with conditions, several fors, a tuple target,
+nested, as an assignment's or a return's value). The last assert fails (AssertionError)."""
 import sys
 
 
@@ -43,6 +43,11 @@ def main() -> None:
     grid = [[r * 3 + c for c in range(3)] for r in range(2)]
     halves: list[float] = [n / 2 for n in [1, 2, 3]]
     print(lengths, pairs, names, grid, halves)
+    squares_of = {w: len(w) for w in words if w != "fig"}
+    initials = {w[0] for w in words}
+    nested = {k: [v * i for i in range(3)] for k, v in ages.items()}
+    mods = {x % 3 for x in range(10)}
+    print(squares_of, sorted(initials), nested, len(mods))
     assert len(words) == 3, "three words"
     assert x > 0
     assert len(sys.argv) > 5, "needs " + str(5) + " arguments"

@@ -117,6 +117,7 @@ and func = {
   realtime : loc option;  (** claimed @realtime *)
   mutable unsafe : unsafe option;  (** why it is not realtime *)
   mutable captures : var list;  (** a closure's outer locals, read only *)
+  mutable captures_self : cls option;  (** a closure in a method that reads self *)
 }
 
 and extern = { cpp : string; reenters : bool }
@@ -266,6 +267,7 @@ type module_ = {
   private_names : string list;  (** not exported from the C++ module *)
   stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)
   closures : (func * func) list;  (** each closure and the module function it is in, inner ones first *)
+  method_closures : (func * cls) list;  (** closures in methods, with the class *)
 }
 
 (* -- helpers ---------------------------------------------------------------------- *)

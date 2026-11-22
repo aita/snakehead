@@ -61,14 +61,14 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
   in
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
-             tail_guard } in
+             tail_guard; self_via = None } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   fx
 
 let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = []; main = None; externs = [];
                      host_imports = []; private_names = [];
-                     stmt_locs = Hashtbl.create 1; closures = [] }
+                     stmt_locs = Hashtbl.create 1; closures = []; method_closures = [] }
 
 let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
 
@@ -88,7 +88,8 @@ let const_fctx () =
   { m = dummy_module; src = { lines = [||] }; ret = TNone; self_cls = None; names = Hashtbl.create 1;
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
     place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
-    need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None }
+    need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
+    self_via = None }
 
 let default_text (p : param) =
   match p.pdefault with
@@ -130,16 +131,28 @@ let lower_func (m : module_) src (f : func) : C.decl =
 (* A closure: a struct of the captured values, whose operator() is the body. The captures
    are read only, so copying them when the closure is made reads what CPython reads when it
    runs. Made into a std::function where it is stored. *)
-let lower_closure (m : module_) src (f : func) : C.decl =
+let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
   let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
-  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
+  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
+  (* in a method: self is the field self_ *)
+  let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()";
-               params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
+  let name = closure_struct f in
+  let params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params in
+  let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
-  C.DStruct (header_comment src ~decorators:[] f.floc_, closure_struct f, None,
-             List.map (fun (v : var) -> C.MField (cty v.vty, v.cname_, C.NoInit)) f.captures @ [ C.MFunc call ],
-             Some (def_id m f.floc_))
+  let self_field = match f.captures_self with
+    | Some c -> [ C.MField ((if c.value then Semantic.Names.cpp c.cname else Semantic.Names.cpp c.cname ^ "*"), "self_", C.NoInit) ]
+    | None -> [] in
+  let fields = self_field @ List.map (fun (v : var) -> C.MField (cty v.vty, v.cname_, C.NoInit)) f.captures in
+  (* in a method, the class and the closure need each other: operator() is defined after
+     the class *)
+  if out_of_line then
+    (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None,
+                fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)) ],
+                Some (def_id m f.floc_)),
+     [ C.DFunc { call with name = name ^ "::operator()"; comment = header_comment src ~decorators:[] f.floc_ } ])
+  else (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None, fields @ [ C.MFunc call ], Some (def_id m f.floc_)), [])
 
 (* A generator: a heap object whose next() is a switch-based state machine. *)
 let lower_generator (m : module_) src (f : func) : C.decl list =
@@ -664,13 +677,17 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         | IConst k -> [ lower_const k ]
         | IEnum en -> lower_enum src en
         | IClass c ->
+          (* closures in its methods: their structs first, their bodies after the classes *)
+          let closures = List.filter_map (fun ((f : func), (o : cls)) ->
+              if o == c then Some (lower_closure ~out_of_line:true m src f) else None) m.method_closures in
           let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
-          pending := !pending @ List.map (fun d -> (exported, d)) defs;
-          ds
+          pending := !pending @ List.map (fun d -> (exported, d)) (defs @ List.concat_map snd closures);
+          let fwd = if closures = [] then [] else [ C.DText (Printf.sprintf "struct %s;" (Semantic.Names.cpp c.cname)); C.DBlank ] in
+          fwd @ List.concat_map (fun (d, _) -> [ d; C.DBlank ]) closures @ ds
         | IFunc f ->
           (* its closures first, inner ones before the ones they are in *)
           let closures = List.filter_map (fun ((c : func), (o : func)) ->
-              if o == f then Some [ lower_closure m src c; C.DBlank ] else None) m.closures in
+              if o == f then Some [ fst (lower_closure m src c); C.DBlank ] else None) m.closures in
           List.concat closures @ (if f.generator <> None then lower_generator m src f else [ lower_func m src f ])
       in
       let is_const = match item with IConst _ -> true | _ -> false in

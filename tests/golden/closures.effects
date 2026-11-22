@@ -7,17 +7,25 @@ count_if: may fault; not realtime: line 44 calls a function value, which may do 
 make_counter_text: not realtime: line 52 makes a function value, which can allocate
 Button.__init__: realtime
 Button.click: may fault; not realtime: line 66 calls a function value, which may do anything
+Counter.__init__: realtime
+Counter.adder: not realtime: line 76 makes a function value, which can allocate
+Counter.bump_all: may fault; not realtime: line 79 makes a function value, which can allocate
+Counter.label: not realtime: line 87 makes a function value, which can allocate
 say_hello: realtime
-pick: not realtime: line 74 makes a function value, which can allocate
-main: may fault; not realtime: line 78 calls make_adder, which makes a function value, which can allocate (line 28)
+pick: not realtime: line 98 makes a function value, which can allocate
+main: may fault; not realtime: line 102 calls make_adder, which makes a function value, which can allocate (line 28)
 add (line 28): may fault; realtime
 lambda (line 34): realtime
 lambda (line 38): may fault; not realtime: line 38 calls a function value, which may do anything
 inner (line 53): not realtime: line 54 allocates a str
 text (line 52): may fault; not realtime: line 53 makes a function value, which can allocate
-lambda (line 74): may fault; realtime
-lambda (line 80): may fault; realtime
-lambda (line 87): realtime
-lambda (line 87): realtime
-lambda (line 93): realtime
-lambda (line 95): may fault; realtime
+lambda (line 98): may fault; realtime
+lambda (line 104): may fault; realtime
+lambda (line 111): realtime
+lambda (line 111): realtime
+lambda (line 117): realtime
+lambda (line 119): may fault; realtime
+lambda (line 76): may fault; realtime
+bump (line 79): may fault; realtime
+lambda (line 88): not realtime: line 88 allocates a str
+show (line 87): may fault; not realtime: line 88 makes a function value, which can allocate

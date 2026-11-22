@@ -31,7 +31,22 @@ type menv = {
 
 (* A list comprehension being checked: the hidden list it builds (made at its first append,
    when the element type is known), the element type expected, its name and place. *)
-type comp_state = { cs_result : var option ref; cs_elt : ty option; cs_name : string; cs_loc : A.loc }
+type comp_state = {
+  cs_result : var option ref;
+  cs_kind : [ `List | `Set | `Dict ];
+  cs_elt : ty option;  (** the element (a dict's key) type expected *)
+  cs_val : ty option;  (** a dict's value type expected *)
+  cs_name : string;
+  cs_loc : A.loc;
+}
+
+(* A comprehension's kind and its element expressions (a dict's key and value). *)
+let comp_form (e : A.expr) =
+  match e.desc with
+  | A.ListComp (x, gens) -> Some (`List, [ x ], gens)
+  | A.SetComp (x, gens) -> Some (`Set, [ x ], gens)
+  | A.DictComp (k, v, gens) -> Some (`Dict, [ k; v ], gens)
+  | _ -> None
 
 type fscope = {
   menv : menv;
@@ -52,6 +67,7 @@ type fscope = {
   body_ast : A.stmt list;
   param_names : string list;
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
+  mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
 }
 
 (* the type parameters of the generic function being declared or checked *)
@@ -509,7 +525,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     if not (hashable et) then error loc "set elements must be int, str, bool or an Enum yet";
     let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x') elts in
     call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
-  | A.DictComp _ | A.SetComp _ -> error loc "dict and set comprehensions are not supported yet"
+  | A.DictComp _ | A.SetComp _ ->
+    error loc "a dict or set comprehension is supported as the whole value of an assignment or a return yet"
   | A.Lambda (args, body) -> (
     match expected with
     | Some (TFunc (pts, r) as ty) ->
@@ -562,8 +579,12 @@ and check_name fs loc n =
   | Some v -> local_expr fs v loc
   | None ->
     if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
-    else if n = "self" && fs.self_cls <> None then
+    else if n = "self" && fs.self_cls <> None then begin
+      (* in a closure: captured, by it and by the closures it is in *)
+      let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
+      mark fs;
       mk Self (TClass (Option.get fs.self_cls)) loc
+    end
     else begin
       match Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst k) -> mk (Const k) k.kty loc
@@ -1153,9 +1174,12 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
 
 (* The scope of a closure's body, inside fs. *)
 and closure_scope fs loc ~ret params body =
-  if fs.self_cls <> None then error loc "nested functions and lambdas in methods are not supported yet";
+  if fs.in_init then error loc "nested functions and lambdas in __init__ are not supported yet";
+  (match fs.self_cls with
+   | Some c when c.value -> error loc "nested functions and lambdas in methods of a frozen value dataclass are not supported yet"
+   | _ -> ());
   if !type_vars <> [] then error loc "nested functions and lambdas in generic functions are not supported yet";
-  { (make_scope fs.menv ~self_cls:None ~ret ~in_init:false ~gen_elt:None params body) with outer = Some fs }
+  { (make_scope fs.menv ~self_cls:fs.self_cls ~ret ~in_init:false ~gen_elt:None params body) with outer = Some fs }
 
 (* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
    or one assignment outside loops), so that reading its value when the closure is made gives
@@ -1177,7 +1201,8 @@ and make_closure fs inner name loc params ret body =
                                                 kwarg = None; defaults = [] };
                       body = []; decorators = []; returns = None; type_params = [] };
              generator = None; locals = List.rev inner.all_vars; raises = []; faults = false; extern = None;
-             realtime = None; unsafe = None; captures = inner.captures } in
+             realtime = None; unsafe = None; captures = inner.captures;
+             captures_self = (if inner.uses_self then inner.self_cls else None) } in
   closure_acc := !closure_acc @ [ fn ];
   fn
 
@@ -1332,11 +1357,11 @@ and check_stmt fs (st : A.stmt) : stmt list =
   let one s = [ mk_stmt s loc ] in
   (* a comprehension as the whole value: its loop first, then the statement with its list *)
   let comp_value (v : A.expr) expected rebuild =
-    match v.desc with
-    | A.ListComp (elt, gens) ->
-      let pre, name = desugar_comp fs ~expected v.loc elt gens in
+    match comp_form v with
+    | Some (kind, elts, gens) ->
+      let pre, name = desugar_comp fs ~expected v.loc kind elts gens in
       Some (pre @ check_stmt fs { st with s = rebuild (A.mk (A.Name name) v.loc) })
-    | _ -> None in
+    | None -> None in
   let via_comp =
     match st.s with
     | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
@@ -1349,26 +1374,46 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | Some stmts -> stmts
   | None ->
   match st.s with
-  | A.Expr { desc = A.Call ({ desc = A.Name "<comp>"; _ }, [ e ], []); _ } -> (
+  | A.Expr { desc = A.Call ({ desc = A.Name "<comp>"; _ }, elts, []); _ } -> (
     (* the append of a comprehension's element (only desugar_comp writes this) *)
     let cs = Option.get fs.comp_state in
-    let pre, e = match e.desc with
-      | A.ListComp (elt, gens) ->
-        let pre, name = desugar_comp fs ~expected:(Option.map (fun t -> TList t) cs.cs_elt) e.loc elt gens in
-        (pre, A.mk (A.Name name) e.loc)
-      | _ -> ([], e) in
-    let x = match cs.cs_elt with
-      | Some t -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
-      | None -> unwiden (check_expr fs e) in
-    if x.ty = TNone then error e.loc "a list of None is not supported";
+    (* an element that is itself a comprehension: its loops first *)
+    let element (e : A.expr) expected =
+      let pre, e = match comp_form e with
+        | Some (kind, inner, gens) ->
+          let pre, name = desugar_comp fs ~expected e.loc kind inner gens in
+          (pre, A.mk (A.Name name) e.loc)
+        | None -> ([], e) in
+      let x = match expected with
+        | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
+        | _ -> unwiden (check_expr fs e) in
+      if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
+      (pre, x) in
+    let res_ty_of xs = match (cs.cs_kind, xs) with
+      | `List, [ (x : expr) ] -> TList x.ty
+      | `Set, [ x ] -> if not (hashable x.ty) then error x.loc "set elements must be int, str, bool or an Enum yet"; TSet x.ty
+      | `Dict, [ k; v ] -> if not (hashable k.ty) then error k.loc "dict keys must be int, str, bool or an Enum yet"; TDict (k.ty, v.ty)
+      | _ -> assert false in
+    let pre_and_xs = match (cs.cs_kind, elts) with
+      | `Dict, [ k; v ] -> [ element k cs.cs_elt; element v cs.cs_val ]
+      | _, [ e ] -> [ element e cs.cs_elt ]
+      | _ -> assert false in
+    let pre = List.concat_map fst pre_and_xs and xs = List.map snd pre_and_xs in
     let res = match !(cs.cs_result) with
       | Some r -> r
       | None ->
-        let r = new_var cs.cs_name (TList x.ty) in
+        let r = new_var cs.cs_name (res_ty_of xs) in
         cs.cs_result := Some r;
         r in
-    let x = expect_ty e.loc ~target:(match res.vty with TList t -> t | t -> t) x in
-    pre @ one (ExprStmt (mk (Call (Builtin Append, [ mk (Local res) res.vty loc; x ], [ 0; 1 ])) TNone loc)))
+    let target = mk (Local res) res.vty loc in
+    let stmt = match (res.vty, xs) with
+      | TList t, [ x ] -> ExprStmt (mk (Call (Builtin Append, [ target; expect_ty x.loc ~target:t x ], [ 0; 1 ])) TNone loc)
+      | TSet t, [ x ] -> ExprStmt (call_builtin_ (BMethod ("add", true, false)) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
+      | TDict (kt, vt), [ k; v ] ->
+        (* the key, then the value, as CPython evaluates them *)
+        ExprStmt (call_builtin_ DictSet TNone loc [ target; expect_ty k.loc ~target:kt k; expect_ty v.loc ~target:vt v ] [ 0; 1; 2 ])
+      | _ -> assert false in
+    pre @ one stmt)
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, args, kws); _ } -> (
     if not fs.in_init then error loc "super().__init__() is supported only in __init__";
@@ -1707,25 +1752,33 @@ and exits (body : A.stmt list) =
 (* [elt for t in it if c ...]: the loops, written as for statements whose variables are the
    comprehension's own, appending to a hidden list; it is made empty first. Gives the
    statements and the list's name. *)
-and desugar_comp fs ~expected (loc : A.loc) (elt : A.expr) (gens : A.comprehension list) =
+and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.comprehension list) =
   let name = Printf.sprintf "_comp_%d_%d" loc.line loc.col in
   let result = ref None in
-  let append = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name "<comp>") elt.loc, [ elt ], [])) elt.loc); sloc = loc } in
+  let first = List.hd elts in
+  let append = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name "<comp>") first.loc, elts, [])) first.loc); sloc = loc } in
   let body = List.fold_right (fun (g : A.comprehension) body ->
       let guarded = List.fold_right (fun c b -> [ { A.s = A.If (c, b, []); sloc = loc } ]) g.ifs body in
       [ { A.s = A.For (g.target, g.iter, guarded, []); sloc = loc } ]) gens [ append ] in
   let saved_state = fs.comp_state and saved_scoped = fs.scoped in
-  let elt_ty = match expected with Some (TList t) -> Some t | _ -> None in
+  let elt_ty, val_ty = match (kind, expected) with
+    | `List, Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
+    | `Dict, Some (TDict (k, v)) -> (Some k, Some v)
+    | _ -> (None, None) in
   (* the list is made before the loops: its statement id comes first (placement goes by ids) *)
   let init_id = fresh_id () in
   Hashtbl.replace stmt_ids init_id loc;
-  fs.comp_state <- Some { cs_result = result; cs_elt = elt_ty; cs_name = name; cs_loc = loc };
+  fs.comp_state <- Some { cs_result = result; cs_kind = kind; cs_elt = elt_ty; cs_val = val_ty; cs_name = name; cs_loc = loc };
   let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)
       (fun () -> check_block fs body) in
   let res = match !result with Some r -> r | None -> error loc "this comprehension has no element" in
   Hashtbl.replace fs.vars name res;
   fs.all_vars <- res :: fs.all_vars;
-  ({ s = Assign (res, mk (ListLit []) res.vty loc); id = init_id; sloc = loc } :: stmts, name)
+  let empty = match res.vty with
+    | TSet _ -> call_builtin_ SetLit res.vty loc [] []
+    | TDict _ -> call_builtin_ DictLit res.vty loc [] []
+    | _ -> mk (ListLit []) res.vty loc in
+  ({ s = Assign (res, empty); id = init_id; sloc = loc } :: stmts, name)
 
 (* Narrowings that survive a block: those of variables the block does not assign. *)
 and kill_assigned fs narrowed (body : A.stmt list) =
@@ -1827,7 +1880,7 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
   { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; narrowed = []; loops = 0;
     in_finally = false; handler = []; all_vars = List.map (fun p -> p.pvar) params;
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
-    comp_state = None }
+    comp_state = None; uses_self = false }
 
 and check_method menv (c : cls) (m : meth) : stmt list =
   let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
@@ -2150,7 +2203,7 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
           Hashtbl.replace globals f.fname
             (GFunc { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = None; fast = f; generator = None; locals = [];
                      raises = []; faults = true; extern = Some ext;
-                     realtime = None; unsafe = None; captures = [] }))
+                     realtime = None; unsafe = None; captures = []; captures_self = None }))
       | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
         origin := Some (HostModule n)
       | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->
@@ -2518,15 +2571,19 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         in
         let fn = { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f; generator;
                    locals = []; raises = []; faults = false; extern = None;
-                   realtime; unsafe = None; captures = [] } in
+                   realtime; unsafe = None; captures = []; captures_self = None } in
         Hashtbl.replace globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered in
   (* bodies: __init__s first (they define the fields), then the rest *)
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
+  closure_acc := [];
+  let method_closures = ref [] in
   List.iter (fun (cls, _, _) ->
-      List.iter (fun m -> if m.mname <> "__init__" then m.mbody <- check_method menv cls m) cls.methods) classes;
+      List.iter (fun m -> if m.mname <> "__init__" then m.mbody <- check_method menv cls m) cls.methods;
+      method_closures := !method_closures @ List.map (fun c -> (c, cls)) !closure_acc;
+      closure_acc := []) classes;
   closure_acc := [];
   let closures = ref [] in
   List.iter (fun fn ->
@@ -2558,4 +2615,4 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         | _ -> None)) ordered in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map def_name ordered) in
   { mod_name; file; source; doc; items; main = main_fn; externs = []; host_imports = !host_imports; private_names;
-    stmt_locs = stmt_ids; closures = !closures }
+    stmt_locs = stmt_ids; closures = !closures; method_closures = !method_closures }

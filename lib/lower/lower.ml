@@ -232,6 +232,7 @@ type fctx = {
   result_name : string;
   returning_name : string;
   mutable tail_guard : int option;
+  self_via : string option;  (** in a closure in a method: the field holding the captured self *)
 }
 
 type sctx = {
@@ -303,12 +304,23 @@ let cmp_text = function
 
 let member_name fx (n : string) = if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
 
-let self_expr fx = match fx.self_cls with Some c when c.value -> C.Un ("*", C.Id "this") | _ -> C.Id "this"
+let self_expr fx =
+  match (fx.self_via, fx.self_cls) with
+  | Some n, _ -> C.Id n
+  | None, Some c when c.value -> C.Un ("*", C.Id "this")
+  | None, _ -> C.Id "this"
+
+(* a member of self: the member itself, or through a closure's captured self *)
+let self_member fx n =
+  match (fx.self_via, fx.self_cls) with
+  | Some v, Some c when c.value -> C.Dot (C.Id v, n)
+  | Some v, _ -> C.Arrow (C.Id v, n)
+  | None, _ -> if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
 
 let field_cpp fx (obj : C.expr) (objh : expr) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   match objh.e with
-  | Self -> member_name fx n
+  | Self -> self_member fx n
   | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
 (* The C++ type an int expression was printed with: it decides where
@@ -382,8 +394,9 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (px, c, KNone)
   | FuncRef f -> ([], C.Id (Semantic.Names.cpp f.name), KNone)
   | Closure f ->
-    (* its struct with the captured values, read now *)
-    ([], C.Braced (Some (closure_struct f), List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
+    (* its struct with the captured values, read now (self first, in a method) *)
+    let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
+    ([], C.Braced (Some (closure_struct f), self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
   | CallValue (c, xs) ->
     let pre, cs = seq_k fx sx ((c, "", false) :: List.map (fun x -> (x, "", false)) xs) in
     let cc = fst (List.hd cs) in
@@ -794,7 +807,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       let r = Option.get recv and cr = Option.get crecv in
       let name = method_cpp_name m in
       let target = match r.e with
-        | Self -> member_name fx name
+        | Self -> self_member fx name
         | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
       in
       C.Call (target, List.tl cargs)

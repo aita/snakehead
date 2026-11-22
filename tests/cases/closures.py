@@ -66,6 +66,30 @@ class Button:
         self.on_click()
 
 
+class Counter:
+    def __init__(self, step: int) -> None:
+        self.step = step
+        self.total = 0
+
+    def adder(self) -> Callable[[int], int]:
+        # a closure in a method: it captures self
+        return lambda x: x * self.step + self.total
+
+    def bump_all(self, xs: list[int]) -> None:
+        def bump(x: int) -> None:
+            self.total += x * self.step
+        for x in xs:
+            bump(x)
+
+    def label(self) -> Callable[[str], str]:
+        prefix = "#"
+
+        def show(name: str) -> str:
+            inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
+            return inner()
+        return show
+
+
 def say_hello() -> None:
     print("hello")
 
@@ -94,6 +118,11 @@ def main() -> None:
     b2.click()
     f: Callable[[int], int] = lambda x: x * x
     print(f(9))
+    c = Counter(3)
+    add = c.adder()
+    print(add(2))
+    c.bump_all([1, 2])
+    print(c.total, add(2), c.label()("n"))
     get = pick([1, 2, 3])
     print(get(0), get(len(sys.argv) + 5))
 

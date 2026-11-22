@@ -305,7 +305,8 @@ let check_realtime funcs meths =
       | None -> ()) meths
 
 let run (m : module_) =
-  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures in
+  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures
+              @ List.map fst m.method_closures in
   let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
   (* functions on a cycle of the call graph count their depth (4.3) *)
   let callees_of body =
@@ -392,6 +393,7 @@ let run (m : module_) =
     | [] -> ()
     | c :: _ -> Syntax.Diag.error loc "this function value may raise %s: function values that raise are not supported yet" c.cname in
   List.iter (fun ((c : func), _) -> no_raises c.floc_ c) m.closures;
+  List.iter (fun ((c : func), _) -> no_raises c.floc_ c) m.method_closures;
   let rec refs (x : expr) = (match x.e with FuncRef f -> no_raises x.loc f | _ -> ()); List.iter refs (sub_exprs x) in
   let rec refs_in (s : stmt) = List.iter refs (exprs_of_stmt s); List.iter (List.iter refs_in) (sub_blocks s) in
   List.iter (fun (f : func) -> List.iter refs_in f.body) funcs;
@@ -421,3 +423,4 @@ let report (m : module_) =
       | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfaults me.munsafe) c.methods
       | IConst _ | IEnum _ -> []) m.items
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.faults c.unsafe) m.closures
+  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.faults c.unsafe) m.method_closures
