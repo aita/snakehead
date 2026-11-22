@@ -144,9 +144,5 @@ void init_argv(int argc, char** argv)
         sys::argv.append(snakehead::str(argv[i]));
 }
 
-Int parse_int(const str& s)
-{
-    return static_cast<std::int64_t>(std::strtoll(s.text().c_str(), nullptr, 10));
-}
 
 }  // namespace snakehead

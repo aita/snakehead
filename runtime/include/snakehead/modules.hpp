@@ -48,8 +48,22 @@ extern snakehead::list<snakehead::str> argv;
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
-// int(s) for a decimal string (ValueError is not needed by the step 0 corpus).
-Int parse_int(const str& s);
+// int(s): Python's syntax (surrounding whitespace, a sign, underscores between digits);
+// ValueError otherwise, as CPython raises; OverflowError beyond 64 bits, as for any int.
+// Inline: the fault is then reported at the caller's line.
+SNAKEHEAD_INLINE Int parse_int(const str& s)
+{
+    std::int64_t value = 0;
+    const int status = detail::parse_int(s.view(), value);
+    if (status == 1) [[unlikely]] {
+        std::string message = "invalid literal for int() with base 10: ";
+        message += repr(s).view();
+        fault_message(FaultKind::ValueError, message.data(), message.size());
+    }
+    if (status == 2) [[unlikely]]
+        fault_overflow();
+    return value;
+}
 
 // int(f) for a float: toward zero; a fault where Python raises (NaN, infinities,
 // values beyond 64 bits).

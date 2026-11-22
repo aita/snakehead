@@ -1,0 +1,4 @@
+Box.__init__: realtime
+biggest: realtime
+describe: not realtime: line 23 allocates a str
+main: may fault; not realtime: line 27 allocates a list

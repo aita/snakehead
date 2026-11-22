@@ -190,6 +190,8 @@ SNAKEHEAD_NOINLINE const char* assertion_text(int line);
 namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
 bool parse_float(std::string_view text, double& out);
+// int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
+int parse_int(std::string_view text, std::int64_t& out);
 }  // namespace detail
 
 // ord(c)

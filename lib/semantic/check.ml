@@ -585,9 +585,12 @@ and check_cond fs (e : A.expr) : expr =
     let vs = List.map (fun v -> let c = check_cond fs v in fs.narrowed <- fst (narrowings fs c) @ fs.narrowed; c) vs in
     fs.narrowed <- saved;
     mk (And vs) TBool e.loc
-  | A.BoolOp (op, vs) ->
-    let vs = List.map (check_cond fs) vs in
-    mk (if op = A.And then And vs else Or vs) TBool e.loc
+  | A.BoolOp (_, vs) ->
+    (* a later operand runs where the earlier ones were false: x is None or x.n > 0 *)
+    let saved = fs.narrowed in
+    let vs = List.map (fun v -> let c = check_cond fs v in fs.narrowed <- snd (narrowings fs c) @ fs.narrowed; c) vs in
+    fs.narrowed <- saved;
+    mk (Or vs) TBool e.loc
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool e.loc
   | _ -> (
     let x = check_expr fs e in
@@ -1777,6 +1780,7 @@ and narrowings fs (c : expr) =
   | IsInstance ({ e = Local v; ty = TUnion ts; _ }, k) -> split v ts (List.nth ts k)
   | Not x -> let a, b = narrowings fs x in (b, a)
   | And xs -> (List.concat_map (fun x -> fst (narrowings fs x)) xs, [])
+  | Or xs -> ([], List.concat_map (fun x -> snd (narrowings fs x)) xs)
   | _ -> ([], [])
 
 (* A block that never runs on past its end: it ends in return, raise, break or continue. *)

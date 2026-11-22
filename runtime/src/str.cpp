@@ -776,6 +776,40 @@ std::int32_t single_code_point(const str& s)
     return static_cast<std::int32_t>(decode(s.view(), at));
 }
 
+int parse_int(std::string_view text, std::int64_t& out)
+{
+    const std::string_view t = strip_view(text, true, true, is_space);
+    std::size_t at = 0;
+    bool negative = false;
+    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
+        negative = t[at++] == '-';
+    if (at == t.size())
+        return 1;
+    // the magnitude, up to 2**63 (the most negative value)
+    const std::uint64_t limit = negative ? 9223372036854775808ULL : 9223372036854775807ULL;
+    std::uint64_t magnitude = 0;
+    bool overflow = false;
+    for (std::size_t i = at; i < t.size(); ++i) {
+        const char c = t[i];
+        if (c == '_') {   // only between two digits, as in a literal
+            if (i == at || i + 1 == t.size() || t[i + 1] < '0' || t[i + 1] > '9' || t[i - 1] < '0' || t[i - 1] > '9')
+                return 1;
+            continue;
+        }
+        if (c < '0' || c > '9')
+            return 1;
+        const auto digit = static_cast<std::uint64_t>(c - '0');
+        if (magnitude > (limit - digit) / 10)
+            overflow = true;   // keeps reading: a later bad character is still a ValueError
+        else
+            magnitude = magnitude * 10 + digit;
+    }
+    if (overflow)
+        return 2;
+    out = negative ? static_cast<std::int64_t>(0 - magnitude) : static_cast<std::int64_t>(magnitude);
+    return 0;
+}
+
 bool parse_float(std::string_view text, double& out)
 {
     const std::string_view t = strip_view(text, true, true, is_space);
