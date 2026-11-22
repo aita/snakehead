@@ -324,6 +324,7 @@ let printable_check (loc : A.loc) (t : ty) =
   let ok_top = function
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
     | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    | TNone -> true   (* None itself *)
     | t -> ok t in
   if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
 
@@ -903,15 +904,17 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | [ ({ ty = TInt | TFloat | TBool | TEnum _; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
       | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin StrOf TStr loc [ x ]
       | [ ({ ty = TClass c; _ } as x) ] when find_method c "__str__" <> None -> via_str x
-      | [ ({ ty = TClass _ | TTuple _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
+      | [ ({ ty = TClass _ | TTuple _ | TList _ | TDict _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
+      | [ { ty = TNone; _ } ] -> mk (Str "None") TStr loc
       | [ x ] -> error loc "str() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "repr" -> (
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TStr | TEnum _; _ } as x) ] -> call_builtin ReprOf TStr loc [ x ]
       | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
-      | [ ({ ty = TClass _ | TTuple _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
+      | [ ({ ty = TClass _ | TTuple _ | TList _ | TDict _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
       | [ ({ ty = TInt | TFloat | TBool; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
+      | [ { ty = TNone; _ } ] -> mk (Str "None") TStr loc
       | [ x ] -> error loc "repr() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "bool" -> (

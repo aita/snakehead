@@ -29,6 +29,7 @@ def main() -> None:
     tags = {"k": "x"}
     tags["k"] += "y"
     print(acc, tags)
+    print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
     print("x".split(""))
 
 

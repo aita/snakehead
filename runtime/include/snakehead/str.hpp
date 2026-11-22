@@ -272,6 +272,7 @@ std::string to_text(double v);          // repr(): shortest round trip, Python's
 std::string to_text(bool v);
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
+inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
 
 template <class T>
 auto to_text(T* object) -> decltype(object->repr_(), std::string())

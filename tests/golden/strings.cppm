@@ -6,6 +6,10 @@
 //
 // str: length and indexes in code points, slices, comparison, concatenation,
 // repetition, membership, methods, conversions, repr in f-strings.
+module;
+
+#include <utility>
+
 export module strings;
 
 import snakehead;
@@ -59,6 +63,11 @@ void main()
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k", "x"}};
     tags["k"] += "y";
     snakehead::print(acc, tags);
+    snakehead::print(nullptr, "None", snakehead::format("<", nullptr, ">"),
+                 snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2})),
+                 snakehead::str(repr_text(snakehead::list<snakehead::str>{"a"})),
+                 snakehead::str(repr_text(snakehead::dict<snakehead::str, snakehead::list<double>>{{"k", snakehead::list<double>{1.5}}})),
+                 snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"})));
     snakehead::print(snakehead::str("x").split(""));
 }
 
