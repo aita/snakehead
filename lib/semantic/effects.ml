@@ -78,6 +78,45 @@ let exprs_of_stmt (s : stmt) =
   | With (m, _, _, _, _) -> [ m ]
   | _ -> []
 
+(* The direct subexpressions of an expression, and the blocks a statement holds. *)
+let sub_exprs (x : expr) =
+  match x.e with
+  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
+  | IfExp (a, b, c) -> [ a; b; c ]
+  | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+  | _ -> []
+
+let sub_blocks (s : stmt) =
+  match s.s with
+  | If (_, a, b) -> [ a; b ]
+  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
+  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
+  | _ -> []
+
+(* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
+   loop body may do that when it writes a dict or calls user code, which may write one. *)
+let iterates_dict (x : expr) =
+  match (x.ty, x.e) with
+  | TDict _, _ -> true
+  | _, Call (Builtin (BMethod (("keys" | "values" | "items"), false, _)), [ { ty = TDict _; _ } ], _) -> true
+  | _ -> false
+
+let rec writes_dict_expr (x : expr) =
+  (match x.e with
+   | Call (Builtin (DictSet | DelItem), _, _) -> true
+   | Call (Builtin (BMethod (_, true, _)), { ty = TDict _; _ } :: _, _) -> true
+   | Call ((Func _ | Method _ | Ctor _), _, _) | Operator _ -> true
+   | _ -> false)
+  || List.exists writes_dict_expr (sub_exprs x)
+
+let rec may_write_dict body =
+  List.exists (fun (s : stmt) ->
+      List.exists writes_dict_expr (exprs_of_stmt s)
+      || (match s.s with With _ -> true | _ -> false)
+      || List.exists may_write_dict (sub_blocks s)) body
+
 let rec block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
 and stmt_raises (s : stmt) =
@@ -100,6 +139,7 @@ and stmt_faults (s : stmt) =
   ||
   match s.s with
   | If (_, b, o) -> block_faults b || block_faults o
+  | ForList (_, x, b) when iterates_dict x -> block_faults b || may_write_dict b
   | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> block_faults b
   | Try (b, hs, o, f) -> block_faults b || List.exists (fun h -> block_faults h.hbody) hs || block_faults o || block_faults f
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
@@ -258,21 +298,11 @@ let run (m : module_) =
        | Call (Ctor c, _, _) -> (match find_method c "__init__" with Some m -> acc := `M m :: !acc | None -> ())
        | Operator (_, _, m, _, _) -> acc := `M m :: !acc
        | _ -> ());
-      List.iter e (match x.e with
-          | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-          | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
-          | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
-          | IfExp (a, b, c) -> [ a; b; c ]
-          | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-          | _ -> [])
+      List.iter e (sub_exprs x)
     in
     let rec st (s : stmt) =
       List.iter e (exprs_of_stmt s);
-      List.iter (List.iter st) (match s.s with
-          | If (_, a, b) -> [ a; b ]
-          | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
-          | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
-          | _ -> [])
+      List.iter (List.iter st) (sub_blocks s)
     in
     List.iter st body;
     !acc
@@ -319,6 +349,14 @@ let run (m : module_) =
         if me.munsafe = None then
           match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; changed := true | None -> ()) meths
   done;
+  (* The fixed point keeps the site it found first, which may be a later line than a call
+     found unsafe only in a later round. With every unsafe callee now known, take the first
+     site in source order; a call's cause stays the callee's site from the fixed point, which
+     never leads back round a cycle. All are computed before any is stored. *)
+  let fs' = List.filter_map (fun (f : func) -> if f.unsafe <> None then Some (f, block_unsafe f.body) else None) funcs in
+  let ms' = List.filter_map (fun (me : meth) -> if me.munsafe <> None then Some (me, block_unsafe me.mbody) else None) meths in
+  List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
+  List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   check_realtime funcs meths;
   (* an override may not raise what the method it overrides does not (4.2) *)
   List.iter (fun (me : meth) ->

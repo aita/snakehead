@@ -470,34 +470,44 @@ and check_compare fs loc (a : A.expr) ops cs =
       | TSet t | TList t -> t
       | TStr -> TStr
       | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
+    (* CPython compares dataclasses by their fields; the generated code would compare objects *)
+    let rec has_dataclass = function
+      | TClass k -> k.dataclass
+      | TTuple ts -> List.exists has_dataclass ts
+      | TOptional t -> has_dataclass t
+      | _ -> false in
+    if has_dataclass elt then
+      error c.loc "`in` on a %s is not supported: it would compare dataclasses by their fields" (ty_name c'.ty);
     expect_ty a.loc ~target:elt x;
     (* x is evaluated first *)
     call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
-  | [ op ], [ c ] when (match op with A.Is | A.IsNot | A.Eq | A.NotEq -> true | _ -> false)
-                      && (match (check_expr fs a).ty with TEnum _ -> true | _ -> false) ->
-    let x = check_expr fs a and y = check_expr fs c in
-    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
-    (* members are singletons: identity is equality *)
-    mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
   | _ ->
     List.iter (fun op -> match op with
-        | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`"
         | A.In | A.NotIn -> error loc "`in` in a comparison chain is not supported yet"
         | _ -> ()) ops;
     let xs = List.map (check_expr fs) (a :: cs) in
-    let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
-    let any_float = List.exists (fun (x : expr) -> x.ty = TFloat) xs in
-    let xs =
-      if numeric then (ignore any_float; xs)
-      else if List.for_all (fun (x : expr) -> x.ty = TBool) xs
-           && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
-      else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
-      else error loc "comparing %s is not supported yet"
-          (String.concat " and " (List.sort_uniq compare (List.map (fun (x : expr) -> ty_name x.ty) xs)))
-    in
-    (match (xs, ops) with
-     | [ x; y ], [ op ] -> mk (Compare (op, x, y)) TBool loc
-     | _ -> mk (Chain (xs, ops)) TBool loc)
+    match (ops, xs) with
+    | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum _; _ } as x); y ] ->
+      if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+      (* members are singletons: identity is equality *)
+      mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
+    | _ ->
+      List.iter (fun op -> match op with
+          | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`"
+          | _ -> ()) ops;
+      let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
+      let any_float = List.exists (fun (x : expr) -> x.ty = TFloat) xs in
+      let xs =
+        if numeric then (ignore any_float; xs)
+        else if List.for_all (fun (x : expr) -> x.ty = TBool) xs
+             && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
+        else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
+        else error loc "comparing %s is not supported yet"
+            (String.concat " and " (List.sort_uniq compare (List.map (fun (x : expr) -> ty_name x.ty) xs)))
+      in
+      (match (xs, ops) with
+       | [ x; y ], [ op ] -> mk (Compare (op, x, y)) TBool loc
+       | _ -> mk (Chain (xs, ops)) TBool loc)
 
 (* Arguments to parameters: positional, then keywords, then defaults. *)
 and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =

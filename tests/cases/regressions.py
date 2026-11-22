@@ -92,6 +92,14 @@ def shift(p: float, by: float) -> float:
     return p
 
 
+def literal_choice(flag: bool) -> str:
+    # a conditional of two str literals: was a const char*, compared by address
+    word = "yes" if flag else "no"
+    same = ("yes" if flag else "no") == "".join(["y", "es"])
+    padded = (" on " if flag else " off ").strip() + "!"
+    return f"{word} {same} {padded}"
+
+
 def main() -> None:
     print(B().name(), uses_later())
     try:
@@ -107,6 +115,7 @@ def main() -> None:
     for g in generator_with_check(3):
         print("yield", g)
     print(shift(1.5, 2.0), "a\0b")
+    print(literal_choice(True), literal_choice(False))
 
 
 if __name__ == "__main__":

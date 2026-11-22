@@ -202,7 +202,17 @@ double shift(double p, double by)
     return p;
 }
 
-// L95: def main() -> None:
+// L95: def literal_choice(flag: bool) -> str:
+snakehead::str literal_choice(bool flag)
+{
+    snakehead::str word = flag ? snakehead::str("yes") : snakehead::str("no");
+    bool same = (flag ? snakehead::str("yes") : snakehead::str("no")) == snakehead::str("").join(snakehead::list<snakehead::str>{"y",
+                                                                                                             "es"});
+    snakehead::str padded = (flag ? snakehead::str(" on ") : snakehead::str(" off ")).strip() + "!";
+    return snakehead::format(word, " ", same, " ", padded);
+}
+
+// L103: def main() -> None:
 void main()
 {
     snakehead::print(snakehead::make<B>()->name(), uses_later());
@@ -227,6 +237,7 @@ void main()
         snakehead::print("yield", g);
     }
     snakehead::print(shift(1.5, 2.0), snakehead::str(std::string("a\000b", 3)));
+    snakehead::print(literal_choice(true), literal_choice(false));
 }
 
 }  // namespace regressions

@@ -53,17 +53,23 @@ file regressions.cppm regressions.py
 199 90 def shift(p: float, by: float) -> float:
 201 91 p = p + by   # assigning a parameter
 202 92 return p
-206 95 def main() -> None:
-208 96 print(B().name(), uses_later())
-209 97 try:
-211 98 comment_ends_in_backslash(1)
-216 100 print("caught")
-218 101 else_after_jumps()
-219 102 literal_ints(True)
-220 103 nested_same_counter()
-221 104 print(chain_order())
-222 105 aug_target_once([3, 9, 27])
-223 106 print(range_bounds())
-225 107 for g in generator_with_check(3):
-227 108 print("yield", g)
-229 109 print(shift(1.5, 2.0), "a\0b")
+206 95 def literal_choice(flag: bool) -> str:
+208 97 word = "yes" if flag else "no"
+209 98 same = ("yes" if flag else "no") == "".join(["y", "es"])
+211 99 padded = (" on " if flag else " off ").strip() + "!"
+212 100 return f"{word} {same} {padded}"
+216 103 def main() -> None:
+218 104 print(B().name(), uses_later())
+219 105 try:
+221 106 comment_ends_in_backslash(1)
+226 108 print("caught")
+228 109 else_after_jumps()
+229 110 literal_ints(True)
+230 111 nested_same_counter()
+231 112 print(chain_order())
+232 113 aug_target_once([3, 9, 27])
+233 114 print(range_bounds())
+235 115 for g in generator_with_check(3):
+237 116 print("yield", g)
+239 117 print(shift(1.5, 2.0), "a\0b")
+240 118 print(literal_choice(True), literal_choice(False))

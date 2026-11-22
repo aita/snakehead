@@ -13,4 +13,5 @@ aug_target_once: may fault; realtime
 range_bounds: realtime
 generator_with_check: not realtime: line 84 is a generator, whose call allocates its frame
 shift: realtime
-main: may fault; not realtime: line 96 allocates a B object
+literal_choice: not realtime: line 98 allocates a list
+main: may fault; not realtime: line 104 allocates a B object

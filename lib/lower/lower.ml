@@ -432,6 +432,10 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* an int conditional is a snakehead::Int: literal or std::int64_t branches are converted *)
     let as_int k c = if e.ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ c ]) else c in
     let ca = as_int ka ca and cb = as_int kb cb in
+    (* a str conditional of two literals would be a const char*: compared by address, no methods *)
+    let ca, cb = match (a.e, b.e) with
+      | Str _, Str _ when e.ty = TStr && not text -> (as_str_object a ca, as_str_object b cb)
+      | _ -> (ca, cb) in
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh fx "value" in
