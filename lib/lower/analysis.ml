@@ -22,7 +22,7 @@ let rec callee_level = function
   | Builtin (Append | DictSet | DelItem) -> Heap
   | Builtin (BMethod (_, true, _)) -> Heap   (* writes its receiver *)
   | Builtin _ -> Pure
-  | Func f -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
+  | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
   | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
   | Method m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
   | Ctor c -> (

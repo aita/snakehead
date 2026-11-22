@@ -49,6 +49,11 @@ type fscope = {
   param_names : string list;
 }
 
+(* the type parameters of the generic function being declared or checked *)
+let type_vars : string list ref = ref []
+
+let generic_counter = ref 0
+
 (* the closures checked so far in the current module function, inner ones first *)
 let closure_acc : func list ref = ref []
 
@@ -128,6 +133,10 @@ let wrap_of_name n =
 (* What can be a dict key or a set element yet. *)
 let hashable = function TInt | TStr | TBool | TEnum _ -> true | _ -> false
 
+(* a dict key or set element in a generic function: a type parameter too, checked where it is
+   called (generic_call) *)
+let hashable_decl = function TVar _ -> true | t -> hashable t
+
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name "int" -> TInt
@@ -136,6 +145,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name "str" -> TStr
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (parse_string_annotation e.loc s)
+  | A.Name n when List.mem n !type_vars -> TVar n
   | A.Name "u64" | A.Attribute ({ desc = A.Name "snakehead"; _ }, "u64") -> error e.loc "%s" u64_not_yet
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
@@ -160,11 +170,11 @@ let rec ann_ty menv (e : A.expr) : ty =
     union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
-    if not (hashable kt) then error k.loc "dict keys must be int, str, bool or an Enum yet";
+    if not (hashable_decl kt) then error k.loc "dict keys must be int, str, bool or an Enum yet";
     TDict (kt, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "set"; _ }, t) ->
     let et = ann_ty menv t in
-    if not (hashable et) then error t.loc "set elements must be int, str, bool or an Enum yet";
+    if not (hashable_decl et) then error t.loc "set elements must be int, str, bool or an Enum yet";
     TSet et
   | A.Subscript ({ desc = A.Name ("dict" | "set"); _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | _ -> error e.loc "unsupported type annotation"
@@ -472,10 +482,13 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       if List.length a.args <> List.length pts then
         error loc "this lambda takes %d argument(s), where a %s is expected" (List.length a.args) (ty_name ty);
       let params = List.map2 (fun (x : A.arg) t -> { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args pts in
+      List.iter (fun t -> if has_type_var t then error loc "the parameter types of this lambda are not known yet: pass the arguments that fix them first") pts;
       let inner = closure_scope fs loc ~ret:r params [] in
-      let x = expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
+      (* a result type a generic call has yet to infer: the body's type *)
+      let x = if has_type_var r then check_expr inner body else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
+      let r = if has_type_var r then x.ty else r in
       let s = mk_stmt (if r = TNone then ExprStmt x else Return (Some x)) body.loc in
-      mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) ty loc
+      mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) (TFunc (pts, r)) loc
     | _ ->
       error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument")
   | A.GeneratorExp _ -> error loc "generator expressions are not supported yet"
@@ -517,6 +530,8 @@ and check_name fs loc n =
     else begin
       match Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst k) -> mk (Const k) k.kty loc
+      | Some (GFunc f) when f.fast.type_params <> [] ->
+        error loc "the generic function %s can only be called here: as a value it is not supported yet" n
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
@@ -848,6 +863,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
       match simple_args fs loc n args kws 1 with
       | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) x ]
       | _ -> assert false)
+    | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
     | Some (GFunc fn) ->
       if fn.generator <> None then error loc "a generator can only be iterated by a for loop here";
       let xs, order = bind_args fs loc fn.fsig.params args kws in
@@ -914,6 +930,58 @@ and check_call fs loc (f : A.expr) args kws : expr =
     | TFunc _ -> call_value fs loc c args kws
     | _ -> error loc "this call is not supported")
 
+(* A call of a generic function: its type parameters are inferred from the arguments, in
+   order, so that a lambda argument knows its parameter types from earlier arguments. *)
+and generic_call fs loc (fn : func) (args : A.expr list) kws =
+  if kws <> [] then error loc "keyword arguments to a generic function are not supported yet";
+  if List.length args <> List.length fn.fsig.params then
+    error loc "%s takes %d argument(s), not %d" fn.name (List.length fn.fsig.params) (List.length args);
+  incr generic_counter;
+  (* fresh names, which cannot meet the caller's own type parameters *)
+  let names = List.map (fun (t : A.type_param) -> t.tname) fn.fast.type_params in
+  let fresh = List.map (fun n -> (n, n ^ "'" ^ string_of_int !generic_counter)) names in
+  let rec rename = function
+    | TVar n -> TVar (match List.assoc_opt n fresh with Some m -> m | None -> n)
+    | t -> map_ty rename t in
+  let bound : (string * ty) list ref = ref [] in
+  let rec subst = function
+    | TVar n as t when List.exists (fun (_, m) -> m = n) fresh -> (match List.assoc_opt n !bound with Some b -> b | None -> t)
+    | t -> map_ty subst t in
+  let open_ t = List.exists (fun (_, m) -> mentions_var m t) fresh in
+  let rec unify (a : A.expr) (p : ty) (t : ty) =
+    match (p, t) with
+    | TVar n, _ when List.exists (fun (_, m) -> m = n) fresh -> (
+      match List.assoc_opt n !bound with
+      | None -> if t = TNone then error a.loc "None cannot tell the type of %s" (ty_name p); bound := (n, t) :: !bound
+      | Some b -> if not (equal_ty b t) then error a.loc "expected %s, got %s" (ty_name b) (ty_name t))
+    | (TList p, TList t | TSet p, TSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify a p t
+    | TDict (p, q), TDict (t, u) -> unify a p t; unify a q u
+    | TTuple ps, TTuple ts when List.length ps = List.length ts -> List.iter2 (unify a) ps ts
+    | TFunc (ps, r), TFunc (ts, s) when List.length ps = List.length ts -> List.iter2 (unify a) ps ts; unify a r s
+    | _ -> if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
+             else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t) in
+  let xs = List.map2 (fun (a : A.expr) (p : param) ->
+      let pt = subst (rename p.pty) in
+      (* an open type guides only a lambda (its parameter types); other values give theirs *)
+      let x = match a.desc with
+        | A.Lambda _ -> check_expr fs ~expected:pt a
+        | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
+      if open_ pt then unify a pt x.ty;
+      expect_ty a.loc ~target:(subst pt) x) args fn.fsig.params in
+  let tys = List.map (fun (_, m) ->
+      match List.assoc_opt m !bound with
+      | Some t -> t
+      | None -> error loc "the type of %s could not be inferred from the arguments" (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))) fresh in
+  let ret = subst (rename fn.fsig.ret) in
+  (* a type parameter used as a dict key or set element must be hashable where it is called *)
+  let rec keys t =
+    (match t with
+     | TDict (k, _) | TSet k -> if not (hashable k) then error loc "dict keys and set elements must be int, str, bool or an Enum yet (here %s)" (ty_name k)
+     | _ -> ());
+    ignore (map_ty (fun u -> keys u; u) t) in
+  List.iter (fun (p : param) -> keys (subst (rename p.pty))) fn.fsig.params;
+  mk (Call (Generic (fn, tys), xs, List.init (List.length xs) Fun.id)) ret loc
+
 (* A call of a function value: positional arguments only. *)
 and call_value fs loc (c : expr) (args : A.expr list) kws =
   if kws <> [] then error loc "a function value takes no keyword arguments";
@@ -928,6 +996,7 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
 (* The scope of a closure's body, inside fs. *)
 and closure_scope fs loc ~ret params body =
   if fs.self_cls <> None then error loc "nested functions and lambdas in methods are not supported yet";
+  if !type_vars <> [] then error loc "nested functions and lambdas in generic functions are not supported yet";
   { (make_scope fs.menv ~self_cls:None ~ret ~in_init:false ~gen_elt:None params body) with outer = Some fs }
 
 (* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
@@ -948,7 +1017,7 @@ and make_closure fs inner name loc params ret body =
   let fn = { name; fsig = { params; ret }; body; floc_ = loc; fdoc = None;
              fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                                 kwarg = None; defaults = [] };
-                      body = []; decorators = []; returns = None };
+                      body = []; decorators = []; returns = None; type_params = [] };
              generator = None; locals = List.rev inner.all_vars; raises = []; faults = false; extern = None;
              realtime = None; unsafe = None; captures = inner.captures } in
   closure_acc := !closure_acc @ [ fn ];
@@ -1594,7 +1663,8 @@ and stmt_exprs (s : A.stmt) : A.expr list =
 let check_function menv (f : func) : stmt list * var list =
   let fs = make_scope menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
       f.fsig.params f.fast.body in
-  let body = check_block fs f.fast.body in
+  type_vars := List.map (fun (t : A.type_param) -> t.tname) f.fast.type_params;
+  let body = Fun.protect ~finally:(fun () -> type_vars := []) (fun () -> check_block fs f.fast.body) in
   (body, List.rev fs.all_vars)
 
 (* -- declarations ----------------------------------------------------------------- *)
@@ -1630,7 +1700,25 @@ let rec const_expr menv (e : A.expr) : expr =
   if not (pure e) then error e.loc "a module constant must be a constant expression";
   check_expr fs e
 
-let signature ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
+let rec signature ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
+  match f.type_params with
+  | [] -> plain_signature ~loc menv f ~is_method
+  | tps ->
+    if is_method then error loc "generic methods are not supported yet";
+    List.iter (fun (t : A.type_param) ->
+        if t.tbound <> None then error t.tloc "bounds on type parameters are not supported yet") tps;
+    if f.fargs.defaults <> [] then error loc "default values in a generic function are not supported yet";
+    let names = List.map (fun (t : A.type_param) -> t.tname) tps in
+    let saved = !type_vars in
+    type_vars := names;
+    let s = Fun.protect ~finally:(fun () -> type_vars := saved) (fun () -> plain_signature ~loc menv f ~is_method) in
+    (* each must be inferred from the arguments: the C++ call names them all *)
+    List.iter (fun (t : A.type_param) ->
+        if not (List.exists (fun p -> mentions_var t.tname p.pty) s.params) then
+          error t.tloc "%s appears in no parameter type, so a call could not infer it" t.tname) tps;
+    s
+
+and plain_signature ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
     error (match a.args with x :: _ -> x.aloc | [] -> A.no_loc) "only plain parameters are supported yet (no /, *, *args, **kwargs)";

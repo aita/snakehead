@@ -19,13 +19,13 @@ let is_recursive_meth (m : meth) = Hashtbl.mem recursive ("m:" ^ m.mcls.cname ^ 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
 let rec callee_raises = function
-  | Func f -> f.raises
+  | Func f | Generic (f, _) -> f.raises
   | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mraises | None -> [])
   | Builtin _ -> []
 
 let callee_faults = function
-  | Func f -> f.faults || f.extern <> None
+  | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
   | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _) -> true
@@ -114,7 +114,7 @@ let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin (DictSet | DelItem), _, _) -> true
    | Call (Builtin (BMethod (_, true, _)), { ty = TDict _; _ } :: _, _) -> true
-   | Call ((Func _ | Method _ | Ctor _), _, _) | Operator _ -> true
+   | Call ((Func _ | Generic _ | Method _ | Ctor _), _, _) | Operator _ -> true
    | _ -> false)
   || List.exists writes_dict_expr (sub_exprs x)
 
@@ -227,7 +227,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
-      | Func f -> Option.map (via e.loc f.name) f.unsafe
+      | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
       | Method m -> meth_unsafe e.loc m
       | Ctor c when not c.value -> here (Some (Printf.sprintf "allocates a %s object" c.cname))
       | Ctor c -> Option.bind (find_method c "__init__") (meth_unsafe e.loc)))
@@ -302,7 +302,7 @@ let run (m : module_) =
     let acc = ref [] in
     let rec e (x : expr) =
       (match x.e with
-       | Call (Func f, _, _) when f.extern = None -> acc := `F f :: !acc
+       | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := `F f :: !acc
        | Call (Method m, _, _) -> acc := `M m :: !acc; List.iter (fun o -> acc := `M o :: !acc) m.moverrides
        | Call (Ctor c, _, _) -> (match find_method c "__init__" with Some m -> acc := `M m :: !acc | None -> ())
        | Operator (_, _, m, _, _) -> acc := `M m :: !acc

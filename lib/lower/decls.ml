@@ -112,6 +112,12 @@ let assigned_params (ps : param list) (body : stmt list) =
    faults with RecursionError past the limit (specification 4.3). *)
 let depth_guard fx = C.s (C.Decl ("snakehead::recursion_guard", fresh_plain fx "depth", C.NoInit))
 
+(* `template <class T, class U> ` before a generic function *)
+let template_prefix (f : func) =
+  match f.fast.type_params with
+  | [] -> ""
+  | tps -> "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> "class " ^ Semantic.Names.cpp t.tname) tps) ^ "> "
+
 let lower_func (m : module_) src (f : func) : C.decl =
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
@@ -119,7 +125,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = Semantic.Names.cpp f.name; params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
             qual = ""; inits = [];
-            body; fsrc = Some (def_id m f.floc_); prefix = "" }
+            body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
 (* A closure: a struct of the captured values, whose operator() is the body. The captures
    are read only, so copying them when the closure is made reads what CPython reads when it
@@ -566,7 +572,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
     List.concat_map (fun (s : stmt) ->
         let rec e (x : expr) =
           (match x.e with
-           | Call (Func f, _, _) | FuncRef f when f.extern = None -> [ f ]
+           | Call ((Func f | Generic (f, _)), _, _) | FuncRef f when f.extern = None -> [ f ]
            | Closure c -> calls_in c.body   (* its struct comes before the function it is in *)
            | _ -> [])
           @ List.concat_map e (match x.e with
@@ -641,7 +647,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
                |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
                |> List.map (fun (g : func) ->
                    (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s %s(%s);" (cty g.fsig.ret) (Semantic.Names.cpp g.name)
+                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (Semantic.Names.cpp g.name)
                                (String.concat ", " (List.map (param_decl ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false) g.fsig.params))))) in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names), C.DText (Printf.sprintf "struct %s;" (Semantic.Names.cpp c.cname)))) forward in
   let pre = fwd @ protos in

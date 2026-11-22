@@ -231,10 +231,11 @@ compound_stmt:
   | TRY COLON b = block FINALLY COLON f = block { compound (Try (b, [], [], f)) $startpos $endpos }
   | WITH items = separated_nonempty_list(COMMA, with_item) COLON b = block
     { compound (With (items, b)) $startpos $endpos }
-  | ds = list(decorator) kw = DEF n = NAME LPAR ps = params RPAR r = preceded(ARROW, test)? COLON b = block
+  | ds = list(decorator) kw = DEF n = NAME tps = loption(delimited(LSQB, separated_nonempty_list(COMMA, type_param), RSQB))
+    LPAR ps = params RPAR r = preceded(ARROW, test)? COLON b = block
     { let s = $startpos(kw) in ignore kw;
       compound (FunctionDef { fname = n; fargs = build_arguments (loc $startpos $endpos) ps; body = b;
-                              decorators = ds; returns = r }) s $endpos }
+                              decorators = ds; returns = r; type_params = tps }) s $endpos }
   | ds = list(decorator) kw = CLASS n = NAME args = class_args COLON b = block
     { let s = $startpos(kw) in ignore kw;
       let (bases, kws) = args in
@@ -262,6 +263,9 @@ handler:
   | EXCEPT COLON b = block { { htype = None; hname = None; hbody = b; hloc = loc $startpos $endpos } }
   | EXCEPT t = test n = preceded(AS, NAME)? COLON b = block
     { { htype = Some t; hname = n; hbody = b; hloc = loc $startpos $endpos } }
+
+type_param:
+  | n = NAME b = preceded(COLON, test)? { { tname = n; tbound = b; tloc = loc $startpos $endpos } }
 
 with_item:
   | e = test v = preceded(AS, star_target)?

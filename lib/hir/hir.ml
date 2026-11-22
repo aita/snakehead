@@ -25,6 +25,7 @@ type ty =
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
   | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
   | TFunc of ty list * ty  (** Callable[[A, B], R]: a function value, a std::function *)
+  | TVar of string  (** a type parameter of a generic function (def f[T]), a template parameter *)
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
@@ -170,6 +171,7 @@ and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option }
 
 and callee =
   | Func of func
+  | Generic of func * ty list  (** a generic function, with its type arguments in order *)
   | Method of meth  (** the receiver is the first argument *)
   | Ctor of cls
   | Builtin of builtin
@@ -289,6 +291,7 @@ let rec ty_name = function
   | TFixed k -> fixed_name k
   | TUnion ts -> String.concat " | " (List.map ty_name ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
 
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
@@ -324,6 +327,34 @@ let rec equal_ty a b =
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys && equal_ty r s
   | TFunc _, _ | _, TFunc _ -> false
   | _ -> a = b
+
+(* A type with [f] applied to the types directly inside it. *)
+let map_ty f = function
+  | TList t -> TList (f t)
+  | TSet t -> TSet (f t)
+  | TOptional t -> TOptional (f t)
+  | TIter t -> TIter (f t)
+  | TDict (a, b) -> TDict (f a, f b)
+  | TTuple ts -> TTuple (List.map f ts)
+  | TUnion ts -> TUnion (List.map f ts)
+  | TFunc (ps, r) -> TFunc (List.map f ps, f r)
+  | t -> t
+
+let rec mentions_var n = function
+  | TVar m -> m = n
+  | TList t | TSet t | TOptional t | TIter t -> mentions_var n t
+  | TDict (a, b) -> mentions_var n a || mentions_var n b
+  | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
+  | TFunc (ps, r) -> List.exists (mentions_var n) ps || mentions_var n r
+  | _ -> false
+
+let rec has_type_var = function
+  | TVar _ -> true
+  | TList t | TSet t | TOptional t | TIter t -> has_type_var t
+  | TDict (a, b) -> has_type_var a || has_type_var b
+  | TTuple ts | TUnion ts -> List.exists has_type_var ts
+  | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
+  | _ -> false
 
 let is_value_ty = function
   | TInt | TFloat | TBool | TEnum _ | TFixed _ -> true

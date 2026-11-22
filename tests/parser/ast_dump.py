@@ -6,7 +6,7 @@ The whole module on one line, in a form both sides can print exactly:
 
 - a node is `Name@line:col-end_line:end_col(field=value, ...)`, every field in `_fields`
   order; nodes without a location (comprehension, withitem, arguments) have no `@...`;
-- dropped: `ctx`, `type_comment`, `kind`, `type_params`, `is_async`, and the locations of
+- dropped: `ctx`, `type_comment`, `kind`, `type_params` when empty, `is_async`, and the locations of
   the pieces inside an f-string (the `Constant` and `FormattedValue` parts and a format
   spec's `JoinedStr`; the expressions inside keep theirs);
 - a string is in double quotes, with printable ASCII as is (except the double quote and
@@ -60,9 +60,9 @@ def node(n: ast.AST, in_fstring: bool = False) -> str:
         loc = f"@{n.lineno}:{n.col_offset}-{n.end_lineno}:{n.end_col_offset}"
     fields = []
     for f in n._fields:
-        if f in DROPPED:
-            continue
         v = getattr(n, f, None)
+        if f in DROPPED and not (f == "type_params" and v):
+            continue
         if isinstance(n, ast.JoinedStr) and f == "values":
             fields.append(f"{f}=[" + ", ".join(node(x, True) for x in v) + "]")
         elif isinstance(n, ast.FormattedValue) and f == "format_spec":

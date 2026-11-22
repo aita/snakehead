@@ -115,8 +115,12 @@ let rec stmt (s : stmt) =
   match s.s with
   | FunctionDef f ->
     n "FunctionDef"
-      [ ("name", text f.fname); ("args", arguments f.fargs); ("body", body f.body);
-        ("decorator_list", list expr f.decorators); ("returns", opt expr f.returns) ]
+      ([ ("name", text f.fname); ("args", arguments f.fargs); ("body", body f.body);
+         ("decorator_list", list expr f.decorators); ("returns", opt expr f.returns) ]
+       @ (if f.type_params = [] then []   (* dropped when empty, as tests/parser/ast_dump.py does *)
+         else [ ("type_params", list (fun (t : type_param) ->
+             node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
+             f.type_params) ]))
   | ClassDef c ->
     n "ClassDef"
       [ ("name", text c.cname); ("bases", list expr c.bases); ("keywords", list keyword c.keywords);

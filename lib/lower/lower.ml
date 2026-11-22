@@ -57,6 +57,7 @@ let rec cty ?(q = "") (t : ty) =
   | TExcType | TTraceback -> "void*"
   | TEnum en -> q ^ Semantic.Names.cpp en.ename
   | TFixed k -> fixed_cty k
+  | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
     need "functional";
     "std::function<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
@@ -698,7 +699,7 @@ and unchecked_index (l : expr) (i : expr) =
 and proven_ranges : (var * var) list ref = ref []
 
 and callee_name = function
-  | Func f -> f.name
+  | Func f | Generic (f, _) -> f.name
   | Method m -> m.mname
   | Ctor c -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
@@ -712,7 +713,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   | Builtin (EnumOf _ | StoreFixed _ | WrapFixed _) -> lexpr_k fx sx e   (* checked where they are *)
   | _ ->
   let params = match callee with
-    | Func f -> List.map (fun p -> p.pname) f.fsig.params
+    | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
     | Method m -> "self" :: List.map (fun p -> p.pname) m.msig.params
     | Ctor c -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
@@ -770,6 +771,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         let n = Semantic.Names.cpp f.name in
         if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
         else C.Call (C.Id n, cargs))
+    | Generic (f, tys) ->
+      (* the type arguments are given: deduction would take an int literal as int, not snakehead::Int *)
+      C.Call (C.Id (Semantic.Names.cpp f.name ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs)
     | Method m ->
       let r = Option.get recv and cr = Option.get crecv in
       let name = method_cpp_name m in

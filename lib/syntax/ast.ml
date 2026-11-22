@@ -108,7 +108,10 @@ and funcdef = {
   body : stmt list;
   decorators : expr list;
   returns : expr option;
+  type_params : type_param list;  (** def f[T, U](...) *)
 }
+
+and type_param = { tname : string; tbound : expr option; tloc : loc }
 
 and classdef = {
   cname : string;
