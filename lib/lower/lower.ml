@@ -844,6 +844,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* an Enum's helpers take the enum type: Color{} picks the overload *)
       | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
       | EnumValue -> call "enum_value_"
+      | RuntimeFn ("slice", _, _) -> C.Call (C.Dot (List.hd cargs, "slice"), List.tl cargs)
+      | RuntimeFn (name, _, _) -> C.Call (C.Id name, cargs)
       | AssertFail ->
         (* the text from a helper that is not inlined, so the fault is reported at this line *)
         let line = C.Id (string_of_int e.loc.line) in

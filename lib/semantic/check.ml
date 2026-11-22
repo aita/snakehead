@@ -135,6 +135,15 @@ let wrap_of_name n =
     | _ -> None
   else None
 
+(* A type whose == CPython takes from a dataclass's fields, where the generated code would
+   compare objects: `in`, index(), count() and remove() on it are rejected. *)
+let rec has_dataclass = function
+  | TClass k -> k.dataclass
+  | TTuple ts -> List.exists has_dataclass ts
+  | TOptional t -> has_dataclass t
+  | TUnion ts -> List.exists has_dataclass ts
+  | _ -> false
+
 (* What can be a dict key or a set element yet. *)
 let hashable = function TInt | TStr | TBool | TEnum _ -> true | _ -> false
 
@@ -409,7 +418,12 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         | None, (Local _ | Str _ | Const _) -> call_builtin_ Len TInt loc [ v ] [ 0 ]
         | _ -> bound Int64.max_int hi in
       call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
-    | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str slices without a step are)" (ty_name v.ty)
+    | TList _, A.Slice (lo, hi, None) ->
+      let bound d = function
+        | None -> mk (Int d) TInt loc
+        | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
+      call_builtin_ (RuntimeFn ("slice", false, Some "allocates a list")) v.ty loc [ v; bound 0L lo; bound Int64.max_int hi ] [ 0; 1; 2 ]
+    | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str and list slices without a step are)" (ty_name v.ty)
     | TDict (k, t), _ ->
       let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
       mk (Index (v, i')) t loc
@@ -633,6 +647,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
         mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
+  | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
+  | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
+  | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
   | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub) -> mk (Arith (op, a, b)) a.ty loc
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
@@ -654,13 +671,6 @@ and check_compare fs loc (a : A.expr) ops cs =
       | TSet t | TList t -> t
       | TStr -> TStr
       | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
-    (* CPython compares dataclasses by their fields; the generated code would compare objects *)
-    let rec has_dataclass = function
-      | TClass k -> k.dataclass
-      | TTuple ts -> List.exists has_dataclass ts
-      | TOptional t -> has_dataclass t
-      | TUnion ts -> List.exists has_dataclass ts
-      | _ -> false in
     if has_dataclass elt then
       error c.loc "`in` on a %s is not supported: it would compare dataclasses by their fields" (ty_name c'.ty);
     let x = expect_ty a.loc ~target:elt x in
@@ -842,10 +852,34 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | [ ({ ty = TInt; _ } as x) ] -> call_builtin Chr TStr loc [ x ]
       | _ -> error loc "chr() takes an int")
     | "sorted" -> (
-      match simple_args fs loc n args kws 1 with
+      match simple_args fs loc n args [] 1 with
       | [ { ty = TSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
-      | [ ({ ty = TSet t; _ } as x) ] -> call_builtin Sorted (TList t) loc [ x ]
-      | [ x ] -> error loc "sorted() of a %s is not supported yet (of a set it is)" (ty_name x.ty)
+      | [ ({ ty = TSet t; _ } as x) ] ->
+        if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
+        call_builtin Sorted (TList t) loc [ x ]
+      | [ ({ ty = TList t; _ } as x) ] when sortable t ->
+        call_builtin (RuntimeFn ("snakehead::sorted", t = TFloat, Some "allocates a list")) (TList t) loc [ x; sort_reverse fs loc kws ]
+      | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
+      | _ -> assert false)
+    | ("min" | "max") as which -> (
+      if kws <> [] then error loc "%s() takes no keyword arguments here" which;
+      let xs = List.map (check_expr fs) args in
+      match xs with
+      | [ ({ ty = TList t; _ } as x) ] when sortable t ->
+        call_builtin (RuntimeFn ("snakehead::list_" ^ which, true, None)) t loc [ x ]
+      | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
+      | [] -> error loc "%s() needs arguments" which
+      | first :: _ ->
+        (* CPython keeps the argument itself: mixed int and float would give either type *)
+        if not (List.mem first.ty [ TInt; TFloat; TStr ]) then error loc "%s() of %s values is not supported yet" which (ty_name first.ty);
+        List.iter (fun (x : expr) -> if not (equal_ty x.ty first.ty) then
+                      error x.loc "%s() mixing %s and %s: CPython gives either type back" which (ty_name first.ty) (ty_name x.ty)) xs;
+        let f = RuntimeFn ("snakehead::" ^ which ^ "_of<" ^ (match first.ty with TInt -> "snakehead::Int" | TFloat -> "double" | _ -> "snakehead::str") ^ ">", false, None) in
+        List.fold_left (fun acc x -> call_builtin f first.ty loc [ acc; x ]) first (List.tl xs))
+    | "sum" -> (
+      match simple_args fs loc n args kws 1 with
+      | [ ({ ty = TList TInt; _ } as x) ] -> call_builtin (RuntimeFn ("snakehead::list_sum", true, None)) TInt loc [ x ]
+      | [ x ] -> error loc "sum() of a %s is not supported yet (of a list of ints it is)" (ty_name x.ty)
       | _ -> assert false)
     | "isinstance" -> (
       match (args, kws) with
@@ -868,8 +902,8 @@ and check_call fs loc (f : A.expr) args kws : expr =
          | Some k -> mk (IsInstance (x, k)) TBool loc
          | None -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
       | _ -> error loc "isinstance() takes a value and a type")
-    | "type" | "getattr" | "setattr" | "eval" | "exec" | "min" | "max"
-    | "sum" | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
+    | "type" | "getattr" | "setattr" | "eval" | "exec"
+    | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
       error loc "%s() is not supported yet" n
     | _ ->
       (* a nested function calling itself: its name is assigned only after it is made *)
@@ -932,8 +966,12 @@ and check_call fs loc (f : A.expr) args kws : expr =
           let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
           mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
         | _ -> error loc "append() takes one argument")
-      | TList _ -> error loc "list.%s() is not supported yet" attr
-      | (TDict _ | TSet _ | TStr) as t -> (
+      | TList t when attr = "sort" ->
+        if args <> [] then error loc "sort() takes no positional arguments";
+        if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
+        let reverse = sort_reverse fs loc kws in
+        mk (Call (Builtin (BMethod ("sort", true, t = TFloat)), [ b; reverse ], [ 0; 1 ])) TNone loc
+      | (TDict _ | TSet _ | TStr | TList _) as t -> (
         let xs = List.map (fun (a : A.expr) -> a) args in
         if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
         match container_method t attr (List.length xs) with
@@ -1000,6 +1038,17 @@ and generic_call fs loc (fn : func) (args : A.expr list) kws =
     ignore (map_ty (fun u -> keys u; u) t) in
   List.iter (fun (p : param) -> keys (subst (rename p.pty))) fn.fsig.params;
   mk (Call (Generic (fn, tys), xs, List.init (List.length xs) Fun.id)) ret loc
+
+(* What sort() and sorted() order: elements with < as CPython orders them. *)
+and sortable = function TInt | TFloat | TStr | TBool | TFixed _ -> true | _ -> false
+
+(* reverse=True of sort() and sorted(): a constant *)
+and sort_reverse fs loc (kws : A.keyword list) =
+  match kws with
+  | [] -> mk (Bool false) TBool loc
+  | [ { arg = Some "reverse"; value = { desc = A.Constant (A.Bool b); _ }; _ } ] -> mk (Bool b) TBool loc
+  | [ { arg = Some "reverse"; value; _ } ] -> expect_ty value.loc ~target:TBool (check_expr fs value)
+  | _ -> error loc "sorting takes only reverse=... here"
 
 (* A call of a function value: positional arguments only. *)
 and call_value fs loc (c : expr) (args : A.expr list) kws =
@@ -1071,6 +1120,15 @@ and assignments (body : A.stmt list) name =
    whether they can fault. *)
 and container_method t name nargs =
   match (t, name, nargs) with
+  | TList t, "pop", 0 -> Some ([], t, true, true)
+  | TList t, "pop", 1 -> Some ([ TInt ], t, true, true)
+  | TList t, "insert", 2 -> Some ([ TInt; t ], TNone, true, false)
+  | TList t, "extend", 1 -> Some ([ TList t ], TNone, true, false)
+  | TList t, "remove", 1 when not (has_dataclass t) -> Some ([ t ], TNone, true, true)
+  | TList t, "index", 1 when not (has_dataclass t) -> Some ([ t ], TInt, false, true)
+  | TList t, "count", 1 when not (has_dataclass t) -> Some ([ t ], TInt, false, false)
+  | TList _, ("clear" | "reverse"), 0 -> Some ([], TNone, true, false)
+  | TList t, "copy", 0 -> Some ([], TList t, false, false)
   | TDict (k, v), "get", 2 -> Some ([ k; v ], v, false, false)
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
@@ -1486,11 +1544,11 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.Nonlocal _ -> error loc "nonlocal is not supported"
   | A.Delete [ ({ desc = A.Subscript (d, k); _ } as t) ] -> (
     match (check_expr_ fs t).e with
-    | Index (d', k') when (match d'.ty with TDict _ -> true | _ -> false) ->
+    | Index (d', k') when (match d'.ty with TDict _ | TList _ -> true | _ -> false) ->
       ignore d; ignore k;
       one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
-    | _ -> error loc "del is supported only as del d[k] for a dict yet")
-  | A.Delete _ -> error loc "del is supported only as del d[k] for a dict yet"
+    | _ -> error loc "del is supported only as del d[k] or del xs[i] yet")
+  | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
   | A.FunctionDef f ->
     if f.decorators <> [] then error loc "decorators on a nested function are not supported";

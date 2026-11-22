@@ -31,6 +31,7 @@ let callee_faults = function
   | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | AssertFail) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
+  | Builtin (RuntimeFn (_, faults, _)) -> faults
   | Builtin _ -> false
 
 let rec expr_raises (e : expr) =
@@ -214,6 +215,10 @@ let builtin_unsafe b (e : expr) (xs : expr list) =
   | BMethod (("keys" | "values" | "items"), _, _) -> None   (* views *)
   | BMethod ("setdefault", _, _) -> Some "can insert into a dict, which can allocate"
   | BMethod ("add", _, _) -> Some "adds to a set, which can allocate"
+  | BMethod (("insert" | "extend"), _, _) -> Some "grows a list, which can allocate"
+  | BMethod ("copy", _, _) -> Some "allocates a list"
+  | BMethod ("sort", _, _) -> Some "sorts a list, which can allocate (a stable sort's buffer)"
+  | RuntimeFn (_, _, why) -> why
   | BMethod (_, _, _) -> ( match xs with { ty = TStr; _ } :: _ -> str_or_list e | _ -> None)
   | _ -> None
 
@@ -238,7 +243,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
       (lazy (here (Some "allocates a str")))
   | Arith (_, a, b) ->
     first (subs [ a; b ]) (lazy (here (
-      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | _ -> None)))
+      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TList _ -> Some "allocates a list" | _ -> None)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_unsafe x

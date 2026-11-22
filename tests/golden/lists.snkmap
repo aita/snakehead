@@ -1,0 +1,37 @@
+snakehead-sourcemap 1
+file lists.cppm lists.py
+21 7 def main() -> None:
+23 8 xs = [5, 3, 8, 1]
+24 9 xs.append(9)
+26 10 print(xs.pop(), xs.pop(0), xs)
+29 11 xs.insert(1, 7)
+30 12 xs.insert(-100, 0)
+31 13 xs.insert(100, 4)
+32 14 print(xs, xs.index(8), xs.count(3))
+33 15 xs.extend([2, 2])
+34 16 xs.extend(xs)
+35 17 xs.remove(2)
+36 18 print(xs, len(xs))
+37 19 ys = xs.copy()
+38 20 ys.sort()
+39 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
+43 22 ys.reverse()
+44 23 print(ys, sorted(xs), sorted(xs, reverse=True))
+45 24 del ys[0]
+46 25 del ys[-1]
+47 26 print(ys)
+48 27 words = ["pear", "fig", "apple", "fig"]
+49 28 words.sort()
+50 29 print(words, min(words), max(words), words.index("fig"))
+51 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
+52 31 fs.sort(reverse=True)
+53 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+56 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+60 34 flags = [True, False, True]
+61 35 flags[1] = True
+62 36 flags.append(False)
+63 37 print(flags, flags[0], flags.count(True), True in flags)
+64 38 zs: list[int] = []
+65 39 zs.clear()
+66 40 if len(sys.argv) > 0:
+67 41 print(zs.pop())

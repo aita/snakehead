@@ -208,6 +208,8 @@ and builtin =
   | EnumValue  (** e.value *)
   | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
+  | RuntimeFn of string * bool * string option
+      (** a runtime function or list method ("slice"): its C++ name, whether it can fault, what it allocates *)
   | AssertFail  (** a failed assert: an AssertionError fault, with the message if there is one *)
   | StoreFixed of fixed  (** i32(x): an OverflowError fault when x does not fit; f32 rounds *)
   | WrapFixed of fixed  (** wrap_i32(x): x modulo the width *)
