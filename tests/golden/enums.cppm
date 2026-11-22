@@ -499,11 +499,13 @@ void main()
         snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
     }
     snakehead::print(tmp_3, tmp_4, tmp_5, static_cast<Color>(member_4));
-    // L138: print(State(len(sys.argv) + 2))
+    snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID), enum_value_(Level::LOW) ^ -1,
+                 snakehead::abs_int(enum_value_(Level::LOW)), -enum_value_(Level::MID) * 2);
+    // L139: print(State(len(sys.argv) + 2))
     snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
     int member_5 = enum_index_(State{}, value_2);
     if (member_5 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_2, 138));
+        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_2, 139));
     }
     snakehead::print(static_cast<State>(member_5));
 }

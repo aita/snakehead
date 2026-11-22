@@ -405,16 +405,16 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Call (f, args, kws) -> check_call fs loc f args kws
   | A.BinOp (a, op, b) -> check_binop fs loc op (enum_as_value (check_expr fs a)) (enum_as_value (check_expr fs b))
   | A.UnaryOp (A.USub, a) -> (
-    let a = check_expr fs a in
+    let a = enum_as_value (check_expr fs a) in
     match a.ty with
     | TInt | TFloat -> mk (Neg a) a.ty loc
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
   | A.UnaryOp (A.UAdd, a) ->
-    let a = check_expr fs a in
+    let a = enum_as_value (check_expr fs a) in
     if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool loc
   | A.UnaryOp (A.Invert, a) -> (
-    let a = check_expr fs a in
+    let a = enum_as_value (check_expr fs a) in
     match a.ty with
     | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
     | t -> error loc "~ on %s is not supported" (ty_name t))
@@ -889,7 +889,8 @@ and check_call fs loc (f : A.expr) args kws : expr =
     | "abs" -> (
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TFloat; _ } as x) ] -> call_builtin Abs TFloat loc [ x ]
-      | [ x ] -> error loc "abs() of a %s is not supported yet" (ty_name x.ty)
+      | [ ({ ty = TInt; _ } as x) ] -> call_builtin (RuntimeFn ("snakehead::abs_int", true, None)) TInt loc [ x ]
+      | [ x ] -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "range" -> error loc "range() is supported only in a for loop"
     | "super" -> error loc "super() is supported only as super().__init__() in __init__"

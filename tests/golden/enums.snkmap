@@ -51,16 +51,17 @@ file enums.cppm enums.py
 485 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
 487 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
 489 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-503 138 print(State(len(sys.argv) + 2))
-512 29 def doubled(self) -> int:
-514 30 return self * 2
-518 32 def above(self, other: "Level") -> bool:
-520 33 return self > other
-524 40 def shout(self) -> str:
-526 41 return self.upper() + "!"
-530 50 def turned(self) -> "Dir":
-533 51 return Dir((self.value + 1) % 4)
-542 53 def opposite(self) -> "Dir":
-544 54 return self.turned().turned()
-548 56 def label(self, prefix: str = "to") -> str:
-550 57 return f"{prefix} {self.name.lower()}"
+502 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+505 139 print(State(len(sys.argv) + 2))
+514 29 def doubled(self) -> int:
+516 30 return self * 2
+520 32 def above(self, other: "Level") -> bool:
+522 33 return self > other
+526 40 def shout(self) -> str:
+528 41 return self.upper() + "!"
+532 50 def turned(self) -> "Dir":
+535 51 return Dir((self.value + 1) % 4)
+544 53 def opposite(self) -> "Dir":
+546 54 return self.turned().turned()
+550 56 def label(self, prefix: str = "to") -> str:
+552 57 return f"{prefix} {self.name.lower()}"

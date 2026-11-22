@@ -135,6 +135,7 @@ def main() -> None:
     print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
     name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
     print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
+    print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
     print(State(len(sys.argv) + 2))
 
 

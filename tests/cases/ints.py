@@ -58,6 +58,9 @@ def main() -> None:
     print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
     floors()
     print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+    k = -7
+    for i in range(-2, 3):
+        print(abs(i), abs(k * i), abs(-LIMIT))
 
 
 if __name__ == "__main__":
