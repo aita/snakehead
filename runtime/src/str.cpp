@@ -1,5 +1,7 @@
 // Snakehead runtime, str: construction, the methods, repr(), float().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -397,6 +399,371 @@ const char* assertion_text(int line)
 {
     (void)line;
     return "";
+}
+
+// -- case and class methods (ASCII), padding, rfind, chars --------------------------------
+
+namespace {
+
+bool ascii_lower(char c) { return c >= 'a' && c <= 'z'; }
+bool ascii_upper(char c) { return c >= 'A' && c <= 'Z'; }
+bool ascii_digit(char c) { return c >= '0' && c <= '9'; }
+char to_upper(char c) { return ascii_lower(c) ? static_cast<char>(c - 32) : c; }
+char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
+
+std::string repeated(const std::string& unit, std::int64_t n)
+{
+    std::string out;
+    for (std::int64_t k = 0; k < n; ++k)
+        out += unit;
+    return out;
+}
+
+}  // namespace
+
+const char* str::outside_ascii(const char* method)
+{
+    static std::string text;
+    text = std::string("str.") + method + "() of text with characters outside ASCII (snakehead has no Unicode tables yet)";
+    return text.c_str();
+}
+
+str str::upper_ascii() const
+{
+    std::string out = text();
+    for (char& c : out)
+        c = to_upper(c);
+    return str(std::move(out));
+}
+
+str str::lower_ascii() const
+{
+    std::string out = text();
+    for (char& c : out)
+        c = to_lower(c);
+    return str(std::move(out));
+}
+
+str str::capitalize_ascii() const
+{
+    std::string out = text();
+    for (std::size_t i = 0; i < out.size(); ++i)
+        out[i] = i == 0 ? to_upper(out[i]) : to_lower(out[i]);
+    return str(std::move(out));
+}
+
+str str::title_ascii() const
+{
+    std::string out = text();
+    bool previous_cased = false;
+    for (char& c : out) {
+        const bool cased = ascii_lower(c) || ascii_upper(c);
+        c = cased ? (previous_cased ? to_lower(c) : to_upper(c)) : c;
+        previous_cased = cased;
+    }
+    return str(std::move(out));
+}
+
+str str::swapcase_ascii() const
+{
+    std::string out = text();
+    for (char& c : out)
+        c = ascii_lower(c) ? to_upper(c) : to_lower(c);
+    return str(std::move(out));
+}
+
+bool str::all_digits() const
+{
+    const std::string_view t = view();
+    return !t.empty() && std::all_of(t.begin(), t.end(), ascii_digit);
+}
+
+bool str::all_letters(bool or_digits) const
+{
+    const std::string_view t = view();
+    return !t.empty() && std::all_of(t.begin(), t.end(), [or_digits](char c) {
+        return ascii_lower(c) || ascii_upper(c) || (or_digits && ascii_digit(c));
+    });
+}
+
+// at least one cased character, and none of the other case
+bool str::cased_as(bool upper) const
+{
+    bool cased = false;
+    for (const char c : view()) {
+        if (upper ? ascii_lower(c) : ascii_upper(c))
+            return false;
+        cased = cased || (upper ? ascii_upper(c) : ascii_lower(c));
+    }
+    return cased;
+}
+
+bool str::isspace_() const
+{
+    const std::string_view t = view();
+    if (t.empty())
+        return false;
+    for (std::size_t at = 0; at < t.size();)
+        if (!is_space(decode(t, at)))
+            return false;
+    return true;
+}
+
+bool str::isascii_() const
+{
+    for (const char b : view())
+        if (static_cast<unsigned char>(b) >= 0x80)
+            return false;
+    return true;
+}
+
+// left and right padding to a width in code points; CPython's center puts the odd one on the
+// left when the width is odd
+str str::padded(Int width, const char* fill, char how) const
+{
+    const std::int64_t total = width.value() - size().value();
+    if (total <= 0)
+        return *this;
+    std::int64_t left = 0;
+    if (how == '>')
+        left = total;
+    else if (how == '^')
+        left = total / 2 + (total & width.value() & 1);
+    return str(repeated(fill, left) + text() + repeated(fill, total - left));
+}
+
+// zeros after a leading sign
+str str::zfill(Int width) const
+{
+    const std::string& t = text();
+    const std::int64_t total = width.value() - size().value();
+    if (total <= 0)
+        return *this;
+    const bool sign = !t.empty() && (t[0] == '+' || t[0] == '-');
+    return str((sign ? t.substr(0, 1) : std::string()) + std::string(static_cast<std::size_t>(total), '0') + t.substr(sign ? 1 : 0));
+}
+
+Int str::rfind(const str& part) const
+{
+    const auto at = view().rfind(part.view());
+    return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
+}
+
+list<str> str::chars() const
+{
+    list<str> out;
+    const std::string_view t = view();
+    for (std::size_t at = 0; at < t.size();) {
+        const std::size_t start = at;
+        decode(t, at);
+        out.append(str(std::string(t.substr(start, at - start))));
+    }
+    return out;
+}
+
+// -- format specs -------------------------------------------------------------------------
+
+namespace {
+
+struct Spec {
+    std::string fill = " ";
+    char align = 0;
+    char sign = '-';
+    bool alt = false;
+    bool zero = false;
+    std::int64_t width = -1;
+    char group = 0;
+    std::int64_t precision = -1;
+    char type = 0;
+};
+
+Spec parse_spec(std::string_view s)
+{
+    Spec p;
+    std::size_t i = 0;
+    auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
+    if (!s.empty()) {
+        std::size_t after = 0;
+        decode(s, after);   // the fill may be any character
+        if (after < s.size() && is_align(s[after])) {
+            p.fill = std::string(s.substr(0, after));
+            p.align = s[after];
+            i = after + 1;
+        } else if (is_align(s[0])) {
+            p.align = s[0];
+            i = 1;
+        }
+    }
+    if (i < s.size() && (s[i] == '+' || s[i] == '-' || s[i] == ' '))
+        p.sign = s[i++];
+    if (i < s.size() && s[i] == '#') {
+        p.alt = true;
+        ++i;
+    }
+    if (i < s.size() && s[i] == '0') {
+        p.zero = true;
+        ++i;
+    }
+    if (i < s.size() && ascii_digit(s[i])) {
+        p.width = 0;
+        while (i < s.size() && ascii_digit(s[i]))
+            p.width = p.width * 10 + (s[i++] - '0');
+    }
+    if (i < s.size() && (s[i] == ',' || s[i] == '_'))
+        p.group = s[i++];
+    if (i < s.size() && s[i] == '.') {
+        ++i;
+        p.precision = 0;
+        while (i < s.size() && ascii_digit(s[i]))
+            p.precision = p.precision * 10 + (s[i++] - '0');
+    }
+    if (i < s.size())
+        p.type = s[i];
+    if (p.zero && p.align == 0) {   // 0 before the width: zeros after the sign
+        p.fill = "0";
+        p.align = '=';
+    }
+    return p;
+}
+
+// separators every `size` digits of an integer part, from the right
+std::string grouped(const std::string& digits, char sep, int size)
+{
+    std::string out;
+    const auto n = static_cast<std::int64_t>(digits.size());
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (i > 0 && (n - i) % size == 0)
+            out += sep;
+        out += digits[static_cast<std::size_t>(i)];
+    }
+    return out;
+}
+
+// the sign (and prefix) and the body, padded to the width as the spec says
+std::string padded(const Spec& p, const std::string& sign, const std::string& body, char default_align)
+{
+    const std::int64_t n = code_points(sign) + code_points(body);
+    const std::int64_t total = p.width - n;
+    if (total <= 0)
+        return sign + body;
+    const char align = p.align ? p.align : default_align;
+    switch (align) {
+    case '<':
+        return sign + body + repeated(p.fill, total);
+    case '^':
+        return repeated(p.fill, total / 2) + sign + body + repeated(p.fill, total - total / 2);
+    case '=':
+        return sign + repeated(p.fill, total) + body;
+    default:
+        return repeated(p.fill, total) + sign + body;
+    }
+}
+
+std::string sign_of(const Spec& p, bool negative)
+{
+    if (negative)
+        return "-";
+    return p.sign == '+' ? "+" : (p.sign == ' ' ? " " : "");
+}
+
+}  // namespace
+
+str format_float(double v, const char* spec_text)
+{
+    const Spec p = parse_spec(spec_text);
+    const bool negative = std::signbit(v) && !std::isnan(v);
+    double a = std::fabs(v);
+    std::string body;
+    const bool upper = p.type == 'E' || p.type == 'F' || p.type == 'G';
+    char buf[512];
+    auto chars = [&](std::chars_format f, int precision) {
+        auto r = std::to_chars(buf, buf + sizeof buf, a, f, precision);
+        return std::string(buf, r.ptr);
+    };
+    if (std::isnan(a) || std::isinf(a)) {
+        body = std::isnan(a) ? "nan" : "inf";
+        if (p.type == '%')
+            body += "%";
+    } else {
+        switch (p.type) {
+        case 'f':
+        case 'F':
+            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
+            break;
+        case 'e':
+        case 'E':
+            body = chars(std::chars_format::scientific, static_cast<int>(p.precision < 0 ? 6 : p.precision));
+            break;
+        case '%':
+            a *= 100.0;
+            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision)) + "%";
+            break;
+        case 'g':
+        case 'G':
+        case 'n': {
+            const int prec = static_cast<int>(p.precision < 0 ? 6 : (p.precision == 0 ? 1 : p.precision));
+            body = chars(std::chars_format::general, prec);
+            break;
+        }
+        default:
+            if (p.precision < 0) {   // as str() writes it
+                body = to_text(a);
+            } else {   // like g, with at least one digit after the point when not in e notation
+                body = chars(std::chars_format::general, static_cast<int>(p.precision == 0 ? 1 : p.precision));
+                if (body.find_first_of(".e") == std::string::npos)
+                    body += ".0";
+            }
+        }
+    }
+    if (upper)
+        for (char& c : body)
+            c = to_upper(c);
+    if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
+        const std::size_t end = body.find_first_of(".eE%");
+        const std::string digits = body.substr(0, end);
+        body = grouped(digits, p.group, 3) + (end == std::string::npos ? "" : body.substr(end));
+    }
+    return str(padded(p, sign_of(p, negative), body, '>'));
+}
+
+str format_int(Int v, const char* spec_text)
+{
+    const Spec p = parse_spec(spec_text);
+    switch (p.type) {
+    case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
+        return format_float(static_cast<double>(v.value()), spec_text);   // CPython takes float(v)
+    case 'c':
+        return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
+    default:
+        break;
+    }
+    const bool negative = v.value() < 0;
+    std::uint64_t m = negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value());
+    const int base = p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10;
+    std::string digits;
+    do {
+        const int d = static_cast<int>(m % static_cast<std::uint64_t>(base));
+        digits.insert(digits.begin(), static_cast<char>(d < 10 ? '0' + d : (p.type == 'X' ? 'A' : 'a') + d - 10));
+        m /= static_cast<std::uint64_t>(base);
+    } while (m != 0);
+    if (p.group)
+        digits = grouped(digits, p.group, base == 10 ? 3 : 4);
+    std::string prefix;
+    if (p.alt && base != 10)
+        prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
+    return str(padded(p, sign_of(p, negative) + prefix, digits, '>'));
+}
+
+str format_str(const str& s, const char* spec_text)
+{
+    const Spec p = parse_spec(spec_text);
+    const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
+    return str(padded(p, "", body.text(), '<'));
+}
+
+str format_bool(bool v, const char* spec_text)
+{
+    return format_int(v ? 1 : 0, spec_text);
 }
 
 namespace detail {

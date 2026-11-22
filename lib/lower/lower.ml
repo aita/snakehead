@@ -818,7 +818,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | RandomSeed -> call "snakehead::random::seed"
       | PerfCounter -> call "snakehead::time::perf_counter"
       | Append -> C.Call (C.Dot (List.hd cargs, "append"), List.tl cargs)
-      | BMethod (name, _, _) -> C.Call (C.Dot (List.hd cargs, name), List.tl cargs)
+      | BMethod (name, _, _) ->
+        (* str.isdigit() and the like: isdigit_ (the C library may define the names as macros) *)
+        let name = match args with
+          | { ty = TStr; _ } :: _ when String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
+          | _ -> name in
+        C.Call (C.Dot (List.hd cargs, name), List.tl cargs)
       | Contains neg ->
         let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
         if neg then C.Un ("!", c) else c

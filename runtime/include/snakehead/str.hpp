@@ -79,7 +79,76 @@ public:
     list<str> split_on(const str& separator) const;
     str join(const list<str>& parts) const;   // separator.join(parts)
 
+    // Case and class methods on ASCII text: a character outside ASCII faults (ValueError),
+    // since the runtime has no Unicode tables yet. isspace() and isascii() take any text.
+    // The names end in _: the C library may define isascii and the like as macros. The
+    // checks are inline, so that a fault is reported at the caller's line.
+    SNAKEHEAD_INLINE str upper() const { return ascii("upper").upper_ascii(); }
+    SNAKEHEAD_INLINE str lower() const { return ascii("lower").lower_ascii(); }
+    SNAKEHEAD_INLINE str capitalize() const { return ascii("capitalize").capitalize_ascii(); }
+    SNAKEHEAD_INLINE str title() const { return ascii("title").title_ascii(); }
+    SNAKEHEAD_INLINE str swapcase() const { return ascii("swapcase").swapcase_ascii(); }
+    SNAKEHEAD_INLINE bool isdigit_() const { return ascii("isdigit").all_digits(); }
+    SNAKEHEAD_INLINE bool isdecimal_() const { return ascii("isdecimal").all_digits(); }
+    SNAKEHEAD_INLINE bool isnumeric_() const { return ascii("isnumeric").all_digits(); }
+    SNAKEHEAD_INLINE bool isalpha_() const { return ascii("isalpha").all_letters(false); }
+    SNAKEHEAD_INLINE bool isalnum_() const { return ascii("isalnum").all_letters(true); }
+    SNAKEHEAD_INLINE bool isupper_() const { return ascii("isupper").cased_as(true); }
+    SNAKEHEAD_INLINE bool islower_() const { return ascii("islower").cased_as(false); }
+    bool isspace_() const;
+    bool isascii_() const;
+
+    // Padding to a width in code points; a fill character must be one (TypeError otherwise).
+    str zfill(Int width) const;
+    str center(Int width) const { return padded(width, " ", '^'); }
+    str ljust(Int width) const { return padded(width, " ", '<'); }
+    str rjust(Int width) const { return padded(width, " ", '>'); }
+    SNAKEHEAD_INLINE str center(Int width, const str& fill) const { return padded(width, fill_char(fill), '^'); }
+    SNAKEHEAD_INLINE str ljust(Int width, const str& fill) const { return padded(width, fill_char(fill), '<'); }
+    SNAKEHEAD_INLINE str rjust(Int width, const str& fill) const { return padded(width, fill_char(fill), '>'); }
+
+    Int rfind(const str& part) const;    // -1 when absent
+    SNAKEHEAD_INLINE Int index(const str& part) const   // ValueError when absent
+    {
+        const Int i = find(part);
+        if (i.value() < 0) [[unlikely]]
+            fault(FaultKind::ValueError, "substring not found");
+        return i;
+    }
+    SNAKEHEAD_INLINE Int rindex(const str& part) const
+    {
+        const Int i = rfind(part);
+        if (i.value() < 0) [[unlikely]]
+            fault(FaultKind::ValueError, "substring not found");
+        return i;
+    }
+
+    list<str> chars() const;   // for c in s: each code point as a str
+
 private:
+    SNAKEHEAD_INLINE const str& ascii(const char* method) const
+    {
+        if (!isascii_()) [[unlikely]]
+            fault(FaultKind::ValueError, outside_ascii(method));
+        return *this;
+    }
+    static const char* outside_ascii(const char* method);   // the fault's text
+    SNAKEHEAD_INLINE static const char* fill_char(const str& fill)
+    {
+        if (fill.size().value() != 1) [[unlikely]]
+            fault(FaultKind::TypeError, "The fill character must be exactly one character long");
+        return fill.text().c_str();
+    }
+    str upper_ascii() const;
+    str lower_ascii() const;
+    str capitalize_ascii() const;
+    str title_ascii() const;
+    str swapcase_ascii() const;
+    bool all_digits() const;
+    bool all_letters(bool or_digits) const;
+    bool cased_as(bool upper) const;
+    str padded(Int width, const char* fill, char how) const;
+
     StrObject* o_;
 };
 
@@ -138,6 +207,13 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 }
 
 str chr_unchecked(std::int64_t code);
+
+// f"{x:spec}": Python's format-spec mini-language, for a spec the compiler has checked
+// ([[fill]align][sign][#][0][width][,|_][.precision][type]).
+str format_int(Int v, const char* spec);
+str format_float(double v, const char* spec);
+str format_str(const str& s, const char* spec);
+str format_bool(bool v, const char* spec);   // as an int, as bool.__format__ does with a spec
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {

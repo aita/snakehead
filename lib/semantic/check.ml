@@ -478,7 +478,15 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
           (match int_of_string_opt (String.sub s 1 (String.length s - 2)) with
            | Some n when n <= 100 -> FFixed (to_float v', n)
            | _ -> error v.loc "the precision of .Nf must be at most 100")
-        | Some _ -> error v.loc "only the format spec .Nf is supported yet")
+        | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ } -> (
+          (* Python's format-spec mini-language, checked here as CPython would check it *)
+          let fn = match v'.ty with
+            | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
+            | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
+            | t -> error v.loc "a format spec on a %s is not supported yet" (ty_name t) in
+          (match format_spec_error v'.ty s with Some why -> error v.loc "format spec %S: %s" s why | None -> ());
+          FValue (call_builtin_ (RuntimeFn (fn, false, Some "allocates a str")) TStr v.loc [ v'; mk (Str s) TStr v.loc ] [ 0; 1 ]))
+        | Some _ -> error v.loc "a format spec with replacement fields is not supported yet")
       | _ -> error p.loc "unsupported f-string part"
     in
     mk (Format (List.map part parts)) TStr loc
@@ -1082,6 +1090,56 @@ and eq_comparable = function
   | TClass c -> c.dataclass && List.for_all (fun f -> eq_comparable f.fty) c.fields
   | _ -> false
 
+(* What is wrong with a format spec for a value of type t, as CPython would raise it (or
+   what snakehead does not do yet): None when it is fine. *)
+and format_spec_error t (s : string) =
+  let n = String.length s in
+  let i = ref 0 in
+  let is_align c = c = '<' || c = '>' || c = '=' || c = '^' in
+  let align = ref None in
+  (* a fill of one character (UTF-8: its bytes) then an alignment, or an alignment *)
+  let fill_len = if n = 0 then 0 else
+      let c = Char.code s.[0] in if c < 0x80 then 1 else if c >= 0xF0 then 4 else if c >= 0xE0 then 3 else 2 in
+  if n > fill_len && is_align s.[fill_len] then (align := Some s.[fill_len]; i := fill_len + 1)
+  else if n > 0 && is_align s.[0] then (align := Some s.[0]; i := 1);
+  let take p = if !i < n && p s.[!i] then (let c = s.[!i] in incr i; Some c) else None in
+  let digits () = let start = !i in while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done; !i > start in
+  let sign = take (fun c -> c = '+' || c = '-' || c = ' ') in
+  let alt = take (fun c -> c = '#') <> None in
+  let zero = take (fun c -> c = '0') <> None in
+  ignore (digits ());
+  let group = take (fun c -> c = ',' || c = '_') in
+  let precision = if take (fun c -> c = '.') <> None then (if digits () then true else false) else false in
+  let had_dot = String.contains s '.' in
+  let ty = take (fun _ -> true) in
+  let int_types = "bcdoxXn" and float_types = "eEfFgGn%" in
+  let in_ c set = String.contains set c in
+  if !i < n then Some "invalid format specifier (or z, not supported yet)"
+  else if had_dot && not precision then Some "format specifier missing precision"
+  else if zero && group <> None then Some "zero padding with a separator is not supported yet"
+  else match t with
+    | TStr ->
+      if sign <> None then Some "sign not allowed in string format specifier"
+      else if alt then Some "alternate form (#) not allowed in string format specifier"
+      else if group <> None then Some "cannot specify ',' or '_' with a string"
+      else if zero || !align = Some '=' then Some "'=' alignment not allowed in string format specifier"
+      else (match ty with None | Some 's' -> None | Some c -> Some (Printf.sprintf "unknown format code '%c' for a str" c))
+    | TFloat -> (
+      match ty with
+      | Some c when not (in_ c float_types) -> Some (Printf.sprintf "unknown format code '%c' for a float" c)
+      | _ when alt -> Some "the alternate form (#) for floats is not supported yet"
+      | Some 'n' when group <> None -> Some "cannot specify ',' or '_' with 'n'"
+      | _ -> None)
+    | _ -> (
+      match ty with
+      | Some c when not (in_ c int_types || in_ c float_types) -> Some (Printf.sprintf "unknown format code '%c' for an int" c)
+      | Some c when in_ c float_types && c <> 'n' -> if alt then Some "the alternate form (#) for floats is not supported yet" else None
+      | _ when precision -> Some "precision not allowed in integer format specifier"
+      | Some 'c' when sign <> None || alt -> Some "sign or alternate form not allowed with integer format specifier 'c'"
+      | Some ('c' | 'n') when group <> None -> Some "cannot specify ',' or '_' with 'c' or 'n'"
+      | Some ('b' | 'o' | 'x' | 'X') when group = Some ',' -> Some "cannot specify ',' with 'b', 'o' or 'x'"
+      | _ -> None)
+
 (* A call of a function value: positional arguments only. *)
 and call_value fs loc (c : expr) (args : A.expr list) kws =
   if kws <> [] then error loc "a function value takes no keyword arguments";
@@ -1173,6 +1231,13 @@ and container_method t name nargs =
   | TStr, ("startswith" | "endswith"), 1 -> Some ([ TStr ], TBool, false, false)
   | TStr, ("find" | "count"), 1 -> Some ([ TStr ], TInt, false, false)
   | TStr, "replace", 2 -> Some ([ TStr; TStr ], TStr, false, false)
+  | TStr, ("upper" | "lower" | "capitalize" | "title" | "swapcase"), 0 -> Some ([], TStr, false, true)   (* outside ASCII: a fault *)
+  | TStr, ("isdigit" | "isdecimal" | "isnumeric" | "isalpha" | "isalnum" | "isupper" | "islower"), 0 -> Some ([], TBool, false, true)
+  | TStr, ("isspace" | "isascii"), 0 -> Some ([], TBool, false, false)
+  | TStr, ("zfill" | "center" | "ljust" | "rjust"), 1 -> Some ([ TInt ], TStr, false, false)
+  | TStr, ("center" | "ljust" | "rjust"), 2 -> Some ([ TInt; TStr ], TStr, false, true)   (* a fill of one character *)
+  | TStr, "rfind", 1 -> Some ([ TStr ], TInt, false, false)
+  | TStr, ("index" | "rindex"), 1 -> Some ([ TStr ], TInt, false, true)
   | TStr, ("strip" | "lstrip" | "rstrip"), 0 -> Some ([], TStr, false, false)
   | TStr, ("strip" | "lstrip" | "rstrip"), 1 -> Some ([ TStr ], TStr, false, false)
   | TStr, "split", 0 -> Some ([], TList TStr, false, false)
@@ -1474,6 +1539,10 @@ and check_stmt fs (st : A.stmt) : stmt list =
        | TDict (k, _) ->   (* a dict iterates its keys *)
          let var = declare_var fs target.loc name k in
          loop (fun b -> ForList (var, it, b))
+       | TStr ->   (* each code point as a str *)
+         let var = declare_var fs target.loc name TStr in
+         let chars = call_builtin_ (BMethod ("chars", false, false)) (TList TStr) iter.loc [ it ] [ 0 ] in
+         loop (fun b -> ForList (var, chars, b))
        | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
        | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)))
   | A.Return (Some { desc = A.Constant A.None_; _ }) when fs.ret = TNone && fs.gen_elt = None ->

@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file text.cppm text.py
+18 8 def main() -> None:
+20 9 s = "Hello, World 42"
+21 10 print(s.upper(), s.lower(), s.swapcase(), "hello wORLD".capitalize(), "the quick-brown fox".title())
+23 11 print("123".isdigit(), "12a".isdigit(), "".isdigit(), "abc".isalpha(), "ab1".isalnum(), "a b".isalnum())
+26 12 print("ABC1".isupper(), "AbC".isupper(), "123".isupper(), "abc!".islower(), " \t\n".isspace(), "".isspace())
+29 13 print("héllo".isascii(), "hello".isascii(), "　".isspace(), "5".isdecimal(), "7".isnumeric())
+32 14 print("42".zfill(5), "-42".zfill(6), "abc".zfill(2), repr("ab".center(7)), repr("ab".center(6, "*")))
+35 15 print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")), repr("x".rjust(3)))
+37 16 print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"), "banana".rindex("a"))
+39 17 letters: list[str] = []
+40 18 for ch in "añb":
+41 19 letters.append(ch + "!")
+43 20 print(letters, len(letters))
+44 21 n = 1234567
+45 22 x = -3.14159
+46 23 print(f"[{n:>10}] [{n:<10}] [{n:^11}] [{n:,}] [{n:_}] [{n:+}] [{-n: }] [{n:010}] [{-n:010}]")
+52 24 print(f"[{255:x}] [{255:#X}] [{255:o}] [{255:#b}] [{255:_b}] [{65:c}] [{n:e}] [{n:.2%}]")
+58 25 print(f"[{x:.2f}] [{x:10.3f}] [{x:<10.1f}] [{x:+.0f}] [{x:e}] [{x:.3E}] [{x:g}] [{1e20:g}] [{0.000012345:g}]")
+64 26 print(f"[{x}] [{x:12}] [{2.0:.3}] [{1234.5:.3}] [{0.5:%}] [{1234567.891:,.2f}] [{-0.0:.1f}] [{float('inf'):F}]")
+71 27 print(f"[{'ab':>5}] [{'ab':*^7}] [{'abcdef':.3}] [{'ab':<4}|] [{True:>5}] [{False:d}] [{True}]")
+77 28 print(f"[{'x':é^5}] [{12:=+6}] [{3.5:08.2f}] [{-7:#06x}]")
+81 29 print(s[len(sys.argv) + 100])
