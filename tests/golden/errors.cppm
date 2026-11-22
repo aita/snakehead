@@ -190,7 +190,7 @@ snakehead::Int count_down(snakehead::Int n)
                 snakehead::Int check_1 = check(n);
                 if (snakehead::raised())
                     return;
-                n = n - snakehead::floordiv(check_1, 2) - 1;
+                n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
             },
             snakehead::except<Oops>([&](Oops*) {
                 n -= 1;

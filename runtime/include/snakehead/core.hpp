@@ -8,6 +8,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <cmath>
 #include <compare>
 #include <csetjmp>
 #include <cstddef>
@@ -119,6 +120,11 @@ public:
         std::int64_t m = a.v_ % b.v_;
         return (m != 0 && ((m < 0) != (b.v_ < 0))) ? m + b.v_ : m;
     }
+    // & | ^ ~ never overflow (two's complement agrees with Python's infinite one here)
+    friend constexpr Int operator&(Int a, Int b) { return a.v_ & b.v_; }
+    friend constexpr Int operator|(Int a, Int b) { return a.v_ | b.v_; }
+    friend constexpr Int operator^(Int a, Int b) { return a.v_ ^ b.v_; }
+    friend constexpr Int operator~(Int a) { return ~a.v_; }
     SNAKEHEAD_INLINE Int& operator+=(Int b) { return *this = *this + b; }
     SNAKEHEAD_INLINE Int& operator-=(Int b) { return *this = *this - b; }
     SNAKEHEAD_INLINE Int& operator*=(Int b) { return *this = *this * b; }
@@ -178,6 +184,47 @@ SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
     return ((a.value() % b.value() != 0) && ((a.value() < 0) != (b.value() < 0))) ? q - 1 : q;
 }
 
+// a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result
+// is a float for a negative n). Squares only while a higher bit needs them, so an overflow
+// of a square means the result overflows too.
+SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
+{
+    Int r = 1;
+    while (n > 0) {
+        if (n & 1)
+            r = r * a;
+        n >>= 1;
+        if (n > 0)
+            a = a * a;
+    }
+    return r;
+}
+
+// a << n and a >> n: a negative count is a ValueError, as CPython raises; << beyond 64
+// bits overflows; >> by 63 or more leaves the sign.
+SNAKEHEAD_INLINE Int lshift(Int a, Int n)
+{
+    if (n.value() < 0) [[unlikely]]
+        fault(FaultKind::ValueError, "negative shift count");
+    if (a.value() == 0)
+        return 0;
+    if (n.value() >= 63) [[unlikely]]
+        fault_overflow();
+    const auto r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
+    if ((r >> n.value()) != a.value()) [[unlikely]]
+        fault_overflow();
+    return r;
+}
+
+SNAKEHEAD_INLINE Int rshift(Int a, Int n)
+{
+    if (n.value() < 0) [[unlikely]]
+        fault(FaultKind::ValueError, "negative shift count");
+    if (n.value() >= 63)
+        return a.value() < 0 ? -1 : 0;
+    return a.value() >> n.value();
+}
+
 // float(i)
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 
@@ -206,6 +253,53 @@ SNAKEHEAD_INLINE double div(double a, double b)
     if (b == 0.0) [[unlikely]]
         fault_float_division();
     return a / b;
+}
+
+// a % b and a // b for floats, as CPython's float_rem and float_divmod compute them.
+SNAKEHEAD_INLINE double mod(double a, double b)
+{
+    if (b == 0.0) [[unlikely]]
+        fault_float_division();
+    double m = std::fmod(a, b);
+    if (m != 0.0) {
+        if ((b < 0.0) != (m < 0.0))
+            m += b;
+    } else {
+        m = std::copysign(0.0, b);
+    }
+    return m;
+}
+
+SNAKEHEAD_INLINE double floordiv(double a, double b)
+{
+    if (b == 0.0) [[unlikely]]
+        fault_float_division();
+    double m = std::fmod(a, b);
+    double d = (a - m) / b;
+    if (m != 0.0 && (b < 0.0) != (m < 0.0))
+        d -= 1.0;
+    if (d != 0.0) {
+        double f = std::floor(d);
+        if (d - f > 0.5)
+            f += 1.0;
+        return f;
+    }
+    return std::copysign(0.0, a / b);
+}
+
+// a ** b for floats. 0.0 to a negative power is a ZeroDivisionError and a finite result
+// beyond double an OverflowError, as CPython raises. A negative base to a fractional power
+// is a ValueError fault: CPython gives a complex number there, which compiled code has not.
+SNAKEHEAD_INLINE double fpow(double a, double b)
+{
+    if (a == 0.0 && b < 0.0) [[unlikely]]
+        fault(FaultKind::ZeroDivisionError, "zero to a negative power");
+    if (a < 0.0 && std::isfinite(a) && std::isfinite(b) && b != std::floor(b)) [[unlikely]]
+        fault(FaultKind::ValueError, "a negative number to a fractional power (CPython gives a complex number)");
+    const double r = std::pow(a, b);
+    if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
+        fault_overflow();
+    return r;
 }
 
 namespace detail {

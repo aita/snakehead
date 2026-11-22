@@ -293,7 +293,8 @@ let rec fits_int (x : expr) =
   | _ -> false
 
 let binop_text = function
-  | Syntax.Ast.Add -> "+" | Sub -> "-" | Mult -> "*" | Div -> "/" | Mod -> "%" | BitOr -> "|" | BitAnd -> "&" | _ -> "?"
+  | Syntax.Ast.Add -> "+" | Sub -> "-" | Mult -> "*" | Div -> "/" | Mod -> "%" | BitOr -> "|" | BitAnd -> "&" | BitXor -> "^"
+  | _ -> "?"
 
 let cmp_text = function
   | Syntax.Ast.Eq -> "==" | NotEq -> "!=" | Lt -> "<" | LtE -> "<=" | Gt -> ">" | GtE -> ">=" | _ -> "?"
@@ -425,8 +426,14 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, ca, cb), KLit)   (* 3 * 4: fits C++'s int *)
       | Some _ -> (pre, C.Bin (binop_text op, ca, cb), KRaw)   (* on constants: std::int64_t, proven *)
       | None -> (
+        let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
         match op with
-        | Syntax.Ast.FloorDiv -> (pre, C.Call (C.Id "snakehead::floordiv", [ ca; cb ]), KInt)
+        | Syntax.Ast.FloorDiv ->
+          (* Int operands: raw ones would pick the double overload *)
+          (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
+        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; cb ]), KInt)   (* a constant exponent *)
+        | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ca ka; as_int cb kb ]), KInt)
+        | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ca ka; as_int cb kb ]), KInt)
         | _ ->
           (* checked arithmetic needs a snakehead::Int operand *)
           if ka = KInt || kb = KInt then (pre, C.Bin (binop_text op, ca, cb), KInt)
@@ -438,6 +445,9 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     else if op = Div && not (Semantic.Effects.nonzero b) then
       (* a float division whose divisor may be zero: checked (ZeroDivisionError) *)
       (pre, C.Call (C.Id "snakehead::div", [ ca; cb ]), KNone)
+    else if e.ty = TFloat && (op = Mod || op = FloorDiv || op = Pow) then
+      (* CPython's float %, // and **: snakehead::mod, floordiv and fpow *)
+      (pre, C.Call (C.Id (match op with Mod -> "snakehead::mod" | FloorDiv -> "snakehead::floordiv" | _ -> "snakehead::fpow"), [ ca; cb ]), KNone)
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
@@ -834,6 +844,13 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* an Enum's helpers take the enum type: Color{} picks the overload *)
       | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
       | EnumValue -> call "enum_value_"
+      | AssertFail ->
+        (* the text from a helper that is not inlined, so the fault is reported at this line *)
+        let line = C.Id (string_of_int e.loc.line) in
+        let text = match cargs with
+          | [ m ] -> C.Call (C.Id "snakehead::assertion_text", [ C.Call (C.Id "snakehead::str", [ m ]); line ])
+          | _ -> C.Call (C.Id "snakehead::assertion_text", [ line ]) in
+        C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
       | EnumOf _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
       | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (Semantic.Names.cpp en.ename ^ "{}") ]))
   in
@@ -1169,10 +1186,18 @@ and aug fx sx (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_t
     | _ -> lexpr fx sx x
   in
   let reorder = aug_reorder target_h x in
+  let float = target_h.ty = TFloat in
   let combine a b =
     match op with
-    | Syntax.Ast.FloorDiv -> C.Call (C.Id "snakehead::floordiv", [ a; b ])
+    | Syntax.Ast.FloorDiv when float -> C.Call (C.Id "snakehead::floordiv", [ a; b ])
+    | Syntax.Ast.FloorDiv -> C.Call (C.Id "snakehead::floordiv", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
+    | Mod when float -> C.Call (C.Id "snakehead::mod", [ a; b ])
     | Mod -> C.Bin ("%", a, b)
+    | Pow when float -> C.Call (C.Id "snakehead::fpow", [ a; b ])
+    | Pow -> C.Call (C.Id "snakehead::ipow", [ a; b ])
+    | LShift -> C.Call (C.Id "snakehead::lshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
+    | RShift -> C.Call (C.Id "snakehead::rshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
+    | BitAnd | BitOr | BitXor -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
     | _ -> C.Bin (binop_text op, a, b)
   in
   if reorder then begin
@@ -1198,7 +1223,7 @@ and aug_reorder (target_h : expr) (x : expr) =
 
 (* The target appears twice in the C++ (`t = t // v`, or read first). *)
 and aug_twice op (target_h : expr) (x : expr) =
-  (match op with Syntax.Ast.FloorDiv | Mod -> true | _ -> false) || aug_reorder target_h x
+  (match op with Syntax.Ast.Add | Sub | Mult | Div -> false | _ -> true) || aug_reorder target_h x
 
 (* An operand evaluated once, into a temporary unless it is stable. *)
 and once fx (h : expr) k (c : C.expr) =

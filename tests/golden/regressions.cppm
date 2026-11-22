@@ -177,7 +177,7 @@ void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
     // L73: xs[trace("index", 1)] //= 3   # the index is evaluated once
     snakehead::Int target_1 = trace("index", 1);
-    xs[target_1] = snakehead::floordiv(xs[target_1], 3);
+    xs[target_1] = snakehead::floordiv(xs[target_1], snakehead::Int(3));
     snakehead::print(xs[0], xs[1], xs[2]);
 }
 

@@ -110,6 +110,12 @@ SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 // rather than the Unicode tables (unassigned code points are shown as they are).
 str repr(const str& s);
 
+// The text of a failed assert's AssertionError, for snakehead::fault. Not inlined, so that the
+// fault is reported at the assert's line; the line number, unused, keeps the C++ compiler
+// from merging the fault calls of two asserts into one.
+SNAKEHEAD_NOINLINE const char* assertion_text(const str& message, int line);
+SNAKEHEAD_NOINLINE const char* assertion_text(int line);
+
 namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
 bool parse_float(std::string_view text, double& out);

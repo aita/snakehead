@@ -385,6 +385,20 @@ std::uint64_t hash_key(const str& s)
     return hash_key(Int(static_cast<std::int64_t>(h)));
 }
 
+const char* assertion_text(const str& message, int line)
+{
+    static std::string text;
+    (void)line;
+    text = message.text();
+    return text.c_str();
+}
+
+const char* assertion_text(int line)
+{
+    (void)line;
+    return "";
+}
+
 namespace detail {
 
 std::int32_t single_code_point(const str& s)

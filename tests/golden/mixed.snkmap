@@ -48,24 +48,24 @@ file mixed.cppm mixed.py
 159 80 print("minmax", lo, hi)
 160 81 for x in [-7, -1, 0, 1, 7]:
 161 82 print(x // 2, x % 3, -x // 3, x % -4)
-164 83 for v in evens(7):
-166 84 print("even", v)
-168 85 y = 2.0
-169 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-170 87 random.seed(7)
-171 88 first = random.random()
-172 89 second = random.random()
-173 90 print(first < 1.0, second < 1.0, first != second)
-174 91 items: list[Item] = []
-175 92 for i in range(LIMIT):
-176 93 if i % 4 == 1:
-177 94 continue
-179 95 items.append(Item(i, float(i) * SCALE))
-180 96 if len(items) > 6:
-181 97 break
-184 98 s = 0.0
-185 99 for it in items:
-186 100 s += it.weight
-188 101 print("items", len(items), s, items[-1])
-189 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-190 103 print("flag", flag, not flag)
+165 83 for v in evens(7):
+167 84 print("even", v)
+169 85 y = 2.0
+170 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+171 87 random.seed(7)
+172 88 first = random.random()
+173 89 second = random.random()
+174 90 print(first < 1.0, second < 1.0, first != second)
+175 91 items: list[Item] = []
+176 92 for i in range(LIMIT):
+177 93 if i % 4 == 1:
+178 94 continue
+180 95 items.append(Item(i, float(i) * SCALE))
+181 96 if len(items) > 6:
+182 97 break
+185 98 s = 0.0
+186 99 for it in items:
+187 100 s += it.weight
+189 101 print("items", len(items), s, items[-1])
+190 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+191 103 print("flag", flag, not flag)

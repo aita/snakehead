@@ -28,7 +28,7 @@ let callee_faults = function
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
-  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _) -> true
+  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | AssertFail) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
   | Builtin _ -> false
@@ -60,8 +60,9 @@ let rec expr_faults (e : expr) =
   match e.e with
   | Call (c, xs, _) -> callee_faults c || any xs
   | Index _ -> true
-  | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod), a, _) when a.ty = TInt -> true
-  | Arith (Syntax.Ast.Div, a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
+  | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true
+  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
+  | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> x.ty = TInt || expr_faults x
   | Field (x, _, _) | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_faults x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs

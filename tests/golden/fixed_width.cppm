@@ -145,7 +145,8 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
 std::uint16_t halve(std::uint16_t v)
 {
     // L57: return u16(v // 2)
-    std::int64_t value_1 = snakehead::floordiv(static_cast<std::int64_t>(v), 2).value();
+    std::int64_t value_1 = snakehead::floordiv(snakehead::Int(static_cast<std::int64_t>(v)),
+                                           snakehead::Int(2)).value();
     if (value_1 < 0 || value_1 > 65535) {
         snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u16", 57));
     }

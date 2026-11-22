@@ -1,0 +1,4 @@
+squares: may fault; not realtime: line 9 allocates a list
+evens_of: may fault; not realtime: line 13 allocates a list
+flags: may fault; not realtime: line 18 allocates a list
+main: may fault; not realtime: line 37 calls squares, which allocates a list (line 9)

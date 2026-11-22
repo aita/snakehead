@@ -29,6 +29,10 @@ type menv = {
 
 (* -- function scope --------------------------------------------------------------- *)
 
+(* A list comprehension being checked: the hidden list it builds (made at its first append,
+   when the element type is known), the element type expected, its name and place. *)
+type comp_state = { cs_result : var option ref; cs_elt : ty option; cs_name : string; cs_loc : A.loc }
+
 type fscope = {
   menv : menv;
   self_cls : cls option;
@@ -47,6 +51,7 @@ type fscope = {
   mutable captures : var list;  (** a closure's outer locals it reads *)
   body_ast : A.stmt list;
   param_names : string list;
+  mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
 }
 
 (* the type parameters of the generic function being declared or checked *)
@@ -367,7 +372,11 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     let a = check_expr fs a in
     if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool loc
-  | A.UnaryOp (A.Invert, _) -> error loc "~ is not supported yet"
+  | A.UnaryOp (A.Invert, a) -> (
+    let a = check_expr fs a in
+    match a.ty with
+    | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
+    | t -> error loc "~ on %s is not supported" (ty_name t))
   | A.BoolOp (op, vs) ->
     let vs = List.map (check_expr fs) vs in
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
@@ -454,7 +463,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       | _ -> error p.loc "unsupported f-string part"
     in
     mk (Format (List.map part parts)) TStr loc
-  | A.ListComp _ -> error loc "list comprehensions are not supported yet"
+  | A.ListComp _ ->
+    error loc "a list comprehension is supported as the whole value of an assignment or a return yet"
   | A.Dict (ks, vs) -> (
     let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
     match (expected, keys) with
@@ -594,13 +604,22 @@ and check_binop fs loc op (a : expr) (b : expr) =
     | A.Div ->
       (match const_int b with Some 0L -> error loc "division by zero" | _ -> ());
       mk (Arith (A.Div, a, b)) TFloat loc
-    | A.Pow -> error loc "** is not supported yet"
-    | _ -> error loc "bitwise operators are not supported yet")
+    | A.Pow -> (
+      (* CPython's result is an int for an exponent >= 0 and a float for a negative one: the
+         compiler must know which, so the exponent is a constant *)
+      match const_int b with
+      | Some n when Int64.compare n 0L >= 0 -> mk (Arith (A.Pow, a, b)) TInt loc
+      | Some _ -> mk (Arith (A.Pow, to_float a, to_float b)) TFloat loc
+      | None -> error loc "int ** int needs a constant exponent (its sign decides whether CPython gives an int or a float): write float(a) ** b for a float")
+    | A.LShift | A.RShift ->
+      (match const_int b with Some n when Int64.compare n 0L < 0 -> error loc "negative shift count" | _ -> ());
+      mk (Arith (op, a, b)) TInt loc
+    | A.BitAnd | A.BitOr | A.BitXor -> mk (Arith (op, a, b)) TInt loc
+    | A.MatMult -> error loc "@ is not supported")
   | (TInt | TFloat), (TInt | TFloat) -> (
     match op with
-    | A.Add | A.Sub | A.Mult | A.Div -> mk (Arith (op, to_float a, to_float b)) TFloat loc
-    | A.Pow -> error loc "** is not supported yet"
-    | A.Mod | A.FloorDiv -> error loc "%% and // on floats are not supported yet"
+    | A.Add | A.Sub | A.Mult | A.Div | A.Pow -> mk (Arith (op, to_float a, to_float b)) TFloat loc
+    | A.Mod | A.FloorDiv -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | _ -> error loc "bitwise operators on floats are not allowed")
   | TClass c, _ when c.value -> (
     match List.find_opt (fun (o, _, _) -> o = op) operator_methods with
@@ -1132,6 +1151,15 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     (v, value)
 
 and declare_var fs (loc : A.loc) name ty =
+  match fs.comp_state with
+  | Some cs ->
+    (* a comprehension's variable: its own scope, as in Python 3 *)
+    let v = new_var name ty in
+    v.cname_ <- Printf.sprintf "%s_%d_%d" (Names.cpp name) cs.cs_loc.line cs.cs_loc.col;
+    fs.scoped <- (name, v) :: fs.scoped;
+    fs.all_vars <- v :: fs.all_vars;
+    v
+  | None ->
   match lookup_local fs name with
   | Some v -> if not (equal_ty v.vty ty) then error loc "%s already has the type %s" name (ty_name v.vty) else v
   | None ->
@@ -1147,7 +1175,45 @@ and is_self fs (e : A.expr) = match e.desc with A.Name "self" -> fs.self_cls <> 
 and check_stmt fs (st : A.stmt) : stmt list =
   let loc = st.sloc in
   let one s = [ mk_stmt s loc ] in
+  (* a comprehension as the whole value: its loop first, then the statement with its list *)
+  let comp_value (v : A.expr) expected rebuild =
+    match v.desc with
+    | A.ListComp (elt, gens) ->
+      let pre, name = desugar_comp fs ~expected v.loc elt gens in
+      Some (pre @ check_stmt fs { st with s = rebuild (A.mk (A.Name name) v.loc) })
+    | _ -> None in
+  let via_comp =
+    match st.s with
+    | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
+      comp_value v (Option.map (fun (x : var) -> x.vty) (lookup_local fs n)) (fun v -> A.Assign ([ t ], v))
+    | A.Assign ([ t ], v) -> comp_value v None (fun v -> A.Assign ([ t ], v))
+    | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
+    | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
+    | _ -> None in
+  match via_comp with
+  | Some stmts -> stmts
+  | None ->
   match st.s with
+  | A.Expr { desc = A.Call ({ desc = A.Name "<comp>"; _ }, [ e ], []); _ } -> (
+    (* the append of a comprehension's element (only desugar_comp writes this) *)
+    let cs = Option.get fs.comp_state in
+    let pre, e = match e.desc with
+      | A.ListComp (elt, gens) ->
+        let pre, name = desugar_comp fs ~expected:(Option.map (fun t -> TList t) cs.cs_elt) e.loc elt gens in
+        (pre, A.mk (A.Name name) e.loc)
+      | _ -> ([], e) in
+    let x = match cs.cs_elt with
+      | Some t -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
+      | None -> unwiden (check_expr fs e) in
+    if x.ty = TNone then error e.loc "a list of None is not supported";
+    let res = match !(cs.cs_result) with
+      | Some r -> r
+      | None ->
+        let r = new_var cs.cs_name (TList x.ty) in
+        cs.cs_result := Some r;
+        r in
+    let x = expect_ty e.loc ~target:(match res.vty with TList t -> t | t -> t) x in
+    pre @ one (ExprStmt (mk (Call (Builtin Append, [ mk (Local res) res.vty loc; x ], [ 0; 1 ])) TNone loc)))
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, [], []); _ } ->
     if not fs.in_init then error loc "super().__init__() is supported only in __init__";
@@ -1407,7 +1473,15 @@ and check_stmt fs (st : A.stmt) : stmt list =
         | t -> error it.context_expr.loc "a %s is not a context manager" (ty_name t))
     in
     nest items
-  | A.Assert _ -> error loc "assert is not supported yet"
+  | A.Assert (test, msg) ->
+    (* a failed assert is a fault (AssertionError); the message is made only then *)
+    let c = check_cond fs test in
+    let m = Option.map (fun (m : A.expr) ->
+        let x = check_expr fs m in
+        if x.ty <> TStr then error m.loc "an assert message must be a str yet";
+        x) msg in
+    let fail = mk_stmt (ExprStmt (call_builtin AssertFail TNone loc (Option.to_list m))) loc in
+    one (If (mk (Not c) TBool c.loc, [ fail ], []))
   | A.Global _ -> error loc "global in functions is not supported"
   | A.Nonlocal _ -> error loc "nonlocal is not supported"
   | A.Delete [ ({ desc = A.Subscript (d, k); _ } as t) ] -> (
@@ -1463,6 +1537,29 @@ and exits (body : A.stmt list) =
   | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
   | { A.s = A.If (_, b, o); _ } :: _ -> exits b && exits o
   | _ -> false
+
+(* [elt for t in it if c ...]: the loops, written as for statements whose variables are the
+   comprehension's own, appending to a hidden list; it is made empty first. Gives the
+   statements and the list's name. *)
+and desugar_comp fs ~expected (loc : A.loc) (elt : A.expr) (gens : A.comprehension list) =
+  let name = Printf.sprintf "_comp_%d_%d" loc.line loc.col in
+  let result = ref None in
+  let append = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name "<comp>") elt.loc, [ elt ], [])) elt.loc); sloc = loc } in
+  let body = List.fold_right (fun (g : A.comprehension) body ->
+      let guarded = List.fold_right (fun c b -> [ { A.s = A.If (c, b, []); sloc = loc } ]) g.ifs body in
+      [ { A.s = A.For (g.target, g.iter, guarded, []); sloc = loc } ]) gens [ append ] in
+  let saved_state = fs.comp_state and saved_scoped = fs.scoped in
+  let elt_ty = match expected with Some (TList t) -> Some t | _ -> None in
+  (* the list is made before the loops: its statement id comes first (placement goes by ids) *)
+  let init_id = fresh_id () in
+  Hashtbl.replace stmt_ids init_id loc;
+  fs.comp_state <- Some { cs_result = result; cs_elt = elt_ty; cs_name = name; cs_loc = loc };
+  let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)
+      (fun () -> check_block fs body) in
+  let res = match !result with Some r -> r | None -> error loc "this comprehension has no element" in
+  Hashtbl.replace fs.vars name res;
+  fs.all_vars <- res :: fs.all_vars;
+  ({ s = Assign (res, mk (ListLit []) res.vty loc); id = init_id; sloc = loc } :: stmts, name)
 
 (* Narrowings that survive a block: those of variables the block does not assign. *)
 and kill_assigned fs narrowed (body : A.stmt list) =
@@ -1563,7 +1660,8 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
   List.iter (fun p -> Hashtbl.replace local_names p.pname (); Hashtbl.replace vars p.pname p.pvar) params;
   { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; narrowed = []; loops = 0;
     in_finally = false; handler = []; all_vars = List.map (fun p -> p.pvar) params;
-    outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params }
+    outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
+    comp_state = None }
 
 and check_method menv (c : cls) (m : meth) : stmt list =
   let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None

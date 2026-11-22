@@ -66,7 +66,7 @@ struct collatz : snakehead::Object {
                 return true;
             case 1:;
                 if (n % 2 == 0) {
-                    n = snakehead::floordiv(n, 2);
+                    n = snakehead::floordiv(n, snakehead::Int(2));
                 } else {
                     n = 3 * n + 1;
                 }

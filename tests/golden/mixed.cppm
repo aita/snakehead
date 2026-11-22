@@ -158,7 +158,8 @@ void main()
     auto [lo, hi] = minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
-        snakehead::print(snakehead::floordiv(x, 2), x % 3, snakehead::floordiv(-x, 3), x % -4);
+        snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3, snakehead::floordiv(-x, snakehead::Int(3)),
+                     x % -4);
     }
     snakehead::Int v;
     evens* evens_1 = snakehead::make<evens>(7);

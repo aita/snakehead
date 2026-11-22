@@ -29,7 +29,7 @@ struct Mover : host::Node {
 
     explicit Mover(snakehead::Int i)
         : x(snakehead::to_float(i % 100)),
-          y(snakehead::to_float(snakehead::floordiv(i, 100) % 100)),
+          y(snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100)),
           vx(snakehead::to_float(i % 13) * 6.0 - 36.0),
           vy(snakehead::to_float(i % 11) * 3.0 - 15.0)
     {
