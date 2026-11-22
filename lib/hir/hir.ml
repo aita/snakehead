@@ -24,6 +24,7 @@ type ty =
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
   | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
+  | TFunc of ty list * ty  (** Callable[[A, B], R]: a function value, a std::function *)
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
@@ -113,6 +114,7 @@ and func = {
   extern : extern option;  (** a host function *)
   realtime : loc option;  (** claimed @realtime *)
   mutable unsafe : unsafe option;  (** why it is not realtime *)
+  mutable captures : var list;  (** a closure's outer locals, read only *)
 }
 
 and extern = { cpp : string; reenters : bool }
@@ -154,6 +156,9 @@ and edesc =
   | ToUnion of int * expr  (** a value as the union's member with this index; -1 (unused) when the value is a union of some of the members *)
   | UnionGet of expr * int  (** a union local narrowed to the member with this index *)
   | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
+  | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
+  | FuncRef of func  (** a module function as a value *)
+  | CallValue of expr * expr list  (** a call of a function value: the callee first, then the arguments *)
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
@@ -252,6 +257,7 @@ type module_ = {
   host_imports : host_import list;
   private_names : string list;  (** not exported from the C++ module *)
   stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)
+  closures : (func * func) list;  (** each closure and the module function it is in, inner ones first *)
 }
 
 (* -- helpers ---------------------------------------------------------------------- *)
@@ -282,6 +288,7 @@ let rec ty_name = function
   | TEnum e -> e.ename
   | TFixed k -> fixed_name k
   | TUnion ts -> String.concat " | " (List.map ty_name ts)
+  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
 
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
@@ -314,6 +321,8 @@ let rec equal_ty a b =
   | TEnum _, _ | _, TEnum _ -> false
   | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
   | TUnion _, _ | _, TUnion _ -> false
+  | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys && equal_ty r s
+  | TFunc _, _ | _, TFunc _ -> false
   | _ -> a = b
 
 let is_value_ty = function

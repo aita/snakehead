@@ -1,0 +1,23 @@
+double: may fault; realtime
+apply_all: may fault; not realtime: line 21 allocates a list
+make_adder: not realtime: line 28 makes a function value, which can allocate
+make_scaler: not realtime: line 34 makes a function value, which can allocate
+compose: not realtime: line 38 makes a function value, which can allocate
+count_if: may fault; not realtime: line 44 calls a function value, which may do anything
+make_counter_text: not realtime: line 52 makes a function value, which can allocate
+Button.__init__: realtime
+Button.click: may fault; not realtime: line 66 calls a function value, which may do anything
+say_hello: realtime
+pick: not realtime: line 74 makes a function value, which can allocate
+main: may fault; not realtime: line 78 calls make_adder, which makes a function value, which can allocate (line 28)
+add (line 28): may fault; realtime
+lambda (line 34): realtime
+lambda (line 38): may fault; not realtime: line 38 calls a function value, which may do anything
+inner (line 53): not realtime: line 54 allocates a str
+text (line 52): may fault; not realtime: line 53 makes a function value, which can allocate
+lambda (line 74): may fault; realtime
+lambda (line 80): may fault; realtime
+lambda (line 87): realtime
+lambda (line 87): realtime
+lambda (line 93): realtime
+lambda (line 95): may fault; realtime

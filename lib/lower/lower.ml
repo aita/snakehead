@@ -30,6 +30,9 @@ let union_helper = ref false
 
 let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
 
+(* A closure's C++ struct: its name and line make it unique in the module. *)
+let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Names.cpp f.name) f.floc_.line f.floc_.col
+
 let union_index ts t = let rec f i = function [] -> assert false | m :: r -> if equal_ty m t then i else f (i + 1) r in f 0 ts
 
 (* -- C++ types -------------------------------------------------------------------- *)
@@ -54,6 +57,9 @@ let rec cty ?(q = "") (t : ty) =
   | TExcType | TTraceback -> "void*"
   | TEnum en -> q ^ Semantic.Names.cpp en.ename
   | TFixed k -> fixed_cty k
+  | TFunc (ps, r) ->
+    need "functional";
+    "std::function<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
@@ -372,6 +378,16 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | U8 | U16 | U32 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
+  | FuncRef f -> ([], C.Id (Semantic.Names.cpp f.name), KNone)
+  | Closure f ->
+    (* its struct with the captured values, read now *)
+    ([], C.Braced (Some (closure_struct f), List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
+  | CallValue (c, xs) ->
+    let pre, cs = seq_k fx sx ((c, "", false) :: List.map (fun x -> (x, "", false)) xs) in
+    let cc = fst (List.hd cs) in
+    let cargs = List.map2 (fun (x : expr) (a, k) -> if x.ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a)
+        xs (List.tl cs) in
+    (pre, C.Call (cc, cargs), int_k e)
   | ToUnion (_, ({ ty = TUnion _; _ } as x)) ->
     (* from a union of some of the members: the member it holds (C++ types of members differ) *)
     let pre, c = lexpr fx sx x in

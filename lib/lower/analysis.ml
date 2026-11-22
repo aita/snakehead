@@ -40,6 +40,7 @@ and expr_level (e : expr) : level =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> sub [ a; b ]
   | IfExp (a, b, c) -> sub [ a; b; c ]
   | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
+  | CallValue _ | Closure _ -> Heap   (* whatever the function value does *)
   | _ -> Pure
 
 (* The level of a body; writes to the object under construction in __init__ do
@@ -109,6 +110,7 @@ let rec has_raising_call (e : expr) =
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
+  | CallValue (c, xs) -> any (c :: xs)
   | _ -> false
 
 (* -- always returns --------------------------------------------------------------- *)
@@ -140,6 +142,8 @@ let rec vars_in_expr acc (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> vars_in_expr (vars_in_expr acc a) b
   | IfExp (a, b, c) -> List.fold_left vars_in_expr acc [ a; b; c ]
   | Format parts -> List.fold_left (fun acc p -> match p with FLit _ -> acc | FValue x | FFixed (x, _) -> vars_in_expr acc x) acc parts
+  | CallValue (c, xs) -> List.fold_left vars_in_expr acc (c :: xs)
+  | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
   | _ -> acc
 
 (* Variables a statement mentions itself (not in its nested blocks). *)

@@ -43,7 +43,14 @@ type fscope = {
   mutable in_finally : bool;
   mutable handler : var option list;  (** enclosing handlers' variables, innermost first *)
   mutable all_vars : var list;
+  outer : fscope option;  (** a closure's enclosing function *)
+  mutable captures : var list;  (** a closure's outer locals it reads *)
+  body_ast : A.stmt list;
+  param_names : string list;
 }
+
+(* the closures checked so far in the current module function, inner ones first *)
+let closure_acc : func list ref = ref []
 
 let var_counter = ref 0
 
@@ -143,6 +150,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "Callable"; _ }, { desc = A.Tuple [ { desc = A.List ps; _ }; r ]; _ })
+    when Hashtbl.find_opt menv.globals "Callable" = Some (GTyping "Callable") ->
+    TFunc (List.map (ann_ty menv) ps, ann_ty menv r)
+  | A.Subscript ({ desc = A.Name "Callable"; _ }, _) -> error e.loc "write Callable[[A, B], R] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "type"; _ }, { desc = A.Name "BaseException"; _ }) -> TExcType
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
@@ -272,10 +283,23 @@ let math_fn = function
 let operator_methods =
   [ (A.Add, "__add__", "+"); (A.Sub, "__sub__", "-"); (A.Mult, "__mul__", "*"); (A.Div, "__truediv__", "/") ]
 
-let lookup_local fs name =
+(* A local, or in a closure an outer local, which the closure then captures. *)
+let rec lookup_local fs name =
   match List.assoc_opt name fs.scoped with
   | Some v -> Some v
-  | None -> Hashtbl.find_opt fs.vars name
+  | None -> (
+    match Hashtbl.find_opt fs.vars name with
+    | Some v -> Some v
+    | None when Hashtbl.mem fs.local_names name -> None
+    | None -> (
+      match fs.outer with
+      | None -> None
+      | Some o -> (
+        match lookup_local o name with
+        | Some v ->
+          if not (List.memq v fs.captures) then fs.captures <- fs.captures @ [ v ];
+          Some v
+        | None -> None)))
 
 let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr | _ -> TInt
 
@@ -439,7 +463,21 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x') elts in
     call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
   | A.DictComp _ | A.SetComp _ -> error loc "dict and set comprehensions are not supported yet"
-  | A.Lambda _ -> error loc "lambdas are not supported yet"
+  | A.Lambda (args, body) -> (
+    match expected with
+    | Some (TFunc (pts, r) as ty) ->
+      let a = args in
+      if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
+        error loc "a lambda with only plain parameters is supported";
+      if List.length a.args <> List.length pts then
+        error loc "this lambda takes %d argument(s), where a %s is expected" (List.length a.args) (ty_name ty);
+      let params = List.map2 (fun (x : A.arg) t -> { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args pts in
+      let inner = closure_scope fs loc ~ret:r params [] in
+      let x = expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
+      let s = mk_stmt (if r = TNone then ExprStmt x else Return (Some x)) body.loc in
+      mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) ty loc
+    | _ ->
+      error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument")
   | A.GeneratorExp _ -> error loc "generator expressions are not supported yet"
   | A.Yield _ | A.YieldFrom _ -> error loc "yield is supported only as a statement"
   | A.NamedExpr _ -> error loc "assignment expressions (:=) are not supported"
@@ -479,6 +517,8 @@ and check_name fs loc n =
     else begin
       match Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst k) -> mk (Const k) k.kty loc
+      | Some (GFunc f) when f.generator = None && f.extern = None ->
+        mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping _) -> error loc "%s is a typing name" n
@@ -665,6 +705,8 @@ and call_builtin b ty loc args = mk (Call (Builtin b, args, List.init (List.leng
 
 and check_call fs loc (f : A.expr) args kws : expr =
   match f.desc with
+  | A.Name n when (match lookup_local fs n with Some { vty = TFunc _; _ } -> true | _ -> false) ->
+    call_value fs loc (check_expr fs f) args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
                   && Hashtbl.find_opt fs.menv.globals n = Some (GTyping n)
                   && (fixed_of_name n <> None || wrap_of_name n <> None) -> (
@@ -795,7 +837,11 @@ and check_call fs loc (f : A.expr) args kws : expr =
     | "type" | "getattr" | "setattr" | "eval" | "exec" | "min" | "max"
     | "sum" | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
       error loc "%s() is not supported yet" n
-    | _ -> error loc "unknown function %s" n)
+    | _ ->
+      (* a nested function calling itself: its name is assigned only after it is made *)
+      let rec outer_names s = match s.outer with Some o -> Hashtbl.mem o.local_names n || outer_names o | None -> false in
+      if outer_names fs then error loc "%s cannot call itself yet: a closure reads only variables assigned before it is made" n
+      else error loc "unknown function %s" n)
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> (
     match Hashtbl.find_opt fs.menv.globals n with
     | Some (GEnum en) -> (
@@ -841,7 +887,10 @@ and check_call fs loc (f : A.expr) args kws : expr =
             error loc "calling %s directly is not supported" attr;
           let xs, order = bind_args fs loc m.msig.params args kws in
           mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) m.msig.ret loc
-        | None -> error loc "%s has no method %s" c.cname attr)
+        | None -> (
+          match find_field c attr with
+          | Some { fty = TFunc _; _ } -> call_value fs loc (check_expr fs f) args kws   (* a field holding a function *)
+          | _ -> error loc "%s has no method %s" c.cname attr))
       | TList t when attr = "append" -> (
         match simple_args fs loc attr [] kws 0, args with
         | _, [ a ] ->
@@ -859,7 +908,75 @@ and check_call fs loc (f : A.expr) args kws : expr =
           mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
       | TOptional _ -> error loc "this value may be None: test `is not None` first"
       | t -> error loc "%s has no method %s" (ty_name t) attr))
-  | _ -> error loc "this call is not supported"
+  | _ -> (
+    let c = check_expr fs f in
+    match c.ty with
+    | TFunc _ -> call_value fs loc c args kws
+    | _ -> error loc "this call is not supported")
+
+(* A call of a function value: positional arguments only. *)
+and call_value fs loc (c : expr) (args : A.expr list) kws =
+  if kws <> [] then error loc "a function value takes no keyword arguments";
+  match c.ty with
+  | TFunc (pts, r) ->
+    if List.length args <> List.length pts then
+      error loc "this %s takes %d argument(s), not %d" (ty_name c.ty) (List.length pts) (List.length args);
+    let xs = List.map2 (fun (a : A.expr) t -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) args pts in
+    mk (CallValue (c, xs)) r loc
+  | _ -> assert false
+
+(* The scope of a closure's body, inside fs. *)
+and closure_scope fs loc ~ret params body =
+  if fs.self_cls <> None then error loc "nested functions and lambdas in methods are not supported yet";
+  { (make_scope fs.menv ~self_cls:None ~ret ~in_init:false ~gen_elt:None params body) with outer = Some fs }
+
+(* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
+   or one assignment outside loops), so that reading its value when the closure is made gives
+   what CPython reads when it runs. *)
+and make_closure fs inner name loc params ret body =
+  List.iter (fun (v : var) ->
+      let rec owner s =
+        if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false) then Some s
+        else match s.outer with Some o -> owner o | None -> None in
+      match owner fs with
+      | None -> error loc "%s is not supported in a closure" v.vname
+      | Some s ->
+        let n = assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
+        if n > 1 then
+          error loc "%s is assigned more than once (or in a loop): a closure can read only a variable assigned once" v.vname)
+    inner.captures;
+  let fn = { name; fsig = { params; ret }; body; floc_ = loc; fdoc = None;
+             fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
+                                                kwarg = None; defaults = [] };
+                      body = []; decorators = []; returns = None };
+             generator = None; locals = List.rev inner.all_vars; raises = []; faults = false; extern = None;
+             realtime = None; unsafe = None; captures = inner.captures } in
+  closure_acc := !closure_acc @ [ fn ];
+  fn
+
+(* How often a name is assigned in a body: a loop counts twice. *)
+and assignments (body : A.stmt list) name =
+  let rec target (e : A.expr) =
+    match e.desc with
+    | A.Name n -> if n = name then 1 else 0
+    | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
+    | _ -> 0 in
+  let rec stmt (s : A.stmt) =
+    match s.s with
+    | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
+    | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
+    | A.FunctionDef f -> if f.fname = name then 1 else 0
+    | A.For (t, _, b, o) -> 2 * (target t + block b + block o)
+    | A.While (_, b, o) -> 2 * (block b + block o)
+    | A.If (_, b, o) -> block b + block o
+    | A.With (items, b) ->
+      List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + block b
+    | A.Try (b, hs, o, f) ->
+      block b + List.fold_left (fun a (h : A.handler) -> a + block h.hbody + (if h.hname = Some name then 1 else 0)) 0 hs
+      + block o + block f
+    | _ -> 0
+  and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
+  block body
 
 (* The methods of dict, set and str snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
@@ -1232,7 +1349,20 @@ and check_stmt fs (st : A.stmt) : stmt list =
     | _ -> error loc "del is supported only as del d[k] for a dict yet")
   | A.Delete _ -> error loc "del is supported only as del d[k] for a dict yet"
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
-  | A.FunctionDef _ -> error loc "nested functions are not supported yet"
+  | A.FunctionDef f ->
+    if f.decorators <> [] then error loc "decorators on a nested function are not supported";
+    let a = f.fargs in
+    if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
+      error loc "a nested function with only plain parameters (no defaults) is supported yet";
+    let params = List.map (fun (x : A.arg) ->
+        let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
+        { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args in
+    let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
+    let inner = closure_scope fs loc ~ret params f.body in
+    let body = check_block inner f.body in
+    let fn = make_closure fs inner f.fname loc params ret body in
+    let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, ret)) in
+    one (Assign (var, mk (Closure fn) var.vty loc))
   | A.ClassDef _ -> error loc "nested classes are not supported"
 
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
@@ -1342,6 +1472,7 @@ and assigned_names (body : A.stmt list) =
     match s.s with
     | A.Assign (ts, _) -> List.iter target ts
     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
+    | A.FunctionDef f -> Hashtbl.replace names f.fname ()
     | A.For (t, _, b, o) -> target t; List.iter stmt b; List.iter stmt o
     | A.While (_, b, o) | A.If (_, b, o) -> List.iter stmt b; List.iter stmt o
     | A.With (items, b) ->
@@ -1362,7 +1493,8 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
   let vars = Hashtbl.create 16 in
   List.iter (fun p -> Hashtbl.replace local_names p.pname (); Hashtbl.replace vars p.pname p.pvar) params;
   { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; narrowed = []; loops = 0;
-    in_finally = false; handler = []; all_vars = List.map (fun p -> p.pvar) params }
+    in_finally = false; handler = []; all_vars = List.map (fun p -> p.pvar) params;
+    outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params }
 
 and check_method menv (c : cls) (m : meth) : stmt list =
   let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
@@ -1666,7 +1798,7 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
           Hashtbl.replace globals f.fname
             (GFunc { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = None; fast = f; generator = None; locals = [];
                      raises = []; faults = true; extern = Some ext;
-                     realtime = None; unsafe = None }))
+                     realtime = None; unsafe = None; captures = [] }))
       | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
         origin := Some (HostModule n)
       | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->
@@ -1835,6 +1967,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
       | A.ImportFrom (Some modname, names, 0) ->
         List.iter (fun (a : A.alias) ->
             let ok = match (modname, a.aname) with
+              | "collections.abc", "Callable" | "typing", "Callable"
               | "dataclasses", "dataclass" | "typing", "Final" | "collections.abc", "Iterator"
               | "typing", "Iterator" | "types", "TracebackType" | "snakehead", "realtime"
               | "enum", "Enum" | "enum", "auto" -> true
@@ -2017,7 +2150,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         in
         let fn = { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f; generator;
                    locals = []; raises = []; faults = false; extern = None;
-                   realtime; unsafe = None } in
+                   realtime; unsafe = None; captures = [] } in
         Hashtbl.replace globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered in
@@ -2026,10 +2159,14 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
   List.iter (fun (cls, _, _) ->
       List.iter (fun m -> if m.mname <> "__init__" then m.mbody <- check_method menv cls m) cls.methods) classes;
+  closure_acc := [];
+  let closures = ref [] in
   List.iter (fun fn ->
       let body, locals = check_function menv fn in
       fn.body <- body;
-      fn.locals <- locals) funcs;
+      fn.locals <- locals;
+      closures := !closures @ List.map (fun c -> (c, fn)) !closure_acc;
+      closure_acc := []) funcs;
   List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
   let main_fn =
     match !main with
@@ -2053,4 +2190,4 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         | _ -> None)) ordered in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map def_name ordered) in
   { mod_name; file; source; doc; items; main = main_fn; externs = []; host_imports = !host_imports; private_names;
-    stmt_locs = stmt_ids }
+    stmt_locs = stmt_ids; closures = !closures }

@@ -10,7 +10,10 @@ open Hir
    they count their depth (snakehead::recursion_guard) and can fault with RecursionError. *)
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
-let is_recursive_func (f : func) = Hashtbl.mem recursive ("f:" ^ f.name)
+(* a function's key in the call graph: closures may share a name, not a line *)
+let func_key (f : func) = Printf.sprintf "f:%s:%d:%d" f.name f.floc_.line f.floc_.col
+
+let is_recursive_func (f : func) = Hashtbl.mem recursive (func_key f)
 let is_recursive_meth (m : meth) = Hashtbl.mem recursive ("m:" ^ m.mcls.cname ^ "." ^ m.mname)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
@@ -40,6 +43,7 @@ let rec expr_raises (e : expr) =
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
   | IfExp (a, b, c) -> sub [ a; b; c ]
   | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
+  | CallValue (c, xs) -> sub (c :: xs)   (* a function value raises no user exception (checked) *)
   | _ -> []
 
 (* A divisor known not to be zero (a constant). *)
@@ -65,6 +69,7 @@ let rec expr_faults (e : expr) =
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
+  | CallValue _ -> true   (* whatever function it holds may fault *)
   | _ -> false
 
 let exprs_of_stmt (s : stmt) =
@@ -87,6 +92,7 @@ let sub_exprs (x : expr) =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+  | CallValue (c, xs) -> c :: xs
   | _ -> []
 
 let sub_blocks (s : stmt) =
@@ -238,6 +244,8 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | And xs | Or xs | TupleLit xs | Chain (xs, _) -> subs xs
   | Compare (_, a, b) -> subs [ a; b ]
   | IfExp (a, b, c) -> subs [ a; b; c ]
+  | Closure _ -> here (Some "makes a function value, which can allocate")
+  | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
   | _ -> None
 
 (* x op= y on a str or a set makes a new one *)
@@ -287,7 +295,7 @@ let check_realtime funcs meths =
       | None -> ()) meths
 
 let run (m : module_) =
-  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items in
+  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures in
   let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
   (* functions on a cycle of the call graph count their depth (4.3) *)
   let callees_of body =
@@ -308,7 +316,7 @@ let run (m : module_) =
     List.iter st body;
     !acc
   in
-  let key = function `F (f : func) -> "f:" ^ f.name | `M (m : meth) -> "m:" ^ m.mcls.cname ^ "." ^ m.mname in
+  let key = function `F (f : func) -> func_key f | `M (m : meth) -> "m:" ^ m.mcls.cname ^ "." ^ m.mname in
   let body_of = function `F (f : func) -> f.body | `M (m : meth) -> m.mbody in
   let loc_of = function `F (f : func) -> f.floc_ | `M (m : meth) -> m.mloc in
   let nodes = List.map (fun f -> `F f) funcs @ List.map (fun m -> `M m) meths in
@@ -327,7 +335,7 @@ let run (m : module_) =
          | _ -> ());
         Hashtbl.replace recursive (key n) ()
       end) nodes;
-  let rec_f (f : func) = Hashtbl.mem recursive ("f:" ^ f.name) in
+  let rec_f (f : func) = Hashtbl.mem recursive (func_key f) in
   let rec_m (me : meth) = Hashtbl.mem recursive ("m:" ^ me.mcls.cname ^ "." ^ me.mname) in
   let changed = ref true in
   while !changed do
@@ -367,6 +375,16 @@ let run (m : module_) =
                 Syntax.Diag.error o.mloc "%s.%s may raise %s, which %s.%s does not" o.mcls.cname o.mname c.cname me.mcls.cname me.mname)
             o.mraises) me.moverrides) meths;
   List.iter (fun (f : func) -> reject_broad_handlers f.body) funcs;
+  (* a function value may not raise: its callers cannot know what it raises *)
+  let no_raises loc (f : func) =
+    match f.raises with
+    | [] -> ()
+    | c :: _ -> Syntax.Diag.error loc "this function value may raise %s: function values that raise are not supported yet" c.cname in
+  List.iter (fun ((c : func), _) -> no_raises c.floc_ c) m.closures;
+  let rec refs (x : expr) = (match x.e with FuncRef f -> no_raises x.loc f | _ -> ()); List.iter refs (sub_exprs x) in
+  let rec refs_in (s : stmt) = List.iter refs (exprs_of_stmt s); List.iter (List.iter refs_in) (sub_blocks s) in
+  List.iter (fun (f : func) -> List.iter refs_in f.body) funcs;
+  List.iter (fun (me : meth) -> List.iter refs_in me.mbody) meths;
   List.iter (fun (me : meth) -> reject_broad_handlers me.mbody) meths;
   (* user operators called from runtime templates may not raise (4.2) *)
   List.iter (fun (me : meth) ->
@@ -391,3 +409,4 @@ let report (m : module_) =
           | None -> f.unsafe) ]
       | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfaults me.munsafe) c.methods
       | IConst _ | IEnum _ -> []) m.items
+  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.faults c.unsafe) m.closures

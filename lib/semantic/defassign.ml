@@ -23,6 +23,9 @@ let rec expr (set : S.t) (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> go a; go b
   | IfExp (a, b, c) -> go a; go b; go c
   | Format parts -> List.iter (function FLit _ -> () | FValue x | FFixed (x, _) -> go x) parts
+  | Closure f -> List.iter (fun (v : var) -> go (mk (Local v) v.vty e.loc)) f.captures   (* read when it is made *)
+  | FuncRef _ -> ()
+  | CallValue (c, xs) -> go c; List.iter go xs
 
 (* A break that leaves this loop (not one of a nested loop). *)
 let rec breaks (body : stmt list) =
@@ -86,7 +89,9 @@ let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
     Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
 let check_func (f : func) =
-  let st = block (Some (params f.fsig.params)) f.body in
+  (* a closure's captures were assigned when it was made *)
+  let assigned = List.fold_left (fun s (v : var) -> S.add v.vid s) (params f.fsig.params) f.captures in
+  let st = block (Some assigned) f.body in
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
 let check_meth (m : meth) =

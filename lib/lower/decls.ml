@@ -68,7 +68,7 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
 
 let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = []; main = None; externs = [];
                      host_imports = []; private_names = [];
-                     stmt_locs = Hashtbl.create 1 }
+                     stmt_locs = Hashtbl.create 1; closures = [] }
 
 let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
 
@@ -120,6 +120,20 @@ let lower_func (m : module_) src (f : func) : C.decl =
             name = Semantic.Names.cpp f.name; params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = "" }
+
+(* A closure: a struct of the captured values, whose operator() is the body. The captures
+   are read only, so copying them when the closure is made reads what CPython reads when it
+   runs. Made into a std::function where it is stored. *)
+let lower_closure (m : module_) src (f : func) : C.decl =
+  let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
+  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
+  let body = finish_body fx (lblock fx top_sx f.body) in
+  let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()";
+               params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
+               qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
+  C.DStruct (header_comment src ~decorators:[] f.floc_, closure_struct f, None,
+             List.map (fun (v : var) -> C.MField (cty v.vty, v.cname_, C.NoInit)) f.captures @ [ C.MFunc call ],
+             Some (def_id m f.floc_))
 
 (* A generator: a heap object whose next() is a switch-based state machine. *)
 let lower_generator (m : module_) src (f : func) : C.decl list =
@@ -551,9 +565,13 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let rec calls_in (body : stmt list) =
     List.concat_map (fun (s : stmt) ->
         let rec e (x : expr) =
-          (match x.e with Call (Func f, _, _) when f.extern = None -> [ f ] | _ -> [])
+          (match x.e with
+           | Call (Func f, _, _) | FuncRef f when f.extern = None -> [ f ]
+           | Closure c -> calls_in c.body   (* its struct comes before the function it is in *)
+           | _ -> [])
           @ List.concat_map e (match x.e with
               | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+              | CallValue (c, xs) -> c :: xs
               | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
               | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
               | IfExp (a, b, c) -> [ a; b; c ]
@@ -605,8 +623,11 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
           let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
           pending := !pending @ List.map (fun d -> (exported, d)) defs;
           ds
-        | IFunc f when f.generator <> None -> lower_generator m src f
-        | IFunc f -> [ lower_func m src f ]
+        | IFunc f ->
+          (* its closures first, inner ones before the ones they are in *)
+          let closures = List.filter_map (fun ((c : func), (o : func)) ->
+              if o == f then Some [ lower_closure m src c; C.DBlank ] else None) m.closures in
+          List.concat closures @ (if f.generator <> None then lower_generator m src f else [ lower_func m src f ])
       in
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
