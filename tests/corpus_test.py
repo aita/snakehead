@@ -6,12 +6,15 @@ Builds every corpus program and tests/cases/* with `snakehead build` for each to
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
 its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
-CPython's for the same arguments.
+CPython's for the same arguments, and that the uncaught exception is reported at
+CPython's line (the innermost one in the program's own file, where snakehead builds the file
+CPython runs).
 """
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +46,15 @@ def exception_type(stderr: str) -> str:
     return lines[-1].split(":")[0]
 
 
+def fault_line(stderr: str, name: str) -> int | None:
+    """The line of the innermost traceback frame in the file called [name]."""
+    found = None
+    for m in re.finditer(r'File "([^"]*)", line (\d+)', stderr):
+        if Path(m.group(1)).name == name:
+            found = int(m.group(2))
+    return found
+
+
 # CPython finds the support package (`from snakehead import realtime`) in python/
 PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
 
@@ -72,7 +84,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
-    rows = ["| program | toolchain | stdout | exit status | exception |", "|---|---|---|---|---|"]
+    rows = ["| program | toolchain | stdout | exit status | exception | line |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
@@ -95,15 +107,22 @@ def main() -> int:
             exe = b.stdout.strip().splitlines()[-1]
             if exe.endswith(".js"):   # WebAssembly: node runs it
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
+                if "wasm offset" in r.stderr:
+                    # a fault: `snakehead run` turns its wasm offset into the Python line
+                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs])
             else:
                 r = run([exe, *pargs])
+            # the fault's line: only where both run the same file (and it has a traceback)
+            py_line = fault_line(py.stderr, Path(py_file).name) if py_file == snakehead_file else None
+            line = fault_line(r.stderr, Path(snakehead_file).name) if py_line is not None else None
             same = (r.stdout == py.stdout, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr))
+                    exception_type(r.stderr) == exception_type(py.stderr), line == py_line)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
+            line_text = "" if py_line is None else (f"same ({py_line})" if same[3] else f"DIFFERENT ({line}, not {py_line})")
             rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
-                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) |")
+                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

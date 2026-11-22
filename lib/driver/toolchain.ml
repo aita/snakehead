@@ -12,6 +12,11 @@ let msvc_flags =
    with node's fs.writeSync: Emscripten's stdout would end a line at a NUL byte). *)
 let emscripten_flags = [ "-sSUPPORT_LONGJMP=wasm" ]
 
+(* With debug information a fault is reported at the line of its call: clang's tail merging
+   would make the fault calls of several lines in one function share one call instruction
+   (the fault calls are cold and [[noreturn]]), and so one return address and one line. *)
+let no_tail_merge = [ "-mllvm"; "-enable-tail-merge=false" ]
+
 let emscripten_link =
   [ "-sSUPPORT_LONGJMP=wasm"; "-sALLOW_MEMORY_GROWTH=1"; "-sENVIRONMENT=node"; "-sEXIT_RUNTIME=1" ]
 
@@ -156,14 +161,14 @@ let msvc ~build_dir ~debug () =
 let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src obj =
   match t.kind with
   | Clang exe ->
-    let debug = if t.debug then [ "-g"; "-gcodeview" ] else [] in
+    let debug = if t.debug then [ "-g"; "-gcodeview" ] @ no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
-    let debug = if t.debug then [ "-g" ] else [] in
+    let debug = if t.debug then "-g" :: no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ emscripten_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
