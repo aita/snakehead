@@ -20,34 +20,6 @@ export module unions;
 
 import snakehead;
 
-namespace unions {
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using snakehead::to_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return to_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
-}  // namespace unions
-
 export namespace unions {
 
 // L10: class Kind(Enum):
@@ -88,6 +60,22 @@ inline int enum_index_(Kind, snakehead::Int value)
     return message.c_str();
 }
 
+// Kind[name]: the member's position, -1 for none (then the caller faults: KeyError)
+inline int enum_name_index_(Kind, const snakehead::str& name)
+{
+    for (Kind c : enum_members_(Kind{}))
+        if (name == enum_name_(c))
+            return static_cast<int>(c);
+    return -1;
+}
+
+[[gnu::noinline]] inline const char* enum_missing_name_(Kind, const snakehead::str& name, int)
+{
+    static std::string message;
+    message = snakehead::repr(name).text();
+    return message.c_str();
+}
+
 inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c); }
 
 inline std::string repr_text(Kind c)
@@ -97,6 +85,38 @@ inline std::string repr_text(Kind c)
 
 inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
+
+}  // namespace unions
+
+namespace unions {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::to_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return to_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace unions
+
+export namespace unions {
 
 // L15: @dataclass
 // L16: class Point:

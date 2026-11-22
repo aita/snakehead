@@ -264,7 +264,7 @@ let rec reads_self (x : expr) =
    initialiser. *)
 let rec checked_in_place (x : expr) =
   match x.e with
-  | Call (Builtin (EnumOf _ | StoreFixed _), _, _) -> true
+  | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) -> true
   | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> checked_in_place y
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists checked_in_place xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> checked_in_place a || checked_in_place b
@@ -519,7 +519,27 @@ let lower_enum src (en : enum_) : C.decl list =
     "    return message.c_str();";
     "}";
     "";
-    Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (en.ename ^ "."));
+    Printf.sprintf "// %s[name]: the member's position, -1 for none (then the caller faults: KeyError)" en.ename;
+    Printf.sprintf "inline int enum_name_index_(%s, const snakehead::str& name)" n;
+    "{";
+    Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
+    "        if (name == enum_name_(c))";
+    "            return static_cast<int>(c);";
+    "    return -1;";
+    "}";
+    "";
+    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
+    "{";
+    "    static std::string message;";
+    "    message = snakehead::repr(name).text();";
+    "    return message.c_str();";
+    "}";
+    "";
+    (match en.ekind with
+     | EPlain -> Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (en.ename ^ "."))
+     | EIntEnum | EStrEnum ->
+       Printf.sprintf "inline std::string to_text(%s c) { return snakehead::to_text(enum_value_(c)); }  // str() of an %s member: its value" n
+         (if en.ekind = EIntEnum then "IntEnum" else "StrEnum"));
     "";
     Printf.sprintf "inline std::string repr_text(%s c)" n;
     "{";
@@ -672,7 +692,12 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
   let last_class = List.fold_left (fun acc x -> match x with IClass c -> Some c | _ -> acc) None m.items in
+  (* Enums first, before the prototypes: an Enum's methods take it *)
+  let enum_pieces = List.concat_map (function
+      | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
+      | _ -> []) m.items in
   let pieces = List.concat_map (fun item ->
+      if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
       let exported = not (List.mem name m.private_names) in
       let ds = match item with
@@ -755,7 +780,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         (helper "union_text_" "to_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
       @ pre
     end in
-  let pieces = (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
+  let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
     | [] -> []

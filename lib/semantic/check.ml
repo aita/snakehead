@@ -222,8 +222,19 @@ let rec assignable ~target (t : ty) =
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
+(* An IntEnum or StrEnum member as its value (an int or a str); other values as they are. *)
+let enum_as_value (e : expr) =
+  match e.ty with
+  | TEnum ({ ekind = EIntEnum | EStrEnum; _ } as en) ->
+    let ty = if en.ekind = EIntEnum then TInt else TStr in
+    mk (Call (Builtin EnumValue, [ e ], [ 0 ])) ty e.loc
+  | _ -> e
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   match (target, e.e) with
+  | (TInt | TStr), _ when (match e.ty with TEnum { ekind = EIntEnum | EStrEnum; _ } -> true | _ -> false)
+                          && equal_ty target (enum_as_value e).ty ->
+    enum_as_value e
   | TFixed k, Widen x when x.ty = TFixed k -> x
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
@@ -392,7 +403,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs loc f args kws
-  | A.BinOp (a, op, b) -> check_binop fs loc op (check_expr fs a) (check_expr fs b)
+  | A.BinOp (a, op, b) -> check_binop fs loc op (enum_as_value (check_expr fs a)) (enum_as_value (check_expr fs b))
   | A.UnaryOp (A.USub, a) -> (
     let a = check_expr fs a in
     match a.ty with
@@ -427,6 +438,17 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         else error loc "the branches have different types: %s and %s" (ty_name b.ty) (ty_name o.ty)
       in
       mk (IfExp (t, b, o)) ty loc)
+  | A.Subscript (v, i) when enum_named fs v <> None -> (
+    let en = Option.get (enum_named fs v) in
+    match i.desc with
+    | A.Constant (A.Str n) -> (
+      match List.find_index (fun (m, _) -> m = n) en.members with
+      | Some k -> mk (EnumMember (en, k)) (TEnum en) loc
+      | None -> error i.loc "%s has no member %s" en.ename n)
+    | _ ->
+      let x = check_expr fs i in
+      if x.ty <> TStr then error i.loc "%s[...] takes a member's name (a str)" en.ename;
+      call_builtin (EnumNamed en) (TEnum en) loc [ x ])
   | A.Subscript (v, i) -> (
     let v = check_expr fs v in
     match (v.ty, i.desc) with
@@ -483,6 +505,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         let v' = match v'.ty with
           | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check v.loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
           | _ -> v' in
+        (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
+        let v' = if spec <> None then enum_as_value v' else v' in
         match spec with
         | None ->
           printable_check v.loc v'.ty;
@@ -724,7 +748,8 @@ and check_compare fs loc (a : A.expr) ops cs =
         | _ -> () in
       mark x.ty;
       mk (Compare (op, x, y)) TBool loc
-    | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum _; _ } as x); y ] ->
+    | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum en; _ } as x); y ]
+      when en.ekind = EPlain || equal_ty x.ty y.ty ->
       if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
       (* members are singletons: identity is equality *)
       mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
@@ -732,6 +757,7 @@ and check_compare fs loc (a : A.expr) ops cs =
       List.iter (fun op -> match op with
           | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`"
           | _ -> ()) ops;
+      let xs = List.map enum_as_value xs in
       let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
       let any_float = List.exists (fun (x : expr) -> x.ty = TFloat) xs in
       let xs =
@@ -785,7 +811,9 @@ and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword
 and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   if kws <> [] then error loc "%s takes no keyword arguments" name;
   if List.length args <> k then error loc "%s takes %d argument(s)" name k;
-  List.map (check_expr fs) args
+  let xs = List.map (check_expr fs) args in
+  (* an IntEnum or StrEnum member as an int or a str where these builtins take one *)
+  if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map enum_as_value xs else xs
 
 and call_builtin b ty loc args = mk (Call (Builtin b, args, List.init (List.length args) Fun.id)) ty loc
 
@@ -993,7 +1021,15 @@ and check_call fs loc (f : A.expr) args kws : expr =
       error loc "super().%s() is supported only as a statement super().__init__() in __init__" attr
     | _ -> (
       let b = check_expr fs base in
+      (* an IntEnum or StrEnum member has its value's methods too *)
+      let b = match b.ty with
+        | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
+        | _ -> b in
       match b.ty with
+      | TEnum en when List.mem_assoc attr en.emethods ->
+        let fn = List.assoc attr en.emethods in
+        let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
+        mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
       | TClass c -> (
         match find_method c attr with
         | Some m ->
@@ -2263,7 +2299,7 @@ let module_shape (body : A.stmt list) =
         defaults f
       | A.ClassDef c ->
         List.iter known_decorator c.cdecorators;
-        let enum = match c.bases with [ { desc = A.Name "Enum"; _ } ] -> true | _ -> false in
+        let enum = match c.bases with [ { desc = A.Name ("Enum" | "IntEnum" | "StrEnum"); _ } ] -> true | _ -> false in
         List.iteri (fun j (st : A.stmt) ->
             match st.s with
             | A.Expr { desc = A.Constant (A.Str _); _ } when j = 0 -> ()
@@ -2284,14 +2320,26 @@ let module_shape (body : A.stmt list) =
 
 let is_enum_class menv (c : A.classdef) =
   match c.bases with
-  | [ { desc = A.Name b; _ } ] -> Hashtbl.find_opt menv.globals b = Some (GTyping "Enum")
+  | [ { desc = A.Name b; _ } ] -> (
+    match Hashtbl.find_opt menv.globals b with
+    | Some (GTyping ("Enum" | "IntEnum" | "StrEnum")) -> true
+    | _ -> false)
   | _ -> false
 
 (* class Color(Enum): RED = 1 ... Members are int or str literals, or auto() (the
-   previous int value plus one, from 1); no aliases, no methods. *)
-let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ =
+   previous int value plus one, from 1; in a StrEnum the member's name in lower case);
+   no aliases. Its methods come back as definitions, checked as functions later. *)
+let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ * A.stmt list =
   if c.keywords <> [] then error s.sloc "class keywords are not supported";
   List.iter (fun (d : A.expr) -> error d.loc "decorators on an Enum are not supported yet") c.cdecorators;
+  let ekind = match c.bases with
+    | [ { desc = A.Name b; _ } ] -> (
+      match Hashtbl.find_opt menv.globals b with
+      | Some (GTyping "IntEnum") -> EIntEnum
+      | Some (GTyping "StrEnum") -> EStrEnum
+      | _ -> EPlain)
+    | _ -> EPlain in
+  let methods = ref [] in
   let members = ref [] in
   let last_int = ref 0L in
   List.iteri (fun i (st : A.stmt) ->
@@ -2304,7 +2352,7 @@ let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ =
           match v.desc with
           | A.Constant (A.Str x) -> EStr x
           | A.Call ({ desc = A.Name "auto"; _ }, [], []) when Hashtbl.find_opt menv.globals "auto" = Some (GTyping "auto") ->
-            EInt (Int64.add !last_int 1L)
+            if ekind = EStrEnum then EStr (String.lowercase_ascii n) else EInt (Int64.add !last_int 1L)
           | _ -> (
             let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
             let x = (try Some (check_expr fs v) with Syntax.Diag.Error _ -> None) in
@@ -2312,6 +2360,10 @@ let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ =
             | Some k -> EInt k
             | None -> error v.loc "an Enum member's value must be an int or str literal, or auto()")
         in
+        (match (ekind, value) with
+         | EIntEnum, EStr _ -> error v.loc "an IntEnum's values must be ints"
+         | EStrEnum, EInt _ -> error v.loc "a StrEnum's values must be strs"
+         | _ -> ());
         (match value with EInt k -> last_int := k | EStr _ -> ());
         (match !members with
          | (_, first) :: _ -> (
@@ -2324,10 +2376,20 @@ let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ =
          | None -> ());
         if List.mem_assoc n !members then error loc "%s is defined twice" n;
         members := !members @ [ (n, value) ]
-      | A.FunctionDef _ -> error st.sloc "methods in an Enum are not supported yet"
-      | _ -> error st.sloc "only members (NAME = value) are supported in an Enum yet") c.cbody;
+      | A.FunctionDef f ->
+        if f.decorators <> [] then error st.sloc "decorators on an Enum's methods are not supported yet";
+        if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then
+          error st.sloc "%s in an Enum is not supported yet" f.fname;
+        if f.fname = "name" || f.fname = "value" then error st.sloc "a method named %s would hide the member's %s" f.fname f.fname;
+        (match f.fargs.args with
+         | { name = "self"; annotation = None; _ } :: _ -> ()
+         | _ -> error st.sloc "an Enum's method takes self first (static and class methods are not supported yet)");
+        if List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef g -> g.fname = f.fname | _ -> false) !methods then
+          error st.sloc "%s is defined twice" f.fname;
+        methods := !methods @ [ st ]
+      | _ -> error st.sloc "only members (NAME = value) and methods are supported in an Enum yet") c.cbody;
   if !members = [] then error s.sloc "an Enum without members is not supported";
-  { ename = c.cname; eloc = s.sloc; members = !members; edoc = docstring c.cbody }
+  ({ ename = c.cname; eloc = s.sloc; members = !members; edoc = docstring c.cbody; ekind; emethods = [] }, !methods)
 
 (* _x and __x are private; dunder names (__init__) are protocol, not private. *)
 let is_private n =
@@ -2375,12 +2437,12 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
               | "collections.abc", "Callable" | "typing", "Callable"
               | "dataclasses", "dataclass" | "typing", "Final" | "collections.abc", "Iterator"
               | "typing", "Iterator" | "types", "TracebackType" | "snakehead", "realtime"
-              | "enum", "Enum" | "enum", "auto" -> true
+              | "enum", ("Enum" | "IntEnum" | "StrEnum" | "auto") -> true
               | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
               | _ -> false in
             if modname = "snakehead" && (a.aname = "u64" || a.aname = "wrap_u64") then error a.alias_loc "%s" u64_not_yet;
             if modname = "enum" && not ok then
-              error a.alias_loc "from enum import %s is not supported yet (only Enum and auto)" a.aname;
+              error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum and auto)" a.aname;
             if not ok || a.asname <> None then
               error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname;
             Hashtbl.replace globals a.aname (GTyping a.aname)) names
@@ -2421,10 +2483,13 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   let ordered = List.filter (fun (s : A.stmt) ->
       match def_name s with Some n -> Hashtbl.mem reachable n && Hashtbl.find defs n == s | None -> false) m.body in
   (* Enums, then classes, so that annotations can name them *)
-  List.iter (fun (s : A.stmt) ->
+  let enum_methods = List.filter_map (fun (s : A.stmt) ->
       match s.s with
-      | A.ClassDef c when is_enum_class menv c -> Hashtbl.replace globals c.cname (GEnum (enum_decl menv c s))
-      | _ -> ()) ordered;
+      | A.ClassDef c when is_enum_class menv c ->
+        let en, ms = enum_decl menv c s in
+        Hashtbl.replace globals c.cname (GEnum en);
+        Some (en, ms)
+      | _ -> None) ordered in
   let classes = List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.ClassDef c when not (is_enum_class menv c) ->
@@ -2575,6 +2640,23 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         Hashtbl.replace globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered in
+  (* an Enum's methods: functions named Enum_method whose self is the member *)
+  let funcs = funcs @ List.concat_map (fun ((en : enum_), ms) ->
+      List.map (fun (s : A.stmt) ->
+          let f = match s.s with A.FunctionDef f -> f | _ -> assert false in
+          let self_ann = { A.desc = A.Name en.ename; loc = s.sloc } in
+          let args = match f.fargs.args with
+            | self :: rest -> { self with A.annotation = Some self_ann } :: rest
+            | [] -> assert false in
+          let f' = { f with fname = en.ename ^ "_" ^ f.fname; fargs = { f.fargs with args } } in
+          if contains_yield f.body then error s.sloc "generator methods are not supported yet";
+          if Hashtbl.mem globals f'.fname then error s.sloc "%s.%s would clash with the name %s" en.ename f.fname f'.fname;
+          let fsig = signature ~loc:s.sloc menv f' ~is_method:false in
+          let fn = { name = f'.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f'; generator = None;
+                     locals = []; raises = []; faults = false; extern = None;
+                     realtime = None; unsafe = None; captures = []; captures_self = None } in
+          en.emethods <- en.emethods @ [ (f.fname, fn) ];
+          fn) ms) enum_methods in
   (* bodies: __init__s first (they define the fields), then the rest *)
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
@@ -2613,6 +2695,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         | Some (GConst k) -> Some (IConst k)
         | Some (GEnum en) -> Some (IEnum en)
         | _ -> None)) ordered in
+  (* an Enum's methods after all the definitions: they may use any of them *)
+  let items = items @ List.concat_map (fun ((en : enum_), _) -> List.map (fun (_, f) -> IFunc f) en.emethods) enum_methods in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map def_name ordered) in
   { mod_name; file; source; doc; items; main = main_fn; externs = []; host_imports = !host_imports; private_names;
     stmt_locs = stmt_ids; closures = !closures; method_closures = !method_closures }

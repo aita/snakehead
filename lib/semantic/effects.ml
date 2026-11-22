@@ -28,7 +28,7 @@ let callee_faults = function
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
-  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | AssertFail) -> true
+  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | EnumNamed _ | AssertFail) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
   | Builtin (RuntimeFn (_, faults, _)) -> faults

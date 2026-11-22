@@ -366,8 +366,9 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
     (pre, field_cpp fx o obj f, int_k e)
-  | Call (Builtin (EnumOf en), [ x ], _) ->
-    (* Color(value): the fault is raised here, so that it is reported at this line *)
+  | Call (Builtin ((EnumOf en | EnumNamed en) as b), [ x ], _) ->
+    (* Color(value), Color[name]: the fault is raised here, so that it is reported at this line *)
+    let by_name = (match b with EnumNamed _ -> true | _ -> false) in
     let px, cx = lexpr fx sx x in
     let n = Semantic.Names.cpp en.ename in
     let pv, cv = match cx with
@@ -381,9 +382,10 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* enum_missing_ is not inlined, so the fault's return address lies on this line; the
        line number argument keeps the C++ compiler from merging the fault calls of two lines *)
     let fault = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
-                                        [ C.Id "snakehead::FaultKind::ValueError";
-                                          C.Call (C.Id "enum_missing_", [ C.Id (n ^ "{}"); cv; C.Id (string_of_int e.loc.line) ]) ]))) ] in
-    (px @ pv @ [ C.s (C.Decl ("int", at, C.Eq (C.Call (C.Id "enum_index_", [ C.Id (n ^ "{}"); cv ]))));
+                                        [ C.Id (if by_name then "snakehead::FaultKind::KeyError" else "snakehead::FaultKind::ValueError");
+                                          C.Call (C.Id (if by_name then "enum_missing_name_" else "enum_missing_"),
+                                                  [ C.Id (n ^ "{}"); cv; C.Id (string_of_int e.loc.line) ]) ]))) ] in
+    (px @ pv @ [ C.s (C.Decl ("int", at, C.Eq (C.Call (C.Id (if by_name then "enum_name_index_" else "enum_index_"), [ C.Id (n ^ "{}"); cv ]))));
                  C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
   | Call (Builtin (StoreFixed k), [ x ], _) -> lstore_fixed fx sx k x
@@ -743,7 +745,7 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
 
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
-  | Builtin (EnumOf _ | StoreFixed _ | WrapFixed _) -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> lexpr_k fx sx e   (* checked where they are *)
   | _ ->
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
@@ -884,7 +886,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           | [ m ] -> C.Call (C.Id "snakehead::assertion_text", [ C.Call (C.Id "snakehead::str", [ m ]); line ])
           | _ -> C.Call (C.Id "snakehead::assertion_text", [ line ]) in
         C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
-      | EnumOf _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
+      | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
       | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (Semantic.Names.cpp en.ename ^ "{}") ]))
   in
   let pre = pre_recv @ pre_args in

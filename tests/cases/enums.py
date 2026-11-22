@@ -1,10 +1,10 @@
 """Enums: members with int values, auto() or str values; .name and .value;
 comparison by == and is; iteration in definition order; len(); dict keys and
 set elements; fields of classes and dataclasses (a value one too); printing as CPython
-does. The last line looks a member up by a value no member has (ValueError)."""
+does; IntEnum and StrEnum members as ints and strs; methods; State["NAME"]. The last line looks a member up by a value no member has (ValueError)."""
 import sys
 from dataclasses import dataclass
-from enum import Enum, auto
+from enum import Enum, IntEnum, StrEnum, auto
 from typing import Final
 
 
@@ -19,6 +19,50 @@ class State(Enum):
 class Mode(Enum):
     FAST = "fast"
     SAFE = "safe"
+
+
+class Level(IntEnum):
+    LOW = 1
+    MID = auto()
+    HIGH = 10
+
+    def doubled(self) -> int:
+        return self * 2
+
+    def above(self, other: "Level") -> bool:
+        return self > other
+
+
+class Color(StrEnum):
+    RED = auto()
+    GREEN = "g"
+
+    def shout(self) -> str:
+        return self.upper() + "!"
+
+
+class Dir(Enum):
+    NORTH = 0
+    EAST = 1
+    SOUTH = 2
+    WEST = 3
+
+    def turned(self) -> "Dir":
+        return Dir((self.value + 1) % 4)
+
+    def opposite(self) -> "Dir":
+        return self.turned().turned()
+
+    def label(self, prefix: str = "to") -> str:
+        return f"{prefix} {self.name.lower()}"
+
+
+def weight(n: int) -> int:
+    return n * 100
+
+
+def greet(s: str) -> str:
+    return "hi " + s
 
 
 START: Final = State.IDLE
@@ -83,6 +127,14 @@ def main() -> None:
     t = Tile(2, Mode.SAFE)
     print(t.x, t.kind, t.kind is Mode.SAFE)
     print(str(State.WALKING), State(10), Mode("safe"))
+    print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
+    print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
+    print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
+    print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
+    d = Dir.WEST
+    print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
+    name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
+    print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
     print(State(len(sys.argv) + 2))
 
 

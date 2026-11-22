@@ -40,7 +40,12 @@ and enum_ = {
   eloc : loc;
   members : (string * evalue) list;
   edoc : string option;
+  ekind : ekind;
+  mutable emethods : (string * func) list;  (** its methods: functions taking the member first *)
 }
+
+(** Enum; IntEnum and StrEnum, whose members are also ints or strs (their values) *)
+and ekind = EPlain | EIntEnum | EStrEnum
 
 and evalue = EInt of int64 | EStr of string
 
@@ -209,6 +214,7 @@ and builtin =
   | EnumName  (** e.name *)
   | EnumValue  (** e.value *)
   | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
+  | EnumNamed of enum_  (** Color[name]: a KeyError fault when no member has the name *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
   | RuntimeFn of string * bool * string option
       (** a runtime function or list method ("slice"): its C++ name, whether it can fault, what it allocates *)
