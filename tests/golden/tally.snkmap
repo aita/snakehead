@@ -1,9 +1,11 @@
 snakehead-sourcemap 1
 file tally.cppm tally.py
-20 5 def _square(i: int) -> int:
-22 6 return i * i
-30 9 def main() -> None:
-32 10 for i in range(10):
-33 11 add(_square(i))
-36 12 print("total", total(), total() * total())
-40 13 print(label("tally"))
+20 7 def _square(i: int) -> int:
+22 8 return i * i
+30 11 def main() -> None:
+32 12 for i in range(10):
+33 13 add(_square(i))
+36 14 print("total", total(), total() * total())
+40 15 print(label("tally"))
+41 16 half = scale(f32(0.5))
+42 17 print(half, scale(f32(0.1)), half * 2.0)

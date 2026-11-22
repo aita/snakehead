@@ -218,11 +218,23 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> reads_self y
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> reads_self y
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists reads_self xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> reads_self a || reads_self b
   | IfExp (a, b, c) -> reads_self a || reads_self b || reads_self c
   | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> reads_self y) ps
+  | _ -> false
+
+(* A check lowered as statements before the value (i32(x), Color(v)): not in a member
+   initialiser. *)
+let rec checked_in_place (x : expr) =
+  match x.e with
+  | Call (Builtin (EnumOf _ | StoreFixed _), _, _) -> true
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> checked_in_place y
+  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists checked_in_place xs
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> checked_in_place a || checked_in_place b
+  | IfExp (a, b, c) -> checked_in_place a || checked_in_place b || checked_in_place c
+  | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> checked_in_place y) ps
   | _ -> false
 
 let init_of fx (x : expr) : C.init =
@@ -302,7 +314,7 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
         let simple = List.for_all (fun (s : stmt) ->
             match s.s with
             | SetField ({ e = Self; _ }, _, f, x) ->
-              let ok = not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) in
+              let ok = not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) && not (checked_in_place x) in
               Hashtbl.replace assigned f.fname ();
               ok && (constant_init x || not (reads_self x))
             | SuperInit | Pass -> true
@@ -367,13 +379,15 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
    defs)
 
 let lower_const (k : const) : C.decl =
-  let _, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  if pre <> [] then Syntax.Diag.error k.kvalue.loc "this constant is not supported yet: it needs a check when it is made";
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
     | TFloat -> "double"
     | TBool -> "bool"
     | TEnum en -> Semantic.Names.cpp en.ename
-    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float, bool and Enum constants are supported yet"
+    | TFixed f -> fixed_cty f
+    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float, bool, Enum and fixed-width constants are supported yet"
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
@@ -423,8 +437,9 @@ let lower_enum src (en : enum_) : C.decl list =
     "    return -1;";
     "}";
     "";
-    "// the fault's message (not inlined: the fault is then reported at the caller's line)";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, %s value)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
+    "// the fault's message (not inlined: the fault is then reported at the caller's line; the";
+    "// caller's line number, unused, keeps two calls from being merged)";
+    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, %s value, int)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
     "{";
     "    static std::string message;";
     Printf.sprintf "    message = %s + \" is not a valid %s\";" (value_text "value") en.ename;
@@ -464,6 +479,7 @@ let split_cpp_name s =
    without it, the module's `main`; with build(main=...) no main is generated. *)
 let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   Hashtbl.reset includes;
+  fixed_helper := false;
   An.compute_levels m;
   let src = source_of m in
   let ns = m.mod_name in
@@ -505,7 +521,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
       | _ -> acc in
     List.fold_left named_in_expr acc (match x.e with
         | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-        | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+        | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> [ y ]
         | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
         | IfExp (a, b, c) -> [ a; b; c ]
         | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
@@ -537,7 +553,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
           (match x.e with Call (Func f, _, _) when f.extern = None -> [ f ] | _ -> [])
           @ List.concat_map e (match x.e with
               | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-              | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+              | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> [ y ]
               | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
               | IfExp (a, b, c) -> [ a; b; c ]
               | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
@@ -607,6 +623,29 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
                                (String.concat ", " (List.map (param_decl ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false) g.fsig.params))))) in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names), C.DText (Printf.sprintf "struct %s;" (Semantic.Names.cpp c.cname)))) forward in
   let pre = fwd @ protos in
+  (* the message of an OverflowError fault of i32(x) and the like; not inlined, so that the
+     fault is reported at the caller's line (whose number, unused, keeps two calls from being
+     merged) *)
+  let pre =
+    if not !fixed_helper then pre
+    else begin
+      need "cstdint";
+      need "string";
+      List.map (fun l -> (false, if l = "" then C.DBlank else C.DText l)) [
+           "[[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)";
+           "{";
+           "    static std::string message;";
+           "    message = std::to_string(value) + \" does not fit in \" + type;";
+           "    return message.c_str();";
+           "}";
+           "";
+           "[[gnu::noinline]] inline const char* fixed_overflow_(double value, const char* type, int)";
+           "{";
+           "    static std::string message;";
+           "    message = snakehead::to_text(value) + \" does not fit in \" + type;";
+           "    return message.c_str();";
+           "}" ] @ pre
+    end in
   let pieces = (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function

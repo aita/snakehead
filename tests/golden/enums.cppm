@@ -50,8 +50,9 @@ inline int enum_index_(State, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line)
-[[gnu::noinline]] inline const char* enum_missing_(State, snakehead::Int value)
+// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// caller's line number, unused, keeps two calls from being merged)
+[[gnu::noinline]] inline const char* enum_missing_(State, snakehead::Int value, int)
 {
     static std::string message;
     message = snakehead::to_text(value) + " is not a valid State";
@@ -97,8 +98,9 @@ inline int enum_index_(Mode, const snakehead::str& value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line)
-[[gnu::noinline]] inline const char* enum_missing_(Mode, const snakehead::str& value)
+// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// caller's line number, unused, keeps two calls from being merged)
+[[gnu::noinline]] inline const char* enum_missing_(Mode, const snakehead::str& value, int)
 {
     static std::string message;
     message = snakehead::repr(value).text() + " is not a valid Mode";
@@ -216,19 +218,19 @@ void main()
     snakehead::str tmp_1 = snakehead::str(to_text(State::WALKING));
     int member_1 = enum_index_(State{}, 10);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10));
+        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 85));
     }
     State tmp_2 = static_cast<State>(member_1);
     int member_2 = enum_index_(Mode{}, "safe");
     if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe"));
+        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 85));
     }
     snakehead::print(tmp_1, tmp_2, static_cast<Mode>(member_2));
     // L86: print(State(len(sys.argv) + 2))
     snakehead::Int value_1 = snakehead::len(snakehead::sys::argv) + 2;
     int member_3 = enum_index_(State{}, value_1);
     if (member_3 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_1));
+        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_1, 86));
     }
     snakehead::print(static_cast<State>(member_3));
 }

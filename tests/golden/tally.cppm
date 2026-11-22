@@ -16,7 +16,7 @@ import snakehead;
 
 namespace tally {
 
-// L5: def _square(i: int) -> int:
+// L7: def _square(i: int) -> int:
 snakehead::Int _square(snakehead::Int i)
 {
     return i * i;
@@ -26,18 +26,22 @@ snakehead::Int _square(snakehead::Int i)
 
 export namespace tally {
 
-// L9: def main() -> None:
+// L11: def main() -> None:
 void main()
 {
     for (std::int64_t i = 0; i < 10; i++) {
         counter::add(_square(i).value());
     }
-    // L12: print("total", total(), total() * total())
+    // L14: print("total", total(), total() * total())
     std::int64_t total_1 = counter::total();
     std::int64_t total_2 = counter::total();
     std::int64_t total_3 = counter::total();
     snakehead::print("total", total_1, snakehead::Int(total_2) * total_3);
     snakehead::print(snakehead::str(counter::label("tally")));
+    float half = counter::scale(static_cast<float>(0.5));
+    snakehead::print(static_cast<double>(half),
+                 static_cast<double>(counter::scale(static_cast<float>(0.1))),
+                 static_cast<double>(half) * 2.0);
 }
 
 }  // namespace tally

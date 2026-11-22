@@ -27,13 +27,14 @@ let callee_faults = function
   | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
   | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
+  | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
   | Builtin _ -> false
 
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
   match e.e with
   | Call (c, xs, _) -> union (sub xs) (callee_raises c)
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> expr_raises x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> expr_raises x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> sub xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> sub [ a; b ]
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
@@ -47,7 +48,7 @@ let rec nonzero (e : expr) =
   | Float (f, _) -> f <> 0.0
   | Int n -> n <> 0L
   | Const { kvalue; _ } -> nonzero kvalue
-  | Neg x | ToFloat x -> nonzero x
+  | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
 let rec expr_faults (e : expr) =
@@ -58,7 +59,7 @@ let rec expr_faults (e : expr) =
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod), a, _) when a.ty = TInt -> true
   | Arith (Syntax.Ast.Div, a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
   | Neg x -> x.ty = TInt || expr_faults x
-  | Field (x, _, _) | Not x | ToFloat x | Truth x | IsNone (x, _) -> expr_faults x
+  | Field (x, _, _) | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> expr_faults x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
   | Arith (_, a, b) | Compare (_, a, b) -> any [ a; b ]
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
@@ -82,7 +83,7 @@ let exprs_of_stmt (s : stmt) =
 let sub_exprs (x : expr) =
   match x.e with
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> [ y ]
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> [ y ]
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
@@ -233,7 +234,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
       match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | _ -> None)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> expr_unsafe x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> expr_unsafe x
   | And xs | Or xs | TupleLit xs | Chain (xs, _) -> subs xs
   | Compare (_, a, b) -> subs [ a; b ]
   | IfExp (a, b, c) -> subs [ a; b; c ]

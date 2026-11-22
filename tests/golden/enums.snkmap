@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file enums.cppm enums.py
-122 28 class Order:
-139 34 class Tile:
-145 39 class Unit:
-151 40 def __init__(self, name: str) -> None:
-154 45 def hit(self) -> None:
-156 46 if self.state is State.DEAD:
-157 47 return
-159 48 self.hp -= 1
-160 49 self.state = State.DEAD if self.hp == 0 else State.ATTACKING
-166 52 def next_state(s: State) -> State:
-168 53 if s == State.IDLE:
-169 54 return State.WALKING
-171 55 if s is State.WALKING:
-172 56 return State.ATTACKING
-174 57 return s
-178 60 def describe(s: State, m: Mode = Mode.SAFE) -> str:
-180 61 return f"{s.name}={s.value} in {m.value} mode"
-185 64 def main() -> None:
-188 65 for s in State:
-190 66 print(s, repr(s), s.name, s.value)
-192 67 print(len(State), len(Mode), State.DEAD.value)
-193 68 print(next_state(State.IDLE), next_state(State.WALKING), next_state(State.DEAD))
-194 69 print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
-195 70 u = Unit("orc")
-196 71 for _ in range(4):
-197 72 u.hit()
-198 73 print(u.name, u.state, u.hp)
-200 74 counts: dict[State, int] = {}
-201 75 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
-204 76 counts[s] = counts.get(s, 0) + 1
-206 77 print(counts)
-207 78 seen = {Mode.FAST}
-208 79 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
-209 80 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
-211 81 o = Order(7, Mode.FAST)
-212 82 print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
-213 83 t = Tile(2, Mode.SAFE)
-214 84 print(t.x, t.kind, t.kind is Mode.SAFE)
-216 85 print(str(State.WALKING), State(10), Mode("safe"))
-228 86 print(State(len(sys.argv) + 2))
+124 28 class Order:
+141 34 class Tile:
+147 39 class Unit:
+153 40 def __init__(self, name: str) -> None:
+156 45 def hit(self) -> None:
+158 46 if self.state is State.DEAD:
+159 47 return
+161 48 self.hp -= 1
+162 49 self.state = State.DEAD if self.hp == 0 else State.ATTACKING
+168 52 def next_state(s: State) -> State:
+170 53 if s == State.IDLE:
+171 54 return State.WALKING
+173 55 if s is State.WALKING:
+174 56 return State.ATTACKING
+176 57 return s
+180 60 def describe(s: State, m: Mode = Mode.SAFE) -> str:
+182 61 return f"{s.name}={s.value} in {m.value} mode"
+187 64 def main() -> None:
+190 65 for s in State:
+192 66 print(s, repr(s), s.name, s.value)
+194 67 print(len(State), len(Mode), State.DEAD.value)
+195 68 print(next_state(State.IDLE), next_state(State.WALKING), next_state(State.DEAD))
+196 69 print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
+197 70 u = Unit("orc")
+198 71 for _ in range(4):
+199 72 u.hit()
+200 73 print(u.name, u.state, u.hp)
+202 74 counts: dict[State, int] = {}
+203 75 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
+206 76 counts[s] = counts.get(s, 0) + 1
+208 77 print(counts)
+209 78 seen = {Mode.FAST}
+210 79 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
+211 80 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
+213 81 o = Order(7, Mode.FAST)
+214 82 print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
+215 83 t = Tile(2, Mode.SAFE)
+216 84 print(t.x, t.kind, t.kind is Mode.SAFE)
+218 85 print(str(State.WALKING), State(10), Mode("safe"))
+230 86 print(State(len(sys.argv) + 2))

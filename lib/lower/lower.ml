@@ -22,6 +22,9 @@ let error = Syntax.Diag.error
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
 let need h = Hashtbl.replace includes h ()
 
+(* whether the module calls fixed_overflow_ (i32(x) and the like) *)
+let fixed_helper = ref false
+
 (* -- C++ types -------------------------------------------------------------------- *)
 
 let rec cty ?(q = "") (t : ty) =
@@ -43,6 +46,19 @@ let rec cty ?(q = "") (t : ty) =
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TExcType | TTraceback -> "void*"
   | TEnum en -> q ^ Semantic.Names.cpp en.ename
+  | TFixed k -> fixed_cty k
+
+and fixed_cty k =
+  match k with
+  | F32 -> "float"
+  | F64 -> "double"
+  | I8 -> need "cstdint"; "std::int8_t"
+  | I16 -> need "cstdint"; "std::int16_t"
+  | I32 -> need "cstdint"; "std::int32_t"
+  | I64 -> need "cstdint"; "std::int64_t"
+  | U8 -> need "cstdint"; "std::uint8_t"
+  | U16 -> need "cstdint"; "std::uint16_t"
+  | U32 -> need "cstdint"; "std::uint32_t"
 
 let param_ty ?(q = "") (t : ty) =
   match t with TClass c when c.value -> "const " ^ q ^ Semantic.Names.cpp c.cname ^ "&" | _ -> cty ~q t
@@ -328,13 +344,31 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
         ([ C.s (C.Decl (cty x.ty, v, C.Eq cx)) ], C.Id v) in
     let at = fresh fx "member" in
     Hashtbl.replace fx.temps at ();
-    (* enum_missing_ is not inlined, so the fault's return address lies on this line *)
+    (* enum_missing_ is not inlined, so the fault's return address lies on this line; the
+       line number argument keeps the C++ compiler from merging the fault calls of two lines *)
     let fault = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
                                         [ C.Id "snakehead::FaultKind::ValueError";
-                                          C.Call (C.Id "enum_missing_", [ C.Id (n ^ "{}"); cv ]) ]))) ] in
+                                          C.Call (C.Id "enum_missing_", [ C.Id (n ^ "{}"); cv; C.Id (string_of_int e.loc.line) ]) ]))) ] in
     (px @ pv @ [ C.s (C.Decl ("int", at, C.Eq (C.Call (C.Id "enum_index_", [ C.Id (n ^ "{}"); cv ]))));
                  C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
+  | Call (Builtin (StoreFixed k), [ x ], _) -> lstore_fixed fx sx k x
+  | Call (Builtin (WrapFixed k), [ x ], _) ->
+    let px, cx = lint64 fx sx x in
+    let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
+    (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
+    let c = match k with
+      | I64 -> cx
+      | U8 | U16 | U32 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
+      | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
+    (px, c, KNone)
+  | Widen x -> (
+    let pre, c = lexpr fx sx x in
+    match x.ty with
+    | TFixed (I64) -> (pre, c, KRaw)
+    | TFixed F64 -> (pre, c, KNone)
+    | TFixed F32 -> (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
+    | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
@@ -485,6 +519,57 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     (pre, C.Bin (sym, List.nth xs 0, List.nth xs 1), int_k e)
 
+(* An int as a std::int64_t. *)
+and lint64 fx sx (x : expr) =
+  let pre, c, k = lexpr_k fx sx x in
+  need "cstdint";
+  (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
+
+(* i32(x): x stored in the width, checked where it is, so that a fault is reported at this
+   line (CPython raises OverflowError); f32 rounds to the nearest float. A constant was
+   checked by the compiler and needs no check. *)
+and lstore_fixed fx sx k (x : expr) =
+  let cast c = C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ c ]) in
+  let named c ty base =
+    match c with
+    | C.Id _ -> ([], c)
+    | _ ->
+      let v = fresh fx base in
+      Hashtbl.replace fx.temps v ();
+      ([ C.s (C.Decl (ty, v, C.Eq c)) ], C.Id v) in
+  (* fixed_overflow_ is not inlined, so the fault's return address lies on this line; the
+     line number argument keeps the C++ compiler from merging the fault calls of two lines *)
+  let overflow v =
+    fixed_helper := true;
+    [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::OverflowError";
+                                                   C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Id (string_of_int x.loc.line) ]) ]))) ] in
+  match k with
+  | F64 -> let pre, c = lexpr fx sx x in (pre, c, KNone)
+  | I64 -> let pre, c = lint64 fx sx x in (pre, c, KNone)
+  | F32 -> (
+    match x.e with
+    | Float _ | Neg { e = Float _; _ } -> let pre, c = lexpr fx sx x in (pre, cast c, KNone)   (* checked by the compiler *)
+    | _ ->
+      need "cmath";
+      let pre, c = lexpr fx sx x in
+      let pv, v = named c "double" "value" in
+      let r = fresh fx "rounded" in
+      Hashtbl.replace fx.temps r ();
+      (* a finite value beyond float's range rounds to infinity: CPython raises OverflowError *)
+      let beyond = C.Bin ("&&", C.Call (C.Id "std::isinf", [ C.Id r ]), C.Un ("!", C.Call (C.Id "std::isinf", [ v ]))) in
+      (pre @ pv @ [ C.s (C.Decl ("float", r, C.Eq (cast v))); C.s (C.If (beyond, overflow v, [])) ], C.Id r, KNone))
+  | _ when Semantic.Check.const_value x <> None ->
+    (* in range: checked by the compiler *)
+    ([], cast (C.Id (Int64.to_string (Option.get (Semantic.Check.const_value x)))), KNone)
+  | _ ->
+    let pre, c = lint64 fx sx x in
+    let pv, v = named c "std::int64_t" "value" in
+    let lo, hi = fixed_range k in
+    let bound n = if Int64.compare n 0L < 0 then "(" ^ Int64.to_string n ^ ")" else Int64.to_string n in
+    let out = if Int64.equal lo 0L then C.Bin ("<", v, C.Id "0") else C.Bin ("<", v, C.Id (bound lo)) in
+    let out = C.Bin ("||", out, C.Bin (">", v, C.Id (bound hi))) in
+    (pre @ pv @ [ C.s (C.If (out, overflow v, [])) ], cast v, KNone)
+
 (* A str literal where a C++ string literal would mean something else: as the
    object of a method or an index, or with another literal across an operator. *)
 and as_str_object (h : expr) (c : C.expr) =
@@ -576,6 +661,9 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   (pre, c)
 
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
+  match callee with
+  | Builtin (EnumOf _ | StoreFixed _ | WrapFixed _) -> lexpr_k fx sx e   (* checked where they are *)
+  | _ ->
   let params = match callee with
     | Func f -> List.map (fun p -> p.pname) f.fsig.params
     | Method m -> "self" :: List.map (fun p -> p.pname) m.msig.params
@@ -686,7 +774,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* an Enum's helpers take the enum type: Color{} picks the overload *)
       | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
       | EnumValue -> call "enum_value_"
-      | EnumOf _ -> assert false   (* lowered by lexpr_k *)
+      | EnumOf _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
       | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (Semantic.Names.cpp en.ename ^ "{}") ]))
   in
   let pre = pre_recv @ pre_args in

@@ -35,7 +35,7 @@ and expr_level (e : expr) : level =
   match e.e with
   | Call (c, xs, _) -> max_level (callee_level c) (sub xs)
   | Operator (_, _, m, a, b) -> max_level (callee_level (Method m)) (sub [ a; b ])
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> expr_level x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> expr_level x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> sub xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> sub [ a; b ]
   | IfExp (a, b, c) -> sub [ a; b; c ]
@@ -87,7 +87,7 @@ let rec stable (e : expr) =
   match e.e with
   | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self -> true
   | Field (x, c, _) -> c.value && stable x
-  | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> stable x
+  | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> stable x
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
   | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
   | Operator (_, _, m, a, b) -> callee_level (Method m) = Pure && stable a && stable b
@@ -105,7 +105,7 @@ let rec has_raising_call (e : expr) =
   match e.e with
   | Call (c, xs, _) -> callee_raises c <> [] || any xs
   | Operator (_, _, _, a, b) | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> any [ a; b ]
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> has_raising_call x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> has_raising_call x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
@@ -135,7 +135,7 @@ let blocks_of (s : stmt) =
 let rec vars_in_expr acc (e : expr) =
   match e.e with
   | Local v -> v :: acc
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Truth x | IsNone (x, _) -> vars_in_expr acc x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> vars_in_expr acc x
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.fold_left vars_in_expr acc xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> vars_in_expr (vars_in_expr acc a) b
   | IfExp (a, b, c) -> List.fold_left vars_in_expr acc [ a; b; c ]
@@ -253,7 +253,7 @@ let rec body_keeps_lengths (body : stmt list) =
     | Call (Method m, xs, _) when m.mcls.value && callee_level (Method m) = Pure -> List.for_all e xs
     | Call _ -> false
     | Operator (_, _, m, a, b) -> m.mcls.value && callee_level (Method m) = Pure && e a && e b
-    | Field (y, _, _) | Neg y | Not y | ToFloat y | Truth y | IsNone (y, _) -> e y
+    | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> e y
     | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.for_all e xs
     | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> e a && e b
     | IfExp (a, b, c) -> e a && e b && e c
@@ -281,5 +281,5 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | Local v -> not (assigns_var body v)
   | Call (Builtin Len, [ { e = Local v; _ } ], _) -> not (assigns_var body v) && body_keeps_lengths body
   | Arith (_, a, b) -> stop_is_stable a body && stop_is_stable b body
-  | ToFloat a | Neg a -> stop_is_stable a body
+  | ToFloat a | Widen a | Neg a -> stop_is_stable a body
   | _ -> false

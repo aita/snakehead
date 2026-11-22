@@ -23,6 +23,11 @@ type ty =
   | TExcType  (** type[BaseException] (only in __exit__) *)
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
+  | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
+
+(* The fixed-width storage types (specification 3.3). u64 is not among them yet: its values
+   above 2**63 - 1 do not fit in an int. *)
+and fixed = I8 | I16 | I32 | I64 | U8 | U16 | U32 | F32 | F64
 
 (* An Enum: its members in definition order, with their values (all ints or all strs). *)
 and enum_ = {
@@ -142,6 +147,7 @@ and edesc =
   | TupleLit of expr list
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
+  | Widen of expr  (** a fixed-width value read as an int or a float *)
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
@@ -189,6 +195,8 @@ and builtin =
   | EnumValue  (** e.value *)
   | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
+  | StoreFixed of fixed  (** i32(x): an OverflowError fault when x does not fit; f32 rounds *)
+  | WrapFixed of fixed  (** wrap_i32(x): x modulo the width *)
 
 (* -- statements ------------------------------------------------------------------- *)
 
@@ -266,6 +274,28 @@ let rec ty_name = function
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
   | TEnum e -> e.ename
+  | TFixed k -> fixed_name k
+
+and fixed_name = function
+  | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
+  | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | F32 -> "f32" | F64 -> "f64"
+
+let fixed_of_name = function
+  | "i8" -> Some I8 | "i16" -> Some I16 | "i32" -> Some I32 | "i64" -> Some I64
+  | "u8" -> Some U8 | "u16" -> Some U16 | "u32" -> Some U32 | "f32" -> Some F32 | "f64" -> Some F64
+  | _ -> None
+
+let fixed_is_float = function F32 | F64 -> true | _ -> false
+
+(* The range of a fixed-width integer type. *)
+let fixed_range = function
+  | I8 -> (-128L, 127L) | I16 -> (-32768L, 32767L) | I32 -> (-2147483648L, 2147483647L)
+  | I64 -> (Int64.min_int, Int64.max_int)
+  | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, 4294967295L)
+  | F32 | F64 -> (0L, 0L)
+
+(* What a fixed-width value reads as. *)
+let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
@@ -278,7 +308,7 @@ let rec equal_ty a b =
   | _ -> a = b
 
 let is_value_ty = function
-  | TInt | TFloat | TBool | TEnum _ -> true
+  | TInt | TFloat | TBool | TEnum _ | TFixed _ -> true
   | TClass c -> c.value
   | _ -> false
 

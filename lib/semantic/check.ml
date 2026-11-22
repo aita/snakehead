@@ -72,6 +72,16 @@ let is_reference = function
   | TExcType | TTraceback -> true
   | _ -> false
 
+let u64_not_yet = "u64 is not supported yet: its values above 2**63 - 1 do not fit in an int"
+
+(* wrap_i32 and the like: the type they wrap to. *)
+let wrap_of_name n =
+  if String.length n > 5 && String.sub n 0 5 = "wrap_" then
+    match fixed_of_name (String.sub n 5 (String.length n - 5)) with
+    | Some k when not (fixed_is_float k) -> Some k
+    | _ -> None
+  else None
+
 (* What can be a dict key or a set element yet. *)
 let hashable = function TInt | TStr | TBool | TEnum _ -> true | _ -> false
 
@@ -83,6 +93,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name "str" -> TStr
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (parse_string_annotation e.loc s)
+  | A.Name "u64" | A.Attribute ({ desc = A.Name "snakehead"; _ }, "u64") -> error e.loc "%s" u64_not_yet
+  | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
+    TFixed (Option.get (fixed_of_name n))
+  | A.Attribute ({ desc = A.Name "snakehead"; _ }, n) when fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
     | Some (GClass c) -> TClass c
@@ -122,12 +136,28 @@ let rec assignable ~target (t : ty) =
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | _ -> false
 
-let expect_ty (loc : A.loc) ~target (e : expr) =
-  if not (assignable ~target e.ty) then begin
-    if target = TFloat && e.ty = TInt then
-      error loc "an int where a float is expected: write a float literal (1.0) or float(x)"
-    else error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
-  end
+(* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
+   value read as an int (Widen) is stored as it is where the same type is expected. *)
+let rec expect_ty (loc : A.loc) ~target (e : expr) =
+  match (target, e.e) with
+  | TFixed k, Widen x when x.ty = TFixed k -> x
+  | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
+    mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
+  | _ ->
+    if not (assignable ~target e.ty) then begin
+      match target with
+      | TFloat when e.ty = TInt -> error loc "an int where a float is expected: write a float literal (1.0) or float(x)"
+      | TFixed k when e.ty = widened k ->
+        error loc "a plain %s where %s is expected: write %s(x), which checks the range" (ty_name e.ty) (fixed_name k)
+          (fixed_name k)
+      | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
+    end;
+    e
+
+(* A fixed-width value as what it reads as, and back where the type is inferred. *)
+let widen (x : expr) = match x.ty with TFixed k -> mk (Widen x) (widened k) x.loc | _ -> x
+
+let unwiden (x : expr) = match x.e with Widen y -> y | _ -> x
 
 let to_float (e : expr) = match e.ty with TInt -> mk (ToFloat e) TFloat e.loc | _ -> e
 
@@ -160,9 +190,21 @@ let fold_int loc op a b =
     if op = A.FloorDiv then ok (if adjust then sub q 1L else q) else ok (if adjust then add r b else r)
   | _ -> None
 
+let rec const_value (e : expr) : int64 option =
+  match e.e with
+  | Int n -> Some n
+  | Const k -> k.kint
+  | Neg x -> Option.map Int64.neg (const_value x)
+  | Arith (op, a, b) -> (
+    match (const_value a, const_value b) with
+    | Some x, Some y -> fold_int e.loc op x y
+    | _ -> None)
+  | _ -> None
+
 let printable_check (loc : A.loc) (t : ty) =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TEnum _ -> true
+    | TFixed k -> k <> U32   (* the runtime has no text for an unsigned 32-bit element yet *)
     | TClass c when c.dataclass && not c.value ->
       c.printed <- true;
       List.for_all (fun f -> ok f.fty) c.fields
@@ -203,7 +245,11 @@ let local_expr fs (v : var) loc =
   let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
   mk (Local v) ty loc
 
-let rec check_expr fs ?expected (e : A.expr) : expr =
+(* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
+   derives from int); check_expr_ keeps it, for assignment targets. *)
+let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
+
+and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
   match e.desc with
   | A.Constant c -> (
@@ -266,8 +312,7 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
       call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
     | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str slices without a step are)" (ty_name v.ty)
     | TDict (k, t), _ ->
-      let i' = check_expr fs ~expected:k i in
-      expect_ty i.loc ~target:k i';
+      let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
       mk (Index (v, i')) t loc
     | TStr, _ ->
       let i = check_expr fs i in
@@ -281,13 +326,13 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
   | A.List elts -> (
     match (expected, elts) with
     | Some (TList t), _ ->
-      let es = List.map (fun x -> let x' = check_expr fs ~expected:t x in expect_ty x.A.loc ~target:t x'; x') elts in
+      let es = List.map (fun x -> let x' = check_expr fs ~expected:t x in expect_ty x.A.loc ~target:t x') elts in
       mk (ListLit es) (TList t) loc
     | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
     | _, first :: _ ->
-      let f = check_expr fs first in
+      let f = unwiden (check_expr fs first) in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
       if f.ty = TNone then error first.loc "a list of None is not supported";
-      let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x'; x') elts in
+      let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') elts in
       mk (ListLit es) (TList f.ty) loc)
   | A.Tuple elts ->
     let es = List.map (check_expr fs) elts in
@@ -335,7 +380,7 @@ let rec check_expr fs ?expected (e : A.expr) : expr =
       | _, first :: _ -> (check_expr fs first).ty
       | _, [] -> error loc "unexpected empty set" in
     if not (hashable et) then error loc "set elements must be int, str, bool or an Enum yet";
-    let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x'; x') elts in
+    let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x') elts in
     call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
   | A.DictComp _ | A.SetComp _ -> error loc "dict and set comprehensions are not supported yet"
   | A.Lambda _ -> error loc "lambdas are not supported yet"
@@ -446,7 +491,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
       | None -> error loc "%s has no %s" c.cname mname
       | Some m ->
         let p = List.hd m.msig.params in
-        expect_ty loc ~target:p.pty b;
+        let b = expect_ty loc ~target:p.pty b in
         mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
@@ -478,7 +523,7 @@ and check_compare fs loc (a : A.expr) ops cs =
       | _ -> false in
     if has_dataclass elt then
       error c.loc "`in` on a %s is not supported: it would compare dataclasses by their fields" (ty_name c'.ty);
-    expect_ty a.loc ~target:elt x;
+    let x = expect_ty a.loc ~target:elt x in
     (* x is evaluated first *)
     call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
   | _ ->
@@ -517,8 +562,7 @@ and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword
   let order = ref [] in
   List.iteri (fun i (a : A.expr) ->
       let p = List.nth params i in
-      let x = check_expr fs ~expected:p.pty a in
-      expect_ty a.loc ~target:p.pty x;
+      let x = expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a) in
       slots.(i) <- Some x;
       order := i :: !order) args;
   List.iter (fun (k : A.keyword) ->
@@ -532,8 +576,7 @@ and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword
         let i = find 0 params in
         if slots.(i) <> None then error k.kloc "argument %s given twice" name;
         let p = List.nth params i in
-        let x = check_expr fs ~expected:p.pty k.value in
-        expect_ty k.value.loc ~target:p.pty x;
+        let x = expect_ty k.value.loc ~target:p.pty (check_expr fs ~expected:p.pty k.value) in
         slots.(i) <- Some x;
         order := i :: !order)) kws;
   let exprs =
@@ -556,6 +599,37 @@ and call_builtin b ty loc args = mk (Call (Builtin b, args, List.init (List.leng
 
 and check_call fs loc (f : A.expr) args kws : expr =
   match f.desc with
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
+                  && Hashtbl.find_opt fs.menv.globals n = Some (GTyping n)
+                  && (fixed_of_name n <> None || wrap_of_name n <> None) -> (
+    let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
+    match (fixed_of_name n, wrap_of_name n) with
+    | Some k, _ when fixed_is_float k ->
+      let x = match x.ty with
+        | TFloat -> x
+        | TInt -> to_float x
+        | t -> error loc "%s() of a %s is not supported" n (ty_name t) in
+      (* a literal beyond float's range: CPython would raise OverflowError *)
+      (match x.e with
+       | Float (v, _) | Neg { e = Float (v, _); _ } when k = F32 ->
+         let r = Int32.float_of_bits (Int32.bits_of_float v) in
+         if Float.abs r = Float.infinity && Float.abs v <> Float.infinity then
+           error loc "%s does not fit in f32" (Printf.sprintf "%g" v)
+       | _ -> ());
+      call_builtin (StoreFixed k) (TFixed k) loc [ x ]
+    | Some k, _ ->
+      if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
+      (* a constant is checked here: CPython would raise OverflowError *)
+      (match const_value x with
+       | Some v ->
+         let lo, hi = fixed_range k in
+         if Int64.compare v lo < 0 || Int64.compare v hi > 0 then error loc "%Ld does not fit in %s" v n
+       | None -> ());
+      call_builtin (StoreFixed k) (TFixed k) loc [ x ]
+    | None, Some k ->
+      if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
+      call_builtin (WrapFixed k) (TFixed k) loc [ x ]
+    | None, None -> assert false)
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
                   && not (Hashtbl.mem fs.menv.globals n) -> (
     match n with
@@ -637,7 +711,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
     match Hashtbl.find_opt fs.menv.globals n with
     | Some (GEnum en) -> (
       match simple_args fs loc n args kws 1 with
-      | [ x ] -> expect_ty x.loc ~target:(enum_value_ty en) x; call_builtin (EnumOf en) (TEnum en) loc [ x ]
+      | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) x ]
       | _ -> assert false)
     | Some (GFunc fn) ->
       if fn.generator <> None then error loc "a generator can only be iterated by a for loop here";
@@ -682,8 +756,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | TList t when attr = "append" -> (
         match simple_args fs loc attr [] kws 0, args with
         | _, [ a ] ->
-          let x = check_expr fs ~expected:t a in
-          expect_ty a.loc ~target:t x;
+          let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
           mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
         | _ -> error loc "append() takes one argument")
       | TList _ -> error loc "list.%s() is not supported yet" attr
@@ -693,7 +766,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
         match container_method t attr (List.length xs) with
         | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
         | Some (ptys, ret, writes, faults) ->
-          let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x; x) xs ptys in
+          let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
           mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
       | TOptional _ -> error loc "this value may be None: test `is not None` first"
       | t -> error loc "%s has no method %s" (ty_name t) attr))
@@ -726,9 +799,7 @@ and container_method t name nargs =
 and dict_lit fs loc kt vt (keys : A.expr list) (vs : A.expr list) =
   let items = List.concat (List.map2 (fun (k : A.expr) (v : A.expr) ->
       let k' = check_expr fs ~expected:kt k and v' = check_expr fs ~expected:vt v in
-      expect_ty k.loc ~target:kt k';
-      expect_ty v.loc ~target:vt v';
-      [ k'; v' ]) keys vs) in
+      [ expect_ty k.loc ~target:kt k'; expect_ty v.loc ~target:vt v' ]) keys vs) in
   call_builtin_ DictLit (TDict (kt, vt)) loc items (List.mapi (fun i _ -> i) items)
 
 (* The constructor's parameters: the dataclass fields or __init__'s. *)
@@ -769,20 +840,21 @@ and mk_stmt s (loc : A.loc) =
   Hashtbl.replace stmt_ids id loc;
   { s; id; sloc = loc }
 
-and assign_var fs (loc : A.loc) name (value : expr) : var =
+and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
   match lookup_local fs name with
   | Some v ->
-    expect_ty loc ~target:v.vty value;
+    let value = expect_ty loc ~target:v.vty value in
     (* an assignment ends a narrowing (`is not None`) unless the value is narrow too *)
     if not (equal_ty value.ty (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
       fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
-    v
+    (v, value)
   | None ->
+    let value = unwiden value in   (* x = i32(3): x is an i32, as mypy infers *)
     if value.ty = TNone then error loc "the type of %s is unknown: annotate it (x: T | None = None)" name;
     let v = new_var name value.ty in
     Hashtbl.replace fs.vars name v;
     fs.all_vars <- v :: fs.all_vars;
-    v
+    (v, value)
 
 and declare_var fs (loc : A.loc) name ty =
   match lookup_local fs name with
@@ -815,9 +887,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
       match v with
       | None -> error loc "a bare yield is not supported"
       | Some v ->
-        let x = check_expr fs ~expected:t v in
-        expect_ty v.loc ~target:t x;
-        one (Yield x)))
+        one (Yield (expect_ty v.loc ~target:t (check_expr fs ~expected:t v)))))
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (_, _) -> error loc "chained assignment (a = b = c) is not supported yet"
@@ -826,14 +896,12 @@ and check_stmt fs (st : A.stmt) : stmt list =
     match (target.desc, value) with
     | _, None -> error loc "a declaration needs a value"
     | A.Name n, Some v ->
-      let x = check_expr fs ~expected:ty v in
-      expect_ty v.loc ~target:ty x;
+      let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
       let var = declare_var fs loc n ty in
       one (Assign (var, x))
     | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
       let c = Option.get fs.self_cls in
-      let x = check_expr fs ~expected:ty v in
-      expect_ty v.loc ~target:ty x;
+      let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
       if find_field c f <> None then error loc "field %s is already declared" f;
       let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc } in
       c.fields <- c.fields @ [ fld ];
@@ -842,6 +910,11 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.AugAssign (target, op, value) -> (
     let v = check_expr fs value in
     let combine (t : expr) =
+      (match t.ty with
+       | TFixed k ->
+         error loc "this would store a plain %s in %s: assign %s(...) of the result, which checks the range"
+           (ty_name (widened k)) (fixed_name k) (fixed_name k)
+       | _ -> ());
       let r = check_binop fs loc op t v in
       if not (equal_ty r.ty t.ty) then
         error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
@@ -854,14 +927,14 @@ and check_stmt fs (st : A.stmt) : stmt list =
       let v' = combine t in
       one (AugLocal (var, op, v'))
     | A.Attribute (b, f) -> (
-      let t = check_expr fs target in
+      let t = check_expr_ fs target in
       match t.e with
       | Field (obj, c, fld) ->
         if c.frozen then error loc "%s is frozen" c.cname;
         one (AugField (obj, c, fld, op, combine t))
       | _ -> error loc "unsupported target")
     | A.Subscript _ -> (
-      let t = check_expr fs target in
+      let t = check_expr_ fs target in
       match t.e with
       | Index (l, i) -> one (AugIndex (l, i, op, combine t))
       | _ -> error loc "unsupported target")
@@ -978,9 +1051,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
       match v with
       | None -> if fs.gen_elt = None && fs.ret <> TNone then error loc "return without a value in a function returning %s" (ty_name fs.ret); None
       | Some v ->
-        let x = check_expr fs ~expected:fs.ret v in
-        expect_ty v.loc ~target:fs.ret x;
-        Some x
+        Some (expect_ty v.loc ~target:fs.ret (check_expr fs ~expected:fs.ret v))
     in
     one (Return x)
   | A.Pass -> one Pass
@@ -1067,7 +1138,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.Global _ -> error loc "global in functions is not supported"
   | A.Nonlocal _ -> error loc "nonlocal is not supported"
   | A.Delete [ ({ desc = A.Subscript (d, k); _ } as t) ] -> (
-    match (check_expr fs t).e with
+    match (check_expr_ fs t).e with
     | Index (d', k') when (match d'.ty with TDict _ -> true | _ -> false) ->
       ignore d; ignore k;
       one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
@@ -1090,36 +1161,36 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Name n ->
     let expected = Option.map (fun (v : var) -> v.vty) (lookup_local fs n) in
     let x = check_expr fs ?expected value in
-    let var = assign_var fs loc n x in
+    let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && (find_field (Option.get fs.self_cls) f = None) ->
     let c = Option.get fs.self_cls in
-    let x = check_expr fs value in
+    let x = unwiden (check_expr fs value) in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc } in
     c.fields <- c.fields @ [ fld ];
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | A.Attribute (b, f) -> (
-    let t = check_expr fs target in
+    let t = check_expr_ fs target in
     match t.e with
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       let x = check_expr fs ~expected:fld.fty value in
-      expect_ty value.loc ~target:fld.fty x;
+      let x = expect_ty value.loc ~target:fld.fty x in
       one (SetField (obj, c, fld, x))
     | _ -> error loc "unsupported assignment target")
   | A.Subscript _ -> (
-    let t = check_expr fs target in
+    let t = check_expr_ fs target in
     match t.e with
     | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
       let x = check_expr fs ~expected:t.ty value in
-      expect_ty value.loc ~target:t.ty x;
+      let x = expect_ty value.loc ~target:t.ty x in
       (* d[k] = v: v first, then d, then k *)
       one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
     | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
     | Index (l, i) ->
       let x = check_expr fs ~expected:t.ty value in
-      expect_ty value.loc ~target:t.ty x;
+      let x = expect_ty value.loc ~target:t.ty x in
       one (SetIndex (l, i, x))
     | _ -> error loc "unsupported assignment target")
   | A.Tuple names -> (
@@ -1302,23 +1373,13 @@ let rec const_expr menv (e : A.expr) : expr =
   let rec pure (e : A.expr) =
     match e.desc with
     | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true
+    | A.Call ({ desc = A.Name n; _ }, [ a ], []) when fixed_of_name n <> None -> pure a   (* i32(3) *)
     | A.BinOp (a, _, b) -> pure a && pure b
     | A.UnaryOp (_, a) -> pure a
     | _ -> false
   in
   if not (pure e) then error e.loc "a module constant must be a constant expression";
   check_expr fs e
-
-let rec const_value (e : expr) : int64 option =
-  match e.e with
-  | Int n -> Some n
-  | Const k -> k.kint
-  | Neg x -> Option.map Int64.neg (const_value x)
-  | Arith (op, a, b) -> (
-    match (const_value a, const_value b) with
-    | Some x, Some y -> fold_int e.loc op x y
-    | _ -> None)
-  | _ -> None
 
 let signature ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
@@ -1339,7 +1400,7 @@ let signature ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
         let d = if i >= nargs - ndefaults then Some (List.nth a.defaults (i - (nargs - ndefaults))) else None in
         let pdefault = Option.map (fun d ->
             let x' = const_expr menv d in
-            expect_ty d.A.loc ~target:ty x'; x') d in
+            expect_ty d.A.loc ~target:ty x') d in
         { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty }) args
   in
   let ret =
@@ -1509,6 +1570,7 @@ let rec pure_expr (e : A.expr) =
   | A.Constant _ | A.Name _ -> true
   | A.BinOp (a, _, b) -> pure_expr a && pure_expr b
   | A.UnaryOp (_, a) -> pure_expr a
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when fixed_of_name n <> None -> pure_expr a   (* i32(3): checked *)
   | A.List xs | A.Tuple xs -> List.for_all pure_expr xs
   | A.Attribute (a, _) -> pure_expr a
   | A.Subscript (a, b) -> pure_expr a && pure_expr b
@@ -1659,7 +1721,9 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
               | "dataclasses", "dataclass" | "typing", "Final" | "collections.abc", "Iterator"
               | "typing", "Iterator" | "types", "TracebackType" | "snakehead", "realtime"
               | "enum", "Enum" | "enum", "auto" -> true
+              | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
               | _ -> false in
+            if modname = "snakehead" && (a.aname = "u64" || a.aname = "wrap_u64") then error a.alias_loc "%s" u64_not_yet;
             if modname = "enum" && not ok then
               error a.alias_loc "from enum import %s is not supported yet (only Enum and auto)" a.aname;
             if not ok || a.asname <> None then
@@ -1740,7 +1804,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   (* constants *)
   List.iter (fun (s : A.stmt) ->
       let define n v =
-        let x = const_expr menv v in
+        let x = unwiden (const_expr menv v) in   (* X: Final = i32(3): an i32 *)
         let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None) } in
         Hashtbl.replace globals n (GConst k)
       in
@@ -1758,7 +1822,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
           | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
             if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
             let ty = ann_ty menv ann in
-            let fdefault = Option.map (fun d -> let x = const_expr menv d in expect_ty d.A.loc ~target:ty x; x) d in
+            let fdefault = Option.map (fun d -> let x = const_expr menv d in expect_ty d.A.loc ~target:ty x) d in
             cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault; floc = loc } ]
           | A.FunctionDef f ->
             let mrealtime = realtime_claim menv "method" f.decorators in

@@ -22,9 +22,10 @@ inline std::string_view label(std::string_view name)
     return text;
 }
 
-// Not usable from script code yet: f32 values have no Python arithmetic in snakehead
-// so far, and a bare char pointer has no length.
-inline void scale(float f) { (void)f; }
+// A fixed-width value both ways: script code passes and gets an f32.
+inline float scale(float f) { return static_cast<float>(total_value) * f; }
+
+// Not usable from script code: a bare char pointer has no length.
 inline const char* legacy_name() { return "counter"; }
 
 }  // namespace counter
