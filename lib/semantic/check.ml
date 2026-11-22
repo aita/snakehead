@@ -72,6 +72,42 @@ let is_reference = function
   | TExcType | TTraceback -> true
   | _ -> false
 
+(* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
+   union a TUnion of its members in a canonical order. Members isinstance could not tell apart
+   are rejected. *)
+let union_ty loc (members : (A.loc * ty) list) =
+  let flat = List.concat_map (fun (l, t) ->
+      match t with
+      | TUnion ts -> List.map (fun t -> (l, t)) ts
+      | TOptional t -> [ (l, t); (l, TNone) ]
+      | _ -> [ (l, t) ]) members in
+  let ts = List.fold_left (fun acc (_, t) -> if List.exists (equal_ty t) acc then acc else acc @ [ t ]) [] flat in
+  match ts with
+  | [ t ] -> t
+  | [ t; TNone ] | [ TNone; t ] when is_reference t -> TOptional t
+  | _ ->
+  List.iter (fun (l, t) ->
+      match t with
+      | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TTuple _ | TClass _ | TEnum _ -> ()
+      | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
+  let kind = function
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TTuple _ -> Some "tuple" | _ -> None in
+  List.iter (fun a ->
+      List.iter (fun b ->
+          if a != b then begin
+            (match (a, b) with
+             | TClass c, TClass d when subclass c d ->
+               Syntax.Diag.error loc "%s derives from %s: isinstance could not tell them apart in a union" c.cname d.cname
+             | TBool, TInt -> Syntax.Diag.error loc "bool derives from int: isinstance could not tell them apart in a union"
+             | _ -> ());
+            match (kind a, kind b) with
+            | Some k, Some k' when k = k' ->
+              Syntax.Diag.error loc "two %s types in a union: isinstance could not tell them apart" k
+            | _ -> ()
+          end) ts) ts;
+  let key t = ((if t = TNone then 1 else 0), ty_name t) in
+  TUnion (List.sort (fun a b -> compare (key a) (key b)) ts)
+
 let u64_not_yet = "u64 is not supported yet: its values above 2**63 - 1 do not fit in an int"
 
 (* wrap_i32 and the like: the type they wrap to. *)
@@ -108,12 +144,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "type"; _ }, { desc = A.Name "BaseException"; _ }) -> TExcType
-  | A.BinOp (a, A.BitOr, b) -> (
-    match (ann_ty menv a, ann_ty menv b) with
-    | TNone, t | t, TNone ->
-      if is_reference t then TOptional t
-      else error e.loc "`%s | None` is not supported yet: only objects can be None" (ty_name t)
-    | _ -> error e.loc "unions other than `T | None` are not supported yet")
+  | A.BinOp (_, A.BitOr, _) ->
+    let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
+    union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
     if not (hashable kt) then error k.loc "dict keys must be int, str, bool or an Enum yet";
@@ -143,6 +176,16 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | TFixed k, Widen x when x.ty = TFixed k -> x
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
+  | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
+    mk (ToUnion (-1, e)) target e.loc   (* a union of some of the members *)
+  | TUnion ts, _ when not (equal_ty target e.ty) -> (
+    (* a member's value (or a subclass's): as that member *)
+    let rec find i = function
+      | [] -> None
+      | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
+    match find 0 ts with
+    | Some (k, m) -> mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with
@@ -213,7 +256,9 @@ let printable_check (loc : A.loc) (t : ty) =
     | TSet _ -> false   (* its order is CPython's hash order *)
     | _ -> false
   in
-  if not (ok t) then error loc "printing a %s is not supported yet" (ty_name t)
+  (* a union only at the top: its text is chosen by the member it holds *)
+  let ok_top = function TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts | t -> ok t in
+  if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
 
 let call_builtin_ b ty loc args order = mk (Call (Builtin b, args, order)) ty loc
 
@@ -243,7 +288,13 @@ let enum_named fs (e : A.expr) =
 
 let local_expr fs (v : var) loc =
   let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
-  mk (Local v) ty loc
+  match (v.vty, ty) with
+  | TUnion _, TUnion _ -> mk (Local v) v.vty loc   (* narrowed to some members: still the union *)
+  | TUnion ts, _ ->
+    (* narrowed to one member: that member's value *)
+    let rec index i = function [] -> assert false | m :: rest -> if equal_ty m ty then i else index (i + 1) rest in
+    mk (UnionGet (mk (Local v) v.vty loc, index 0 ts)) ty loc
+  | _ -> mk (Local v) ty loc
 
 (* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
    derives from int); check_expr_ keeps it, for assignment targets. *)
@@ -291,13 +342,18 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.IfExp (t, b, o) ->
     let t = check_cond fs t in
     let b = check_expr fs ?expected b and o = check_expr fs ?expected o in
-    let ty =
-      if equal_ty b.ty o.ty then b.ty
-      else if b.ty = TNone && is_reference o.ty then TOptional o.ty
-      else if o.ty = TNone && is_reference b.ty then TOptional b.ty
-      else error loc "the branches have different types: %s and %s" (ty_name b.ty) (ty_name o.ty)
-    in
-    mk (IfExp (t, b, o)) ty loc
+    (match expected with
+    | Some (TUnion _ as u) when not (equal_ty b.ty o.ty) ->
+      (* `x - 1 if x > 0 else None` where an int | None is expected: each branch as a member *)
+      mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
+    | _ ->
+      let ty =
+        if equal_ty b.ty o.ty then b.ty
+        else if b.ty = TNone && is_reference o.ty then TOptional o.ty
+        else if o.ty = TNone && is_reference b.ty then TOptional b.ty
+        else error loc "the branches have different types: %s and %s" (ty_name b.ty) (ty_name o.ty)
+      in
+      mk (IfExp (t, b, o)) ty loc)
   | A.Subscript (v, i) -> (
     let v = check_expr fs v in
     match (v.ty, i.desc) with
@@ -347,7 +403,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         let v' = check_expr fs v in
         (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
         let v' = match v'.ty with
-          | TStr | TEnum _ when conv = 114 -> call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+          | TStr | TEnum _ | TUnion _ when conv = 114 -> call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
           | _ -> v' in
         match spec with
         | None ->
@@ -394,6 +450,12 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
 (* A condition: any value Python takes as true or false. *)
 and check_cond fs (e : A.expr) : expr =
   match e.desc with
+  | A.BoolOp (A.And, vs) ->
+    (* a later operand sees what the earlier ones narrow: isinstance(x, int) and x > 0 *)
+    let saved = fs.narrowed in
+    let vs = List.map (fun v -> let c = check_cond fs v in fs.narrowed <- fst (narrowings fs c) @ fs.narrowed; c) vs in
+    fs.narrowed <- saved;
+    mk (And vs) TBool e.loc
   | A.BoolOp (op, vs) ->
     let vs = List.map (check_cond fs) vs in
     mk (if op = A.And then And vs else Or vs) TBool e.loc
@@ -403,6 +465,8 @@ and check_cond fs (e : A.expr) : expr =
     match x.ty with
     | TBool -> x
     | TInt | TFloat | TOptional _ | TList _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
+    | TUnion _ as t ->
+      error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
 and check_name fs loc n =
@@ -505,6 +569,7 @@ and check_compare fs loc (a : A.expr) ops cs =
     let x = check_expr fs a in
     (match x.ty with
      | TOptional _ | TNone -> ()
+     | TUnion ts when List.mem TNone ts -> ()
      | _ -> error loc "this value is never None");
     mk (IsNone (x, op = A.Is)) TBool loc
   | [ ((A.In | A.NotIn) as op) ], [ c ] ->
@@ -520,6 +585,7 @@ and check_compare fs loc (a : A.expr) ops cs =
       | TClass k -> k.dataclass
       | TTuple ts -> List.exists has_dataclass ts
       | TOptional t -> has_dataclass t
+      | TUnion ts -> List.exists has_dataclass ts
       | _ -> false in
     if has_dataclass elt then
       error c.loc "`in` on a %s is not supported: it would compare dataclasses by their fields" (ty_name c'.ty);
@@ -675,11 +741,13 @@ and check_call fs loc (f : A.expr) args kws : expr =
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TStr; _ } as x) ] -> x
       | [ ({ ty = TInt | TFloat | TBool | TEnum _; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
+      | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin StrOf TStr loc [ x ]
       | [ x ] -> error loc "str() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "repr" -> (
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TStr | TEnum _; _ } as x) ] -> call_builtin ReprOf TStr loc [ x ]
+      | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
       | [ ({ ty = TInt | TFloat | TBool; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
       | [ x ] -> error loc "repr() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
@@ -703,7 +771,28 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | [ ({ ty = TSet t; _ } as x) ] -> call_builtin Sorted (TList t) loc [ x ]
       | [ x ] -> error loc "sorted() of a %s is not supported yet (of a set it is)" (ty_name x.ty)
       | _ -> assert false)
-    | "isinstance" | "type" | "getattr" | "setattr" | "eval" | "exec" | "min" | "max"
+    | "isinstance" -> (
+      match (args, kws) with
+      | [ a; t ], [] ->
+        let x = check_expr fs a in
+        let ts = match x.ty with
+          | TUnion ts -> ts
+          | ty -> error a.loc "isinstance() is supported only on a union yet (this is %s)" (ty_name ty) in
+        let matches (m : ty) =
+          match (t.A.desc, m) with
+          | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
+          | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "tuple", TTuple _ -> true
+          | A.Name n, TClass c ->
+            lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GClass d) -> d == c | _ -> false)
+          | A.Name n, TEnum en ->
+            lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum e') -> e' == en | _ -> false)
+          | _ -> false in
+        let rec find i = function [] -> None | m :: rest -> if matches m then Some i else find (i + 1) rest in
+        (match find 0 ts with
+         | Some k -> mk (IsInstance (x, k)) TBool loc
+         | None -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
+      | _ -> error loc "isinstance() takes a value and a type")
+    | "type" | "getattr" | "setattr" | "eval" | "exec" | "min" | "max"
     | "sum" | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
       error loc "%s() is not supported yet" n
     | _ -> error loc "unknown function %s" n)
@@ -941,18 +1030,18 @@ and check_stmt fs (st : A.stmt) : stmt list =
     | _ -> error loc "unsupported target")
   | A.If (test, body, orelse) ->
     let c = check_cond fs test in
-    let narrow =
-      match c.e with
-      | IsNone ({ e = Local v; ty = TOptional t; _ }, is) -> Some (v.vid, t, is)
-      | _ -> None
-    in
+    let then_n, else_n = narrowings fs c in
     let saved = fs.narrowed in
-    (match narrow with Some (id, t, false) -> fs.narrowed <- (id, t) :: saved | _ -> ());
+    fs.narrowed <- then_n @ saved;
     let b = check_block fs body in
-    fs.narrowed <- saved;
-    (match narrow with Some (id, t, true) -> fs.narrowed <- (id, t) :: saved | _ -> ());
+    fs.narrowed <- else_n @ saved;
     let o = check_block fs orelse in
-    fs.narrowed <- kill_assigned fs saved (body @ orelse);
+    (* after `if x is None: return`, what the other branch narrows holds on *)
+    fs.narrowed <-
+      (match (exits body, exits orelse) with
+       | true, false -> kill_assigned fs (else_n @ saved) orelse
+       | false, true -> kill_assigned fs (then_n @ saved) body
+       | _ -> kill_assigned fs saved (body @ orelse));
     one (If (c, b, o))
   | A.While (test, body, orelse) ->
     if orelse <> [] then error loc "while ... else is not supported yet";
@@ -960,9 +1049,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
     fs.narrowed <- kill_assigned fs fs.narrowed body;
     let c = check_cond fs test in
     let saved = fs.narrowed in
-    (match c.e with
-     | IsNone ({ e = Local v; ty = TOptional t; _ }, false) -> fs.narrowed <- (v.vid, t) :: saved
-     | _ -> ());
+    fs.narrowed <- fst (narrowings fs c) @ saved;
     fs.loops <- fs.loops + 1;
     let b = check_block fs body in
     fs.loops <- fs.loops - 1;
@@ -1147,6 +1234,36 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
   | A.FunctionDef _ -> error loc "nested functions are not supported yet"
   | A.ClassDef _ -> error loc "nested classes are not supported"
+
+(* What a condition narrows, where it holds and where it does not: `x is not None` of an
+   optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
+and narrowings fs (c : expr) =
+  (* a union local narrows to the members it may still hold: one is read as that member; more
+     (or None alone) are kept as a TUnion of them, which only later tests read *)
+  let to_members (v : var) = function
+    | [] -> []
+    | [ t ] when t <> TNone -> [ (v.vid, t) ]
+    | ts -> [ (v.vid, TUnion ts) ] in
+  let possible (v : var) ts = match List.assoc_opt v.vid fs.narrowed with Some (TUnion us) -> us | _ -> ts in
+  let split (v : var) ts m =
+    let ps = possible v ts in
+    (to_members v (List.filter (equal_ty m) ps), to_members v (List.filter (fun p -> not (equal_ty p m)) ps)) in
+  match c.e with
+  | IsNone ({ e = Local v; ty = TOptional t; _ }, is) -> if is then ([], [ (v.vid, t) ]) else ([ (v.vid, t) ], [])
+  | IsNone ({ e = Local v; ty = TUnion ts; _ }, is) ->
+    let none, other = split v ts TNone in
+    if is then (none, other) else (other, none)
+  | IsInstance ({ e = Local v; ty = TUnion ts; _ }, k) -> split v ts (List.nth ts k)
+  | Not x -> let a, b = narrowings fs x in (b, a)
+  | And xs -> (List.concat_map (fun x -> fst (narrowings fs x)) xs, [])
+  | _ -> ([], [])
+
+(* A block that never runs on past its end: it ends in return, raise, break or continue. *)
+and exits (body : A.stmt list) =
+  match List.rev body with
+  | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
+  | { A.s = A.If (_, b, o); _ } :: _ -> exits b && exits o
+  | _ -> false
 
 (* Narrowings that survive a block: those of variables the block does not assign. *)
 and kill_assigned fs narrowed (body : A.stmt list) =

@@ -218,7 +218,7 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> reads_self y
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> reads_self y
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists reads_self xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> reads_self a || reads_self b
   | IfExp (a, b, c) -> reads_self a || reads_self b || reads_self c
@@ -230,7 +230,7 @@ let rec reads_self (x : expr) =
 let rec checked_in_place (x : expr) =
   match x.e with
   | Call (Builtin (EnumOf _ | StoreFixed _), _, _) -> true
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> checked_in_place y
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> checked_in_place y
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists checked_in_place xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> checked_in_place a || checked_in_place b
   | IfExp (a, b, c) -> checked_in_place a || checked_in_place b || checked_in_place c
@@ -480,6 +480,7 @@ let split_cpp_name s =
 let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   Hashtbl.reset includes;
   fixed_helper := false;
+  union_helper := false;
   An.compute_levels m;
   let src = source_of m in
   let ns = m.mod_name in
@@ -521,7 +522,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
       | _ -> acc in
     List.fold_left named_in_expr acc (match x.e with
         | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-        | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> [ y ]
+        | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
         | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
         | IfExp (a, b, c) -> [ a; b; c ]
         | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
@@ -553,7 +554,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
           (match x.e with Call (Func f, _, _) when f.extern = None -> [ f ] | _ -> [])
           @ List.concat_map e (match x.e with
               | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-              | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | Truth y | IsNone (y, _) -> [ y ]
+              | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
               | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
               | IfExp (a, b, c) -> [ a; b; c ]
               | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
@@ -645,6 +646,30 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
            "    message = snakehead::to_text(value) + \" does not fit in \" + type;";
            "    return message.c_str();";
            "}" ] @ pre
+    end in
+  (* the text of a union, by the member it holds: to_text and repr_text of the runtime, or of
+     an Enum next to it (found by argument-dependent lookup) *)
+  let pre =
+    if not !union_helper then pre
+    else begin
+      need "string";
+      need "type_traits";
+      need "variant";
+      let helper name f none =
+        [ "template <class... Ts>";
+          Printf.sprintf "std::string %s(const std::variant<Ts...>& v)" name;
+          "{";
+          "    return std::visit([](const auto& x) -> std::string {";
+          Printf.sprintf "        using snakehead::%s;" f;
+          "        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)";
+          Printf.sprintf "            return \"%s\";" none;
+          "        else";
+          Printf.sprintf "            return %s(x);" f;
+          "    }, v);";
+          "}" ] in
+      List.map (fun l -> (false, if l = "" then C.DBlank else C.DText l))
+        (helper "union_text_" "to_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
+      @ pre
     end in
   let pieces = (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* consecutive pieces of the same visibility share one namespace block *)

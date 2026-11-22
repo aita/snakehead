@@ -25,6 +25,13 @@ let need h = Hashtbl.replace includes h ()
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
 let fixed_helper = ref false
 
+(* whether the module calls union_text_ and union_repr_ (printing a union) *)
+let union_helper = ref false
+
+let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
+
+let union_index ts t = let rec f i = function [] -> assert false | m :: r -> if equal_ty m t then i else f (i + 1) r in f 0 ts
+
 (* -- C++ types -------------------------------------------------------------------- *)
 
 let rec cty ?(q = "") (t : ty) =
@@ -47,6 +54,9 @@ let rec cty ?(q = "") (t : ty) =
   | TExcType | TTraceback -> "void*"
   | TEnum en -> q ^ Semantic.Names.cpp en.ename
   | TFixed k -> fixed_cty k
+  | TUnion ts ->
+    need "variant";
+    "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
 
 and fixed_cty k =
   match k with
@@ -362,6 +372,23 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | U8 | U16 | U32 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
+  | ToUnion (_, ({ ty = TUnion _; _ } as x)) ->
+    (* from a union of some of the members: the member it holds (C++ types of members differ) *)
+    let pre, c = lexpr fx sx x in
+    let t = cty e.ty in
+    need "type_traits";
+    (pre, C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& x) { return %s{std::in_place_type<std::decay_t<decltype(x)>>, x}; }" t); c ]), KNone)
+  | ToUnion (k, x) ->
+    let pre, c = lexpr fx sx x in
+    let tag = C.Id (Printf.sprintf "std::in_place_index<%d>" k) in
+    (pre, C.Braced (Some (cty e.ty), (if x.ty = TNone then [ tag ] else [ tag; c ])), KNone)
+  | UnionGet (x, k) ->
+    (* narrowed by a test of this member: it is there *)
+    let pre, c = lexpr fx sx x in
+    (pre, C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+  | IsInstance (x, k) ->
+    let pre, c = lexpr fx sx x in
+    (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
     match x.ty with
@@ -495,6 +522,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let cs = ref cs in
     let args = List.map (function
         | FLit s -> C.Id (c_string s)
+        | FValue { ty = TUnion _; _ } -> let c = List.hd !cs in cs := List.tl !cs; union_text "union_text_" c
         | FValue _ -> let c = List.hd !cs in cs := List.tl !cs; c
         | FFixed (_, n) -> let c = List.hd !cs in cs := List.tl !cs; C.Call (C.Id "snakehead::fixed", [ c; C.Id (string_of_int n) ])) parts in
     (pre, C.Call (C.Id "snakehead::format", args), KNone)
@@ -512,6 +540,9 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
          | TList _ | TStr | TDict _ | TSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
+  | IsNone ({ ty = TUnion ts; _ } as x, is) ->
+    let pre, c = lexpr fx sx x in
+    (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Id (string_of_int (union_index ts TNone))), KNone)
   | IsNone (x, is) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
@@ -699,6 +730,11 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
    | _ -> ());
   let kargs = Array.to_list by_param in
   let cargs = List.map fst kargs in
+  (* a union printed: its text is chosen by the member it holds *)
+  let cargs = match callee with
+    | Builtin (Print _) ->
+      List.map2 (fun (a : expr) c -> match a.ty with TUnion _ -> union_text "union_text_" c | _ -> c) args cargs
+    | _ -> cargs in
   let ce =
     match callee with
     | Func f -> (
@@ -757,6 +793,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | DictSet -> C.Call (C.Dot (List.nth cargs 0, "set"), [ List.nth cargs 1; List.nth cargs 2 ])
       | DelItem -> C.Call (C.Dot (List.nth cargs 0, "erase"), [ List.nth cargs 1 ])
       | Sorted -> C.Call (C.Dot (List.hd cargs, "sorted"), [])
+      | StrOf when (match (List.hd args).ty with TUnion _ -> true | _ -> false) ->
+        C.Call (C.Id "snakehead::str", [ union_text "union_text_" (List.hd cargs) ])
+      | ReprOf when (match (List.hd args).ty with TUnion _ -> true | _ -> false) ->
+        C.Call (C.Id "snakehead::str", [ union_text "union_repr_" (List.hd cargs) ])
       | StrOf when (match (List.hd args).ty with TEnum _ -> true | _ -> false) ->
         C.Call (C.Id "snakehead::str", [ C.Call (C.Id "to_text", cargs) ])
       | StrOf ->

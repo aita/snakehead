@@ -24,6 +24,9 @@ type ty =
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
   | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
+  | TUnion of ty list
+      (** a written union, other than `T | None` of an object type (TOptional): its members in
+          a canonical order (by name, None last), as the alternatives of a std::variant *)
 
 (* The fixed-width storage types (specification 3.3). u64 is not among them yet: its values
    above 2**63 - 1 do not fit in an int. *)
@@ -148,6 +151,9 @@ and edesc =
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
   | Widen of expr  (** a fixed-width value read as an int or a float *)
+  | ToUnion of int * expr  (** a value as the union's member with this index; -1 (unused) when the value is a union of some of the members *)
+  | UnionGet of expr * int  (** a union local narrowed to the member with this index *)
+  | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
@@ -275,6 +281,7 @@ let rec ty_name = function
   | TTraceback -> "TracebackType"
   | TEnum e -> e.ename
   | TFixed k -> fixed_name k
+  | TUnion ts -> String.concat " | " (List.map ty_name ts)
 
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
@@ -305,6 +312,8 @@ let rec equal_ty a b =
   | TClass c, TClass d -> c == d
   | TEnum x, TEnum y -> x == y
   | TEnum _, _ | _, TEnum _ -> false
+  | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
+  | TUnion _, _ | _, TUnion _ -> false
   | _ -> a = b
 
 let is_value_ty = function

@@ -18,7 +18,7 @@ let rec expr (set : S.t) (e : expr) =
     if not (S.mem v.vid set) then
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
   | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | EnumMember _ -> ()
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | Truth x | IsNone (x, _) -> go x
+  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> go x
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.iter go xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> go a; go b
   | IfExp (a, b, c) -> go a; go b; go c
