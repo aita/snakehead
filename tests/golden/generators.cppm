@@ -5,10 +5,13 @@
 // does not read like the Python.
 //
 // Generators as switch-based state machines: yield inside for, while and if,
-// several yields in one generator, locals kept across yields as fields.
+// several yields in one generator, locals kept across yields as fields; loops over
+// lists, dicts and other generators; try/except/else/finally and with inside a
+// generator, with or without a yield in the try; an exception leaving a generator.
 module;
 
 #include <cstdint>
+#include <utility>
 
 export module generators;
 
@@ -16,7 +19,42 @@ import snakehead;
 
 export namespace generators {
 
-// L6: def squares(n: int) -> Iterator[int]:
+snakehead::Int check(snakehead::Int x);
+
+
+// L9: class Stop(Exception):
+struct Stop : snakehead::Exception {
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int code;
+
+    explicit Stop(snakehead::Int code) : code(code) {}
+};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop)};
+
+// L15: class Scope:
+struct Scope : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name;
+
+    explicit Scope(snakehead::str name) : name(name) {}
+
+    // L19: def __enter__(self) -> "Scope":
+    Scope* enter_()
+    {
+        snakehead::print("enter", name);
+        return this;
+    }
+
+    // L23: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    bool exit_(snakehead::BaseException* exc)
+    {
+        snakehead::print("exit", name, exc != nullptr);
+        return false;
+    }
+};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope)};
+
+// L28: def squares(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct squares : snakehead::Object {
     static const snakehead::Descriptor descriptor;
@@ -32,7 +70,7 @@ struct squares : snakehead::Object {
         switch (state) {
         case 0:
             for (i = 0; i < n; i++) {
-                // L8: yield i * i
+                // L30: yield i * i
                 out = snakehead::Int(i) * i;
                 state = 1;
                 return true;
@@ -45,7 +83,7 @@ struct squares : snakehead::Object {
 };
 const snakehead::Descriptor squares::descriptor{"squares", nullptr, sizeof(squares)};
 
-// L11: def collatz(n: int) -> Iterator[int]:
+// L33: def collatz(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct collatz : snakehead::Object {
     static const snakehead::Descriptor descriptor;
@@ -60,7 +98,7 @@ struct collatz : snakehead::Object {
         switch (state) {
         case 0:
             while (n != 1) {
-                // L13: yield n
+                // L35: yield n
                 out = n;
                 state = 1;
                 return true;
@@ -71,7 +109,7 @@ struct collatz : snakehead::Object {
                     n = 3 * n + 1;
                 }
             }
-            // L18: yield 1
+            // L40: yield 1
             out = 1;
             state = 2;
             return true;
@@ -83,7 +121,7 @@ struct collatz : snakehead::Object {
 };
 const snakehead::Descriptor collatz::descriptor{"collatz", nullptr, sizeof(collatz)};
 
-// L21: def framed(n: int) -> Iterator[int]:
+// L43: def framed(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct framed : snakehead::Object {
     static const snakehead::Descriptor descriptor;
@@ -98,7 +136,7 @@ struct framed : snakehead::Object {
     {
         switch (state) {
         case 0:
-            // L22: yield -1
+            // L44: yield -1
             out = -1;
             state = 1;
             return true;
@@ -107,13 +145,13 @@ struct framed : snakehead::Object {
                 if (snakehead::Int(i) % 2 == 1) {
                     continue;
                 }
-                // L26: yield i
+                // L48: yield i
                 out = i;
                 state = 2;
                 return true;
             case 2:;
             }
-            // L27: yield -2
+            // L49: yield -2
             out = -2;
             state = 3;
             return true;
@@ -125,7 +163,589 @@ struct framed : snakehead::Object {
 };
 const snakehead::Descriptor framed::descriptor{"framed", nullptr, sizeof(framed)};
 
-// L30: def main() -> None:
+// L52: def loud(words: list[str]) -> Iterator[str]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct loud : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::str> words;
+    snakehead::str w;
+    snakehead::list<snakehead::str> w_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::str>> w_it_1;
+    int state = 0;
+
+    explicit loud(snakehead::list<snakehead::str> words) : words(words) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::str& out)
+    {
+        switch (state) {
+        case 0:
+            w_seq_1 = words;
+            w_it_1 = w_seq_1.begin();
+            while (w_it_1 != w_seq_1.end()) {
+                w = *w_it_1;
+                ++w_it_1;
+                if (w == "") {
+                    continue;
+                }
+                // L56: yield w.upper()
+                out = w.upper();
+                state = 1;
+                return true;
+            case 1:;
+                if (w == "end") {
+                    break;
+                }
+            }
+            words.append("late");
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor loud::descriptor{"loud", nullptr, sizeof(loud)};
+
+// L62: def values(d: dict[str, int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct values : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::dict<snakehead::str, snakehead::Int> d;
+    std::pair<snakehead::str, snakehead::Int> _item63_8;
+    snakehead::str k;
+    snakehead::Int v;
+    snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item> _item63_8_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item>> _item63_8_it_1;
+    std::pair<snakehead::str, snakehead::Int> values_1;
+    snakehead::dict<snakehead::str, snakehead::Int> k_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>> k_it_1;
+    int state = 0;
+
+    explicit values(snakehead::dict<snakehead::str, snakehead::Int> d) : d(d) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            _item63_8_seq_1 = d.items();
+            _item63_8_it_1 = _item63_8_seq_1.begin();
+            while (_item63_8_it_1 != _item63_8_seq_1.end()) {
+                _item63_8 = *_item63_8_it_1;
+                ++_item63_8_it_1;
+                // L63: for k, v in d.items():
+                values_1 = _item63_8;
+                k = values_1.first;
+                v = values_1.second;
+                // L64: yield v * 10
+                out = v * 10;
+                state = 1;
+                return true;
+            case 1:;
+            }
+            k_seq_1 = d;
+            k_it_1 = k_seq_1.begin();
+            while (k_it_1 != k_seq_1.end()) {
+                k = *k_it_1;
+                ++k_it_1;
+                // L66: yield len(k)
+                out = snakehead::len(k);
+                state = 2;
+                return true;
+            case 2:;
+            }
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor values::descriptor{"values", nullptr, sizeof(values)};
+
+// L69: def shifted(n: int) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct shifted : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n;
+    snakehead::Int s;
+    squares* squares_1;
+    int state = 0;
+
+    explicit shifted(snakehead::Int n) : n(n) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            squares_1 = snakehead::make<squares>(n);
+            while (squares_1->next(s)) {
+                // L71: yield s + 1
+                out = s + 1;
+                state = 1;
+                return true;
+            case 1:;
+            }
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor shifted::descriptor{"shifted", nullptr, sizeof(shifted)};
+
+// L80: def positives(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct positives : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::Int y;
+    Stop* e;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    bool continuing;
+    int state = 0;
+
+    explicit positives(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            x_seq_1 = xs;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                continuing = false;
+                snakehead::try_(
+                    [&] {
+                        y = check(x);
+                        if (snakehead::raised())
+                            return;
+                    },
+                    snakehead::except<Stop>([&](Stop* e) {
+                        snakehead::print("skip", e->code);
+                        continuing = true;
+                    }),
+                    snakehead::otherwise([&] {
+                        snakehead::print("ok", x);
+                    }));
+                if (continuing)
+                    continue;
+                // L89: yield y
+                out = y;
+                state = 1;
+                return true;
+            case 1:;
+            }
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor positives::descriptor{"positives", nullptr, sizeof(positives)};
+
+// L92: def until_zero(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct until_zero : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    bool breaking;
+    bool returning = false;
+    int state = 0;
+
+    explicit until_zero(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            x_seq_1 = xs;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                breaking = false;
+                snakehead::try_(
+                    [&] {
+                        if (x == 0) {
+                            returning = true;
+                            return;
+                        }
+                        if (x > 50) {
+                            breaking = true;
+                            return;
+                        }
+                    },
+                    snakehead::finally([&] {
+                        snakehead::print("checked", x);
+                    }));
+                if (returning) {
+                    state = -1;
+                    return false;
+                }
+                if (breaking)
+                    break;
+                // L101: yield x
+                out = x;
+                state = 1;
+                return true;
+            case 1:;
+            }
+            // L102: yield -1
+            out = -1;
+            state = 2;
+            return true;
+        case 2:;
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor until_zero::descriptor{"until_zero", nullptr, sizeof(until_zero)};
+
+// L105: def guarded(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct guarded : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    Stop* e;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    snakehead::Int check_1;
+    int state = 0;
+    int tstate_1 = 0;
+    bool yielded_1 = false;
+    bool in_try_1 = false;
+
+    explicit guarded(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // L106: try: (the body, to the next yield; false when it ends)
+    bool try_1(snakehead::Int& out)
+    {
+        switch (tstate_1) {
+        case 0:
+            x_seq_1 = xs;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                // L108: yield check(x)
+                check_1 = check(x);
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                out = check_1;
+                tstate_1 = 1;
+                return true;
+            case 1:;
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // L106: finally:
+    void finally_1()
+    {
+        in_try_1 = false;
+        snakehead::print("finally");
+    }
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            // L106: try:
+            //           for x in xs:
+            //               yield check(x)
+            //       except Stop as e:
+            //           print("stopped", e.code)
+            //       else:
+            //           print("all done")
+            //       finally:
+            //           print("finally")
+            in_try_1 = true;
+        case 1:;
+            yielded_1 = false;
+            snakehead::finally_on_fault([&] { yielded_1 = try_1(out); }, [&] { finally_1(); });
+            if (yielded_1) {
+                state = 1;
+                return true;
+            }
+            snakehead::try_(
+                [&] {
+                },
+                snakehead::except<Stop>([&](Stop* e) {
+                    snakehead::print("stopped", e->code);
+                }),
+                snakehead::otherwise([&] {
+                    snakehead::print("all done");
+                }),
+                snakehead::finally([&] {
+                    finally_1();
+                }));
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            // L115: yield 0
+            out = 0;
+            state = 2;
+            return true;
+        case 2:;
+        }
+        state = -1;
+        return false;
+    }
+
+    // What CPython does when a loop lets go of the generator: a generator suspended
+    // inside a try runs its finally.
+    void close()
+    {
+        if (in_try_1)
+            finally_1();
+        state = -1;
+    }
+};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded)};
+
+// L118: def caught(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct caught : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    snakehead::Int check_1;
+    int state = 0;
+    int tstate_1 = 0;
+    bool yielded_1 = false;
+
+    explicit caught(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // L120: try: (the body, to the next yield; false when it ends)
+    bool try_1(snakehead::Int& out)
+    {
+        switch (tstate_1) {
+        case 0:
+            // L121: yield 1
+            out = 1;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            x_seq_1 = xs;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                // L123: yield check(x)
+                check_1 = check(x);
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                out = check_1;
+                tstate_1 = 2;
+                return true;
+            case 2:;
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            snakehead::print("start");
+            // L120: try:
+            //           yield 1
+            //           for x in xs:
+            //               yield check(x)
+            //       except Stop:
+            //           print("caught")
+        case 1:;
+            yielded_1 = false;
+            yielded_1 = try_1(out);
+            if (yielded_1) {
+                state = 1;
+                return true;
+            }
+            snakehead::try_(
+                [&] {
+                },
+                snakehead::except<Stop>([&](Stop*) {
+                    snakehead::print("caught");
+                }));
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            // L126: yield 2
+            out = 2;
+            state = 2;
+            return true;
+        case 2:;
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor caught::descriptor{"caught", nullptr, sizeof(caught)};
+
+// L129: def scoped(n: int) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct scoped : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n;
+    std::int64_t i = 0;
+    Scope* sc;
+    snakehead::Int v;
+    int state = 0;
+
+    explicit scoped(snakehead::Int n) : n(n) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            for (i = 0; i < n; i++) {
+                snakehead::with_(snakehead::make<Scope>("step"), [&](Scope* sc) {
+                    v = snakehead::Int(i) * 3;
+                    snakehead::print("in", sc->name, v);
+                });
+                // L134: yield v
+                out = v;
+                state = 1;
+                return true;
+            case 1:;
+            }
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped)};
+
+// L137: def indexed(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct indexed : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    std::int64_t i = 0;
+    snakehead::Int last;
+    snakehead::Int j;
+    snakehead::Int i_stop_1;
+    std::int64_t j_i_1;
+    int state = 0;
+
+    explicit indexed(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            // L138: for i in range(len(xs)):
+            //           xs.append(i)
+            //           yield xs[i]
+            i_stop_1 = snakehead::len(xs);
+            for (i = 0; i < i_stop_1; i++) {
+                xs.append(i);
+                // L140: yield xs[i]
+                out = xs[i];
+                state = 1;
+                return true;
+            case 1:;
+            }
+            last = 0;
+            for (j_i_1 = 0; j_i_1 < 3; j_i_1++) {
+                j = j_i_1;
+                j = j * 10;
+                last = j;
+                // L145: yield j
+                out = j;
+                state = 2;
+                return true;
+            case 2:;
+            }
+            // L146: yield last + 1
+            out = last + 1;
+            state = 3;
+            return true;
+        case 3:;
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor indexed::descriptor{"indexed", nullptr, sizeof(indexed)};
+
+// L149: def leaky(xs: list[int]) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct leaky : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    snakehead::Int check_1;
+    int state = 0;
+
+    explicit leaky(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out)
+    {
+        switch (state) {
+        case 0:
+            x_seq_1 = xs;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                // L151: yield check(x)
+                check_1 = check(x);
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+                out = check_1;
+                state = 1;
+                return true;
+            case 1:;
+            }
+        }
+        state = -1;
+        return false;
+    }
+};
+const snakehead::Descriptor leaky::descriptor{"leaky", nullptr, sizeof(leaky)};
+
+// L74: def check(x: int) -> int:
+snakehead::Int check(snakehead::Int x)
+{
+    if (x < 0) {
+        // L76: raise Stop(x)
+        snakehead::raise(snakehead::make<Stop>(x));
+        return 0;
+    }
+    return x * 2;
+}
+
+// L154: def main() -> None:
 void main()
 {
     snakehead::Int total = 0;
@@ -145,6 +765,94 @@ void main()
     while (framed_1->next(f)) {
         snakehead::print("framed", f);
     }
+    snakehead::list<snakehead::str> ws{"a", "", "end", "b"};
+    snakehead::str w;
+    loud* loud_1 = snakehead::make<loud>(ws);
+    while (loud_1->next(w)) {
+        snakehead::print("loud", w);
+    }
+    snakehead::print(ws);
+    snakehead::Int v;
+    values* values_1 = snakehead::make<values>(snakehead::dict<snakehead::str,
+                                           snakehead::Int>{{"one", 1}, {"three", 3}});
+    while (values_1->next(v)) {
+        snakehead::print("value", v);
+    }
+    shifted* shifted_1 = snakehead::make<shifted>(4);
+    while (shifted_1->next(s)) {
+        snakehead::print("shifted", s);
+    }
+    snakehead::Int p;
+    positives* positives_1 = snakehead::make<positives>(snakehead::list<snakehead::Int>{3, -1, 4});
+    while (positives_1->next(p)) {
+        snakehead::print("positive", p);
+    }
+    snakehead::Int u;
+    until_zero* until_zero_1 = snakehead::make<until_zero>(snakehead::list<snakehead::Int>{5, 7, 0, 9});
+    while (until_zero_1->next(u)) {
+        snakehead::print("until", u);
+    }
+    until_zero* until_zero_2 = snakehead::make<until_zero>(snakehead::list<snakehead::Int>{1, 80, 2});
+    while (until_zero_2->next(u)) {
+        snakehead::print("until", u);
+    }
+    snakehead::Int g;
+    guarded* guarded_1 = snakehead::make<guarded>(snakehead::list<snakehead::Int>{1, 2});
+    snakehead::try_(
+        [&] {
+            while (guarded_1->next(g)) {
+                snakehead::print("guarded", g);
+            }
+        },
+        snakehead::finally([&] {
+            guarded_1->close();
+        }));
+    guarded* guarded_2 = snakehead::make<guarded>(snakehead::list<snakehead::Int>{1, -2, 3});
+    snakehead::try_(
+        [&] {
+            while (guarded_2->next(g)) {
+                snakehead::print("guarded", g);
+            }
+        },
+        snakehead::finally([&] {
+            guarded_2->close();
+        }));
+    guarded* guarded_3 = snakehead::make<guarded>(snakehead::list<snakehead::Int>{4, 5});
+    snakehead::try_(
+        [&] {
+            while (guarded_3->next(g)) {
+                snakehead::print("guarded", g);
+                break;
+            }
+        },
+        snakehead::finally([&] {
+            guarded_3->close();
+        }));
+    snakehead::Int k;
+    caught* caught_1 = snakehead::make<caught>(snakehead::list<snakehead::Int>{7, -7, 8});
+    while (caught_1->next(k)) {
+        snakehead::print("caught", k);
+    }
+    scoped* scoped_1 = snakehead::make<scoped>(2);
+    while (scoped_1->next(k)) {
+        snakehead::print("scoped", k);
+    }
+    indexed* indexed_1 = snakehead::make<indexed>(snakehead::list<snakehead::Int>{5, 6});
+    while (indexed_1->next(k)) {
+        snakehead::print("indexed", k);
+    }
+    snakehead::try_(
+        [&] {
+            leaky* leaky_1 = snakehead::make<leaky>(snakehead::list<snakehead::Int>{1, -5, 2});
+            while (leaky_1->next(k)) {
+                snakehead::print("leaky", k);
+            }
+            if (snakehead::raised())
+                return;
+        },
+        snakehead::except<Stop>([&](Stop* e) {
+            snakehead::print("leaked", e->code);
+        }));
 }
 
 }  // namespace generators

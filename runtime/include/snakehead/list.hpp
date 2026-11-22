@@ -196,6 +196,7 @@ public:
     // appending inside the loop is safe.
     class iterator {
     public:
+        iterator() = default;  // a generator's field, set before it is used
         iterator(ListObject<T>* o, std::size_t i) : o_(o), i_(i) {}
         T& operator*() const { return Slot::get(o_->items[i_]); }
         iterator& operator++()
@@ -206,8 +207,8 @@ public:
         bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
 
     private:
-        ListObject<T>* o_;
-        std::size_t i_;
+        ListObject<T>* o_ = nullptr;
+        std::size_t i_ = 0;
     };
     iterator begin() const { return {o_, 0}; }
     iterator end() const { return {o_, 0}; }

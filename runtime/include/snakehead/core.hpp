@@ -639,6 +639,27 @@ SNAKEHEAD_NOINLINE void finally_on_unwind(Body&& body, Cleanup&& cleanup)
     }
 }
 
+// A generator's resumption inside a `try` with except clauses and a finally: body()
+// runs the stretch up to the next yield; cleanup() (the finally) runs here only
+// after a fault, which then goes on outward. A user exception stays pending for
+// the except clauses, which run after it, and the finally after them.
+template <class Body, class Cleanup>
+SNAKEHEAD_NOINLINE void finally_on_fault(Body&& body, Cleanup&& cleanup)
+{
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        cleanup();
+        refault();
+    }
+    push_recovery(&r);
+    body();
+    pop_recovery(&r);
+}
+
+// The iterator a generator keeps in a field while it loops over a container.
+template <class C>
+using iterator_of = decltype(std::declval<C&>().begin());
+
 // with manager as value: body(value)
 // __exit__ gets the user exception leaving the block, or nullptr (also for a
 // fault, which has no exception object in step 0); its true return suppresses

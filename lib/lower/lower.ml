@@ -260,12 +260,16 @@ let raised = C.Call (C.Id "snakehead::raised", [])
 
 (* What to do after a call that raised, in this context. *)
 let exit_stmt fx sx : C.stmt list =
-  match fx.gen with
-  | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
-  | None ->
-    if sx.in_lambda then [ C.s (C.Return None) ]
-    else if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]
-    else [ C.s (C.Return (error_value fx.ret)) ]
+  if sx.in_lambda then [ C.s (C.Return None) ]
+  else
+    match fx.gen with
+    | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
+    | None ->
+      if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]
+      else [ C.s (C.Return (error_value fx.ret)) ]
+
+(* A generator finishing: next() says there is nothing more. *)
+let gen_finish src = [ C.s ?src (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s ?src (C.Return (Some (C.Id "false"))) ]
 
 let check_stmt fx sx : C.stmt =
   match exit_stmt fx sx with
@@ -1015,7 +1019,9 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
       let n = List.length vs in
       let get k = if n = 2 then C.Dot (C.Id t, if k = 0 then "first" else "second")
         else C.Call (C.Id (Printf.sprintf "std::get<%d>" k), [ C.Id t ]) in
-      split (pre @ [ C.s (C.Decl ("auto", t, C.Eq cx)) ] @ check)
+      (* in a generator the temporary becomes a field: it needs its type *)
+      let tt = if fx.gen <> None then cty x.ty else "auto" in
+      split (pre @ [ C.s (C.Decl (tt, t, C.Eq cx)) ] @ check)
         (List.mapi (fun k v ->
              if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id) && fx.gen = None
              then C.s (C.Decl (var_ty v, v.cname_, C.Eq (get k)))
@@ -1050,7 +1056,24 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
-    if fx.gen <> None then error s.sloc "iterating a list in a generator is not supported yet";
+    if fx.gen <> None then begin
+      (* the container and its iterator are fields: next() resumes inside the loop *)
+      let seq = fresh fx (v.cname_ ^ "_seq") and it = fresh fx (v.cname_ ^ "_it") in
+      let body = loop_flags lp (lblock fx sx' b) in
+      (* d.keys(), d.values(), d.items(): the dict's view *)
+      let t = match l.e with
+        | Call (Builtin (BMethod (("keys" | "values" | "items") as view, _, _)), [ d ], _) ->
+          let dt = cty d.ty in
+          Printf.sprintf "%s::view<%s::%s>" dt dt
+            (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
+        | _ -> cty l.ty in
+      split pre
+        [ C.s (C.Decl (t, seq, C.Eq cl));
+          C.s (C.Decl ("snakehead::iterator_of<" ^ t ^ ">", it, C.Eq (C.Call (C.Dot (C.Id seq, "begin"), []))));
+          C.s (C.While (C.Bin ("!=", C.Id it, C.Call (C.Dot (C.Id seq, "end"), [])),
+                        C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Un ("*", C.Id it))))
+                        :: C.s (C.ExprS (C.Un ("++", C.Id it))) :: body)) ]
+    end else
     (* `for k, v in ...`: the hidden loop variable unpacked first becomes a structured binding *)
     let unpacked = match b with
       | { s = Unpack (vs, { e = Local h; _ }); id; _ } :: rest
@@ -1074,7 +1097,6 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
         split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id it))) :: body)) ]
       end)
   | ForIter (v, g, b) ->
-    if fx.gen <> None then error s.sloc "iterating a generator inside a generator is not supported yet";
     let lp = { break_flag = None; cont_flag = None } in
     let sx' = { sx with loop = Some lp; crossed = false } in
     let fn = match g.e with Call (Func f, _, _) -> f | _ -> assert false in
@@ -1083,6 +1105,8 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let gv = fresh fx fn.name in
     let decl = C.s (C.Decl (Semantic.Names.cpp fn.name ^ "*", gv, C.Eq cg)) in
     let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx'' b))) in
+    if fx.gen <> None && gen_closes fn then
+      error s.sloc "iterating a generator with a try/finally around a yield inside a generator is not supported yet";
     if not (gen_closes fn) then begin
       let w = loop sx' in
       let after = if fn.raises <> [] then [ check_stmt fx sx ] else [] in
@@ -1134,7 +1158,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
       let body = [ C.s (C.ExprS (C.Bin ("=", C.Id "out", cx))); C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id (string_of_int k))));
                    C.s (C.Return (Some (C.Id "true"))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ])
-  | Try (b, [], [], f) when fx.gen <> None -> lgen_try fx sx s b f
+  | Try (b, hs, o, f) when fx.gen <> None && has_yield b -> lgen_try fx sx s b hs o f
   | Try (b, hs, o, f) -> lguard fx sx s
   | With _ -> lguard fx sx s
 
@@ -1153,19 +1177,23 @@ and all_stmts (b : stmt list) = List.concat_map (fun (s : stmt) -> s :: List.con
 
 and has_yield (b : stmt list) = List.exists (fun (s : stmt) -> match s.s with Yield _ -> true | _ -> false) (all_stmts b)
 
-and try_with_yield (s : stmt) = match s.s with Try (b, _, _, _) -> has_yield b | _ -> false
+and try_with_yield (s : stmt) = match s.s with Try (b, _, _, f) -> f <> [] && has_yield b | _ -> false
 
-(* try/finally with yields in a generator: the body is its own state machine
-   (try_k, resumed through its own state), run under finally_on_unwind so that a
-   fault or an exception runs the finally (finally_k) and a yield does not;
-   close() runs the finally of a generator suspended inside the try. *)
-and lgen_try fx sx (s : stmt) (b : stmt list) (f : stmt list) =
+(* try with yields in a generator: the body is its own state machine (try_k,
+   resumed through its own state). With only a finally it runs under
+   finally_on_unwind, so that a fault or an exception runs the finally (finally_k)
+   and a yield does not; close() runs the finally of a generator suspended inside
+   the try. With except or else clauses it runs under finally_on_fault (the finally
+   only after a fault), and when it ends a guard with an empty body runs the
+   clauses on the pending exception, then the finally. *)
+and lgen_try fx sx (s : stmt) (b : stmt list) hs o (f : stmt list) =
   let g = Option.get fx.gen in
   if g.state_var <> "state" then error s.sloc "a try with yields inside another one in a generator is not supported yet";
   let r, brk, cnt = escapes b ~in_loop:false in
   if r || brk || cnt then error s.sloc "return, break or continue out of a try in a generator is not supported yet";
   if has_yield f then error s.sloc "yield in a finally is not supported";
-  if not (has_yield b) then error s.sloc "a try without a yield in a generator is not supported yet";
+  if hs <> [] || o <> [] then lgen_try_except fx sx s b hs o f
+  else begin
   g.tries <- g.tries + 1;
   let k = g.tries in
   let try_fn = Printf.sprintf "try_%d" k and fin_fn = Printf.sprintf "finally_%d" k in
@@ -1201,6 +1229,67 @@ and lgen_try fx sx (s : stmt) (b : stmt list) (f : stmt list) =
     { C.st = C.If (raised, [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s (C.Return (Some (C.Id "false"))) ], []); src };
     { C.st = C.ExprS (C.Call (C.Id fin_fn, [])); src } ]
   |> fun stmts -> (g.extra <- g.extra @ [ C.MField ("bool", yielded, C.Eq (C.Id "false")) ]; stmts)
+  end
+
+and lgen_try_except fx sx (s : stmt) (b : stmt list) hs o (f : stmt list) =
+  let g = Option.get fx.gen in
+  List.iter (fun (h : handler) ->
+      if h.htype.cname = "BaseException" then
+        error h.hloc "except BaseException around a yield is not supported (closing the generator raises GeneratorExit there)";
+      if has_yield h.hbody then error h.hloc "yield in an except clause is not supported yet") hs;
+  if has_yield o then error s.sloc "yield in an else clause is not supported yet";
+  let clause_escapes = List.exists (fun bl -> let r, brk, cnt = escapes bl ~in_loop:false in r || brk || cnt)
+      (o :: f :: List.map (fun (h : handler) -> h.hbody) hs) in
+  if clause_escapes then error s.sloc "return, break or continue in the clauses of a try with yields in a generator is not supported yet";
+  g.tries <- g.tries + 1;
+  let k = g.tries in
+  let try_fn = Printf.sprintf "try_%d" k and fin_fn = Printf.sprintf "finally_%d" k in
+  let tstate = Printf.sprintf "tstate_%d" k and flag = Printf.sprintf "in_try_%d" k in
+  let yielded = Printf.sprintf "yielded_%d" k in
+  let sub = { next_state = 0; state_var = tstate; exit_value = "0"; tries = 0; extra = [];
+              closers = []; elt_ty = g.elt_ty } in
+  let tbody = lblock { fx with gen = Some sub } sx b in
+  (* the clauses: lambdas of a guard, run where locals are already fields *)
+  let fx_cl = { fx with gen = None; place = { fx.place with An.decisions = Hashtbl.create 1 }; ret = TNone; is_exit = false } in
+  let inner = { in_lambda = true; crossed = false; loop = None; guard_depth = sx.guard_depth + 1; in_tail = false } in
+  let body_of bl = drop_trailing_return (lblock fx_cl inner bl) in
+  let excepts = List.map (fun (h : handler) ->
+      let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> Semantic.Names.cpp c.cname in
+      (t, Option.map (fun (v : var) -> v.cname_) h.hvar, body_of h.hbody)) hs in
+  let otherwise = if o = [] then None else Some (body_of o) in
+  let try_m = C.MFunc { comment = [ Printf.sprintf "L%d: try: (the body, to the next yield; false when it ends)" s.sloc.line ];
+                        ret = "bool"; name = try_fn; params = [ g.elt_ty ^ "& out" ]; qual = ""; inits = []; prefix = ""; fsrc = None;
+                        body = [ C.s (C.Switch (C.Id tstate, C.s (C.Case "case 0:") :: tbody));
+                                 C.s (C.ExprS (C.Bin ("=", C.Id tstate, C.Id "0")));
+                                 C.s (C.Return (Some (C.Id "false"))) ] } in
+  g.extra <- g.extra @ [ C.MField ("int", tstate, C.Eq (C.Id "0")); C.MField ("bool", yielded, C.Eq (C.Id "false")); C.MBlank; try_m ];
+  let finally_ =
+    if f = [] then None
+    else begin
+      let fin_m = C.MFunc { comment = [ Printf.sprintf "L%d: finally:" s.sloc.line ]; ret = "void"; name = fin_fn; params = [];
+                            qual = ""; inits = []; prefix = ""; fsrc = None;
+                            body = C.s (C.ExprS (C.Bin ("=", C.Id flag, C.Id "false"))) :: body_of f } in
+      g.extra <- g.extra @ [ C.MField ("bool", flag, C.Eq (C.Id "false")); C.MBlank; fin_m ];
+      g.closers <- g.closers @ [ (flag, fin_fn) ];
+      Some [ C.s (C.ExprS (C.Call (C.Id fin_fn, []))) ]
+    end
+  in
+  g.next_state <- g.next_state + 1;
+  let kk = g.next_state in
+  let src = Some s.id in
+  let run_body =
+    if f = [] then { C.st = C.ExprS (C.Bin ("=", C.Id yielded, C.Call (C.Id try_fn, [ C.Id "out" ]))); src }
+    else { C.st = C.ExprS (C.Call (C.Id "snakehead::finally_on_fault",
+                                   [ C.Id (Printf.sprintf "[&] { %s = %s(out); }" yielded try_fn);
+                                     C.Id (Printf.sprintf "[&] { %s(); }" fin_fn) ])); src } in
+  [ { C.st = C.Comment (stmt_comment fx.src s.sloc); src = None } ]
+  @ (if f <> [] then [ { C.st = C.ExprS (C.Bin ("=", C.Id flag, C.Id "true")); src } ] else [])
+  @ [ C.s (C.Case (Printf.sprintf "case %d:;" kk));
+      { C.st = C.ExprS (C.Bin ("=", C.Id yielded, C.Id "false")); src };
+      run_body;
+      { C.st = C.If (C.Id yielded, [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id (string_of_int kk)))); C.s (C.Return (Some (C.Id "true"))) ], []); src };
+      { C.st = C.TryGuard ([], excepts, otherwise, finally_); src };
+      { C.st = C.If (raised, gen_finish None, []); src } ]
 
 (* x op= v, keeping Python's order: the target is read before the value is
    evaluated, which matters when the value writes the heap. *)
@@ -1303,8 +1392,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let pre_b, cb, kb = lexpr_k fx sx stop in
   let stop_pre, ca, cb =
     if An.stop_is_stable stop b then ([], ca, cb)
-    else if fx.gen <> None then error stop.loc "this range() stop is not supported in a generator yet"
     else begin
+      (* in a generator these temporaries become fields *)
       (* the stop is evaluated once, before the loop; so is the start, which Python evaluates first *)
       let start_pre, ca =
         if An.stable start then ([], ca)
@@ -1345,20 +1434,21 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ List.map (fun (x : C.stmt) -> if x.src = None then { x with C.src = Some s.id } else x) (pre @ out)
   end else begin
-    if fx.gen <> None then error s.sloc "this loop variable is not supported in a generator yet";
     let counter = fresh fx (v.cname_ ^ "_i") in
-
     let set =
-      if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq (C.Id counter)))
+      if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
+      then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq (C.Id counter)))
       else C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id counter)))
     in
+    (* a generator's counter is a field (declared here, hoisted) *)
+    let counter_decl, ty =
+      if fx.gen <> None then ([ C.s (C.Decl ("std::int64_t", counter, C.NoInit)) ], None) else ([], Some "std::int64_t") in
     List.map (fun (x : C.stmt) -> if x.src = None then { x with C.src = Some s.id } else x)
-      (pre_a @ pre_b @ stop_pre @ [ C.s (C.For (head ~ty:(Some "std::int64_t") counter, set :: body)) ])
+      (pre_a @ pre_b @ stop_pre @ counter_decl @ [ C.s (C.For (head ~ty counter, set :: body)) ])
   end
 
 and lreturn fx sx (s : stmt) (x : expr option) split =
-  if fx.gen <> None then
-    [ C.s ~src:s.id (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s ~src:s.id (C.Return (Some (C.Id "false"))) ]
+  if fx.gen <> None && not sx.in_lambda then gen_finish (Some s.id)
   else if not sx.in_lambda then begin
     match x with
     | None -> [ C.s ~src:s.id (C.Return (if fx.is_exit then Some (C.Id "false") else None)) ]
@@ -1440,13 +1530,16 @@ and lguard fx sx (s : stmt) =
   if escaping then after := !after @ [ check_stmt fx sx ];
   if has_return && not (is_tail && not sx.in_lambda) then begin
     fx.need_returning <- true;
-    let act =
-      if sx.in_lambda then C.Return None
-      else if fx.ret = TNone && not fx.is_exit then C.Return None
-      else if fx.is_exit && fx.ret = TNone then C.Return (Some (C.Id "false"))
-      else (fx.need_result <- true; C.Return (Some (C.Id fx.result_name)))
-    in
-    after := !after @ [ C.s (C.Check (C.Id fx.returning_name, C.s act)) ]
+    if fx.gen <> None && not sx.in_lambda then after := !after @ [ C.s (C.If (C.Id fx.returning_name, gen_finish None, [])) ]
+    else begin
+      let act =
+        if sx.in_lambda then C.Return None
+        else if fx.ret = TNone && not fx.is_exit then C.Return None
+        else if fx.is_exit && fx.ret = TNone then C.Return (Some (C.Id "false"))
+        else (fx.need_result <- true; C.Return (Some (C.Id fx.result_name)))
+      in
+      after := !after @ [ C.s (C.Check (C.Id fx.returning_name, C.s act)) ]
+    end
   end;
   if is_tail && not sx.in_lambda then begin
     if fx.ret <> TNone then (fx.need_result <- true; after := !after @ [ C.s (C.Return (Some (C.Id fx.result_name))) ])

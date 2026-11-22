@@ -160,11 +160,12 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; tries = 0; extra = [];
             closers = []; elt_ty = cty elt } in
   let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
+  let fx = { fx with tail_guard = None } in
   List.iter (fun (s : stmt) ->
       let rec bad (s : stmt) =
         match s.s with
-        | Try (_, [], [], _) -> List.iter (List.iter bad) (An.blocks_of s)   (* try/finally: lowered by lgen_try *)
-        | Try _ | With _ -> Syntax.Diag.error s.sloc "try with except or else, and with, in a generator are not supported yet"
+        | With (_, _, _, _, b) when has_yield b ->
+          Syntax.Diag.error s.sloc "a with block around a yield in a generator is not supported yet"
         | _ -> List.iter (List.iter bad) (An.blocks_of s)
       in
       bad s) f.body;
@@ -217,6 +218,7 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
         if v.raw then C.MField ("std::int64_t", v.cname_, C.Eq (C.Id "0"))
         else C.MField (cty v.vty, v.cname_, C.NoInit)) locals
     @ !temps
+    @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
     @ [ C.MField ("int", "state", C.Eq (C.Id "0")) ]
   in
   let ctor = { C.comment = []; ret = ""; name = gname; params = List.map (fun p -> param_decl p) f.fsig.params;

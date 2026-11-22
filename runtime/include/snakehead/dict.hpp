@@ -205,6 +205,7 @@ public:
     template <class Project>
     class iterator {
     public:
+        iterator() = default;  // a generator's field, set before it is used
         iterator(DictObject<K, V>* o) : o_(o), version_(o->table.version), used_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
@@ -224,10 +225,10 @@ public:
         }
 
     private:
-        DictObject<K, V>* o_;
+        DictObject<K, V>* o_ = nullptr;
         std::size_t i_ = 0;
-        std::uint64_t version_;
-        std::int64_t used_;
+        std::uint64_t version_ = 0;
+        std::int64_t used_ = 0;
     };
 
     using Entry = typename detail::Table<K, V>::Entry;
