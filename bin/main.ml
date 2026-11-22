@@ -13,7 +13,8 @@ let usage =
 
 options:
   --project FILE     the project file (default: snakehead.build found upward from FILE)
-  --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc
+  --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
+                     --cc wasm (Emscripten, after emsdk_env.sh; run by node)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --no-debug         build without debug information (fault reports then lack the Python line)
   --no-ast-compare   check without comparing with CPython's ast
@@ -55,6 +56,7 @@ let toolchain o ~build_dir =
   | [ "clang" ] -> Driver.Toolchain.clang ~debug:o.debug ()
   | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~debug:o.debug ()
   | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~debug:o.debug ()
+  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
@@ -117,7 +119,9 @@ let () =
       let t = toolchain o ~build_dir in
       let exe = Driver.Build.build t ~project ?runtime:o.runtime ~build_dir file in
       if cmd = "build" then print_endline exe
-      else exit (Driver.Toolchain.run exe o.args)
+      else exit (match t.kind with
+          | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
+          | _ -> Driver.Toolchain.run exe o.args)
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1

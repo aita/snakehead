@@ -1,17 +1,27 @@
-(* C++ toolchains (specification 7.6): clang++ and MSVC. The runtime is built
-   once per toolchain as the C++ module `snakehead` and reused; MSVC's environment
-   (vcvars64.bat) is taken once and cached. *)
+(* C++ toolchains (specification 7.6): clang++, MSVC and Emscripten (WebAssembly, run by
+   node). The runtime is built once per toolchain as the C++ module `snakehead` and reused;
+   MSVC's environment (vcvars64.bat) is taken once and cached. *)
 
 let clang_flags = [ "-std=c++20"; "-O2"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti" ]
 
 let msvc_flags =
   [ "/nologo"; "/std:c++20"; "/O2"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
 
-type kind = Clang of string | Msvc of { cl : string; env : string array }
+(* Emscripten: em++, with WebAssembly's own setjmp/longjmp (the fault recovery)
+   builds; the program is a .js beside its .wasm, run by node (the runtime writes its output
+   with node's fs.writeSync: Emscripten's stdout would end a line at a NUL byte). *)
+let emscripten_flags = [ "-sSUPPORT_LONGJMP=wasm" ]
+
+let emscripten_link =
+  [ "-sSUPPORT_LONGJMP=wasm"; "-sALLOW_MEMORY_GROWTH=1"; "-sENVIRONMENT=node"; "-sEXIT_RUNTIME=1" ]
+
+type kind = Clang of string | Msvc of { cl : string; env : string array } | Emscripten of string
 
 type t = { kind : kind; name : string; debug : bool }
 
-let obj_ext t = match t.kind with Clang _ -> ".o" | Msvc _ -> ".obj"
+let obj_ext t = match t.kind with Clang _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
+
+let exe_ext t = match t.kind with Emscripten _ -> ".js" | Clang _ | Msvc _ -> ".exe"
 
 (* -- processes -------------------------------------------------------------------- *)
 
@@ -89,6 +99,17 @@ let clang ?(exe = "clang++") ~debug () =
   in
   { kind = Clang exe; name = "clang-" ^ major; debug }
 
+(* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
+let emscripten ~debug () =
+  let path = try Sys.getenv "PATH" with Not_found -> "" in
+  let exe = match find_on_path path "em++" with
+    | Some p -> p
+    | None -> (
+      match Sys.getenv_opt "EMSDK" with
+      | Some d when Sys.file_exists (Filename.concat d "upstream/emscripten/em++") -> Filename.concat d "upstream/emscripten/em++"
+      | _ -> failwith "em++ not found: source emsdk_env.sh first") in
+  { kind = Emscripten exe; name = "wasm"; debug }
+
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
   let vswhere = Filename.concat pf "Microsoft Visual Studio\\Installer\\vswhere.exe" in
@@ -140,6 +161,13 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src 
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
+  | Emscripten exe ->
+    (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
+    let debug = if t.debug then [ "-g" ] else [] in
+    let modules = ("-fprebuilt-module-path=" ^ bmi)
+                  :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
+    run_exn exe (clang_flags @ emscripten_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
+                 @ [ "-c"; src; "-o"; obj ])
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules = ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
@@ -149,5 +177,6 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src 
 let link t objs exe =
   match t.kind with
   | Clang c -> run_exn c ((if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
+  | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))

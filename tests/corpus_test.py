@@ -1,9 +1,10 @@
 """The corpus, compiled by snakehead, against CPython (specification 8).
 
-    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--snakehead PATH]
+    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--snakehead PATH]
 
 Builds every corpus program and tests/cases/* with `snakehead build` for each toolchain (default:
-clang++ on PATH, the clang 23 install if present, MSVC if found) and checks
+clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
+its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
 CPython's for the same arguments.
 """
@@ -60,6 +61,8 @@ def default_toolchains() -> list[str]:
                    "Microsoft Visual Studio", "Installer", "vswhere.exe")
     if vswhere.exists():
         out.append("msvc")
+    if shutil.which("em++"):
+        out.append("wasm")
     return out
 
 
@@ -71,7 +74,9 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     rows = ["| program | toolchain | stdout | exit status | exception |", "|---|---|---|---|---|"]
     ok = True
-    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")):
+    # stubgen reads C++ with clang: checked when a clang toolchain is tested
+    clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
+    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested else []:
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
         if r.returncode != 0:
             ok = False
@@ -88,7 +93,10 @@ def main() -> int:
                 sys.stderr.write(b.stdout + b.stderr)
                 continue
             exe = b.stdout.strip().splitlines()[-1]
-            r = run([exe, *pargs])
+            if exe.endswith(".js"):   # WebAssembly: node runs it
+                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
+            else:
+                r = run([exe, *pargs])
             same = (r.stdout == py.stdout, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr))
             ok = ok and all(same)

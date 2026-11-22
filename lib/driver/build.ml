@@ -62,7 +62,7 @@ let build_runtime (t : Toolchain.t) ~runtime ~dir =
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang). *)
 let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Project.stubspec list) =
-  let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Msvc _ -> failwith "stubgen needs clang (--cc clang)" in
+  let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir t.name in
   Toolchain.mkdir_p dir;
@@ -120,6 +120,6 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ~build_
     | None, Some m -> compile m (obj_of m)
     | None, None -> failwith "no main"
   in
-  let exe = Filename.concat dir (g.module_name ^ ".exe") in
+  let exe = Filename.concat dir (g.module_name ^ Toolchain.exe_ext t) in
   Toolchain.link t ((script :: main_obj :: host_interfaces) @ host_others @ runtime_objs) exe;
   exe

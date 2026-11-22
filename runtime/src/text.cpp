@@ -8,6 +8,9 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -83,10 +86,30 @@ std::string fixed(double v, int digits)
     return std::string(buf, r.ptr);
 }
 
+#if defined(__EMSCRIPTEN__)
+// Under node, the bytes as they are: Emscripten's stdout is line-based and ends a line at a
+// NUL byte, which a Python str may hold. Elsewhere (a browser) its line-based output.
+EM_JS(void, snakehead_write_bytes, (int fd, const char* data, int size), {
+    var bytes = HEAPU8.subarray(data, data + size);
+    if (typeof process !== 'undefined' && typeof require !== 'undefined') {
+        require('fs').writeSync(fd, Buffer.from(bytes));
+    } else {
+        var text = UTF8ArrayToString(bytes, 0, size);
+        if (text.endsWith('\n')) text = text.slice(0, -1);
+        (fd == 2 ? err : out)(text);
+    }
+});
+#endif
+
 void write_line(std::FILE* stream, const std::string& line)
 {
+#if defined(__EMSCRIPTEN__)
+    const std::string text = line + "\n";
+    snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
+#else
     std::fwrite(line.data(), 1, line.size(), stream);
     std::fputc('\n', stream);
+#endif
 }
 
 }  // namespace snakehead
