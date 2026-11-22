@@ -138,7 +138,7 @@ void wasm_location()
 
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it.
-bool cpp_line(std::string& file, unsigned long& line_number)
+bool cpp_line(void* address, std::string& file, unsigned long& line_number)
 {
 #if defined(_WIN32)
     static bool ready = false;
@@ -150,7 +150,7 @@ bool cpp_line(std::string& file, unsigned long& line_number)
     if (!ready)
         return false;
     // The return address is just after the call; step back into it.
-    const auto pc = reinterpret_cast<DWORD64>(ctx().fault.address) - 1;
+    const auto pc = reinterpret_cast<DWORD64>(address) - 1;
     // The check was inlined (into a guard's lambda, into the generated
     // function...): walk the inline frames from the innermost outward and take
     // the first one outside the runtime's own headers.
@@ -187,9 +187,9 @@ bool cpp_line(std::string& file, unsigned long& line_number)
     // runtime's own headers is the generated code. A development aid: the
     // symboliser must be installed and the program built with debug information.
     Dl_info info{};
-    if (dladdr(ctx().fault.address, &info) == 0 || info.dli_fname == nullptr)
+    if (dladdr(address, &info) == 0 || info.dli_fname == nullptr)
         return false;
-    const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(ctx().fault.address) -
+    const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(address) -
                                                         reinterpret_cast<std::uintptr_t>(info.dli_fbase) - 1);
     char command[2048];
     std::snprintf(command, sizeof command,
@@ -295,24 +295,16 @@ const char* base_name(const std::string& path)
 
 }  // namespace
 
-void fault_report(char* out, std::size_t size)
+// The traceback's frame for a return address in the generated code: the Python line (and
+// the C++ one) where debug information and the source map have them.
+std::string location_lines(void* address)
 {
-    const Context& c = ctx();
+    char out[1024];
     std::string file;
     unsigned long line = 0;
-#if defined(__EMSCRIPTEN__)
-    if (!wasm_file.empty()) {
-        std::snprintf(out, size,
-                      "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s: %s\n",
-                      wasm_file.c_str(), wasm_offset.c_str(), kind_name(c.fault.kind), c.fault.message);
-        return;
-    }
-#endif
-    if (!cpp_line(file, line)) {
-        std::snprintf(out, size,
-                      "Traceback (most recent call last):\n  at address %p (no debug information)\n%s: %s\n",
-                      c.fault.address, kind_name(c.fault.kind), c.fault.message);
-        return;
+    if (!cpp_line(address, file, line)) {
+        std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+        return out;
     }
     const char* name = base_name(file);
     for (const MapFile& m : source_map()) {
@@ -323,17 +315,28 @@ void fault_report(char* out, std::size_t size)
             if (r.cpp_line <= line)
                 best = &r;
         if (best != nullptr) {
-            std::snprintf(out, size,
-                          "Traceback (most recent call last):\n  File \"%s\", line %lu\n    %s\n"
-                          "  (generated C++: %s, line %lu)\n%s: %s\n",
-                          m.py_name.c_str(), best->py_line, best->text.c_str(), name, line,
-                          kind_name(c.fault.kind), c.fault.message);
-            return;
+            std::snprintf(out, sizeof out, "  File \"%s\", line %lu\n    %s\n  (generated C++: %s, line %lu)\n",
+                          m.py_name.c_str(), best->py_line, best->text.c_str(), name, line);
+            return out;
         }
     }
-    std::snprintf(out, size,
-                  "Traceback (most recent call last):\n  File \"%s\", line %lu (no source map)\n%s: %s\n",
-                  file.c_str(), line, kind_name(c.fault.kind), c.fault.message);
+    std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
+    return out;
+}
+
+void fault_report(char* out, std::size_t size)
+{
+    const Context& c = ctx();
+#if defined(__EMSCRIPTEN__)
+    if (!wasm_file.empty()) {
+        std::snprintf(out, size,
+                      "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s: %s\n",
+                      wasm_file.c_str(), wasm_offset.c_str(), kind_name(c.fault.kind), c.fault.message);
+        return;
+    }
+#endif
+    std::snprintf(out, size, "Traceback (most recent call last):\n%s%s: %s\n",
+                  location_lines(c.fault.address).c_str(), kind_name(c.fault.kind), c.fault.message);
 }
 
 namespace {
@@ -368,6 +371,21 @@ namespace {
 }
 
 }  // namespace
+
+void raise(BaseException* e)
+{
+    ctx().raised = e;
+    if (e->raised_at != nullptr)
+        return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
+#if defined(__EMSCRIPTEN__)
+    e->raised_at = e;   // marked as located
+    wasm_location();
+    std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
+    std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+#else
+    e->raised_at = SNAKEHEAD_RETURN_ADDRESS();
+#endif
+}
 
 void fault(FaultKind kind, const char* message)
 {
@@ -477,7 +495,17 @@ int run_main(void (*body)(), int argc, char** argv)
         return 1;
     }
     if (raised()) {
-        std::fprintf(stderr, "Traceback (most recent call last):\n%s\n", ctx().raised->type->name);
+        // an uncaught user exception: where it was first raised, as CPython's innermost frame
+        const BaseException* e = ctx().raised;
+        std::string where;
+#if defined(__EMSCRIPTEN__)
+        if (e->raised_in[0] != '\0')
+            where = std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
+#else
+        if (e->raised_at != nullptr)
+            where = location_lines(e->raised_at);
+#endif
+        std::fprintf(stderr, "Traceback (most recent call last):\n%s%s\n", where.c_str(), e->type->name);
         return 1;
     }
     return 0;

@@ -373,7 +373,10 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
         let simple = List.for_all (fun (s : stmt) ->
             match s.s with
             | SetField ({ e = Self; _ }, _, f, x) ->
-              let ok = not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) && not (checked_in_place x) in
+              (* a field of a base class is set in the body, after the base initialiser: it has
+                 no member initialiser here *)
+              let own = List.exists (fun g -> g.fname = f.fname) c.fields in
+              let ok = own && not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) && not (checked_in_place x) in
               Hashtbl.replace assigned f.fname ();
               ok && (constant_init x || not (reads_self x))
             | SuperInit | Pass | BaseInit _ -> true

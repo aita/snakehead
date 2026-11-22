@@ -474,13 +474,22 @@ private:
 
 struct BaseException : Object {
     static const Descriptor descriptor;
+    // where it was first raised, for the report if it is never caught: the return address
+    // of raise() (on WebAssembly, the generated function and wasm offset instead)
+    void* raised_at = nullptr;
+#if defined(__EMSCRIPTEN__)
+    char raised_in[96] = {};
+    char raised_offset[24] = {};
+#endif
 };
 
 struct Exception : BaseException {
     static const Descriptor descriptor;
 };
 
-inline void raise(BaseException* e) { ctx().raised = e; }
+// The exception is pending; its first raise is remembered (not inlined: the return address
+// is the raise statement in the generated code).
+SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
 
 template <class T>
