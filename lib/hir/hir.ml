@@ -59,6 +59,7 @@ and cls = {
   mutable decorators : loc list;  (** for the definition comment *)
   mutable doc : string option;
   mutable printed : bool;  (** printed or formatted somewhere: needs repr_() *)
+  mutable compared : bool;  (** a dataclass compared with ==: needs eq_() *)
   mutable host_export : bool;
 }
 
@@ -241,6 +242,8 @@ and sdesc =
   | With of expr * var option * meth * meth * stmt list  (** manager, as, __enter__, __exit__ *)
   | Yield of expr
   | SuperInit  (** super().__init__() of a built-in base: nothing to do *)
+  | BaseInit of meth * expr list * int list
+      (** super().__init__(args) of a user base class, first in __init__: the C++ base initialiser *)
 
 and handler = { htype : cls; hvar : var option; hbody : stmt list; hloc : loc }
 

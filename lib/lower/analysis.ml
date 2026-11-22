@@ -63,6 +63,7 @@ and stmt_level ~init (s : stmt) =
   | Raise _ -> Heap
   | Try _ | With _ -> Heap
   | Break | Continue | Pass | SuperInit -> Pure
+  | BaseInit (m, xs, _) -> List.fold_left (fun acc x -> max_level acc (e x)) (callee_level (Method m)) xs
 
 let compute_levels (m : module_) =
   Hashtbl.reset func_levels;
@@ -155,6 +156,7 @@ let own_vars (s : stmt) =
   | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> e o @ e x
   | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> e l @ e i @ e x
   | ExprStmt x | Yield x -> e x
+  | BaseInit (_, xs, _) -> List.concat_map e xs
   | If (c, _, _) | While (c, _) -> e c
   | ForRange (v, a, b, _, _) -> (v :: e a) @ e b
   | ForList (v, x, _) | ForIter (v, x, _) -> v :: e x

@@ -84,6 +84,7 @@ let exprs_of_stmt (s : stmt) =
   | ForList (_, x, _) | ForIter (_, x, _) -> [ x ]
   | Return x | Raise (x, _) -> Option.to_list x
   | With (m, _, _, _, _) -> [ m ]
+  | BaseInit (_, xs, _) -> xs
   | _ -> []
 
 (* The direct subexpressions of an expression, and the blocks a statement holds. *)
@@ -139,6 +140,7 @@ and stmt_raises (s : stmt) =
     let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
+  | BaseInit (m, _, _) -> union own m.mraises
   | _ -> own
 
 let rec block_faults body = List.exists stmt_faults body
@@ -152,6 +154,7 @@ and stmt_faults (s : stmt) =
   | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> block_faults b
   | Try (b, hs, o, f) -> block_faults b || List.exists (fun h -> block_faults h.hbody) hs || block_faults o || block_faults f
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
+  | BaseInit (m, _, _) -> m.mfaults
   | _ -> false
 
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
@@ -276,6 +279,7 @@ and stmt_unsafe (s : stmt) =
       | Try (b, hs, o, f) -> first_of block_unsafe ((b :: List.map (fun h -> h.hbody) hs) @ [ o; f ])
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
+      | BaseInit (m, _, _) -> meth_unsafe s.sloc m
       | _ -> None))
 
 (* The @realtime claims: each claimed function (and every override of a claimed
@@ -316,6 +320,7 @@ let run (m : module_) =
       List.iter e (sub_exprs x)
     in
     let rec st (s : stmt) =
+      (match s.s with BaseInit (m, _, _) -> acc := `M m :: !acc | _ -> ());
       List.iter e (exprs_of_stmt s);
       List.iter (List.iter st) (sub_blocks s)
     in

@@ -463,6 +463,12 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
+  | Compare (op, ({ ty = TClass c; _ } as a), b) when c.dataclass ->
+    (* the __eq__ @dataclass makes: eq_, field by field *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let eq = C.Call ((if c.value then C.Dot (ca, "eq_") else C.Arrow (ca, "eq_")), [ cb ]) in
+    (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
   | Compare (op, a, b) ->
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
@@ -833,8 +839,11 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         (* to_str has Int, double and bool overloads: an int literal or std::int64_t is passed as a snakehead::Int *)
         let a, k = List.hd kargs in
         C.Call (C.Id "snakehead::to_str", [ (if (List.hd args).ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a) ])
+      | ReprOf when (match (List.hd args).ty with TTuple _ -> true | _ -> false) ->
+        (* a tuple: the runtime's (argument-dependent lookup would look in std only) *)
+        C.Call (C.Id "snakehead::str", [ C.Call (C.Id "snakehead::repr_text", cargs) ])
       | ReprOf when (List.hd args).ty <> TStr ->
-        (* an Enum member: its repr_text, found next to it *)
+        (* an Enum member: its repr_text, found next to it; an object: its repr_ *)
         C.Call (C.Id "snakehead::str", [ C.Call (C.Id "repr_text", cargs) ])
       | ReprOf -> call "snakehead::repr"
       | Ord -> call "snakehead::ord"
@@ -938,7 +947,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   decls_before
   @
   match s.s with
-  | Pass | SuperInit -> []
+  | Pass | SuperInit | BaseInit _ -> []   (* BaseInit: the constructor's base initialiser *)
   | Assign (v, x) ->
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in

@@ -308,11 +308,35 @@ let repr_method (c : cls) : C.member =
         (match f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
+         (* an object field: its repr_ called here (inside a member, the runtime's to_text
+            for objects is not chosen with modules) *)
+         | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])
+         | TClass _ -> C.Call (C.Arrow (v, "repr_"), [])
+         | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
          | _ -> v) ]) c.fields) in
   let parts = parts @ [ C.Id (c_string ")") ] in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = " const"; inits = []; body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
             fsrc = None; prefix = "" }
+
+(* The __eq__ @dataclass makes, for ==: the same object, or field by field (an object first,
+   so that a nan field equals itself, as CPython's identity check gives). *)
+let eq_method (c : cls) : C.member =
+  let other f = if c.value then C.Dot (C.Id "other", f) else C.Arrow (C.Id "other", f) in
+  let field_eq f =
+    let n = Semantic.Names.cpp f.fname in
+    match f.fty with
+    | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other n ])
+    | TClass _ -> C.Call (C.Arrow (C.Id n, "eq_"), [ other n ])
+    | _ -> C.Bin ("==", C.Id n, other n) in
+  let fields = match List.map field_eq c.fields with
+    | [] -> C.Id "true"
+    | e :: rest -> List.fold_left (fun acc x -> C.Bin ("&&", acc, x)) e rest in
+  let body = if c.value then fields else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id "other"), fields) in
+  let cn = Semantic.Names.cpp c.cname in
+  C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
+            params = [ (if c.value then "const " ^ cn ^ "& other" else "const " ^ cn ^ "* other") ];
+            qual = " const"; inits = []; body = [ C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
 
 let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   let comment = header_comment src ~decorators:c.decorators c.cloc @ doc_comment c.doc in
@@ -337,9 +361,22 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
               let ok = not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) && not (checked_in_place x) in
               Hashtbl.replace assigned f.fname ();
               ok && (constant_init x || not (reads_self x))
-            | SuperInit | Pass -> true
+            | SuperInit | Pass | BaseInit _ -> true
             | _ -> false) init.mbody in
-        let inits = ref [] and body = ref [] in
+        (* super().__init__(args): the base initialiser, before the fields; its arguments are
+           the parameters' values, as nothing else of the object exists yet *)
+        let base_init = List.find_map (fun (s : stmt) ->
+            match s.s with
+            | BaseInit (bm, xs, _) ->
+              let args = List.map (fun (x : expr) ->
+                  if reads_self x || An.has_raising_call x || checked_in_place x then
+                    Syntax.Diag.error x.loc "super().__init__ arguments that use self or can raise are not supported yet";
+                  let pre, ce = lexpr fx top_sx x in
+                  if pre <> [] then Syntax.Diag.error x.loc "this super().__init__ argument is not supported yet";
+                  Cppgen.Emit.expr ce) xs in
+              Some (Semantic.Names.cpp bm.mcls.cname, C.Id (String.concat ", " args))
+            | _ -> None) init.mbody in
+        let inits = ref (Option.to_list base_init) and body = ref [] in
         if simple then
           List.iter (fun (s : stmt) ->
               match s.s with
@@ -378,7 +415,8 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
           match c.base with
           | Some b when (not b.cbuiltin) && b.chost = None && Semantic.Check.ctor_params c <> [] -> [ C.MBlank; C.MText (let n = Semantic.Names.cpp b.cname in Printf.sprintf "using %s::%s;" n n) ]
           | _ -> []))
-    @ (if c.printed then [ C.MBlank; repr_method c ] else [])
+    @ (if c.printed && find_method c "__repr__" = None then [ C.MBlank; repr_method c ] else [])
+    @ (if c.compared then [ C.MBlank; eq_method c ] else [])
     @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
   in
   let base = match c.base with

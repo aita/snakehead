@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <utility>
 #endif
 
 #include "core.hpp"
@@ -187,12 +189,49 @@ auto to_text(T* object) -> decltype(object->repr_(), std::string())
     return object->repr_().text();
 }
 
+// a frozen value dataclass: a struct with its repr_
+template <class T>
+auto to_text(const T& value) -> decltype(value.repr_(), std::string())
+{
+    return value.repr_().text();
+}
+
+// tuples, as (1, 'a') and a 1-tuple as (1,); declared before repr_text, which finds them for
+// elements (argument-dependent lookup would look in std only)
+template <class A, class B>
+std::string to_text(const std::pair<A, B>& p);
+template <class... Ts>
+std::string to_text(const std::tuple<Ts...>& t);
+
 // An element as a container shows it: strs by repr, everything else as print does.
 inline std::string repr_text(const str& s) { return repr(s).text(); }
 template <class T>
 std::string repr_text(const T& v)
 {
     return to_text(v);
+}
+
+template <class A, class B>
+std::string to_text(const std::pair<A, B>& p)
+{
+    std::string out = "(";
+    out += repr_text(p.first);
+    out += ", ";
+    out += repr_text(p.second);
+    out += ")";
+    return out;
+}
+
+template <class... Ts>
+std::string to_text(const std::tuple<Ts...>& t)
+{
+    std::string out = "(";
+    bool first = true;
+    std::apply([&](const auto&... xs) { ((out += (first ? "" : ", "), out += repr_text(xs), first = false), ...); }, t);
+    if (sizeof...(Ts) == 1)
+        out += ",";
+    out += ")";
+    return out;
 }
 
 // print([1, 'a'])

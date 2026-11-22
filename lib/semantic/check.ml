@@ -283,16 +283,21 @@ let printable_check (loc : A.loc) (t : ty) =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TEnum _ -> true
     | TFixed k -> k <> U32   (* the runtime has no text for an unsigned 32-bit element yet *)
-    | TClass c when c.dataclass && not c.value ->
+    | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when c.dataclass ->
       c.printed <- true;
       List.for_all (fun f -> ok f.fty) c.fields
+    | TTuple ts -> List.for_all ok ts
     | TList t -> ok t
     | TDict (k, v) -> ok k && ok v
     | TSet _ -> false   (* its order is CPython's hash order *)
     | _ -> false
   in
   (* a union only at the top: its text is chosen by the member it holds *)
-  let ok_top = function TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts | t -> ok t in
+  let ok_top = function
+    | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
+    | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    | t -> ok t in
   if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
 
 let call_builtin_ b ty loc args order = mk (Call (Builtin b, args, order)) ty loc
@@ -460,12 +465,12 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         let v' = check_expr fs v in
         (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
         let v' = match v'.ty with
-          | TStr | TEnum _ | TUnion _ when conv = 114 -> call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+          | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check v.loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
           | _ -> v' in
         match spec with
         | None ->
           printable_check v.loc v'.ty;
-          FValue v'
+          FValue (via_str v')
         | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ }
           when String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f'
                && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub s 1 (String.length s - 2)) ->
@@ -682,6 +687,14 @@ and check_compare fs loc (a : A.expr) ops cs =
         | _ -> ()) ops;
     let xs = List.map (check_expr fs) (a :: cs) in
     match (ops, xs) with
+    | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass ->
+      if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+      if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
+      let rec mark (t : ty) = match t with
+        | TClass k when k.dataclass -> k.compared <- true; List.iter (fun f -> mark f.fty) k.fields
+        | _ -> () in
+      mark x.ty;
+      mk (Compare (op, x, y)) TBool loc
     | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum _; _ } as x); y ] ->
       if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
       (* members are singletons: identity is equality *)
@@ -792,7 +805,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
           | Some "file", A.Attribute ({ desc = A.Name "sys"; _ }, "stderr") -> stderr := true
           | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
           | None, _ -> error k.kloc "** arguments are not supported") kws;
-      let xs = List.map (fun a -> let x = check_expr fs a in printable_check a.A.loc x.ty; x) args in
+      let xs = List.map (fun a -> let x = check_expr fs a in printable_check a.A.loc x.ty; via_str x) args in
       call_builtin (Print !stderr) TNone loc xs
     | "len" when (match args with [ a ] -> enum_named fs a <> None | _ -> false) && kws = [] ->
       let en = Option.get (enum_named fs (List.hd args)) in
@@ -828,12 +841,15 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | [ ({ ty = TStr; _ } as x) ] -> x
       | [ ({ ty = TInt | TFloat | TBool | TEnum _; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
       | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin StrOf TStr loc [ x ]
+      | [ ({ ty = TClass c; _ } as x) ] when find_method c "__str__" <> None -> via_str x
+      | [ ({ ty = TClass _ | TTuple _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
       | [ x ] -> error loc "str() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
     | "repr" -> (
       match simple_args fs loc n args kws 1 with
       | [ ({ ty = TStr | TEnum _; _ } as x) ] -> call_builtin ReprOf TStr loc [ x ]
       | [ ({ ty = TUnion _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
+      | [ ({ ty = TClass _ | TTuple _; _ } as x) ] -> printable_check loc x.ty; call_builtin ReprOf TStr loc [ x ]
       | [ ({ ty = TInt | TFloat | TBool; _ } as x) ] -> call_builtin StrOf TStr loc [ x ]
       | [ x ] -> error loc "repr() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
@@ -1049,6 +1065,22 @@ and sort_reverse fs loc (kws : A.keyword list) =
   | [ { arg = Some "reverse"; value = { desc = A.Constant (A.Bool b); _ }; _ } ] -> mk (Bool b) TBool loc
   | [ { arg = Some "reverse"; value; _ } ] -> expect_ty value.loc ~target:TBool (check_expr fs value)
   | _ -> error loc "sorting takes only reverse=... here"
+
+(* A value as print and str() show it: through its class's __str__ where it has one. *)
+and via_str (x : expr) =
+  match x.ty with
+  | TClass c -> (
+    match find_method c "__str__" with
+    | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr x.loc
+    | None -> x)
+  | _ -> x
+
+(* == between dataclasses compares their fields, as the __eq__ @dataclass makes: fields of
+   types the generated code compares as CPython does. *)
+and eq_comparable = function
+  | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
+  | TClass c -> c.dataclass && List.for_all (fun f -> eq_comparable f.fty) c.fields
+  | _ -> false
 
 (* A call of a function value: positional arguments only. *)
 and call_value fs loc (c : expr) (args : A.expr list) kws =
@@ -1273,12 +1305,19 @@ and check_stmt fs (st : A.stmt) : stmt list =
     let x = expect_ty e.loc ~target:(match res.vty with TList t -> t | t -> t) x in
     pre @ one (ExprStmt (mk (Call (Builtin Append, [ mk (Local res) res.vty loc; x ], [ 0; 1 ])) TNone loc)))
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
-  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, [], []); _ } ->
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, args, kws); _ } -> (
     if not fs.in_init then error loc "super().__init__() is supported only in __init__";
-    (match fs.self_cls with
-     | Some { base = Some b; _ } when not b.cbuiltin && b.chost = None -> error loc "calling a user base class's __init__ is not supported yet"
-     | _ -> ());
-    one SuperInit
+    match fs.self_cls with
+    | Some { base = Some b; _ } when not b.cbuiltin && b.chost = None -> (
+      (* a user base class's __init__: the C++ base initialiser (it is the first statement) *)
+      match find_method b "__init__" with
+      | Some m ->
+        let xs, order = bind_args fs loc m.msig.params args kws in
+        one (BaseInit (m, xs, order))
+      | None -> if args <> [] || kws <> [] then error loc "%s has no __init__ taking arguments" b.cname; one SuperInit)
+    | _ ->
+      if args <> [] || kws <> [] then error loc "super().__init__() of a built-in or host base takes no arguments here";
+      one SuperInit)
   | A.Expr { desc = A.Yield v; _ } -> (
     match fs.gen_elt with
     | None -> error loc "yield outside a generator"
@@ -1972,7 +2011,7 @@ let is_main_guard (s : A.stmt) =
 let builtin_class name base =
   { cname = name; cloc = A.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; host_export = false }
+    printed = false; compared = false; host_export = false }
 
 (* -- host API stubs (.pyi from snakehead stubgen) -------------------------------------- *)
 
@@ -2322,7 +2361,11 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
             let mrealtime = realtime_claim menv "method" f.decorators in
             let msig = signature ~loc:s.sloc menv f ~is_method:true in
             if contains_yield f.body then error s.sloc "generator methods are not supported yet";
-            if cls.dataclass && List.mem f.fname [ "__post_init__"; "__str__"; "__repr__"; "__eq__"; "__hash__" ] then
+            if List.mem f.fname [ "__str__"; "__repr__" ] && (msig.params <> [] || msig.ret <> TStr) then
+              error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
+            if List.mem f.fname [ "__str__"; "__repr__" ] && cls.frozen then
+              error s.sloc "%s in a frozen dataclass is not supported yet" f.fname;
+            if cls.dataclass && List.mem f.fname [ "__post_init__"; "__eq__"; "__hash__" ] then
               error s.sloc "%s in a dataclass is not supported yet" f.fname;
             if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
               error s.sloc "__init__ must be annotated -> None";
@@ -2346,9 +2389,21 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         if find_method cls "__init__" <> None then error cls.cloc "a dataclass with its own __init__ is not supported"
       end;
       (match cls.base with
-       | Some b when b.chost = None && not b.cbuiltin ->
-         if List.exists (fun m -> m.mname = "__init__") cls.methods && find_method b "__init__" <> None then
-           error cls.cloc "%s has its own __init__ and so does its base %s: calling the base's __init__ is not supported yet" cls.cname b.cname
+       | Some b when b.chost = None && not b.cbuiltin -> (
+         (* the base's __init__ is called first, as the C++ base initialiser *)
+         match (List.find_opt (fun m -> m.mname = "__init__") cls.methods, find_method b "__init__") with
+         | Some own, Some _ ->
+           let first = List.find_opt (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _); _ } -> false | _ -> true) own.mast.body in
+           (match first with
+            | Some { s = A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, _, _); _ }; _ } -> ()
+            | _ -> error own.mloc "%s.__init__ must call super().__init__(...) first, as %s has an __init__" cls.cname b.cname);
+           List.iteri (fun i (st : A.stmt) ->
+               match st.s with
+               | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, _, _); _ }
+                 when (match first with Some f -> f != st | None -> true) && i > 0 ->
+                 error st.sloc "super().__init__(...) only as the first statement is supported"
+               | _ -> ()) own.mast.body
+         | _ -> ())
        | _ -> ())) classes;
   List.iter (fun (cls, _, _) -> match cls.base with
       | Some b when not b.cbuiltin && (cls.dataclass || b.dataclass) -> error cls.cloc "dataclass inheritance is not supported yet"
