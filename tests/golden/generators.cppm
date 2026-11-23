@@ -326,7 +326,7 @@ struct shifted : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int s;
-    squares* squares_1;
+    squares* squares_1 = nullptr;
     int state = 0;
 
     explicit shifted(snakehead::Int n) : n(n) {}
@@ -367,7 +367,7 @@ struct positives : snakehead::Object {
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
     snakehead::Int y;
-    Stop* e;
+    Stop* e = nullptr;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     bool continuing;
@@ -508,21 +508,53 @@ struct guarded : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
-    Stop* e;
+    Stop* e = nullptr;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     snakehead::Int check_1;
     int state = 0;
     int tstate_1 = 0;
-    bool yielded_1 = false;
-    bool in_try_1 = false;
+    snakehead::BaseException* held_1 = nullptr;
+    int tstate_2 = 0;
 
     explicit guarded(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
-    // L106: try: (the body, to the next yield; false when it ends)
-    bool try_1(snakehead::Int& out)
+    // L106: try (finally): the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Int& out)
     {
         switch (tstate_1) {
+        case 0:
+        case 1:;
+            if (body_2(out)) {
+                tstate_1 = 1;
+                return true;
+            }
+            if (snakehead::raised_is<Stop>()) {
+                // L109: except Stop as e:
+                e = snakehead::take_raised<Stop>();
+                snakehead::print("stopped", e->code);
+            } else if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            } else {
+                // else:
+                snakehead::print("all done");
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // L106: finally: (when a fault unwinds the try)
+    void finally_1()
+    {
+        snakehead::print("finally");
+    }
+
+    // L106: try (except): the body, to its next yield (false when it ends)
+    bool body_2(snakehead::Int& out)
+    {
+        switch (tstate_2) {
         case 0:
             x_seq_1 = xs;
             x_it_1 = x_seq_1.begin();
@@ -532,61 +564,40 @@ struct guarded : snakehead::Object {
                 // L108: yield check(x)
                 check_1 = check(x);
                 if (snakehead::raised()) {
-                    tstate_1 = 0;
+                    tstate_2 = 0;
                     return false;
                 }
                 out = check_1;
-                tstate_1 = 1;
+                tstate_2 = 1;
                 return true;
             case 1:;
+                if (snakehead::raised()) {
+                    tstate_2 = 0;
+                    return false;
+                }
             }
         }
-        tstate_1 = 0;
+        tstate_2 = 0;
         return false;
     }
 
-    // L106: finally:
-    void finally_1()
-    {
-        in_try_1 = false;
-        snakehead::print("finally");
-    }
-
     // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
     bool next(snakehead::Int& out)
     {
-        switch (state) {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
         case 0:
             // L106: try:
-            //           for x in xs:
-            //               yield check(x)
-            //       except Stop as e:
-            //           print("stopped", e.code)
-            //       else:
-            //           print("all done")
-            //       finally:
-            //           print("finally")
-            in_try_1 = true;
         case 1:;
-            yielded_1 = false;
-            snakehead::finally_on_fault([&] { yielded_1 = try_1(out); }, [&] { finally_1(); });
-            if (yielded_1) {
+            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
                 state = 1;
                 return true;
             }
-            snakehead::try_(
-                [&] {
-                },
-                snakehead::except<Stop>([&](Stop* e) {
-                    snakehead::print("stopped", e->code);
-                }),
-                snakehead::otherwise([&] {
-                    snakehead::print("all done");
-                }),
-                snakehead::finally([&] {
-                    finally_1();
-                }));
-            if (snakehead::raised()) {
+            held_1 = snakehead::take_raised();
+            finally_1();
+            if (snakehead::after_finally(held_1)) {
                 state = -1;
                 return false;
             }
@@ -595,18 +606,21 @@ struct guarded : snakehead::Object {
             state = 2;
             return true;
         case 2:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
         }
         state = -1;
         return false;
     }
 
-    // What CPython does when a loop lets go of the generator: a generator suspended
-    // inside a try runs its finally.
+    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
+    // raised where it is suspended (each yield checks for it), runs its finally clauses
+    // and __exit__ calls.
     void close()
     {
-        if (in_try_1)
-            finally_1();
-        state = -1;
+        snakehead::close_generator(this);
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -619,8 +633,8 @@ struct guarded : snakehead::Object {
         snakehead::trace(t, this->check_1);
         snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->yielded_1);
-        snakehead::trace(t, this->in_try_1);
+        snakehead::trace(t, this->held_1);
+        snakehead::trace(t, this->tstate_2);
     }
 };
 const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
@@ -637,12 +651,11 @@ struct caught : snakehead::Object {
     snakehead::Int check_1;
     int state = 0;
     int tstate_1 = 0;
-    bool yielded_1 = false;
 
     explicit caught(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
-    // L120: try: (the body, to the next yield; false when it ends)
-    bool try_1(snakehead::Int& out)
+    // L120: try (except): the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Int& out)
     {
         switch (tstate_1) {
         case 0:
@@ -679,25 +692,16 @@ struct caught : snakehead::Object {
         case 0:
             snakehead::print("start");
             // L120: try:
-            //           yield 1
-            //           for x in xs:
-            //               yield check(x)
-            //       except Stop:
-            //           print("caught")
         case 1:;
-            yielded_1 = false;
-            yielded_1 = try_1(out);
-            if (yielded_1) {
+            if (body_1(out)) {
                 state = 1;
                 return true;
             }
-            snakehead::try_(
-                [&] {
-                },
-                snakehead::except<Stop>([&](Stop*) {
-                    snakehead::print("caught");
-                }));
-            if (snakehead::raised()) {
+            if (snakehead::raised_is<Stop>()) {
+                // L124: except Stop:
+                snakehead::take_raised();
+                snakehead::print("caught");
+            } else if (snakehead::raised()) {
                 state = -1;
                 return false;
             }
@@ -720,7 +724,6 @@ struct caught : snakehead::Object {
         snakehead::trace(t, this->check_1);
         snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->yielded_1);
     }
 };
 const snakehead::Descriptor caught::descriptor{"caught", nullptr, sizeof(caught),
@@ -732,7 +735,7 @@ struct scoped : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     std::int64_t i = 0;
-    Scope* sc;
+    Scope* sc = nullptr;
     snakehead::Int v;
     int state = 0;
 

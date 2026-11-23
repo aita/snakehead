@@ -1138,6 +1138,13 @@ struct Exception : BaseException {
     static const Descriptor descriptor;
 };
 
+// Raised into a generator where it is suspended when it is closed (close_generator): it
+// runs the generator's finally clauses and __exit__ calls, and only `except BaseException`
+// catches it.
+struct GeneratorExit : BaseException {
+    static const Descriptor descriptor;
+};
+
 // The exception is pending; its first raise is remembered (not inlined: the return address
 // is the raise statement in the generated code).
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
@@ -1299,12 +1306,14 @@ SNAKEHEAD_NOINLINE void finally_on_unwind(Body&& body, Cleanup&& cleanup)
     }
 }
 
-// A generator's resumption inside a `try` with except clauses and a finally: body()
-// runs the stretch up to the next yield; cleanup() (the finally) runs here only
-// after a fault, which then goes on outward. A user exception stays pending for
-// the except clauses, which run after it, and the finally after them.
+// A generator's resumption inside a region whose body has a yield (a try, a with, or a for
+// loop over a generator that closes): body() runs the region's body to its next yield and
+// returns true there, or false when the body ended (normally, by return, break or continue,
+// or with a user exception pending, which the generator acts on after this). cleanup() (the
+// finally, __exit__, the inner generator's close()) runs here only if a fault unwinds the
+// body, which then goes on outward.
 template <class Body, class Cleanup>
-SNAKEHEAD_NOINLINE void finally_on_fault(Body&& body, Cleanup&& cleanup)
+SNAKEHEAD_NOINLINE bool cleanup_on_fault(Body&& body, Cleanup&& cleanup)
 {
     Recovery r;
     if (setjmp(r.jump) != 0) {
@@ -1312,13 +1321,75 @@ SNAKEHEAD_NOINLINE void finally_on_fault(Body&& body, Cleanup&& cleanup)
         refault();
     }
     push_recovery(&r);
-    body();
+    const bool yielded = body();
     pop_recovery(&r);
+    return yielded;
+}
+
+// After a generator's finally, which ran with the exception leaving its try taken into
+// `held`: that exception is pending again, unless the finally raised its own. True when an
+// exception is pending.
+inline bool after_finally(BaseException*& held)
+{
+    if (held != nullptr && !raised())
+        raise(held);
+    held = nullptr;
+    return raised();
+}
+
+// The end of a generator's with block whose body has a yield: __exit__ gets the exception
+// leaving the block (pending, or nullptr), and its true return suppresses it. True when an
+// exception is pending.
+template <class Manager>
+bool exit_with(Manager* manager)
+{
+    BaseException* pending = take_raised();
+    const bool suppress = manager->exit_(pending);
+    if (pending != nullptr && !suppress && !raised())
+        raise(pending);
+    return raised();
 }
 
 // The iterator a generator keeps in a field while it loops over a container.
 template <class C>
 using iterator_of = decltype(std::declval<C&>().begin());
+
+namespace detail {
+
+template <class G, class T>
+T next_value(bool (G::*)(T&));   // the type a generator's next() yields
+
+// close() left an exception (e), or the generator yielded instead of finishing (e null):
+// reported as CPython reports an exception in a dropped generator's close(), then dropped.
+SNAKEHEAD_COLD void close_ignored(const char* generator, BaseException* e);
+
+}  // namespace detail
+
+// What CPython does when a for loop lets go of a generator before it finished (break,
+// return, an exception or a fault leaving the loop): the generator is dropped, and its
+// close() raises GeneratorExit where it is suspended, so its finally clauses and __exit__
+// calls run. An exception they leave, or a yield instead of finishing, is reported as
+// "Exception ignored" and dropped, as CPython does; an exception pending when the loop was
+// left stays pending. A generator that has not started, or has finished, is only marked
+// finished.
+template <class G>
+void close_generator(G* g)
+{
+    if (g->state <= 0) {
+        g->state = -1;
+        return;
+    }
+    BaseException* pending = take_raised();
+    raise(make<GeneratorExit>());
+    decltype(detail::next_value(&G::next)) out{};
+    const bool yielded = g->next(out);
+    g->state = -1;
+    if (yielded)
+        detail::close_ignored(G::descriptor.name, nullptr);
+    else if (raised() && !raised_is<GeneratorExit>())
+        detail::close_ignored(G::descriptor.name, ctx().raised);
+    ctx().raised = pending;
+}
 
 // with manager as value: body(value)
 // __exit__ gets the user exception leaving the block, or nullptr (also for a

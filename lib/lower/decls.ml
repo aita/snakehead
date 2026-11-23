@@ -167,18 +167,11 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
 (* A generator: a heap object whose next() is a switch-based state machine. *)
 let lower_generator (m : module_) src (f : func) : C.decl list =
   let elt = Option.get f.generator in
-  let g = { next_state = 0; state_var = "state"; exit_value = "-1"; tries = 0; extra = [];
-            closers = []; elt_ty = cty elt } in
+  let closes = gen_closes f in
+  let shared = { regions = 0; members = []; closes; elt_ty = cty elt } in
+  let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
   let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
-  List.iter (fun (s : stmt) ->
-      let rec bad (s : stmt) =
-        match s.s with
-        | With (_, _, _, _, b) when has_yield b ->
-          Syntax.Diag.error s.sloc "a with block around a yield in a generator is not supported yet"
-        | _ -> List.iter (List.iter bad) (An.blocks_of s)
-      in
-      bad s) f.body;
   let body = lblock fx top_sx f.body in
   (* temporaries become fields too: next() resumes by jumping into the middle of
      its body, past where they would be declared *)
@@ -202,25 +195,30 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
         | _ -> [ x ]) xs
   in
   let body = hoist body in
-  (* the try bodies' own machines need the same treatment *)
-  let extra = List.map (function
-      | C.MFunc fn -> C.MFunc { fn with body = hoist fn.body }
-      | m -> m) g.extra in
+  (* the regions' members, by region: their bodies are machines too, which need the same
+     treatment *)
+  let extra = List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) shared.members
+              |> List.map (fun (_, mem, machine) ->
+                  match mem with
+                  | C.MFunc fn when machine -> C.MFunc { fn with body = hoist fn.body }
+                  | mem -> mem) in
+  let extra_fields = List.filter (function C.MField _ -> true | _ -> false) extra in
+  let extra_funcs = List.concat_map (function C.MField _ -> [] | mem -> [ C.MBlank; mem ]) extra in
   let close =
-    if g.closers = [] then []
+    if not closes then []
     else
       [ C.MBlank;
-        C.MFunc { comment = [ "What CPython does when a loop lets go of the generator: a generator suspended";
-                              "inside a try runs its finally." ];
+        C.MFunc { comment = [ "What CPython does when a for loop lets go of the generator early: GeneratorExit,";
+                              "raised where it is suspended (each yield checks for it), runs its finally clauses";
+                              "and __exit__ calls." ];
                   ret = "void"; name = "close"; params = []; qual = ""; inits = []; prefix = ""; fsrc = None;
-                  body = List.map (fun (flag, fin) -> C.s (C.Check (C.Id flag, C.s (C.ExprS (C.Call (C.Id fin, [])))))) g.closers
-                         @ [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] } ]
+                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id "this" ]))) ] } ]
   in
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = Semantic.Names.cpp f.name in
-  List.iter (fun (v : var) -> if v.cname_ = gname || v.cname_ = "next" then
+  List.iter (fun (v : var) -> if v.cname_ = gname || v.cname_ = "next" || v.cname_ = "close" then
                 Syntax.Diag.error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname) (locals @ pvars);
   let fields =
     List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
@@ -231,23 +229,37 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
     @ [ C.MField ("int", "state", C.Eq (C.Id "0")) ]
   in
+  (* the collector traces a generator from when it is made, and its cell is not cleared:
+     a pointer field holds null until the body assigns it *)
+  let null_init = List.map (function
+      | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
+      | mem -> mem) in
+  let fields = null_init fields and extra_fields = null_init extra_fields in
   let ctor = { C.comment = []; ret = ""; name = gname; params = List.map (fun p -> param_decl p) f.fsig.params;
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
-  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ]; ret = "bool";
-               name = "next"; params = [ cty elt ^ "& out" ]; qual = ""; inits = [];
-               body = [ C.s (C.Switch (C.Id "state", C.s (C.Case "case 0:") :: body));
-                        C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
-                        C.s (C.Return (Some (C.Id "false"))) ];
+  (* a generator that closes is finished while it runs: a fault leaves it so, and close()
+     then does nothing *)
+  let start, switch_on =
+    if closes then
+      ([ C.s (C.Decl ("const int", "resume", C.Eq (C.Id "state")));
+         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ], "resume")
+    else ([], "state") in
+  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ]
+                           @ (if closes then [ "It is marked finished while it runs: a fault leaves it so." ] else []);
+               ret = "bool"; name = "next"; params = [ cty elt ^ "& out" ]; qual = ""; inits = [];
+               body = start @ [ C.s (C.Switch (C.Id switch_on, C.s (C.Case "case 0:") :: body));
+                                C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
+                                C.s (C.Return (Some (C.Id "false"))) ];
                fsrc = None; prefix = "" } in
   let comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc
                 @ [ "A generator: a state machine on the heap; `state` says where next() resumes." ] in
   [ C.DStruct (comment, gname, Some "snakehead::Object",
-               (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ List.filter (function C.MField _ -> true | _ -> false) extra)
+               (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ extra_fields)
                @ [ C.MBlank; C.MFunc ctor ]
-               @ List.filter (function C.MField _ -> false | _ -> true) extra
+               @ extra_funcs
                @ [ C.MBlank; C.MFunc next ] @ close
-               @ [ C.MBlank; trace_method (fields @ List.filter (function C.MField _ -> true | _ -> false) extra) ],
+               @ [ C.MBlank; trace_method (fields @ extra_fields) ],
                Some (def_id m f.floc_));
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)

@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file jump_cancelled.cppm jump_cancelled.py
+24 7 class Stop(Exception):
+34 15 def gen() -> Iterator[int]:
+52 18 try:
+77 19 yield i
+85 20 return
+96 22 fail()
+109 16 for i in range(2):
+112 17 try:
+120 24 print("caught", i)
+121 17 try:
+131 25 yield 5
+167 28 def gen_continue() -> Iterator[int]:
+185 31 try:
+210 32 yield i
+218 33 if i < 5:
+219 34 continue
+231 36 fail()
+244 29 for i in range(2):
+248 30 try:
+256 38 print("continue caught", i)
+257 30 try:
+264 39 yield i * 10
+300 11 def fail() -> None:
+303 12 raise Stop()
+307 42 def plain() -> int:
+311 43 for i in range(2):
+312 44 try:
+314 45 try:
+316 46 if i < 5:
+317 47 return i
+323 49 fail()
+327 45 try:
+334 51 print("plain caught", i)
+336 44 try:
+339 52 return 7
+343 55 def loop_break() -> int:
+345 56 n = 0
+346 57 for i in range(3):
+348 58 try:
+350 59 try:
+352 60 n += 1
+353 61 if i < 5:
+354 62 break
+359 64 fail()
+363 59 try:
+370 66 print("break caught", i)
+372 58 try:
+375 67 return n
+379 70 def main() -> None:
+382 71 for g in gen():
+386 72 print("gen", g)
+392 73 for g in gen_continue():
+396 74 print("gen_continue", g)
+402 75 print("plain", plain())
+403 76 print("loop_break", loop_break())

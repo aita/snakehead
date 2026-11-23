@@ -1,0 +1,19 @@
+Stop.__init__: realtime
+Scope.__init__: realtime
+Scope.__enter__: realtime
+Scope.__exit__: realtime
+check: may raise Stop; not realtime: line 37 raises Stop, which allocates the exception
+nested: may raise Stop; not realtime: line 41 is a generator, whose call allocates its frame
+nested_except: may fault; not realtime: line 54 is a generator, whose call allocates its frame
+scoped: may raise Stop; not realtime: line 70 is a generator, whose call allocates its frame
+in_clauses: not realtime: line 80 is a generator, whose call allocates its frame
+raising_finally: may raise Stop; not realtime: line 94 is a generator, whose call allocates its frame
+broad: may raise BaseException; not realtime: line 102 is a generator, whose call allocates its frame
+jumps: may fault; not realtime: line 112 is a generator, whose call allocates its frame
+clause_jumps: may fault; not realtime: line 127 is a generator, whose call allocates its frame
+with_jumps: may fault; not realtime: line 145 is a generator, whose call allocates its frame
+inner: not realtime: line 154 is a generator, whose call allocates its frame
+outer: may fault; not realtime: line 163 is a generator, whose call allocates its frame
+drain: may fault; not realtime: line 175 is a generator, whose call allocates its frame
+deep: may fault; not realtime: line 188 is a generator, whose call allocates its frame
+main: may raise Stop, BaseException; may fault; not realtime: line 194 allocates a list

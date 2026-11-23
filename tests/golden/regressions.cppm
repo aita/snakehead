@@ -200,6 +200,8 @@ void else_after_jumps()
                 }
             },
             snakehead::except<Stop>([&](Stop*) {
+                breaking = false;
+                continuing = false;
             }),
             snakehead::otherwise([&] {
                 if (breaking || continuing)

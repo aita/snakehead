@@ -215,7 +215,7 @@ sequenceDiagram
 - **A5.** A script subclass of a host class inherits its `finalize` and trace function.
 - **A6.** `__del__` and `weakref` are rejected, in subclasses of host classes too. Resources are released by `__exit__`.
 - **A7.** No new RAII helper. Generated code uses `with_` and `try_`, whose cleanups run on a fault too; host code never has a frame jumped over (I3), so ordinary C++ RAII is fine there.
-- **A8.** A generator suspended inside `try`/`finally` or `with` and dropped unfinished is collected without running its `finally`: a documented difference from CPython. A `for` loop left early still calls `close()`.
+- **A8.** A generator suspended inside `try`/`finally` or `with` and dropped unfinished is collected without running its `finally`: a documented difference from CPython. A `for` loop left early still calls `close()`, as CPython does when the loop drops the generator (7.4).
 
 **Calling host C++**
 
@@ -290,7 +290,8 @@ flowchart TD
 ### 7.4 Generators
 
 - **[Decided]** A generator is a heap object; its locals become fields and `next(out)` returns `false` when it is finished. The body is cut at each `yield` into blocks; `next()` is `for (;;) switch (state)` over them (one `yield` in one loop keeps the loop's shape).
-- A `try` / `finally` around a `yield` runs each resumption in `snakehead::finally_on_unwind` (the finally runs when the body unwinds by a fault or an exception, not at a yield); the generator runs the finally itself when the `try` ends, and `close()` runs it when a `for` loop leaves the generator early, as CPython does when the loop drops it.
+- A `try`, a `with`, or a `for` loop over a generator that closes, with a `yield` inside, is a *region*: its body is a machine of its own (a member function with its own state) that the enclosing machine resumes, under `snakehead::cleanup_on_fault` where a fault must run a cleanup (the finally, `__exit__`, the inner generator's `close()`). Regions nest. `except`, `else` and `finally` clauses are code of the enclosing machine, so they may yield; `return`, `break` and `continue` out of a region set a flag acted on after it.
+- `close()` is CPython's: a `for` loop that leaves a generator early calls it, and it raises `GeneratorExit` where the generator is suspended, which runs its finally clauses and `__exit__` calls (`except BaseException` catches it). What CPython reports as ignored when it closes a dropped generator (an exception the cleanups leave, or a yield instead of finishing) snakehead reports the same way and drops. A fault runs every cleanup on its way out and leaves the generator finished; a `finally` it runs goes on past its yields, since a fault cannot be held at a yield (CPython would hand the value to the loop first).
 
 ```mermaid
 stateDiagram-v2

@@ -1,0 +1,6 @@
+fail: may raise Stop; not realtime: line 12 raises Stop, which allocates the exception
+gen: not realtime: line 15 is a generator, whose call allocates its frame
+gen_continue: may fault; not realtime: line 28 is a generator, whose call allocates its frame
+plain: not realtime: line 49 calls fail, which raises Stop, which allocates the exception (line 12)
+loop_break: not realtime: line 64 calls fail, which raises Stop, which allocates the exception (line 12)
+main: may fault; not realtime: line 71 creates a generator, which allocates its frame

@@ -53,6 +53,7 @@ namespace snakehead {
 
 const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException)};
 const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception)};
+const Descriptor GeneratorExit::descriptor{"GeneratorExit", &BaseException::descriptor, sizeof(GeneratorExit)};
 
 constinit Context context;
 
@@ -966,9 +967,14 @@ void raise(BaseException* e)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)
     e->raised_at = e;   // marked as located
+    // wasm_file and wasm_offset hold a fault's location, which a cleanup on its way out (a
+    // finally, a generator's close()) may raise during: kept as they were
+    std::string fault_file = std::move(wasm_file), fault_offset = std::move(wasm_offset);
     wasm_location();
     std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
     std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+    wasm_file = std::move(fault_file);
+    wasm_offset = std::move(fault_offset);
 #else
     e->raised_at = SNAKEHEAD_RETURN_ADDRESS();
 #endif
@@ -1080,6 +1086,24 @@ double truediv_rounded(std::int64_t a, std::int64_t b)
         ++mantissa;
     const double result = std::ldexp(static_cast<double>(mantissa), exponent + shift);
     return negative ? -result : result;
+}
+
+void close_ignored(const char* generator, BaseException* e)
+{
+    std::string where;
+    if (e != nullptr) {
+#if defined(__EMSCRIPTEN__)
+        if (e->raised_in[0] != '\0')
+            where = std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
+#else
+        if (e->raised_at != nullptr)
+            where = location_lines(e->raised_at);
+#endif
+    }
+    std::fflush(stdout);
+    std::fprintf(stderr,
+                 "Exception ignored while closing generator <generator object %s>:\nTraceback (most recent call last):\n%s%s\n",
+                 generator, where.c_str(), e != nullptr ? e->type->name : "RuntimeError: generator ignored GeneratorExit");
 }
 
 }  // namespace detail

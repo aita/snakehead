@@ -38,59 +38,59 @@ file regressions.cppm regressions.py
 194 48 continue   # leaves the try: its else does not run
 197 49 if i == 2:
 198 50 break
-207 54 print("else", i)
-209 46 try:
-217 57 def literal_ints(c: bool) -> None:
-219 58 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
-220 59 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
-225 62 def nested_same_counter() -> None:
-227 63 for i in range(3):
-229 64 for i in range(2):   # one Python variable for both loops
-232 66 print("i", i)
-237 69 def chain_order() -> bool:
-240 70 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-246 73 def aug_target_once(xs: list[int]) -> None:
-249 74 xs[trace("index", 1)] //= 3   # the index is evaluated once
-251 75 print(xs[0], xs[1], xs[2])
-255 78 def range_bounds() -> int:
-257 79 s = 0
-260 80 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
-263 81 s += k
-265 82 return s
-269 91 def shift(p: float, by: float) -> float:
-271 92 p = p + by   # assigning a parameter
-272 93 return p
-276 96 def literal_choice(flag: bool) -> str:
-278 98 word = "yes" if flag else "no"
-279 99 same = ("yes" if flag else "no") == "".join(["y", "es"])
-281 100 padded = (" on " if flag else " off ").strip() + "!"
-282 101 return f"{word} {same} {padded}"
-286 117 def narrowed_branch(b: B | None) -> str:
-288 119 return b.name() if b is not None else "none"
-292 128 def field_or_local(head: Link, fresh: bool) -> int:
-295 130 other = Link(9, None)
-296 131 pick = other if fresh else head.prev
-297 132 return pick.n if pick is not None else -1
-301 135 def with_plain() -> int:
-304 136 p = Plain()
-306 137 with p:
-307 138 inside = p.depth
-309 139 return inside * 10 + p.depth
-313 142 def main() -> None:
-318 143 print(B().name(), uses_later())
-320 144 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
-324 145 chain = Link(2, Link(1, None))
-325 146 print(field_or_local(chain, True), field_or_local(chain, False))
-326 147 try:
-328 148 comment_ends_in_backslash(1)
-333 150 print("caught")
-335 151 else_after_jumps()
-336 152 literal_ints(True)
-337 153 nested_same_counter()
-338 154 print(chain_order())
-339 155 aug_target_once([3, 9, 27])
-340 156 print(range_bounds())
-342 157 for g in generator_with_check(3):
-344 158 print("yield", g)
-346 159 print(shift(1.5, 2.0), "a\0b")
-347 160 print(literal_choice(True), literal_choice(False))
+209 54 print("else", i)
+211 46 try:
+219 57 def literal_ints(c: bool) -> None:
+221 58 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
+222 59 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
+227 62 def nested_same_counter() -> None:
+229 63 for i in range(3):
+231 64 for i in range(2):   # one Python variable for both loops
+234 66 print("i", i)
+239 69 def chain_order() -> bool:
+242 70 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+248 73 def aug_target_once(xs: list[int]) -> None:
+251 74 xs[trace("index", 1)] //= 3   # the index is evaluated once
+253 75 print(xs[0], xs[1], xs[2])
+257 78 def range_bounds() -> int:
+259 79 s = 0
+262 80 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+265 81 s += k
+267 82 return s
+271 91 def shift(p: float, by: float) -> float:
+273 92 p = p + by   # assigning a parameter
+274 93 return p
+278 96 def literal_choice(flag: bool) -> str:
+280 98 word = "yes" if flag else "no"
+281 99 same = ("yes" if flag else "no") == "".join(["y", "es"])
+283 100 padded = (" on " if flag else " off ").strip() + "!"
+284 101 return f"{word} {same} {padded}"
+288 117 def narrowed_branch(b: B | None) -> str:
+290 119 return b.name() if b is not None else "none"
+294 128 def field_or_local(head: Link, fresh: bool) -> int:
+297 130 other = Link(9, None)
+298 131 pick = other if fresh else head.prev
+299 132 return pick.n if pick is not None else -1
+303 135 def with_plain() -> int:
+306 136 p = Plain()
+308 137 with p:
+309 138 inside = p.depth
+311 139 return inside * 10 + p.depth
+315 142 def main() -> None:
+320 143 print(B().name(), uses_later())
+322 144 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
+326 145 chain = Link(2, Link(1, None))
+327 146 print(field_or_local(chain, True), field_or_local(chain, False))
+328 147 try:
+330 148 comment_ends_in_backslash(1)
+335 150 print("caught")
+337 151 else_after_jumps()
+338 152 literal_ints(True)
+339 153 nested_same_counter()
+340 154 print(chain_order())
+341 155 aug_target_once([3, 9, 27])
+342 156 print(range_bounds())
+344 157 for g in generator_with_check(3):
+346 158 print("yield", g)
+348 159 print(shift(1.5, 2.0), "a\0b")
+349 160 print(literal_choice(True), literal_choice(False))
