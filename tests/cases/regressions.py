@@ -1,6 +1,7 @@
 """Programs that once compiled to something other than what CPython does (found
 by review), each a small function; the comments name what went wrong."""
 from collections.abc import Iterator
+from types import TracebackType
 
 
 class Stop(Exception):
@@ -100,8 +101,49 @@ def literal_choice(flag: bool) -> str:
     return f"{word} {same} {padded}"
 
 
+class Plain:
+    """A context manager whose __enter__ returns nothing (`with p:` did not compile)."""
+
+    def __init__(self) -> None:
+        self.depth = 0
+
+    def __enter__(self) -> None:
+        self.depth += 1
+
+    def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+        self.depth -= 1
+
+
+def narrowed_branch(b: B | None) -> str:
+    # the condition narrows each branch of a conditional expression, as an if statement's
+    return b.name() if b is not None else "none"
+
+
+class Link:
+    def __init__(self, n: int, prev: "Link | None") -> None:
+        self.n = n
+        self.prev = prev
+
+
+def field_or_local(head: Link, fresh: bool) -> int:
+    # a field (a member<T>) and a local in one conditional were ambiguous in C++
+    other = Link(9, None)
+    pick = other if fresh else head.prev
+    return pick.n if pick is not None else -1
+
+
+def with_plain() -> int:
+    p = Plain()
+    with p:
+        inside = p.depth
+    return inside * 10 + p.depth
+
+
 def main() -> None:
     print(B().name(), uses_later())
+    print(narrowed_branch(B()), narrowed_branch(None), with_plain())
+    chain = Link(2, Link(1, None))
+    print(field_or_local(chain, True), field_or_local(chain, False))
     try:
         comment_ends_in_backslash(1)
     except Stop:

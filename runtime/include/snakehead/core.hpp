@@ -1256,10 +1256,12 @@ using iterator_of = decltype(std::declval<C&>().begin());
 // __exit__ gets the user exception leaving the block, or nullptr (also for a
 // fault, which has no exception object in step 0); its true return suppresses
 // a user exception, never a fault.
-template <class Manager, class Body>
-SNAKEHEAD_NOINLINE void with_(Manager* manager, Body&& body)
+namespace detail {
+
+// with_ after __enter__: run() under a cleanup region that calls __exit__.
+template <class Manager, class Run>
+SNAKEHEAD_NOINLINE void with_entered(Manager* manager, Run&& run)
 {
-    auto* value = manager->enter_();
     if (raised())
         return;
     Recovery r;
@@ -1268,12 +1270,33 @@ SNAKEHEAD_NOINLINE void with_(Manager* manager, Body&& body)
         refault();
     }
     push_recovery(&r);
-    body(value);
+    run();
     pop_recovery(&r);
     BaseException* pending = take_raised();
     const bool suppress = manager->exit_(pending);
     if (pending != nullptr && !suppress && !raised())
         raise(pending);
+}
+
+}  // namespace detail
+
+// __enter__ may return a value (bound by `as`) or nothing; the body takes the value when it
+// binds one (`with m as v`), nothing otherwise (`with m:`).
+template <class Manager, class Body>
+void with_(Manager* manager, Body&& body)
+{
+    if constexpr (std::is_void_v<decltype(manager->enter_())>) {
+        manager->enter_();
+        detail::with_entered(manager, [&] { body(); });
+    } else {
+        auto value = manager->enter_();
+        detail::with_entered(manager, [&] {
+            if constexpr (std::is_invocable_v<Body&, decltype(value)&>)
+                body(value);
+            else
+                body();
+        });
+    }
 }
 
 // For the host: run f(); true if it faulted (the fault was caught here, the

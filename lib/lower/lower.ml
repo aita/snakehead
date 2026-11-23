@@ -557,6 +557,12 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let ca, cb = match (a.e, b.e) with
       | Str _, Str _ when e.ty = TStr && not text -> (as_str_object a ca, as_str_object b cb)
       | _ -> (ca, cb) in
+    (* a member<T> field and a T* would make the conditional ambiguous: the field as a T* *)
+    let as_pointer (x : expr) c = match (e.ty, x.e) with
+      | (TClass k | TOptional (TClass k)), Field _ when (not k.value) && not k.cbuiltin ->
+        C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
+      | _ -> c in
+    let ca = as_pointer a ca and cb = as_pointer b cb in
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh fx "value" in

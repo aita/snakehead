@@ -426,7 +426,15 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Compare (a, ops, cs) -> check_compare fs loc a ops cs
   | A.IfExp (t, b, o) ->
     let t = check_cond fs t in
-    let b = check_expr fs ?expected b and o = check_expr fs ?expected o in
+    (* each branch sees what the condition narrows, as an if statement's do:
+       `x.n if x is not None else 0` *)
+    let then_n, else_n = narrowings fs t in
+    let saved = fs.narrowed in
+    fs.narrowed <- then_n @ saved;
+    let b = check_expr fs ?expected b in
+    fs.narrowed <- else_n @ saved;
+    let o = check_expr fs ?expected o in
+    fs.narrowed <- saved;
     (match expected with
     | Some (TUnion _ as u) when not (equal_ty b.ty o.ty) ->
       (* `x - 1 if x > 0 else None` where an int | None is expected: each branch as a member *)
@@ -436,6 +444,9 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         if equal_ty b.ty o.ty then b.ty
         else if b.ty = TNone && is_reference o.ty then TOptional o.ty
         else if o.ty = TNone && is_reference b.ty then TOptional b.ty
+        (* `x if c else y` with x: T and y: T | None: a T | None, as mypy joins them *)
+        else if (match o.ty with TOptional t -> equal_ty t b.ty | _ -> false) then o.ty
+        else if (match b.ty with TOptional t -> equal_ty t o.ty | _ -> false) then b.ty
         else error loc "the branches have different types: %s and %s" (ty_name b.ty) (ty_name o.ty)
       in
       mk (IfExp (t, b, o)) ty loc)
