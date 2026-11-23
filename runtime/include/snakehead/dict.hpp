@@ -40,8 +40,8 @@ struct Table {
         V value;
         bool live;
     };
-    std::vector<Entry> entries;
-    std::vector<std::int64_t> index;   // -1 empty, else a position in entries
+    HeapVec<Entry> entries;
+    HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
     std::uint64_t version = 0;
 
@@ -109,7 +109,7 @@ private:
     // Drop the dead entries and size the index for `need` keys at most a third full.
     void rebuild(std::int64_t need)
     {
-        std::erase_if(entries, [](const Entry& e) { return !e.live; });
+        entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
@@ -134,6 +134,8 @@ struct DictObject : Object {
     detail::Table<K, V> table;
     void trace_fields(Tracer& t) const
     {
+        table.entries.trace_buffer(t);
+        table.index.trace_buffer(t);
         for (const auto& e : table.entries)
             if (e.live) {
                 trace(t, e.key);
@@ -143,8 +145,7 @@ struct DictObject : Object {
 };
 
 template <class K, class V>
-const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>), &trace_object<DictObject<K, V>>,
-                                              &finalize_object<DictObject<K, V>>};
+const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>), &trace_object<DictObject<K, V>>};
 
 template <class K, class V>
 class dict {
@@ -315,6 +316,8 @@ struct SetObject : Object {
     detail::Table<T, detail::NoValue> table;
     void trace_fields(Tracer& t) const
     {
+        table.entries.trace_buffer(t);
+        table.index.trace_buffer(t);
         for (const auto& e : table.entries)
             if (e.live)
                 trace(t, e.key);
@@ -322,8 +325,7 @@ struct SetObject : Object {
 };
 
 template <class T>
-const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>), &trace_object<SetObject<T>>,
-                                          &finalize_object<SetObject<T>>};
+const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>), &trace_object<SetObject<T>>};
 
 template <class T>
 class set {

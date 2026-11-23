@@ -776,6 +776,165 @@ bool collect();
 // stop-the-world mark of the same heap before the sweep (stops the program if it missed one).
 void gc_test_mode(bool on);
 
+// -- container storage in the heap ---------------------------------------------------------
+
+namespace detail {
+
+// A block of a container's elements, a heap object of its own: its owner (a list, a dict)
+// marks it and traces the elements, so it needs no trace function, and the collector frees it
+// when its owner grew out of it or died. Its bytes follow this header.
+struct Buffer : Object {
+    static const Descriptor descriptor;
+};
+inline constexpr std::size_t buffer_header = 16;
+void* new_buffer(std::size_t bytes);
+
+// A container's elements, growing as std::vector does but in Buffers on the script heap: the
+// collector counts them (pacing), running out of memory is a MemoryError fault, and the owner
+// needs no finalizer. Growing allocates the new block first, so a fault leaves it unchanged;
+// the old block stays valid until the next collection (a reference into it stays readable
+// while the statement that made it runs). Elements have no destructors.
+template <class T>
+class HeapVec {
+    static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
+
+public:
+    HeapVec() = default;
+    HeapVec(const HeapVec&) = delete;
+    HeapVec& operator=(const HeapVec&) = delete;
+
+    T* begin() { return data_; }
+    T* end() { return data_ + size_; }
+    const T* begin() const { return data_; }
+    const T* end() const { return data_ + size_; }
+    std::size_t size() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+    T& back() { return data_[size_ - 1]; }
+
+    void reserve(std::size_t n)
+    {
+        if (n > capacity_)
+            grow(n);
+    }
+    void push_back(const T& v)
+    {
+        const T copy = v;   // v may be an element: copied before a grow moves them
+        if (size_ == capacity_)
+            grow(size_ + 1);
+        ::new (static_cast<void*>(data_ + size_)) T(copy);
+        ++size_;
+    }
+    void pop_back() { --size_; }
+    void clear() { size_ = 0; }
+    T* insert(T* pos, const T& v)
+    {
+        const auto at = static_cast<std::size_t>(pos - data_);
+        const T* one = &v;
+        insert(pos, one, one + 1);
+        return data_ + at;
+    }
+    template <class It>
+    void insert(T* pos, It first, It last)
+    {
+        const auto at = static_cast<std::size_t>(pos - data_);
+        if (overlaps(first, last)) {   // this one's own elements: copied out first
+            const std::vector<T> copy(first, last);
+            insert(data_ + at, copy.data(), copy.data() + copy.size());
+            return;
+        }
+        const auto n = static_cast<std::size_t>(std::distance(first, last));
+        if (n == 0)
+            return;
+        if (size_ + n > capacity_)
+            grow(size_ + n);
+        // from the top down: slots past the old end are made, the others assigned
+        for (std::size_t k = size_ + n; k-- > at;) {
+            const T& from = k >= at + n ? data_[k - n] : first[static_cast<std::ptrdiff_t>(k - at)];
+            if (k >= size_)
+                ::new (static_cast<void*>(data_ + k)) T(from);
+            else
+                data_[k] = from;
+        }
+        size_ += n;
+    }
+    T* erase(T* pos)
+    {
+        const auto at = static_cast<std::size_t>(pos - data_);
+        for (std::size_t k = at; k + 1 < size_; k++)
+            data_[k] = data_[k + 1];
+        --size_;
+        return data_ + at;
+    }
+    template <class Pred>
+    void erase_if(Pred dead)
+    {
+        std::size_t kept = 0;
+        for (std::size_t k = 0; k < size_; k++)
+            if (!dead(data_[k])) {
+                if (kept != k)
+                    data_[kept] = data_[k];
+                ++kept;
+            }
+        size_ = kept;
+    }
+    template <class It>
+    void assign(It first, It last)
+    {
+        if (overlaps(first, last)) {
+            const std::vector<T> copy(first, last);
+            assign(copy.data(), copy.data() + copy.size());
+            return;
+        }
+        size_ = 0;
+        reserve(static_cast<std::size_t>(std::distance(first, last)));
+        for (It x = first; x != last; ++x)
+            ::new (static_cast<void*>(data_ + size_++)) T(*x);
+    }
+    void assign(std::size_t n, const T& v)
+    {
+        const T copy = v;
+        size_ = 0;
+        reserve(n);
+        for (std::size_t k = 0; k < n; k++)
+            ::new (static_cast<void*>(data_ + size_++)) T(copy);
+    }
+
+    void trace_buffer(Tracer& t) const { t.mark(buffer_); }
+
+private:
+    // a range of this one's own elements (they move as it grows or shifts)
+    template <class It>
+    bool overlaps(It first, It last) const
+    {
+        if constexpr (std::is_convertible_v<It, const T*>)
+            return first != last && static_cast<const T*>(first) < data_ + size_ && static_cast<const T*>(last) > data_;
+        else
+            return false;
+    }
+
+    void grow(std::size_t need)
+    {
+        std::size_t capacity = capacity_ * 2 > need ? capacity_ * 2 : need;
+        if (capacity < 4)
+            capacity = 4;
+        auto* block = static_cast<char*>(new_buffer(capacity * sizeof(T)));
+        auto* data = reinterpret_cast<T*>(block + buffer_header);
+        for (std::size_t k = 0; k < size_; k++)
+            ::new (static_cast<void*>(data + k)) T(data_[k]);
+        buffer_ = reinterpret_cast<Object*>(block);
+        data_ = data;
+        capacity_ = capacity;
+    }
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+    Object* buffer_ = nullptr;
+};
+
+}  // namespace detail
+
 struct HeapStats {
     std::uint64_t collections = 0;
     std::uint64_t live_objects = 0;   // after the last collection

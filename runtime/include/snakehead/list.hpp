@@ -40,17 +40,17 @@ struct ListSlot<bool> {
 template <class T>
 struct ListObject : Object {
     static const Descriptor descriptor;
-    std::vector<typename detail::ListSlot<T>::type> items;
+    detail::HeapVec<typename detail::ListSlot<T>::type> items;
     void trace_fields(Tracer& t) const
     {
+        items.trace_buffer(t);
         for (const auto& x : items)
             trace(t, detail::ListSlot<T>::get(x));
     }
 };
 
 template <class T>
-const Descriptor ListObject<T>::descriptor{"list", nullptr, sizeof(ListObject<T>), &trace_object<ListObject<T>>,
-                                           &finalize_object<ListObject<T>>};
+const Descriptor ListObject<T>::descriptor{"list", nullptr, sizeof(ListObject<T>), &trace_object<ListObject<T>>};
 
 template <class T>
 class list {
@@ -118,8 +118,7 @@ public:
     void extend(const list& other) const
     {
         shaded(other);   // its elements come into this list: traced with it
-        const auto copy = other.o_->items;
-        o_->items.insert(o_->items.end(), copy.begin(), copy.end());
+        o_->items.insert(o_->items.end(), other.o_->items.begin(), other.o_->items.end());
     }
 
     // xs.remove(x) and xs.index(x): ValueError when x is not there
@@ -204,13 +203,12 @@ public:
     friend const list& operator+=(const list& a, const list& b)
     {
         shaded(b);
-        const auto copy = b.o_->items;
-        a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());
+        a.o_->items.insert(a.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return a;
     }
     friend const list& operator*=(const list& a, Int n)
     {
-        const auto copy = a.o_->items;
+        const std::vector<typename detail::ListSlot<T>::type> copy(a.o_->items.begin(), a.o_->items.end());
         a.o_->items.clear();
         for (std::int64_t k = 0; k < n.value(); ++k)
             a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());

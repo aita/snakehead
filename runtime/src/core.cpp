@@ -163,6 +163,18 @@ void note_shifted(void* p, std::size_t offset)
     pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
 }
 
+const Descriptor detail::Buffer::descriptor{"buffer", nullptr, sizeof(detail::Buffer)};
+
+void* detail::new_buffer(std::size_t bytes)
+{
+    void* p = allocate(buffer_header + bytes);
+    auto* b = ::new (p) Buffer();
+    b->type = &Buffer::descriptor;
+    if (ctx().marking)
+        born_grey(b);
+    return p;
+}
+
 void born_grey(Object* o)
 {
     Tracer t;
