@@ -48,10 +48,11 @@ let symbolize em wasm offset =
         | line :: file_rev when int_of_string_opt line <> None -> Some (String.concat ":" (List.rev file_rev), int_of_string line)
         | _ -> None) (String.split_on_char '\n' out)
 
-(* The report with "  in f (wasm offset 0x..)" replaced by the Python and C++ lines. *)
-let rewrite_report ~em ~exe report =
+(* The report with each "  in f (wasm offset 0x..)" replaced by the Python and C++ lines (a
+   fault in a cleanup has two tracebacks: its context's, then its own). *)
+let rec rewrite_report ?(from = 0) ~em ~exe report =
   let re = Str.regexp "  in \\(.*\\) (wasm offset \\(0x[0-9a-fA-F]+\\))" in
-  match Str.search_forward re report 0 with
+  match Str.search_forward re report from with
   | exception Not_found -> report
   | start ->
     let whole = Str.matched_string report and offset = Str.matched_group 2 report in
@@ -70,10 +71,10 @@ let rewrite_report ~em ~exe report =
             Some (Printf.sprintf "  File \"%s\", line %d\n    %s\n  (generated C++: %s, line %d)" py_file py_line src cpp_file cpp_line)
           | None -> Some (Printf.sprintf "  (generated C++: %s, line %d)" cpp_file cpp_line))
     in
-    match replacement with
-    | None -> report
-    | Some r -> String.sub report 0 start ^ r ^ String.sub report (start + String.length whole)
-                  (String.length report - start - String.length whole)
+    let r = Option.value replacement ~default:whole in
+    let report = String.sub report 0 start ^ r ^ String.sub report (start + String.length whole)
+                   (String.length report - start - String.length whole) in
+    rewrite_report ~from:(start + String.length r) ~em ~exe report
 
 (* Run the program under node; a fault report on stderr is rewritten as it passes. *)
 let run ~em exe args =

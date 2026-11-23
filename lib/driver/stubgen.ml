@@ -60,7 +60,8 @@ type cmethod = { m_name : string; m_ret : string; m_params : (string * string) l
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
            allocates_attr : bool; noexcept : bool }
-  | Class of { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool }
+  | Class of { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool;
+              fields : (string * string) list  (** name, C++ type *) }
 
 let str_field j k = match J.member k j with `String s -> s | _ -> ""
 let bool_field j k = match J.member k j with `Bool b -> b | _ -> false
@@ -122,11 +123,13 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                   if String.length n >= 8 && String.sub n 0 8 = "operator" then None
                   else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual" }
                 | _ -> None) (inner j) in
+            let fields = List.filter_map (fun f ->
+                if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
             (* a forward declaration followed by the definition: keep the definition *)
             let complete = bool_field j "completeDefinition" in
             out := List.filter (function Class c -> not (c.qname = qname && not c.complete) | _ -> true) !out;
             if complete || not (List.exists (function Class c -> c.qname = qname | _ -> false) !out) then
-              out := Class { qname; name; bases; methods; complete } :: !out
+              out := Class { qname; name; bases; methods; complete; fields } :: !out
           end
         end
       | _ -> ()
@@ -173,7 +176,17 @@ let render (spec : P.stubspec) (decls : decl list) : string =
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
   let skipped = ref [] in
+  (* a field pointing into the script heap: v1 host classes have none, so the collector needs no
+     trace function for them *)
+  let heap_field (_, t) =
+    List.exists (contains t) [ "snakehead::member"; "snakehead::list"; "snakehead::dict"; "snakehead::set"; "snakehead::str"; "snakehead::fn" ]
+    || (String.contains t '*'
+        && List.exists (fun (q, n) -> let s = strip (String.concat "" (String.split_on_char '*' t)) in s = q || s = n) classes) in
   List.iter (function
+      | Class c when List.exists heap_field c.fields ->
+        let f, t = List.find heap_field c.fields in
+        skipped := Printf.sprintf "%s (its field %s (%s) points into the script heap: host classes have no such fields yet)" c.qname f t
+                   :: !skipped
       | Class c ->
         let base = match List.find_map (fun bq ->
             let s = strip bq in

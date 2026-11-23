@@ -390,6 +390,14 @@ struct FaultInfo {
     const char* message = nullptr;
     void* address = nullptr;   // the return address of the fault function
     char text[256] = {};       // the message, when made at the fault
+    // Set from a fault until a host entry catches it: a fault while it is set (in a cleanup
+    // on the way out) replaces it, and the first becomes the report's context, as CPython's
+    // "During handling of the above exception".
+    bool pending = false;
+    bool has_context = false;
+    FaultKind context_kind = FaultKind::IndexError;
+    void* context_address = nullptr;
+    char context_text[256] = {};
 };
 
 // The script heap. Small objects come from pages of one cell size each (cell sizes in steps of
@@ -883,8 +891,10 @@ template <class F>
 SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
 {
     Recovery r;
-    if (setjmp(r.jump) != 0)
+    if (setjmp(r.jump) != 0) {
+        ctx().fault.pending = false;
         return true;
+    }
     push_recovery(&r);
     ++ctx().script_depth;
     f();
@@ -901,6 +911,7 @@ SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& 
     volatile std::int64_t i = 0;   // a local of the setjmp caller, read after longjmp
     Recovery r;
     if (setjmp(r.jump) != 0) {
+        ctx().fault.pending = false;
         on_fault(static_cast<std::int64_t>(i));
         i = i + 1;
     }

@@ -15,6 +15,13 @@ struct Task : snakehead::Object {
     virtual void run() {}
 };
 
+// A host class with a field pointing into the script heap: stubgen leaves it out (v1 host
+// classes have none, so the collector needs no trace function for them).
+struct Holder : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<Task*> tasks;
+};
+
 // Runs task->run() with no host entry of its own, so the stub does not mark it @reenters:
 // a fault in the script code it runs must stop the program (tests/expect/crossing).
 void run_unmarked(Task* task) noexcept { task->run(); }
@@ -29,3 +36,4 @@ Task* sneaky_task() noexcept { return snakehead::make<Task>(); }
 }  // namespace tasks
 
 const snakehead::Descriptor tasks::Task::descriptor{"Task", nullptr, sizeof(tasks::Task)};
+const snakehead::Descriptor tasks::Holder::descriptor{"Holder", nullptr, sizeof(tasks::Holder)};

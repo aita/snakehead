@@ -343,24 +343,51 @@ std::string location_lines(void* address)
     return out;
 }
 
+#if defined(__EMSCRIPTEN__)
+// the context fault's wasm location (wasm_file and wasm_offset hold the last fault's)
+std::string context_wasm_file;
+std::string context_wasm_offset;
+#endif
+
+namespace {
+
+// One traceback: where, then "IndexError: list index out of range" (or an uncaught exception's
+// type alone).
+std::string one_report(FaultKind kind, const char* message, void* address, const std::string& wfile,
+                       const std::string& woffset)
+{
+    std::string text = "Traceback (most recent call last):\n";
+    if (!wfile.empty())
+        text += "  in " + wfile + " (wasm offset " + woffset + ")\n";
+    else
+        text += location_lines(address);
+    if (kind == FaultKind::Uncaught)
+        text += message;
+    else
+        text += std::string(kind_name(kind)) + ": " + message;
+    return text + "\n";
+}
+
+}  // namespace
+
 void fault_report(char* out, std::size_t size)
 {
     const Context& c = ctx();
-    // the last line: "IndexError: list index out of range", or an uncaught exception's type
-    char last[320];
-    if (c.fault.kind == FaultKind::Uncaught)
-        std::snprintf(last, sizeof last, "%s", c.fault.message);
-    else
-        std::snprintf(last, sizeof last, "%s: %s", kind_name(c.fault.kind), c.fault.message);
+    const std::string none;
+    std::string text;
 #if defined(__EMSCRIPTEN__)
-    if (!wasm_file.empty()) {
-        std::snprintf(out, size, "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s\n",
-                      wasm_file.c_str(), wasm_offset.c_str(), last);
-        return;
-    }
+    if (c.fault.has_context)
+        text = one_report(c.fault.context_kind, c.fault.context_text, c.fault.context_address, context_wasm_file,
+                          context_wasm_offset) +
+               "\nDuring handling of the above exception, another exception occurred:\n\n";
+    text += one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
+#else
+    if (c.fault.has_context)
+        text = one_report(c.fault.context_kind, c.fault.context_text, c.fault.context_address, none, none) +
+               "\nDuring handling of the above exception, another exception occurred:\n\n";
+    text += one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
 #endif
-    std::snprintf(out, size, "Traceback (most recent call last):\n%s%s\n",
-                  location_lines(c.fault.address).c_str(), last);
+    std::snprintf(out, size, "%s", text.c_str());
 }
 
 namespace detail {
@@ -427,10 +454,29 @@ namespace {
     std::longjmp(r->jump, 1);
 }
 
-[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address)
+// copy: the message is in the caller's buffer, copied into the fault's own.
+[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false)
 {
     Context& c = ctx();
+    if (c.fault.pending) {
+        // a fault in a cleanup on the way out of another: that one becomes the context
+        c.fault.has_context = true;
+        c.fault.context_kind = c.fault.kind;
+        c.fault.context_address = c.fault.address;
+        std::snprintf(c.fault.context_text, sizeof c.fault.context_text, "%s", c.fault.message);
+#if defined(__EMSCRIPTEN__)
+        context_wasm_file = wasm_file;
+        context_wasm_offset = wasm_offset;
+#endif
+    } else {
+        c.fault.has_context = false;
+    }
+    c.fault.pending = true;
     c.fault.kind = kind;
+    if (copy) {
+        std::snprintf(c.fault.text, sizeof c.fault.text, "%s", message);
+        message = c.fault.text;
+    }
     c.fault.message = message;
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
@@ -463,11 +509,13 @@ void fault(FaultKind kind, const char* message)
 
 void fault_message(FaultKind kind, const char* text, std::size_t size)
 {
-    char* out = ctx().fault.text;
-    const std::size_t n = size < sizeof ctx().fault.text - 1 ? size : sizeof ctx().fault.text - 1;
+    // into a buffer of its own first: the fault's may still hold the message of a fault this
+    // one replaces (the context)
+    char out[sizeof ctx().fault.text];
+    const std::size_t n = size < sizeof out - 1 ? size : sizeof out - 1;
     std::memcpy(out, text, n);
     out[n] = '\0';
-    fault_at(kind, out, SNAKEHEAD_RETURN_ADDRESS());
+    fault_at(kind, out, SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_index(std::int64_t, std::int64_t)
