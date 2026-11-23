@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file measures.cppm ../shared/measures.py
+19 14 class Box:
+23 17 def volume(self) -> float:
+23 18 return self.side * self.side * self.side
+32 9 def area(w: float, h: float) -> float:
+34 10 return w * h * UNIT
+file tools.cppm tools.py
+21 17 class Counter:
+25 18 def __init__(self, n: int) -> None:
+28 21 def bump(self) -> int:
+30 22 self.n = helper(self.n)
+31 23 return self.n
+43 5 def double(n: int) -> int:
+45 6 return n * 2
+49 9 def triple(n: int) -> int:
+51 10 return n * 3
+59 13 def helper(n: int) -> int:
+61 14 return n + 1
+69 26 def lookup(key: str) -> int:
+71 27 table = {"one": 1, "two": 2}
+73 28 return table[key]
+file colors.cppm colors.py
+98 15 def mix(a: int, b: int) -> int:
+100 16 return a * _BASE + b
+file shelf.cppm shelf.py
+26 13 def count_items(tools: list[int]) -> int:
+28 15 total = 0
+29 16 for t in tools:
+30 17 total += t
+32 18 return total + len(tools)
+37 21 def shadowed() -> int:
+39 23 measures = [1, 2, 3]
+40 24 measures.append(4)
+41 25 return len(measures)
+45 28 def lazy_area(w: float, h: float) -> float:
+47 31 return area(w, h)
+51 34 def lazy_root(x: float) -> float:
+53 37 return math.sqrt(x) + m.sqrt(x + 9.0)
+57 40 def lazy_module(n: int) -> int:
+59 43 return t.double(n) + tools.triple(n)
+63 49 def inner(k: int) -> int:
+65 50 return colors.mix(k, n)
+74 46 def nested(n: int) -> int:
+76 49 def inner(k: int) -> int:
+77 52 return inner(1)
+81 55 def main() -> None:
+84 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+87 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+93 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+101 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+110 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+111 61 tools.lookup("missing")

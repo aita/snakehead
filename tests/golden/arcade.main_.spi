@@ -1,0 +1,5 @@
+snakehead-interface 1
+module arcade.main_ (arcade/__main__.py)
+imports arcade.rules arcade arcade.board
+def main() -> None: may fault; not realtime
+cpp-interface 3a5ae84fc9d8ff84f9237031e5567898

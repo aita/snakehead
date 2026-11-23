@@ -1,0 +1,9 @@
+snakehead-interface 1
+module measures (../shared/measures.py)
+imports 
+const UNIT: float
+def area(w: float, h: float) -> float: realtime
+class Box: value dataclass frozen
+  field side: float
+  def volume() -> float: realtime
+cpp-interface 30669dc9f37333ef36edaec7b74092a3

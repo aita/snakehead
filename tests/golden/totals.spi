@@ -1,0 +1,9 @@
+snakehead-interface 1
+module totals (totals.py)
+imports 
+class Tally: heap
+  field name: str
+  field added: int
+  def __init__(name: str) -> None: realtime; escapes name
+  def add_all(xs: list[int]) -> int: may fault; realtime
+cpp-interface 6fce0c506201874be4f11d0c8d24d90b

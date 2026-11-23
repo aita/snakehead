@@ -3798,13 +3798,12 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
       match s.s with
       | A.Import names ->
         List.iter (fun (a : A.alias) ->
-            if a.asname <> None then error a.alias_loc "import ... as is not supported yet";
             let r = match a.aname with
               | "random" -> MRandom | "math" -> MMath | "sys" -> MSys | "time" -> MTime
               | n ->
                 if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
                 else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
-            Hashtbl.replace globals a.aname (GModule r)) names
+            Hashtbl.replace globals (Option.value a.asname ~default:a.aname) (GModule r)) names
       | A.ImportFrom (Some modname, names, 0) when stub_for modname <> None ->
         let sglobals, origin = load_stub (Option.get (stub_for modname)) in
         if not (List.mem origin !host_imports) then host_imports := !host_imports @ [ origin ];

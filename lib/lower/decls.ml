@@ -502,7 +502,8 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
           match c.base with
           | Some b when (not b.cbuiltin) && b.chost = None && Semantic.Check.ctor_params c <> []
                         && not (List.exists (fun me -> me.mname = "__init__") c.methods) ->
-            [ C.MBlank; C.MText (let n = cls_cpp b in Printf.sprintf "using %s::%s;" n n) ]
+            (* the constructor's name is the class's own, unqualified *)
+            [ C.MBlank; C.MText (let n = cls_cpp b in Printf.sprintf "using %s::%s;" n (Semantic.Names.cpp b.cname)) ]
           | _ -> []))
     @ (if c.printed && find_method c "__repr__" = None then [ C.MBlank; repr_method c ] else [])
     @ (if c.compared && find_method c "__eq__" = None then [ C.MBlank; eq_method c ] else [])

@@ -23,7 +23,8 @@ GOLDEN = ROOT / "tests" / "golden"
 PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
             + ["tests/hosts/reentry/reentry.py", "tests/hosts/counter/tally.py", "tests/hosts/counter/report.py",
                "tests/hosts/tree/forest.py", "tests/hosts/regions/regions.py", "tests/hosts/tasks/tasks.py",
-               "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade"])
+               "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade",
+               "tests/modules/shelf/shelf.py"])
 
 
 def main() -> int:

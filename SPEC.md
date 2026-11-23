@@ -276,7 +276,7 @@ flowchart TD
 ```
 
 - **[Decided]** A real HIR: resolved calls, explicit conversions, explicit allocation, raise, fault and barrier sites, stable node ids. Generator bodies get a control-flow-graph form. One output mode. SSA and an optimiser are not planned now.
-- **Interface summaries** per module (signatures and effects) let modules compile separately and are part of the build cache key.
+- **Interface summaries** per module (signatures and effects) let modules compile separately and are part of the build cache key. Implemented as `<module>.spi`: signatures, effects (may raise, may fault, realtime), parameter escape summaries, class layouts (base, fields, value or heap, virtual methods and their overrides) and a digest of the module's C++ interface (its C++ without the bodies of namespace-scope functions that are not inline, constexpr or templates, each kept part at its line). The checking itself still runs over the whole program on any change, since reachability and the effects over overrides are whole-program; a build whose inputs did not change skips it.
 - **Effects** are a report first; later an optional `@realtime` claim (a no-op in the Python support package) that fails the build when violated.
 
 ### 7.3 Emission
@@ -328,7 +328,8 @@ IndexError: list index out of range
 
 ### 7.6 Driver
 
-- Release builds use link-time optimisation (MSVC was 3.5 times slower than Clang without `/GL /LTCG`, close to it with them). The build cache is keyed by the generated file's hash and the interface summaries it depends on.
+- Release builds use link-time optimisation (MSVC was 3.5 times slower than Clang without `/GL /LTCG`, close to it with them). The build cache is keyed by the generated file's hash and the interface summaries it depends on (directly or not, changed, a body edit recompiles one module, an override that makes an imported method virtual recompiles the base's module and its dependents, COMPILER.md, "The build cache").
+- Modules are found in the program's directory, then in the directories of `build(paths=[...])` in snakehead.build, then in those of `SNAKEHEADPATH` (as PYTHONPATH).
 
 ## 8. Testing
 

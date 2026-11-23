@@ -1,0 +1,21 @@
+[../shared/measures.py]
+area: realtime
+Box.volume: realtime
+[tools.py]
+double: may fault; realtime
+triple: may fault; realtime
+helper: may fault; realtime
+Counter.__init__: realtime
+Counter.bump: may fault; realtime
+lookup: may fault; not realtime: line 27 allocates a dict
+[colors.py]
+mix: may fault; realtime
+[shelf.py]
+count_items: may fault; realtime
+shadowed: not realtime: line 23 allocates a list
+lazy_area: realtime
+lazy_root: may fault; realtime
+lazy_module: may fault; realtime
+nested: may fault; not realtime: line 49 makes a function value, which allocates
+main: may fault; not realtime: line 58 allocates a list
+inner (line 49): may fault; realtime

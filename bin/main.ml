@@ -20,6 +20,11 @@ options:
   --no-ast-compare   check without comparing with CPython's ast
   --effects          check: print each function's effects (raises, faults, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
+  --explain          build, run: print each file compiled again and the link (the rest is up to date)
+
+A build compiles only what changed since the last one in the same directory: a module's object
+is keyed by its C++ and the interface summaries (<module>.spi) of the modules it imports. More
+directories to find modules in: build(paths=[...]) in snakehead.build, then SNAKEHEADPATH.
 |}
 
 type opts = {
@@ -33,10 +38,11 @@ type opts = {
   mutable escapes : bool;
   mutable args : string list;
   mutable project : string option;
+  mutable explain : bool;
 }
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None } in
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -48,6 +54,7 @@ let parse_opts args =
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
+    | "--explain" :: rest -> o.explain <- true; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -130,12 +137,12 @@ let () =
       print_endline (file ^ ": ok")
     | "cpp" ->
       let g = Driver.Build.generate ~project file in
-      let cppms, main_cpp, smap = Driver.Build.write_generated (Option.value o.out ~default:".") g in
-      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ])
+      let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain o ~build_dir in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~build_dir file in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args

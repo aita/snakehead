@@ -1,0 +1,13 @@
+snakehead-interface 1
+module geometry.vec (geometry/vec.py)
+imports 
+const DIMENSIONS: int = 2
+const _EPSILON: float
+class Vec: value dataclass frozen
+  field x: float
+  field y: float
+  def __add__(o: Vec) -> Vec: realtime
+  def scaled(k: float) -> Vec: realtime
+def dot(a: Vec, b: Vec) -> float: realtime
+def is_zero(v: Vec) -> bool: realtime
+cpp-interface d710812f346fb629a769142438ca6f1c

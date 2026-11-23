@@ -56,7 +56,13 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
+    # star imports, imports inside functions, locals named like modules, and a module on
+    # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
+    ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
 ]
+
+# more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)
+SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
 
 CLANG23 = Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "llvm-23.1.6", "LLVM", "bin", "clang++.exe")
 
@@ -132,7 +138,8 @@ def main() -> int:
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
         py_cmd, py_cwd, program_dir = python_command(py_file)
-        py = run([*py_cmd, *pargs], env=PY_ENV, cwd=py_cwd)
+        py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
+        py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         for cc in toolchains:
             label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(BUILD / label.replace(" ", "-"))]

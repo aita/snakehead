@@ -119,9 +119,10 @@ type t = {
   main : string option;  (** a hand-written translation unit with main() instead *)
   sources : string list;  (** host C++: module interfaces first, then the rest, as listed *)
   stubs : stubspec list;
+  paths : string list;  (** more directories to find the program's modules in, after its own *)
 }
 
-let empty = { pfile = None; entry = None; main = None; sources = []; stubs = [] }
+let empty = { pfile = None; entry = None; main = None; sources = []; stubs = []; paths = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -137,6 +138,7 @@ let read path : t =
             match k with
             | "entry" -> p := { !p with entry = Some (str loc "entry" v) }
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
+            | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) }
             | _ -> error loc "unknown build argument %s" k) kws;
         if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both"
       | "sources" ->

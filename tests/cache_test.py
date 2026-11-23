@@ -1,0 +1,128 @@
+"""The build cache (specification 7.2, 7.6): a copy of tests/cache/farm is built, edited and
+built again, and each build must compile exactly the files the edit concerns (`snakehead build
+--explain` prints them) and give CPython's output.
+
+    python tests/cache_test.py [--cc clang] [--snakehead PATH] [--keep DIR]
+
+A module's object is keyed by its C++ and the interface summaries of the modules it imports,
+so: an edit of a function's body recompiles that module alone; an edit of a class (whose
+member functions an importer may compile a copy of) or of what a function may raise recompiles
+the modules depending on it; an override in an importing module makes the base's method
+virtual and so recompiles the base's module and everything depending on it; nothing changed
+recompiles nothing (and does not even run the front end). The times are printed for the
+record.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FARM = ROOT / "tests" / "cache" / "farm"
+
+# (what, edits as (file, old text, new text), the files compiled again, or None not to check)
+STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
+    ("first build", [], {"animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("no change", [], set()),
+    ("a function's body (util.scale)", [("util.py", "n * 2", "n * 3")], {"util.cppm"}),
+    ("a function's body that adds lines (util.scale)",
+     [("util.py", "    return n * 3", "    m = n * 3\n    return m")], {"util.cppm"}),
+    ("a function's body in the first module (main)", [("farm.py", "scale(21))", "scale(20))")], {"farm.cppm"}),
+    ("a method's body (Animal.speak)", [("animals.py", '" says hello"', '" says hi"')],
+     {"animals.cppm", "chorus.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("an override in the first module (Dog.speak makes Animal.speak virtual)",
+     [("farm.py", "# (subclasses)",
+       'class Dog(Animal):\n    def speak(self) -> str:\n        return self.name + " barks"'),
+      ("farm.py", 'xs = [Animal("cow"), Animal("hen")]', 'xs: list[Animal] = [Animal("cow"), Dog("rex")]')],
+     {"animals.cppm", "chorus.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("what a function may raise (util.scale raises Negative)",
+     [("util.py", "    m = n * 3\n", "    m = n * 3\n    if m < 0:\n        raise Negative()\n")],
+     {"util.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("no change again", [], set()),
+]
+
+
+def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str]) -> tuple[set[str], bool, str, float]:
+    t0 = time.perf_counter()
+    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out), "--explain"],
+                       capture_output=True, text=True, env=env)
+    elapsed = time.perf_counter() - t0
+    if r.returncode != 0:
+        raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
+    lines = r.stdout.strip().splitlines()
+    compiled = {ln.split(" ", 1)[1] for ln in lines if ln.startswith("compile ")}
+    linked = any(ln.startswith("link ") for ln in lines)
+    return compiled, linked, lines[-1], elapsed
+
+
+def run_exe(exe: str) -> str:
+    cmd = [os.environ.get("EMSDK_NODE") or "node", exe] if exe.endswith(".js") else [exe]
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--cc", default="clang")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--keep", type=Path, help="work in this directory (emptied first) and keep it")
+    args = ap.parse_args()
+    work = args.keep or Path(tempfile.mkdtemp(prefix="snakehead_cache_"))
+    if args.keep and work.exists():
+        shutil.rmtree(work)
+    shutil.copytree(FARM, work / "farm")
+    src = work / "farm" / "farm.py"
+    out = work / "build"
+    env = {k: v for k, v in os.environ.items() if k != "SNAKEHEADPATH"}
+    py_env = {**env, "PYTHONPATH": str(ROOT / "python")}
+    failed = 0
+    rows = ["| step | compiled again | link | time (s) |", "|---|---|---|---|"]
+
+    def step(what: str, expected: set[str] | None, env: dict[str, str], py_env: dict[str, str]) -> None:
+        nonlocal failed
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env)
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=py_env).stdout
+        got = run_exe(exe)
+        problems = []
+        if expected is not None and compiled != expected:
+            problems.append(f"compiled {sorted(compiled)}, expected {sorted(expected)}")
+        if expected is not None and linked != bool(expected):
+            problems.append("linked" if linked else "not linked")
+        if got != py:
+            problems.append(f"output {got!r}, CPython {py!r}")
+        if problems:
+            failed += 1
+            print(f"FAIL {what}: " + "; ".join(problems))
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+
+    for what, edits, expected in STEPS:
+        for name, old, new in edits:
+            f = work / "farm" / name
+            text = f.read_text(encoding="utf-8")
+            if old not in text:
+                raise SystemExit(f"{what}: {old!r} not in {name}")
+            f.write_text(text.replace(old, new, 1), encoding="utf-8")
+        step(what, expected, env, py_env)
+    # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
+    # directory, it is found there, and its new place is in its summary
+    lib = work / "lib"
+    lib.mkdir()
+    shutil.move(str(work / "farm" / "util.py"), str(lib / "util.py"))
+    sp_env = {**env, "SNAKEHEADPATH": str(lib)}
+    step("util.py moved to a SNAKEHEADPATH directory", {"util.cppm", "farm.cppm", "farm_main.cpp"}, sp_env,
+         {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
+    step("no change (SNAKEHEADPATH)", set(), sp_env, {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
+    print("\n".join(rows))
+    if not args.keep:
+        shutil.rmtree(work, ignore_errors=True)
+    print("\nThe cache rebuilt what it should." if not failed else f"\n**{failed} step(s) differ.**")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

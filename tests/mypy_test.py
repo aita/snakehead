@@ -33,8 +33,11 @@ def main() -> int:
         ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)
+    # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)
+    search_paths = {"shelf": [ROOT / "tests" / "modules" / "shared"]}
     for d in sorted(p for p in (ROOT / "tests" / "modules").iterdir() if p.is_dir()):
-        groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
+        groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
+    groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
