@@ -38,14 +38,9 @@ and expr_level (e : expr) : level =
     Heap   (* a key function: whatever it does *)
   | Call (c, xs, _) -> max_level (callee_level c) (sub xs)
   | Operator (_, _, m, a, b) -> max_level (callee_level (Method m)) (sub [ a; b ])
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_level x
-  | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> sub xs
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> sub [ a; b ]
-  | IfExp (a, b, c) -> sub [ a; b; c ]
-  | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue _ | Closure _ -> Heap   (* whatever the function value does *)
   | Comp _ -> Heap   (* statements: its loops, the calls in them *)
-  | _ -> Pure
+  | _ -> sub (children e)
 
 (* The level of a body; writes to the object under construction in __init__ do
    not count. *)
@@ -96,7 +91,7 @@ let rec stable (e : expr) =
   | Local v -> not v.boxed
   | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self -> true
   | Field (x, c, _) -> c.value && stable x
-  | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
+  | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
   | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
   | Operator (_, _, m, a, b) -> callee_level (Method m) = Pure && stable a && stable b
@@ -115,7 +110,7 @@ let rec has_raising_call (e : expr) =
   | Call (c, xs, _) -> callee_raises c <> [] || any xs
   | CallValue (c, xs) -> Semantic.Effects.value_raises c.ty <> [] || any (c :: xs)
   | Comp (b, _) -> any (Hir.block_exprs b)
-  | _ -> any (Hir.sub_exprs e)
+  | _ -> any (Hir.children e)
 
 (* -- always returns --------------------------------------------------------------- *)
 
@@ -137,15 +132,8 @@ let blocks_of = Hir.sub_blocks
 let rec vars_in_expr acc (e : expr) =
   match e.e with
   | Local v -> v :: acc
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> vars_in_expr acc x
-  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.fold_left vars_in_expr acc xs
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> vars_in_expr (vars_in_expr acc a) b
-  | IfExp (a, b, c) -> List.fold_left vars_in_expr acc [ a; b; c ]
-  | Format parts -> List.fold_left (fun acc p -> match p with FLit _ -> acc | FValue x | FFixed (x, _) -> vars_in_expr acc x) acc parts
-  | CallValue (c, xs) -> List.fold_left vars_in_expr acc (c :: xs)
-  | BoundMethod (x, _) | NotNone x -> vars_in_expr acc x
   | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
-  | _ -> acc
+  | _ -> List.fold_left vars_in_expr acc (children e)
 
 (* Variables a statement mentions itself (not in its nested blocks). *)
 let own_vars (s : stmt) =
@@ -260,17 +248,12 @@ let rec body_keeps_lengths (body : stmt list) =
     | Call (Method m, xs, _) when m.mcls.value && callee_level (Method m) = Pure -> List.for_all e xs
     | Call _ -> false
     | Operator (_, _, m, a, b) -> m.mcls.value && callee_level (Method m) = Pure && e a && e b
-    | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> e y
-    | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.for_all e xs
-    | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> e a && e b
-    | IfExp (a, b, c) -> e a && e b && e c
-    | Format parts -> List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> e y) parts
-    | _ -> true
+    | _ -> List.for_all e (children x)
   in
   List.for_all (fun (s : stmt) ->
       (* a yield lets the consumer run, and it may append *)
       (match s.s with Try _ | With _ | ForIter _ | Yield _ | YieldFrom _ | Await _ -> false | _ -> true)
-      && List.for_all e (Hir.exprs_of_stmt s)
+      && List.for_all e (Hir.stmt_exprs s)
       && List.for_all body_keeps_lengths (blocks_of s)) body
 
 let rec assigns_var (body : stmt list) (v : var) =
@@ -289,5 +272,5 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | Local v -> not (assigns_var body v)
   | Call (Builtin Len, [ { e = Local v; _ } ], _) -> not (assigns_var body v) && body_keeps_lengths body
   | Arith (_, a, b) -> stop_is_stable a body && stop_is_stable b body
-  | ToFloat a | Widen a | ToUnion (_, a) | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
+  | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false

@@ -1,0 +1,189 @@
+(* C++ names (specification 7.5): of the module's types, classes, functions and other
+   modules' names, and of literals; and the standard headers and helpers the module needs. *)
+
+open Hir
+module C = Cppgen.Cpp
+
+let error = Syntax.Diag.error
+
+(* -- standard headers the module needs -------------------------------------------- *)
+
+let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
+let need h = Hashtbl.replace includes h ()
+
+(* whether the module calls fixed_overflow_ (i32(x) and the like) *)
+let fixed_helper = ref false
+
+(* whether the module calls union_text_ and union_repr_ (printing a union) *)
+let union_helper = ref false
+
+let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
+
+(* A closure's C++ struct: its name and line make it unique in the module. *)
+let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Names.cpp f.name) f.floc_.line f.floc_.col
+
+(* `<T, U>` after the name of a template made inside a generic function (its parameters) *)
+let template_args (tps : Syntax.Ast.type_param list) =
+  match tps with
+  | [] -> ""
+  | _ -> "<" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) tps) ^ ">"
+
+let union_index ts t = let rec f i = function [] -> assert false | m :: r -> if equal_ty m t then i else f (i + 1) r in f 0 ts
+
+(* -- names of other modules ----------------------------------------------------- *)
+
+(* The program's other modules this module's C++ names: it imports them. *)
+let used_modules : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* A name defined by module [md] as this module (Hir.cur_mod) writes it: another module's
+   fully qualified (::geometry::vec::Vec), since a local or a namespace of this module may
+   have the same name. Only exported names can be named from another module. *)
+let qualify md name =
+  if md = "" || md = !cur_mod then name
+  else begin
+    let base = match String.index_opt name '<' with Some k -> String.sub name 0 k | None -> name in
+    (match Hashtbl.find_opt mod_private md with
+     | Some ps when List.exists (fun p -> Semantic.Names.cpp p = base) ps ->
+       error Syntax.Ast.no_loc
+         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
+         !cur_mod base md
+     | _ -> ());
+    Hashtbl.replace used_modules md ();
+    "::" ^ namespace_of md ^ "::" ^ name
+  end
+
+(* The C++ names of the runtime's constants (Hir.is_runtime_const), by their Python names. *)
+let runtime_const_cpp (k : const) =
+  match k.kname with
+  | "math.pi" -> "snakehead::math::pi"
+  | "sys.argv" -> "snakehead::sys::argv"
+  | n -> failwith ("runtime_const_cpp: not a constant of the runtime's: " ^ n)
+
+(* A class's name as an identifier: its definition's, without type arguments *)
+let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+let enum_cpp (en : enum_) = qualify en.emod (Semantic.Names.cpp en.ename)
+let func_cpp (f : func) = qualify f.fmod (Semantic.Names.cpp f.name)
+
+(* -- C++ types -------------------------------------------------------------------- *)
+
+(* A class as a C++ type: a generic class with its own parameters (Box<T>), an instance with
+   its type arguments (Box<snakehead::Int>). *)
+let rec cls_cpp (c : cls) =
+  match c.origin with
+  | Some g -> cls_name g ^ "<" ^ String.concat ", " (List.map (fun t -> cty t) c.targs) ^ ">"
+  | None -> cls_name c ^ template_args c.tparams
+
+and cty ?(q = "") (t : ty) =
+  match t with
+  | TInt -> "snakehead::Int"
+  | TFloat -> "double"
+  | TBool -> "bool"
+  | TStr -> "snakehead::str"
+  | TNone -> "void"
+  | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
+  | TTuple [ a; b ] -> need "utility"; "std::pair<" ^ cty ~q a ^ ", " ^ cty ~q b ^ ">"
+  | TTuple ts -> need "tuple"; "std::tuple<" ^ String.concat ", " (List.map (cty ~q) ts) ^ ">"
+  | TClass { chost = Some q; _ } -> q ^ "*"
+  | TClass c when c.cbuiltin -> "snakehead::" ^ c.cname ^ "*"
+  | TClass c -> q ^ cls_cpp c ^ if c.value then "" else "*"
+  | TOptional t -> cty ~q t
+  | TIter t -> "snakehead::Iterator<" ^ targ ~q t ^ ">*"
+  | TGen (y, s, r) -> "snakehead::Generator<" ^ targ ~q y ^ ", " ^ targ ~q s ^ ", " ^ targ ~q r ^ ">*"
+  | TCoro t -> "snakehead::Coroutine<" ^ targ ~q t ^ ">*"
+  | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
+  | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
+  | TExcType | TTraceback -> "void*"
+  | TEnum en -> q ^ enum_cpp en
+  | TFixed k -> fixed_cty k
+  | TVar n -> Semantic.Names.cpp n
+  | TFunc (ps, r) ->
+    "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+  | TUnion ts ->
+    need "variant";
+    "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
+
+(* A type as a template argument: None is snakehead::NoneType there. *)
+and targ ?(q = "") (t : ty) = if t = TNone then "snakehead::NoneType" else cty ~q t
+
+and fixed_cty k =
+  match k with
+  | F32 -> "float"
+  | F64 -> "double"
+  | I8 -> need "cstdint"; "std::int8_t"
+  | I16 -> need "cstdint"; "std::int16_t"
+  | I32 -> need "cstdint"; "std::int32_t"
+  | I64 -> need "cstdint"; "std::int64_t"
+  | U8 -> need "cstdint"; "std::uint8_t"
+  | U16 -> need "cstdint"; "std::uint16_t"
+  | U32 -> need "cstdint"; "std::uint32_t"
+  | U64 -> need "cstdint"; "std::uint64_t"
+
+let param_ty ?(q = "") (t : ty) =
+  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+
+(* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
+   when it is stored. *)
+let is_member_field (t : ty) =
+  match t with TClass c | TOptional (TClass c) -> (not c.value) && not c.cbuiltin | _ -> false
+
+let field_ty (t : ty) =
+  match t with
+  | TClass ({ chost = Some q; _ }) | TOptional (TClass ({ chost = Some q; _ })) -> "snakehead::member<" ^ q ^ ">"
+  | TClass c | TOptional (TClass c) when is_member_field t -> "snakehead::member<" ^ cls_cpp c ^ ">"
+  | _ -> cty t
+
+let var_ty (v : var) =
+  if v.raw then (need "cstdint"; "std::int64_t")
+  else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
+  else cty v.vty
+
+let error_value (t : ty) : C.expr option =
+  match t with
+  | TNone -> None
+  | TInt -> Some (C.Id "0")
+  | TFloat -> Some (C.Id "0.0")
+  | TBool -> Some (C.Id "false")
+  | TClass c when not c.value -> Some (C.Id "nullptr")
+  | TOptional _ -> Some (C.Id "nullptr")
+  | _ -> Some (C.Braced (None, []))
+
+(* -- literals --------------------------------------------------------------------- *)
+
+let c_string s =
+  let b = Buffer.create (String.length s + 2) in
+  Buffer.add_char b '"';
+  String.iter (fun c ->
+      match c with
+      | '"' -> Buffer.add_string b "\\\""
+      | '\\' -> Buffer.add_string b "\\\\"
+      | '\n' -> Buffer.add_string b "\\n"
+      | '\t' -> Buffer.add_string b "\\t"
+      | '\r' -> Buffer.add_string b "\\r"
+      | c when Char.code c < 0x20 || Char.code c = 0x7F -> Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
+      | c -> Buffer.add_char b c) s;
+  Buffer.add_char b '"';
+  Buffer.contents b
+
+(* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
+let text_with_nul s =
+  need "string_view";
+  C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
+
+let int_literal n =
+  if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
+  else (need "cstdint"; "std::int64_t{" ^ Int64.to_string n ^ "}")
+
+let float_literal f text =
+  let text = String.concat "" (String.split_on_char '_' text) in
+  if text <> "" then text
+  else
+    let rec find p = let s = Printf.sprintf "%.*g" p f in if p >= 17 || float_of_string s = f then s else find (p + 1) in
+    let s = find 1 in
+    if String.contains s '.' || String.contains s 'e' || String.contains s 'n' || String.contains s 'i' then s else s ^ ".0"
+
+(* A value that can refer to a heap object: storing it into the heap needs the write barrier. *)
+let rec holds_references = function
+  | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback -> false
+  | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
+  | TTuple ts | TUnion ts -> List.exists holds_references ts
+  | _ -> true

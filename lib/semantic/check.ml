@@ -386,14 +386,14 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
-    mk (ToUnion (-1, e)) target e.loc   (* a union of some of the members *)
+    mk (WidenUnion e) target e.loc   (* a union of some of the members *)
   | TUnion ts, _ when (match List.assq_opt e !narrowed_reads with
       | Some (TUnion us) -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty)
       | _ -> false) ->
     (* narrowed to some members, which the union expected has: as that union *)
     let us = match List.assq_opt e !narrowed_reads with Some (TUnion us) -> us | _ -> assert false in
-    if List.for_all (fun t -> List.exists (equal_ty t) us) ts then mk (ToUnion (-2, e)) target e.loc
-    else mk (ToUnion (-1, mk (ToUnion (-2, e)) (TUnion us) e.loc)) target e.loc
+    if List.for_all (fun t -> List.exists (equal_ty t) us) ts then mk (UnionCast e) target e.loc
+    else mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
   | TUnion ts, _ when not (equal_ty target e.ty) -> (
     (* a member's value (or a subclass's): as that member *)
     let rec find i = function

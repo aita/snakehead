@@ -79,7 +79,7 @@ let rec flows (e : expr) : value list =
   | Call (Ctor c, _, _) when not c.value -> [ A (e.loc.line, e.loc.col) ]
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
-  | ToUnion (_, x) | UnionGet (x, _) | NotNone x -> flows x
+  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x -> flows x
   | _ -> []
 
 let analyse (body : stmt list) : body_result =
@@ -115,7 +115,7 @@ let analyse (body : stmt list) : body_result =
      | Format ps ->
        List.iter (function FValue x | FFixed (x, _) -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x | FLit _ -> ()) ps
      | _ -> ());
-    List.iter (ex loop) (sub_exprs e)
+    List.iter (ex loop) (children e)
   in
   let rec st loop (s : stmt) =
     (match s.s with
@@ -136,19 +136,16 @@ let analyse (body : stmt list) : body_result =
        List.iteri (fun i x -> if get (meth_key m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
      | _ -> ());
     let inner = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> loop in
-    List.iter (ex loop) (exprs_of_stmt s);
+    List.iter (ex loop) (stmt_exprs s);
     List.iter (List.iter (st inner)) (sub_blocks s)
   in
   List.iter (st false) body;
   (* binders: a site assigned directly to a local *)
   let binders = Hashtbl.create 8 in
-  let rec bind (s : stmt) =
-    (match s.s with
-     | Assign (v, ({ e = Call (Ctor c, _, _); _ } as x)) when not c.value -> Hashtbl.replace binders (key x.loc) v.vid
-     | _ -> ());
-    List.iter (List.iter bind) (sub_blocks s)
-  in
-  List.iter bind body;
+  List.iter (iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | Assign (v, ({ e = Call (Ctor c, _, _); _ } as x)) when not c.value -> Hashtbl.replace binders (key x.loc) v.vid
+      | _ -> ())) body;
   let sites = List.map (fun s -> { s with binder = Hashtbl.find_opt binders (key s.sloc) }) !sites in
   (* a local that escapes takes every value flowing into it with it *)
   let changed = ref true in

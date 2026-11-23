@@ -6,8 +6,8 @@
 
 open Hir
 
-(* Functions and methods on a cycle of the call graph ("f:name", "m:Class.name"):
-   they count their depth (snakehead::recursion_guard) and can fault with RecursionError. *)
+(* Functions and methods on a cycle of the call graph, by Hir.func_key and Hir.meth_key: they
+   count their depth (snakehead::recursion_guard) and can fault with RecursionError. *)
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 
@@ -82,16 +82,10 @@ let rec expr_raises (e : expr) =
   | Call (Builtin (GenOp "throw"), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
     union (sub xs) (union (callee_raises (Builtin (GenOp "throw"))) [ c ])
   | Call (c, xs, _) -> union (sub xs) (callee_raises c)
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_raises x
-  | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> sub xs
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> sub [ a; b ]
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
-  | IfExp (a, b, c) -> sub [ a; b; c ]
-  | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue (c, xs) -> union (sub (c :: xs)) (value_raises c.ty)
-  | BoundMethod (x, _) | NotNone x -> expr_raises x
   | Comp (b, _) -> !block_raises_ref b
-  | _ -> []
+  | _ -> sub (children e)
 
 (* A divisor known not to be zero (a constant). *)
 let rec nonzero (e : expr) =
@@ -114,17 +108,11 @@ let rec expr_faults (e : expr) =
   | Neg x -> x.ty = TInt || expr_faults x
   | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
-  | Field (x, _, _) | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_faults x
-  | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
-  | Arith (_, a, b) | Compare (_, a, b) -> any [ a; b ]
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
-  | IfExp (a, b, c) -> any [ a; b; c ]
-  | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue _ -> true   (* whatever function it holds may fault *)
-  | BoundMethod (x, _) -> expr_faults x
   | NotNone _ -> true   (* None again: AttributeError *)
   | Comp (b, _) -> !block_faults_ref b
-  | _ -> false
+  | _ -> any (children e)
 
 (* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
    loop body may do that when it writes a dict or calls user code, which may write one. *)
@@ -140,22 +128,21 @@ let rec writes_dict_expr (x : expr) =
    | Call (Builtin (BMethod (_, true, _)), { ty = TDict _; _ } :: _, _) -> true
    | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | Operator _ -> true
    | _ -> false)
-  || List.exists writes_dict_expr (sub_exprs x)
+  || List.exists writes_dict_expr (children x)
 
 let rec may_write_dict body =
   List.exists (fun (s : stmt) ->
-      List.exists writes_dict_expr (exprs_of_stmt s)
+      List.exists writes_dict_expr (stmt_exprs s)
       || (match s.s with With _ -> true | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
 let rec block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
 and stmt_raises (s : stmt) =
-  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) [] (exprs_of_stmt s) in
+  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) [] (stmt_exprs s) in
   match s.s with
   | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
   | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
-  | If (_, b, o) -> union own (union (block_raises b) (block_raises o))
   | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
   | YieldFrom (g, _) -> union own (resumed_raises g)
   | Await (w, _) -> (
@@ -164,50 +151,40 @@ and stmt_raises (s : stmt) =
     (* a host awaitable: the error of the wait, which is what the task waited on raised, or
        TaskFailed, or TaskCancelled *)
     | _ -> union own (union !any_generator_raises [ !builtin_exc "TaskFailed"; !builtin_exc "TaskCancelled" ]))
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) -> union own (block_raises b)
   | Try (b, hs, o, f) ->
     let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
   | BaseInit (m, _, _) -> union own m.mraises
-  | _ -> own
+  | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
 let rec block_faults body = List.exists stmt_faults body
 
 and stmt_faults (s : stmt) =
-  List.exists expr_faults (exprs_of_stmt s)
+  List.exists expr_faults (stmt_exprs s)
   ||
   match s.s with
-  | If (_, b, o) -> block_faults b || block_faults o
   | ForList (_, x, b) when iterates_dict x -> block_faults b || may_write_dict b
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) -> block_faults b
   | ForIter (_, g, b) -> block_faults b || (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
-  | Try (b, hs, o, f) -> block_faults b || List.exists (fun h -> block_faults h.hbody) hs || block_faults o || block_faults f
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
   | BaseInit (m, _, _) -> m.mfaults
-  | _ -> false
+  | _ -> List.exists block_faults (stmt_blocks s)
 
 let () = block_raises_ref := block_raises; block_faults_ref := block_faults
 
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
 let rec reject_broad_handlers body =
   List.iter (fun (s : stmt) ->
-      match s.s with
-      | Try (b, hs, o, f) ->
-        List.iter (fun h ->
-            if h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "Exception" ] && block_faults b then
-              Syntax.Diag.error h.hloc
-                "except %s around code that can fault: faults cannot be caught, so name the user exception instead"
-                h.htype.cname) hs;
-        reject_broad_handlers b;
-        List.iter (fun h -> reject_broad_handlers h.hbody) hs;
-        reject_broad_handlers o;
-        reject_broad_handlers f
-      | If (_, b, o) -> reject_broad_handlers b; reject_broad_handlers o
-      | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) ->
-        reject_broad_handlers b
-      | _ -> ()) body
+      (match s.s with
+       | Try (b, hs, _, _) ->
+         List.iter (fun h ->
+             if h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "Exception" ] && block_faults b then
+               Syntax.Diag.error h.hloc
+                 "except %s around code that can fault: faults cannot be caught, so name the user exception instead"
+                 h.htype.cname) hs
+       | _ -> ());
+      List.iter reject_broad_handlers (stmt_blocks s)) body
 
 (* -- realtime (specification 4.3, 5, 7.2) ------------------------------------------- *)
 
@@ -293,17 +270,11 @@ let rec expr_unsafe (e : expr) : unsafe option =
       match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TList _ -> Some "allocates a list" | _ -> None)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_unsafe x
-  | And xs | Or xs | TupleLit xs | Chain (xs, _) -> subs xs
-  | Compare (_, a, b) -> subs [ a; b ]
-  | IfExp (a, b, c) -> subs [ a; b; c ]
-  | Closure _ -> here (Some "makes a function value, which allocates")
-  | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
+  | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
   | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
-  | NotNone x -> expr_unsafe x
   | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
   | Comp (b, _) -> !block_unsafe_ref b
-  | _ -> None
+  | _ -> subs (children e)
 
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
@@ -317,18 +288,15 @@ and stmt_unsafe (s : stmt) =
     let name = match x.ty with TClass c -> c.cname | _ -> "an exception" in
     Some (site s.sloc (Printf.sprintf "raises %s, which allocates the exception" name))
   | _ ->
-    first (first_of expr_unsafe (exprs_of_stmt s)) (lazy (
+    first (first_of expr_unsafe (stmt_exprs s)) (lazy (
       match s.s with
       | AugLocal (v, _, _) -> aug_unsafe s.sloc v.vty
       | AugField (_, _, f, _, _) -> aug_unsafe s.sloc f.fty
       | AugIndex (l, _, _, _) -> ( match l.ty with TList t | TDict (_, t) -> aug_unsafe s.sloc t | _ -> None)
-      | If (_, b, o) -> first (block_unsafe b) (lazy (block_unsafe o))
-      | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> block_unsafe b
-      | Try (b, hs, o, f) -> first_of block_unsafe ((b :: List.map (fun h -> h.hbody) hs) @ [ o; f ])
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) -> meth_unsafe s.sloc m
-      | _ -> None))
+      | _ -> first_of block_unsafe (stmt_blocks s)))
 
 let () = block_unsafe_ref := block_unsafe
 
@@ -368,11 +336,11 @@ let run (m : module_) =
        | Call (Ctor c, _, _) -> (match ctor_meth c with Some m -> acc := `M m :: !acc | None -> ())
        | Operator (_, _, m, _, _) -> acc := `M m :: !acc
        | _ -> ());
-      List.iter e (sub_exprs x)
+      List.iter e (children x)
     in
     let rec st (s : stmt) =
       (match s.s with BaseInit (m, _, _) -> acc := `M m :: !acc | _ -> ());
-      List.iter e (exprs_of_stmt s);
+      List.iter e (stmt_exprs s);
       List.iter (List.iter st) (sub_blocks s)
     in
     List.iter st body;
@@ -402,8 +370,8 @@ let run (m : module_) =
      | BoundMethod (_, m) -> value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites
      | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
      | _ -> ());
-    List.iter sites_e (sub_exprs x)
-  and sites_s (s : stmt) = List.iter sites_e (exprs_of_stmt s); List.iter (List.iter sites_s) (sub_blocks s) in
+    List.iter sites_e (children x)
+  and sites_s (s : stmt) = List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (sub_blocks s) in
   List.iter (fun (f : func) -> List.iter sites_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter sites_s me.mbody) meths;
   let update_values () =
@@ -507,7 +475,9 @@ let run (m : module_) =
           "%s may let StopIteration out (from next() or send()), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
           f.name) funcs;
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; reject_broad_handlers me.mbody) meths;
-  (* user operators called from runtime templates may not raise (4.2) *)
+  (* the methods C++ operators and runtime templates call may not raise (4.2): the operators of
+     a value struct (+ - * /), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a
+     container); __lt__ too, which nothing calls yet (the checker rejects it in an Enum) *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
       if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths

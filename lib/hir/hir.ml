@@ -184,7 +184,9 @@ and edesc =
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
   | Widen of expr  (** a fixed-width value read as an int or a float *)
-  | ToUnion of int * expr  (** a value as the union's member with this index; -1 (unused) when the value is a union of some of the members *)
+  | ToUnion of int * expr  (** a value as the union's member with this index *)
+  | WidenUnion of expr  (** a union of some of the members as the union: the member it holds *)
+  | UnionCast of expr  (** a union local narrowed to some of its members, as the union of those *)
   | UnionGet of expr * int  (** a union local narrowed to the member with this index *)
   | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
   | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
@@ -203,7 +205,7 @@ and edesc =
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
-and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option; kmod : string  (** its C++ module; empty for math.pi and sys.argv *) }
+and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option; kmod : string  (** its C++ module; empty for a constant of the runtime's (is_runtime_const) *) }
 
 and callee =
   | Func of func
@@ -503,10 +505,46 @@ let rec member_ty (c : cls) (t : ty) =
 
 let mk e ty loc = { e; ty; loc }
 
+(* A constant the runtime defines (math.pi, sys.argv), in no module of the program's: the
+   checker makes it with an empty kmod; Cnames.runtime_const_cpp names it in C++. *)
+let is_runtime_const (k : const) = k.kmod = ""
+
 (* -- walking -------------------------------------------------------------------- *)
 
+(* A walker over the HIR is written as its special cases, then the default over the children:
+
+     let rec f x = match x.e with
+       | Local v -> ...           (* what this walker looks for *)
+       | _ -> List.exists f (children x)
+
+   The children functions below match every constructor (no catch-all), and
+   tests/hir/hir_children.ml checks each constructor's children, so every walker written this
+   way walks a new constructor once it is added here. *)
+
+(* The expressions directly inside an expression: every operand of every constructor, in the
+   order the constructor holds them (a call's arguments in parameter order). A comprehension's
+   statements are not expressions: comp_blocks finds them, and statement walkers see them as
+   blocks of the statement holding the expression. A closure's body is its own function's; a
+   constant's value is its definition's. *)
+let children (x : expr) =
+  match x.e with
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ -> []
+  | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
+  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | UnionCast y | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
+  | BoundMethod (y, _) | NotNone y -> [ y ]
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
+  | IfExp (a, b, c) -> [ a; b; c ]
+  | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+  | CallValue (c, xs) -> c :: xs
+
+(* An expression and those inside it, outermost first (not into comprehensions or closures). *)
+let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)
+let rec iter_expr f (x : expr) = f x; List.iter (iter_expr f) (children x)
+let rec fold_expr f acc (x : expr) = List.fold_left (fold_expr f) (f acc x) (children x)
+
 (* The expressions a statement holds directly. *)
-let exprs_of_stmt (s : stmt) =
+let stmt_exprs (s : stmt) =
   match s.s with
   | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) | YieldFrom (x, _) | Await (x, _) -> [ x ]
   | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> [ o; x ]
@@ -517,34 +555,32 @@ let exprs_of_stmt (s : stmt) =
   | Return x | Raise (x, _) -> Option.to_list x
   | With (m, _, _, _, _) -> [ m ]
   | BaseInit (_, xs, _) -> xs
-  | _ -> []
+  | Try _ | Break | Continue | Pass | SuperInit -> []
 
-(* The direct subexpressions of an expression, and the blocks a statement holds. *)
-let sub_exprs (x : expr) =
-  match x.e with
-  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
-  | BoundMethod (y, _) | NotNone y -> [ y ]
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
-  | IfExp (a, b, c) -> [ a; b; c ]
-  | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-  | CallValue (c, xs) -> c :: xs
-  | _ -> []
+(* The blocks a statement holds itself (a try's: its body, its handlers' bodies, its else, its
+   finally). *)
+let stmt_blocks (s : stmt) =
+  match s.s with
+  | If (_, a, b) -> [ a; b ]
+  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
+  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
+  | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> []
 
 (* The statements of the comprehensions in an expression (not those inside them, which are
-   found from their own statements). Statement walkers see them as blocks of the statement
-   holding the expression; sub_exprs does not enter a comprehension. *)
+   found from their own statements). *)
 let rec comp_blocks (x : expr) =
-  match x.e with Comp (b, _) -> [ b ] | _ -> List.concat_map comp_blocks (sub_exprs x)
+  match x.e with Comp (b, _) -> [ b ] | _ -> List.concat_map comp_blocks (children x)
 
-let sub_blocks (s : stmt) =
-  (match s.s with
-   | If (_, a, b) -> [ a; b ]
-   | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
-   | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
-   | _ -> [])
-  @ List.concat_map comp_blocks (exprs_of_stmt s)
+(* The children of a statement: its blocks, then the statements of the comprehensions in its
+   expressions. *)
+let sub_blocks (s : stmt) = stmt_blocks s @ List.concat_map comp_blocks (stmt_exprs s)
+
+(* A statement and those inside it (comprehensions' included), outermost first. *)
+let rec exists_stmt p (s : stmt) = p s || List.exists (List.exists (exists_stmt p)) (sub_blocks s)
+let rec iter_stmt f (s : stmt) = f s; List.iter (List.iter (iter_stmt f)) (sub_blocks s)
+let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f)) (f acc s) (sub_blocks s)
 
 (* Every expression a block holds, its nested blocks' included. *)
 let rec block_exprs (b : stmt list) =
-  List.concat_map (fun (s : stmt) -> exprs_of_stmt s @ List.concat_map block_exprs (sub_blocks s)) b
+  List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b

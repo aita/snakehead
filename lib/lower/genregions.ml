@@ -1,0 +1,331 @@
+(* Generators (specification 7.4): what a generator does that its lowering depends on, and
+   its regions, whose bodies are state machines of their own. *)
+
+open Hir
+module C = Cppgen.Cpp
+module An = Analysis
+open Cnames
+open Comments
+open Lctx
+open Lexpr
+
+(* A block's statements, lowered by Lstmt (set there). *)
+let lblock fx sx (b : stmt list) = !lblock_ref fx sx b
+
+(* A call that makes a generator whose function is known: of a generator function, or of a
+   generator method no subclass overrides (the call of its generator function Class_method,
+   the receiver first). *)
+let direct_gen (g : expr) : (func * expr) option =
+  match g.e with
+  | Call (Func f, _, _) when f.generator <> None -> Some (f, g)
+  | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
+    when f.generator <> None ->
+    Some (f, { g with e = Call (Func f, args, order) })
+  | _ -> None
+
+(* The generator a for loop iterates. *)
+let iterated (g : expr) = match direct_gen g with Some (f, _) -> f | None -> assert false
+
+(* A block's statements and those nested in them, outermost first. *)
+let rec all_stmts (b : stmt list) = List.concat_map (fun (s : stmt) -> s :: List.concat_map all_stmts (An.blocks_of s)) b
+
+(* Does a block suspend somewhere: a yield, a yield from or an await? *)
+let has_yield (b : stmt list) =
+  List.exists (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ | Await _ -> true | _ -> false) (all_stmts b)
+
+(* A generator that closing can make run code: a finally, an `except BaseException`
+   or a with around a yield, or a loop over such a generator with a yield in it. *)
+let gen_closes (f : func) =
+  let seen = Hashtbl.create 4 in
+  let rec closes (f : func) =
+    f.generator <> None && not (Hashtbl.mem seen (func_key f))
+    && (Hashtbl.replace seen (func_key f) (); List.exists region (all_stmts f.body))
+  and region (s : stmt) =
+    match s.s with
+    | Try (b, hs, o, fin) ->
+      (fin <> [] || List.exists (fun h -> h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "GeneratorExit" ]) hs)
+      && List.exists has_yield (b :: o :: fin :: List.map (fun h -> h.hbody) hs)
+    | With (_, _, _, _, b) -> has_yield b
+    | ForIter (_, g, b) -> has_yield b && (match direct_gen g with Some (f, _) -> closes f | None -> true)
+    | YieldFrom (g, _) | Await (({ ty = TCoro _; _ } as g), _) -> (match direct_gen g with Some (f, _) -> closes f | None -> true)
+    | _ -> false
+  in
+  closes f
+
+(* -- regions of a generator ----------------------------------------------------------
+
+   A try, a with, or a for loop over a generator that closes, with a yield inside, is a
+   region. Its body is a machine of its own: the member function body_k, with its own
+   state tstate_k, false when the body has ended (normally, by return, break or continue,
+   which set a flag, or with an exception pending). The enclosing machine resumes it, under
+   snakehead::cleanup_on_fault where a fault must run a cleanup (the finally, __exit__, the
+   inner generator's close()), and acts after it on how the body ended. Regions nest:
+   body_k may resume body_j. Clauses with yields (except, else, finally) are code of the
+   enclosing machine; a try with both except clauses and a finally is a try/finally around
+   a try/except. *)
+
+let next_region fx =
+  let sh = (Option.get fx.gen).shared in
+  sh.regions <- sh.regions + 1;
+  sh.regions
+
+let add_member fx k ?(machine = false) (m : C.member) =
+  let sh = (Option.get fx.gen).shared in
+  sh.members <- sh.members @ [ (k, m, machine) ]
+
+(* fx with another generator machine, or none; the flags it sets go back to fx. *)
+let in_ctx fx (fx' : fctx) f =
+  let r = f fx' in
+  if fx'.need_returning then fx.need_returning <- true;
+  if fx'.need_result then fx.need_result <- true;
+  r
+
+(* A member function of the generator running code without suspending (the finally a
+   fault's cleanup runs): the locals are fields already. *)
+let field_ctx fx =
+  let decisions = Hashtbl.create 4 in
+  Hashtbl.iter (fun v d -> match d with An.Param _ -> Hashtbl.replace decisions v d | _ -> ()) fx.place.decisions;
+  { fx with gen = None; place = { fx.place with An.decisions }; ret = TNone; is_exit = false }
+
+(* Region k: its body (lowered by [lower_body] in its own machine) becomes body_k, and the
+   enclosing machine resumes it here (cleanup_on_fault running [on_fault] if a fault
+   unwinds it). *)
+let region_resume fx sx (s : stmt) k ~what ?on_fault (lower_body : fctx -> sctx -> C.stmt list) : C.stmt list =
+  let g = Option.get fx.gen in
+  let fn = Printf.sprintf "body_%d" k and tstate = Printf.sprintf "tstate_%d" k in
+  let sub = { next_state = 0; state_var = tstate; exit_value = "0"; top = false; shared = g.shared } in
+  let sx_body = { in_lambda = false; loop = sx.loop; crossed = sx.loop <> None; guard_depth = 0; in_tail = false } in
+  let body = in_ctx fx { fx with gen = Some sub } (fun fx' -> lower_body fx' sx_body) in
+  add_member fx k (C.MField ("int", tstate, C.Eq (C.Id "0")));
+  add_member fx k ~machine:true
+    (C.MFunc { comment = [ Printf.sprintf "L%d: %s the body, to its next yield (false when it ends)" s.sloc.line what ];
+               ret = "bool"; name = fn; params = [ g.shared.elt_ty ^ "& out" ]; qual = ""; inits = []; prefix = ""; fsrc = None;
+               body = [ C.s (C.Switch (C.Id tstate, C.s (C.Case "case 0:") :: body));
+                        C.s (C.ExprS (C.Bin ("=", C.Id tstate, C.Id "0")));
+                        C.s (C.Return (Some (C.Id "false"))) ] });
+  g.next_state <- g.next_state + 1;
+  let kk = g.next_state in
+  let call = Printf.sprintf "%s(out)" fn in
+  let cond = match on_fault with
+    | None -> C.Id call
+    | Some cleanup -> C.Call (C.Id "snakehead::cleanup_on_fault", [ C.Id (Printf.sprintf "[&] { return %s; }" call); C.Id (Printf.sprintf "[&] { %s; }" cleanup) ])
+  in
+  [ C.s (C.Case (Printf.sprintf "case %d:;" kk));
+    { C.st = C.If (cond, [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id (string_of_int kk)))); C.s (C.Return (Some (C.Id "true"))) ], []);
+      src = Some s.id } ]
+
+(* After a region whose body [b] (the part in body_k) may have left by return, break or
+   continue: act on the flag it set. *)
+let after_jumps fx sx (b : stmt list) : C.stmt list =
+  let has_return, has_break, has_cont = escapes b ~in_loop:false in
+  (if has_return then (fx.need_returning <- true; [ when_ (C.Id fx.returning_name) (return_exit fx sx) ]) else [])
+  @ (match sx.loop with
+      | Some lp -> (if has_break then Option.to_list (Option.map (fun f -> loop_exit fx sx f ~brk:true) lp.break_flag) else [])
+                   @ (if has_cont then Option.to_list (Option.map (fun f -> loop_exit fx sx f ~brk:false) lp.cont_flag) else [])
+      | None -> [])
+
+(* The first line of a statement's source, as a comment above a region. *)
+let header_comment_of fx (s : stmt) = C.s (C.Comment [ List.hd (stmt_comment fx.src s.sloc) ])
+
+(* try/except/else with a yield: the body is region k; the clauses are code of this
+   machine, run on the exception the body left pending (an except clause matching it
+   takes it, otherwise it goes on), or else when the body ran to its end. *)
+let lgen_except fx sx (s : stmt) (b : stmt list) hs o ~comment =
+  let k = next_region fx in
+  let resume = region_resume fx sx s k ~what:"try (except):" (fun fx' sx' -> lblock fx' sx' b) in
+  let handler (h : handler) =
+    let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> cls_cpp c in
+    let take = match h.hvar with
+      | Some v -> C.ExprS (C.Bin ("=", C.Id v.cname_, C.Call (C.Id ("snakehead::take_raised<" ^ t ^ ">"), [])))
+      | None -> C.ExprS (C.Call (C.Id "snakehead::take_raised", [])) in
+    let head = Printf.sprintf "L%d: %s" h.hloc.line (String.trim (src_line fx.src h.hloc.line)) in
+    (C.Call (C.Id ("snakehead::raised_is<" ^ t ^ ">"), []),
+     C.s (C.Comment [ head ]) :: { C.st = take; src = Some s.id } :: cancel_jumps fx sx b @ lblock fx sx h.hbody)
+  in
+  let handlers = List.map handler hs in
+  let otherwise =
+    if o = [] then None
+    else
+      let flags = jump_flags fx sx b in
+      let body = C.s (C.Comment [ "else:" ]) :: lblock fx sx o in
+      Some (match flags with
+          | [] -> body
+          | f :: rest ->
+            let none = List.fold_left (fun acc g -> C.Bin ("&&", acc, C.Un ("!", C.Id g))) (C.Un ("!", C.Id f)) rest in
+            [ C.s (C.If (none, body, [])) ])
+  in
+  let rec chain = function
+    | [] -> [ { C.st = C.If (raised, exit_stmt fx sx, Option.value otherwise ~default:[]); src = Some s.id } ]
+    | (c, body) :: rest -> [ { C.st = C.If (c, body, chain rest); src = Some s.id } ]
+  in
+  (if comment then [ header_comment_of fx s ] else [])
+  @ resume @ chain handlers @ after_jumps fx sx b
+
+(* try/finally with a yield: the body is region k, resumed under cleanup_on_fault so that
+   a fault runs the finally (finally_k, where a yield does not suspend). When the body has
+   ended, the exception it left pending is held while the finally runs as code of this
+   machine (finally_k() when it has no yield), then pending again. *)
+let lgen_finally fx sx (s : stmt) (b : stmt list) (f : stmt list) lower_body =
+  let k = next_region fx in
+  let fin = Printf.sprintf "finally_%d" k and held = Printf.sprintf "held_%d" k in
+  let resume = region_resume fx sx s k ~what:"try (finally):" ~on_fault:(fin ^ "()") lower_body in
+  let fbody = in_ctx fx (field_ctx fx) (fun fx' -> lblock fx' { sx with in_lambda = false; loop = None; crossed = false } f) in
+  add_member fx k (C.MField ("snakehead::BaseException*", held, C.Eq (C.Id "nullptr")));
+  add_member fx k (C.MFunc { comment = [ Printf.sprintf "L%d: finally: (when a fault unwinds the try%s)" s.sloc.line
+                                           (if has_yield f then ", without suspending at its yields" else "") ];
+                             ret = "void"; name = fin; params = []; qual = ""; inits = []; prefix = ""; fsrc = None; body = fbody });
+  let src = Some s.id in
+  let run_finally =
+    if has_yield f then C.s (C.Comment [ "finally:" ]) :: lblock fx sx f
+    else [ { C.st = C.ExprS (C.Call (C.Id fin, [])); src } ] in
+  [ header_comment_of fx s ] @ resume
+  @ [ { C.st = C.ExprS (C.Bin ("=", C.Id held, C.Call (C.Id "snakehead::take_raised", []))); src } ]
+  @ run_finally
+  @ [ { (when_ (C.Call (C.Id "snakehead::after_finally", [ C.Id held ])) (exit_stmt fx sx)) with src } ]
+  @ after_jumps fx sx b
+
+let lgen_try fx sx (s : stmt) (b : stmt list) hs o (f : stmt list) =
+  if f = [] then lgen_except fx sx s b hs o ~comment:true
+  else if hs = [] && o = [] then lgen_finally fx sx s b f (fun fx' sx' -> lblock fx' sx' b)
+  else begin
+    let inner = { s with s = Try (b, hs, o, []) } in
+    let lower_inner fx' sx' =
+      if List.exists has_yield (b :: o :: List.map (fun h -> h.hbody) hs) then lgen_except fx' sx' inner b hs o ~comment:false
+      else lblock fx' sx' [ inner ] in
+    lgen_finally fx sx s [ inner ] f lower_inner
+  end
+
+(* with around a yield: the manager is a field (with_k); its body is region k, resumed
+   under cleanup_on_fault so that a fault calls __exit__(nullptr). When the body has
+   ended, exit_with gives __exit__ the exception it left pending, which it may suppress. *)
+let lgen_with fx sx (s : stmt) (m : expr) (v : var option) (enter : meth) (exit_ : meth) (b : stmt list) =
+  let k = next_region fx in
+  let mgr = Printf.sprintf "with_%d" k in
+  add_member fx k (C.MField (cty m.ty, mgr, C.NoInit));
+  let pre, cm = lexpr fx sx m in
+  let src = Some s.id in
+  let call_enter = C.Call (C.Arrow (C.Id mgr, "enter_"), []) in
+  let enter_stmt = match v with
+    | Some v -> C.ExprS (C.Bin ("=", C.Id v.cname_, call_enter))
+    | None -> C.ExprS call_enter in
+  let resume = region_resume fx sx s k ~what:"with:" ~on_fault:(mgr ^ "->exit_(nullptr)") (fun fx' sx' -> lblock fx' sx' b) in
+  let mark = with_src s.id in
+  (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
+  let cancel = if exit_.msig.ret = TBool then cancel_jumps fx sx b else [] in
+  let flag = if cancel = [] then None else Some (fresh fx "suppressed") in
+  let exit_call = match flag with
+    | None -> C.Call (C.Id "snakehead::exit_with", [ C.Id mgr ])
+    | Some f -> C.Call (C.Id "snakehead::exit_with", [ C.Id mgr; C.Id f ]) in
+  let flag_decl = match flag with Some f -> [ C.s ~src:s.id (C.Decl ("bool", f, C.Eq (C.Id "false"))) ] | None -> [] in
+  let cancel_stmts = match flag with Some f -> [ { (when_ (C.Id f) cancel) with src } ] | None -> [] in
+  [ header_comment_of fx s ]
+  @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id mgr, cm))); C.s enter_stmt ] @ (if enter.mraises <> [] then [ check_stmt fx sx ] else []))
+  @ resume
+  @ flag_decl
+  @ [ { (when_ exit_call (exit_stmt fx sx)) with src } ]
+  @ cancel_stmts
+  @ after_jumps fx sx b
+
+(* for over a generator that closes, with a yield in the loop: the loop is region k,
+   resumed under cleanup_on_fault so that a fault closes the inner generator; when the loop
+   has ended it is closed too (nothing happens if it finished), as CPython drops it. *)
+let lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
+  let fn = iterated g in
+  let k = next_region fx in
+  let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
+  let gv = fresh fx fn.name in
+  add_member fx k (C.MField (func_cpp fn ^ "*", gv, C.NoInit));
+  let lower_body fx' sx' =
+    let lp = { break_flag = None; cont_flag = None } in
+    let sx'' = { sx' with loop = Some lp; crossed = false } in
+    let body = loop_flags lp (lblock fx' sx'' b) in
+    C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), body))
+    :: (if fn.raises <> [] then [ check_stmt fx' sx' ] else [])
+  in
+  let src = Some s.id in
+  let resume = region_resume fx sx s k ~what:"for:" ~on_fault:("snakehead::close_generator(" ^ gv ^ ")") lower_body in
+  let mark = with_src s.id in
+  [ header_comment_of fx s ]
+  @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id gv, cg))) ])
+  @ resume
+  @ mark ([ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ]
+          @ (if Semantic.Effects.stmt_raises s <> [] then [ check_stmt fx sx ] else []))
+  @ after_jumps fx sx [ s ]
+
+(* for over a generator known only by its type (a generator value, or an overridden generator
+   method's): its next() through the base class. A loop over a call's generator closes it when
+   the loop ends, as CPython drops it; one held in a variable stays open. *)
+let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
+  let lp = { break_flag = None; cont_flag = None } in
+  let pre, cg = lexpr fx sx g in
+  let gv = fresh fx "generator" in
+  let held = match g.e with Local _ | Field _ | Self -> true | _ -> false in
+  let src = Some s.id in
+  let mark = with_src s.id in
+  if fx.gen <> None && has_yield b then begin
+    (* a region: the loop is body_k, which a fault or the loop's end closes *)
+    let k = next_region fx in
+    add_member fx k (C.MField (cty g.ty, gv, C.Eq (C.Id "nullptr")));
+    let lower_body fx' sx' =
+      let sx'' = { sx' with loop = Some lp; crossed = false } in
+      let body = loop_flags lp (lblock fx' sx'' b) in
+      [ C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), body)); check_stmt fx' sx' ]
+    in
+    let resume = region_resume fx sx s k ~what:"for:" ?on_fault:(if held then None else Some ("snakehead::close_generator(" ^ gv ^ ")")) lower_body in
+    [ header_comment_of fx s ]
+    @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id gv, cg))) ])
+    @ resume
+    @ (if held then [] else mark [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ])
+    @ [ { (check_stmt fx sx) with src } ]
+    @ after_jumps fx sx [ s ]
+  end
+  else begin
+    let decl = C.s (C.Decl (cty g.ty, gv, C.Eq cg)) in
+    let comment = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
+    if held then begin
+      let sx' = { sx with loop = Some lp; crossed = false } in
+      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx' b))) in
+      comment :: mark (pre @ [ decl; w; check_stmt fx sx ])
+    end else begin
+      let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false } in
+      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx inner b))) in
+      let has_return, _, _ = escapes b ~in_loop:true in
+      let after =
+        [ check_stmt fx sx ]
+        @ (if has_return then (fx.need_returning <- true; [ when_ (C.Id fx.returning_name) (return_exit fx sx) ]) else [])
+      in
+      comment :: mark (pre
+        @ [ decl;
+            C.s ~src:s.id (C.TryGuard ([ w ], [], None, Some [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ])) ]
+        @ after)
+    end
+  end
+
+(* yield from g, and await of a coroutine: g runs inside this generator, its values handed
+   on, what this one is sent or thrown passed to it; its return value is the statement's. *)
+let ldelegate fx sx (s : stmt) (x : expr) (v : var option) ~what =
+  let src = Some s.id in
+  let mark = with_src s.id in
+  let g = match fx.gen with Some g -> g | None -> error s.sloc "yield from or await inside a finally clause is not supported yet" in
+  let x, ty = match direct_gen x with Some (f, x') -> (x', func_cpp f ^ "*") | None -> (x, cty x.ty) in
+  let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
+  let sub = fresh fx what in
+  add_member fx g.shared.regions (C.MField (ty, sub, C.Eq (C.Id "nullptr")));
+  g.next_state <- g.next_state + 1;
+  let k = g.next_state in
+  (* what this generator was sent goes on to the inner one *)
+  let pass = match x.ty with
+    | TGen (_, sty, _) when g.shared.sends && sty <> TNone ->
+      [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id sub, "sent"), C.Id "sent"))); C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Braced (None, [])))) ]
+    | _ -> [] in
+  let result = match v with
+    | Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Arrow (C.Id sub, "returned")))) ]
+    | None -> [] in
+  C.s (C.Comment (stmt_comment fx.src s.sloc))
+  :: mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id sub, cx))) ])
+  @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ]
+  @ mark (pass
+          @ [ C.s (C.If (C.Call (C.Id "snakehead::delegate", [ C.Id sub; C.Id "out" ]),
+                         [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id (string_of_int k)))); C.s (C.Return (Some (C.Id "true"))) ], []));
+              check_stmt fx sx ]
+          @ result)

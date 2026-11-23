@@ -2,19 +2,30 @@
    module (specification 7.5), plus the entry point's translation unit. *)
 
 open Hir
-open Lower
+open Cnames
+open Comments
+open Lctx
+open Temps
+open Lexpr
+open Genregions
+open Lstmt
+open Enum_cpp
 module C = Cppgen.Cpp
 module An = Analysis
 
 (* -- per-function setup ----------------------------------------------------------- *)
 
-let rec collect_vars acc (body : stmt list) =
-  List.fold_left (fun acc (s : stmt) ->
+(* The variables a try statement's handlers bind. *)
+let own_handler_vars acc (s : stmt) =
+  match s.s with
+  | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
+  | _ -> acc
+
+(* The variables a body mentions, its handlers' included. *)
+let collect_vars acc (body : stmt list) =
+  List.fold_left (fold_stmt (fun acc (s : stmt) ->
       let acc = List.fold_left (fun acc v -> if List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (An.own_vars s) in
-      let acc = match s.s with
-        | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
-        | _ -> acc in
-      List.fold_left collect_vars acc (An.blocks_of s)) acc body
+      own_handler_vars acc s)) acc body
 
 let module_names (m : module_) =
   List.concat_map (function
@@ -47,13 +58,8 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
-  let rec handler_vars acc (b : stmt list) =
-    List.fold_left (fun acc (s : stmt) ->
-        let acc = match s.s with
-          | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
-          | _ -> acc in
-        List.fold_left handler_vars acc (An.blocks_of s)) acc b in
-  let place = An.place body ~params:(pvars @ handler_vars [] body) in
+  let handler_vars = List.fold_left (fold_stmt own_handler_vars) [] body in
+  let place = An.place body ~params:(pvars @ handler_vars) in
   let tail_guard =
     match List.rev body with
     | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id
@@ -293,14 +299,14 @@ let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
   | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
-  | _ -> List.exists reads_self (Hir.sub_exprs x)
+  | _ -> List.exists reads_self (Hir.children x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member
    initialiser. *)
 let rec checked_in_place (x : expr) =
   match x.e with
   | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) | Comp _ -> true
-  | _ -> List.exists checked_in_place (Hir.sub_exprs x)
+  | _ -> List.exists checked_in_place (Hir.children x)
 
 let init_of fx (x : expr) : C.init =
   let pre, init = lvalue_init fx top_sx x ~decl:true in
@@ -412,7 +418,7 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
       | Some init when init.mcls == c && c.two_phase -> None   (* init_, a method *)
       | Some init when init.mcls == c ->
         let fx = make_fctx m src ~ret:TNone ~self_cls:(Some c) ~params:init.msig.params ~body:init.mbody ~gen:None ~is_exit:false in
-        if init.mraises <> [] then Syntax.Diag.error init.mloc "an __init__ that can raise is not supported yet (two-phase construction)";
+        (* an __init__ that can raise made the class two-phase (Effects.run): not here *)
         let assigned = Hashtbl.create 8 in
         let simple = List.for_all (fun (s : stmt) ->
             match s.s with
@@ -554,236 +560,7 @@ let lower_const (k : const) : C.decl =
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
-(* An Enum: a C++ enum class of its members in order, and next to it the helpers
-   generated code calls (they take the enum type, so Color{} picks the overload)
-   and the ones the runtime finds by argument-dependent lookup: to_text (print,
-   f-strings), repr_text (in containers, repr()), hash_key and key_equal (dict
-   keys, sets). *)
-let rec lower_enum src (en : enum_) : C.decl list =
-  if is_flag en then lower_flag src en else begin
-  need "array";
-  need "cstdint";
-  need "string";
-  let n = enum_cpp en in
-  let members = List.map (fun (m, _) -> n ^ "::" ^ Semantic.Names.cpp m) en.members in
-  let is_str = match en.members with (_, EStr _) :: _ -> true | _ -> false in
-  let values = List.map (function
-      | _, EInt k -> int_literal k
-      | _, EStr s -> c_string s) en.members in
-  let value_text v = if is_str then "snakehead::repr(" ^ v ^ ").text()" else "snakehead::to_text(" ^ v ^ ")" in
-  let lines = [
-    Printf.sprintf "enum class %s { %s };" n (String.concat ", " (List.map (fun (m, _) -> Semantic.Names.cpp m) en.members));
-    "";
-    Printf.sprintf "inline constexpr std::array<%s, %d> enum_members_(%s)" n (List.length members) n;
-    "{";
-    Printf.sprintf "    return {%s};" (String.concat ", " members);
-    "}";
-    "";
-    Printf.sprintf "inline const char* enum_name_(%s c)" n;
-    "{";
-    Printf.sprintf "    constexpr const char* names[] = {%s};"
-      (String.concat ", " (List.map (fun (m, _) -> c_string m) en.members));
-    "    return names[static_cast<int>(c)];";
-    "}";
-    "";
-    Printf.sprintf "inline %s enum_value_(%s c)" (if is_str then "snakehead::str" else "snakehead::Int") n;
-    "{";
-    Printf.sprintf "    constexpr %s values[] = {%s};" (if is_str then "const char*" else "std::int64_t") (String.concat ", " values);
-    "    return values[static_cast<int>(c)];";
-    "}";
-    "";
-    Printf.sprintf "// %s(value): the member's position, -1 for none (then the caller faults: ValueError)" en.ename;
-    Printf.sprintf "inline int enum_index_(%s, %s value)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
-    "{";
-    Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
-    "        if (enum_value_(c) == value)";
-    "            return static_cast<int>(c);";
-    "    return -1;";
-    "}";
-    "";
-    "// the fault's message (not inlined: the fault is then reported at the caller's line; the";
-    "// caller's line number, unused, keeps two calls from being merged)";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, %s value, int)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
-    "{";
-    "    static std::string message;";
-    Printf.sprintf "    message = %s + \" is not a valid %s\";" (value_text "value") en.ename;
-    "    return message.c_str();";
-    "}";
-    "";
-    Printf.sprintf "// %s[name]: the member's position, -1 for none (then the caller faults: KeyError)" en.ename;
-    Printf.sprintf "inline int enum_name_index_(%s, const snakehead::str& name)" n;
-    "{";
-    Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
-    "        if (name == enum_name_(c))";
-    "            return static_cast<int>(c);" ]
-    @ List.concat_map (fun (a, k) ->
-        [ Printf.sprintf "    if (name == %s)   // an alias of %s" (c_string a) (fst (List.nth en.members k));
-          Printf.sprintf "        return %d;" k ]) en.ealiases
-    @ [
-    "    return -1;";
-    "}";
-    "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
-    "}";
-    "" ]
-    @ dunder_protos en
-    @ [
-    (match (en.estr, en.ekind) with
-     | Some f, _ -> Printf.sprintf "inline std::string to_text(%s c) { return %s(c).text(); }  // its __str__" n (func_cpp f)
-     | None, EPlain -> Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (en.ename ^ "."))
-     | None, _ ->
-       Printf.sprintf "inline std::string to_text(%s c) { return snakehead::to_text(enum_value_(c)); }  // str() of an %s member: its value" n
-         (if en.ekind = EIntEnum then "IntEnum" else "StrEnum"));
-    "" ]
-    @ (match en.erepr with
-        | Some f -> [ Printf.sprintf "inline std::string repr_text(%s c) { return %s(c).text(); }  // its __repr__" n (func_cpp f) ]
-        | None ->
-          [ Printf.sprintf "inline std::string repr_text(%s c)" n;
-            "{";
-            Printf.sprintf "    return std::string(%s) + enum_name_(c) + \": \" + %s + \">\";"
-              (c_string ("<" ^ en.ename ^ ".")) (value_text "enum_value_(c)");
-            "}" ])
-    @ [
-    "";
-    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }" n;
-    Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
-  ] in
-  C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)
-  :: List.map (fun l -> if l = "" then C.DBlank else C.DText l) lines
-  end
-
-(* Prototypes of an Enum's __str__ and __repr__, which to_text and repr_text call: they are
-   defined after the module's other definitions. *)
-and dunder_protos (en : enum_) =
-  List.map (fun (f : func) -> Printf.sprintf "snakehead::str %s(%s self);" (func_cpp f) (enum_cpp en))
-    (Option.to_list en.estr @ Option.to_list en.erepr)
-
-(* A Flag or IntFlag: a C++ enum class whose values are the flags themselves, so that any
-   combination is a value of it, with the operators and helpers combinations need. *)
-and lower_flag src (en : enum_) : C.decl list =
-  need "array";
-  need "cstdint";
-  need "string";
-  need "variant";
-  let n = enum_cpp en in
-  let value k = match snd (List.nth en.members k) with EInt v -> v | EStr _ -> 0L in
-  let canonical = canonical_members en in
-  let mask = List.fold_left (fun acc (_, v) -> match v with EInt k -> Int64.logor acc k | EStr _ -> acc) 0L en.members in
-  let int_flag = en.ekind = EIntFlag in
-  let v64 x = "static_cast<std::int64_t>(" ^ x ^ ")" in
-  let all_names = List.map fst en.members in
-  let lines = [
-    Printf.sprintf "enum class %s : std::int64_t { %s };" n
-      (String.concat ", " (List.mapi (fun k (m, _) -> Semantic.Names.cpp m ^ " = " ^ Int64.to_string (value k)) en.members));
-    "";
-    "// the members of one bit, which iteration and len() count";
-    Printf.sprintf "inline constexpr std::array<%s, %d> enum_members_(%s)" n (List.length canonical) n;
-    "{";
-    Printf.sprintf "    return {%s};" (String.concat ", " (List.map (fun (m, _) -> n ^ "::" ^ Semantic.Names.cpp m) canonical));
-    "}";
-    "";
-    Printf.sprintf "inline snakehead::Int enum_value_(%s c) { return %s; }" n (v64 "c");
-    "";
-    "// a member's name, or its members' joined by | (bits no member has as a number); empty for none";
-    Printf.sprintf "inline std::string enum_flag_name_(%s c)" n;
-    "{";
-    Printf.sprintf "    constexpr std::int64_t values[] = {%s};" (String.concat ", " (List.mapi (fun k _ -> Int64.to_string (value k)) en.members));
-    Printf.sprintf "    constexpr const char* names[] = {%s};" (String.concat ", " (List.map c_string all_names));
-    Printf.sprintf "    return snakehead::flag_name(%s, values, names, %d);" (v64 "c") (List.length en.members);
-    "}";
-    "";
-    Printf.sprintf "inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(%s c)" n;
-    "{";
-    "    std::string name = enum_flag_name_(c);";
-    "    if (name.empty())";
-    "        return std::monostate{};";
-    "    return snakehead::str(name);";
-    "}";
-    "";
-    (if int_flag then Printf.sprintf "// %s(value): any value of no negative bits, -1 for a negative one (then the caller faults: ValueError)" en.ename
-     else Printf.sprintf "// %s(value): the value when its bits are members', -1 otherwise (then the caller faults: ValueError)" en.ename);
-    Printf.sprintf "inline std::int64_t enum_index_(%s, snakehead::Int value)" n;
-    "{";
-    (if int_flag then "    return value.value() >= 0 ? value.value() : -1;"
-     else Printf.sprintf "    return (value.value() & ~std::int64_t{%Ld}) == 0 ? value.value() : -1;" mask);
-    "}";
-    "";
-    "// the fault's message (not inlined: the fault is then reported at the caller's line; the";
-    "// caller's line number, unused, keeps two calls from being merged)";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, snakehead::Int value, int)" n;
-    "{";
-    "    static std::string message;";
-    Printf.sprintf "    message = \"<flag %s> invalid value \" + snakehead::to_text(value);" (String.escaped ("'" ^ en.ename ^ "'"));
-    "    return message.c_str();";
-    "}";
-    "";
-    Printf.sprintf "// %s[name]: the member's value, -1 for none (then the caller faults: KeyError)" en.ename;
-    Printf.sprintf "inline std::int64_t enum_name_index_(%s, const snakehead::str& name)" n;
-    "{" ]
-    @ List.concat_map (fun (m, k) ->
-        [ Printf.sprintf "    if (name == %s)" (c_string m); Printf.sprintf "        return %Ld;" k ])
-      (List.mapi (fun k (m, _) -> (m, value k)) en.members @ List.map (fun (a, k) -> (a, value k)) en.ealiases)
-    @ [
-    "    return -1;";
-    "}";
-    "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
-    "}";
-    "";
-    "// combinations" ]
-    @ List.map (fun op ->
-        Printf.sprintf "inline %s operator%s(%s a, %s b) { return static_cast<%s>(%s %s %s); }" n op n n n (v64 "a") op (v64 "b"))
-      [ "|"; "&"; "^" ]
-    @ [
-    (if int_flag then
-       (* an IntFlag's ~ keeps the bits up to its highest member's or value's *)
-       Printf.sprintf "inline %s enum_invert_(%s a) { return static_cast<%s>(snakehead::flag_invert(%s, %Ld)); }" n n n (v64 "a") mask
-     else Printf.sprintf "inline %s enum_invert_(%s a) { return static_cast<%s>(%s ^ %Ld); }" n n n (v64 "a") mask);
-    Printf.sprintf "inline bool enum_contains_(%s whole, %s part) { return (%s & %s) == %s; }" n n (v64 "whole") (v64 "part") (v64 "part");
-    "" ]
-    @ dunder_protos en
-    @ [
-    (match en.estr with
-     | Some f -> Printf.sprintf "inline std::string to_text(%s c) { return %s(c).text(); }  // its __str__" n (func_cpp f)
-     | None when int_flag -> Printf.sprintf "inline std::string to_text(%s c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value" n
-     | None ->
-       Printf.sprintf "inline std::string to_text(%s c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string(%s) + snakehead::to_text(enum_value_(c)) + \")\" : std::string(%s) + name; }"
-         n (c_string (en.ename ^ "(")) (c_string (en.ename ^ ".")));
-    "" ]
-    @ (match en.erepr with
-        | Some f -> [ Printf.sprintf "inline std::string repr_text(%s c) { return %s(c).text(); }  // its __repr__" n (func_cpp f) ]
-        | None ->
-          [ Printf.sprintf "inline std::string repr_text(%s c)" n;
-            "{";
-            "    std::string name = enum_flag_name_(c);";
-            Printf.sprintf "    return std::string(%s) + (name.empty() ? \"\" : \".\" + name) + \": \" + snakehead::to_text(enum_value_(c)) + \">\";"
-              (c_string ("<" ^ en.ename));
-            "}" ])
-    @ [
-    "";
-    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(%s)); }" n (v64 "c");
-    Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
-  ] in
-  C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)
-  :: List.map (fun l -> if l = "" then C.DBlank else C.DText l) lines
-
 (* -- the module ------------------------------------------------------------------- *)
-
-let rec classes_in_ty acc = function
-  | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
-  | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
-  | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
-  | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
-  | _ -> acc
 
 type output = { cppm : C.file; main_cpp : C.file option }
 
@@ -803,135 +580,10 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   An.compute_levels m;
   let src = source_of m in
   let ns = namespace_of m.mod_name in
-  (* C++ needs a class complete before its fields, bases and value uses: Enums and
-     constants first, then classes (a base or a value field before its user), then
-     generators, then functions; methods using a later class move out of line *)
-  let enums = List.filter (function IEnum _ -> true | _ -> false) m.items in
-  let consts = List.filter (function IConst _ -> true | _ -> false) m.items in
-  let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
-  let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | _ -> None) m.items in
-  let funcs = List.filter (function IFunc f -> f.generator = None | _ -> false) m.items in
-  (* a generator whose next() makes another generator comes after it (its struct must be
-     complete there); one making itself (recursion) needs nothing *)
-  let rec made_in_expr (x : expr) =
-    (match direct_gen x with Some (g, _) -> [ g ] | None -> [])
-    @ List.concat_map made_in_expr (Hir.sub_exprs x) in
-  let rec made_in (body : stmt list) =
-    List.concat_map (fun (s : stmt) -> List.concat_map made_in_expr (Hir.exprs_of_stmt s) @ List.concat_map made_in (An.blocks_of s)) body in
-  let gen_order = ref [] and gen_visiting = ref [] in
-  let rec place_gen (f : func) =
-    if not (List.memq f !gen_order) then begin
-      if List.memq f !gen_visiting then
-        Syntax.Diag.error f.floc_ "generators that make each other (%s and another) are not supported yet" f.name;
-      gen_visiting := f :: !gen_visiting;
-      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (made_in f.body);
-      gen_visiting := List.filter (fun g -> g != f) !gen_visiting;
-      gen_order := !gen_order @ [ f ]
-    end in
-  List.iter place_gen gens;
-  let gens = List.map (fun f -> IFunc f) !gen_order in
-  let in_module (d : cls) = List.memq d classes in
-  let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
-    @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
-  in
-  let sorted = ref [] and visiting = ref [] in
-  let rec place (c : cls) =
-    if not (List.memq c !sorted) then begin
-      if List.memq c !visiting then Syntax.Diag.error c.cloc "value classes that contain each other are not supported";
-      visiting := c :: !visiting;
-      List.iter place (needs c);
-      sorted := !sorted @ [ c ]
-    end
-  in
-  List.iter place classes;
-  let ordered = enums @ consts @ List.map (fun c -> IClass c) !sorted @ gens @ funcs in
-  let index name = let rec go i = function
-      | [] -> max_int
-      | x :: rest -> (match x with IClass c when c.cname = name -> i | IFunc f when f.name = name -> i | _ -> go (i + 1) rest) in
-    go 0 ordered in
-  (* classes and generators a method body names (a comprehension's statements are blocks of
-     the statement holding it; a closure's body is its own) *)
-  let rec named_in_expr acc (x : expr) =
-    let acc = classes_in_ty acc x.ty in
-    let acc = match x.e with
-      | Call (Ctor c, _, _) -> c :: acc
-      | Call ((Method mm | GenericMethod (mm, _)), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
-      | Field (_, c, _) -> c :: acc
-      | Closure fn -> named_in_body fn.body @ acc
-      | _ -> acc in
-    List.fold_left named_in_expr acc (Hir.sub_exprs x)
-  and named_in_body (body : stmt list) =
-    List.concat_map (fun (s : stmt) ->
-        List.concat_map (named_in_expr []) (Hir.exprs_of_stmt s)
-        @ List.concat_map named_in_body (An.blocks_of s)) body
-  in
-  (* the generators a body makes (a generator method's body makes its generator) *)
-  let rec gens_in_expr (x : expr) =
-    (match x.e with Call (Func g, _, _) when g.generator <> None -> [ g.name ] | _ -> [])
-    @ List.concat_map gens_in_expr (Hir.sub_exprs x) in
-  let rec gens_in_body (body : stmt list) =
-    List.concat_map (fun (s : stmt) ->
-        List.concat_map gens_in_expr (Hir.exprs_of_stmt s)
-        @ List.concat_map gens_in_body (An.blocks_of s)) body
-  in
-  let out_of_line (c : cls) =
-    let i = index c.cname in
-    List.exists (fun me ->
-        List.exists (fun (d : cls) -> d != c && in_module d && index d.cname > i) (named_in_body me.mbody)
-        || List.exists (fun g -> index g > i) (gens_in_body me.mbody)) c.methods
-  in
-  let m = { m with items = ordered } in
-  (* function prototypes for calls before the definition *)
-  let defined = Hashtbl.create 16 in
-  let used_early = Hashtbl.create 16 in
-  let rec calls_in (body : stmt list) =
-    List.concat_map (fun (s : stmt) ->
-        let rec e (x : expr) =
-          (match x.e with
-           | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when f.extern = None && f.fmod = m.mod_name -> [ f ]
-           | Closure c -> calls_in c.body   (* its struct comes before the function it is in *)
-           | _ -> [])
-          @ List.concat_map e (match x.e with
-              | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-              | CallValue (c, xs) -> c :: xs
-              | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
-              | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
-              | IfExp (a, b, c) -> [ a; b; c ]
-              | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-              | _ -> [])
-        in
-        List.concat_map e (Hir.exprs_of_stmt s) @ List.concat_map calls_in (An.blocks_of s)) body
-  in
-  List.iter (function
-      | IFunc f ->
-        List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) && g.name <> f.name then Hashtbl.replace used_early g.name g) (calls_in f.body);
-        Hashtbl.replace defined f.name ()
-      | IClass c ->
-        List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
-      | IConst _ | IEnum _ -> ()) m.items;
-  (* forward declarations of classes named before their definition (by pointer
-     fields, prototypes and out-of-line methods) *)
-  let seen = Hashtbl.create 16 and forward = ref [] in
-  let note_ty t = List.iter (fun (c : cls) -> if not (Hashtbl.mem seen c.cname) && not (List.memq c !forward) then forward := !forward @ [ c ]) (classes_in_ty [] t) in
-  Hashtbl.iter (fun _ (g : func) -> List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret) used_early;
-  List.iter (function
-      | IClass c ->
-        Hashtbl.replace seen c.cname ();   (* named in its own body: declared by `struct C {` *)
-        List.iter (fun f -> note_ty f.fty) c.fields;
-        List.iter (fun me -> List.iter (fun p -> note_ty p.pty) me.msig.params; note_ty me.msig.ret) c.methods
-      | IFunc f -> List.iter (fun p -> note_ty p.pty) f.fsig.params; note_ty f.fsig.ret
-      | IConst _ | IEnum _ -> ()) m.items;
-  let forward = List.filter (fun c -> List.exists (function IClass c' -> c' == c | _ -> false) m.items) !forward in
-  (* C++ names must be distinct (_Foo and Foo_ both become Foo_) *)
-  let cpp_names = List.map (function
-      | IConst k -> Semantic.Names.cpp k.kname
-      | IClass c -> cls_name c
-      | IFunc f -> func_cpp f
-      | IEnum en -> enum_cpp en) m.items in
-  List.iter (fun n ->
-      if List.length (List.filter (( = ) n) cpp_names) > 1 then
-        Syntax.Diag.error Syntax.Ast.no_loc "two definitions have the C++ name %s: rename one" n) cpp_names;
+  let order = Module_order.plan m in
+  let m = { m with items = order.ordered } in
+  let out_of_line = order.out_of_line and gens_in_body = order.gens_in_body in
+  let used_early = order.used_early and forward = order.forward in
   (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
