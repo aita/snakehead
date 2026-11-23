@@ -57,7 +57,18 @@ struct Mover : host::Node {
         hits += 1;
         slots[hits] += 1;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+        snakehead::trace(t, this->vx);
+        snakehead::trace(t, this->vy);
+        snakehead::trace(t, this->hits);
+        snakehead::trace(t, this->slots);
+    }
 };
-const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, sizeof(Mover)};
+const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, sizeof(Mover),
+                                          &snakehead::trace_object<Mover>};
 
 }  // namespace reentry

@@ -33,8 +33,14 @@ struct Helper_ : snakehead::Object {
 
     // L13: def apply(self, x: int) -> int:
     snakehead::Int apply(snakehead::Int x) { return base + x * SCALE; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->base);
+    }
 };
-const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, sizeof(Helper_)};
+const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, sizeof(Helper_),
+                                            &snakehead::trace_object<Helper_>};
 
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x)

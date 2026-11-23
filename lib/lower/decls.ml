@@ -128,6 +128,15 @@ let lower_func (m : module_) src (f : func) : C.decl =
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
+(* The collector's view of a struct: each field through snakehead::trace (this->, as a field may be
+   named t), the base class's fields first. *)
+let trace_method ?base (members : C.member list) =
+  let fields = List.filter_map (function C.MField (_, n, _) -> Some n | _ -> None) members in
+  let calls = (match base with Some b -> [ C.s (C.ExprS (C.Call (C.Id (b ^ "::trace_fields"), [ C.Id "t" ]))) ] | None -> [])
+              @ List.map (fun n -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id ("this->" ^ n) ])))) fields in
+  C.MFunc { C.comment = []; ret = "void"; name = "trace_fields"; params = [ (if calls = [] then "snakehead::Tracer&" else "snakehead::Tracer& t") ];
+            qual = " const"; inits = []; body = calls; fsrc = None; prefix = "" }
+
 (* A closure: a struct of the captured values, whose operator() is the body. The captures
    are read only, so copying them when the closure is made reads what CPython reads when it
    runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
@@ -149,10 +158,11 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
      the class *)
   if out_of_line then
     (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None,
-                fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)) ],
+                fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
      [ C.DFunc { call with name = name ^ "::operator()"; comment = header_comment src ~decorators:[] f.floc_ } ])
-  else (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None, fields @ [ C.MFunc call ], Some (def_id m f.floc_)), [])
+  else (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
+                   Some (def_id m f.floc_)), [])
 
 (* A generator: a heap object whose next() is a switch-based state machine. *)
 let lower_generator (m : module_) src (f : func) : C.decl list =
@@ -236,9 +246,11 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
                (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ List.filter (function C.MField _ -> true | _ -> false) extra)
                @ [ C.MBlank; C.MFunc ctor ]
                @ List.filter (function C.MField _ -> false | _ -> true) extra
-               @ [ C.MBlank; C.MFunc next ] @ close,
+               @ [ C.MBlank; C.MFunc next ] @ close
+               @ [ C.MBlank; trace_method (fields @ List.filter (function C.MField _ -> true | _ -> false) extra) ],
                Some (def_id m f.floc_));
-    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s)};" gname f.name gname) ]
+    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>};"
+               gname f.name gname gname) ]
 
 (* -- classes ---------------------------------------------------------------------- *)
 
@@ -436,6 +448,10 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
     @ (if c.printed && find_method c "__repr__" = None then [ C.MBlank; repr_method c ] else [])
     @ (if c.compared then [ C.MBlank; eq_method c ] else [])
     @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
+    @ [ C.MBlank;
+        trace_method ?base:(match c.base with
+            | Some b when (not b.cbuiltin) && b.chost = None -> Some (Semantic.Names.cpp b.cname)
+            | _ -> None) fields ]
   in
   let base = match c.base with
     | Some { chost = Some q; _ } -> Some q
@@ -451,7 +467,8 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
   let defs = if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else [] in
   (C.DStruct (comment, cn, base, members, Some (def_id m c.cloc))
    :: (if c.value then []
-       else [ C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s)};" cn c.cname base_desc cn) ]),
+       else [ C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>};"
+                         cn c.cname base_desc cn cn) ]),
    defs)
 
 let lower_const (k : const) : C.decl =

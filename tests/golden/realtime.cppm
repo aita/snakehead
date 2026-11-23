@@ -28,6 +28,12 @@ struct Vec {
 
     // L17: def scaled(self, k: float) -> "Vec":
     Vec scaled(double k) const { return {x * k, y * k}; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
 
 // L21: class Body:
@@ -46,8 +52,15 @@ struct Body : snakehead::Object {
         pos = pos + vel.scaled(dt);
         steps += 1;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->pos);
+        snakehead::trace(t, this->vel);
+        snakehead::trace(t, this->steps);
+    }
 };
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, sizeof(Body)};
+const snakehead::Descriptor Body::descriptor{"Body", nullptr, sizeof(Body), &snakehead::trace_object<Body>};
 
 // L33: @realtime
 // L34: def clamp(v: float, lo: float, hi: float) -> float:

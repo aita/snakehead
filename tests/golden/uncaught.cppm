@@ -19,8 +19,15 @@ struct Shape : snakehead::Object {
     snakehead::Int sides = 0;
 
     explicit Shape(snakehead::str name) : name(name) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->sides);
+    }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape)};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
+                                          &snakehead::trace_object<Shape>};
 
 // L11: class Square(Shape):
 struct Square : Shape {
@@ -34,8 +41,15 @@ struct Square : Shape {
         sides = 4;
         this->size = size;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Shape::trace_fields(t);
+        snakehead::trace(t, this->size);
+    }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square)};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
+                                           &snakehead::trace_object<Square>};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -43,8 +57,14 @@ struct Boom : snakehead::Exception {
     snakehead::Int code;
 
     explicit Boom(snakehead::Int code) : code(code) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->code);
+    }
 };
-const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom)};
+const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom),
+                                         &snakehead::trace_object<Boom>};
 
 // L25: def inner(n: int) -> int:
 snakehead::Int inner(snakehead::Int n)

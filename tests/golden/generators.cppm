@@ -28,8 +28,14 @@ struct Stop : snakehead::Exception {
     snakehead::Int code;
 
     explicit Stop(snakehead::Int code) : code(code) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->code);
+    }
 };
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop)};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
+                                         &snakehead::trace_object<Stop>};
 
 // L15: class Scope:
 struct Scope : snakehead::Object {
@@ -51,8 +57,14 @@ struct Scope : snakehead::Object {
         snakehead::print("exit", name, exc != nullptr);
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+    }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope)};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
+                                          &snakehead::trace_object<Scope>};
 
 // L28: def squares(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -80,8 +92,16 @@ struct squares : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor squares::descriptor{"squares", nullptr, sizeof(squares)};
+const snakehead::Descriptor squares::descriptor{"squares", nullptr, sizeof(squares),
+                                            &snakehead::trace_object<squares>};
 
 // L33: def collatz(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -118,8 +138,15 @@ struct collatz : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor collatz::descriptor{"collatz", nullptr, sizeof(collatz)};
+const snakehead::Descriptor collatz::descriptor{"collatz", nullptr, sizeof(collatz),
+                                            &snakehead::trace_object<collatz>};
 
 // L43: def framed(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -160,8 +187,16 @@ struct framed : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor framed::descriptor{"framed", nullptr, sizeof(framed)};
+const snakehead::Descriptor framed::descriptor{"framed", nullptr, sizeof(framed),
+                                           &snakehead::trace_object<framed>};
 
 // L52: def loud(words: list[str]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -202,8 +237,17 @@ struct loud : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->words);
+        snakehead::trace(t, this->w);
+        snakehead::trace(t, this->w_seq_1);
+        snakehead::trace(t, this->w_it_1);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor loud::descriptor{"loud", nullptr, sizeof(loud)};
+const snakehead::Descriptor loud::descriptor{"loud", nullptr, sizeof(loud), &snakehead::trace_object<loud>};
 
 // L62: def values(d: dict[str, int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -257,8 +301,23 @@ struct values : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->d);
+        snakehead::trace(t, this->_item63_8);
+        snakehead::trace(t, this->k);
+        snakehead::trace(t, this->v);
+        snakehead::trace(t, this->_item63_8_seq_1);
+        snakehead::trace(t, this->_item63_8_it_1);
+        snakehead::trace(t, this->values_1);
+        snakehead::trace(t, this->k_seq_1);
+        snakehead::trace(t, this->k_it_1);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor values::descriptor{"values", nullptr, sizeof(values)};
+const snakehead::Descriptor values::descriptor{"values", nullptr, sizeof(values),
+                                           &snakehead::trace_object<values>};
 
 // L69: def shifted(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -288,8 +347,17 @@ struct shifted : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->s);
+        snakehead::trace(t, this->squares_1);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor shifted::descriptor{"shifted", nullptr, sizeof(shifted)};
+const snakehead::Descriptor shifted::descriptor{"shifted", nullptr, sizeof(shifted),
+                                            &snakehead::trace_object<shifted>};
 
 // L80: def positives(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -342,8 +410,21 @@ struct positives : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+        snakehead::trace(t, this->e);
+        snakehead::trace(t, this->x_seq_1);
+        snakehead::trace(t, this->x_it_1);
+        snakehead::trace(t, this->continuing);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor positives::descriptor{"positives", nullptr, sizeof(positives)};
+const snakehead::Descriptor positives::descriptor{"positives", nullptr, sizeof(positives),
+                                              &snakehead::trace_object<positives>};
 
 // L92: def until_zero(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -405,8 +486,20 @@ struct until_zero : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->x_seq_1);
+        snakehead::trace(t, this->x_it_1);
+        snakehead::trace(t, this->breaking);
+        snakehead::trace(t, this->returning);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor until_zero::descriptor{"until_zero", nullptr, sizeof(until_zero)};
+const snakehead::Descriptor until_zero::descriptor{"until_zero", nullptr, sizeof(until_zero),
+                                               &snakehead::trace_object<until_zero>};
 
 // L105: def guarded(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -514,8 +607,23 @@ struct guarded : snakehead::Object {
             finally_1();
         state = -1;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->e);
+        snakehead::trace(t, this->x_seq_1);
+        snakehead::trace(t, this->x_it_1);
+        snakehead::trace(t, this->check_1);
+        snakehead::trace(t, this->state);
+        snakehead::trace(t, this->tstate_1);
+        snakehead::trace(t, this->yielded_1);
+        snakehead::trace(t, this->in_try_1);
+    }
 };
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded)};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
+                                            &snakehead::trace_object<guarded>};
 
 // L118: def caught(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -601,8 +709,21 @@ struct caught : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->x_seq_1);
+        snakehead::trace(t, this->x_it_1);
+        snakehead::trace(t, this->check_1);
+        snakehead::trace(t, this->state);
+        snakehead::trace(t, this->tstate_1);
+        snakehead::trace(t, this->yielded_1);
+    }
 };
-const snakehead::Descriptor caught::descriptor{"caught", nullptr, sizeof(caught)};
+const snakehead::Descriptor caught::descriptor{"caught", nullptr, sizeof(caught),
+                                           &snakehead::trace_object<caught>};
 
 // L129: def scoped(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -636,8 +757,18 @@ struct scoped : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->sc);
+        snakehead::trace(t, this->v);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped)};
+const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped),
+                                           &snakehead::trace_object<scoped>};
 
 // L137: def indexed(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -690,8 +821,20 @@ struct indexed : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->last);
+        snakehead::trace(t, this->j);
+        snakehead::trace(t, this->i_stop_1);
+        snakehead::trace(t, this->j_i_1);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor indexed::descriptor{"indexed", nullptr, sizeof(indexed)};
+const snakehead::Descriptor indexed::descriptor{"indexed", nullptr, sizeof(indexed),
+                                            &snakehead::trace_object<indexed>};
 
 // L149: def leaky(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -731,8 +874,19 @@ struct leaky : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->xs);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->x_seq_1);
+        snakehead::trace(t, this->x_it_1);
+        snakehead::trace(t, this->check_1);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor leaky::descriptor{"leaky", nullptr, sizeof(leaky)};
+const snakehead::Descriptor leaky::descriptor{"leaky", nullptr, sizeof(leaky),
+                                          &snakehead::trace_object<leaky>};
 
 // L74: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x)

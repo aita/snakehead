@@ -41,8 +41,15 @@ struct Item : snakehead::Object {
     {
         return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag, ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name_len);
+        snakehead::trace(t, this->weight);
+        snakehead::trace(t, this->tag);
+    }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item)};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
 
 // L20: class Node:
 struct Node : snakehead::Object {
@@ -51,8 +58,14 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next = nullptr;
 
     explicit Node(snakehead::Int value) : value(value) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->value);
+        snakehead::trace(t, this->next);
+    }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node)};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -84,8 +97,16 @@ struct evens : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->k);
+        snakehead::trace(t, this->state);
+    }
 };
-const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens)};
+const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),
+                                          &snakehead::trace_object<evens>};
 
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)

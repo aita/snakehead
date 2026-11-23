@@ -126,8 +126,15 @@ struct Point : snakehead::Object {
     snakehead::Int y;
 
     Point(snakehead::Int x, snakehead::Int y) : x(x), y(y) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point)};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
+                                          &snakehead::trace_object<Point>};
 
 // L21: class Circle:
 struct Circle : snakehead::Object {
@@ -138,8 +145,14 @@ struct Circle : snakehead::Object {
 
     // L25: def area(self) -> float:
     double area() { return 3.0 * r * r; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->r);
+    }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle)};
+const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle),
+                                           &snakehead::trace_object<Circle>};
 
 // L56: class Slot:
 struct Slot : snakehead::Object {
@@ -154,8 +167,13 @@ struct Slot : snakehead::Object {
         held = std::visit([](const auto& x) { return std::variant<double, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                           v);
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->held);
+    }
 };
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot)};
+const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot), &snakehead::trace_object<Slot>};
 
 // L29: def describe(v: int | str | None) -> str:
 snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)

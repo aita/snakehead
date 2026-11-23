@@ -14,9 +14,12 @@ module;
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <bit>
 #include <cstring>
+#include <map>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
@@ -31,6 +34,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <dbghelp.h>
+#include <malloc.h>
 #endif
 
 module snakehead;

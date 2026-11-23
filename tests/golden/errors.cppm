@@ -22,16 +22,28 @@ struct Oops : snakehead::Exception {
     snakehead::Int code;
 
     explicit Oops(snakehead::Int code) : code(code) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->code);
+    }
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops)};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
+                                         &snakehead::trace_object<Oops>};
 
 // L12: class Worse(Oops):
 struct Worse : Oops {
     static const snakehead::Descriptor descriptor;
 
     using Oops::Oops;
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Oops::trace_fields(t);
+    }
 };
-const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, sizeof(Worse)};
+const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, sizeof(Worse),
+                                          &snakehead::trace_object<Worse>};
 
 // L16: class Scope:
 struct Scope : snakehead::Object {
@@ -55,8 +67,15 @@ struct Scope : snakehead::Object {
         snakehead::print("exit", name, exc != nullptr);
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->depth);
+    }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope)};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
+                                          &snakehead::trace_object<Scope>};
 
 // L31: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)

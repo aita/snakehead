@@ -9,8 +9,11 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <bit>
 #include <cstring>
+#include <map>
 #include <string>
+#include <unordered_set>
 #include <vector>
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -22,6 +25,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <dbghelp.h>
+#include <malloc.h>
 #endif
 #endif
 
@@ -63,23 +67,231 @@ std::string host_text;
 
 }  // namespace
 
+namespace {
+
+// The heap's own records: every page, and every large object by its address.
+struct Large {
+    std::size_t size;
+    std::size_t offset;   // of its Object part
+    bool mark;
+};
+std::vector<PageHeader*>& pages()
+{
+    static std::vector<PageHeader*> all;
+    return all;
+}
+std::unordered_set<std::uintptr_t>& page_set()
+{
+    static std::unordered_set<std::uintptr_t> all;
+    return all;
+}
+std::map<std::uintptr_t, Large>& larges()
+{
+    static std::map<std::uintptr_t, Large> all;
+    return all;
+}
+std::vector<Object*>& grey()
+{
+    static std::vector<Object*> stack;
+    return stack;
+}
+HeapStats stats;
+
+void* aligned_page()
+{
+#if defined(_WIN32)
+    return _aligned_malloc(heap_page, heap_page);
+#else
+    return std::aligned_alloc(heap_page, heap_page);
+#endif
+}
+
+}  // namespace
+
 void* allocate_slow(std::size_t bytes)
 {
     if (bytes > heap_small) {
         void* p = std::malloc(bytes);
         if (p == nullptr)
             fault(FaultKind::MemoryError, "out of memory");
+        larges()[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false};
         return p;
     }
-    // the class's page is full: a new one (the rest of the old one waits for the collector)
+    // the class's page is full and nothing is free: a new page
     const std::size_t k = (bytes - 1) / heap_step;
-    char* page = static_cast<char*>(std::malloc(heap_page));
-    if (page == nullptr)
+    const std::size_t cell = (k + 1) * heap_step;
+    auto* pg = static_cast<PageHeader*>(aligned_page());
+    if (pg == nullptr)
         fault(FaultKind::MemoryError, "out of memory");
+    std::memset(static_cast<void*>(pg), 0, heap_page_header);
+    pg->cell = static_cast<std::uint32_t>(cell);
+    pg->cells = static_cast<std::uint32_t>((heap_page - heap_page_header) / cell);
+    pages().push_back(pg);
+    page_set().insert(reinterpret_cast<std::uintptr_t>(pg));
     HeapClass& h = ctx().heap[k];
-    h.cursor = page + (k + 1) * heap_step;
-    h.limit = page + heap_page;
-    return page;
+    h.cursor = reinterpret_cast<char*>(pg) + heap_page_header;
+    h.limit = h.cursor + pg->cells * cell;
+    Context& c = ctx();   // allocate counts it again
+    c.allocations -= 1;
+    c.allocated_bytes -= bytes;
+    return allocate(bytes);
+}
+
+void note_shifted(void* p, std::size_t offset)
+{
+    if (offset != sizeof(void*)) {
+        std::fputs("fatal: an object's Object part is not where the collector expects it\n", stderr);
+        std::abort();
+    }
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    auto large = larges().find(a);
+    if (large != larges().end()) {
+        large->second.offset = offset;
+        return;
+    }
+    PageHeader* pg = page_of(p);
+    const std::size_t i = (a - reinterpret_cast<std::uintptr_t>(pg) - heap_page_header) / pg->cell;
+    pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
+}
+
+void Tracer::mark(const Object* o)
+{
+    if (o == nullptr)
+        return;
+    const auto a = reinterpret_cast<std::uintptr_t>(o);
+    const std::uintptr_t base = a & ~(heap_page - 1);
+    if (page_set().count(base) != 0) {
+        auto* pg = reinterpret_cast<PageHeader*>(base);
+        if (a < base + heap_page_header)
+            return;
+        const std::size_t i = (a - base - heap_page_header) / pg->cell;
+        const std::uint64_t bit = std::uint64_t{1} << (i & 63);
+        if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
+            return;
+        pg->mark[i >> 6] |= bit;
+        grey().push_back(const_cast<Object*>(o));
+        return;
+    }
+    auto& all = larges();
+    auto it = all.upper_bound(a);
+    if (it == all.begin())
+        return;   // not on the script heap (the host's own memory)
+    --it;
+    if (a >= it->first + it->second.size || it->second.mark)
+        return;
+    it->second.mark = true;
+    grey().push_back(const_cast<Object*>(o));
+}
+
+namespace {
+
+RootNode& root_list()
+{
+    static RootNode head{&head, &head, nullptr};
+    return head;
+}
+std::vector<std::pair<void (*)(Tracer&, void*), void*>>& root_tracers()
+{
+    static std::vector<std::pair<void (*)(Tracer&, void*), void*>> all;
+    return all;
+}
+
+void sweep()
+{
+    Context& c = ctx();
+    std::uint64_t objects = 0, bytes = 0;
+    for (PageHeader* pg : pages()) {
+        char* cells = reinterpret_cast<char*>(pg) + heap_page_header;
+        HeapClass& h = c.heap[pg->cell / heap_step - 1];
+        for (std::size_t w = 0; w < heap_bitmap_words; w++) {
+            std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
+            while (dead != 0) {
+                const int b = std::countr_zero(dead);
+                const std::uint64_t bit = std::uint64_t{1} << b;
+                dead &= ~bit;
+                char* cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
+                auto* o = reinterpret_cast<Object*>(cell + ((pg->shifted[w] & bit) != 0 ? sizeof(void*) : 0));
+                if (o->type != nullptr && o->type->finalize != nullptr)
+                    o->type->finalize(o);
+                pg->alloc[w] &= ~bit;
+                pg->shifted[w] &= ~bit;
+                *reinterpret_cast<void**>(cell) = h.free;
+                h.free = cell;
+            }
+            pg->mark[w] = 0;
+            const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
+            objects += live;
+            bytes += live * pg->cell;
+        }
+    }
+    auto& all = larges();
+    for (auto it = all.begin(); it != all.end();) {
+        if (it->second.mark) {
+            it->second.mark = false;
+            objects += 1;
+            bytes += it->second.size;
+            ++it;
+            continue;
+        }
+        auto* o = reinterpret_cast<Object*>(it->first + it->second.offset);
+        if (o->type != nullptr && o->type->finalize != nullptr)
+            o->type->finalize(o);
+        std::free(reinterpret_cast<void*>(it->first));
+        it = all.erase(it);
+    }
+    stats.live_objects = objects;
+    stats.live_bytes = bytes;
+    stats.pages = pages().size();
+}
+
+}  // namespace
+
+void link_root(RootNode* n)
+{
+    RootNode& head = root_list();
+    n->next = head.next;
+    n->prev = &head;
+    head.next->prev = n;
+    head.next = n;
+}
+
+void unlink_root(RootNode* n)
+{
+    n->prev->next = n->next;
+    n->next->prev = n->prev;
+}
+
+void add_root_tracer(void (*fn)(Tracer&, void*), void* data)
+{
+    root_tracers().push_back({fn, data});
+}
+
+bool collect()
+{
+    Context& c = ctx();
+    if (c.script_depth != 0)
+        return false;
+    Tracer t;
+    grey().clear();
+    for (RootNode* n = root_list().next; n != &root_list(); n = n->next)
+        n->trace_root(n, t);
+    for (auto& [fn, data] : root_tracers())
+        fn(t, data);
+    t.mark(c.raised);
+    while (!grey().empty()) {
+        Object* o = grey().back();
+        grey().pop_back();
+        if (o->type != nullptr && o->type->trace != nullptr)
+            o->type->trace(o, t);
+    }
+    sweep();
+    stats.collections += 1;
+    return true;
+}
+
+HeapStats heap_stats()
+{
+    return stats;
 }
 
 namespace {
@@ -629,6 +841,14 @@ double truediv_rounded(std::int64_t a, std::int64_t b)
 }  // namespace detail
 
 void init_argv(int argc, char** argv);
+
+int run_host(void (*body)(), int argc, char** argv)
+{
+    init_argv(argc, argv);
+    body();
+    std::fflush(stdout);
+    return 0;
+}
 
 int run_main(void (*body)(), int argc, char** argv)
 {

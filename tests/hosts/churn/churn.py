@@ -1,0 +1,131 @@
+"""Garbage on every step, some of it kept: the collector frees the rest and keeps everything
+still reachable. The driver (churn_run.cpp; run.py under CPython) collects after each step."""
+from dataclasses import dataclass
+from typing import Callable, Iterator
+
+
+@dataclass
+class Node:
+    value: int
+    next: "Node | None"
+
+
+class Shape:
+    def area(self) -> int:
+        return 1
+
+
+class Square(Shape):
+    def __init__(self, side: int) -> None:
+        self.side = side
+
+    def area(self) -> int:
+        return self.side * self.side
+
+
+@dataclass
+class Wide:
+    f0: int
+    f1: int
+    f2: int
+    f3: int
+    f4: int
+    f5: int
+    f6: int
+    f7: int
+    f8: int
+    f9: int
+    f10: int
+    f11: int
+    f12: int
+    f13: int
+    f14: int
+    f15: int
+    f16: int
+    f17: int
+    f18: int
+    f19: int
+    f20: int
+    f21: int
+    f22: int
+    f23: int
+    f24: int
+    f25: int
+    f26: int
+    f27: int
+    f28: int
+    f29: int
+    f30: int
+    f31: int
+    f32: int
+    f33: int
+    f34: int
+    f35: int
+
+
+class State:
+    def __init__(self) -> None:
+        self.kept: list[Node] = []
+        self.names: dict[str, int] = {}
+        self.total = 0
+        self.fns: list[Callable[[int], int]] = []
+        self.shapes: list[Shape] = []
+        self.wides: list[Wide] = []
+
+
+def evens(n: int) -> Iterator[int]:
+    for i in range(n):
+        if i % 2 == 0:
+            yield i
+
+
+def adder(k: int) -> Callable[[int], int]:
+    return lambda x: x + k
+
+
+def new_state() -> State:
+    return State()
+
+
+def step(s: State, i: int) -> None:
+    head: Node | None = None
+    for j in range(50):
+        head = Node(j + i, head)
+    words: list[str] = []
+    for j in range(20):
+        words.append(str(j) + "-" + str(i))
+    counts: dict[str, int] = {}
+    for w in words:
+        counts[w] = len(w)
+    for e in evens(10):
+        s.total += e
+    shapes: list[Shape] = [Shape(), Square(i % 7)]
+    wide = Wide(i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i)
+    if i % 10 == 0 and head is not None:
+        s.shapes.append(shapes[1])
+        s.wides.append(wide)
+        s.kept.append(head)
+        s.names["k" + str(i)] = len(counts)
+        s.fns.append(adder(i))
+
+
+def report(s: State) -> str:
+    chain = 0
+    for n in s.kept:
+        cur: Node | None = n
+        while cur is not None:
+            chain += cur.value
+            cur = cur.next
+    names = 0
+    for v in s.names.values():
+        names += v
+    f = 0
+    for fn in s.fns:
+        f += fn(1)
+    areas = 0
+    for sh in s.shapes:
+        areas += sh.area()
+    wides = 0
+    for w in s.wides:
+        wides += w.f0 + w.f35
+    return f"{len(s.kept)} {chain} {names} {s.total} {f} {areas} {wides}"

@@ -32,6 +32,8 @@ PROGRAMS = [
     ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),
     # host entries leave nothing pending for later script code (tests/hosts/entries)
     ("entries", "tests/hosts/entries/run.py", "tests/hosts/entries/entries.py", []),
+    # the collector: garbage on every step, a collection after each (tests/hosts/churn)
+    ("churn", "tests/hosts/churn/run.py", "tests/hosts/churn/churn.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

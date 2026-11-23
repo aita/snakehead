@@ -41,10 +41,16 @@ template <class T>
 struct ListObject : Object {
     static const Descriptor descriptor;
     std::vector<typename detail::ListSlot<T>::type> items;
+    void trace_fields(Tracer& t) const
+    {
+        for (const auto& x : items)
+            trace(t, detail::ListSlot<T>::get(x));
+    }
 };
 
 template <class T>
-const Descriptor ListObject<T>::descriptor{"list", nullptr, sizeof(ListObject<T>)};
+const Descriptor ListObject<T>::descriptor{"list", nullptr, sizeof(ListObject<T>), &trace_object<ListObject<T>>,
+                                           &finalize_object<ListObject<T>>};
 
 template <class T>
 class list {
@@ -222,6 +228,7 @@ public:
             return *this;
         }
         bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
+        void trace_fields(Tracer& t) const { t.mark(o_); }
 
     private:
         ListObject<T>* o_ = nullptr;
@@ -249,6 +256,10 @@ private:
         return static_cast<std::size_t>(i);
     }
 
+public:
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+
+private:
     ListObject<T>* o_;
 };
 

@@ -364,14 +364,27 @@ struct Order : snakehead::Object {
     {
         return snakehead::format("Order(target=", target, ", mode=", repr_text(mode), ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->target);
+        snakehead::trace(t, this->mode);
+    }
 };
-const snakehead::Descriptor Order::descriptor{"Order", nullptr, sizeof(Order)};
+const snakehead::Descriptor Order::descriptor{"Order", nullptr, sizeof(Order),
+                                          &snakehead::trace_object<Order>};
 
 // L77: @dataclass(frozen=True)
 // L78: class Tile:
 struct Tile {
     snakehead::Int x;
     Mode kind;
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->kind);
+    }
 };
 
 // L83: class Unit:
@@ -392,8 +405,15 @@ struct Unit : snakehead::Object {
         hp -= 1;
         state_ = hp == 0 ? State::DEAD : State::ATTACKING;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->state_);
+        snakehead::trace(t, this->hp);
+    }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit)};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
 
 // L60: def weight(n: int) -> int:
 snakehead::Int weight(snakehead::Int n)

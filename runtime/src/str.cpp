@@ -17,7 +17,7 @@
 
 namespace snakehead {
 
-const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject)};
+const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject), nullptr, &finalize_object<StrObject>};
 
 namespace {
 

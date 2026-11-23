@@ -63,14 +63,29 @@ struct Pixel : snakehead::Object {
     {
         return snakehead::format("Pixel(r=", r, ", g=", g, ", b=", b, ", alpha=", alpha, ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->r);
+        snakehead::trace(t, this->g);
+        snakehead::trace(t, this->b);
+        snakehead::trace(t, this->alpha);
+    }
 };
-const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, sizeof(Pixel)};
+const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, sizeof(Pixel),
+                                          &snakehead::trace_object<Pixel>};
 
 // L23: @dataclass(frozen=True)
 // L24: class Cell:
 struct Cell {
     std::int16_t x;
     std::int16_t y;
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
 
 // L29: class Unit:
@@ -110,8 +125,15 @@ struct Unit : snakehead::Object {
         }
         hp = value_1;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->hp);
+        snakehead::trace(t, this->speed);
+        snakehead::trace(t, this->mass);
+    }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit)};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
 
 // L40: def channel(v: u8, by: int) -> u8:
 std::uint8_t channel(std::uint8_t v, snakehead::Int by)

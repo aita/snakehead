@@ -30,8 +30,15 @@ struct Named : snakehead::Object {
     {
         return snakehead::format("Named(name=", snakehead::repr(name), ", size=", size, ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->size);
+    }
 };
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named)};
+const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named),
+                                          &snakehead::trace_object<Named>};
 
 // L12: def main() -> None:
 void main()

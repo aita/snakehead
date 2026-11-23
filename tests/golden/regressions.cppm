@@ -23,8 +23,11 @@ snakehead::Int trace(snakehead::str label, snakehead::Int v);
 // L6: class Stop(Exception):
 struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop)};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
+                                         &snakehead::trace_object<Stop>};
 
 // L10: class A:
 struct A : snakehead::Object {
@@ -32,8 +35,10 @@ struct A : snakehead::Object {
 
     // L11: def name(self) -> str:
     virtual snakehead::str name() { return "A"; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A)};
+const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A), &snakehead::trace_object<A>};
 
 // L15: class B(A):
 struct B : A {
@@ -41,8 +46,13 @@ struct B : A {
 
     // L16: def name(self) -> str:
     snakehead::str name() override { return "B"; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        A::trace_fields(t);
+    }
 };
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B)};
+const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B), &snakehead::trace_object<B>};
 
 // L24: class Later:
 struct Later : snakehead::Object {
@@ -53,8 +63,14 @@ struct Later : snakehead::Object {
 
     // L28: def twice(self) -> int:
     snakehead::Int twice() { return v * 2; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->v);
+    }
 };
-const snakehead::Descriptor Later::descriptor{"Later", nullptr, sizeof(Later)};
+const snakehead::Descriptor Later::descriptor{"Later", nullptr, sizeof(Later),
+                                          &snakehead::trace_object<Later>};
 
 // L84: def generator_with_check(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -84,9 +100,17 @@ struct generator_with_check : snakehead::Object {
         state = -1;
         return false;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->state);
+    }
 };
 const snakehead::Descriptor generator_with_check::descriptor{"generator_with_check", nullptr,
-                                                         sizeof(generator_with_check)};
+                                                         sizeof(generator_with_check),
+                                                         &snakehead::trace_object<generator_with_check>};
 
 // L20: def uses_later() -> int:
 snakehead::Int uses_later()

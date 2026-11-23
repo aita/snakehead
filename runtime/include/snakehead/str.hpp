@@ -125,6 +125,8 @@ public:
 
     list<str> chars() const;   // for c in s: each code point as a str
 
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+
 private:
     SNAKEHEAD_INLINE const str& ascii(const char* method) const
     {

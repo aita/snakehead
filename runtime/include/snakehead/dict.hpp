@@ -24,7 +24,9 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 namespace detail {
 
-struct NoValue {};
+struct NoValue {
+    void trace_fields(Tracer&) const {}
+};
 
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
@@ -128,10 +130,19 @@ template <class K, class V>
 struct DictObject : Object {
     static const Descriptor descriptor;
     detail::Table<K, V> table;
+    void trace_fields(Tracer& t) const
+    {
+        for (const auto& e : table.entries)
+            if (e.live) {
+                trace(t, e.key);
+                trace(t, e.value);
+            }
+    }
 };
 
 template <class K, class V>
-const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>)};
+const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>), &trace_object<DictObject<K, V>>,
+                                              &finalize_object<DictObject<K, V>>};
 
 template <class K, class V>
 class dict {
@@ -223,6 +234,8 @@ public:
             return *this;
         }
 
+        void trace_fields(Tracer& t) const { t.mark(o_); }
+
     private:
         DictObject<K, V>* o_ = nullptr;
         std::size_t i_ = 0;
@@ -244,6 +257,7 @@ public:
     template <class Project>
     struct view {
         DictObject<K, V>* o;
+        void trace_fields(Tracer& t) const { t.mark(o); }
         iterator<Project> begin() const { return {o}; }
         iterator<Project> end() const { return {o}; }
     };
@@ -254,6 +268,9 @@ public:
     view<Key> keys() const { return {o_}; }
     view<Value> values() const { return {o_}; }
     view<Item> items() const { return {o_}; }
+
+public:
+    void trace_fields(Tracer& t) const { t.mark(o_); }
 
 private:
     V take(std::int64_t at) const
@@ -294,10 +311,17 @@ template <class T>
 struct SetObject : Object {
     static const Descriptor descriptor;
     detail::Table<T, detail::NoValue> table;
+    void trace_fields(Tracer& t) const
+    {
+        for (const auto& e : table.entries)
+            if (e.live)
+                trace(t, e.key);
+    }
 };
 
 template <class T>
-const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>)};
+const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>), &trace_object<SetObject<T>>,
+                                          &finalize_object<SetObject<T>>};
 
 template <class T>
 class set {
@@ -381,6 +405,10 @@ private:
                 f(e.key);
     }
 
+public:
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+
+private:
     SetObject<T>* o_;
 };
 

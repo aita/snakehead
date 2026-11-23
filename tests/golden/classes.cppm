@@ -35,6 +35,12 @@ struct P {
 
     // L23: def norm1(self) -> float:
     double norm1() const { return snakehead::abs(x) + snakehead::abs(y); }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
 
 // L27: @dataclass
@@ -51,8 +57,14 @@ struct Item : snakehead::Object {
     {
         return snakehead::format("Item(count=", count, ", weight=", weight, ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->count);
+        snakehead::trace(t, this->weight);
+    }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item)};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
 
 // L33: class Box:
 struct Box : snakehead::Object {
@@ -62,8 +74,15 @@ struct Box : snakehead::Object {
     bool opened = false;
 
     explicit Box(snakehead::Int size) : size(size) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->size);
+        snakehead::trace(t, this->items);
+        snakehead::trace(t, this->opened);
+    }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box)};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
 
 // L40: class Shelf:
 struct Shelf : snakehead::Object {
@@ -80,8 +99,15 @@ struct Shelf : snakehead::Object {
         }
         total = n;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->boxes);
+        snakehead::trace(t, this->total);
+    }
 };
-const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, sizeof(Shelf)};
+const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, sizeof(Shelf),
+                                          &snakehead::trace_object<Shelf>};
 
 // L48: class Base:
 struct Base : snakehead::Object {
@@ -92,8 +118,13 @@ struct Base : snakehead::Object {
 
     // L52: def describe(self) -> int:
     snakehead::Int describe() { return tag * 10; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->tag);
+    }
 };
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base)};
+const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>};
 
 // L56: class Derived(Base):
 struct Derived : Base {
@@ -103,8 +134,14 @@ struct Derived : Base {
 
     // L57: def twice(self) -> int:
     snakehead::Int twice() { return describe() * 2; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Base::trace_fields(t);
+    }
 };
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, sizeof(Derived)};
+const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, sizeof(Derived),
+                                            &snakehead::trace_object<Derived>};
 
 // L61: class Cursor:
 struct Cursor : snakehead::Object {
@@ -117,8 +154,14 @@ struct Cursor : snakehead::Object {
         this->x += x;
         return this->x;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+    }
 };
-const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, sizeof(Cursor)};
+const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, sizeof(Cursor),
+                                           &snakehead::trace_object<Cursor>};
 
 // L70: def main() -> None:
 void main()

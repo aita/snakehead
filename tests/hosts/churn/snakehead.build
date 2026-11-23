@@ -1,0 +1,2 @@
+"""How the churn test is built: the script and its driver."""
+build(main="churn_run.cpp")

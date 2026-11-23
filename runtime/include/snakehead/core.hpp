@@ -14,8 +14,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <new>
+#include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
@@ -398,17 +400,31 @@ struct FaultInfo {
 };
 
 // The script heap. Small objects come from pages of one cell size each (cell sizes in steps of
-// heap_step, up to heap_small bytes); the non-moving collector (step 2) will sweep a page's
-// dead cells into a free list for its class. Larger objects come from malloc.
+// heap_step, up to heap_small bytes). A page is aligned to its size and starts with a header:
+// which cells hold an object, which the last mark reached, and which hold an object whose
+// Object part follows a vtable pointer. The non-moving collector sweeps a page's dead cells
+// into its class's free list. Larger objects come from malloc, recorded apart.
 inline constexpr std::size_t heap_step = 16;   // also the alignment of every object
 inline constexpr std::size_t heap_small = 256;
 inline constexpr std::size_t heap_classes = heap_small / heap_step;
 inline constexpr std::size_t heap_page = 64 * 1024;
+inline constexpr std::size_t heap_bitmap_words = heap_page / heap_step / 64;
 
-// One size class: the unused cells at the end of its current page.
+struct PageHeader {
+    std::uint32_t cell;    // bytes per cell
+    std::uint32_t cells;   // cells in the page
+    std::uint64_t alloc[heap_bitmap_words];
+    std::uint64_t mark[heap_bitmap_words];
+    std::uint64_t shifted[heap_bitmap_words];
+};
+inline constexpr std::size_t heap_page_header = (sizeof(PageHeader) + heap_step - 1) / heap_step * heap_step;
+
+// One size class: the unused cells at the end of its current page, and the cells the last
+// sweep freed.
 struct HeapClass {
     char* cursor = nullptr;
     char* limit = nullptr;
+    void* free = nullptr;
 };
 
 struct Context {
@@ -545,6 +561,8 @@ struct Descriptor {
     const char* name;
     const Descriptor* base;
     std::size_t size;
+    void (*trace)(struct Object*, class Tracer&) = nullptr;   // marks what its fields refer to
+    void (*finalize)(struct Object*) = nullptr;               // frees what it owns outside the heap
 };
 
 struct Object {
@@ -555,9 +573,16 @@ struct Object {
 
 // A new page for a size class, or a large object.
 void* allocate_slow(std::size_t bytes);
+// The object at p keeps its Object part `offset` bytes in (after a vtable pointer).
+void note_shifted(void* p, std::size_t offset);
+
+SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
+{
+    return reinterpret_cast<PageHeader*>(reinterpret_cast<std::uintptr_t>(p) & ~(heap_page - 1));
+}
 
 // Inline: for make<T> the size is a constant, so the class is chosen at compile time and an
-// allocation is a bounds check and a pointer bump.
+// allocation takes a freed cell or bumps a pointer, and marks the cell allocated.
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
 {
     Context& c = ctx();
@@ -567,11 +592,20 @@ SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
         const std::size_t k = (bytes - 1) / heap_step;   // bytes > 0: the size of an object
         const std::size_t cell = (k + 1) * heap_step;
         HeapClass& h = c.heap[k];
-        if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
-            void* p = h.cursor;
+        void* p;
+        if (h.free != nullptr) {
+            p = h.free;
+            h.free = *static_cast<void**>(p);
+        } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
+            p = h.cursor;
             h.cursor += cell;
-            return p;
+        } else {
+            return allocate_slow(bytes);
         }
+        PageHeader* pg = page_of(p);
+        const std::size_t i = (static_cast<char*>(p) - reinterpret_cast<char*>(pg) - heap_page_header) / cell;
+        pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
+        return p;
     }
     return allocate_slow(bytes);
 }
@@ -583,8 +617,132 @@ T* make(Args&&... args)
     void* p = allocate(sizeof(T));
     T* o = ::new (p) T(std::forward<Args>(args)...);
     o->type = &T::descriptor;
+    const auto offset = static_cast<std::size_t>(reinterpret_cast<char*>(static_cast<Object*>(o)) - static_cast<char*>(p));
+    if (offset != 0)
+        note_shifted(p, offset);
     return o;
 }
+
+// -- the collector -----------------------------------------------------------------------
+//
+// Incremental marking is to come (section 5); for now collect() marks and
+// sweeps in one go. It runs only at an idle point (script depth 0, no compiled frame live), so
+// the C++ stack is never scanned: what the host holds goes through a Handle or a root tracer.
+
+class Tracer {
+public:
+    void mark(const Object* o);   // reached: kept, and its fields traced
+};
+
+// trace(t, value): mark the heap objects a value refers to. Numbers and enums refer to none;
+// a type with a trace_fields(Tracer&) member traces through it (handles: the object they
+// point to; generated classes, closures and generators: their fields).
+template <class T>
+    requires(std::is_arithmetic_v<T> || std::is_enum_v<T>)
+void trace(Tracer&, const T&)
+{
+}
+template <class T>
+    requires requires(const T& x, Tracer& t) { x.trace_fields(t); }
+void trace(Tracer& t, const T& x)
+{
+    x.trace_fields(t);
+}
+template <class T>
+void trace(Tracer& t, T* const& p)
+{
+    if constexpr (std::is_base_of_v<Object, T>)
+        t.mark(p);
+}
+template <class R, class... A>
+void trace(Tracer&, R (*const&)(A...))
+{
+}
+inline void trace(Tracer&, std::nullptr_t) {}
+inline void trace(Tracer&, const Int&) {}
+inline void trace(Tracer&, const std::monostate&) {}
+template <class... Ts>
+void trace(Tracer& t, const std::variant<Ts...>& v)
+{
+    std::visit([&](const auto& x) { trace(t, x); }, v);
+}
+template <class... Ts>
+void trace(Tracer& t, const std::tuple<Ts...>& v)
+{
+    std::apply([&](const auto&... x) { (trace(t, x), ...); }, v);
+}
+template <class A, class B>
+void trace(Tracer& t, const std::pair<A, B>& v)
+{
+    trace(t, v.first);
+    trace(t, v.second);
+}
+
+// A descriptor's trace and finalize functions.
+template <class T>
+void trace_object(Object* o, Tracer& t)
+{
+    static_cast<T*>(o)->trace_fields(t);
+}
+template <class T>
+void finalize_object(Object* o)
+{
+    static_cast<T*>(o)->~T();
+}
+
+// Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
+// it lives, in the host's own memory (never inside a heap object: use member<T> there).
+struct RootNode {
+    RootNode* prev = nullptr;
+    RootNode* next = nullptr;
+    void (*trace_root)(const RootNode*, Tracer&) = nullptr;
+};
+void link_root(RootNode* n);
+void unlink_root(RootNode* n);
+
+template <class T>
+class Handle : RootNode {
+public:
+    Handle() : Handle(T{}) {}
+    Handle(T value) : value_(value)
+    {
+        trace_root = &trace_this;
+        link_root(this);
+    }
+    Handle(const Handle& other) : Handle(other.value_) {}
+    Handle& operator=(const Handle& other)
+    {
+        value_ = other.value_;
+        return *this;
+    }
+    Handle& operator=(T value)
+    {
+        value_ = value;
+        return *this;
+    }
+    ~Handle() { unlink_root(this); }
+    T& get() { return value_; }
+    const T& get() const { return value_; }
+
+private:
+    static void trace_this(const RootNode* n, Tracer& t) { trace(t, static_cast<const Handle*>(n)->value_); }
+    T value_;
+};
+
+// Many roots at once (an engine's table of nodes): fn(t, data) traces them at each collection.
+void add_root_tracer(void (*fn)(Tracer&, void*), void* data);
+
+// A collection, when no script code runs (script_depth() == 0); false, and nothing done,
+// otherwise. Unreached objects are freed (a finalizer first, where their type has one).
+bool collect();
+
+struct HeapStats {
+    std::uint64_t collections = 0;
+    std::uint64_t live_objects = 0;   // after the last collection
+    std::uint64_t live_bytes = 0;
+    std::uint64_t pages = 0;
+};
+HeapStats heap_stats();
 
 // An object in its function's frame: the compiler proved it does not
 // outlive the function, so it takes no heap allocation. make() builds it in place, as
@@ -624,11 +782,13 @@ struct FnImpl final : FnObject<R, A...> {
     F f;
     explicit FnImpl(F callable) : f(callable) {}
     R call(A... a) override { return f(a...); }
+    void trace_fields(Tracer& t) const { trace(t, f); }
 };
 
 // outside the class: FnImpl is complete only after its definition (MSVC insists)
 template <class F, class R, class... A>
-const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, sizeof(FnImpl<F, R, A...>)};
+const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, sizeof(FnImpl<F, R, A...>),
+                                                &trace_object<FnImpl<F, R, A...>>};
 
 template <class Sig>
 class fn;
@@ -644,6 +804,7 @@ public:
     {
     }
     R operator()(A... a) const { return o_->call(a...); }
+    void trace_fields(Tracer& t) const { t.mark(o_); }
 
 private:
     FnObject<R, A...>* o_ = nullptr;
@@ -672,6 +833,7 @@ public:
     T* operator->() const { return p_; }
     T& operator*() const { return *p_; }
     operator T*() const { return p_; }
+    void trace_fields(Tracer& t) const { t.mark(p_); }
 
 private:
     T* p_ = nullptr;
@@ -944,5 +1106,9 @@ SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& 
 // The entry of a stand-alone program: a fault or an uncaught user exception
 // ends it the way an uncaught exception ends a CPython program (exit status 1).
 int run_main(void (*body)(), int argc, char** argv);
+
+// The entry of a host's own program (a driver): sys.argv is set and body runs at script depth
+// 0, so it may collect between the host entries it makes (guarded_call, guarded_loop).
+int run_host(void (*body)(), int argc, char** argv);
 
 }  // namespace snakehead

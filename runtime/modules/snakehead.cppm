@@ -21,6 +21,7 @@ module;
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>

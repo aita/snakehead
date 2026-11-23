@@ -28,8 +28,14 @@ struct Vec : snakehead::Object {
 
     // L14: def length2(self) -> float:
     double length2() { return x * x + y * y; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, sizeof(Vec)};
+const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, sizeof(Vec), &snakehead::trace_object<Vec>};
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -40,8 +46,14 @@ struct Shape : snakehead::Object {
 
     // L22: def area(self) -> float:
     virtual double area() { return w * w; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->w);
+    }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape)};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
+                                          &snakehead::trace_object<Shape>};
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
@@ -51,8 +63,14 @@ struct Circle : Shape {
 
     // L27: def area(self) -> float:
     double area() override { return 3.0 * w * w; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Shape::trace_fields(t);
+    }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle)};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
+                                           &snakehead::trace_object<Circle>};
 
 // L31: def scale(v: Vec, k: float) -> None:
 void scale(Vec* v, double k)

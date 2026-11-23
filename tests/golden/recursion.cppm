@@ -39,8 +39,15 @@ struct Tree : snakehead::Object {
         }
         return n;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->depth);
+        snakehead::trace(t, this->left);
+        snakehead::trace(t, this->right);
+    }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree)};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>};
 
 // L22: def build(depth: int) -> Tree:
 Tree* build(snakehead::Int depth)

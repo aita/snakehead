@@ -29,8 +29,15 @@ struct Shape : snakehead::Object {
 
     // L14: def describe(self) -> str:
     snakehead::str describe() { return name + " with " + snakehead::to_str(sides) + " sides"; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->sides);
+    }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape)};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
+                                          &snakehead::trace_object<Shape>};
 
 // L18: class Square(Shape):
 struct Square : Shape {
@@ -41,8 +48,15 @@ struct Square : Shape {
 
     // L23: def area(self) -> float:
     double area() { return size * size; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Shape::trace_fields(t);
+        snakehead::trace(t, this->size);
+    }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square)};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
+                                           &snakehead::trace_object<Square>};
 
 // L27: class Labelled(Square):
 struct Labelled : Square {
@@ -56,8 +70,15 @@ struct Labelled : Square {
 
     // L35: def __repr__(self) -> str:
     snakehead::str repr_() { return "Labelled(" + snakehead::repr(label) + ")"; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        Square::trace_fields(t);
+        snakehead::trace(t, this->label);
+    }
 };
-const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor, sizeof(Labelled)};
+const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor, sizeof(Labelled),
+                                             &snakehead::trace_object<Labelled>};
 
 // L39: @dataclass
 // L40: class Point:
@@ -73,8 +94,15 @@ struct Point : snakehead::Object {
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point* other) const { return this == other || x == other->x && y == other->y; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point)};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
+                                          &snakehead::trace_object<Point>};
 
 // L45: @dataclass
 // L46: class Segment:
@@ -101,8 +129,16 @@ struct Segment : snakehead::Object {
 
     // L51: def __str__(self) -> str:
     snakehead::str str____() { return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y); }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->a);
+        snakehead::trace(t, this->b);
+        snakehead::trace(t, this->weight);
+    }
 };
-const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, sizeof(Segment)};
+const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, sizeof(Segment),
+                                            &snakehead::trace_object<Segment>};
 
 // L55: @dataclass
 // L56: class Team:
@@ -122,8 +158,14 @@ struct Team : snakehead::Object {
     {
         return snakehead::format("Team(members=", members, ", tag=", tag, ")");
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->members);
+        snakehead::trace(t, this->tag);
+    }
 };
-const snakehead::Descriptor Team::descriptor{"Team", nullptr, sizeof(Team)};
+const snakehead::Descriptor Team::descriptor{"Team", nullptr, sizeof(Team), &snakehead::trace_object<Team>};
 
 // L61: @dataclass(frozen=True)
 // L62: class Vec:
@@ -136,6 +178,12 @@ struct Vec {
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Vec& other) const { return x == other.x && y == other.y; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->y);
+    }
 };
 
 // L67: def main() -> None:

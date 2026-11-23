@@ -5,36 +5,36 @@ file classes.cppm classes.py
 34 21 return P(self.x + o.x, self.y + o.y)
 37 23 def norm1(self) -> float:
 37 24 return abs(self.x) + abs(self.y)
-42 28 class Item:
-58 33 class Box:
-64 34 def __init__(self, size: int) -> None:
-69 40 class Shelf:
-75 41 def __init__(self, n: int) -> None:
-77 42 self.boxes: list[Box] = []
-78 43 for i in range(n):
-79 44 self.boxes.append(Box(i + 1))
-81 45 self.total = n
-87 48 class Base:
-91 49 def __init__(self, tag: int) -> None:
-94 52 def describe(self) -> int:
-94 53 return self.tag * 10
-99 56 class Derived(Base):
-105 57 def twice(self) -> int:
-105 58 return self.describe() * 2
-110 61 class Cursor:
-115 65 def move(self, x: int) -> int:
-117 66 self.x += x
-118 67 return self.x
-124 70 def main() -> None:
-130 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-131 72 print(p.x, p.y, p.norm1())
-132 73 b = Box(3)
-133 74 b.items.append(Item(2))
-134 75 b.items.append(Item(5, 0.25))
-135 76 print(b.size, len(b.items), b.items[1], b.opened)
-136 77 s = Shelf(3)
-137 78 print(s.total, s.boxes[2].size)
-138 79 print(Derived(4).twice())
-139 80 c = Cursor()
-140 81 c.move(3)
-141 82 print(c.move(4))
+48 28 class Item:
+70 33 class Box:
+76 34 def __init__(self, size: int) -> None:
+88 40 class Shelf:
+94 41 def __init__(self, n: int) -> None:
+96 42 self.boxes: list[Box] = []
+97 43 for i in range(n):
+98 44 self.boxes.append(Box(i + 1))
+100 45 self.total = n
+113 48 class Base:
+117 49 def __init__(self, tag: int) -> None:
+120 52 def describe(self) -> int:
+120 53 return self.tag * 10
+130 56 class Derived(Base):
+136 57 def twice(self) -> int:
+136 58 return self.describe() * 2
+147 61 class Cursor:
+152 65 def move(self, x: int) -> int:
+154 66 self.x += x
+155 67 return self.x
+167 70 def main() -> None:
+173 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+174 72 print(p.x, p.y, p.norm1())
+175 73 b = Box(3)
+176 74 b.items.append(Item(2))
+177 75 b.items.append(Item(5, 0.25))
+178 76 print(b.size, len(b.items), b.items[1], b.opened)
+179 77 s = Shelf(3)
+180 78 print(s.total, s.boxes[2].size)
+181 79 print(Derived(4).twice())
+182 80 c = Cursor()
+183 81 c.move(3)
+184 82 print(c.move(4))

@@ -29,14 +29,23 @@ struct Counter : snakehead::Object {
         n += by;
         return n;
     }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+    }
 };
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter)};
+const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
+                                            &snakehead::trace_object<Counter>};
 
 // L21: class Empty(Exception):
 struct Empty : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, sizeof(Empty)};
+const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, sizeof(Empty),
+                                          &snakehead::trace_object<Empty>};
 
 // L25: def trace(label: str, v: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int v)

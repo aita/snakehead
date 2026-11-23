@@ -27,8 +27,14 @@ struct Unit : snakehead::Object {
     snakehead::Int hp;
 
     Unit(snakehead::str name, snakehead::Int hp) : name(name), hp(hp) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->name);
+        snakehead::trace(t, this->hp);
+    }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit)};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
 
 // L16: def first[T](xs: list[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
@@ -111,36 +117,50 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
 // L73: lambda x:
 struct lambda_closure_73_25 {
     snakehead::Int operator()(snakehead::Int x) { return x * 10; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L73: lambda x:
 struct lambda_closure_73_59 {
     snakehead::str operator()(snakehead::Int x) { return snakehead::to_str(x) + "!"; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L74: lambda s:
 struct lambda_closure_74_34 {
     snakehead::Int operator()(snakehead::str s) { return snakehead::len(s); }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L76: lambda u:
 struct lambda_closure_76_24 {
     bool operator()(Unit* u) { return u->hp > 0; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L77: lambda u:
 struct lambda_closure_77_38 {
     snakehead::str operator()(Unit* u) { return u->name; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L85: lambda u:
 struct lambda_closure_85_32 {
     snakehead::Int operator()(Unit* u) { return u->hp; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L87: lambda x:
 struct lambda_closure_87_42 {
     bool operator()(snakehead::Int x) { return x > 100; }
+
+    void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L70: def main() -> None:

@@ -19,8 +19,13 @@ struct Box : snakehead::Object {
     snakehead::Int v;
 
     explicit Box(snakehead::Int v) : v(v) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->v);
+    }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box)};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
 Box* biggest(snakehead::list<Box*> boxes)
