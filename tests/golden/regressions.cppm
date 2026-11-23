@@ -9,7 +9,7 @@
 module;
 
 #include <cstdint>
-#include <string>
+#include <string_view>
 
 export module regressions;
 
@@ -345,7 +345,7 @@ void main()
     while (generator_with_check_1->next(g)) {
         snakehead::print("yield", g);
     }
-    snakehead::print(shift(1.5, 2.0), snakehead::str(std::string("a\000b", 3)));
+    snakehead::print(shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
     snakehead::print(literal_choice(true), literal_choice(false));
 }
 

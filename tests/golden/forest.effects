@@ -1,0 +1,15 @@
+Payload.__init__: may fault; not realtime: line 19 allocates a list
+Item.__init__: may fault; not realtime: line 27 allocates a str
+Item.weight: may fault; realtime
+Item.show: may fault; not realtime: line 34 allocates a str
+Log.__init__: realtime
+check_link: may fault; realtime
+install: may fault; not realtime: line 51 makes a function value, which allocates
+nodes: may fault; not realtime: line 67 allocates a list
+build: may fault; not realtime: line 79 allocates a Item object (a host class, or derived from one)
+pick: may fault; realtime
+step: may fault; not realtime: line 106 calls the host function link, which allocates (@allocates)
+report: may fault; not realtime: line 130 calls nodes, which allocates a list (line 67)
+boundary: may fault; not realtime: line 150 allocates a list
+shrinking: may fault; not realtime: line 167 allocates a list
+on_linked (line 54): may fault; realtime

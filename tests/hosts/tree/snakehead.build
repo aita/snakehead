@@ -1,0 +1,5 @@
+"""How the tree test is built: the script, its host module (tree), the trace function stubgen
+generates for it (tree_trace.cpp, which the build adds as tree.snkstub names it) and the driver."""
+build(main="tree_run.cpp")
+sources("tree.cppm")
+stubgen_files("tree.snkstub")

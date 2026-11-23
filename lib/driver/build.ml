@@ -78,25 +78,31 @@ let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Proje
   Toolchain.mkdir_p dir;
   ignore (build_runtime t ~runtime ~dir);
   let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include" ] in
+  (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
+  let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
+  let one ~check file text stale =
+    let old = if Sys.file_exists file then Some (lf (Syntax.Parse.read_file file)) else None in
+    if check then begin
+      if old <> Some text then (prerr_endline (file ^ ": out of date (run snakehead stubgen)"); stale + 1) else stale
+    end else begin
+      if old <> Some text then Toolchain.write_file file text;
+      print_endline file;
+      stale
+    end in
   List.fold_left (fun stale (spec : Semantic.Project.stubspec) ->
-      let text = Stubgen.generate spec ~clang ~extra_args:extra in
-      (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
-      let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
-      let old = if Sys.file_exists spec.output then Some (lf (Syntax.Parse.read_file spec.output)) else None in
-      if check then begin
-        if old <> Some text then (prerr_endline (spec.output ^ ": out of date (run snakehead stubgen)"); stale + 1) else stale
-      end else begin
-        if old <> Some text then Toolchain.write_file spec.output text;
-        print_endline spec.output;
-        stale
-      end) 0 specs
+      let text, trace = Stubgen.generate spec ~clang ~extra_args:extra in
+      let stale = one ~check spec.output text stale in
+      match (spec.trace_output, trace) with
+      | Some f, Some t -> one ~check f t stale
+      | _ -> stale) 0 specs
 
 (* A stub older than the C++ it was generated from. *)
 let stale_stubs (project : Semantic.Project.t) =
   List.filter (fun (sp : Semantic.Project.stubspec) ->
       let src = match (sp.header, sp.module_interface) with Some h, _ -> h | _, Some m -> m | _ -> sp.spfile in
       let mtime f = (Unix.stat f).Unix.st_mtime in
-      (not (Sys.file_exists sp.output)) || mtime src > mtime sp.output || mtime sp.spfile > mtime sp.output) project.stubs
+      List.exists (fun out -> (not (Sys.file_exists out)) || mtime src > mtime out || mtime sp.spfile > mtime out)
+        (sp.output :: Option.to_list sp.trace_output)) project.stubs
 
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
@@ -117,11 +123,17 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ~build_
   let cppms, main_cpp, _ = write_generated dir g in
   let runtime_objs = build_runtime t ~runtime ~dir in
   let include_dir = Filename.concat runtime "include" in
-  let extra_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources) in
+  let extra_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
+                                               @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
+                                                   Option.map Filename.dirname sp.trace_output) project.stubs) in
   let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
   let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
   let compile ?interface src obj = Toolchain.compile t ~include_dir ~extra_includes ~bmi:dir ?interface src obj; obj in
+  (* the trace functions stubgen generated for host classes (SPEC.md 5.2 B3): module
+     implementation units or ordinary sources, after the interfaces *)
+  let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
   let interfaces, others = List.partition is_module_interface project.sources in
+  let others = others @ traces in
   let host_interfaces = List.map (fun src -> compile ~interface:true src (obj_of src)) interfaces in
   (* the program's modules, each after the ones it imports *)
   let scripts = List.map (fun (name, cppm) -> compile ~interface:true cppm (o name)) cppms in

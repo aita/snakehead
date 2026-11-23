@@ -10,7 +10,8 @@ import snakehead;
 
 export namespace pool {
 
-// Holds no script-heap fields (host classes have none yet); its finalizer counts releases.
+// Holds no script-heap fields (so its descriptor has no trace function); its finalizer counts
+// releases.
 struct Resource : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::int64_t handle = 0;

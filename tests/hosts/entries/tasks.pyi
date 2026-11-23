@@ -26,4 +26,4 @@ def sneaky_task() -> Task: ...
 
 
 # Not in this stub (no Python form yet):
-#   tasks::Holder (its field tasks (snakehead::list<Task *>) points into the script heap: host classes have no such fields yet)
+#   tasks::Holder (its field tasks (snakehead::list<Task *>) points into the script heap: only snakehead::member<T> and snakehead::member_vec<T> fields are traced)

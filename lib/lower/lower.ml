@@ -140,6 +140,11 @@ let c_string s =
   Buffer.add_char b '"';
   Buffer.contents b
 
+(* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
+let text_with_nul s =
+  need "string_view";
+  C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
+
 let int_literal n =
   if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
   else (need "cstdint"; "std::int64_t{" ^ Int64.to_string n ^ "}")
@@ -399,8 +404,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Bool b -> ([], C.Id (if b then "true" else "false"), KNone)
   | Str s when String.contains s '\000' ->
     (* a C string literal would end at the NUL: give the length *)
-    need "string";
-    ([], C.Call (C.Id "snakehead::str", [ C.Call (C.Id "std::string", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ]) ]), KNone)
+    ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
   | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
@@ -845,9 +849,15 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Func f -> (
       match f.extern with
       | Some x ->
-        (* a str crosses as UTF-8 text (std::string_view); a returned one is copied into a snakehead::str *)
+        (* a str crosses as UTF-8 text (std::string_view), valid for the call; a returned one
+           is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value crosses as
+           itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
         let cargs = List.map2 (fun ((p : param), (h : expr)) (a, k) ->
             match (p.pty, h.e) with
+            | TStr, Str s when String.contains s '\000' -> text_with_nul s
+            (* a function made into a snakehead::fn here, before the host call: making it allocates *)
+            | TFunc _, Local _ -> a
+            | TFunc _, _ -> C.Call (C.Id (cty p.pty), [ a ])
             | TStr, Str s -> C.Id (c_string s)              (* a literal is already UTF-8 text *)
             | TStr, _ -> C.Call (C.Dot (a, "view"), [])
             | TInt, _ when k = KInt -> C.Call (C.Dot (a, "value"), [])   (* snakehead::Int -> std::int64_t *)

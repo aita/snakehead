@@ -1,0 +1,2 @@
+"""How the regions test is built: the script and the driver (no host API)."""
+build(main="regions_run.cpp")

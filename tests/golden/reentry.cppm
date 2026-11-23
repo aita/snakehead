@@ -60,6 +60,7 @@ struct Mover : host::Node {
 
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::trace_base<host::Node>(this, t);
         snakehead::trace(t, this->x);
         snakehead::trace(t, this->y);
         snakehead::trace(t, this->vx);

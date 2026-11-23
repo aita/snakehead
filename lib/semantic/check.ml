@@ -2243,9 +2243,12 @@ and load_stub_ (spec : Project.stubspec) : (string, global) Hashtbl.t * host_imp
   let globals = Hashtbl.create 16 in
   let senv = { globals; defs = Hashtbl.create 1; reachable = Hashtbl.create 1 } in
   let origin = ref None in
-  (* classes first, so that signatures can name them *)
+  (* classes first, so that signatures can name them; Callable for function values passed to
+     the host *)
   List.iter (fun (s : A.stmt) ->
       match s.s with
+      | A.ImportFrom (Some ("collections.abc" | "typing"), names, 0) ->
+        List.iter (fun (a : A.alias) -> if a.aname = "Callable" then Hashtbl.replace globals "Callable" (GTyping "Callable")) names
       | A.ClassDef c ->
         let cls = { (builtin_class c.cname None) with cbuiltin = false; chost = Some (cpp_name s.sloc c.cdecorators);
                                                       cloc = s.sloc } in

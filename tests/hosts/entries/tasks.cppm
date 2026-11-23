@@ -15,8 +15,9 @@ struct Task : snakehead::Object {
     virtual void run() {}
 };
 
-// A host class with a field pointing into the script heap: stubgen leaves it out (v1 host
-// classes have none, so the collector needs no trace function for them).
+// A host class with a script list as a field: stubgen leaves it out (only snakehead::member<T> and
+// snakehead::member_vec<T> fields are traced, by the trace function stubgen generates; SPEC.md 5.2
+// B3, tests/hosts/tree).
 struct Holder : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<Task*> tasks;

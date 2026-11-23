@@ -35,6 +35,12 @@ PROGRAMS = [
     ("entries", "tests/hosts/entries/run.py", "tests/hosts/entries/entries.py", []),
     # the collector: garbage on every step, a collection after each (tests/hosts/churn)
     ("churn", "tests/hosts/churn/run.py", "tests/hosts/churn/churn.py", []),
+    # a host class's traced links (stubgen's trace function), callbacks, lists and strings across
+    # the boundary, under the collector's test mode (tests/hosts/tree)
+    ("forest", "tests/hosts/tree/run.py", "tests/hosts/tree/forest.py", []),
+    # generators suspended inside try, finally and with regions while the collector runs
+    # (tests/hosts/regions)
+    ("regions", "tests/hosts/regions/run.py", "tests/hosts/regions/regions.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

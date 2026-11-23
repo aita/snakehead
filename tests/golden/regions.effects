@@ -1,0 +1,11 @@
+Payload.__init__: may fault; not realtime: line 16 allocates a list
+Payload.total: may fault; realtime
+Boom.__init__: realtime
+Scope.__init__: realtime
+Scope.__enter__: realtime
+Scope.__exit__: may fault; realtime
+held: may fault; not realtime: line 42 is a generator, whose call allocates its frame
+scoped: may fault; not realtime: line 56 is a generator, whose call allocates its frame
+inner: may fault; not realtime: line 64 is a generator, whose call allocates its frame
+outer: may fault; not realtime: line 73 is a generator, whose call allocates its frame
+churn: not realtime: line 88 allocates a list

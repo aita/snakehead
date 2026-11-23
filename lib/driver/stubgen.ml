@@ -8,6 +8,12 @@ module J = Yojson.Safe.Util
 
 (* -- C++ types to Python types ---------------------------------------------------- *)
 
+let contains s sub =
+  let k = String.length sub in
+  let rec go i = i + k <= String.length s && (String.sub s i k = sub || go (i + 1)) in
+  go 0
+
+
 let strip s =
   let s = String.trim s in
   let s = if String.length s > 6 && String.sub s 0 6 = "const " then String.sub s 6 (String.length s - 6) else s in
@@ -24,6 +30,88 @@ let fixed_width = [
   ("std::uint64_t", "snakehead.u64"); ("uint64_t", "snakehead.u64");
   ("float", "snakehead.f32") ]
 
+let last_name q = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q
+
+(* A class of this API by its qualified or unqualified spelling (clang prints a type as it
+   was written): its Python name. *)
+let api_class ~(classes : (string * string) list) (base : string) =
+  match List.find_opt (fun (cpp, _) -> cpp = base) classes with
+  | Some (_, py) -> Some py
+  | None -> Option.map snd (List.find_opt (fun (cpp, _) -> last_name cpp = last_name base) classes)
+
+(* `name<args>`: the text between the brackets. *)
+let template_arg name t =
+  let p = name ^ "<" in
+  let n = String.length t and k = String.length p in
+  if n > k + 1 && String.sub t 0 k = p && t.[n - 1] = '>' then Some (String.trim (String.sub t k (n - k - 1))) else None
+
+(* The parts of an argument list at its top-level commas. *)
+let split_top s =
+  let parts = ref [] and depth = ref 0 and start = ref 0 in
+  String.iteri (fun i c ->
+      match c with
+      | '<' | '(' | '[' -> incr depth
+      | '>' | ')' | ']' -> decr depth
+      | ',' when !depth = 0 -> parts := String.sub s !start (i - !start) :: !parts; start := i + 1
+      | _ -> ()) s;
+  let last = String.trim (String.sub s !start (String.length s - !start)) in
+  List.rev (if last = "" && !parts = [] then [] else last :: List.map String.trim !parts)
+
+(* snakehead::fn<R (A, B)>: R and the A, B. *)
+let fn_signature t =
+  match template_arg "snakehead::fn" t with
+  | None -> None
+  | Some sg -> (
+    match String.index_opt sg '(' with
+    | Some k when sg.[String.length sg - 1] = ')' ->
+      Some (String.trim (String.sub sg 0 k), split_top (String.sub sg (k + 1) (String.length sg - k - 2)))
+    | _ -> None)
+
+let class_pointer ~classes t =
+  let n = String.length t in
+  if n > 2 && t.[n - 1] = '*' then begin
+    let base = String.trim (String.sub t 0 (n - 1)) in
+    match api_class ~classes base with
+    | Some py -> Ok py
+    | None -> Error (Printf.sprintf "%s is not a type of this API" base)
+  end else Error (Printf.sprintf "the type %s has no Python counterpart yet" t)
+
+(* The compiled spelling of a type inside a list or a function type, which must be exactly the
+   C++ type generated code uses for it (snakehead::Int, double, snakehead::str...): no conversion
+   happens there, unlike at a host function's own parameters. *)
+let rec value_type ~classes (t : string) : (string, string) result =
+  let t = strip t in
+  match t with
+  | "snakehead::Int" -> Ok "int"
+  | "double" -> Ok "float"
+  | "bool" -> Ok "bool"
+  | "snakehead::str" -> Ok "str"
+  | "float" -> Ok "snakehead.f32"
+  | "std::int8_t" -> Ok "snakehead.i8"
+  | "std::int16_t" -> Ok "snakehead.i16"
+  | "std::int32_t" -> Ok "snakehead.i32"
+  | "std::uint8_t" -> Ok "snakehead.u8"
+  | "std::uint16_t" -> Ok "snakehead.u16"
+  | "std::uint32_t" -> Ok "snakehead.u32"
+  | _ -> container_type ~classes t ~inner:true
+
+(* snakehead::list<T> and snakehead::fn<R(A...)>, or a pointer to a class of this API. *)
+and container_type ~classes t ~inner =
+  let inside what r = match r with Ok p -> Ok p | Error e -> Error (what ^ ": " ^ e) in
+  match template_arg "snakehead::list" t, fn_signature t with
+  | Some e, _ -> Result.map (fun p -> "list[" ^ p ^ "]") (inside "a list's element" (value_type ~classes e))
+  | None, Some (r, ps) -> (
+    let ps = List.map (value_type ~classes) ps in
+    let r = if strip r = "void" then Ok "None" else value_type ~classes r in
+    match List.find_opt Result.is_error ps, r with
+    | Some (Error e), _ -> inside "a function's parameter" (Error e)
+    | _, Error e -> inside "a function's result" (Error e)
+    | _, Ok r -> Ok ("Callable[[" ^ String.concat ", " (List.map Result.get_ok ps) ^ "], " ^ r ^ "]"))
+  | None, None ->
+    if inner && List.mem_assoc t fixed_width then
+      Error (Printf.sprintf "%s inside a list or a function type: write the type generated code uses (snakehead::Int, std::int32_t...)" t)
+    else class_pointer ~classes t
+
 (* The Python type of a C++ type, or the reason it has none. *)
 let py_type ~(classes : (string * string) list) (t : string) : (string, string) result =
   let t = strip t in
@@ -37,21 +125,33 @@ let py_type ~(classes : (string * string) list) (t : string) : (string, string) 
   | _ -> (
     match List.assoc_opt t fixed_width with
     | Some p -> Ok p
-    | None ->
-      let n = String.length t in
-      if n > 2 && t.[n - 1] = '*' then begin
-        let base = String.trim (String.sub t 0 (n - 1)) in
-        match List.find_opt (fun (cpp, _) -> cpp = base) classes with
-        | Some (_, py) -> Ok py
-        | None -> (
-          (* unqualified or qualified spelling of a class of this API *)
-          let short = match String.rindex_opt base ':' with Some k -> String.sub base (k + 1) (String.length base - k - 1) | None -> base in
-          match List.find_opt (fun (cpp, _) ->
-              let s = match String.rindex_opt cpp ':' with Some k -> String.sub cpp (k + 1) (String.length cpp - k - 1) | None -> cpp in
-              s = short) classes with
-          | Some (_, py) -> Ok py
-          | None -> Error (Printf.sprintf "%s is not a type of this API" base))
-      end else Error (Printf.sprintf "the type %s has no Python counterpart yet" t))
+    | None -> container_type ~classes t ~inner:false)
+
+(* -- script-heap fields of host classes (SPEC.md 5.2 B3) --------------------------------- *)
+
+(* A field the generated trace function traces: a snakehead::member<T> or snakehead::member_vec<T> of a
+   class of this API. Another field into the script heap (a container, a str, a function
+   value, a raw pointer to a heap class) leaves its class out of the stub. *)
+type field_kind = Plain | Traced | Untraced of string
+
+let field_kind ~classes (t : string) =
+  let t = strip t in
+  let reference what arg =
+    match api_class ~classes (strip arg) with
+    | Some _ -> Traced
+    | None -> Untraced (Printf.sprintf "a %s of %s, which is not a class of this API" what arg) in
+  match template_arg "snakehead::member" t, template_arg "snakehead::member_vec" t with
+  | Some a, _ -> reference "snakehead::member" a
+  | _, Some a -> reference "snakehead::member_vec" a
+  | None, None ->
+    let heap = [ "snakehead::list"; "snakehead::dict"; "snakehead::set"; "snakehead::str"; "snakehead::fn"; "snakehead::Handle"; "snakehead::member" ] in
+    if List.exists (contains t) heap then Untraced "only snakehead::member<T> and snakehead::member_vec<T> fields are traced"
+    else if String.contains t '*' then begin
+      let base = strip (String.concat "" (String.split_on_char '*' t)) in
+      if api_class ~classes base <> None || base = "snakehead::Object" then
+        Untraced "a raw pointer is not traced: declare it snakehead::member<T>"
+      else Plain
+    end else Plain
 
 (* -- reading the AST ---------------------------------------------------------------- *)
 
@@ -60,8 +160,11 @@ type cmethod = { m_name : string; m_ret : string; m_params : (string * string) l
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
            allocates_attr : bool; noexcept : bool }
-  | Class of { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool;
-              fields : (string * string) list  (** name, C++ type *) }
+  | Class of cls
+
+and cls = { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool;
+            fields : (string * string) list;  (** name, C++ type *)
+            trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
 
 let str_field j k = match J.member k j with `String s -> s | _ -> ""
 let bool_field j k = match J.member k j with `Bool b -> b | _ -> false
@@ -73,11 +176,6 @@ let return_type fn_type =
 
 let params j =
   List.filter_map (fun p -> if str_field p "kind" = "ParmVarDecl" then Some (str_field p "name", qual_type p) else None) (inner j)
-
-let contains s sub =
-  let k = String.length sub in
-  let rec go i = i + k <= String.length s && (String.sub s i k = sub || go (i + 1)) in
-  go 0
 
 let has_annotation name j =
   List.exists (fun a -> str_field a "kind" = "AnnotateAttr" && contains (Yojson.Safe.to_string a) name) (inner j)
@@ -120,16 +218,20 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                 | "AccessSpecDecl" -> public := (str_field m "access" = "public"); None
                 | "CXXMethodDecl" when !public && not (bool_field m "isImplicit") ->
                   let n = str_field m "name" in
-                  if String.length n >= 8 && String.sub n 0 8 = "operator" then None
+                  if (String.length n >= 8 && String.sub n 0 8 = "operator") || n = "trace_fields" then None
                   else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual" }
                 | _ -> None) (inner j) in
             let fields = List.filter_map (fun f ->
                 if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
+            let trace_decl = List.fold_left (fun acc m ->
+                if str_field m "kind" = "CXXMethodDecl" && str_field m "name" = "trace_fields" then
+                  if List.exists (fun b -> str_field b "kind" = "CompoundStmt") (inner m) then `Defined else `Declared
+                else acc) `None (inner j) in
             (* a forward declaration followed by the definition: keep the definition *)
             let complete = bool_field j "completeDefinition" in
             out := List.filter (function Class c -> not (c.qname = qname && not c.complete) | _ -> true) !out;
             if complete || not (List.exists (function Class c -> c.qname = qname | _ -> false) !out) then
-              out := Class { qname; name; bases; methods; complete; fields } :: !out
+              out := Class { qname; name; bases; methods; complete; fields; trace_decl } :: !out
           end
         end
       | _ -> ()
@@ -149,7 +251,8 @@ let glob_match pat s =
   in
   go 0 0
 
-let render (spec : P.stubspec) (decls : decl list) : string =
+(* The stub's text, and the trace functions' C++ when the .snkstub names trace_output. *)
+let render (spec : P.stubspec) (decls : decl list) : string * string option =
   let excluded q = List.exists (fun p -> glob_match p q) spec.exclude in
   let decls = List.filter (function Fn f -> not (excluded f.qname) | Class c -> not (excluded c.qname)) decls in
   let classes = List.filter_map (function Class c -> Some (c.qname, c.name) | Fn _ -> None) decls in
@@ -164,7 +267,10 @@ let render (spec : P.stubspec) (decls : decl list) : string =
   let body = Buffer.create 4096 in
   let uses = Hashtbl.create 8 in
   let ty t = match py_type ~classes t with
-    | Ok p -> if String.length p > 6 && String.sub p 0 6 = "snakehead." then Hashtbl.replace uses "snakehead" (); Ok p
+    | Ok p ->
+      if contains p "snakehead." then Hashtbl.replace uses "snakehead" ();
+      if contains p "Callable[" then Hashtbl.replace uses "Callable" ();
+      Ok p
     | Error e -> Error e in
   let signature ~self params ret =
     let ps = List.map (fun (n, t) -> match ty t with Ok p -> Ok (n ^ ": " ^ p) | Error e -> Error (n ^ ": " ^ e)) params in
@@ -176,17 +282,37 @@ let render (spec : P.stubspec) (decls : decl list) : string =
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
   let skipped = ref [] in
-  (* a field pointing into the script heap: v1 host classes have none, so the collector needs no
-     trace function for them *)
-  let heap_field (_, t) =
-    List.exists (contains t) [ "snakehead::member"; "snakehead::list"; "snakehead::dict"; "snakehead::set"; "snakehead::str"; "snakehead::fn" ]
-    || (String.contains t '*'
-        && List.exists (fun (q, n) -> let s = strip (String.concat "" (String.split_on_char '*' t)) in s = q || s = n) classes) in
+  (* script-heap fields (SPEC.md 5.2 B3): member<T> and member_vec<T> of this API's classes are
+     traced by the trace_fields stubgen generates; any other leaves the class out *)
+  let kinds (c : cls) = List.map (fun (f, t) -> (f, t, field_kind ~classes t)) c.fields in
+  let traced c = List.filter_map (fun (f, _, k) -> if k = Traced then Some f else None) (kinds c) in
+  let left_out c =
+    match List.find_opt (fun (_, _, k) -> match k with Untraced _ -> true | _ -> false) (kinds c) with
+    | Some (f, t, Untraced why) -> Some (Printf.sprintf "its field %s (%s) points into the script heap: %s" f t why)
+    | _ -> (
+      match c.trace_decl with
+      | `Defined -> Some "it defines trace_fields, which snakehead stubgen generates: declare it only"
+      | `None when traced c <> [] ->
+        Some (Printf.sprintf "its field %s refers into the script heap: declare `void trace_fields(snakehead::Tracer& t) const;`, which snakehead stubgen generates"
+                (List.hd (traced c)))
+      | `Declared when spec.trace_output = None ->
+        Some "it declares trace_fields: name the generated file with trace_output= in the .snkstub"
+      | _ -> None) in
+  let api_base c = List.find_map (fun bq ->
+      let s = strip bq in
+      List.find_map (fun (q, _) -> if q = s || last_name q = last_name s then Some q else None) classes) c.bases in
+  (* trace_fields of each class that declares it: its base's part, then its own fields *)
+  let traces = Buffer.create 1024 in
   List.iter (function
-      | Class c when List.exists heap_field c.fields ->
-        let f, t = List.find heap_field c.fields in
-        skipped := Printf.sprintf "%s (its field %s (%s) points into the script heap: host classes have no such fields yet)" c.qname f t
-                   :: !skipped
+      | Class c when c.trace_decl = `Declared && left_out c = None ->
+        let calls = (match api_base c with Some b -> [ Printf.sprintf "    snakehead::trace_base<%s>(this, t);" b ] | None -> [])
+                    @ List.map (fun f -> Printf.sprintf "    snakehead::trace(t, this->%s);" f) (traced c) in
+        Printf.bprintf traces "\nvoid %s::trace_fields(snakehead::Tracer&%s) const\n{\n%s}\n" c.qname (if calls = [] then "" else " t")
+          (String.concat "" (List.map (fun l -> l ^ "\n") calls))
+      | _ -> ()) decls;
+  List.iter (function
+      | Class c when left_out c <> None ->
+        skipped := Printf.sprintf "%s (%s)" c.qname (Option.get (left_out c)) :: !skipped
       | Class c ->
         let base = match List.find_map (fun bq ->
             let s = strip bq in
@@ -215,6 +341,7 @@ let render (spec : P.stubspec) (decls : decl list) : string =
             Printf.bprintf body "\n\n@cpp(%S)\n%s%sdef %s%s: ...\n" f.qname (if allocates then "@allocates\n" else "")
               (if reenters then "@reenters\n" else "") name s
           | Error e -> skipped := Printf.sprintf "%s (%s)" f.qname e :: !skipped) decls;
+  if Hashtbl.mem uses "Callable" then add "from collections.abc import Callable\n";
   add "from typing import Final\n\n";
   add "%sfrom snakehead import allocates, cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
   (match (spec.header, spec.module_interface) with
@@ -226,11 +353,21 @@ let render (spec : P.stubspec) (decls : decl list) : string =
     add "\n\n# Not in this stub (no Python form yet):\n";
     List.iter (fun s -> add "#   %s\n" s) (List.rev !skipped)
   end;
-  Buffer.contents b
+  let trace = Option.map (fun _ ->
+      let t = Buffer.create 1024 in
+      Printf.bprintf t "// The trace functions of %s's host classes, generated by `snakehead stubgen` (%s) from\n" source
+        (Filename.basename spec.spfile);
+      Buffer.add_string t "// their snakehead::member and snakehead::member_vec fields (SPEC.md 5.2 B3); do not edit.\n";
+      (match (spec.header, spec.module_interface) with
+       | Some h, _ -> Printf.bprintf t "#include \"%s\"\n" (Filename.basename h)
+       | _ -> Printf.bprintf t "module %s;\n\nimport snakehead;\n" spec.module_name);
+      Buffer.add_buffer t traces;
+      Buffer.contents t) spec.trace_output in
+  (Buffer.contents b, trace)
 
 (* -- running clang ------------------------------------------------------------------ *)
 
-let generate (spec : P.stubspec) ~clang ~extra_args : string =
+let generate (spec : P.stubspec) ~clang ~extra_args : string * string option =
   let src = match (spec.header, spec.module_interface) with Some h, _ -> h | _, Some m -> m | _ -> assert false in
   let lang = match spec.header with Some _ -> [ "-x"; "c++"; "-Wno-pragma-once-outside-header" ] | None -> [] in
   let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-Xclang"; "-ast-dump=json" ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
