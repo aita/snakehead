@@ -12,45 +12,15 @@ open Lexpr
 (* A block's statements, lowered by Lstmt (set there). *)
 let lblock fx sx (b : stmt list) = !lblock_ref fx sx b
 
-(* A call that makes a generator whose function is known: of a generator function, or of a
-   generator method no subclass overrides (the call of its generator function Class_method,
-   the receiver first). *)
-let direct_gen (g : expr) : (func * expr) option =
-  match g.e with
-  | Call (Func f, _, _) when f.generator <> None -> Some (f, g)
-  | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
-    when f.generator <> None ->
-    Some (f, { g with e = Call (Func f, args, order) })
-  | _ -> None
+(* The generator a call makes, whether a block suspends, whether closing a generator runs
+   code: Semantic.Cpp_shape, which the restrictions read too. *)
+let direct_gen = Semantic.Cpp_shape.direct_gen
+let all_stmts = Semantic.Cpp_shape.all_stmts
+let has_yield = Semantic.Cpp_shape.has_yield
+let gen_closes = Semantic.Cpp_shape.gen_closes
 
 (* The generator a for loop iterates. *)
 let iterated (g : expr) = match direct_gen g with Some (f, _) -> f | None -> assert false
-
-(* A block's statements and those nested in them, outermost first. *)
-let rec all_stmts (b : stmt list) = List.concat_map (fun (s : stmt) -> s :: List.concat_map all_stmts (An.blocks_of s)) b
-
-(* Does a block suspend somewhere: a yield, a yield from or an await? *)
-let has_yield (b : stmt list) =
-  List.exists (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ | Await _ -> true | _ -> false) (all_stmts b)
-
-(* A generator that closing can make run code: a finally, an `except BaseException`
-   or a with around a yield, or a loop over such a generator with a yield in it. *)
-let gen_closes (f : func) =
-  let seen = Hashtbl.create 4 in
-  let rec closes (f : func) =
-    f.generator <> None && not (Hashtbl.mem seen (func_key f))
-    && (Hashtbl.replace seen (func_key f) (); List.exists region (all_stmts f.body))
-  and region (s : stmt) =
-    match s.s with
-    | Try (b, hs, o, fin) ->
-      (fin <> [] || List.exists (fun h -> h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "GeneratorExit" ]) hs)
-      && List.exists has_yield (b :: o :: fin :: List.map (fun h -> h.hbody) hs)
-    | With (_, _, _, _, b) -> has_yield b
-    | ForIter (_, g, b) -> has_yield b && (match direct_gen g with Some (f, _) -> closes f | None -> true)
-    | YieldFrom (g, _) | Await (({ ty = TCoro _; _ } as g), _) -> (match direct_gen g with Some (f, _) -> closes f | None -> true)
-    | _ -> false
-  in
-  closes f
 
 (* -- regions of a generator ----------------------------------------------------------
 
@@ -306,7 +276,7 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
 let ldelegate fx sx (s : stmt) (x : expr) (v : var option) ~what =
   let src = Some s.id in
   let mark = with_src s.id in
-  let g = match fx.gen with Some g -> g | None -> error s.sloc "yield from or await inside a finally clause is not supported yet" in
+  let g = match fx.gen with Some g -> g | None -> internal "line %d: yield from or await in a finally clause run without suspending (Restrictions rejects it)" s.sloc.line in
   let x, ty = match direct_gen x with Some (f, x') -> (x', func_cpp f ^ "*") | None -> (x, cty x.ty) in
   let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
   let sub = fresh fx what in

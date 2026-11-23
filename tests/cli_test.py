@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
     (["build", "corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
+    # an error of a whole file: a program built with a generated main needs an entry point
+    # (snakehead check accepts a module without one; it writes nothing)
+    (["cpp", "tests/rejects/modules/lib/helpers.py"],
+     "tests/rejects/modules/lib/helpers.py: error: no entry point: add `if __name__ == \"__main__\": main()`, "
+     "or build(entry=...) or build(main=...) in snakehead.build"),
 ]
 
 

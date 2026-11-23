@@ -17,45 +17,6 @@ type plan = {
   forward : cls list;  (** classes named before their definition: forward declarations *)
 }
 
-(* Generators in an order where one making another comes after it (its struct must be complete
-   there); one making itself (recursion) needs nothing. *)
-let order_generators (gens : func list) =
-  let rec made_in_expr (x : expr) =
-    (match direct_gen x with Some (g, _) -> [ g ] | None -> [])
-    @ List.concat_map made_in_expr (Hir.children x) in
-  let made_in (body : stmt list) = List.concat_map made_in_expr (Hir.block_exprs body) in
-  let gen_order = ref [] and gen_visiting = ref [] in
-  let rec place_gen (f : func) =
-    if not (List.memq f !gen_order) then begin
-      if List.memq f !gen_visiting then
-        Syntax.Diag.error f.floc_ "generators that make each other (%s and another) are not supported yet" f.name;
-      gen_visiting := f :: !gen_visiting;
-      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (made_in f.body);
-      gen_visiting := List.filter (fun g -> g != f) !gen_visiting;
-      gen_order := !gen_order @ [ f ]
-    end in
-  List.iter place_gen gens;
-  !gen_order
-
-(* Classes in an order where a base or a value field's class comes before its user. *)
-let order_classes (classes : cls list) =
-  let in_module (d : cls) = List.memq d classes in
-  let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
-    @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
-  in
-  let sorted = ref [] and visiting = ref [] in
-  let rec place (c : cls) =
-    if not (List.memq c !sorted) then begin
-      if List.memq c !visiting then failwith "order_classes: value classes containing each other (Restrictions rejects them)";
-      visiting := c :: !visiting;
-      List.iter place (needs c);
-      sorted := !sorted @ [ c ]
-    end
-  in
-  List.iter place classes;
-  !sorted
-
 (* The classes and generators a method body names (a comprehension's statements are blocks of
    the statement holding it; a closure's body is its own). *)
 let rec named_in_expr acc (x : expr) =
@@ -127,28 +88,17 @@ let forward_classes (m : module_) used_early =
       | IConst _ | IEnum _ -> ()) m.items;
   List.filter (fun c -> List.exists (function IClass c' -> c' == c | _ -> false) m.items) !forward
 
-(* C++ names must be distinct (_Foo and Foo_ both become Foo_). *)
-let check_cpp_names (m : module_) =
-  let cpp_names = List.map (function
-      | IConst k -> (Semantic.Names.cpp k.kname, k.kvalue.loc)
-      | IClass c -> (cls_name c, c.cloc)
-      | IFunc f -> (func_cpp f, f.floc_)
-      | IEnum en -> (enum_cpp en, en.eloc)) m.items in
-  (* reported at the later definition *)
-  ignore (List.fold_left (fun seen (n, loc) ->
-      if List.mem n seen then Syntax.Diag.error loc "two definitions have the C++ name %s: rename one" n;
-      n :: seen) [] cpp_names)
-
 let plan (m : module_) : plan =
-  let enums = List.filter (function IEnum _ -> true | _ -> false) m.items in
-  let consts = List.filter (function IConst _ -> true | _ -> false) m.items in
   let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
-  let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | _ -> None) m.items in
-  let funcs = List.filter (function IFunc f -> f.generator = None | _ -> false) m.items in
-  let gens = List.map (fun f -> IFunc f) (order_generators gens) in
-  let ordered = enums @ consts @ List.map (fun c -> IClass c) (order_classes classes) @ gens @ funcs in
+  (* the order and the C++ names are restrictions too (Restrictions.program) *)
+  let ordered = match Semantic.Cpp_shape.order_items m.items with
+    | Ok o -> o
+    | Error (`Generator f) -> internal "generators that make each other (%s) (Restrictions rejects them)" f.name
+    | Error (`Class c) -> internal "value classes that contain each other (%s) (Restrictions rejects them)" c.cname in
+  (match Semantic.Cpp_shape.cpp_name_clash ordered with
+   | Some (n, _) -> internal "two definitions have the C++ name %s (Restrictions rejects them)" n
+   | None -> ());
   let m = { m with items = ordered } in
   let used_early = used_early m in
   let forward = forward_classes m used_early in
-  check_cpp_names m;
   { ordered; out_of_line = out_of_line ordered classes; gens_in_body; used_early; forward }

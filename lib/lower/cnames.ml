@@ -4,7 +4,9 @@
 open Hir
 module C = Cppgen.Cpp
 
-let error = Syntax.Diag.error
+(* A restriction the lowering met although Restrictions rejects it first: the compiler's bug,
+   not the program's. *)
+let internal fmt = Printf.ksprintf (fun msg -> failwith ("internal error: " ^ msg)) fmt
 
 (* -- standard headers the module needs -------------------------------------------- *)
 
@@ -42,12 +44,8 @@ let qualify md name =
   if md = "" || md = !cur_mod then name
   else begin
     let base = match String.index_opt name '<' with Some k -> String.sub name 0 k | None -> name in
-    (match Hashtbl.find_opt mod_private md with
-     | Some ps when List.exists (fun p -> Semantic.Names.cpp p = base) ps ->
-       error Syntax.Ast.no_loc
-         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
-         !cur_mod base md
-     | _ -> ());
+    if Semantic.Cpp_shape.private_in md base then
+      internal "module %s names %s, private to module %s (Restrictions rejects it)" !cur_mod base md;
     Hashtbl.replace used_modules md ();
     "::" ^ namespace_of md ^ "::" ^ name
   end

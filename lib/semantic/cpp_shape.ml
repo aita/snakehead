@@ -1,0 +1,447 @@
+(* How the lowering will write a checked program's C++, where a restriction depends on it:
+   decided here on the HIR, read by the restrictions (Restrictions.program rejects what the
+   lowering cannot write) and by the lowering itself, so that the two cannot disagree. The
+   analyses must have run (Passes.analyse): the shapes read what may raise or fault, the
+   side-effect levels, the overrides and the classes made in two phases.
+
+   - Evaluation order: which expressions are stable, and whether an expression's C++ needs
+     statements before it (needs_pre: temporaries, checks), which a member initialiser, a
+     base class initialiser's argument, a constant and a comparison chain's later operands
+     cannot have.
+   - Where each local is declared (place), which decides whether a with target's C++ can be
+     the guard's parameter.
+   - Generators: the one a call makes (direct_gen), whether a body suspends, whether closing
+     one runs code.
+   - The order of a module's definitions (order_items): a generator after the generators it
+     makes, a class after its base and its value fields' classes; the C++ names they get.
+   - A class's constructor: when __init__ is a C++ constructor with member initialisers. *)
+
+open Hir
+
+(* -- evaluation order ------------------------------------------------------------- *)
+
+(* An expression whose value cannot be changed by evaluating something else:
+   literals, locals (not those in a cell, which a closure called may assign), constants, pure
+   arithmetic on them, fields of values. *)
+let rec stable (e : expr) =
+  match e.e with
+  | Local v -> not v.boxed
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self -> true
+  | Field (x, c, _) -> c.value && stable x
+  | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
+  | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
+  | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
+  | Operator (_, _, m, a, b) -> Levels.callee_level (Method m) = Pure && stable a && stable b
+  | Call (c, xs, _) -> (match c with Ctor (cl, _) -> cl.value | Method m | GenericMethod (m, _) -> m.mcls.value | _ -> false)
+                       && Levels.callee_level c = Pure && List.for_all stable xs
+  | IfExp (a, b, c) -> stable a && stable b && stable c
+  | _ -> false
+
+let rec has_raising_call (e : expr) =
+  let any = List.exists has_raising_call in
+  match e.e with
+  | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
+  | CallValue (c, xs) -> Effects.value_raises c.ty <> [] || any (c :: xs)
+  | Comp (b, _) -> any (Hir.block_exprs b)
+  | _ -> any (Hir.children e)
+
+(* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
+   be reordered against another becomes a named temporary. An operand already evaluated into a
+   temporary counts as pure there; here none is, which gives the same answer to whether there
+   are statements before the operands: an operand with statements of its own already makes
+   some, and one without is a temporary only when it is made of literals, which are pure,
+   stable and cannot fault anyway. *)
+let rec seq_needs_pre (xs : expr list) =
+  List.exists needs_pre xs
+  || begin
+    let arr = Array.of_list xs in
+    let n = Array.length arr in
+    let level i = Levels.expr_level arr.(i) and stable_ i = stable arr.(i) and faults i = Effects.expr_faults arr.(i) in
+    let others i p = let r = ref false in for j = 0 to n - 1 do if j <> i && p j then r := true done; !r in
+    let hoist = Array.init n (fun i ->
+        (level i <> Pure && others i (fun j -> level j <> Pure || faults j))
+        || (faults i && others i (fun j -> level j <> Pure))
+        || (level i = Heap && others i (fun j -> not (stable_ j)))) in
+    let later = ref false in
+    for i = n - 1 downto 0 do
+      if !later && not (stable_ i) then hoist.(i) <- true;
+      if hoist.(i) then later := true
+    done;
+    let r = ref false in
+    Array.iteri (fun i (x : expr) -> if hoist.(i) && x.ty <> TNone then r := true) arr;
+    !r
+  end
+
+(* A call's arguments (the lowering's Lexpr.lcall_args): a method's receiver first, then the
+   others in source order. *)
+and args_need_pre callee (args : expr list) order =
+  let arr = Array.of_list args in
+  match callee with
+  | Method _ | GenericMethod _ ->
+    seq_needs_pre (List.map (fun i -> arr.(i)) (List.filter (( <> ) 0) order)) || needs_pre arr.(0)
+  | _ -> seq_needs_pre (List.map (fun i -> arr.(i)) order)
+
+(* i32(x) and the other stores into a fixed-width type: checked in statements unless the
+   compiler proved the value fits. *)
+and store_needs_pre k (x : expr) =
+  match k with
+  | F64 | I64 -> needs_pre x
+  | F32 -> (match x.e with Float _ | Neg { e = Float _; _ } -> needs_pre x | _ -> true)
+  | _ when Types.const_value x <> None -> false
+  | _ -> true
+
+(* Whether the C++ of an expression inside another (the lowering's Lexpr.lexpr_k, which asserts
+   that the two agree) needs statements before it: a comprehension's loops, a call that can
+   raise checked in a temporary, Color(v) and i32(x) checked where they are, operands that
+   become temporaries to keep Python's order, a conditional or `and` whose later operands
+   have statements of their own. *)
+and needs_pre (x : expr) =
+  match x.e with
+  | Comp _ -> true
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _ -> false
+  | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
+  | Call (Builtin { bk = EnumOf _ | EnumNamed _; _ }, [ _ ], _) -> true
+  | Call (Builtin { bk = StoreFixed k; _ }, [ a ], _) -> store_needs_pre k a
+  | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _) -> needs_pre a
+  | CallValue (c, xs) -> Effects.value_raises c.ty <> [] || seq_needs_pre (c :: xs)
+  | ToFloat { e = Int _; _ } -> false
+  | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone a | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
+  | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
+  | Call (callee, args, order) -> args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone)
+  | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
+  | Chain (xs, _) ->
+    (* the middle operands, read twice, become temporaries unless they are stable *)
+    let middles = match List.rev (List.tl xs) with _ :: m -> m | [] -> [] in
+    List.exists needs_pre xs || List.exists (fun m -> not (stable m)) middles
+  | And xs | Or xs -> List.exists needs_pre xs
+  | IfExp (c, a, b) -> needs_pre c || needs_pre a || needs_pre b
+  | ListLit xs | TupleLit xs -> seq_needs_pre xs
+  | Format ps -> seq_needs_pre (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
+
+(* The same for an expression that is a declaration's or an assignment's whole value (the
+   lowering's Lexpr.lvalue_init): a call there is checked by the statement, not in a
+   temporary. *)
+let value_needs_pre (x : expr) =
+  match x.e with
+  | ListLit [] | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) -> false
+  | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ }, _, _) -> needs_pre x
+  | Call (callee, args, order) -> args_need_pre callee args order
+  | _ -> needs_pre x
+
+(* -- where locals are declared ---------------------------------------------------- *)
+
+(* with the statements of the comprehensions in its expressions *)
+let blocks_of = Hir.sub_blocks
+
+let rec vars_in_expr acc (e : expr) =
+  match e.e with
+  | Local v -> v :: acc
+  | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
+  | _ -> List.fold_left vars_in_expr acc (children e)
+
+(* Variables a statement mentions itself (not in its nested blocks). *)
+let own_vars (s : stmt) =
+  let e = vars_in_expr [] in
+  match s.s with
+  | Assign (v, x) | AugLocal (v, _, x) -> v :: e x
+  | Unpack (vs, x) -> vs @ e x
+  | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> e o @ e x
+  | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> e l @ e i @ e x
+  | ExprStmt x -> e x
+  | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> Option.to_list v @ e x
+  | BaseInit (_, xs, _) -> List.concat_map e xs
+  | If (c, _, _) | While (c, _) -> e c
+  | ForRange (v, a, b, _, _) -> (v :: e a) @ e b
+  | ForList (v, x, _) | ForIter (v, x, _) -> v :: e x
+  | Return x -> Option.fold ~none:[] ~some:e x
+  | Raise (x, v) -> Option.fold ~none:[] ~some:e x @ Option.to_list v
+  | With (m, v, _, _, _) -> e m @ Option.to_list v
+  | _ -> []
+
+(* The variables a try statement's handlers bind. *)
+let own_handler_vars acc (s : stmt) =
+  match s.s with
+  | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
+  | _ -> acc
+
+(* The variables a body mentions, its handlers' included. *)
+let collect_vars acc (body : stmt list) =
+  List.fold_left (fold_stmt (fun acc (s : stmt) ->
+      let acc = List.fold_left (fun acc v -> if List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
+      own_handler_vars acc s)) acc body
+
+(* The locals a function's C++ does not declare where it first assigns them: its parameters
+   and what its handlers bind. *)
+let place_params ~(params : param list) (body : stmt list) =
+  List.map (fun p -> p.pvar) params @ List.fold_left (fold_stmt own_handler_vars) [] body
+
+type decision =
+  | Init of int  (** declared by the assignment with this id *)
+  | Before of int  (** declared, without a value, before the statement with this id *)
+  | Header of int  (** declared by the loop with this id *)
+  | Param of int  (** the value parameter of the with statement with this id *)
+
+type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t }
+
+(* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
+   (Hir.var.raw) and their loops. *)
+let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
+  let occ : (int, (var * int list) list) Hashtbl.t = Hashtbl.create 32 in
+  let stmts : (int, stmt) Hashtbl.t = Hashtbl.create 64 in
+  let vars : (int, var) Hashtbl.t = Hashtbl.create 32 in
+  let is_param v = List.exists (fun p -> p.vid = v.vid) params in
+  (* paths: statement ids from the outermost statement to the one that mentions the variable *)
+  let rec walk path (b : stmt list) =
+    List.iter (fun (s : stmt) ->
+        Hashtbl.replace stmts s.id s;
+        let p = path @ [ s.id ] in
+        List.iter (fun v ->
+            if not (is_param v) then begin
+              Hashtbl.replace vars v.vid v;
+              Hashtbl.replace occ v.vid ((v, p) :: Option.value (Hashtbl.find_opt occ v.vid) ~default:[])
+            end) (own_vars s);
+        List.iter (walk p) (blocks_of s)) b
+  in
+  walk [] body;
+  let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
+  Hashtbl.iter (fun vid occs ->
+      let v = Hashtbl.find vars vid in
+      let paths = List.map snd occs in
+      (* the deepest statement all paths share, or the first sibling where they part *)
+      let rec go k =
+        let at_k = List.map (fun p -> List.nth_opt p k) paths in
+        if List.exists Option.is_none at_k then (List.nth (List.hd paths) (k - 1), false)
+        else
+          let ids = List.map Option.get at_k in
+          if List.for_all (( = ) (List.hd ids)) ids then go (k + 1)
+          else (List.fold_left min max_int ids, true)
+      in
+      (* [parted]: later siblings use it too, so a loop header or a with statement,
+         whose scope ends with it, cannot declare it; an assignment still can *)
+      let d, parted = go 0 in
+      let s = Hashtbl.find stmts d in
+      let decision =
+        match s.s with
+        | Assign (v', _) when v'.vid = vid -> Init d
+        | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> Init d
+        | ForRange (v', _, _, _, _) | ForList (v', _, _) when v'.vid = vid && not parted -> Header d
+        | With (_, Some v', _, _, _) when v'.vid = vid && not parted -> Param d
+        | _ -> Before d
+      in
+      Hashtbl.replace decisions vid decision;
+      (* a range() counter: only ever the target of range() loops, used only inside them *)
+      let in_own_loop p =
+        List.exists (fun id -> match (Hashtbl.find stmts id).s with ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p
+      in
+      let written_elsewhere =
+        List.exists (fun p ->
+            let last = Hashtbl.find stmts (List.nth p (List.length p - 1)) in
+            match last.s with
+            | Assign (v', _) | AugLocal (v', _, _) -> v'.vid = vid
+            | Unpack (vs, _) -> List.exists (fun (x : var) -> x.vid = vid) vs
+            | ForList (v', _, _) | ForIter (v', _, _) -> v'.vid = vid
+            | With (_, Some v', _, _, _) -> v'.vid = vid
+            | _ -> false) paths
+      in
+      (* range() loops over the same name, one inside the other, share one Python variable *)
+      let nested_same =
+        List.exists (fun p ->
+            List.length (List.filter (fun id -> match (Hashtbl.find stmts id).s with
+                | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
+      in
+      if raw && v.vty = TInt && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
+        v.raw <- true;
+        Hashtbl.iter (fun id (s : stmt) -> match s.s with
+            | ForRange (v', _, _, _, _) when v'.vid = vid -> Hashtbl.replace raw_loops id ()
+            | _ -> ()) stmts
+      end) occ;
+  { decisions; raw_loops }
+
+(* -- generators ------------------------------------------------------------------- *)
+
+(* A call that makes a generator whose function is known: of a generator function, or of a
+   generator method no subclass overrides (the call of its generator function Class_method,
+   the receiver first). *)
+let direct_gen (g : expr) : (func * expr) option =
+  match g.e with
+  | Call (Func f, _, _) when f.generator <> None -> Some (f, g)
+  | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
+    when f.generator <> None ->
+    Some (f, { g with e = Call (Func f, args, order) })
+  | _ -> None
+
+(* A block's statements and those nested in them, outermost first. *)
+let rec all_stmts (b : stmt list) = List.concat_map (fun (s : stmt) -> s :: List.concat_map all_stmts (blocks_of s)) b
+
+(* Does a block suspend somewhere: a yield, a yield from or an await? *)
+let has_yield (b : stmt list) =
+  List.exists (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ | Await _ -> true | _ -> false) (all_stmts b)
+
+(* A generator that closing can make run code: a finally, an `except BaseException`
+   or a with around a yield, or a loop over such a generator with a yield in it. *)
+let gen_closes (f : func) =
+  let seen = Hashtbl.create 4 in
+  let rec closes (f : func) =
+    f.generator <> None && not (Hashtbl.mem seen (func_key f))
+    && (Hashtbl.replace seen (func_key f) (); List.exists region (all_stmts f.body))
+  and region (s : stmt) =
+    match s.s with
+    | Try (b, hs, o, fin) ->
+      (fin <> [] || List.exists (fun h -> h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "GeneratorExit" ]) hs)
+      && List.exists has_yield (b :: o :: fin :: List.map (fun h -> h.hbody) hs)
+    | With (_, _, _, _, b) -> has_yield b
+    | ForIter (_, g, b) -> has_yield b && (match direct_gen g with Some (f, _) -> closes f | None -> true)
+    | YieldFrom (g, _) | Await (({ ty = TCoro _; _ } as g), _) -> (match direct_gen g with Some (f, _) -> closes f | None -> true)
+    | _ -> false
+  in
+  closes f
+
+(* A generator's struct holds its locals as members beside its own (next, state, sent,
+   returned, type) and is named as the generator: the first of its locals (in order of their
+   ids, then its parameters) whose C++ name is one of those. *)
+let generator_member_clash (f : func) =
+  let pvars = List.map (fun p -> p.pvar) f.fsig.params in
+  let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
+  let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
+  let gname = Names.cpp f.name in
+  List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ]) (locals @ pvars)
+
+(* -- the order of a module's definitions ------------------------------------------ *)
+
+(* Generators in an order where one making another comes after it (its struct must be complete
+   there); one making itself (recursion) needs nothing. Error: one of two that make each
+   other. *)
+let order_generators (gens : func list) : (func list, func) result =
+  let rec made_in_expr (x : expr) =
+    (match direct_gen x with Some (g, _) -> [ g ] | None -> [])
+    @ List.concat_map made_in_expr (Hir.children x) in
+  let made_in (body : stmt list) = List.concat_map made_in_expr (Hir.block_exprs body) in
+  let gen_order = ref [] and gen_visiting = ref [] in
+  let exception Cycle of func in
+  let rec place_gen (f : func) =
+    if not (List.memq f !gen_order) then begin
+      if List.memq f !gen_visiting then raise (Cycle f);
+      gen_visiting := f :: !gen_visiting;
+      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (made_in f.body);
+      gen_visiting := List.filter (fun g -> g != f) !gen_visiting;
+      gen_order := !gen_order @ [ f ]
+    end in
+  match List.iter place_gen gens with
+  | () -> Ok !gen_order
+  | exception Cycle f -> Error f
+
+(* Classes in an order where a base or a value field's class comes before its user. Error: one
+   of two value classes that contain each other. *)
+let order_classes (classes : cls list) : (cls list, cls) result =
+  let in_module (d : cls) = List.memq d classes in
+  let needs (c : cls) =
+    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
+  in
+  let sorted = ref [] and visiting = ref [] in
+  let exception Cycle of cls in
+  let rec place (c : cls) =
+    if not (List.memq c !sorted) then begin
+      if List.memq c !visiting then raise (Cycle c);
+      visiting := c :: !visiting;
+      List.iter place (needs c);
+      sorted := !sorted @ [ c ]
+    end
+  in
+  match List.iter place classes with
+  | () -> Ok !sorted
+  | exception Cycle c -> Error c
+
+(* A module's items in C++ order: Enums and constants first, then classes, then generators,
+   then functions. *)
+let order_items (items : item list) : (item list, [ `Generator of func | `Class of cls ]) result =
+  let enums = List.filter (function IEnum _ -> true | _ -> false) items in
+  let consts = List.filter (function IConst _ -> true | _ -> false) items in
+  let classes = List.filter_map (function IClass c -> Some c | _ -> None) items in
+  let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | _ -> None) items in
+  let funcs = List.filter (function IFunc f -> f.generator = None | _ -> false) items in
+  match (order_classes classes, order_generators gens) with
+  | Error c, _ -> Error (`Class c)
+  | _, Error f -> Error (`Generator f)
+  | Ok classes, Ok gens -> Ok (enums @ consts @ List.map (fun c -> IClass c) classes @ List.map (fun f -> IFunc f) gens @ funcs)
+
+(* Two of a module's definitions (in C++ order) with one C++ name (_Foo and Foo_ both become
+   Foo_): the name and the later definition. *)
+let cpp_name_clash (ordered : item list) =
+  let cpp_names = List.map (function
+      | IConst k -> (Names.cpp k.kname, k.kvalue.loc)
+      | IClass c -> (Names.cpp c.cname, c.cloc)
+      | IFunc f -> (Names.cpp f.name, f.floc_)
+      | IEnum en -> (Names.cpp en.ename, en.eloc)) ordered in
+  let rec go seen = function
+    | [] -> None
+    | (n, loc) :: rest -> if List.mem n seen then Some (n, loc) else go (n :: seen) rest
+  in
+  go [] cpp_names
+
+(* -- constructors ----------------------------------------------------------------- *)
+
+let rec constant_init (x : expr) =
+  match x.e with
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
+  | Neg a -> constant_init a
+  | ListLit xs -> List.for_all constant_init xs
+  | Call (Ctor (c, _), xs, _) -> c.value && List.for_all constant_init xs
+  | _ -> false
+
+let rec reads_self (x : expr) =
+  match x.e with
+  | Self -> true
+  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | _ -> List.exists reads_self (Hir.children x)
+
+(* A check lowered as statements before the value (i32(x), Color(v)): not in a member
+   initialiser. *)
+let rec checked_in_place (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _; _ }, _, _) | Comp _ -> true
+  | _ -> List.exists checked_in_place (Hir.children x)
+
+(* A class's own __init__ that is its C++ constructor (not a value struct's, a dataclass's or
+   a class made in two phases, whose __init__ is the method init_). *)
+let ctor_init (c : cls) =
+  if c.value || c.dataclass then None
+  else match find_method c "__init__" with
+    | Some init when init.mcls == c && not c.two_phase -> Some init
+    | _ -> None
+
+(* That constructor's super().__init__(args), its base initialiser: the base class and the
+   arguments (a base made in two phases is initialised in the body instead). *)
+let base_init (init : meth) =
+  List.find_map (fun (s : stmt) ->
+      match s.s with
+      | BaseInit (bm, xs, _) when not bm.mcls.two_phase -> Some (bm, xs)
+      | _ -> None) init.mbody
+
+(* Whether that constructor's body is only its base initialiser and member initialisers: each
+   of the class's own fields set once from a value with no call that can raise, no check in
+   place, and no reading of self (unless it is a constant). *)
+let simple_init (c : cls) (init : meth) =
+  let assigned = Hashtbl.create 8 in
+  List.for_all (fun (s : stmt) ->
+      match s.s with
+      | SetField ({ e = Self; _ }, _, f, x) ->
+        (* a field of a base class is set in the body, after the base initialiser: it has
+           no member initialiser here *)
+        let own = List.exists (fun g -> g.fname = f.fname) c.fields in
+        let ok = own && not (Hashtbl.mem assigned f.fname) && not (has_raising_call x) && not (checked_in_place x) in
+        Hashtbl.replace assigned f.fname ();
+        ok && (constant_init x || not (reads_self x))
+      | SuperInit | Pass -> true
+      | BaseInit (bm, _, _) -> not bm.mcls.two_phase   (* else a statement: the base's init_ *)
+      | _ -> false) init.mbody
+
+(* -- other modules' names --------------------------------------------------------- *)
+
+(* Whether module [md] does not export the definition the C++ names [name] (Names.cpp of a
+   private name: _x, or one not in __all__). *)
+let private_in md name =
+  match Hashtbl.find_opt mod_private md with
+  | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
+  | None -> false

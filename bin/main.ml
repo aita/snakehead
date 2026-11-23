@@ -109,9 +109,9 @@ let () =
     let project = Semantic.Project.load ?project:o.project file in
     match cmd with
     | "check" ->
-      (* the lowering too: some constructs are rejected only there *)
+      (* every restriction is decided before the lowering (Semantic.Restrictions): check does
+         not lower *)
       let p = Semantic.Front.load_program ~project file in
-      List.iter (fun m -> ignore (Lowering.Decls.lower_module ~hand_written_main:true m)) p.modules;
       let several = List.length p.modules > 1 in
       (* a program of several modules: each module's lines under its name *)
       if o.effects then

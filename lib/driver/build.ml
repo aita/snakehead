@@ -16,6 +16,7 @@ let generate ?(project = Semantic.Project.empty) file : generated =
   let p = Semantic.Front.load_program ~project file in
   let outs = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
+      if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Lowering.Decls.lower_module ?entry:(if root then project.entry else None)
           ~hand_written_main:((not root) || project.main <> None) m in
       let text, records = Cppgen.Emit.file out.cppm in

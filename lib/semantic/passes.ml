@@ -8,7 +8,9 @@
       recursive functions (their frame budget);
    4. realtime and the rules on effects (Effects.realtime_and_rules): an object in the frame is
       no allocation, so it needs the escapes;
-   5. side-effect levels (Levels.compute), which the lowering's evaluation order reads.
+   5. side-effect levels (Levels.compute), which the lowering's evaluation order reads;
+   6. the restrictions that depend on how the lowering writes C++ (Restrictions.program),
+      which read all of the above.
 
    They run over all modules at once: a subclass in an importing module can override a method
    of an imported one, which changes what a call of it in the imported module may do. *)
@@ -30,4 +32,5 @@ let analyse (p : program) =
   Effects.raises_and_faults p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
   Effects.realtime_and_rules p;
-  Levels.compute p
+  Levels.compute p;
+  Restrictions.program p

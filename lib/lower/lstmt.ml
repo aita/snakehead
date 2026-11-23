@@ -303,7 +303,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   | Await (x, v) -> (
     (* a host awaitable: suspended on it (the task's wait) until it is ready, then its error
        raised or its result read *)
-    let g = match fx.gen with Some g -> g | None -> error s.sloc "await inside a finally clause is not supported yet" in
+    let g = match fx.gen with Some g -> g | None -> internal "line %d: await in a finally clause run without suspending (Restrictions rejects it)" s.sloc.line in
     let pre, cx = lexpr fx sx x in
     let w = fresh fx "awaiting" in
     add_member fx g.shared.regions (C.MField (cty x.ty, w, C.Eq (C.Id "nullptr")));
@@ -532,7 +532,7 @@ and lguard fx sx (s : stmt) =
       let name = match v with
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> Some v.cname_
-            | _ -> error s.sloc "using the with target after the block is not supported yet")
+            | _ -> internal "line %d: a with target used after the block (Restrictions rejects it)" s.sloc.line)
         | None -> None
       in
       let body = body_of b in

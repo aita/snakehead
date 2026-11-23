@@ -234,8 +234,8 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
    statement checks). *)
 let checked_call fx sx ~top (e : expr) callee pre ce =
   (match callee with
-   | Func { extern = Some { reenters = true; _ }; _ } when not top ->
-     error e.loc "a host call that can re-enter script code must be a statement of its own"
+   | Func { extern = Some { reenters = true; _ }; name; _ } when not top ->
+     internal "line %d: the re-entering host call %s inside an expression (Restrictions rejects it)" e.loc.line name
    | _ -> ());
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with Func { extern = Some _; _ } when e.ty = TInt -> KRaw | _ -> int_k e in
@@ -243,10 +243,20 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
     let t = fresh_temp fx (callee_name callee) in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)); check_stmt fx sx ], C.Id t, k)
   end else if (not top) && An.callee_raises callee <> [] then
-    error e.loc "a call that can raise and returns nothing must be a statement"
+    internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line
   else (pre, ce, k)
 
-let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
+(* An expression inside another: the statements that must run first, its C++ and its int kind.
+   Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
+   the two must agree. *)
+let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
+  let (pre, _, _) as r = lexpr_shape fx sx ?text e in
+  if (pre <> []) <> Semantic.Cpp_shape.needs_pre e then
+    internal "line %d: Cpp_shape.needs_pre is %b, but the lowering wrote %s statements before the expression"
+      e.loc.line (pre = []) (if pre = [] then "no" else "some");
+  r
+
+and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
@@ -314,7 +324,8 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     ([], C.Braced (Some (closure_struct f ^ template_args f.fast.type_params), self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
   | CallValue (c, _) when Semantic.Effects.value_raises c.ty <> [] ->
     (* it may raise: its value in a temporary, then the check *)
-    if e.ty = TNone then error e.loc "a call that can raise and returns nothing must be a statement";
+    if e.ty = TNone then
+      internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line;
     let pre, call, k = lcall_value fx sx e in
     let t = fresh_temp fx "result" in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq call)); check_stmt fx sx ], C.Id t, k)
@@ -434,7 +445,8 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | [], _ | _, [] -> (acc_pre, List.rev conds)
       | x :: rest', op :: ops' ->
         let pre, cx, kx = lexpr_k fx sx x in
-        if pre <> [] then error x.loc "a raising call in a comparison chain is not supported yet";
+        if pre <> [] then
+          internal "line %d: statements before a later operand of a comparison chain (Restrictions rejects them)" x.loc.line;
         let cx, pre =
           if rest' <> [] && not (An.stable x) then begin
             let t = fresh_temp fx "tmp" in

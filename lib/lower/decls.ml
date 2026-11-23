@@ -15,17 +15,8 @@ module An = Analysis
 
 (* -- per-function setup ----------------------------------------------------------- *)
 
-(* The variables a try statement's handlers bind. *)
-let own_handler_vars acc (s : stmt) =
-  match s.s with
-  | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
-  | _ -> acc
-
-(* The variables a body mentions, its handlers' included. *)
-let collect_vars acc (body : stmt list) =
-  List.fold_left (fold_stmt (fun acc (s : stmt) ->
-      let acc = List.fold_left (fun acc v -> if List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (An.own_vars s) in
-      own_handler_vars acc s)) acc body
+(* The variables a body mentions, its handlers' included (Semantic.Cpp_shape). *)
+let collect_vars = Semantic.Cpp_shape.collect_vars
 
 let module_names (m : module_) =
   List.concat_map (function
@@ -58,8 +49,7 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
-  let handler_vars = List.fold_left (fold_stmt own_handler_vars) [] body in
-  let place = An.place body ~params:(pvars @ handler_vars) in
+  let place = An.place body ~params:(Semantic.Cpp_shape.place_params ~params body) in
   let tail_guard =
     match List.rev body with
     | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id
@@ -169,7 +159,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
   if out_of_line && f.fast.type_params <> [] then
-    Syntax.Diag.error f.floc_ "a closure in a generic method is not supported yet";
+    internal "the closure %s in a generic method, defined out of line (Restrictions rejects it)" f.name;
   let params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
@@ -236,8 +226,9 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = func_cpp f in
-  List.iter (fun (v : var) -> if v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ] then
-                Syntax.Diag.error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname) (locals @ pvars);
+  (match Semantic.Cpp_shape.generator_member_clash f with
+   | Some v -> internal "the local %s of generator %s is named as a member of its struct (Restrictions rejects it)" v.vname f.name
+   | None -> ());
   let fields =
     List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
     @ List.map (fun (v : var) ->
@@ -287,30 +278,18 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
 
 (* -- classes ---------------------------------------------------------------------- *)
 
-let rec constant_init (x : expr) =
-  match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
-  | Neg a -> constant_init a
-  | ListLit xs -> List.for_all constant_init xs
-  | Call (Ctor (c, _), xs, _) -> c.value && List.for_all constant_init xs
-  | _ -> false
+(* A constructor with member initialisers: Semantic.Cpp_shape, which the restrictions read too
+   (a member initialiser, or a base initialiser's argument, cannot have statements before it). *)
+let constant_init = Semantic.Cpp_shape.constant_init
+let reads_self = Semantic.Cpp_shape.reads_self
+let checked_in_place = Semantic.Cpp_shape.checked_in_place
 
-let rec reads_self (x : expr) =
-  match x.e with
-  | Self -> true
-  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
-  | _ -> List.exists reads_self (Hir.children x)
-
-(* A check lowered as statements before the value (i32(x), Color(v)): not in a member
-   initialiser. *)
-let rec checked_in_place (x : expr) =
-  match x.e with
-  | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _; _ }, _, _) | Comp _ -> true
-  | _ -> List.exists checked_in_place (Hir.children x)
+let no_pre (x : expr) what pre =
+  if pre <> [] then internal "line %d: statements before %s (Restrictions rejects them)" x.loc.line what
 
 let init_of fx (x : expr) : C.init =
   let pre, init = lvalue_init fx top_sx x ~decl:true in
-  if pre <> [] then Syntax.Diag.error x.loc "this initial value is not supported yet";
+  no_pre x "a member initialiser" pre;
   init
 
 (* A method overriding a host class's virtual function. *)
@@ -330,9 +309,9 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     if is_exit then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        if is_used et || is_used tb then Syntax.Diag.error me.mloc "__exit__ may use only its exception argument yet";
+        if is_used et || is_used tb then internal "line %d: __exit__ uses exc_type or tb (Restrictions rejects it)" me.mloc.line;
         ([ "snakehead::BaseException*" ^ if is_used exc then " " ^ exc.pvar.cname_ else "" ], "bool")
-      | _ -> Syntax.Diag.error me.mloc "__exit__ must take (exc_type, exc, tb)"
+      | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
     end else (List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody)) me.msig.params, cty me.msig.ret)
   in
   let params_def =
@@ -414,37 +393,22 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
              body = (if find_method c "__post_init__" <> None then [ C.s (C.ExprS (C.Call (C.Id "post_init_", []))) ] else []);
              fsrc = None; prefix = (if List.length c.fields = 1 then "explicit " else "") }
     end else
-      match find_method c "__init__" with
-      | Some init when init.mcls == c && c.two_phase -> None   (* init_, a method *)
-      | Some init when init.mcls == c ->
+      (* an __init__ of its own, unless the class is made in two phases (init_, a method) *)
+      match Semantic.Cpp_shape.ctor_init c with
+      | Some init ->
         let fx = make_fctx m src ~ret:TNone ~self_cls:(Some c) ~params:init.msig.params ~body:init.mbody ~gen:None ~is_exit:false in
         (* an __init__ that can raise made the class two-phase (Effects.run): not here *)
-        let assigned = Hashtbl.create 8 in
-        let simple = List.for_all (fun (s : stmt) ->
-            match s.s with
-            | SetField ({ e = Self; _ }, _, f, x) ->
-              (* a field of a base class is set in the body, after the base initialiser: it has
-                 no member initialiser here *)
-              let own = List.exists (fun g -> g.fname = f.fname) c.fields in
-              let ok = own && not (Hashtbl.mem assigned f.fname) && not (An.has_raising_call x) && not (checked_in_place x) in
-              Hashtbl.replace assigned f.fname ();
-              ok && (constant_init x || not (reads_self x))
-            | SuperInit | Pass -> true
-            | BaseInit (bm, _, _) -> not bm.mcls.two_phase   (* else a statement: the base's init_ *)
-            | _ -> false) init.mbody in
+        let simple = Semantic.Cpp_shape.simple_init c init in
         (* super().__init__(args): the base initialiser, before the fields; its arguments are
            the parameters' values, as nothing else of the object exists yet *)
-        let base_init = List.find_map (fun (s : stmt) ->
-            match s.s with
-            | BaseInit (bm, xs, _) when not bm.mcls.two_phase ->
-              let args = List.map (fun (x : expr) ->
-                  if reads_self x || An.has_raising_call x || checked_in_place x then
-                    Syntax.Diag.error x.loc "super().__init__ arguments that use self or can raise are not supported yet";
-                  let pre, ce = lexpr fx top_sx x in
-                  if pre <> [] then Syntax.Diag.error x.loc "this super().__init__ argument is not supported yet";
-                  Cppgen.Emit.expr ce) xs in
-              Some (cls_cpp bm.mcls, C.Id (String.concat ", " args))
-            | _ -> None) init.mbody in
+        let base_init = Option.map (fun ((bm : meth), xs) ->
+            let args = List.map (fun (x : expr) ->
+                if reads_self x || An.has_raising_call x || checked_in_place x then
+                  internal "line %d: a base initialiser's argument that uses self or can raise (Restrictions rejects it)" x.loc.line;
+                let pre, ce = lexpr fx top_sx x in
+                no_pre x "a base initialiser's argument" pre;
+                Cppgen.Emit.expr ce) xs in
+            (cls_cpp bm.mcls, C.Id (String.concat ", " args))) (Semantic.Cpp_shape.base_init init) in
         let inits = ref (Option.to_list base_init) and body = ref [] in
         if simple then
           List.iter (fun (s : stmt) ->
@@ -453,7 +417,7 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
                 if constant_init x then Hashtbl.replace field_inits f.fname (init_of fx x)
                 else begin
                   let pre, ce = lexpr fx top_sx x in
-                  if pre <> [] then Syntax.Diag.error x.loc "this initial value is not supported yet";
+                  no_pre x "a member initialiser" pre;
                   inits := !inits @ [ (Semantic.Names.cpp f.fname, ce) ]
                 end
               | _ -> ()) init.mbody
@@ -549,14 +513,14 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
 
 let lower_const (k : const) : C.decl =
   let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
-  if pre <> [] then Syntax.Diag.error k.kvalue.loc "this constant is not supported yet: it needs a check when it is made";
+  no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
     | TFloat -> "double"
     | TBool -> "bool"
     | TEnum en -> enum_cpp en
     | TFixed f -> fixed_cty f
-    | _ -> failwith "lower_const: a constant of another type (Restrictions rejects it)"
+    | _ -> internal "the constant %s of type %s (Restrictions rejects it)" k.kname (ty_name k.kty)
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
@@ -725,8 +689,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let main_cpp =
     if hand_written_main then None
     else match entry with
-      | None -> Syntax.Diag.error Syntax.Ast.no_loc
-                  "no entry point: add `if __name__ == \"__main__\": main()`, or build(entry=...) or build(main=...) in snakehead.build"
+      | None -> internal "no entry point (Restrictions.entry_point rejects it)"
       | Some entry ->
         Some { C.header = [ Printf.sprintf "The entry point of the %s program (generated by snakehead). It is an ordinary" ns;
                             "translation unit, not part of the module, because `main` may not belong to a named module." ];
