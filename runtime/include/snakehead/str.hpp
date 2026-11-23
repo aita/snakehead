@@ -83,22 +83,27 @@ public:
     list<str> split_on(const str& separator) const;
     str join(const list<str>& parts) const;   // separator.join(parts)
 
-    // Case and class methods on ASCII text: a character outside ASCII faults (ValueError),
-    // since the runtime has no Unicode tables yet. isspace() and isascii() take any text.
-    // The names end in _: the C library may define isascii and the like as macros. The
-    // checks are inline, so that a fault is reported at the caller's line.
-    SNAKEHEAD_INLINE str upper() const { return ascii("upper").upper_ascii(); }
-    SNAKEHEAD_INLINE str lower() const { return ascii("lower").lower_ascii(); }
-    SNAKEHEAD_INLINE str capitalize() const { return ascii("capitalize").capitalize_ascii(); }
-    SNAKEHEAD_INLINE str title() const { return ascii("title").title_ascii(); }
-    SNAKEHEAD_INLINE str swapcase() const { return ascii("swapcase").swapcase_ascii(); }
-    SNAKEHEAD_INLINE bool isdigit_() const { return ascii("isdigit").all_digits(); }
-    SNAKEHEAD_INLINE bool isdecimal_() const { return ascii("isdecimal").all_digits(); }
-    SNAKEHEAD_INLINE bool isnumeric_() const { return ascii("isnumeric").all_digits(); }
-    SNAKEHEAD_INLINE bool isalpha_() const { return ascii("isalpha").all_letters(false); }
-    SNAKEHEAD_INLINE bool isalnum_() const { return ascii("isalnum").all_letters(true); }
-    SNAKEHEAD_INLINE bool isupper_() const { return ascii("isupper").cased_as(true); }
-    SNAKEHEAD_INLINE bool islower_() const { return ascii("islower").cased_as(false); }
+    // Case and class methods with CPython's results on any text: full case mappings (special
+    // casings: 'ß'.upper() == 'SS') and the final sigma rule wherever CPython lowers a
+    // character, from Unicode tables generated from CPython 3.14 (runtime/src/unicode_data.cpp,
+    // tools/unicode_tables.py). The names of the predicates end in _: the C library may define
+    // isascii and the like as macros.
+    str upper() const;
+    str lower() const;
+    str capitalize() const;
+    str title() const;
+    str swapcase() const;
+    str casefold() const;
+    bool isdigit_() const;
+    bool isdecimal_() const;
+    bool isnumeric_() const;
+    bool isalpha_() const;
+    bool isalnum_() const;
+    bool isupper_() const;
+    bool islower_() const;
+    bool istitle_() const;
+    bool isprintable_() const;
+    bool isidentifier_() const;
     bool isspace_() const;
     bool isascii_() const;
 
@@ -132,27 +137,15 @@ public:
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
 private:
-    SNAKEHEAD_INLINE const str& ascii(const char* method) const
-    {
-        if (!isascii_()) [[unlikely]]
-            fault(FaultKind::ValueError, outside_ascii(method));
-        return *this;
-    }
-    static const char* outside_ascii(const char* method);   // the fault's text
     SNAKEHEAD_INLINE static const char* fill_char(const str& fill)
     {
         if (fill.size().value() != 1) [[unlikely]]
             fault(FaultKind::TypeError, "The fill character must be exactly one character long");
         return fill.view().data();   // NUL-terminated
     }
-    str upper_ascii() const;
-    str lower_ascii() const;
-    str capitalize_ascii() const;
-    str title_ascii() const;
-    str swapcase_ascii() const;
-    bool all_digits() const;
-    bool all_letters(bool or_digits) const;
-    bool cased_as(bool upper) const;
+    bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
+    bool all_have(std::uint16_t properties) const;   // non-empty, each code point one of them
+    bool cased_as(std::uint16_t cased, std::uint16_t other) const;
     str padded(Int width, const char* fill, char how) const;
 
     StrObject* o_;
@@ -193,10 +186,9 @@ SNAKEHEAD_INLINE str& operator*=(str& s, Int times)
     return s;
 }
 
-// repr(s): quoted and escaped as CPython does. Code points CPython escapes as not
-// printable: controls, C1 controls, separators other than space, format
-// characters, surrogates, private use and noncharacters, from a fixed list
-// rather than the Unicode tables (unassigned code points are shown as they are).
+// repr(s): quoted and escaped as CPython does: the code points str.isprintable() rejects
+// (controls, separators other than space, format characters, surrogates, private use and
+// unassigned code points), from the Unicode tables.
 str repr(const str& s);
 
 // The text of a failed assert's AssertionError, for snakehead::fault. Not inlined, so that the

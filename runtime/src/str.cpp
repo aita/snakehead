@@ -15,6 +15,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
 #endif
+#include "unicode_data.hpp"
 
 namespace snakehead {
 
@@ -96,22 +97,8 @@ bool is_space(char32_t c)
            c == 0x3000;
 }
 
-// Code points at or above 0x80 that repr() escapes (see str.hpp).
-bool escaped_in_repr(char32_t c)
-{
-    if (c <= 0xA0 || c == 0xAD)
-        return true;
-    if (c == 0x1680 || (c >= 0x2000 && c <= 0x200F) || (c >= 0x2028 && c <= 0x202F) ||
-        (c >= 0x205F && c <= 0x2064) || (c >= 0x2066 && c <= 0x206F) || c == 0x3000)
-        return true;   // separators and format characters
-    if ((c >= 0x0600 && c <= 0x0605) || c == 0x061C || c == 0x06DD || c == 0x070F || c == 0x180E ||
-        c == 0xFEFF || (c >= 0xFFF9 && c <= 0xFFFB) || c == 0x110BD || (c >= 0x1BCA0 && c <= 0x1BCA3) ||
-        (c >= 0x1D173 && c <= 0x1D17A) || c == 0xE0001 || (c >= 0xE0020 && c <= 0xE007F))
-        return true;   // more format characters
-    if ((c >= 0xD800 && c <= 0xF8FF) || c >= 0xF0000)
-        return true;   // surrogates and private use
-    return (c >= 0xFDD0 && c <= 0xFDEF) || (c & 0xFFFE) == 0xFFFE;   // noncharacters
-}
+// Code points that repr() escapes (see str.hpp): those str.isprintable() rejects.
+bool escaped_in_repr(char32_t c) { return (unicode::record(c).flags & unicode::printable) == 0; }
 
 template <class Member>
 std::string_view strip_view(std::string_view t, bool left, bool right, Member member)
@@ -165,14 +152,13 @@ namespace {
 StrObject* new_str(std::string_view text)
 {
     void* p = allocate(sizeof(StrObject) + text.size() + 1);
-    auto* o = ::new (p) StrObject();
+    Object* typed = detail::typed_cell<StrObject>(p);   // the cell is zeroed: the NUL is there
+    if (ctx().marking)
+        born_grey(typed);
+    auto* o = detail::construct_typed<StrObject>(p);
     o->size = text.size();
     std::memcpy(o->data(), text.data(), text.size());
-    o->data()[text.size()] = '\0';
     o->length = code_points(text);
-    o->type = &StrObject::descriptor;
-    if (ctx().marking)
-        born_grey(o);
     return o;
 }
 
@@ -412,7 +398,7 @@ const char* assertion_text(int line)
     return "";
 }
 
-// -- case and class methods (ASCII), padding, rfind, chars --------------------------------
+// -- ASCII helpers, padding, rfind, chars ---------------------------------------------------
 
 namespace {
 
@@ -432,81 +418,256 @@ std::string repeated(const std::string& unit, std::int64_t n)
 
 }  // namespace
 
-const char* str::outside_ascii(const char* method)
+// -- case and class methods on any text (CPython's unicodeobject.c, with its tables) -------
+
+namespace {
+
+using unicode::Record;
+
+constexpr std::uint16_t cased_flags = unicode::lower | unicode::upper | unicode::title;
+
+bool is_cased(char32_t c) { return (unicode::record(c).flags & cased_flags) != 0; }
+bool is_case_ignorable(char32_t c) { return (unicode::record(c).flags & unicode::case_ignorable) != 0; }
+
+// A full case mapping of c: a delta, or (with the record's ext_* flag) a run of `special`.
+void append_mapping(std::string& out, char32_t c, std::int32_t mapping, bool extended)
 {
-    static std::string text;
-    text = std::string("str.") + method + "() of text with characters outside ASCII (snakehead has no Unicode tables yet)";
-    return text.c_str();
+    if (!extended) {
+        encode(static_cast<char32_t>(static_cast<std::int32_t>(c) + mapping), out);
+        return;
+    }
+    const auto m = static_cast<std::uint32_t>(mapping);
+    for (std::uint32_t k = 0; k < (m >> 24); ++k)
+        encode(unicode::special[(m & 0xFFFFFF) + k], out);
 }
 
-str str::upper_ascii() const
+void append_upper(std::string& out, char32_t c)
 {
-    std::string out = text();
-    for (char& c : out)
-        c = to_upper(c);
-    return str(std::move(out));
+    const Record& r = unicode::record(c);
+    append_mapping(out, c, r.upper, (r.flags & unicode::ext_upper) != 0);
 }
 
-str str::lower_ascii() const
+void append_title(std::string& out, char32_t c)
 {
-    std::string out = text();
-    for (char& c : out)
-        c = to_lower(c);
-    return str(std::move(out));
+    const Record& r = unicode::record(c);
+    append_mapping(out, c, r.title, (r.flags & unicode::ext_title) != 0);
 }
 
-str str::capitalize_ascii() const
+void append_fold(std::string& out, char32_t c)
 {
-    std::string out = text();
-    for (std::size_t i = 0; i < out.size(); ++i)
-        out[i] = i == 0 ? to_upper(out[i]) : to_lower(out[i]);
-    return str(std::move(out));
+    const Record& r = unicode::record(c);
+    append_mapping(out, c, r.fold, (r.flags & unicode::ext_fold) != 0);
 }
 
-str str::title_ascii() const
+// Whether the capital sigma between bytes `start` and `next` of t is final (CPython's
+// handle_capital_sigma): the nearest code point before it that is not case-ignorable is cased,
+// and the nearest after it that is not case-ignorable is not cased, or there is none.
+bool final_sigma(std::string_view t, std::size_t start, std::size_t next)
 {
-    std::string out = text();
-    bool previous_cased = false;
-    for (char& c : out) {
-        const bool cased = ascii_lower(c) || ascii_upper(c);
-        c = cased ? (previous_cased ? to_lower(c) : to_upper(c)) : c;
-        previous_cased = cased;
+    bool before = false;
+    for (std::size_t j = start; j > 0;) {
+        j = back(t, j);
+        std::size_t at = j;
+        const char32_t c = decode(t, at);
+        if (!is_case_ignorable(c)) {
+            before = is_cased(c);
+            break;
+        }
+    }
+    if (!before)
+        return false;
+    for (std::size_t at = next; at < t.size();) {
+        const char32_t c = decode(t, at);
+        if (!is_case_ignorable(c))
+            return !is_cased(c);
+    }
+    return true;
+}
+
+// lower() of the code point c between bytes `start` and `next` of t (CPython's lower_ucs4).
+void append_lower(std::string& out, std::string_view t, std::size_t start, std::size_t next, char32_t c)
+{
+    if (c == 0x3A3) {   // capital sigma: final or not
+        encode(final_sigma(t, start, next) ? 0x3C2 : 0x3C3, out);
+        return;
+    }
+    const Record& r = unicode::record(c);
+    append_mapping(out, c, r.lower, (r.flags & unicode::ext_lower) != 0);
+}
+
+// Each code point of t through `each(out, start, next, c)`.
+template <class Each>
+str mapped(std::string_view t, Each each)
+{
+    std::string out;
+    out.reserve(t.size());
+    for (std::size_t at = 0; at < t.size();) {
+        const std::size_t start = at;
+        const char32_t c = decode(t, at);
+        each(out, start, at, c);
     }
     return str(std::move(out));
 }
 
-str str::swapcase_ascii() const
+template <class Byte>
+str mapped_ascii(std::string_view t, Byte byte)
 {
-    std::string out = text();
-    for (char& c : out)
-        c = ascii_lower(c) ? to_upper(c) : to_lower(c);
+    std::string out(t);
+    for (std::size_t i = 0; i < out.size(); ++i)
+        out[i] = byte(i, out[i]);
     return str(std::move(out));
 }
 
-bool str::all_digits() const
+}  // namespace
+
+str str::upper() const
 {
     const std::string_view t = view();
-    return !t.empty() && std::all_of(t.begin(), t.end(), ascii_digit);
+    if (all_ascii())
+        return mapped_ascii(t, [](std::size_t, char c) { return to_upper(c); });
+    return mapped(t, [](std::string& out, std::size_t, std::size_t, char32_t c) { append_upper(out, c); });
 }
 
-bool str::all_letters(bool or_digits) const
+str str::lower() const
 {
     const std::string_view t = view();
-    return !t.empty() && std::all_of(t.begin(), t.end(), [or_digits](char c) {
-        return ascii_lower(c) || ascii_upper(c) || (or_digits && ascii_digit(c));
+    if (all_ascii())
+        return mapped_ascii(t, [](std::size_t, char c) { return to_lower(c); });
+    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
+        append_lower(out, t, start, next, c);
     });
 }
 
-// at least one cased character, and none of the other case
-bool str::cased_as(bool upper) const
+str str::casefold() const
 {
-    bool cased = false;
-    for (const char c : view()) {
-        if (upper ? ascii_lower(c) : ascii_upper(c))
-            return false;
-        cased = cased || (upper ? ascii_upper(c) : ascii_lower(c));
+    const std::string_view t = view();
+    if (all_ascii())
+        return mapped_ascii(t, [](std::size_t, char c) { return to_lower(c); });
+    return mapped(t, [](std::string& out, std::size_t, std::size_t, char32_t c) { append_fold(out, c); });
+}
+
+// the first code point in title case, the rest lowered (CPython 3.8 and later)
+str str::capitalize() const
+{
+    const std::string_view t = view();
+    if (all_ascii())
+        return mapped_ascii(t, [](std::size_t i, char c) { return i == 0 ? to_upper(c) : to_lower(c); });
+    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
+        if (start == 0)
+            append_title(out, c);
+        else
+            append_lower(out, t, start, next, c);
+    });
+}
+
+// title case after an uncased code point, lowered after a cased one
+str str::title() const
+{
+    const std::string_view t = view();
+    bool previous_cased = false;
+    if (all_ascii()) {
+        return mapped_ascii(t, [&previous_cased](std::size_t, char c) {
+            const bool was = previous_cased;
+            previous_cased = ascii_lower(c) || ascii_upper(c);
+            return was ? to_lower(c) : to_upper(c);
+        });
     }
-    return cased;
+    return mapped(t, [t, &previous_cased](std::string& out, std::size_t start, std::size_t next, char32_t c) {
+        if (previous_cased)
+            append_lower(out, t, start, next, c);
+        else
+            append_title(out, c);
+        previous_cased = is_cased(c);
+    });
+}
+
+// uppercase code points lowered, lowercase ones uppercased, the others (titlecase too) kept
+str str::swapcase() const
+{
+    const std::string_view t = view();
+    if (all_ascii())
+        return mapped_ascii(t, [](std::size_t, char c) { return ascii_lower(c) ? to_upper(c) : to_lower(c); });
+    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
+        const std::uint16_t flags = unicode::record(c).flags;
+        if (flags & unicode::upper)
+            append_lower(out, t, start, next, c);
+        else if (flags & unicode::lower)
+            append_upper(out, c);
+        else
+            encode(c, out);
+    });
+}
+
+bool str::all_have(std::uint16_t properties) const
+{
+    const std::string_view t = view();
+    if (t.empty())
+        return false;
+    for (std::size_t at = 0; at < t.size();)
+        if ((unicode::record(decode(t, at)).flags & properties) == 0)
+            return false;
+    return true;
+}
+
+bool str::isdigit_() const { return all_have(unicode::digit); }
+bool str::isdecimal_() const { return all_have(unicode::decimal); }
+bool str::isnumeric_() const { return all_have(unicode::numeric); }
+bool str::isalpha_() const { return all_have(unicode::alpha); }
+bool str::isalnum_() const { return all_have(unicode::alpha | unicode::decimal | unicode::digit | unicode::numeric); }
+bool str::isprintable_() const { return view().empty() || all_have(unicode::printable); }
+
+// at least one code point with the `cased` property, and none with an `other` one
+bool str::cased_as(std::uint16_t cased, std::uint16_t other) const
+{
+    const std::string_view t = view();
+    bool any = false;
+    for (std::size_t at = 0; at < t.size();) {
+        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
+        if (flags & other)
+            return false;
+        any = any || (flags & cased) != 0;
+    }
+    return any;
+}
+
+bool str::isupper_() const { return cased_as(unicode::upper, unicode::lower | unicode::title); }
+bool str::islower_() const { return cased_as(unicode::lower, unicode::upper | unicode::title); }
+
+// uppercase and titlecase code points only after uncased ones, lowercase only after cased ones
+bool str::istitle_() const
+{
+    const std::string_view t = view();
+    bool any = false, previous_cased = false;
+    for (std::size_t at = 0; at < t.size();) {
+        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
+        if (flags & (unicode::upper | unicode::title)) {
+            if (previous_cased)
+                return false;
+            previous_cased = any = true;
+        } else if (flags & unicode::lower) {
+            if (!previous_cased)
+                return false;
+            previous_cased = any = true;
+        } else {
+            previous_cased = false;
+        }
+    }
+    return any;
+}
+
+// XID_Start (or '_') first, XID_Continue after; keywords count, as in CPython
+bool str::isidentifier_() const
+{
+    const std::string_view t = view();
+    if (t.empty())
+        return false;
+    for (std::size_t at = 0; at < t.size();) {
+        const bool first = at == 0;
+        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
+        if ((flags & (first ? unicode::xid_start : unicode::xid_continue)) == 0)
+            return false;
+    }
+    return true;
 }
 
 bool str::isspace_() const

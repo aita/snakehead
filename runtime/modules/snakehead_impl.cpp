@@ -44,3 +44,4 @@ module snakehead;
 #include "../src/modules.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#include "../src/unicode_data.cpp"

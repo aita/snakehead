@@ -5,7 +5,7 @@ Scope.__exit__: realtime
 squares: may fault; not realtime: line 28 is a generator, whose call allocates its frame
 collatz: may fault; not realtime: line 33 is a generator, whose call allocates its frame
 framed: may fault; not realtime: line 43 is a generator, whose call allocates its frame
-loud: may fault; not realtime: line 52 is a generator, whose call allocates its frame
+loud: not realtime: line 52 is a generator, whose call allocates its frame
 values: may fault; not realtime: line 62 is a generator, whose call allocates its frame
 shifted: may fault; not realtime: line 69 is a generator, whose call allocates its frame
 check: may raise Stop; may fault; not realtime: line 76 raises Stop, which allocates the exception

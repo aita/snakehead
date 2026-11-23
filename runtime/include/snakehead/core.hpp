@@ -13,6 +13,7 @@
 #include <csetjmp>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <new>
 #include <tuple>
 #include <type_traits>
@@ -428,6 +429,8 @@ struct HeapClass {
     void* free = nullptr;
 };
 
+struct Descriptor;
+
 struct Context {
     Recovery* recovery = nullptr;    // innermost record
     BaseException* raised = nullptr; // the pending user exception
@@ -457,6 +460,11 @@ struct Context {
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault = false;
     FaultKind host_fault_kind = FaultKind::RuntimeError;
+    // The type of the object make() is building (specification 5.2 A1): Object's constructor
+    // takes it, so the type is there before any field or constructor body runs. make() restores
+    // the outer value afterwards (a base class's constructor argument may make another object
+    // first), and a fault's unwind() clears it.
+    const Descriptor* constructing = nullptr;
 };
 
 // The one runtime context (core.cpp), reached without a call: the allocator's fast path and
@@ -578,13 +586,20 @@ struct Descriptor {
 };
 
 struct Object {
-    // Null until make<T> has finished the constructor: a cell whose constructor faulted is
-    // recognisable (the collector will skip it rather than read a stale descriptor).
-    const Descriptor* type = nullptr;
+    // Set before the constructor of the derived type runs (specification 5.2 A1): make<T>
+    // writes it into the zeroed cell, and this constructor takes it again from the context, so
+    // neither the derived type's members nor a value-initialization's zeroing leave it unset.
+    // A cell whose constructor faulted has its type and a zeroed rest, so tracing it or running
+    // its finalizer is safe. Null for an Object built outside make().
+    const Descriptor* type;
+
+    Object() noexcept : type(ctx().constructing) {}
 };
 
-// A new page for a size class, or a large object.
+// A new page for a size class, or a large object (zeroed).
 void* allocate_slow(std::size_t bytes);
+// make<T> found T's Object part elsewhere than detail::object_offset<T>: stops the program.
+[[noreturn]] SNAKEHEAD_COLD void object_layout_fatal();
 // The object at p keeps its Object part `offset` bytes in (after a vtable pointer).
 void note_shifted(void* p, std::size_t offset);
 // A new object while a mark is under way: grey, so it is traced before the mark ends.
@@ -604,7 +619,8 @@ SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
 }
 
 // Inline: for make<T> the size is a constant, so the class is chosen at compile time and an
-// allocation takes a freed cell or bumps a pointer, and marks the cell allocated.
+// allocation takes a freed cell or bumps a pointer, and marks the cell allocated. The cell
+// comes back zeroed (specification 5.2 A1).
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
 {
     Context& c = ctx();
@@ -633,27 +649,70 @@ SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
         pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
         if (c.sweeping) [[unlikely]]
             taken_while_sweeping(pg, i);
+        std::memset(p, 0, bytes);
         return p;
     }
     return allocate_slow(bytes);
 }
 
+namespace detail {
+
+// Where a T keeps its Object part: after the vtable pointer when T has virtual functions
+// (Object itself has none), at the start otherwise. note_shifted checks that no other layout
+// occurs, and make<T> that the constructed object agrees.
+template <class T>
+inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(void*) : 0;
+
+// A zeroed cell for a T with its type written in, before any constructor runs (5.2 A1): the
+// Object part T's construction will make.
+template <class T>
+SNAKEHEAD_INLINE Object* typed_cell(void* p)
+{
+    const Descriptor* d = &T::descriptor;
+    char* at = static_cast<char*>(p) + object_offset<T>;
+    std::memcpy(at, &d, sizeof d);
+    return reinterpret_cast<Object*>(at);
+}
+
+// Builds a T in the cell typed_cell prepared: Object's constructor takes the type from the
+// context; the outer value is restored after, since a base class's constructor argument may
+// have made another object before T's Object part was built.
+template <class T, class... Args>
+SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
+{
+    Context& c = ctx();
+    const Descriptor* outer = c.constructing;
+    c.constructing = &T::descriptor;
+    T* o = ::new (p) T(std::forward<Args>(args)...);
+    c.constructing = outer;
+    return o;
+}
+
+}  // namespace detail
+
+
 // `T(args...)` on the script heap.
+//
+// The object is complete for the collector before its constructor runs (specification 5.2
+// A1): a zeroed cell with its type, recorded for rescans and finalizers and born grey during a
+// mark. A fault inside the constructor leaves it so; unreached, the next collection finalizes
+// and frees it like any other object.
 template <class T, class... Args>
 T* make(Args&&... args)
 {
     void* p = allocate(sizeof(T));
-    T* o = ::new (p) T(std::forward<Args>(args)...);
-    o->type = &T::descriptor;
-    const auto offset = static_cast<std::size_t>(reinterpret_cast<char*>(static_cast<Object*>(o)) - static_cast<char*>(p));
-    if (offset != 0)
-        note_shifted(p, offset);
+    Object* base = detail::typed_cell<T>(p);
+    if constexpr (detail::object_offset<T> != 0)
+        note_shifted(p, detail::object_offset<T>);
     if (T::descriptor.rescan)
-        note_rescan(o);
+        note_rescan(base);
     if (T::descriptor.finalize != nullptr)
-        note_finalizable(o);
+        note_finalizable(base);
     if (ctx().marking) [[unlikely]]
-        born_grey(o);
+        born_grey(base);
+    T* o = detail::construct_typed<T>(p, std::forward<Args>(args)...);
+    if (static_cast<Object*>(o) != base) [[unlikely]]
+        object_layout_fatal();
     return o;
 }
 
@@ -976,9 +1035,10 @@ public:
     T* make(Args&&... args)
     {
         static_assert(std::is_trivially_destructible_v<T>, "an object in the frame has no destructor");
-        T* o = ::new (static_cast<void*>(storage_)) T(std::forward<Args>(args)...);
-        o->type = &T::descriptor;
-        return o;
+        // as snakehead::make: zeroed, its type in before the constructor runs (5.2 A1)
+        std::memset(storage_, 0, sizeof storage_);
+        detail::typed_cell<T>(storage_);
+        return detail::construct_typed<T>(static_cast<void*>(storage_), std::forward<Args>(args)...);
     }
 
 private:

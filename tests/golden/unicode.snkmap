@@ -1,0 +1,41 @@
+snakehead-sourcemap 1
+file unicode.cppm unicode.py
+27 14 def mix(h: int, s: str) -> int:
+29 15 for ch in s:
+30 16 h = (h * 131 + ord(ch)) % MODULUS
+32 17 return (h * 131 + 1) % MODULUS
+36 20 def flags(s: str) -> int:
+38 21 bits = [s.isalpha(), s.isdigit(), s.isdecimal(), s.isnumeric(), s.isalnum(), s.isupper(),
+41 23 n = 0
+42 24 for b in bits:
+43 25 n = n * 2 + (1 if b else 0)
+45 26 return n
+49 29 def block(start: int, stop: int) -> int:
+51 30 h = 0
+52 31 for c in range(start, stop):
+53 32 ch = chr(c)
+54 33 for s in [ch, "A" + ch, ch + "Σ", "AΣ" + ch, "a" + ch + "b"]:
+56 34 h = mix(h, s.upper())
+57 35 h = mix(h, s.lower())
+58 36 h = mix(h, s.title())
+59 37 h = mix(h, s.capitalize())
+60 38 h = mix(h, s.swapcase())
+61 39 h = mix(h, s.casefold())
+62 40 h = (h * 8191 + flags(s)) % MODULUS
+65 41 return h
+69 44 def main() -> None:
+71 45 words = [
+84 55 digits = ["٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②", "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"]
+86 59 starts = [0x80, 0x180, 0x19C, 0x250, 0x265, 0x300, 0x370, 0x400, 0x530, 0x10A0, 0x13A0,
+90 63 stops = [0x180, 0x19B, 0x250, 0x264, 0x300, 0x370, 0x400, 0x530, 0x590, 0x1100, 0x1400,
+94 67 for w in words:
+95 68 print(repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(), w.casefold())
+97 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
+100 70 for d in digits:
+101 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
+104 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
+107 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
+110 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
+115 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
+118 77 for k in range(len(starts)):
+120 78 print(starts[k], block(starts[k], stops[k]))

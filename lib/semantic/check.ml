@@ -1310,9 +1310,9 @@ and container_method t name nargs =
   | TStr, ("startswith" | "endswith"), 1 -> Some ([ TStr ], TBool, false, false)
   | TStr, ("find" | "count"), 1 -> Some ([ TStr ], TInt, false, false)
   | TStr, "replace", 2 -> Some ([ TStr; TStr ], TStr, false, false)
-  | TStr, ("upper" | "lower" | "capitalize" | "title" | "swapcase"), 0 -> Some ([], TStr, false, true)   (* outside ASCII: a fault *)
-  | TStr, ("isdigit" | "isdecimal" | "isnumeric" | "isalpha" | "isalnum" | "isupper" | "islower"), 0 -> Some ([], TBool, false, true)
-  | TStr, ("isspace" | "isascii"), 0 -> Some ([], TBool, false, false)
+  | TStr, ("upper" | "lower" | "capitalize" | "title" | "swapcase" | "casefold"), 0 -> Some ([], TStr, false, false)
+  | TStr, ("isdigit" | "isdecimal" | "isnumeric" | "isalpha" | "isalnum" | "isupper" | "islower" | "istitle"
+          | "isprintable" | "isidentifier" | "isspace" | "isascii"), 0 -> Some ([], TBool, false, false)
   | TStr, ("zfill" | "center" | "ljust" | "rjust"), 1 -> Some ([ TInt ], TStr, false, false)
   | TStr, ("center" | "ljust" | "rjust"), 2 -> Some ([ TInt; TStr ], TStr, false, true)   (* a fill of one character *)
   | TStr, "rfind", 1 -> Some ([ TStr ], TInt, false, false)

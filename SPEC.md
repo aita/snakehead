@@ -208,7 +208,7 @@ sequenceDiagram
 
 **Memory and finalizers**
 
-- **A1.** An object has its type before its constructor runs; cells are handed out zeroed, and a finalizer works on a zeroed body. **Not implemented yet:** `make` still sets the type after the constructor. (The sweep no longer reads a dead object's type, since finalizers run from the registry.)
+- **A1.** An object has its type before its constructor runs; cells are handed out zeroed, and a finalizer works on a zeroed body. `make` writes the type into the zeroed cell and records the object (finalizer registry, rescans, born grey during a mark) before placement-new; `Object`'s constructor takes the same type from the runtime context, so neither a value-initialization's zeroing nor the derived constructor clears it. A constructor that faults part-way leaves a typed object whose unset fields are zero, which the collector traces, finalizes and frees like any other (`tests/hosts/churn`, `HalfBuilt`). (The sweep no longer reads a dead object's type, since finalizers run from the registry.)
 - **A2.** The runtime's own types are trivially destructible: function values are `snakehead::fn` (a collected closure), list, dict and set buffers are heap cells (`detail::HeapVec`), and `str` is one immutable cell with a trailing NUL.
 - **A3.** The collector never calls destructors. A descriptor's `finalize` (host classes only) is registered at `make`. After marking, at depth 0, the registry is scanned once and the unreached objects' finalizers run. Sweeping reads only the bitmaps.
 - **A4.** A finalizer only frees C++ resources. A fault, an allocation, a handle creation, a host entry or user code inside one stops the program in debug builds (`SNAKEHEAD_DEBUG`); releasing a handle is allowed. Its effect is not observable from script code, so CPython comparison tests stay valid.
@@ -232,7 +232,7 @@ sequenceDiagram
 - **B11.** Nodes are script-heap objects kept alive through a root tracer (section 5, above).
 - **B12.** (Later) A generated module is not unloaded while one of its objects is alive; `finalize` lives in the host binary.
 
-**Bugs found with the rules**, all fixed except A1: a `std::string` live across a fault; `guarded_call` leaving a pending user exception; the first fault lost when a cleanup faults (now the later fault is reported, with the first as its context).
+**Bugs found with the rules**, all fixed (A1, an object without a type while its constructor ran, too): a `std::string` live across a fault; `guarded_call` leaving a pending user exception; the first fault lost when a cleanup faults (now the later fault is reported, with the first as its context).
 
 ```mermaid
 flowchart LR

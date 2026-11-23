@@ -131,7 +131,7 @@ void* aligned_page()
 void* allocate_slow(std::size_t bytes)
 {
     if (bytes > heap_small) {
-        void* p = std::malloc(bytes);
+        void* p = std::calloc(1, bytes);   // zeroed, as every cell (specification 5.2 A1)
         if (p == nullptr)
             fault(FaultKind::MemoryError, "out of memory");
         larges()[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false};
@@ -158,6 +158,12 @@ void* allocate_slow(std::size_t bytes)
     return allocate(bytes);
 }
 
+void object_layout_fatal()
+{
+    std::fputs("fatal: an object's Object part is not where make() wrote its type\n", stderr);
+    std::abort();
+}
+
 void note_shifted(void* p, std::size_t offset)
 {
     if (offset != sizeof(void*)) {
@@ -179,11 +185,11 @@ const Descriptor detail::Buffer::descriptor{"buffer", nullptr, sizeof(detail::Bu
 
 void* detail::new_buffer(std::size_t bytes)
 {
-    void* p = allocate(buffer_header + bytes);
-    auto* b = ::new (p) Buffer();
-    b->type = &Buffer::descriptor;
+    void* p = allocate(buffer_header + bytes);   // zeroed
+    Object* b = detail::typed_cell<Buffer>(p);
     if (ctx().marking)
         born_grey(b);
+    detail::construct_typed<Buffer>(p);
     return p;
 }
 
@@ -891,6 +897,7 @@ namespace {
 [[noreturn]] void unwind()
 {
     Context& c = ctx();
+    c.constructing = nullptr;   // a constructor the fault left (make restores it only on return)
     Recovery* r = c.recovery;
     if (r == nullptr) {   // no recovery point at all (not under run_main): report and exit
         const std::string report = fault_report_text();

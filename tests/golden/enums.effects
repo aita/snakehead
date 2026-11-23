@@ -7,7 +7,7 @@ describe: not realtime: line 105 allocates a str
 main: may fault; not realtime: line 110 allocates a str
 Level_doubled: may fault; realtime
 Level_above: realtime
-Color_shout: may fault; not realtime: line 41 allocates a str
+Color_shout: not realtime: line 41 allocates a str
 Dir_turned: may fault; realtime
 Dir_opposite: may fault; realtime
-Dir_label: may fault; not realtime: line 57 allocates a str
+Dir_label: not realtime: line 57 allocates a str

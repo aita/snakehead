@@ -74,6 +74,19 @@ class Tracked(Resource):
         self.n = n
 
 
+class HalfBuilt(Tracked):
+    """A constructor that faults part-way for k > 0 (an index past the end): the object has its
+    type and a zeroed rest before the constructor runs (SPEC.md 5.2 A1), so the collector traces
+    it and runs its inherited finalizer though `picked` and `after` were never set."""
+
+    def __init__(self, k: int) -> None:
+        super().__init__(k)
+        self.first = Node(k, None)
+        self.items: list[Node] = [self.first, Node(k + 1, self.first)]
+        self.picked = self.items[k * 2]
+        self.after: Node | None = Node(k + 2, self.picked)
+
+
 class State:
     def __init__(self) -> None:
         self.kept: list[Node] = []
@@ -83,6 +96,7 @@ class State:
         self.shapes: list[Shape] = []
         self.wides: list[Wide] = []
         self.resources: list[Resource] = []
+        self.halves: list[HalfBuilt] = []
 
 
 def evens(n: int) -> Iterator[int]:
@@ -129,6 +143,18 @@ def step(s: State, i: int) -> None:
         s.kept.append(head)
         s.names["k" + str(i)] = len(counts)
         s.fns.append(adder(i))
+
+
+def half_built(s: State, k: int) -> None:
+    """Faults for k > 0, inside HalfBuilt's constructor, leaving a half-built object behind."""
+    s.halves.append(HalfBuilt(k))
+
+
+def halves(s: State) -> int:
+    total = 0
+    for h in s.halves:
+        total += h.picked.value
+    return total * 1000 + len(s.halves)
 
 
 def report(s: State) -> str:
