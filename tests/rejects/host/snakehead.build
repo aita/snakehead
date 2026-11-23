@@ -1,0 +1,2 @@
+"""Rejects that need a host API: the entries test's stub (tests/hosts/entries)."""
+stubgen_files("tasks.snkstub")

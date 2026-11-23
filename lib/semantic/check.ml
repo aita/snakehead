@@ -2565,6 +2565,10 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
             if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
               error s.sloc "__init__ must be annotated -> None";
             if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
+            (* CPython calls __del__ when the last reference goes; compiled objects are freed by
+               the collector, which runs no user code (specification 5) *)
+            if f.fname = "__del__" then
+              error s.sloc "__del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)";
             (* overriding a host class's function: only a virtual one, with the same signature *)
             (match Option.bind cls.base (fun b -> find_method b f.fname) with
              | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->

@@ -1,6 +1,6 @@
-"""The program's driver under CPython (entries_run.cpp is the compiled one): each task
-under a host entry, then after()."""
-from entries import after, tasks
+"""The program's driver under CPython (entries_run.cpp is the compiled one): each task,
+then raise_boom(), under a host entry each, then after()."""
+from entries import after, raise_boom, tasks
 
 
 def main() -> None:
@@ -10,6 +10,11 @@ def main() -> None:
             print("entry: returned")
         except Exception as e:
             print("entry:", type(e).__name__)
+    try:
+        raise_boom()
+        print("entry: returned")
+    except Exception as e:
+        print("entry:", type(e).__name__)
     after()
 
 

@@ -386,6 +386,18 @@ let run (m : module_) =
               if not (List.exists (fun d -> subclass c d) me.mraises) then
                 Syntax.Diag.error o.mloc "%s.%s may raise %s, which %s.%s does not" o.mcls.cname o.mname c.cname me.mcls.cname me.mname)
             o.mraises) me.moverrides) meths;
+  (* nor may an override of a host class's virtual function: the host calls it from C++ and
+     cannot see a user exception *)
+  List.iter (fun (o : meth) ->
+      match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
+      | Some bm when bm.mcls.chost <> None && o.mname <> "__init__" ->
+        List.iter (fun c ->
+            if not (List.exists (fun d -> subclass c d) bm.mraises) then
+              Syntax.Diag.error o.mloc
+                "%s.%s may raise %s, which the host's %s.%s does not: the host calls it from C++ and cannot see the exception (catch it in the override)"
+                o.mcls.cname o.mname c.cname bm.mcls.cname bm.mname)
+          o.mraises
+      | _ -> ()) meths;
   List.iter (fun (f : func) -> reject_broad_handlers f.body) funcs;
   (* a function value may not raise: its callers cannot know what it raises *)
   let no_raises loc (f : func) =

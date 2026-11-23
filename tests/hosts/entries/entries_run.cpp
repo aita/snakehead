@@ -1,6 +1,6 @@
 // The program's driver (hand-written; run.py is its CPython twin): each of the script's
-// tasks under a host entry of its own, then the script's after(). An ordinary translation
-// unit, so it may import both the host and the script module.
+// tasks, then raise_boom(), under a host entry each, then the script's after(). An
+// ordinary translation unit, so it may import both the host and the script module.
 import snakehead;
 import tasks;
 import entries;
@@ -15,6 +15,10 @@ void run()
         else
             snakehead::print("entry: returned");
     }
+    if (snakehead::guarded_call([] { entries::raise_boom(); }))
+        snakehead::print("entry:", snakehead::str(snakehead::fault_name()));
+    else
+        snakehead::print("entry: returned");
     entries::after();
 }
 
