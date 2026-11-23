@@ -3,21 +3,21 @@ file generator_close_raises.cppm generator_close_raises.py
 17 7 class Oops(Exception):
 26 11 class Stop(Exception):
 36 15 def fragile() -> Iterator[int]:
-50 17 yield 1
-59 18 yield 2
-75 20 print("fragile finally")
-77 21 raise Oops()
-91 16 try:
-125 24 def main() -> None:
-128 25 for n in fragile():
-132 26 print(n)
-133 27 break
-139 25 for n in fragile():
-141 28 print("went on")
-142 29 try:
-144 30 for n in fragile():
-148 31 print(n)
-150 32 raise Stop()
-157 30 for n in fragile():
-161 34 print("stop, not oops")
-163 29 try:
+49 17 yield 1
+58 18 yield 2
+74 20 print("fragile finally")
+76 21 raise Oops()
+90 16 try:
+116 24 def main() -> None:
+119 25 for n in fragile():
+123 26 print(n)
+124 27 break
+130 25 for n in fragile():
+132 28 print("went on")
+133 29 try:
+135 30 for n in fragile():
+139 31 print(n)
+141 32 raise Stop()
+148 30 for n in fragile():
+152 34 print("stop, not oops")
+154 29 try:

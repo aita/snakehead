@@ -121,7 +121,7 @@ void main()
             }
         },
         snakehead::finally([&] {
-            guarded_1->close();
+            snakehead::close_generator(guarded_1);
         }));
     snakehead::list<snakehead::Int> _comp_59_11;
     snakehead::Int c_59_11;
@@ -133,7 +133,7 @@ void main()
             }
         },
         snakehead::finally([&] {
-            guarded_2->close();
+            snakehead::close_generator(guarded_2);
         }));
     snakehead::list<snakehead::Int> seen = _comp_59_11;
     snakehead::print(snakehead::list_sum(seen));

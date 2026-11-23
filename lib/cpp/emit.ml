@@ -224,11 +224,18 @@ let rec stmt o ind (x : stmt) =
         line o (ind + 1) head;
         block o (ind + 2) b;
         line o (ind + 1) (tail ^ if i = n - 1 then ");" else ",")) clauses
-  | WithGuard (m, t, v, body) ->
+  | WithGuard (m, t, v, body, []) ->
     let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
     line o ind (Printf.sprintf "snakehead::with_(%s, [&](%s) {" (expr m) param);
     block o (ind + 1) body;
     line o ind "});"
+  | WithGuard (m, t, v, body, suppressed) ->
+    let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
+    line o ind (Printf.sprintf "if (snakehead::with_(%s, [&](%s) {" (expr m) param);
+    block o (ind + 1) body;
+    line o ind "})) {";
+    block o (ind + 1) suppressed;
+    line o ind "}"
 
 and else_part o ind = function
   | [] -> line o ind "}"

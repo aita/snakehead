@@ -41,6 +41,9 @@ PROGRAMS = [
     # generators suspended inside try, finally and with regions while the collector runs
     # (tests/hosts/regions)
     ("regions", "tests/hosts/regions/run.py", "tests/hosts/regions/regions.py", []),
+    # coroutines as tasks against a mock of the core's scheduler, while the collector runs
+    # (tests/hosts/tasks)
+    ("tasks", "tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

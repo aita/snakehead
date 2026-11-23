@@ -45,6 +45,7 @@ and expr_desc =
   | GeneratorExp of expr * comprehension list
   | Yield of expr option
   | YieldFrom of expr
+  | Await of expr
   | Compare of expr * cmpop list * expr list
   | Call of expr * expr list * keyword list
   | FormattedValue of expr * int * expr option  (** value, conversion, format spec *)
@@ -109,6 +110,7 @@ and funcdef = {
   decorators : expr list;
   returns : expr option;
   type_params : type_param list;  (** def f[T, U](...) *)
+  is_async : bool;  (** async def *)
 }
 
 and type_param = { tname : string; tbound : expr option; tloc : loc }

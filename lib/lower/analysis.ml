@@ -21,6 +21,7 @@ let rec callee_level = function
   | Builtin (Print _ | RandomRandom | RandomSeed | PerfCounter) -> Ordered
   | Builtin (Append | DictSet | DelItem) -> Heap
   | Builtin (BMethod (_, true, _)) -> Heap   (* writes its receiver *)
+  | Builtin (GenOp _) -> Heap   (* runs the generator *)
   | Builtin _ -> Pure
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
   | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
@@ -54,7 +55,8 @@ let rec body_level ~init (body : stmt list) =
 and stmt_level ~init (s : stmt) =
   let e = expr_level and b = body_level ~init in
   match s.s with
-  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield x -> e x
+  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) -> e x
+  | YieldFrom _ | Await _ -> Heap   (* the generator delegated to runs *)
   | SetField ({ e = Self; _ }, _, _, x) when init -> e x
   | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> max_level Heap (max_level (e o) (e x))
   | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> max_level Heap (max_level (e l) (max_level (e i) (e x)))
@@ -156,7 +158,8 @@ let own_vars (s : stmt) =
   | Unpack (vs, x) -> vs @ e x
   | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> e o @ e x
   | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> e l @ e i @ e x
-  | ExprStmt x | Yield x -> e x
+  | ExprStmt x -> e x
+  | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> Option.to_list v @ e x
   | BaseInit (_, xs, _) -> List.concat_map e xs
   | If (c, _, _) | While (c, _) -> e c
   | ForRange (v, a, b, _, _) -> (v :: e a) @ e b
@@ -269,7 +272,7 @@ let rec body_keeps_lengths (body : stmt list) =
   in
   List.for_all (fun (s : stmt) ->
       (* a yield lets the consumer run, and it may append *)
-      (match s.s with Try _ | With _ | ForIter _ | Yield _ -> false | _ -> true)
+      (match s.s with Try _ | With _ | ForIter _ | Yield _ | YieldFrom _ | Await _ -> false | _ -> true)
       && List.for_all e (Hir.exprs_of_stmt s)
       && List.for_all body_keeps_lengths (blocks_of s)) body
 
@@ -277,6 +280,7 @@ let rec assigns_var (body : stmt list) (v : var) =
   List.exists (fun (s : stmt) ->
       (match s.s with
        | Assign (x, _) | AugLocal (x, _, _) | ForRange (x, _, _, _, _) | ForList (x, _, _) | ForIter (x, _, _) -> x.vid = v.vid
+       | Yield (_, Some x) | YieldFrom (_, Some x) | Await (_, Some x) -> x.vid = v.vid
        | Unpack (xs, _) -> List.exists (fun (x : var) -> x.vid = v.vid) xs
        | _ -> false)
       || List.exists (fun b -> assigns_var b v) (blocks_of s)) body

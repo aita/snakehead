@@ -18,6 +18,8 @@ type ty =
   | TClass of cls
   | TOptional of ty  (** T | None, T a reference type *)
   | TIter of ty  (** Iterator[T]: a generator *)
+  | TGen of ty * ty * ty  (** Generator[Y, S, R]: a generator yielding Y, sent S, returning R *)
+  | TCoro of ty  (** Coroutine[None, None, T]: what calling an async def gives (awaited for a T) *)
   | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
   | TSet of ty  (** set[T]: iterated only through sorted() *)
   | TExcType  (** type[BaseException] (only in __exit__) *)
@@ -249,6 +251,9 @@ and builtin =
   | AssertFail  (** a failed assert: an AssertionError fault, with the message if there is one *)
   | StoreFixed of fixed  (** i32(x): an OverflowError fault when x does not fit; f32 rounds *)
   | WrapFixed of fixed  (** wrap_i32(x): x modulo the width *)
+  | GenOp of string
+      (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
+          (next(g, default)), "send", "throw", "close" *)
 
 (* -- statements ------------------------------------------------------------------- *)
 
@@ -275,7 +280,11 @@ and sdesc =
   | Raise of expr option * var option  (** a new exception, or the handler's to re-raise *)
   | Try of stmt list * handler list * stmt list * stmt list
   | With of expr * var option * meth * meth * stmt list  (** manager, as, __enter__, __exit__ *)
-  | Yield of expr
+  | Yield of expr * var option  (** the value; the local that takes what send() passed (x = yield v) *)
+  | YieldFrom of expr * var option  (** the generator delegated to; the local taking its return value *)
+  | Await of expr * var option
+      (** in an async def: a coroutine (run inside this one, as yield from) or a host awaitable;
+          the local taking the result *)
   | SuperInit  (** super().__init__() of a built-in base: nothing to do *)
   | BaseInit of meth * expr list * int list
       (** super().__init__(args) of a user base class, first in __init__: the C++ base initialiser *)
@@ -358,6 +367,8 @@ let rec ty_name = function
   | TClass c -> c.cname
   | TOptional t -> ty_name t ^ " | None"
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
+  | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
+  | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TSet t -> "set[" ^ ty_name t ^ "]"
   | TExcType -> "type[BaseException]"
@@ -392,7 +403,9 @@ let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> equal_ty x y
+  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TCoro x, TCoro y -> equal_ty x y
+  | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
+  | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
   | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
   | TClass c, TClass d -> c == d
@@ -415,6 +428,8 @@ let map_ty f = function
   | TSet t -> TSet (f t)
   | TOptional t -> TOptional (f t)
   | TIter t -> TIter (f t)
+  | TGen (y, s, r) -> TGen (f y, f s, f r)
+  | TCoro t -> TCoro (f t)
   | TDict (a, b) -> TDict (f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
   | TUnion ts -> TUnion (List.map f ts)
@@ -424,7 +439,8 @@ let map_ty f = function
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TSet t | TOptional t | TIter t -> mentions_var n t
+  | TList t | TSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
+  | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
   | TFunc (ps, r) -> List.exists (mentions_var n) ps || mentions_var n r
@@ -433,7 +449,8 @@ let rec mentions_var n = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TSet t | TOptional t | TIter t -> has_type_var t
+  | TList t | TSet t | TOptional t | TIter t | TCoro t -> has_type_var t
+  | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
@@ -491,7 +508,7 @@ let mk e ty loc = { e; ty; loc }
 (* The expressions a statement holds directly. *)
 let exprs_of_stmt (s : stmt) =
   match s.s with
-  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield x -> [ x ]
+  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) | YieldFrom (x, _) | Await (x, _) -> [ x ]
   | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> [ o; x ]
   | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> [ l; i; x ]
   | If (c, _, _) | While (c, _) -> [ c ]

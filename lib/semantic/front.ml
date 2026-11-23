@@ -260,6 +260,7 @@ and rewrite_expr st u (e : A.expr) : A.expr =
   | A.GeneratorExp (x, cs) -> { e with desc = A.GeneratorExp (r x, List.map (rewrite_comp st u) cs) }
   | A.Yield x -> { e with desc = A.Yield (Option.map r x) }
   | A.YieldFrom x -> { e with desc = A.YieldFrom (r x) }
+  | A.Await x -> { e with desc = A.Await (r x) }
   | A.Compare (a, ops, cs) -> { e with desc = A.Compare (r a, ops, List.map r cs) }
   | A.Call (f, args, kws) ->
     { e with desc = A.Call (r f, List.map r args, List.map (fun (k : A.keyword) -> { k with value = r k.value }) kws) }

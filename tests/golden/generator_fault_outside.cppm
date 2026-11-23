@@ -44,9 +44,8 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
 
 // L21: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct leaf : snakehead::Object {
+struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
@@ -88,7 +87,7 @@ struct leaf : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -111,17 +110,9 @@ struct leaf : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
-        snakehead::trace(t, this->state);
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
     }
@@ -131,11 +122,10 @@ const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, sizeof(leaf), &sna
 
 // L29: def stack() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct stack : snakehead::Object {
+struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::BaseException* e = nullptr;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     int tstate_2 = 0;
@@ -188,11 +178,12 @@ struct stack : snakehead::Object {
             // L32: for v in leaf():
             leaf_1 = snakehead::make<leaf>();
         case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_3(out); }, [&] { leaf_1->close(); })) {
+            if (snakehead::cleanup_on_fault([&] { return body_3(out); },
+                                        [&] { snakehead::close_generator(leaf_1); })) {
                 tstate_2 = 1;
                 return true;
             }
-            leaf_1->close();
+            snakehead::close_generator(leaf_1);
         }
         tstate_2 = 0;
         return false;
@@ -244,7 +235,7 @@ struct stack : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -267,19 +258,11 @@ struct stack : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->v);
         snakehead::trace(t, this->e);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
         snakehead::trace(t, this->tstate_2);
@@ -307,7 +290,7 @@ void main()
             }
         },
         snakehead::finally([&] {
-            stack_1->close();
+            snakehead::close_generator(stack_1);
         }));
     if (snakehead::raised())
         return;

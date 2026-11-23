@@ -185,7 +185,12 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
 let lower_generator (m : module_) src (f : func) : C.decl list =
   let elt = Option.get f.generator in
   let closes = gen_closes f in
-  let shared = { regions = 0; members = []; closes; elt_ty = cty elt } in
+  let base_y, base_s, base_r = match f.fsig.ret with
+    | TGen (y, s, r) -> (y, s, r)
+    | TCoro t -> (elt, TNone, t)
+    | _ -> (elt, TNone, TNone) in
+  let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (targ base_y) (targ base_s) (targ base_r) in
+  let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
   let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
@@ -221,21 +226,11 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
                   | mem -> mem) in
   let extra_fields = List.filter (function C.MField _ -> true | _ -> false) extra in
   let extra_funcs = List.concat_map (function C.MField _ -> [] | mem -> [ C.MBlank; mem ]) extra in
-  let close =
-    if not closes then []
-    else
-      [ C.MBlank;
-        C.MFunc { comment = [ "What CPython does when a for loop lets go of the generator early: GeneratorExit,";
-                              "raised where it is suspended (each yield checks for it), runs its finally clauses";
-                              "and __exit__ calls." ];
-                  ret = "void"; name = "close"; params = []; qual = ""; inits = []; prefix = ""; fsrc = None;
-                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id "this" ]))) ] } ]
-  in
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = func_cpp f in
-  List.iter (fun (v : var) -> if v.cname_ = gname || v.cname_ = "next" || v.cname_ = "close" then
+  List.iter (fun (v : var) -> if v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ] then
                 Syntax.Diag.error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname) (locals @ pvars);
   let fields =
     List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
@@ -244,7 +239,6 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
         else C.MField (cty v.vty, v.cname_, C.NoInit)) locals
     @ !temps
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
-    @ [ C.MField ("int", "state", C.Eq (C.Id "0")) ]
   in
   (* the collector traces a generator from when it is made, and its cell is not cleared:
      a pointer field holds null until the body assigns it *)
@@ -255,28 +249,30 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
   let ctor = { C.comment = []; ret = ""; name = gname; params = List.map (fun p -> param_decl p) f.fsig.params;
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
-  (* a generator that closes is finished while it runs: a fault leaves it so, and close()
-     then does nothing *)
-  let start, switch_on =
-    if closes then
-      ([ C.s (C.Decl ("const int", "resume", C.Eq (C.Id "state")));
-         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ], "resume")
-    else ([], "state") in
-  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ]
-                           @ (if closes then [ "It is marked finished while it runs: a fault leaves it so." ] else []);
-               ret = "bool"; name = "next"; params = [ cty elt ^ "& out" ]; qual = ""; inits = [];
-               body = start @ [ C.s (C.Switch (C.Id switch_on, C.s (C.Case "case 0:") :: body));
+  (* a generator is finished while it runs: a fault leaves it so, and close() then does
+     nothing; a generator on a cycle of calls counts its depth (its next() calls the inner
+     one's) *)
+  let start =
+    (if Semantic.Effects.is_recursive_func f then [ depth_guard fx ] else [])
+    @ [ C.s (C.Decl ("const int", "resume", C.Eq (C.Id "state")));
+        C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] in
+  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished.";
+                             "It is marked finished while it runs: a fault leaves it so." ];
+               ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
+               body = start @ [ C.s (C.Switch (C.Id "resume", C.s (C.Case "case 0:") :: body));
                                 C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
                                 C.s (C.Return (Some (C.Id "false"))) ];
                fsrc = None; prefix = "" } in
   let comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc
-                @ [ "A generator: a state machine on the heap; `state` says where next() resumes." ] in
-  [ C.DStruct (comment, gname, Some "snakehead::Object",
+                @ [ (match f.fsig.ret with
+                    | TCoro _ -> "A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes."
+                    | _ -> "A generator: a state machine on the heap; `state` says where next() resumes.") ] in
+  [ C.DStruct (comment, gname ^ " final", Some base,
                (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ extra_fields)
                @ [ C.MBlank; C.MFunc ctor ]
                @ extra_funcs
-               @ [ C.MBlank; C.MFunc next ] @ close
-               @ [ C.MBlank; trace_method (fields @ extra_fields) ],
+               @ [ C.MBlank; C.MFunc next ]
+               @ [ C.MBlank; trace_method ~base (fields @ extra_fields) ],
                Some (def_id m f.floc_));
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
@@ -819,8 +815,27 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let enums = List.filter (function IEnum _ -> true | _ -> false) m.items in
   let consts = List.filter (function IConst _ -> true | _ -> false) m.items in
   let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
-  let gens = List.filter (function IFunc f -> f.generator <> None | _ -> false) m.items in
+  let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | _ -> None) m.items in
   let funcs = List.filter (function IFunc f -> f.generator = None | _ -> false) m.items in
+  (* a generator whose next() makes another generator comes after it (its struct must be
+     complete there); one making itself (recursion) needs nothing *)
+  let rec made_in_expr (x : expr) =
+    (match direct_gen x with Some (g, _) -> [ g ] | None -> [])
+    @ List.concat_map made_in_expr (Hir.sub_exprs x) in
+  let rec made_in (body : stmt list) =
+    List.concat_map (fun (s : stmt) -> List.concat_map made_in_expr (Hir.exprs_of_stmt s) @ List.concat_map made_in (An.blocks_of s)) body in
+  let gen_order = ref [] and gen_visiting = ref [] in
+  let rec place_gen (f : func) =
+    if not (List.memq f !gen_order) then begin
+      if List.memq f !gen_visiting then
+        Syntax.Diag.error f.floc_ "generators that make each other (%s and another) are not supported yet" f.name;
+      gen_visiting := f :: !gen_visiting;
+      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (made_in f.body);
+      gen_visiting := List.filter (fun g -> g != f) !gen_visiting;
+      gen_order := !gen_order @ [ f ]
+    end in
+  List.iter place_gen gens;
+  let gens = List.map (fun f -> IFunc f) !gen_order in
   let in_module (d : cls) = List.memq d classes in
   let needs (c : cls) =
     (match c.base with Some b when in_module b -> [ b ] | _ -> [])
@@ -862,9 +877,13 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         List.concat_map (named_in_expr []) (Hir.exprs_of_stmt s)
         @ List.concat_map named_in_body (An.blocks_of s)) body
   in
+  (* the generators a body makes (a generator method's body makes its generator) *)
+  let rec gens_in_expr (x : expr) =
+    (match x.e with Call (Func g, _, _) when g.generator <> None -> [ g.name ] | _ -> [])
+    @ List.concat_map gens_in_expr (Hir.sub_exprs x) in
   let rec gens_in_body (body : stmt list) =
     List.concat_map (fun (s : stmt) ->
-        (match s.s with ForIter (_, { e = Call (Func g, _, _); _ }, _) -> [ g.name ] | _ -> [])
+        List.concat_map gens_in_expr (Hir.exprs_of_stmt s)
         @ List.concat_map gens_in_body (An.blocks_of s)) body
   in
   let out_of_line (c : cls) =
@@ -928,6 +947,11 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
   let last_class = List.fold_left (fun acc x -> match x with IClass c -> Some c | _ -> acc) None m.items in
+  (* out-of-line methods that make a generator (generator methods) come after the generators *)
+  let methods_make_gens = List.exists (function
+      | IClass c -> List.exists (fun me -> gens_in_body me.mbody <> []) c.methods
+      | _ -> false) m.items in
+  let last_gen = List.fold_left (fun acc x -> match x with IFunc f when f.generator <> None -> Some f | _ -> acc) None m.items in
   (* Enums first, before the prototypes: an Enum's methods take it *)
   let enum_pieces = List.concat_map (function
       | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
@@ -964,8 +988,10 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
       prev_const := is_const;
-      let after = match (item, last_class) with
-        | IClass c, Some l when c == l -> let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p
+      let flush () = let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p in
+      let after = match (item, last_class, last_gen) with
+        | IFunc f, _, Some g when methods_make_gens && f == g -> flush ()
+        | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> flush ()
         | _ -> [] in
       (exported, sep @ ds) :: after) m.items in
   let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []

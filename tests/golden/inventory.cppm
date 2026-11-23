@@ -189,20 +189,22 @@ const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, sizeof
 
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counts : snakehead::Object {
+struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
     snakehead::list<Stock*> s_seq_1;
     snakehead::iterator_of<snakehead::list<Stock*>> s_it_1;
-    int state = 0;
 
     explicit counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out)
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(snakehead::Int& out) override
     {
-        switch (state) {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
         case 0:
             s_seq_1 = stocks;
             s_it_1 = s_seq_1.begin();
@@ -214,6 +216,10 @@ struct counts : snakehead::Object {
                 state = 1;
                 return true;
             case 1:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
             }
         }
         state = -1;
@@ -222,11 +228,11 @@ struct counts : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->stocks);
         snakehead::trace(t, this->s);
         snakehead::trace(t, this->s_seq_1);
         snakehead::trace(t, this->s_it_1);
-        snakehead::trace(t, this->state);
     }
 };
 const snakehead::Descriptor counts::descriptor{"counts", nullptr, sizeof(counts),
@@ -235,13 +241,12 @@ const snakehead::Descriptor counts::descriptor{"counts", nullptr, sizeof(counts)
 // L46: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A yield inside try/finally: the finally runs when a loop in another module leaves early.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct guarded : snakehead::Object {
+struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
     snakehead::list<Stock*> s_seq_1;
     snakehead::iterator_of<snakehead::list<Stock*>> s_it_1;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
@@ -280,7 +285,7 @@ struct guarded : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -303,21 +308,13 @@ struct guarded : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->stocks);
         snakehead::trace(t, this->s);
         snakehead::trace(t, this->s_seq_1);
         snakehead::trace(t, this->s_it_1);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
     }

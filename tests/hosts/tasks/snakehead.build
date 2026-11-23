@@ -1,0 +1,5 @@
+"""How the tasks test is built: the script, its host module (mockcore, a mock of the core's
+scheduler) and the driver."""
+build(main="tasks_run.cpp")
+sources("mockcore.cppm")
+stubgen_files("mockcore.snkstub")

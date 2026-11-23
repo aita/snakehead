@@ -122,7 +122,8 @@ let analyse (body : stmt list) : body_result =
      | Assign (v, x) when v.boxed -> esc_e (at "stored in a variable a closure shares" s.sloc) x
      | Assign (v, x) -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
      | Return (Some x) -> esc_e (at "returned" s.sloc) x
-     | Yield x -> esc_e (at "yielded" s.sloc) x
+     | Yield (x, _) -> esc_e (at "yielded" s.sloc) x
+     | YieldFrom (x, _) | Await (x, _) -> esc_e (at "delegated to" s.sloc) x
      | Raise (Some x, _) -> esc_e (at "raised" s.sloc) x
      | SetField (_, _, _, x) -> esc_e (at "stored in a field" s.sloc) x
      | SetIndex (_, _, x) -> esc_e (at "stored in a container" s.sloc) x

@@ -16,39 +16,39 @@ file regions.cppm regions.py
 85 38 print("exit", self.payload.name, self.payload.total())
 86 39 return self.payload.total() < 0   # never swallows
 101 42 def held(seed: int) -> Iterator[int]:
-119 46 try:
-126 49 yield 1
-135 50 yield 2
-143 46 try:
-158 47 raise Boom(Payload(seed))
-185 45 try:
-192 52 print("caught", e.payload.name, e.payload.total())
-193 45 try:
-198 53 yield 3
-235 56 def scoped(seed: int) -> Iterator[int]:
-250 59 for k in range(3):
-252 60 yield seed + k
-275 58 with Scope(Payload(seed)):
-288 61 yield -1
-323 64 def inner(seed: int) -> Iterator[int]:
-341 67 for v in p.values:
-347 68 yield v
-364 70 print("inner finally", p.name, p.total())
-375 65 p = Payload(seed)
-378 66 try:
-420 73 def outer(seed: int) -> Iterator[int]:
-438 77 for v in inner(seed):
-453 82 print("outer finally")
-462 78 if v > 3 * seed + 1:
-463 79 break
-466 80 yield v * 10
-490 76 try:
-501 83 yield 0
-538 86 def churn(r: int) -> int:
-540 88 junk: list[str] = []
-541 89 for k in range(200):
-542 90 junk.append(f"j{r}-{k}")
-544 91 total = 0
-545 92 for s in junk:
-546 93 total += len(s)
-548 94 return total
+118 46 try:
+125 49 yield 1
+134 50 yield 2
+142 46 try:
+157 47 raise Boom(Payload(seed))
+184 45 try:
+191 52 print("caught", e.payload.name, e.payload.total())
+192 45 try:
+197 53 yield 3
+226 56 def scoped(seed: int) -> Iterator[int]:
+240 59 for k in range(3):
+242 60 yield seed + k
+265 58 with Scope(Payload(seed)):
+278 61 yield -1
+305 64 def inner(seed: int) -> Iterator[int]:
+322 67 for v in p.values:
+328 68 yield v
+345 70 print("inner finally", p.name, p.total())
+356 65 p = Payload(seed)
+359 66 try:
+393 73 def outer(seed: int) -> Iterator[int]:
+410 77 for v in inner(seed):
+426 82 print("outer finally")
+435 78 if v > 3 * seed + 1:
+436 79 break
+439 80 yield v * 10
+463 76 try:
+474 83 yield 0
+503 86 def churn(r: int) -> int:
+505 88 junk: list[str] = []
+506 89 for k in range(200):
+507 90 junk.append(f"j{r}-{k}")
+509 91 total = 0
+510 92 for s in junk:
+511 93 total += len(s)
+513 94 return total

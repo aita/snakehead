@@ -90,7 +90,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakeh
 
 // L28: def gen(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen : snakehead::Object {
+struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -104,14 +104,16 @@ struct gen : snakehead::Object {
     snakehead::iterator_of<snakehead::list<snakehead::Int>> y_30_17_it_1;
     snakehead::list<snakehead::Int> y_31_18_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> y_31_18_it_1;
-    int state = 0;
 
     explicit gen(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out)
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(snakehead::Int& out) override
     {
-        switch (state) {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
         case 0:
             x_seq_1 = xs;
             x_it_1 = x_seq_1.begin();
@@ -133,6 +135,10 @@ struct gen : snakehead::Object {
                 state = 1;
                 return true;
             case 1:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
                 // L31: yield len([P(y) for y in xs])
                 _comp_31_18 = snakehead::list<P*>();
                 y_31_18_seq_1 = xs;
@@ -146,6 +152,10 @@ struct gen : snakehead::Object {
                 state = 2;
                 return true;
             case 2:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
             }
         }
         state = -1;
@@ -154,6 +164,7 @@ struct gen : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->xs);
         snakehead::trace(t, this->x);
         snakehead::trace(t, this->y_30_17);
@@ -166,7 +177,6 @@ struct gen : snakehead::Object {
         snakehead::trace(t, this->y_30_17_it_1);
         snakehead::trace(t, this->y_31_18_seq_1);
         snakehead::trace(t, this->y_31_18_it_1);
-        snakehead::trace(t, this->state);
     }
 };
 const snakehead::Descriptor gen::descriptor{"gen", nullptr, sizeof(gen), &snakehead::trace_object<gen>,

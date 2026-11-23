@@ -187,7 +187,7 @@ let parse_string_annotation (loc : A.loc) s =
 
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -305,6 +305,12 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "Generator"; _ }, { desc = A.Tuple [ y; s; r ]; _ }) ->
+    TGen (ann_ty menv y, ann_ty menv s, ann_ty menv r)
+  | A.Subscript ({ desc = A.Name "Generator"; _ }, _) -> error e.loc "write Generator[Y, S, R] (from collections.abc)"
+  | A.Subscript ({ desc = A.Name "Coroutine"; _ }, { desc = A.Tuple [ { desc = A.Constant A.None_; _ }; { desc = A.Constant A.None_; _ }; t ]; _ }) ->
+    TCoro (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "Coroutine"; _ }, _) -> error e.loc "write Coroutine[None, None, T] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "Callable"; _ }, { desc = A.Tuple [ { desc = A.List ps; _ }; r ]; _ })
     when Hashtbl.find_opt menv.globals "Callable" = Some (GTyping "Callable") ->
     TFunc (List.map (ann_ty menv) ps, ann_ty menv r)
@@ -356,6 +362,7 @@ let rec assignable ~target (t : ty) =
   | TOptional _, TNone -> true
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
+  | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
   | _ -> false
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
@@ -761,7 +768,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument")
   | A.GeneratorExp _ ->
     error loc "a generator expression is supported only as the argument of sum, min, max, any, all, sorted, list, set or str.join yet"
-  | A.Yield _ | A.YieldFrom _ -> error loc "yield is supported only as a statement"
+  | A.Yield _ | A.YieldFrom _ ->
+    error loc "yield is supported only as a statement or as the whole value of an assignment to a name"
+  | A.Await _ ->
+    error loc "await is supported only as a statement, or as the whole value of an assignment to a name or of a return"
   | A.NamedExpr _ -> error loc "assignment expressions (:=) are not supported"
   | A.Starred _ -> error loc "* unpacking is not supported"
   | A.Slice _ -> error loc "slices are not supported yet"
@@ -1169,6 +1179,24 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
           | None, _ -> error k.kloc "** arguments are not supported") kws;
       let xs = List.map (fun a -> let x = as_bound (check_expr fs a) in printable_check a.A.loc x.ty; via_str x) args in
       call_builtin (Print !stderr) TNone loc xs
+    | "next" -> (
+      if kws <> [] then error loc "next() takes no keyword arguments";
+      let g, d = match args with
+        | [ g ] -> (g, None)
+        | [ g; d ] -> (g, Some d)
+        | _ -> error loc "next() takes a generator and maybe a default" in
+      let g' = check_expr fs g in
+      let y = match g'.ty with
+        | TIter y | TGen (y, _, _) -> y
+        | t -> error g.loc "next() of a %s is not supported (only of a generator)" (ty_name t) in
+      match d with
+      | None -> call_builtin (GenOp "next") y loc [ g' ]
+      | Some d ->
+        let d' = check_expr fs ~expected:y d in
+        let r = if equal_ty d'.ty y then y
+          else if d'.ty = TNone && is_reference y then TOptional y
+          else error d.loc "a default of type %s for a generator of %s is not supported yet (give one of type %s)" (ty_name d'.ty) (ty_name y) (ty_name y) in
+        call_builtin (GenOp "next_or") r loc [ g'; d' ])
     | "len" when (match args with [ a ] -> enum_named fs a <> None | _ -> false) && kws = [] ->
       let en = Option.get (enum_named fs (List.hd args)) in
       mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
@@ -1345,7 +1373,6 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       | _ -> assert false)
     | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
     | Some (GFunc fn) ->
-      if fn.generator <> None then error loc "a generator can only be iterated by a for loop here";
       let xs, order = bind_args fs loc fn.fsig.params args kws in
       mk (Call (Func fn, xs, order)) fn.fsig.ret loc
     | Some (GClass c) when c.tparams <> [] -> (
@@ -1479,6 +1506,26 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
         | Some (ptys, ret, writes, faults) ->
           let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
           mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
+      | (TIter y | TGen (y, _, _)) as t -> (
+        if kws <> [] then error loc "%s() takes no keyword arguments" attr;
+        match (attr, args, t) with
+        | ("throw" | "close"), _, TIter _ ->
+          error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
+        | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]
+        | "send", [ a ], TGen (_, s, _) ->
+          let x = expect_ty a.loc ~target:s (check_expr fs ~expected:s a) in
+          call_builtin (GenOp "send") y loc [ b; x ]
+        | "send", [ _ ], _ -> error loc "send() needs the generator's send type: annotate it Generator[Y, S, R]"
+        | "throw", [ a ], _ ->
+          let x = match a.desc with
+            | A.Name n when (match Hashtbl.find_opt fs.menv.globals n with Some (GClass _) -> lookup_local fs n = None | _ -> false) ->
+              check_expr fs { a with desc = A.Call (a, [], []) }   (* g.throw(Stop): an instance of it *)
+            | _ -> check_expr fs a in
+          (match x.ty with
+           | TClass c when subclass c (base_exception fs.menv) -> ()
+           | t -> error a.loc "throw() takes an exception, not a %s" (ty_name t));
+          call_builtin (GenOp "throw") y loc [ b; x ]
+        | _ -> error loc "%s.%s() with %d argument(s) is not supported" (ty_name t) attr (List.length args))
       | TOptional _ -> error loc "this value may be None: test `is not None` first"
       | t -> error loc "%s has no method %s" (ty_name t) attr))
   | _ -> (
@@ -2144,7 +2191,7 @@ and make_closure fs inner name loc params ret body =
   let fn = { name; fsig = { params; ret }; body; floc_ = loc; fdoc = None;
              fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                                 kwarg = None; defaults = [] };
-                      body = []; decorators = []; returns = None; type_params = !cur_type_params };
+                      body = []; decorators = []; returns = None; type_params = !cur_type_params; is_async = false };
              generator = None; locals = List.rev inner.all_vars; raises = []; faults = false; extern = None;
              realtime = None; unsafe = None; captures = inner.captures;
              captures_self = (if inner.uses_self then inner.self_cls else None); fmod = !cur_mod } in
@@ -2468,14 +2515,16 @@ and check_stmt fs (st : A.stmt) : stmt list =
     | _ ->
       if args <> [] || kws <> [] then error loc "super().__init__() of a built-in or host base takes no arguments here";
       one SuperInit)
-  | A.Expr { desc = A.Yield v; _ } -> (
-    match fs.gen_elt with
-    | None -> error loc "yield outside a generator"
-    | Some t -> (
-      match v with
-      | None -> error loc "a bare yield is not supported"
-      | Some v ->
-        one (Yield (expect_ty v.loc ~target:t (check_expr fs ~expected:t v)))))
+  | A.Expr ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v) -> check_suspend fs loc v None
+  | A.Assign ([ { desc = A.Name n; loc = tloc } ], ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v)) ->
+    check_suspend fs loc v (Some (tloc, n, None))
+  | A.AnnAssign ({ desc = A.Name n; loc = tloc }, ann, Some ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v), _) ->
+    check_suspend fs loc v (Some (tloc, n, Some (ann_ty fs.menv ann)))
+  | A.Return (Some ({ desc = A.Await _ | A.YieldFrom _; _ } as v)) ->
+    (* return await w: the result into a hidden local first *)
+    let name = Printf.sprintf "result_%d_%d" v.loc.line v.loc.col in
+    let pre = check_suspend fs loc v (Some (v.loc, name, None)) in
+    pre @ check_stmt fs { st with s = A.Return (Some (A.mk (A.Name name) v.loc)) }
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (_, _) -> error loc "chained assignment (a = b = c) is not supported yet"
@@ -2632,19 +2681,25 @@ and check_stmt fs (st : A.stmt) : stmt list =
          let chars = call_builtin_ (BMethod ("chars", false, false)) (TList TStr) iter.loc [ it ] [ 0 ] in
          loop (fun b -> ForList (var, chars, b))
        | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+       | TIter t | TGen (t, _, _) ->   (* a generator value, or a generator method's *)
+         let var = declare_var fs target.loc name t in
+         loop (fun b -> ForIter (var, it, b))
        | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)))
-  | A.Return (Some { desc = A.Constant A.None_; _ }) when fs.ret = TNone && fs.gen_elt = None ->
-    check_stmt fs { st with s = A.Return None }
   | A.Return v ->
     if fs.in_finally then error loc "return inside finally is not allowed (it would swallow a fault)";
-    (match (fs.gen_elt, v) with
-     | Some _, Some _ -> error loc "return with a value in a generator is not supported"
-     | _ -> ());
+    (* what return gives: in a generator its return type, in an async def its result *)
+    let target = match fs.ret with
+      | _ when fs.gen_elt = None -> fs.ret
+      | TGen (_, _, r) -> r
+      | TCoro t -> t
+      | _ -> TNone in
     let x =
       match v with
-      | None -> if fs.gen_elt = None && fs.ret <> TNone then error loc "return without a value in a function returning %s" (ty_name fs.ret); None
-      | Some v ->
-        Some (expect_ty v.loc ~target:fs.ret (check_expr fs ~expected:fs.ret v))
+      | None -> if target <> TNone then error loc "return without a value in a function returning %s" (ty_name target); None
+      | Some { desc = A.Constant A.None_; _ } when target = TNone -> None
+      | Some v when (match fs.ret with TIter _ -> fs.gen_elt <> None | _ -> false) ->
+        error v.loc "return with a value in a generator annotated Iterator[T]: annotate it Generator[Y, S, R]"
+      | Some v -> Some (expect_ty v.loc ~target (check_expr fs ~expected:target v))
     in
     one (Return x)
   | A.Pass -> one Pass
@@ -2805,6 +2860,72 @@ and check_stmt fs (st : A.stmt) : stmt list =
 
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
+(* A suspension: yield, yield from or await as a statement, or as the whole value of an
+   assignment to a name ([target]: the name, with its annotation when it is declared here),
+   which takes what the generator was sent, the return value of the generator delegated to,
+   or the awaited result. *)
+and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) option) : stmt list =
+  let one s = [ mk_stmt s loc ] in
+  let coroutine = match fs.ret with TCoro _ -> true | _ -> false in
+  let bind (got : ty) =
+    match target with
+    | None -> None
+    | Some (tloc, n, ann) ->
+      let want = match (ann, lookup_local fs n) with
+        | Some t, _ -> t
+        | None, Some x -> x.vty
+        | None, None -> got in
+      if not (equal_ty want got || (assignable ~target:want got && (match want with TUnion _ -> false | _ -> true))) then
+        error tloc "this gives a %s, which %s cannot hold" (ty_name got) n;
+      if want = TNone then error tloc "this gives None: assign it to nothing";
+      Some (declare_var fs tloc n want)
+  in
+  match v.desc with
+  | A.Yield y -> (
+    if coroutine then error v.loc "yield in an async def (an async generator) is not supported";
+    match fs.gen_elt with
+    | None -> error v.loc "yield outside a generator"
+    | Some t ->
+      let x = match y with
+        | None when t = TNone -> mk None_ TNone v.loc
+        | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
+        | Some y -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y) in
+      let sent = match fs.ret with TGen (_, s, _) -> s | _ -> TNone in
+      if target <> None && sent = TNone then
+        error v.loc "this yield's value is what send() passes: annotate the generator Generator[Y, S, R]";
+      one (Yield (x, bind sent)))
+  | A.YieldFrom g -> (
+    if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
+    match fs.gen_elt with
+    | None -> error v.loc "yield outside a generator"
+    | Some t ->
+      let g' = check_expr fs g in
+      let y, r = match g'.ty with
+        | TIter y -> (y, TNone)
+        | TGen (y, _, r) -> (y, r)
+        | ty -> error g.loc "yield from a %s is not supported (only from a generator)" (ty_name ty) in
+      if not (equal_ty y t) then
+        error g.loc "yield from a generator of %s in a generator of %s is not supported yet" (ty_name y) (ty_name t);
+      (match (fs.ret, g'.ty) with
+       | TGen (_, s, _), TGen (_, s', _) when s <> TNone && not (equal_ty s s') ->
+         error g.loc "yield from a generator sent %s in one sent %s is not supported yet" (ty_name s') (ty_name s)
+       | TGen (_, s, _), TIter _ when s <> TNone ->
+         error g.loc "yield from an Iterator in a generator sent %s: annotate the inner one Generator[Y, S, R]" (ty_name s)
+       | _ -> ());
+      one (YieldFrom (g', bind r)))
+  | A.Await w ->
+    if not coroutine then error v.loc "await outside an async def";
+    let w' = check_expr fs w in
+    let r = match w'.ty with
+      | TCoro t -> t
+      | TClass ({ chost = Some _; _ } as c) -> (
+        match find_method c "__await__" with
+        | Some { msig = { ret = TGen (_, _, t); _ }; _ } -> t
+        | _ -> error w.loc "%s is not awaitable (its stub has no __await__)" c.cname)
+      | t -> error w.loc "await of the type %s is not supported (only of a coroutine or a host awaitable)" (ty_name t) in
+    one (Await (w', bind r))
+  | _ -> assert false
+
 and narrowings fs (c : expr) =
   (* a union local narrows to the members it may still hold: one is read as that member; more
      (or None alone) are kept as a TUnion of them, which only later tests read *)
@@ -3137,7 +3258,7 @@ and sub_exprs (e : A.expr) : A.expr list =
   match e.desc with
   | A.BoolOp (_, xs) | A.List xs | A.Tuple xs | A.Set xs | A.JoinedStr xs -> xs
   | A.BinOp (a, _, b) | A.NamedExpr (a, b) | A.Subscript (a, b) -> [ a; b ]
-  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a -> [ a ]
+  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a | A.Await a -> [ a ]
   | A.IfExp (a, b, c) -> [ a; b; c ]
   | A.Compare (a, _, cs) -> a :: cs
   | A.Call (f, args, kws) -> (f :: args) @ List.map (fun (k : A.keyword) -> k.value) kws
@@ -3185,7 +3306,8 @@ let rec contains_yield (body : A.stmt list) =
   List.exists (fun (s : A.stmt) ->
       match s.s with
       | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> true
-      | A.Assign (_, { desc = A.Yield _; _ }) -> true
+      | A.Assign (_, { desc = A.Yield _ | A.YieldFrom _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _ | A.YieldFrom _; _ }, _) -> true
+      | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | A.For (_, _, b, o) | A.While (_, b, o) | A.If (_, b, o) -> contains_yield b || contains_yield o
       | A.With (_, b) -> contains_yield b
       | A.Try (b, hs, o, f) ->
@@ -3275,7 +3397,7 @@ let rec names_in_expr acc (e : A.expr) =
     (* module.name: what an import names *)
     Option.iter (fun d -> Hashtbl.replace acc d ()) (dotted_name e);
     go a
-  | A.UnaryOp (_, a) | A.Starred a | A.YieldFrom a -> go a
+  | A.UnaryOp (_, a) | A.Starred a | A.YieldFrom a | A.Await a -> go a
   | A.IfExp (a, b, c) -> go a; go b; go c
   | A.Compare (a, _, cs) -> go a; List.iter go cs
   | A.Call (f, args, kws) -> go f; List.iter go args; List.iter (fun (k : A.keyword) -> go k.value) kws
@@ -3333,6 +3455,26 @@ let builtin_class name base =
   { cname = name; cloc = A.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
     printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None }
+
+(* What an async def yields to the task running it: the host awaitable it waits on
+   (snakehead::Awaitable, SPEC.md 9.4 C6). *)
+let awaitable_cls = builtin_class "Awaitable" None
+
+(* A function with a yield is a generator, of the element type its annotation gives; an
+   async def is a coroutine, which yields what it waits on and returns its annotated result
+   (its call gives a Coroutine[None, None, T]). *)
+let generator_of loc (f : A.funcdef) (fsig : signature) =
+  if (f.is_async || contains_yield f.body) && f.type_params <> [] then
+    error loc "generic generators and coroutines are not supported yet";
+  if f.is_async then begin
+    if contains_yield f.body then error loc "async generators (yield in an async def) are not supported";
+    ({ fsig with ret = TCoro fsig.ret }, Some (TClass awaitable_cls))
+  end
+  else if contains_yield f.body then
+    match fsig.ret with
+    | TIter t | TGen (t, _, _) -> (fsig, Some t)
+    | _ -> error loc "a generator must be annotated -> Iterator[T] or Generator[Y, S, R]"
+  else (fsig, None)
 
 (* -- host API stubs (.pyi from snakehead stubgen) -------------------------------------- *)
 
@@ -3617,6 +3759,18 @@ let module_globals : (string, (string, global) Hashtbl.t) Hashtbl.t = Hashtbl.cr
 (* The built-in exception classes: one pair for the whole program. *)
 let base_exc = builtin_class "BaseException" None
 let exc = builtin_class "Exception" (Some base_exc)
+let generator_exit = builtin_class "GeneratorExit" (Some base_exc)
+let stop_iteration = builtin_class "StopIteration" (Some exc)
+(* the tasks' exceptions (SPEC.md 9.4 C6, D6), from the support package: `from snakehead import TaskFailed` *)
+let task_failed = builtin_class "TaskFailed" (Some exc)
+let task_cancelled = builtin_class "TaskCancelled" (Some exc)
+
+let () =
+  Effects.builtin_exc := (function
+      | "StopIteration" -> stop_iteration
+      | "TaskFailed" -> task_failed
+      | "TaskCancelled" -> task_cancelled
+      | n -> failwith n)
 
 (* [bindings]: names other modules of the program give it (`from m import x`, and `m.x`
    rewritten as the name "m.x" by the loader); [roots]: for a module other than the program's
@@ -3631,6 +3785,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   Hashtbl.replace module_globals mod_name globals;
   Hashtbl.replace globals "BaseException" (GClass base_exc);
   Hashtbl.replace globals "Exception" (GClass exc);
+  Hashtbl.replace globals "GeneratorExit" (GClass generator_exit);
+  Hashtbl.replace globals "StopIteration" (GClass stop_iteration);
   List.iter (fun (n, g) -> Hashtbl.replace globals n g) bindings;
   let main = ref None in
   let all = ref None in
@@ -3663,8 +3819,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
         List.iter (fun (a : A.alias) ->
             let ok = match (modname, a.aname) with
               | "collections.abc", "Callable" | "typing", "Callable"
-              | "dataclasses", "dataclass" | "typing", "Final" | "collections.abc", "Iterator"
-              | "typing", "Iterator" | "types", "TracebackType" | "snakehead", "realtime"
+              | "dataclasses", "dataclass" | "typing", "Final" | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+              | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled")
               | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
               | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
               | _ -> false in
@@ -3676,7 +3832,11 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
               if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
               else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
             end;
-            Hashtbl.replace globals a.aname (GTyping a.aname)) names
+            Hashtbl.replace globals a.aname
+              (match (modname, a.aname) with
+               | "snakehead", "TaskFailed" -> GClass task_failed
+               | "snakehead", "TaskCancelled" -> GClass task_cancelled
+               | _ -> GTyping a.aname)) names
       | A.ImportFrom _ -> error s.sloc "relative imports are not supported"
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
       | A.Assign ([ { desc = A.Name "__all__"; _ } ], { desc = A.List xs | A.Tuple xs; _ }) ->
@@ -3772,6 +3932,9 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
       | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) ->
         error s.sloc "module variable %s: only constants (NAME: Final = ...) are supported yet" n
       | _ -> ()) ordered;
+  (* generator and async methods: each is the generator function Class_method (self first),
+     which the method calls *)
+  let gen_methods = ref [] in
   (* dataclass fields, method and function signatures *)
   List.iter (fun (cls, (c : A.classdef), (_ : A.stmt)) ->
       (* a generic class's type parameters are in scope in its fields and methods *)
@@ -3791,7 +3954,20 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
             let mrealtime = realtime_claim menv "method" f.decorators in
             eq_other_class := Some cls;
             let msig = Fun.protect ~finally:(fun () -> eq_other_class := None) (fun () -> signature ~loc:s.sloc menv f ~is_method:true) in
-            if contains_yield f.body then error s.sloc "generator methods are not supported yet";
+            let mdoc = docstring f.body in
+            let msig, f =
+              if contains_yield f.body || f.is_async then begin
+                let gname = cls.cname ^ "_" ^ f.fname in
+                if cls.tparams <> [] then error s.sloc "generator and async methods of a generic class are not supported yet";
+                if Hashtbl.mem globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
+                if f.fargs.kwonlyargs <> [] || f.fargs.posonlyargs <> [] then
+                  error s.sloc "keyword-only and positional-only parameters of a generator method are not supported yet";
+                gen_methods := !gen_methods @ [ (cls, s, f, gname) ];
+                let names = List.map (fun (a : A.arg) -> A.mk (A.Name a.name) s.sloc) f.fargs.args in
+                let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, [])) s.sloc in
+                ((if f.is_async then { msig with ret = TCoro msig.ret } else msig),
+                 { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
+              end else (msig, f) in
             if List.mem f.fname [ "__str__"; "__repr__" ] && (msig.params <> [] || msig.ret <> TStr) then
               error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
             if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
@@ -3818,7 +3994,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
                           && equal_ty bm.msig.ret msig.ret in
                if not same then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
              | _ -> ());
-            let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc = docstring f.body;
+            let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
                       mast = f; mraises = []; mfaults = false; mvirtual = false; moverrides = [];
                       mrealtime; munsafe = None } in
             cls.methods <- cls.methods @ [ m ]
@@ -3896,13 +4072,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
       | A.FunctionDef f ->
         let realtime = realtime_claim menv "function" f.decorators in
         let fsig = signature ~loc:s.sloc menv f ~is_method:false in
-        let generator =
-          if contains_yield f.body then
-            match fsig.ret with
-            | TIter t -> Some t
-            | _ -> error s.sloc "a generator must be annotated -> Iterator[T]"
-          else None
-        in
+        let fsig, generator = generator_of s.sloc f fsig in
         let fn = { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f; generator;
                    locals = []; raises = []; faults = false; extern = None;
                    realtime; unsafe = None; captures = []; captures_self = None; fmod = mod_name } in
@@ -3938,6 +4108,21 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
           if kind = "classmethod" then class_methods := (fn, en) :: !class_methods;
           if not (List.mem f.fname [ "__str__"; "__repr__" ]) then en.emethods <- en.emethods @ [ (f.fname, fn) ];
           fn) ms) enum_methods in
+  let gen_method_funcs = List.map (fun (cls, (s : A.stmt), (f : A.funcdef), gname) ->
+      let self_ann = { A.desc = A.Name cls.cname; loc = s.sloc } in
+      let args = match f.fargs.args with
+        | self :: rest -> { self with A.annotation = Some self_ann } :: rest
+        | [] -> error s.sloc "a method needs self" in
+      let f' = { f with fname = gname; fargs = { f.fargs with args }; decorators = [] } in
+      if Hashtbl.mem globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
+      let fsig = signature ~loc:s.sloc menv f' ~is_method:false in
+      let fsig, generator = generator_of s.sloc f' fsig in
+      let fn = { name = gname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f'; generator;
+                 locals = []; raises = []; faults = false; extern = None;
+                 realtime = None; unsafe = None; captures = []; captures_self = None; fmod = mod_name } in
+      Hashtbl.replace globals gname (GFunc fn);
+      fn) !gen_methods in
+  let funcs = funcs @ gen_method_funcs in
   (* bodies: __init__s first (they define the fields), then the rest *)
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
   method_closure_acc := [];
@@ -3986,6 +4171,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   let items = items @ List.concat_map (fun ((en : enum_), _) ->
       List.map (fun (_, f) -> IFunc f) en.emethods @ List.map (fun f -> IFunc f) (Option.to_list en.estr @ Option.to_list en.erepr))
       enum_methods in
+  let items = items @ List.map (fun f -> IFunc f) gen_method_funcs in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map def_name ordered) in
   { mod_name; file; source; doc; items; main = main_fn; externs = []; host_imports = !host_imports; private_names;
     stmt_locs = stmt_ids; closures = !closures; method_closures = !method_closures; imports }

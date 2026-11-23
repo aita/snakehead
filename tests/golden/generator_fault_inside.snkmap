@@ -8,21 +8,21 @@ file generator_fault_inside.cppm generator_fault_inside.py
 35 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 37 18 print("exit", self.name)
 51 21 def inner(xs: list[int]) -> Iterator[int]:
-71 23 with Scope("inner"):
-91 30 print("inner finally")
-99 24 for i in range(4):
-102 25 try:
-124 26 yield xs[i]
-140 28 print("inner step", i)
-153 22 try:
-194 33 def middle(xs: list[int]) -> Iterator[int]:
-214 35 for v in inner(xs):
-229 39 print("middle finally")
-239 36 with Scope("middle"):
-263 37 yield v * 10
-286 34 try:
-326 42 def main() -> None:
-328 43 try:
-331 44 for m in middle([1, 2]):
-335 45 print("got", m)
-343 47 print("main finally")
+70 23 with Scope("inner"):
+90 30 print("inner finally")
+98 24 for i in range(4):
+101 25 try:
+123 26 yield xs[i]
+139 28 print("inner step", i)
+152 22 try:
+185 33 def middle(xs: list[int]) -> Iterator[int]:
+204 35 for v in inner(xs):
+220 39 print("middle finally")
+230 36 with Scope("middle"):
+254 37 yield v * 10
+277 34 try:
+309 42 def main() -> None:
+311 43 try:
+314 44 for m in middle([1, 2]):
+318 45 print("got", m)
+326 47 print("main finally")

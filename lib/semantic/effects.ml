@@ -16,6 +16,20 @@ let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
+(* What resuming a generator or coroutine known only by its type may raise: what any
+   generator of the program raises (their union, kept by the fixed point of [run]). *)
+let any_generator_raises : cls list ref = ref []
+
+(* The built-in exceptions the checker defines (set by it): StopIteration, TaskFailed and
+   TaskCancelled. *)
+let builtin_exc : (string -> cls) ref = ref (fun _ -> assert false)
+
+(* What resuming the generator (or coroutine) an expression gives may raise. *)
+let resumed_raises (g : expr) =
+  match g.e with
+  | Call ((Func ({ generator = Some _; _ } as f) | Generic (({ generator = Some _; _ } as f), _)), _, _) -> f.raises
+  | _ -> !any_generator_raises
+
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
    values may raise, a fixed point with the rest. A call of a value of type t may raise what
@@ -36,13 +50,17 @@ let rec ty_match a b =
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
 let rec callee_raises = function
+  | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
   | Func f | Generic (f, _) -> f.raises
   | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
   | GenericMethod (m, _) -> m.mraises   (* never virtual *)
   | Ctor c -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  | Builtin (GenOp ("next" | "send" | "throw")) -> union !any_generator_raises [ !builtin_exc "StopIteration" ]
+  | Builtin (GenOp _) -> !any_generator_raises
   | Builtin _ -> []
 
 let callee_faults = function
+  | Builtin (GenOp _) -> true   (* the generator may fault *)
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | GenericMethod (m, _) -> m.mfaults
@@ -61,6 +79,8 @@ let block_unsafe_ref : (stmt list -> unsafe option) ref = ref (fun _ -> None)
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
   match e.e with
+  | Call (Builtin (GenOp "throw"), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
+    union (sub xs) (union (callee_raises (Builtin (GenOp "throw"))) [ c ])
   | Call (c, xs, _) -> union (sub xs) (callee_raises c)
   | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_raises x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> sub xs
@@ -136,7 +156,15 @@ and stmt_raises (s : stmt) =
   | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
   | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
   | If (_, b, o) -> union own (union (block_raises b) (block_raises o))
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> union own (block_raises b)
+  | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
+  | YieldFrom (g, _) -> union own (resumed_raises g)
+  | Await (w, _) -> (
+    match w.ty with
+    | TCoro _ -> union own (resumed_raises w)
+    (* a host awaitable: the error of the wait, which is what the task waited on raised, or
+       TaskFailed, or TaskCancelled *)
+    | _ -> union own (union !any_generator_raises [ !builtin_exc "TaskFailed"; !builtin_exc "TaskCancelled" ]))
+  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) -> union own (block_raises b)
   | Try (b, hs, o, f) ->
     let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
@@ -152,7 +180,9 @@ and stmt_faults (s : stmt) =
   match s.s with
   | If (_, b, o) -> block_faults b || block_faults o
   | ForList (_, x, b) when iterates_dict x -> block_faults b || may_write_dict b
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> block_faults b
+  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) -> block_faults b
+  | ForIter (_, g, b) -> block_faults b || (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
+  | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
   | Try (b, hs, o, f) -> block_faults b || List.exists (fun h -> block_faults h.hbody) hs || block_faults o || block_faults f
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
   | BaseInit (m, _, _) -> m.mfaults
@@ -166,7 +196,7 @@ let rec reject_broad_handlers body =
       match s.s with
       | Try (b, hs, o, f) ->
         List.iter (fun h ->
-            if h.htype.cbuiltin && block_faults b then
+            if h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "Exception" ] && block_faults b then
               Syntax.Diag.error h.hloc
                 "except %s around code that can fault: faults cannot be caught, so name the user exception instead"
                 h.htype.cname) hs;
@@ -228,6 +258,7 @@ let builtin_unsafe b (e : expr) (xs : expr list) =
   | BMethod ("sort_by", _, _) -> Some "sorts a list by a key, which allocates the keys"
   | BMethod ("set_slice", _, _) -> Some "replaces part of a list, which can allocate"
   | RuntimeFn (_, _, why) -> why
+  | GenOp _ -> Some "resumes a generator, which may do anything"
   | BMethod (_, _, _) -> ( match xs with { ty = TStr; _ } :: _ -> str_or_list e | _ -> None)
   | _ -> None
 
@@ -360,12 +391,7 @@ let run (m : module_) =
           List.iter reach (callees_of (body_of x))
         end in
       List.iter reach (callees_of (body_of n));
-      if Hashtbl.mem seen (key n) then begin
-        (match n with
-         | `F f when f.generator <> None -> Syntax.Diag.error (loc_of n) "recursion through a generator is not supported yet"
-         | _ -> ());
-        Hashtbl.replace recursive (key n) ()
-      end) nodes;
+      if Hashtbl.mem seen (key n) then Hashtbl.replace recursive (key n) ()) nodes;
   let rec_f (f : func) = Hashtbl.mem recursive (func_key f) in
   let rec_m (me : meth) = Hashtbl.mem recursive (meth_key me) in
   (* the function values the program makes: their types, and what they may raise *)
@@ -389,8 +415,11 @@ let run (m : module_) =
           | None -> (t, rs) :: acc) [] !value_sites in
   fn_raises := [];
   let changed = ref true in
+  any_generator_raises := [];
   while !changed do
     changed := false;
+    let gr = List.fold_left (fun acc (f : func) -> if f.generator <> None then union acc f.raises else acc) [] funcs in
+    if List.length gr <> List.length !any_generator_raises then (any_generator_raises := gr; changed := true);
     let before = List.map (fun (_, rs) -> List.length rs) !fn_raises in
     update_values ();
     if List.map (fun (_, rs) -> List.length rs) !fn_raises <> before then changed := true;
@@ -471,6 +500,12 @@ let run (m : module_) =
           o.mraises
       | _ -> ()) meths;
   List.iter (fun (f : func) -> enter_mod f.fmod; reject_broad_handlers f.body) funcs;
+  (* PEP 479: a StopIteration leaving a generator becomes a RuntimeError in CPython *)
+  List.iter (fun (f : func) -> enter_mod f.fmod;
+      if f.generator <> None && List.exists (fun (c : cls) -> c.cname = "StopIteration" && c.cbuiltin) f.raises then
+        Syntax.Diag.error f.floc_
+          "%s may let StopIteration out (from next() or send()), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
+          f.name) funcs;
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; reject_broad_handlers me.mbody) meths;
   (* user operators called from runtime templates may not raise (4.2) *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;

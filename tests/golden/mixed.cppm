@@ -69,18 +69,20 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &sna
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct evens : snakehead::Object {
+struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int k;
-    int state = 0;
 
     explicit evens(snakehead::Int n) : n(n) {}
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out)
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(snakehead::Int& out) override
     {
-        switch (state) {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
         case 0:
             k = 0;
             while (k < n) {
@@ -90,6 +92,10 @@ struct evens : snakehead::Object {
                     state = 1;
                     return true;
                 case 1:;
+                    if (snakehead::raised()) {
+                        state = -1;
+                        return false;
+                    }
                 }
                 k += 1;
             }
@@ -100,9 +106,9 @@ struct evens : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->n);
         snakehead::trace(t, this->k);
-        snakehead::trace(t, this->state);
     }
 };
 const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),

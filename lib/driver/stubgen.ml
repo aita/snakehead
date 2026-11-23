@@ -125,7 +125,16 @@ let py_type ~(classes : (string * string) list) (t : string) : (string, string) 
   | _ -> (
     match List.assoc_opt t fixed_width with
     | Some p -> Ok p
-    | None -> container_type ~classes t ~inner:false)
+    | None -> (
+      (* a coroutine (an async def's call) the host runs as a task (SPEC.md 9.4 C6) *)
+      let n = String.length t in
+      let pointee = if n > 2 && t.[n - 1] = '*' then Some (strip (String.sub t 0 (n - 1))) else None in
+      match Option.bind pointee (template_arg "snakehead::Coroutine") with
+      | Some r ->
+        let r = strip r in
+        if r = "snakehead::NoneType" then Ok "Coroutine[None, None, None]"
+        else Result.map (fun p -> "Coroutine[None, None, " ^ p ^ "]") (value_type ~classes r)
+      | None -> container_type ~classes t ~inner:false))
 
 (* -- script-heap fields of host classes (SPEC.md 5.2 B3) --------------------------------- *)
 
@@ -270,6 +279,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
     | Ok p ->
       if contains p "snakehead." then Hashtbl.replace uses "snakehead" ();
       if contains p "Callable[" then Hashtbl.replace uses "Callable" ();
+      if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
   let signature ~self params ret =
@@ -320,10 +330,22 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
           | Some n -> "(" ^ n ^ ")"
           | None -> "" in
         Printf.bprintf body "\n\n@cpp(%S)\nclass %s%s:\n" c.qname c.name base;
-        let methods = List.filter_map (fun m ->
+        (* an awaitable (deriving from snakehead::Awaitable, SPEC.md 9.4 C6): `await x` gives what
+           its result() returns; ready() and result() are what generated code calls *)
+        let awaitable = List.exists (fun bq -> strip bq = "snakehead::Awaitable") c.bases in
+        let await_method =
+          if not awaitable then []
+          else match List.find_opt (fun m -> m.m_name = "result" && m.m_params = []) c.methods with
+            | None -> skipped := Printf.sprintf "%s::__await__ (an awaitable needs result())" c.qname :: !skipped; []
+            | Some m -> (
+              match ty m.m_ret with
+              | Ok r -> Hashtbl.replace uses "Generator" (); [ Printf.sprintf "    def __await__(self) -> Generator[None, None, %s]: ...\n" r ]
+              | Error e -> skipped := Printf.sprintf "%s::__await__ (%s)" c.qname e :: !skipped; []) in
+        let own = List.filter (fun m -> not (awaitable && List.mem m.m_name [ "ready"; "result" ])) c.methods in
+        let methods = await_method @ List.filter_map (fun m ->
             match signature ~self:true m.m_params m.m_ret with
             | Ok s -> Some ((if m.m_virtual then "    @virtual\n" else "") ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
-            | Error e -> skipped := Printf.sprintf "%s::%s (%s)" c.qname m.m_name e :: !skipped; None) c.methods in
+            | Error e -> skipped := Printf.sprintf "%s::%s (%s)" c.qname m.m_name e :: !skipped; None) own in
         if methods = [] then Buffer.add_string body "    ...\n"
         else Buffer.add_string body (String.concat "\n" methods)
       | Fn f ->
@@ -341,7 +363,9 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             Printf.bprintf body "\n\n@cpp(%S)\n%s%sdef %s%s: ...\n" f.qname (if allocates then "@allocates\n" else "")
               (if reenters then "@reenters\n" else "") name s
           | Error e -> skipped := Printf.sprintf "%s (%s)" f.qname e :: !skipped) decls;
-  if Hashtbl.mem uses "Callable" then add "from collections.abc import Callable\n";
+  (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator" ] with
+   | [] -> ()
+   | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import Final\n\n";
   add "%sfrom snakehead import allocates, cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
   (match (spec.header, spec.module_interface) with

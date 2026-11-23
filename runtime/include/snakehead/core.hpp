@@ -800,6 +800,12 @@ void trace(Tracer&, const char (&)[N])
 }
 inline void trace(Tracer&, const Int&) {}
 inline void trace(Tracer&, const std::monostate&) {}
+
+// None where C++ needs a type: a generator's send or return type when it is None.
+struct NoneType {
+    friend constexpr bool operator==(NoneType, NoneType) { return true; }
+};
+inline void trace(Tracer&, const NoneType&) {}
 template <class... Ts>
 void trace(Tracer& t, const std::variant<Ts...>& v)
 {
@@ -1378,6 +1384,65 @@ struct GeneratorExit : BaseException {
     static const Descriptor descriptor;
 };
 
+// next(g) and g.send(v) of a generator that has finished.
+struct StopIteration : Exception {
+    static const Descriptor descriptor;
+};
+
+// What a waiter gets at its suspension when the task it waits on faulted (SPEC.md 9.4 C6,
+// decision D6), and when it was cancelled. Offered to scripts by the support package
+// (`from snakehead import TaskFailed`); the host raises them through Awaitable::error.
+struct TaskFailed : Exception {
+    static const Descriptor descriptor;
+};
+struct TaskCancelled : Exception {
+    static const Descriptor descriptor;
+};
+
+// -- generators and coroutines (SPEC.md 7.4, 9.4 C6) --------------------------------------
+
+// A generator: a heap object whose next(out) runs it to its next yield (true, the value in
+// out) or to its end (false: finished, or an exception pending). `state` says where it
+// resumes: 0 before it started, -1 when it has finished (also while it runs, so that a
+// fault leaves it finished). Generated generators derive from Generator<Y, S, R> and are
+// final, so a loop over one calls its next() directly.
+template <class Y>
+struct Iterator : Object {
+    int state = 0;
+    virtual bool next(Y& out) = 0;
+};
+
+// A generator's send type S (what g.send(v) passes to the yield it resumes, in `sent`) and
+// return type R (the value of its return, in `returned`, for `yield from` and `await`).
+template <class Y, class S = NoneType, class R = NoneType>
+struct Generator : Iterator<Y> {
+    S sent{};
+    R returned{};
+
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, sent);
+        trace(t, returned);
+    }
+};
+
+// What a coroutine waits on: a host object whose result the coroutine reads once it is
+// ready (a Future, a Task). The host sets `error` (through snakehead::shaded: a store into the
+// heap) when the wait failed: it is raised at the waiter's suspension.
+struct Awaitable : Object {
+    BaseException* error = nullptr;
+
+    virtual bool ready() const noexcept = 0;
+
+    void trace_fields(Tracer& t) const { trace(t, error); }
+};
+
+// An `async def`: a generator that yields what it waits on to the task running it, and
+// returns its result (SPEC.md 9.4 C6). The host resumes it with next(); while it waits,
+// the awaitable is the value next() gave.
+template <class T>
+using Coroutine = Generator<Awaitable*, NoneType, T>;
+
 // The exception is pending; its first raise is remembered (not inlined: the return address
 // is the raise statement in the generated code).
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
@@ -1583,14 +1648,24 @@ bool exit_with(Manager* manager)
     return raised();
 }
 
+// The same, telling whether __exit__ suppressed an exception: a return, break or continue
+// that a finally in the block cancelled by raising stays cancelled.
+template <class Manager>
+bool exit_with(Manager* manager, bool& suppressed)
+{
+    BaseException* pending = take_raised();
+    const bool suppress = manager->exit_(pending);
+    suppressed = pending != nullptr && suppress;
+    if (pending != nullptr && !suppress && !raised())
+        raise(pending);
+    return raised();
+}
+
 // The iterator a generator keeps in a field while it loops over a container.
 template <class C>
 using iterator_of = decltype(std::declval<C&>().begin());
 
 namespace detail {
-
-template <class G, class T>
-T next_value(bool (G::*)(T&));   // the type a generator's next() yields
 
 // close() left an exception (e), or the generator yielded instead of finishing (e null):
 // reported as CPython reports an exception in a dropped generator's close(), then dropped.
@@ -1605,8 +1680,8 @@ SNAKEHEAD_COLD void close_ignored(const char* generator, BaseException* e);
 // "Exception ignored" and dropped, as CPython does; an exception pending when the loop was
 // left stays pending. A generator that has not started, or has finished, is only marked
 // finished.
-template <class G>
-void close_generator(G* g)
+template <class Y>
+void close_generator(Iterator<Y>* g)
 {
     if (g->state <= 0) {
         g->state = -1;
@@ -1614,14 +1689,140 @@ void close_generator(G* g)
     }
     BaseException* pending = take_raised();
     raise(make<GeneratorExit>());
-    decltype(detail::next_value(&G::next)) out{};
+    Y out{};
     const bool yielded = g->next(out);
     g->state = -1;
     if (yielded)
-        detail::close_ignored(G::descriptor.name, nullptr);
+        detail::close_ignored(g->type->name, nullptr);
     else if (raised() && !raised_is<GeneratorExit>())
-        detail::close_ignored(G::descriptor.name, ctx().raised);
+        detail::close_ignored(g->type->name, ctx().raised);
     ctx().raised = pending;
+}
+
+// -- generators as values (g.close(), next(g), g.send(v), g.throw(e)) ---------------------
+
+// g.close() called by the script: GeneratorExit where the generator is suspended, as above,
+// but an exception its cleanups leave is pending afterwards (close() raises it), and a yield
+// instead of finishing is CPython's RuntimeError, a fault here (no user exception names it).
+template <class Y>
+void close_by_hand(Iterator<Y>* g)
+{
+    if (g->state <= 0) {
+        g->state = -1;
+        return;
+    }
+    raise(make<GeneratorExit>());
+    Y out{};
+    const bool yielded = g->next(out);
+    g->state = -1;
+    if (yielded) {
+        ctx().raised = nullptr;
+        fault(FaultKind::RuntimeError, "generator ignored GeneratorExit");
+    }
+    if (raised_is<GeneratorExit>())
+        ctx().raised = nullptr;
+}
+
+// next(g): the next value, or StopIteration (pending) when the generator has finished.
+template <class Y>
+Y next_or_stop(Iterator<Y>* g)
+{
+    Y out{};
+    if (g->next(out))
+        return out;
+    if (!raised())
+        raise(make<StopIteration>());
+    return out;
+}
+
+// next(g, default): the next value, or the default when the generator has finished.
+template <class Y, class D>
+Y next_or(Iterator<Y>* g, const D& otherwise)
+{
+    Y out{};
+    if (g->next(out))
+        return out;
+    if (raised())
+        return out;
+    return otherwise;
+}
+
+namespace detail {
+
+template <class T>
+bool is_none_value(const T& v)
+{
+    if constexpr (std::is_same_v<T, NoneType>)
+        return true;
+    else if constexpr (std::is_pointer_v<T>)
+        return v == nullptr;
+    else if constexpr (requires { std::holds_alternative<std::monostate>(v); })
+        return std::holds_alternative<std::monostate>(v);
+    else
+        return false;
+}
+
+}  // namespace detail
+
+// g.send(v): v becomes the value of the yield the generator is suspended at, and it runs to
+// its next yield. A generator that has not started takes only None (CPython's TypeError, a
+// fault here).
+template <class Y, class S, class R>
+Y send(Generator<Y, S, R>* g, const std::type_identity_t<S>& v)
+{
+    if (g->state == 0 && !detail::is_none_value(v))
+        fault(FaultKind::TypeError, "can't send non-None value to a just-started generator");
+    g->sent = v;
+    return next_or_stop<Y>(g);
+}
+
+// g.throw(e): e is raised where the generator is suspended, and it runs on from there: the
+// value it yields next, or StopIteration if it finishes, or e (or what its handlers raise)
+// pending. A generator that has not started finishes at once, and e is pending; so for one
+// that has finished.
+template <class Y>
+Y throw_into(Iterator<Y>* g, BaseException* e)
+{
+    Y out{};
+    if (g->state <= 0) {
+        g->state = -1;
+        raise(e);
+        return out;
+    }
+    raise(e);
+    if (g->next(out))
+        return out;
+    if (!raised())
+        raise(make<StopIteration>());
+    return out;
+}
+
+// One step of `yield from sub` (and of `await` of a coroutine): true when sub yielded, its
+// value in out; false when it finished (its return value in sub->returned) or left an
+// exception pending. An exception pending here (throw()) is raised where sub is suspended,
+// except GeneratorExit (close()): sub is closed first, as by g.close(), and then
+// GeneratorExit is pending here, or what sub's close() raised, as CPython does.
+template <class G, class Y>
+bool delegate(G* sub, Y& out)
+{
+    if (raised_is<GeneratorExit>()) {
+        BaseException* e = take_raised();
+        close_by_hand(sub);
+        if (!raised())
+            raise(e);
+        return false;
+    }
+    return sub->next(out);
+}
+
+// After `await w` of a host awaitable suspended (or found it ready): true, with its error
+// pending, when the wait failed (the waited task failed, faulted, or was cancelled).
+inline bool await_failed(Awaitable* w)
+{
+    if (w->error == nullptr)
+        return false;
+    raise(w->error);
+    return true;
 }
 
 // with manager as value: body(value)
@@ -1632,10 +1833,10 @@ namespace detail {
 
 // with_ after __enter__: run() under a cleanup region that calls __exit__.
 template <class Manager, class Run>
-SNAKEHEAD_NOINLINE void with_entered(Manager* manager, Run&& run)
+SNAKEHEAD_NOINLINE bool with_entered(Manager* manager, Run&& run)
 {
     if (raised())
-        return;
+        return false;
     Recovery r;
     if (setjmp(r.jump) != 0) {
         manager->exit_(nullptr);
@@ -1648,21 +1849,24 @@ SNAKEHEAD_NOINLINE void with_entered(Manager* manager, Run&& run)
     const bool suppress = manager->exit_(pending);
     if (pending != nullptr && !suppress && !raised())
         raise(pending);
+    return pending != nullptr && suppress;
 }
 
 }  // namespace detail
 
 // __enter__ may return a value (bound by `as`) or nothing; the body takes the value when it
-// binds one (`with m as v`), nothing otherwise (`with m:`).
+// binds one (`with m as v`), nothing otherwise (`with m:`). True when __exit__ suppressed an
+// exception: a return, break or continue that a finally in the block cancelled by raising
+// stays cancelled.
 template <class Manager, class Body>
-void with_(Manager* manager, Body&& body)
+bool with_(Manager* manager, Body&& body)
 {
     if constexpr (std::is_void_v<decltype(manager->enter_())>) {
         manager->enter_();
-        detail::with_entered(manager, [&] { body(); });
+        return detail::with_entered(manager, [&] { body(); });
     } else {
         auto value = manager->enter_();
-        detail::with_entered(manager, [&] {
+        return detail::with_entered(manager, [&] {
             if constexpr (std::is_invocable_v<Body&, decltype(value)&>)
                 body(value);
             else

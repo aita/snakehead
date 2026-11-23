@@ -1,6 +1,12 @@
-fail: may raise Stop; not realtime: line 12 raises Stop, which allocates the exception
-gen: not realtime: line 15 is a generator, whose call allocates its frame
-gen_continue: may fault; not realtime: line 28 is a generator, whose call allocates its frame
-plain: not realtime: line 49 calls fail, which raises Stop, which allocates the exception (line 12)
-loop_break: not realtime: line 64 calls fail, which raises Stop, which allocates the exception (line 12)
-main: may fault; not realtime: line 71 creates a generator, which allocates its frame
+fail: may raise Stop; not realtime: line 14 raises Stop, which allocates the exception
+gen: not realtime: line 17 is a generator, whose call allocates its frame
+gen_continue: may fault; not realtime: line 30 is a generator, whose call allocates its frame
+plain: not realtime: line 51 calls fail, which raises Stop, which allocates the exception (line 14)
+loop_break: not realtime: line 66 calls fail, which raises Stop, which allocates the exception (line 14)
+Swallow.__enter__: realtime
+Swallow.__exit__: realtime
+with_return: may raise Stop; not realtime: line 89 calls fail, which raises Stop, which allocates the exception (line 14)
+with_break: may raise Stop; not realtime: line 103 calls fail, which raises Stop, which allocates the exception (line 14)
+gen_with: may raise Stop; not realtime: line 107 is a generator, whose call allocates its frame
+gen_with_continue: may raise Stop; may fault; not realtime: line 120 is a generator, whose call allocates its frame
+main: may raise Stop; may fault; not realtime: line 132 creates a generator, which allocates its frame

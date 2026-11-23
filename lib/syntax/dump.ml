@@ -75,6 +75,7 @@ let rec expr ?(in_fstring = false) (e : expr) =
   | GeneratorExp (e, cs) -> n "GeneratorExp" [ ("elt", expr e); ("generators", list comprehension cs) ]
   | Yield v -> n "Yield" [ ("value", opt expr v) ]
   | YieldFrom v -> n "YieldFrom" [ ("value", expr v) ]
+  | Await v -> n "Await" [ ("value", expr v) ]
   | Compare (a, ops, cs) ->
     n "Compare" [ ("left", expr a); ("ops", list cmpop ops); ("comparators", list expr cs) ]
   | Call (f, args, kws) ->
@@ -114,7 +115,7 @@ let rec stmt (s : stmt) =
   let body = list stmt in
   match s.s with
   | FunctionDef f ->
-    n "FunctionDef"
+    n (if f.is_async then "AsyncFunctionDef" else "FunctionDef")
       ([ ("name", text f.fname); ("args", arguments f.fargs); ("body", body f.body);
          ("decorator_list", list expr f.decorators); ("returns", opt expr f.returns) ]
        @ (if f.type_params = [] then []   (* dropped when empty, as tests/parser/ast_dump.py does *)

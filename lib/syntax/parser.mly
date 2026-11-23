@@ -235,7 +235,12 @@ compound_stmt:
     LPAR ps = params RPAR r = preceded(ARROW, test)? COLON b = block
     { let s = $startpos(kw) in ignore kw;
       compound (FunctionDef { fname = n; fargs = build_arguments (loc $startpos $endpos) ps; body = b;
-                              decorators = ds; returns = r; type_params = tps }) s $endpos }
+                              decorators = ds; returns = r; type_params = tps; is_async = false }) s $endpos }
+  | ds = list(decorator) kw = ASYNC DEF n = NAME tps = loption(delimited(LSQB, separated_nonempty_list(COMMA, type_param), RSQB))
+    LPAR ps = params RPAR r = preceded(ARROW, test)? COLON b = block
+    { let s = $startpos(kw) in ignore kw;
+      compound (FunctionDef { fname = n; fargs = build_arguments (loc $startpos $endpos) ps; body = b;
+                              decorators = ds; returns = r; type_params = tps; is_async = true }) s $endpos }
   | ds = list(decorator) kw = CLASS n = NAME tps = loption(delimited(LSQB, separated_nonempty_list(COMMA, type_param), RSQB))
     args = class_args COLON b = block
     { let s = $startpos(kw) in ignore kw;
@@ -411,6 +416,7 @@ expr:
   | MINUS e = expr %prec UNARY { mk (UnaryOp (USub, e)) (loc $startpos $endpos) }
   | PLUS e = expr %prec UNARY { mk (UnaryOp (UAdd, e)) (loc $startpos $endpos) }
   | TILDE e = expr %prec UNARY { mk (UnaryOp (Invert, e)) (loc $startpos $endpos) }
+  | AWAIT e = primary { mk (Await e) (loc $startpos $endpos) }
   | e = primary { e }
 
 primary:

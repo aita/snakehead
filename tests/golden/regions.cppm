@@ -98,11 +98,10 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
 // Suspended in a finally while a Boom is pending: the Boom, and its payload, are held only
 // by the generator's held field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct held : snakehead::Object {
+struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Boom* e = nullptr;
-    int state = 0;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;
@@ -174,7 +173,7 @@ struct held : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -208,19 +207,11 @@ struct held : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->seed);
         snakehead::trace(t, this->e);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->tstate_2);
         snakehead::trace(t, this->held_2);
@@ -232,11 +223,10 @@ const snakehead::Descriptor held::descriptor{"held", nullptr, sizeof(held), &sna
 // L56: def scoped(seed: int) -> Iterator[int]:
 // Suspended inside a with block whose manager is held only by the with field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct scoped : snakehead::Object {
+struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     std::int64_t k = 0;
-    int state = 0;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
 
@@ -265,7 +255,7 @@ struct scoped : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -298,19 +288,11 @@ struct scoped : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->seed);
         snakehead::trace(t, this->k);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->with_1);
         snakehead::trace(t, this->tstate_1);
     }
@@ -320,14 +302,13 @@ const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped)
 
 // L64: def inner(seed: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct inner : snakehead::Object {
+struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Payload* p = nullptr;
     snakehead::Int v;
     snakehead::list<snakehead::Int> v_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> v_it_1;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
@@ -366,7 +347,7 @@ struct inner : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -390,22 +371,14 @@ struct inner : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->seed);
         snakehead::trace(t, this->p);
         snakehead::trace(t, this->v);
         snakehead::trace(t, this->v_seq_1);
         snakehead::trace(t, this->v_it_1);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
     }
@@ -417,11 +390,10 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, sizeof(inner),
 // Iterating a closing generator: the inner generator (and the Payload in its locals) is
 // held only by the outer one's loop field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer : snakehead::Object {
+struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     snakehead::Int v;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     inner* inner_1 = nullptr;
@@ -437,11 +409,12 @@ struct outer : snakehead::Object {
             // L77: for v in inner(seed):
             inner_1 = snakehead::make<inner>(seed);
         case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { inner_1->close(); })) {
+            if (snakehead::cleanup_on_fault([&] { return body_2(out); },
+                                        [&] { snakehead::close_generator(inner_1); })) {
                 tstate_1 = 1;
                 return true;
             }
-            inner_1->close();
+            snakehead::close_generator(inner_1);
         }
         tstate_1 = 0;
         return false;
@@ -479,7 +452,7 @@ struct outer : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -511,19 +484,11 @@ struct outer : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->seed);
         snakehead::trace(t, this->v);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
         snakehead::trace(t, this->inner_1);

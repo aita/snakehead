@@ -34,7 +34,8 @@ and sdesc =
   | Case of string  (** a case label, `case 1:;` *)
   | TryGuard of stmt list * (string * string option * stmt list) list * stmt list option * stmt list option
       (** body, except clauses (type, variable, body), else, finally *)
-  | WithGuard of expr * string * string option * stmt list  (** manager, value type, value name, body *)
+  | WithGuard of expr * string * string option * stmt list * stmt list
+      (** manager, value type, value name, body, what to do when __exit__ suppressed an exception *)
   | Blank
 
 (* for (type var = start; cond; step): the type is absent when the variable exists already. *)

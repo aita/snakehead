@@ -5,8 +5,9 @@
 // does not read like the Python.
 //
 // A return, break or continue that a finally cancels by raising, the exception caught
-// around it: the function goes on after the except clause, as in CPython (the flag the jump
-// set is cleared), in a plain function and in a generator.
+// around it, or suppressed by a with block's __exit__: the function goes on after the except
+// clause or the with block, as in CPython (the flag the jump set is cleared), in a plain
+// function and in a generator.
 module;
 
 #include <cstdint>
@@ -20,7 +21,7 @@ export namespace jump_cancelled {
 void fail();
 
 
-// L7: class Stop(Exception):
+// L9: class Stop(Exception):
 struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
@@ -29,25 +30,43 @@ struct Stop : snakehead::Exception {
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
                                          &snakehead::trace_object<Stop>};
 
-// L15: def gen() -> Iterator[int]:
+// L72: class Swallow:
+struct Swallow : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+
+    // L73: def __enter__(self) -> None:
+    void enter_() {}
+
+    // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    bool exit_(snakehead::BaseException* exc)
+    {
+        snakehead::print("swallowed", exc != nullptr);
+        return true;
+    }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, sizeof(Swallow),
+                                            &snakehead::trace_object<Swallow>};
+
+// L17: def gen() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen : snakehead::Object {
+struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     std::int64_t i = 0;
     bool returning = false;
-    int state = 0;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;
 
     gen() {}
 
-    // L17: try (except): the body, to its next yield (false when it ends)
+    // L19: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out)
     {
         switch (tstate_1) {
         case 0:
-            // L18: try:
+            // L20: try:
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { finally_2(); })) {
                 tstate_1 = 1;
@@ -68,12 +87,12 @@ struct gen : snakehead::Object {
         return false;
     }
 
-    // L18: try (finally): the body, to its next yield (false when it ends)
+    // L20: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out)
     {
         switch (tstate_2) {
         case 0:
-            // L19: yield i
+            // L21: yield i
             out = i;
             tstate_2 = 1;
             return true;
@@ -90,7 +109,7 @@ struct gen : snakehead::Object {
         return false;
     }
 
-    // L18: finally: (when a fault unwinds the try)
+    // L20: finally: (when a fault unwinds the try)
     void finally_2()
     {
         fail();
@@ -100,21 +119,21 @@ struct gen : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
         switch (resume) {
         case 0:
             for (i = 0; i < 2; i++) {
-                // L17: try:
+                // L19: try:
             case 1:;
                 if (body_1(out)) {
                     state = 1;
                     return true;
                 }
                 if (snakehead::raised_is<Stop>()) {
-                    // L23: except Stop:
+                    // L25: except Stop:
                     snakehead::take_raised();
                     returning = false;
                     snakehead::print("caught", i);
@@ -127,7 +146,7 @@ struct gen : snakehead::Object {
                     return false;
                 }
             }
-            // L25: yield 5
+            // L27: yield 5
             out = 5;
             state = 2;
             return true;
@@ -141,19 +160,11 @@ struct gen : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->i);
         snakehead::trace(t, this->returning);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->tstate_2);
         snakehead::trace(t, this->held_2);
@@ -162,25 +173,24 @@ struct gen : snakehead::Object {
 const snakehead::Descriptor gen::descriptor{"gen", nullptr, sizeof(gen), &snakehead::trace_object<gen>,
                                         nullptr, true};
 
-// L28: def gen_continue() -> Iterator[int]:
+// L30: def gen_continue() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen_continue : snakehead::Object {
+struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
     std::int64_t i = 0;
     bool continuing;
-    int state = 0;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;
 
     gen_continue() {}
 
-    // L30: try (except): the body, to its next yield (false when it ends)
+    // L32: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out)
     {
         switch (tstate_1) {
         case 0:
-            // L31: try:
+            // L33: try:
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { finally_2(); })) {
                 tstate_1 = 1;
@@ -201,12 +211,12 @@ struct gen_continue : snakehead::Object {
         return false;
     }
 
-    // L31: try (finally): the body, to its next yield (false when it ends)
+    // L33: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out)
     {
         switch (tstate_2) {
         case 0:
-            // L32: yield i
+            // L34: yield i
             out = i;
             tstate_2 = 1;
             return true;
@@ -225,7 +235,7 @@ struct gen_continue : snakehead::Object {
         return false;
     }
 
-    // L31: finally: (when a fault unwinds the try)
+    // L33: finally: (when a fault unwinds the try)
     void finally_2()
     {
         fail();
@@ -235,7 +245,7 @@ struct gen_continue : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -243,14 +253,14 @@ struct gen_continue : snakehead::Object {
         case 0:
             for (i = 0; i < 2; i++) {
                 continuing = false;
-                // L30: try:
+                // L32: try:
             case 1:;
                 if (body_1(out)) {
                     state = 1;
                     return true;
                 }
                 if (snakehead::raised_is<Stop>()) {
-                    // L37: except Stop:
+                    // L39: except Stop:
                     snakehead::take_raised();
                     continuing = false;
                     snakehead::print("continue caught", i);
@@ -260,7 +270,7 @@ struct gen_continue : snakehead::Object {
                 }
                 if (continuing)
                     continue;
-                // L39: yield i * 10
+                // L41: yield i * 10
                 out = snakehead::Int(i) * 10;
                 state = 2;
                 return true;
@@ -275,19 +285,11 @@ struct gen_continue : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->i);
         snakehead::trace(t, this->continuing);
-        snakehead::trace(t, this->state);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->tstate_2);
         snakehead::trace(t, this->held_2);
@@ -296,14 +298,276 @@ struct gen_continue : snakehead::Object {
 const snakehead::Descriptor gen_continue::descriptor{"gen_continue", nullptr, sizeof(gen_continue),
                                                  &snakehead::trace_object<gen_continue>, nullptr, true};
 
-// L11: def fail() -> None:
+// L107: def gen_with() -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::Descriptor descriptor;
+    std::int64_t i = 0;
+    bool suppressed_1;
+    bool returning = false;
+    Swallow* with_1 = nullptr;
+    int tstate_1 = 0;
+    int tstate_2 = 0;
+    snakehead::BaseException* held_2 = nullptr;
+
+    gen_with() {}
+
+    // L109: with: the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Int& out)
+    {
+        switch (tstate_1) {
+        case 0:
+            // L110: try:
+        case 1:;
+            if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { finally_2(); })) {
+                tstate_1 = 1;
+                return true;
+            }
+            held_2 = snakehead::take_raised();
+            finally_2();
+            if (snakehead::after_finally(held_2)) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (returning) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // L110: try (finally): the body, to its next yield (false when it ends)
+    bool body_2(snakehead::Int& out)
+    {
+        switch (tstate_2) {
+        case 0:
+            // L111: yield i
+            out = i;
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            if (i < 5) {
+                returning = true;
+                tstate_2 = 0;
+                return false;
+            }
+        }
+        tstate_2 = 0;
+        return false;
+    }
+
+    // L110: finally: (when a fault unwinds the try)
+    void finally_2()
+    {
+        fail();
+        if (snakehead::raised())
+            return;
+    }
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(snakehead::Int& out) override
+    {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
+        case 0:
+            for (i = 0; i < 2; i++) {
+                // L109: with Swallow():
+                with_1 = snakehead::make<Swallow>();
+                with_1->enter_();
+            case 1:;
+                if (snakehead::cleanup_on_fault([&] { return body_1(out); },
+                                            [&] { with_1->exit_(nullptr); })) {
+                    state = 1;
+                    return true;
+                }
+                suppressed_1 = false;
+                if (snakehead::exit_with(with_1, suppressed_1)) {
+                    state = -1;
+                    return false;
+                }
+                if (suppressed_1)
+                    returning = false;
+                if (returning) {
+                    state = -1;
+                    return false;
+                }
+                snakehead::print("gen after with", i);
+            }
+            // L117: yield 8
+            out = 8;
+            state = 2;
+            return true;
+        case 2:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+        }
+        state = -1;
+        return false;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->suppressed_1);
+        snakehead::trace(t, this->returning);
+        snakehead::trace(t, this->with_1);
+        snakehead::trace(t, this->tstate_1);
+        snakehead::trace(t, this->tstate_2);
+        snakehead::trace(t, this->held_2);
+    }
+};
+const snakehead::Descriptor gen_with::descriptor{"gen_with", nullptr, sizeof(gen_with),
+                                             &snakehead::trace_object<gen_with>, nullptr, true};
+
+// L120: def gen_with_continue() -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::Descriptor descriptor;
+    std::int64_t i = 0;
+    bool continuing;
+    bool suppressed_1;
+    Swallow* with_1 = nullptr;
+    int tstate_1 = 0;
+    int tstate_2 = 0;
+    snakehead::BaseException* held_2 = nullptr;
+
+    gen_with_continue() {}
+
+    // L122: with: the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Int& out)
+    {
+        switch (tstate_1) {
+        case 0:
+            // L123: try:
+        case 1:;
+            if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { finally_2(); })) {
+                tstate_1 = 1;
+                return true;
+            }
+            held_2 = snakehead::take_raised();
+            finally_2();
+            if (snakehead::after_finally(held_2)) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (continuing) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // L123: try (finally): the body, to its next yield (false when it ends)
+    bool body_2(snakehead::Int& out)
+    {
+        switch (tstate_2) {
+        case 0:
+            // L124: yield i
+            out = i;
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            continuing = true;
+            tstate_2 = 0;
+            return false;
+        }
+        tstate_2 = 0;
+        return false;
+    }
+
+    // L123: finally: (when a fault unwinds the try)
+    void finally_2()
+    {
+        fail();
+        if (snakehead::raised())
+            return;
+    }
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(snakehead::Int& out) override
+    {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
+        case 0:
+            for (i = 0; i < 2; i++) {
+                continuing = false;
+                // L122: with Swallow():
+                with_1 = snakehead::make<Swallow>();
+                with_1->enter_();
+            case 1:;
+                if (snakehead::cleanup_on_fault([&] { return body_1(out); },
+                                            [&] { with_1->exit_(nullptr); })) {
+                    state = 1;
+                    return true;
+                }
+                suppressed_1 = false;
+                if (snakehead::exit_with(with_1, suppressed_1)) {
+                    state = -1;
+                    return false;
+                }
+                if (suppressed_1)
+                    continuing = false;
+                if (continuing)
+                    continue;
+                // L128: yield i * 100
+                out = snakehead::Int(i) * 100;
+                state = 2;
+                return true;
+            case 2:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+            }
+        }
+        state = -1;
+        return false;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->continuing);
+        snakehead::trace(t, this->suppressed_1);
+        snakehead::trace(t, this->with_1);
+        snakehead::trace(t, this->tstate_1);
+        snakehead::trace(t, this->tstate_2);
+        snakehead::trace(t, this->held_2);
+    }
+};
+const snakehead::Descriptor gen_with_continue::descriptor{"gen_with_continue", nullptr,
+                                                      sizeof(gen_with_continue),
+                                                      &snakehead::trace_object<gen_with_continue>,
+                                                      nullptr, true};
+
+// L13: def fail() -> None:
 void fail()
 {
-    // L12: raise Stop()
+    // L14: raise Stop()
     snakehead::raise(snakehead::make<Stop>());
 }
 
-// L42: def plain() -> int:
+// L44: def plain() -> int:
 snakehead::Int plain()
 {
     snakehead::Int result = 0;
@@ -339,7 +603,7 @@ snakehead::Int plain()
     return 7;
 }
 
-// L55: def loop_break() -> int:
+// L57: def loop_break() -> int:
 snakehead::Int loop_break()
 {
     snakehead::Int n = 0;
@@ -375,7 +639,80 @@ snakehead::Int loop_break()
     return n;
 }
 
-// L70: def main() -> None:
+// L82: def with_return() -> int:
+snakehead::Int with_return()
+{
+    snakehead::stack<Swallow> swallow_obj;
+    snakehead::Int result = 0;
+    bool returning = false;
+    for (std::int64_t i = 0; i < 2; i++) {
+        if (snakehead::with_(swallow_obj.make(), [&](void) {
+            snakehead::try_(
+                [&] {
+                    if (i < 5) {
+                        result = i;
+                        returning = true;
+                        return;
+                    }
+                },
+                snakehead::finally([&] {
+                    fail();
+                    if (snakehead::raised())
+                        return;
+                }));
+            if (snakehead::raised())
+                return;
+            if (returning)
+                return;
+        })) {
+            returning = false;
+        }
+        if (snakehead::raised())
+            return 0;
+        if (returning)
+            return result;
+        snakehead::print("after with", i);
+    }
+    return 9;
+}
+
+// L94: def with_break() -> int:
+snakehead::Int with_break()
+{
+    snakehead::stack<Swallow> swallow_obj;
+    snakehead::Int n = 0;
+    for (std::int64_t i = 0; i < 3; i++) {
+        bool breaking = false;
+        if (snakehead::with_(swallow_obj.make(), [&](void) {
+            snakehead::try_(
+                [&] {
+                    n += 1;
+                    if (i < 5) {
+                        breaking = true;
+                        return;
+                    }
+                },
+                snakehead::finally([&] {
+                    fail();
+                    if (snakehead::raised())
+                        return;
+                }));
+            if (snakehead::raised())
+                return;
+            if (breaking)
+                return;
+        })) {
+            breaking = false;
+        }
+        if (snakehead::raised())
+            return 0;
+        if (breaking)
+            break;
+    }
+    return n;
+}
+
+// L131: def main() -> None:
 void main()
 {
     snakehead::Int g;
@@ -387,7 +724,7 @@ void main()
             }
         },
         snakehead::finally([&] {
-            gen_1->close();
+            snakehead::close_generator(gen_1);
         }));
     gen_continue* gen_continue_1 = snakehead::make<gen_continue>();
     snakehead::try_(
@@ -397,10 +734,44 @@ void main()
             }
         },
         snakehead::finally([&] {
-            gen_continue_1->close();
+            snakehead::close_generator(gen_continue_1);
         }));
     snakehead::print("plain", plain());
     snakehead::print("loop_break", loop_break());
+    // L138: print("with_return", with_return())
+    snakehead::Int with_return_1 = with_return();
+    if (snakehead::raised())
+        return;
+    snakehead::print("with_return", with_return_1);
+    // L139: print("with_break", with_break())
+    snakehead::Int with_break_1 = with_break();
+    if (snakehead::raised())
+        return;
+    snakehead::print("with_break", with_break_1);
+    gen_with* gen_with_1 = snakehead::make<gen_with>();
+    snakehead::try_(
+        [&] {
+            while (gen_with_1->next(g)) {
+                snakehead::print("gen_with", g);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(gen_with_1);
+        }));
+    if (snakehead::raised())
+        return;
+    gen_with_continue* gen_with_continue_1 = snakehead::make<gen_with_continue>();
+    snakehead::try_(
+        [&] {
+            while (gen_with_continue_1->next(g)) {
+                snakehead::print("gen_with_continue", g);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(gen_with_continue_1);
+        }));
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace jump_cancelled

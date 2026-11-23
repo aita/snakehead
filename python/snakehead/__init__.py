@@ -14,6 +14,9 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
   code reports as a fault) or, for `f32`, rounds to the nearest float32.
 - Wrap-around only where asked for: `wrap_i32(x)`, `wrap_u8(x)` ..., defined
   identically in compiled code.
+- The tasks' exceptions (specification 9.4 C6): `TaskFailed`, what a waiter gets when the
+  task it waits on faulted (decision D6; under CPython the original exception is its
+  cause), and `TaskCancelled`, what a cancelled task and its waiters get.
 """
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ __all__ = [
     "allocates", "cpp", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
+    "TaskFailed", "TaskCancelled",
 ]
 
 T = TypeVar("T")
@@ -58,6 +62,16 @@ def virtual(f: T) -> T:
 def realtime(f: T) -> T:
     """The function claims to be realtime: snakehead build fails when it is not."""
     return f
+
+
+# -- tasks --------------------------------------------------------------------------------
+
+class TaskFailed(Exception):
+    """What a waiter gets at its suspension when the task it waits on faulted."""
+
+
+class TaskCancelled(Exception):
+    """What a cancelled task gets where it waits, and what its waiters get."""
 
 
 # -- fixed-width storage types ------------------------------------------------------------

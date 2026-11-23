@@ -60,7 +60,8 @@ and stmt (st : state) (s : stmt) : state =
     | AugField (o, _, _, _, x) -> e o; e x; st
     | AugIndex (l, i, _, x) -> e l; e i; e x; st
     | Unpack (vs, x) -> e x; Some (List.fold_left (fun acc v -> S.add v.vid acc) set vs)
-    | ExprStmt x | Yield x -> e x; st
+    | ExprStmt x -> e x; st
+    | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> e x; (match v with Some v -> add v | None -> st)
     | BaseInit (_, xs, _) -> List.iter e xs; st
     | If (c, b, o) -> e c; join (block st b) (block st o)
     | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block st b); None   (* while True without break *)

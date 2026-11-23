@@ -55,6 +55,9 @@ namespace snakehead {
 const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException)};
 const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception)};
 const Descriptor GeneratorExit::descriptor{"GeneratorExit", &BaseException::descriptor, sizeof(GeneratorExit)};
+const Descriptor StopIteration::descriptor{"StopIteration", &Exception::descriptor, sizeof(StopIteration)};
+const Descriptor TaskFailed::descriptor{"TaskFailed", &Exception::descriptor, sizeof(TaskFailed)};
+const Descriptor TaskCancelled::descriptor{"TaskCancelled", &Exception::descriptor, sizeof(TaskCancelled)};
 
 constinit Context context;
 

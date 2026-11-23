@@ -41,19 +41,19 @@ file inventory.cppm inventory.py
 177 37 self.count -= n
 178 38 return self.count
 192 41 def counts(stocks: list[Stock]) -> Iterator[int]:
-207 42 for s in stocks:
-213 43 yield s.count
-238 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-255 49 for s in stocks:
-261 50 yield s.count
-278 52 print("guarded done")
-291 48 try:
-329 55 def pick[T](xs: list[T], i: int) -> T:
-331 56 return xs[i % len(xs)]
-336 60 def clamp(n: int) -> int:
-338 61 return min(n, LIMIT)
-342 16 def label(self) -> str:
-344 17 return self.name.lower()
+209 42 for s in stocks:
+215 43 yield s.count
+244 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
+260 49 for s in stocks:
+266 50 yield s.count
+283 52 print("guarded done")
+296 48 try:
+326 55 def pick[T](xs: list[T], i: int) -> T:
+328 56 return xs[i % len(xs)]
+333 60 def clamp(n: int) -> int:
+335 61 return min(n, LIMIT)
+339 16 def label(self) -> str:
+341 17 return self.name.lower()
 file geometry.cppm geometry/__init__.py
 16 7 def unit_x() -> Vec:
 18 8 return Vec(1.0, 0.0)

@@ -33,9 +33,8 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
 
 // L15: def fragile() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct fragile : snakehead::Object {
+struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
-    int state = 0;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
@@ -80,7 +79,7 @@ struct fragile : snakehead::Object {
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out)
+    bool next(snakehead::Int& out) override
     {
         const int resume = state;
         state = -1;
@@ -103,17 +102,9 @@ struct fragile : snakehead::Object {
         return false;
     }
 
-    // What CPython does when a for loop lets go of the generator early: GeneratorExit,
-    // raised where it is suspended (each yield checks for it), runs its finally clauses
-    // and __exit__ calls.
-    void close()
-    {
-        snakehead::close_generator(this);
-    }
-
     void trace_fields(snakehead::Tracer& t) const
     {
-        snakehead::trace(t, this->state);
+        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->tstate_1);
         snakehead::trace(t, this->held_1);
     }
@@ -134,7 +125,7 @@ void main()
             }
         },
         snakehead::finally([&] {
-            fragile_1->close();
+            snakehead::close_generator(fragile_1);
         }));
     if (snakehead::raised())
         return;
@@ -152,7 +143,7 @@ void main()
                     }
                 },
                 snakehead::finally([&] {
-                    fragile_2->close();
+                    snakehead::close_generator(fragile_2);
                 }));
             if (snakehead::raised())
                 return;
