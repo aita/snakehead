@@ -10,11 +10,9 @@ open Hir
    they count their depth (snakehead::recursion_guard) and can fault with RecursionError. *)
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
-(* a function's key in the call graph: closures may share a name, not a line *)
-let func_key (f : func) = Printf.sprintf "f:%s:%d:%d" f.name f.floc_.line f.floc_.col
 
 let is_recursive_func (f : func) = Hashtbl.mem recursive (func_key f)
-let is_recursive_meth (m : meth) = Hashtbl.mem recursive ("m:" ^ m.mcls.cname ^ "." ^ m.mname)
+let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
@@ -265,17 +263,17 @@ let check_realtime funcs meths =
   let fail name (claim : loc) (u : unsafe) =
     Syntax.Diag.error u.at "%s is claimed @realtime (line %d), but this %s" name claim.line (describe u)
   in
-  List.iter (fun (f : func) ->
+  List.iter (fun (f : func) -> enter_mod f.fmod;
       match f.realtime with
       | Some claim when f.generator <> None ->
         Syntax.Diag.error claim "a generator cannot be @realtime: calling it allocates its frame"
       | Some claim -> Option.iter (fail f.name claim) f.unsafe
       | None -> ()) funcs;
-  List.iter (fun (m : meth) ->
+  List.iter (fun (m : meth) -> enter_mod m.mcls.cmod;
       match m.mrealtime with
       | Some claim ->
         Option.iter (fail (meth_name m) claim) m.munsafe;
-        List.iter (fun (o : meth) ->
+        List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
             Option.iter (fun (u : unsafe) ->
                 Syntax.Diag.error u.at "%s overrides %s, which is claimed @realtime (line %d), but this %s"
                   (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) m.moverrides
@@ -305,7 +303,7 @@ let run (m : module_) =
     List.iter st body;
     !acc
   in
-  let key = function `F (f : func) -> func_key f | `M (m : meth) -> "m:" ^ m.mcls.cname ^ "." ^ m.mname in
+  let key = function `F (f : func) -> func_key f | `M (m : meth) -> meth_key m in
   let body_of = function `F (f : func) -> f.body | `M (m : meth) -> m.mbody in
   let loc_of = function `F (f : func) -> f.floc_ | `M (m : meth) -> m.mloc in
   let nodes = List.map (fun f -> `F f) funcs @ List.map (fun m -> `M m) meths in
@@ -325,14 +323,14 @@ let run (m : module_) =
         Hashtbl.replace recursive (key n) ()
       end) nodes;
   let rec_f (f : func) = Hashtbl.mem recursive (func_key f) in
-  let rec_m (me : meth) = Hashtbl.mem recursive ("m:" ^ me.mcls.cname ^ "." ^ me.mname) in
+  let rec_m (me : meth) = Hashtbl.mem recursive (meth_key me) in
   let changed = ref true in
   while !changed do
     changed := false;
-    List.iter (fun (f : func) ->
+    List.iter (fun (f : func) -> enter_mod f.fmod;
         let r = block_raises f.body and fl = block_faults f.body || rec_f f in
         if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed := true)) funcs;
-    List.iter (fun (me : meth) ->
+    List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
         let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
         if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
   done;
@@ -342,10 +340,10 @@ let run (m : module_) =
   let changed = ref true in
   while !changed do
     changed := false;
-    List.iter (fun (f : func) ->
+    List.iter (fun (f : func) -> enter_mod f.fmod;
         if f.unsafe = None && f.extern = None then
           match block_unsafe f.body with Some r -> f.unsafe <- Some r; changed := true | None -> ()) funcs;
-    List.iter (fun (me : meth) ->
+    List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
         if me.munsafe = None then
           match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; changed := true | None -> ()) meths
   done;
@@ -353,21 +351,21 @@ let run (m : module_) =
      found unsafe only in a later round. With every unsafe callee now known, take the first
      site in source order; a call's cause stays the callee's site from the fixed point, which
      never leads back round a cycle. All are computed before any is stored. *)
-  let fs' = List.filter_map (fun (f : func) -> if f.unsafe <> None then Some (f, block_unsafe f.body) else None) funcs in
-  let ms' = List.filter_map (fun (me : meth) -> if me.munsafe <> None then Some (me, block_unsafe me.mbody) else None) meths in
+  let fs' = List.filter_map (fun (f : func) -> enter_mod f.fmod; if f.unsafe <> None then Some (f, block_unsafe f.body) else None) funcs in
+  let ms' = List.filter_map (fun (me : meth) -> enter_mod me.mcls.cmod; if me.munsafe <> None then Some (me, block_unsafe me.mbody) else None) meths in
   List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   check_realtime funcs meths;
   (* an override may not raise what the method it overrides does not (4.2) *)
-  List.iter (fun (me : meth) ->
-      List.iter (fun (o : meth) ->
+  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
+      List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
           List.iter (fun c ->
               if not (List.exists (fun d -> subclass c d) me.mraises) then
                 Syntax.Diag.error o.mloc "%s.%s may raise %s, which %s.%s does not" o.mcls.cname o.mname c.cname me.mcls.cname me.mname)
             o.mraises) me.moverrides) meths;
   (* nor may an override of a host class's virtual function: the host calls it from C++ and
      cannot see a user exception *)
-  List.iter (fun (o : meth) ->
+  List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
       match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
       | Some bm when bm.mcls.chost <> None && o.mname <> "__init__" ->
         List.iter (fun c ->
@@ -377,21 +375,21 @@ let run (m : module_) =
                 o.mcls.cname o.mname c.cname bm.mcls.cname bm.mname)
           o.mraises
       | _ -> ()) meths;
-  List.iter (fun (f : func) -> reject_broad_handlers f.body) funcs;
+  List.iter (fun (f : func) -> enter_mod f.fmod; reject_broad_handlers f.body) funcs;
   (* a function value may not raise: its callers cannot know what it raises *)
   let no_raises loc (f : func) =
     match f.raises with
     | [] -> ()
     | c :: _ -> Syntax.Diag.error loc "this function value may raise %s: function values that raise are not supported yet" c.cname in
-  List.iter (fun ((c : func), _) -> no_raises c.floc_ c) m.closures;
-  List.iter (fun ((c : func), _) -> no_raises c.floc_ c) m.method_closures;
+  List.iter (fun ((c : func), _) -> enter_mod c.fmod; no_raises c.floc_ c) m.closures;
+  List.iter (fun ((c : func), _) -> enter_mod c.fmod; no_raises c.floc_ c) m.method_closures;
   let rec refs (x : expr) = (match x.e with FuncRef f -> no_raises x.loc f | _ -> ()); List.iter refs (sub_exprs x) in
   let rec refs_in (s : stmt) = List.iter refs (exprs_of_stmt s); List.iter (List.iter refs_in) (sub_blocks s) in
-  List.iter (fun (f : func) -> List.iter refs_in f.body) funcs;
-  List.iter (fun (me : meth) -> List.iter refs_in me.mbody) meths;
-  List.iter (fun (me : meth) -> reject_broad_handlers me.mbody) meths;
+  List.iter (fun (f : func) -> enter_mod f.fmod; List.iter refs_in f.body) funcs;
+  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; List.iter refs_in me.mbody) meths;
+  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; reject_broad_handlers me.mbody) meths;
   (* user operators called from runtime templates may not raise (4.2) *)
-  List.iter (fun (me : meth) ->
+  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
       if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 

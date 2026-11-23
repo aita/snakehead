@@ -1,0 +1,29 @@
+[geometry/vec.py]
+Vec.__add__: realtime
+Vec.scaled: realtime
+dot: realtime
+is_zero: realtime
+[geometry/shapes.py]
+Shape.__init__: realtime
+Shape.area: realtime
+Shape.describe: not realtime: line 14 allocates a str
+Square.__init__: realtime
+Square.area: realtime
+total_area: realtime
+spread: realtime
+[inventory.py]
+Stock.__init__: realtime
+Stock.take: may raise StockError; not realtime: line 36 raises StockError, which allocates the exception
+counts: not realtime: line 41 is a generator, whose call allocates its frame
+guarded: not realtime: line 46 is a generator, whose call allocates its frame
+pick: may fault; realtime
+clamp: realtime
+Kind_label: not realtime: line 17 allocates a str
+[geometry/__init__.py]
+unit_x: realtime
+[zoo.py]
+Circle.__init__: realtime
+Circle.area: realtime
+capped: may fault; realtime
+take_all: not realtime: line 36 calls Stock.take, which raises StockError, which allocates the exception (line 36)
+main: may raise StockError; may fault; not realtime: line 46 allocates a Square object (it escapes: stored in a literal at line 46)

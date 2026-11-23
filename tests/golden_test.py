@@ -1,6 +1,7 @@
 """Golden C++ (specification 8): the generated files for small programs that
 each exercise one part of the lowering (tests/cases: integers, evaluation order,
-errors, generators, classes, locals, visibility) and the host API tests, with
+errors, generators, classes, locals, visibility), the host API tests and the programs
+of several modules (tests/modules: a .cppm for each module), with
 their effects reports (snakehead check --effects), checked in so that a change to
 the compiler shows as a diff in review.
 
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
 PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
-            + ["tests/hosts/reentry/reentry.py", "tests/hosts/counter/tally.py"])
+            + ["tests/hosts/reentry/reentry.py", "tests/hosts/counter/tally.py", "tests/hosts/counter/report.py",
+               "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade"])
 
 
 def main() -> int:
@@ -33,17 +35,16 @@ def main() -> int:
         for source in PROGRAMS:
             program = Path(source).stem
             cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp]
-            subprocess.run(cmd, check=True, capture_output=True)
+            # the files it wrote: a .cppm for each module, the entry point, the source map
+            written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
             # the effects report, without check's closing "FILE: ok"
             r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
                                check=True, capture_output=True, text=True)
             report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
             Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
-            for suffix in (".cppm", "_main.cpp", ".snkmap", ".effects"):
-                if not Path(tmp, program + suffix).exists():
-                    continue   # a hand-written main (build(main=...))
-                got = Path(tmp, program + suffix).read_bytes()
-                golden = GOLDEN / (program + suffix)
+            for name in written + [program + ".effects"]:
+                got = Path(tmp, name).read_bytes()
+                golden = GOLDEN / name
                 if args.update:
                     GOLDEN.mkdir(parents=True, exist_ok=True)
                     golden.write_bytes(got)

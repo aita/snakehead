@@ -1,0 +1,3 @@
+borrow.py:7:13 Shelf: frame
+borrow.py:8:9 Box: frame
+borrow.py:10:9 Box: heap (it escapes: passed to Shelf.keep, which keeps it at line 11)

@@ -1,0 +1,14 @@
+snakehead-sourcemap 1
+file totals.cppm totals.py
+19 5 class Tally:
+24 6 def __init__(self, name: str) -> None:
+27 10 def add_all(self, xs: list[int]) -> int:
+29 11 for x in xs:
+30 12 add(x)
+31 13 self.added += x
+33 14 return total()
+file report.cppm report.py
+21 6 def main() -> None:
+24 7 t = totals.Tally("report")
+26 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
+32 9 print(label(t.name), share(4))

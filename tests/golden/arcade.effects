@@ -1,0 +1,10 @@
+[arcade/__init__.py]
+[arcade/board.py]
+Board.__init__: may fault; not realtime: line 7 allocates a list
+Board.put: may fault; realtime
+Board.get: may fault; realtime
+Board.score: may fault; realtime
+[arcade/rules.py]
+walk: may fault; realtime
+[arcade/__main__.py]
+main: may fault; not realtime: line 10 calls Board.__init__, which allocates a list (line 7)

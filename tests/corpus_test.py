@@ -7,8 +7,9 @@ clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if e
 its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
 CPython's for the same arguments, and that the uncaught exception is reported at
-CPython's line (the innermost one in the program's own file, where snakehead builds the file
-CPython runs).
+CPython's line (the innermost one in the program's own files, where snakehead builds the files
+CPython runs). Programs of several modules are in tests/modules: a file, or a package
+directory, which CPython runs as `python -m package` from its parent.
 """
 from __future__ import annotations
 
@@ -40,6 +41,14 @@ PROGRAMS = [
 PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
              for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
 
+# programs of several modules (SPEC.md 9.5 S1): a first module beside the others, a whole
+# package (python -m arcade), and two modules against a host API (snakehead.build)
+PROGRAMS += [
+    ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
+    ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
+]
+
 CLANG23 = Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "llvm-23.1.6", "LLVM", "bin", "clang++.exe")
 
 
@@ -50,21 +59,36 @@ def exception_type(stderr: str) -> str:
     return lines[-1].split(":")[0]
 
 
-def fault_line(stderr: str, name: str) -> int | None:
-    """The line of the innermost traceback frame in the file called [name]."""
+def fault_line(stderr: str, root: Path) -> tuple[str, int] | None:
+    """The file (relative to [root], the program's directory) and line of the innermost
+    traceback frame in the program's own files (not a host's CPython twin, a .py beside its
+    .pyi: snakehead reports a host's fault at its call). CPython names a file by its whole path,
+    snakehead by its path from the program's directory."""
     found = None
     for m in re.finditer(r'File "([^"]*)", line (\d+)', stderr):
-        if Path(m.group(1)).name == name:
-            found = int(m.group(2))
+        path = Path(m.group(1))
+        full = path if path.is_absolute() else root / path
+        if (full.is_file() and full.resolve().is_relative_to(root.resolve())
+                and not full.with_suffix(".pyi").exists()):
+            found = (full.resolve().relative_to(root.resolve()).as_posix(), int(m.group(2)))
     return found
+
+
+def python_command(py_file: str) -> tuple[list[str], Path, Path]:
+    """How CPython runs a program, in which directory, and the program's directory: a
+    package directory runs as `python -m package` from its parent."""
+    path = ROOT / py_file
+    if path.is_dir():
+        return [sys.executable, "-m", path.name], path.parent, path.parent
+    return [sys.executable, str(path)], ROOT, path.parent
 
 
 # CPython finds the support package (`from snakehead import realtime`) in python/
 PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
 
 
-def run(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True, env=env)
+def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
 
 
 def default_toolchains() -> list[str]:
@@ -98,7 +122,8 @@ def main() -> int:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
-        py = run([sys.executable, str(ROOT / py_file), *pargs], env=PY_ENV)
+        py_cmd, py_cwd, program_dir = python_command(py_file)
+        py = run([*py_cmd, *pargs], env=PY_ENV, cwd=py_cwd)
         for cc in toolchains:
             label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(BUILD / label.replace(" ", "-"))]
@@ -117,13 +142,15 @@ def main() -> int:
             else:
                 r = run([exe, *pargs])
             # the fault's line: only where both run the same file (and it has a traceback)
-            py_line = fault_line(py.stderr, Path(py_file).name) if py_file == snakehead_file else None
-            line = fault_line(r.stderr, Path(snakehead_file).name) if py_line is not None else None
+            py_line = fault_line(py.stderr, program_dir) if py_file == snakehead_file else None
+            line = fault_line(r.stderr, program_dir) if py_line is not None else None
             same = (r.stdout == py.stdout, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr), line == py_line)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
-            line_text = "" if py_line is None else (f"same ({py_line})" if same[3] else f"DIFFERENT ({line}, not {py_line})")
+            def where(at: tuple[str, int] | None) -> str:
+                return "none" if at is None else (str(at[1]) if at[0] == Path(py_file).name else f"{at[0]}:{at[1]}")
+            line_text = "" if py_line is None else (f"same ({where(py_line)})" if same[3] else f"DIFFERENT ({where(line)}, not {where(py_line)})")
             rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")

@@ -21,21 +21,22 @@ let key (l : loc) = (l.line, l.col)
 
 (* -- results ---------------------------------------------------------------------- *)
 
-let frame_sites : (int * int, unit) Hashtbl.t = Hashtbl.create 16
-let heap_reasons : (int * int, string) Hashtbl.t = Hashtbl.create 16
-let reports : (loc * string * string) list ref = ref []
+(* sites by their module (Hir.cur_mod when they are looked up) and place *)
+let site_key (l : loc) = (!cur_mod, l.line, l.col)
 
-let is_frame (l : loc) = Hashtbl.mem frame_sites (key l)
+let frame_sites : (string * int * int, unit) Hashtbl.t = Hashtbl.create 16
+let heap_reasons : (string * int * int, string) Hashtbl.t = Hashtbl.create 16
+let reports : (string * loc * string * string) list ref = ref []
+
+let is_frame (l : loc) = Hashtbl.mem frame_sites (site_key l)
 
 (* Why a site's object is on the heap (for the realtime message), if it is. *)
-let heap_reason (l : loc) = Hashtbl.find_opt heap_reasons (key l)
+let heap_reason (l : loc) = Hashtbl.find_opt heap_reasons (site_key l)
 
 (* -- parameter summaries ---------------------------------------------------------- *)
 
 let summaries : (string, bool array) Hashtbl.t = Hashtbl.create 32
 
-let func_key (f : func) = Printf.sprintf "f:%s:%d:%d" f.name f.floc_.line f.floc_.col
-let meth_key (m : meth) = "m:" ^ m.mcls.cname ^ "." ^ m.mname
 
 let get k i = match Hashtbl.find_opt summaries k with Some a when i < Array.length a -> a.(i) | _ -> false
 
@@ -249,15 +250,18 @@ let run (m : module_) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
                   else (used := !used + size; None))
         in
         (match reason with
-         | None -> Hashtbl.replace frame_sites (key s.sloc) ()
-         | Some why -> Hashtbl.replace heap_reasons (key s.sloc) why);
-        reports := (s.sloc, s.scls.cname, match reason with None -> "frame" | Some why -> "heap (" ^ why ^ ")") :: !reports)
+         | None -> Hashtbl.replace frame_sites (site_key s.sloc) ()
+         | Some why -> Hashtbl.replace heap_reasons (site_key s.sloc) why);
+        reports := (!cur_mod, s.sloc, s.scls.cname, match reason with None -> "frame" | Some why -> "heap (" ^ why ^ ")") :: !reports)
       (List.rev r.sites)
   in
-  List.iter (fun (f : func) -> place (`F f) f.body ~generator:(f.generator <> None)) funcs;
-  List.iter (fun (me : meth) -> place (`M me) me.mbody ~generator:false) meths
+  List.iter (fun (f : func) -> enter_mod f.fmod; place (`F f) f.body ~generator:(f.generator <> None)) funcs;
+  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; place (`M me) me.mbody ~generator:false) meths
 
-(* `snakehead check --escapes`: every allocation site, where its object lives and why. *)
-let report (file : string) =
-  List.sort (fun ((a : loc), _, _) ((b : loc), _, _) -> compare (a.line, a.col) (b.line, b.col)) !reports
-  |> List.map (fun ((l : loc), c, p) -> Printf.sprintf "%s:%d:%d %s: %s" (Filename.basename file) l.line (l.col + 1) c p)
+(* `snakehead check --escapes`: every allocation site, where its object lives and why; [modules]
+   in order, each named by its file. *)
+let report (modules : (string * string) list) =
+  List.concat_map (fun (md, file) ->
+      List.filter (fun (m, _, _, _) -> m = md) !reports
+      |> List.sort (fun (_, (a : loc), _, _) (_, (b : loc), _, _) -> compare (a.line, a.col) (b.line, b.col))
+      |> List.map (fun (_, (l : loc), c, p) -> Printf.sprintf "%s:%d:%d %s: %s" file l.line (l.col + 1) c p)) modules

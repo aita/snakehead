@@ -41,6 +41,7 @@ and enum_ = {
   members : (string * evalue) list;
   edoc : string option;
   ekind : ekind;
+  emod : string;  (** the C++ module defining it *)
   mutable emethods : (string * func) list;  (** its methods: functions taking the member first *)
 }
 
@@ -66,6 +67,7 @@ and cls = {
   mutable printed : bool;  (** printed or formatted somewhere: needs repr_() *)
   mutable compared : bool;  (** a dataclass compared with ==: needs eq_() *)
   mutable host_export : bool;
+  mutable cmod : string;  (** the C++ module defining it; empty for built-in and host classes *)
 }
 
 and field = {
@@ -123,6 +125,7 @@ and func = {
   mutable unsafe : unsafe option;  (** why it is not realtime *)
   mutable captures : var list;  (** a closure's outer locals, read only *)
   mutable captures_self : cls option;  (** a closure in a method that reads self *)
+  fmod : string;  (** the C++ module defining it; empty for host functions *)
 }
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
@@ -174,7 +177,7 @@ and edesc =
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
-and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option }
+and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option; kmod : string  (** its C++ module; empty for math.pi and sys.argv *) }
 
 and callee =
   | Func of func
@@ -262,8 +265,8 @@ type item = IClass of cls | IFunc of func | IConst of const | IEnum of enum_
 type host_import = HostHeader of string | HostModule of string
 
 type module_ = {
-  mod_name : string;
-  file : string;
+  mod_name : string;  (** the C++ module's name: the Python module's dotted name, each part an identifier *)
+  file : string;  (** the Python file, as tracebacks and the source map name it *)
   source : string;
   doc : string option;
   items : item list;  (** in source order, only what is reachable *)
@@ -274,7 +277,34 @@ type module_ = {
   stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)
   closures : (func * func) list;  (** each closure and the module function it is in, inner ones first *)
   method_closures : (func * cls) list;  (** closures in methods, with the class *)
+  imports : string list;  (** the program's own modules it imports (C++ module names) *)
 }
+
+(* -- modules ---------------------------------------------------------------------- *)
+
+(* The module being checked, analysed or lowered (its C++ name): the escape analysis's sites
+   are keyed by it and their place, and the lowering qualifies other modules' names. *)
+let cur_mod = ref ""
+
+(* Each module's file (for errors) and its names that are not exported from its C++ module. *)
+let mod_files : (string, string) Hashtbl.t = Hashtbl.create 8
+let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
+
+(* Each module's Python name, for its exceptions' type names (CPython prints
+   inventory.StockError); not the first module's, which runs as __main__. *)
+let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* A class's name as CPython prints an uncaught exception of it. *)
+let exc_type_name (c : cls) =
+  match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p ^ "." ^ c.cname | None -> c.cname
+
+(* Enter a module: errors from here on are reported in its file. *)
+let enter_mod m =
+  cur_mod := m;
+  match Hashtbl.find_opt mod_files m with Some f -> Syntax.Diag.file := f | None -> ()
+
+(* The C++ namespace of a module: its dotted name with :: *)
+let namespace_of m = String.concat "::" (String.split_on_char '.' m)
 
 (* -- helpers ---------------------------------------------------------------------- *)
 
@@ -283,6 +313,11 @@ let next_id = ref 0
 let fresh_id () =
   incr next_id;
   !next_id
+
+(* Keys of functions and methods in the analyses' tables: closures may share a name, not a
+   place; two modules may have a function or class of one name. *)
+let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col
+let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
 

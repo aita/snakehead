@@ -14,8 +14,8 @@ let max_level a b = match (a, b) with Heap, _ | _, Heap -> Heap | Ordered, _ | _
 
 let func_levels : (string, level) Hashtbl.t = Hashtbl.create 32
 
-let key_func (f : func) = "f:" ^ f.name
-let key_meth (m : meth) = "m:" ^ m.mcls.cname ^ "." ^ m.mname
+let key_func = func_key
+let key_meth = meth_key
 
 let rec callee_level = function
   | Builtin (Print _ | RandomRandom | RandomSeed | PerfCounter) -> Ordered
@@ -65,8 +65,8 @@ and stmt_level ~init (s : stmt) =
   | Break | Continue | Pass | SuperInit -> Pure
   | BaseInit (m, xs, _) -> List.fold_left (fun acc x -> max_level acc (e x)) (callee_level (Method m)) xs
 
+(* Levels of one module; those of the modules it imports, lowered before it, stay. *)
 let compute_levels (m : module_) =
-  Hashtbl.reset func_levels;
   let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items in
   let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
   (* start optimistic, raise to a fixed point *)

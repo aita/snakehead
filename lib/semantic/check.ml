@@ -167,6 +167,13 @@ let hashable = function TInt | TStr | TBool | TEnum _ -> true | _ -> false
    called (generic_call) *)
 let hashable_decl = function TVar _ -> true | t -> hashable t
 
+(* a.b.c as "a.b.c" *)
+let rec dotted_name (e : A.expr) =
+  match e.desc with
+  | A.Name n -> Some n
+  | A.Attribute (b, x) -> Option.map (fun d -> d ^ "." ^ x) (dotted_name b)
+  | _ -> None
+
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name "int" -> TInt
@@ -207,6 +214,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     if not (hashable_decl et) then error t.loc "set elements must be int, str, bool or an Enum yet";
     TSet et
   | A.Subscript ({ desc = A.Name ("dict" | "set"); _ }, _) -> error e.loc "write dict[K, V] or set[T]"
+  | A.Attribute _ when dotted_name e <> None ->
+    (* module.Class (in a string annotation: the module loader rewrote the others) *)
+    ann_ty menv { e with desc = A.Name (Option.get (dotted_name e)) }
   | _ -> error e.loc "unsupported type annotation"
 
 (* -- expressions ------------------------------------------------------------------ *)
@@ -643,7 +653,7 @@ and check_name fs loc n =
         | _ -> error loc "unknown name %s" n)
     end
 
-and builtin_const name ty loc v = mk (Const { kname = name; kty = ty; kvalue = v; kint = None }) ty loc
+and builtin_const name ty loc v = mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = "" }) ty loc
 
 and check_attribute fs loc (base : A.expr) attr =
   match base.desc with
@@ -1256,7 +1266,7 @@ and make_closure fs inner name loc params ret body =
                       body = []; decorators = []; returns = None; type_params = [] };
              generator = None; locals = List.rev inner.all_vars; raises = []; faults = false; extern = None;
              realtime = None; unsafe = None; captures = inner.captures;
-             captures_self = (if inner.uses_self then inner.self_cls else None) } in
+             captures_self = (if inner.uses_self then inner.self_cls else None); fmod = !cur_mod } in
   closure_acc := !closure_acc @ [ fn ];
   fn
 
@@ -2131,7 +2141,11 @@ let rec names_in_expr acc (e : A.expr) =
     | exception Syntax.Diag.Error _ -> ())
   | A.BoolOp (_, es) | A.List es | A.Tuple es | A.Set es | A.JoinedStr es -> List.iter go es
   | A.BinOp (a, _, b) | A.NamedExpr (a, b) | A.Subscript (a, b) -> go a; go b
-  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a -> go a
+  | A.Attribute (a, _) ->
+    (* module.name: what an import names *)
+    Option.iter (fun d -> Hashtbl.replace acc d ()) (dotted_name e);
+    go a
+  | A.UnaryOp (_, a) | A.Starred a | A.YieldFrom a -> go a
   | A.IfExp (a, b, c) -> go a; go b; go c
   | A.Compare (a, _, cs) -> go a; List.iter go cs
   | A.Call (f, args, kws) -> go f; List.iter go args; List.iter (fun (k : A.keyword) -> go k.value) kws
@@ -2188,7 +2202,7 @@ let is_main_guard (s : A.stmt) =
 let builtin_class name base =
   { cname = name; cloc = A.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false }
+    printed = false; compared = false; host_export = false; cmod = "" }
 
 (* -- host API stubs (.pyi from snakehead stubgen) -------------------------------------- *)
 
@@ -2214,7 +2228,15 @@ let has_decorator name (ds : A.expr list) =
 (* The names a stub module defines, and where its C++ comes from. *)
 let unusable : (string, string) Hashtbl.t = Hashtbl.create 8   (* "module.name" -> why *)
 
-let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_import =
+let stub_cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hashtbl.create 4
+
+(* A stub is loaded once in a program: modules importing one host class share its record. *)
+let rec load_stub (spec : Project.stubspec) =
+  match Hashtbl.find_opt stub_cache spec.output with
+  | Some r -> r
+  | None -> let r = load_stub_ spec in Hashtbl.replace stub_cache spec.output r; r
+
+and load_stub_ (spec : Project.stubspec) : (string, global) Hashtbl.t * host_import =
   let file = spec.output in
   if not (Sys.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
   let m = Syntax.Parse.module_ (Syntax.Parse.read_file file) in
@@ -2259,7 +2281,7 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
           Hashtbl.replace globals f.fname
             (GFunc { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = None; fast = f; generator = None; locals = [];
                      raises = []; faults = true; extern = Some ext;
-                     realtime = None; unsafe = None; captures = []; captures_self = None }))
+                     realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "" }))
       | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
         origin := Some (HostModule n)
       | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->
@@ -2409,21 +2431,34 @@ let enum_decl menv (c : A.classdef) (s : A.stmt) : enum_ * A.stmt list =
         methods := !methods @ [ st ]
       | _ -> error st.sloc "only members (NAME = value) and methods are supported in an Enum yet") c.cbody;
   if !members = [] then error s.sloc "an Enum without members is not supported";
-  ({ ename = c.cname; eloc = s.sloc; members = !members; edoc = docstring c.cbody; ekind; emethods = [] }, !methods)
+  ({ ename = c.cname; eloc = s.sloc; members = !members; edoc = docstring c.cbody; ekind; emethods = []; emod = !cur_mod }, !methods)
 
 (* _x and __x are private; dunder names (__init__) are protocol, not private. *)
 let is_private n =
   let k = String.length n in
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
-let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (m : A.module_) : module_ =
+(* Each checked module's names (by C++ module name), for the modules importing it. *)
+let module_globals : (string, (string, global) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
+
+(* The built-in exception classes: one pair for the whole program. *)
+let base_exc = builtin_class "BaseException" None
+let exc = builtin_class "Exception" (Some base_exc)
+
+(* [bindings]: names other modules of the program give it (`from m import x`, and `m.x`
+   rewritten as the name "m.x" by the loader); [roots]: for a module other than the program's
+   first, the names of it that the program reaches (its main guard does not run); [imports]:
+   the modules it imports. *)
+let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ?roots ?(imports = [])
+    ?(imported = []) (m : A.module_) : module_ =
   Hashtbl.reset in_progress;
+  enter_mod mod_name;
   let globals = Hashtbl.create 32 and defs = Hashtbl.create 32 and reachable = Hashtbl.create 32 in
   let menv = { globals; defs; reachable } in
-  let base_exc = builtin_class "BaseException" None in
-  let exc = builtin_class "Exception" (Some base_exc) in
+  Hashtbl.replace module_globals mod_name globals;
   Hashtbl.replace globals "BaseException" (GClass base_exc);
   Hashtbl.replace globals "Exception" (GClass exc);
+  List.iter (fun (n, g) -> Hashtbl.replace globals n g) bindings;
   let main = ref None in
   let all = ref None in
   let host_imports = ref [] in
@@ -2439,7 +2474,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
               | "random" -> MRandom | "math" -> MMath | "sys" -> MSys | "time" -> MTime
               | n ->
                 if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
-                else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported" n in
+                else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
             Hashtbl.replace globals a.aname (GModule r)) names
       | A.ImportFrom (Some modname, names, 0) when stub_for modname <> None ->
         let sglobals, origin = load_stub (Option.get (stub_for modname)) in
@@ -2463,8 +2498,11 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
             if modname = "snakehead" && (a.aname = "u64" || a.aname = "wrap_u64") then error a.alias_loc "%s" u64_not_yet;
             if modname = "enum" && not ok then
               error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum and auto)" a.aname;
-            if not ok || a.asname <> None then
-              error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname;
+            if not ok || a.asname <> None then begin
+              let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ] in
+              if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
+              else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
+            end;
             Hashtbl.replace globals a.aname (GTyping a.aname)) names
       | A.ImportFrom _ -> error s.sloc "relative imports are not supported"
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
@@ -2473,7 +2511,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
             match x.desc with A.Constant (A.Str n) -> n | _ -> error x.loc "__all__ must list names as strings") xs)
       | _ -> (
         match is_main_guard s with
-        | Some name -> main := Some (name, s.sloc)
+        | Some name -> if roots = None then main := Some (name, s.sloc)
         | None -> (
           match def_name s with
           | Some n -> Hashtbl.replace defs n s
@@ -2483,13 +2521,15 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   (* public names: __all__, or those not starting with _ *)
   let public n = match !all with Some names -> List.mem n names | None -> not (is_private n) in
   (match !all with
-   | Some names -> List.iter (fun n -> if not (Hashtbl.mem defs n) then error A.no_loc "__all__ names %s, which is not defined" n) names
+   | Some names ->
+     List.iter (fun n -> if not (Hashtbl.mem defs n || List.mem n imported) then error A.no_loc "__all__ names %s, which is not defined" n) names
    | None -> ());
   (* reachability from the roots: main, or (a module a host drives) the public names *)
   let roots =
-    match !main with
-    | Some (name, _) -> [ name ]
-    | None -> List.filter public (Hashtbl.fold (fun k _ acc -> k :: acc) defs [])
+    match (roots, !main) with
+    | Some rs, _ -> rs
+    | None, Some (name, _) -> [ name ]
+    | None, None -> List.filter public (Hashtbl.fold (fun k _ acc -> k :: acc) defs [])
   in
   let rec visit n =
     if Hashtbl.mem defs n && not (Hashtbl.mem reachable n) then begin
@@ -2514,7 +2554,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
       match s.s with
       | A.ClassDef c when not (is_enum_class menv c) ->
         let cls = { (builtin_class c.cname None) with cbuiltin = false; cloc = s.sloc; fields_done = false;
-                                                      doc = docstring c.cbody } in
+                                                      doc = docstring c.cbody; cmod = mod_name } in
         Hashtbl.replace globals c.cname (GClass cls);
         Some (cls, c, s)
       | _ -> None) ordered in
@@ -2545,7 +2585,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   List.iter (fun (s : A.stmt) ->
       let define n v =
         let x = unwiden (const_expr menv v) in   (* X: Final = i32(3): an i32 *)
-        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None) } in
+        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name } in
         Hashtbl.replace globals n (GConst k)
       in
       match s.s with
@@ -2660,7 +2700,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
         in
         let fn = { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f; generator;
                    locals = []; raises = []; faults = false; extern = None;
-                   realtime; unsafe = None; captures = []; captures_self = None } in
+                   realtime; unsafe = None; captures = []; captures_self = None; fmod = mod_name } in
         Hashtbl.replace globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered in
@@ -2678,7 +2718,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
           let fsig = signature ~loc:s.sloc menv f' ~is_method:false in
           let fn = { name = f'.fname; fsig; body = []; floc_ = s.sloc; fdoc = docstring f.body; fast = f'; generator = None;
                      locals = []; raises = []; faults = false; extern = None;
-                     realtime = None; unsafe = None; captures = []; captures_self = None } in
+                     realtime = None; unsafe = None; captures = []; captures_self = None; fmod = mod_name } in
           en.emethods <- en.emethods @ [ (f.fname, fn) ];
           fn) ms) enum_methods in
   (* bodies: __init__s first (they define the fields), then the rest *)
@@ -2723,4 +2763,4 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) (
   let items = items @ List.concat_map (fun ((en : enum_), _) -> List.map (fun (_, f) -> IFunc f) en.emethods) enum_methods in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map def_name ordered) in
   { mod_name; file; source; doc; items; main = main_fn; externs = []; host_imports = !host_imports; private_names;
-    stmt_locs = stmt_ids; closures = !closures; method_closures = !method_closures }
+    stmt_locs = stmt_ids; closures = !closures; method_closures = !method_closures; imports }

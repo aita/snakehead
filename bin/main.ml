@@ -103,21 +103,35 @@ let () =
     match cmd with
     | "check" ->
       (* the lowering too: some constructs are rejected only there *)
-      let m = Semantic.Front.load ~project file in
-      ignore (Lowering.Decls.lower_module ~hand_written_main:true m);
-      if o.effects then List.iter print_endline (Semantic.Effects.report m);
-      if o.escapes then List.iter print_endline (Semantic.Escape.report file);
+      let p = Semantic.Front.load_program ~project file in
+      List.iter (fun m -> ignore (Lowering.Decls.lower_module ~hand_written_main:true m)) p.modules;
+      let several = List.length p.modules > 1 in
+      (* a program of several modules: each module's lines under its name *)
+      if o.effects then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Semantic.Effects.report m)) p.modules;
+      if o.escapes then
+        print_string (String.concat "" (List.map (fun l -> l ^ "\n")
+          (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
+      (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
-         match Driver.Astcheck.compare ~root file with
-         | Driver.Astcheck.Same -> ()
-         | Driver.Astcheck.Different d -> prerr_endline (file ^ ": the tree differs from CPython's ast\n  " ^ d); exit 1
-         | Driver.Astcheck.Unavailable why -> prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")"));
+         let files = List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules in
+         let rec go = function
+           | [] -> ()
+           | f :: rest -> (
+             match Driver.Astcheck.compare ~root f with
+             | Driver.Astcheck.Same -> go rest
+             | Driver.Astcheck.Different d -> prerr_endline (f ^ ": the tree differs from CPython's ast\n  " ^ d); exit 1
+             | Driver.Astcheck.Unavailable why -> prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")"))
+         in
+         go files);
       print_endline (file ^ ": ok")
     | "cpp" ->
       let g = Driver.Build.generate ~project file in
-      let cppm, main_cpp, smap = Driver.Build.write_generated (Option.value o.out ~default:".") g in
-      List.iter print_endline ([ cppm ] @ Option.to_list main_cpp @ [ smap ])
+      let cppms, main_cpp, smap = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ])
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain o ~build_dir in
@@ -128,5 +142,8 @@ let () =
           | _ -> Driver.Toolchain.run exe o.args)
     | _ -> prerr_string usage; exit 2
   with
-  | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+  | Syntax.Diag.Error (l, msg) ->
+    (* in a program of several modules, the error's own module *)
+    let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
+    prerr_endline (Syntax.Diag.format ~file l msg); exit 1
   | Failure msg -> prerr_endline ("snakehead: " ^ msg); exit 1

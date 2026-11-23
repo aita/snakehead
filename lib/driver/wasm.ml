@@ -12,23 +12,23 @@ let node () =
     | Some n -> n
     | None -> failwith "node not found (emsdk_env.sh sets EMSDK_NODE)")
 
-(* The source map: the generated file, the Python file, and (C++ line, Python line, Python
-   source) records in order. *)
+(* The source map: for each generated file (one per module), the Python file and (C++ line,
+   Python line, Python source) records in order. *)
 let read_smap path =
-  if not (Sys.file_exists path) then None
+  if not (Sys.file_exists path) then []
   else
     let lines = String.split_on_char '\n' (Syntax.Parse.read_file path) in
-    let files = ref None and records = ref [] in
+    let sections = ref [] in
     List.iter (fun raw ->
         let l = String.trim raw in
-        match String.split_on_char ' ' l with
-        | "file" :: cpp :: py :: _ -> files := Some (cpp, py)
-        | a :: b :: rest -> (
+        match (String.split_on_char ' ' l, !sections) with
+        | "file" :: cpp :: py :: _, _ -> sections := (cpp, py, ref []) :: !sections
+        | a :: b :: rest, (_, _, records) :: _ -> (
           match (int_of_string_opt a, int_of_string_opt b) with
           | Some c, Some p -> records := (c, p, String.concat " " rest) :: !records
           | _ -> ())
         | _ -> ()) lines;
-    Option.map (fun f -> (f, List.rev !records)) !files
+    List.rev_map (fun (cpp, py, records) -> ((cpp, py), List.rev !records)) !sections
 
 (* The last record at or before a C++ line: the Python statement it belongs to. *)
 let python_line records cpp_line =
@@ -59,13 +59,15 @@ let rec rewrite_report ?(from = 0) ~em ~exe report =
     let base = Filename.remove_extension exe in
     let replacement =
       match read_smap (base ^ ".snkmap") with
-      | None -> None
-      | Some ((cpp_file, py_file), records) ->
-        (* the innermost frame in the generated file: inlined runtime frames come first *)
+      | [] -> None
+      | sections ->
+        (* the innermost frame in a generated file: inlined runtime frames come first *)
         let frames = symbolize em (base ^ ".wasm") offset in
-        match List.find_opt (fun (f, _) -> Filename.basename f = cpp_file) frames with
+        match List.find_map (fun (f, line) ->
+            List.find_map (fun ((cpp, py), records) ->
+                if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections) frames with
         | None -> None
-        | Some (_, cpp_line) -> (
+        | Some (cpp_file, py_file, records, cpp_line) -> (
           match python_line records cpp_line with
           | Some (py_line, src) ->
             Some (Printf.sprintf "  File \"%s\", line %d\n    %s\n  (generated C++: %s, line %d)" py_file py_line src cpp_file cpp_line)

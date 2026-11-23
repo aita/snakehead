@@ -35,6 +35,32 @@ let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Name
 
 let union_index ts t = let rec f i = function [] -> assert false | m :: r -> if equal_ty m t then i else f (i + 1) r in f 0 ts
 
+(* -- names of other modules ----------------------------------------------------- *)
+
+(* The program's other modules this module's C++ names: it imports them. *)
+let used_modules : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* A name defined by module [md] as this module (Hir.cur_mod) writes it: another module's
+   fully qualified (::geometry::vec::Vec), since a local or a namespace of this module may
+   have the same name. Only exported names can be named from another module. *)
+let qualify md name =
+  if md = "" || md = !cur_mod then name
+  else begin
+    let base = match String.index_opt name '<' with Some k -> String.sub name 0 k | None -> name in
+    (match Hashtbl.find_opt mod_private md with
+     | Some ps when List.exists (fun p -> Semantic.Names.cpp p = base) ps ->
+       error Syntax.Ast.no_loc
+         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
+         !cur_mod base md
+     | _ -> ());
+    Hashtbl.replace used_modules md ();
+    "::" ^ namespace_of md ^ "::" ^ name
+  end
+
+let cls_cpp (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+let enum_cpp (en : enum_) = qualify en.emod (Semantic.Names.cpp en.ename)
+let func_cpp (f : func) = qualify f.fmod (Semantic.Names.cpp f.name)
+
 (* -- C++ types -------------------------------------------------------------------- *)
 
 let rec cty ?(q = "") (t : ty) =
@@ -49,13 +75,13 @@ let rec cty ?(q = "") (t : ty) =
   | TTuple ts -> need "tuple"; "std::tuple<" ^ String.concat ", " (List.map (cty ~q) ts) ^ ">"
   | TClass { chost = Some q; _ } -> q ^ "*"
   | TClass c when c.cbuiltin -> "snakehead::" ^ c.cname ^ "*"
-  | TClass c -> q ^ Semantic.Names.cpp c.cname ^ if c.value then "" else "*"
+  | TClass c -> q ^ cls_cpp c ^ if c.value then "" else "*"
   | TOptional t -> cty ~q t
   | TIter t -> cty ~q t
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TExcType | TTraceback -> "void*"
-  | TEnum en -> q ^ Semantic.Names.cpp en.ename
+  | TEnum en -> q ^ enum_cpp en
   | TFixed k -> fixed_cty k
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
@@ -77,12 +103,12 @@ and fixed_cty k =
   | U32 -> need "cstdint"; "std::uint32_t"
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TClass c when c.value -> "const " ^ q ^ Semantic.Names.cpp c.cname ^ "&" | _ -> cty ~q t
+  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 let field_ty (t : ty) =
   match t with
   | TClass ({ chost = Some q; _ }) | TOptional (TClass ({ chost = Some q; _ })) -> "snakehead::member<" ^ q ^ ">"
-  | TClass c | TOptional (TClass c) when (not c.value) && not c.cbuiltin -> "snakehead::member<" ^ Semantic.Names.cpp c.cname ^ ">"
+  | TClass c | TOptional (TClass c) when (not c.value) && not c.cbuiltin -> "snakehead::member<" ^ cls_cpp c ^ ">"
   | _ -> cty t
 
 let var_ty (v : var) = if v.raw then (need "cstdint"; "std::int64_t") else cty v.vty
@@ -368,7 +394,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
   | Int n -> ([], C.Id (int_literal n), if small_int n then KLit else KRaw)
   | EnumMember (en, i) ->
-    ([], C.Id (Semantic.Names.cpp en.ename ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
+    ([], C.Id (enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
   | Float (f, t) -> ([], C.Id (float_literal f t), KNone)
   | Bool b -> ([], C.Id (if b then "true" else "false"), KNone)
   | Str s when String.contains s '\000' ->
@@ -382,7 +408,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     match k.kname with
     | "math.pi" -> ([], C.Id "snakehead::math::pi", KNone)
     | "sys.argv" -> ([], C.Id "snakehead::sys::argv", KNone)
-    | n -> ([], C.Id (Semantic.Names.cpp n), if e.ty = TInt then KRaw else KNone))   (* constexpr std::int64_t *)
+    | n -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp n)), if e.ty = TInt then KRaw else KNone))   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
@@ -391,7 +417,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* Color(value), Color[name]: the fault is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
     let px, cx = lexpr fx sx x in
-    let n = Semantic.Names.cpp en.ename in
+    let n = enum_cpp en in
     let pv, cv = match cx with
       | C.Id _ -> ([], cx)
       | _ ->
@@ -419,7 +445,7 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | U8 | U16 | U32 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
-  | FuncRef f -> ([], C.Id (Semantic.Names.cpp f.name), KNone)
+  | FuncRef f -> ([], C.Id (func_cpp f), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -833,12 +859,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
         else call
       | None ->
-        let n = Semantic.Names.cpp f.name in
+        let n = func_cpp f in
         if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
         else C.Call (C.Id n, cargs))
     | Generic (f, tys) ->
       (* the type arguments are given: deduction would take an int literal as int, not snakehead::Int *)
-      C.Call (C.Id (Semantic.Names.cpp f.name ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs)
+      C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs)
     | Method m ->
       let r = Option.get recv and cr = Option.get crecv in
       let name = method_cpp_name m in
@@ -849,7 +875,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (target, List.tl cargs)
     | Ctor c ->
       (* a host class by its C++ name (host::Resource) *)
-      let n = match c.chost with Some q -> q | None -> Semantic.Names.cpp c.cname in
+      let n = match c.chost with Some q -> q | None -> cls_cpp c in
       if c.value then C.Braced (Some n, cargs)
       else if Semantic.Escape.is_frame e.loc then begin
         (* in the frame: storage declared first in the body, built in place here *)
@@ -931,7 +957,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           | _ -> C.Call (C.Id "snakehead::assertion_text", [ line ]) in
         C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
       | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
-      | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (Semantic.Names.cpp en.ename ^ "{}") ]))
+      | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ]))
   in
   let pre = pre_recv @ pre_args in
   (match callee with
@@ -1139,7 +1165,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     | None ->
       let body = loop_flags lp (lblock fx sx' b) in
       let elem_ty = match v.vty with
-        | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ Semantic.Names.cpp c.cname ^ "&"
+        | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
       if header then split pre [ C.s (C.ForEach (elem_ty, v.cname_, cl, body)) ]
       else begin
@@ -1154,7 +1180,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     (* the generator object: creating it cannot raise (its next() can) *)
     let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
     let gv = fresh fx fn.name in
-    let decl = C.s (C.Decl (Semantic.Names.cpp fn.name ^ "*", gv, C.Eq cg)) in
+    let decl = C.s (C.Decl (func_cpp fn ^ "*", gv, C.Eq cg)) in
     let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx'' b))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
@@ -1377,7 +1403,7 @@ and lgen_except fx sx (s : stmt) (b : stmt list) hs o ~comment =
   let k = next_region fx in
   let resume = region_resume fx sx s k ~what:"try (except):" (fun fx' sx' -> lblock fx' sx' b) in
   let handler (h : handler) =
-    let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> Semantic.Names.cpp c.cname in
+    let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> cls_cpp c in
     let take = match h.hvar with
       | Some v -> C.ExprS (C.Bin ("=", C.Id v.cname_, C.Call (C.Id ("snakehead::take_raised<" ^ t ^ ">"), [])))
       | None -> C.ExprS (C.Call (C.Id "snakehead::take_raised", [])) in
@@ -1456,7 +1482,7 @@ and lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   let k = next_region fx in
   let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
   let gv = fresh fx fn.name in
-  add_member fx k (C.MField (Semantic.Names.cpp fn.name ^ "*", gv, C.NoInit));
+  add_member fx k (C.MField (func_cpp fn ^ "*", gv, C.NoInit));
   let lower_body fx' sx' =
     let lp = { break_flag = None; cont_flag = None } in
     let sx'' = { sx' with loop = Some lp; crossed = false } in
@@ -1685,7 +1711,7 @@ and lguard fx sx (s : stmt) =
       (* a tail guard returns after it anyway: its return flag needs no clearing *)
       let cancel = if is_tail then [] else cancel_jumps fx sx b in
       let excepts = List.map (fun h ->
-          let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> Semantic.Names.cpp c.cname in
+          let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> cls_cpp c in
           (t, Option.map (fun v -> v.cname_) h.hvar, cancel @ body_of h.hbody)) hs in
       (* `else` runs only when the body ran to its end: not after it left by
          return, break or continue (each of which set a flag in the body) *)
