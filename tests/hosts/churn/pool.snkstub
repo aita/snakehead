@@ -1,0 +1,7 @@
+"""The churn test's host API (pool.cppm) as the stub pool.pyi."""
+stubgen(
+    module_interface="pool.cppm",
+    output="pool.pyi",
+    module="pool",
+    exclude=["pool::released"],
+)

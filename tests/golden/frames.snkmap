@@ -10,39 +10,39 @@ file frames.cppm frames.py
 59 26 class Circle(Shape):
 65 27 def area(self) -> float:
 65 28 return 3.0 * self.w * self.w
-76 31 def scale(v: Vec, k: float) -> None:
-78 32 v.x *= k
-79 33 v.y *= k
-83 36 def total_area(s: Shape) -> float:
-85 37 return s.area()
-90 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-93 42 d = Vec(bx - ax, by - ay)
-94 43 return d.length2()
-98 46 def depth(n: int) -> int:
-102 47 v = Vec(float(n), 1.0)
-103 48 if n == 0:
-104 49 return int(v.x)
-106 50 return depth(n - 1) + int(v.y)
-110 53 def main() -> None:
-117 54 acc = 0.0
-118 55 for i in range(5):
-119 56 v = Vec(float(i), 2.0)
-120 57 scale(v, 0.5)
-121 58 acc += v.length2()
-123 59 print(acc)
-124 60 a = Vec(1.0, 1.0)
-125 61 b = a
-126 62 scale(b, 3.0)
-127 63 print(a.x, b.y)
-128 64 shapes = 0.0
-129 65 for k in range(3):
-130 66 s: Shape = Shape(float(k))
-131 67 if k % 2 == 0:
-132 68 s = Circle(float(k))
-134 69 shapes += total_area(s)
-135 70 print(k, s.area())
-137 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-138 72 xs = [1, 2, 3]
-139 73 w = Vec(7.0, 8.0)
-140 74 print(w.x, w.length2())
-141 75 print(xs[int(w.y)])
+77 31 def scale(v: Vec, k: float) -> None:
+79 32 v.x *= k
+80 33 v.y *= k
+84 36 def total_area(s: Shape) -> float:
+86 37 return s.area()
+91 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
+94 42 d = Vec(bx - ax, by - ay)
+95 43 return d.length2()
+99 46 def depth(n: int) -> int:
+103 47 v = Vec(float(n), 1.0)
+104 48 if n == 0:
+105 49 return int(v.x)
+107 50 return depth(n - 1) + int(v.y)
+111 53 def main() -> None:
+118 54 acc = 0.0
+119 55 for i in range(5):
+120 56 v = Vec(float(i), 2.0)
+121 57 scale(v, 0.5)
+122 58 acc += v.length2()
+124 59 print(acc)
+125 60 a = Vec(1.0, 1.0)
+126 61 b = a
+127 62 scale(b, 3.0)
+128 63 print(a.x, b.y)
+129 64 shapes = 0.0
+130 65 for k in range(3):
+131 66 s: Shape = Shape(float(k))
+132 67 if k % 2 == 0:
+133 68 s = Circle(float(k))
+135 69 shapes += total_area(s)
+136 70 print(k, s.area())
+138 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+139 72 xs = [1, 2, 3]
+140 73 w = Vec(7.0, 8.0)
+141 74 print(w.x, w.length2())
+142 75 print(xs[int(w.y)])

@@ -1,0 +1,25 @@
+// The finalizer check's host: a class whose finalizer allocates on the script heap, which a
+// finalizer may not do (it runs at a collection, where only freeing is allowed).
+module;
+
+export module greedy;
+
+import snakehead;
+
+export namespace greedy {
+
+struct Greedy : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    static void finalize(snakehead::Object* o) noexcept;
+};
+
+}  // namespace greedy
+
+void greedy::Greedy::finalize(snakehead::Object*) noexcept
+{
+    snakehead::str leftover("allocated in a finalizer");   // stops the program (debug builds)
+    (void)leftover;
+}
+
+const snakehead::Descriptor greedy::Greedy::descriptor{"Greedy", nullptr, sizeof(greedy::Greedy), nullptr,
+                                                   &greedy::Greedy::finalize};

@@ -141,7 +141,8 @@ struct Derived : Base {
     }
 };
 const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, sizeof(Derived),
-                                            &snakehead::trace_object<Derived>};
+                                            &snakehead::trace_object<Derived>,
+                                            Base::descriptor.finalize};
 
 // L61: class Cursor:
 struct Cursor : snakehead::Object {

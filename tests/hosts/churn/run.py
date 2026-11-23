@@ -9,6 +9,7 @@ def main() -> None:
         step(s, i)
     print(report(s))
     print("collector ok")
+    print("finalizers ok")
 
 
 if __name__ == "__main__":

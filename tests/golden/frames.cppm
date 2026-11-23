@@ -70,7 +70,8 @@ struct Circle : Shape {
     }
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>};
+                                           &snakehead::trace_object<Circle>,
+                                           Shape::descriptor.finalize};
 
 // L31: def scale(v: Vec, k: float) -> None:
 void scale(Vec* v, double k)

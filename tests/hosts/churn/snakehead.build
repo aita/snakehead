@@ -1,2 +1,4 @@
-"""How the churn test is built: the script and its driver."""
+"""How the churn test is built: the script, its host module (pool) and the driver."""
 build(main="churn_run.cpp")
+sources("pool.cppm")
+stubgen_files("pool.snkstub")

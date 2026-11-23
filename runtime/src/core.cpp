@@ -103,6 +103,11 @@ std::vector<Object*>& rescans()
     return all;
 }
 bool test_mode = false;
+std::vector<Object*>& finalizables()
+{
+    static std::vector<Object*> all;
+    return all;
+}
 std::uint64_t allocated_at_cycle = 0;   // allocated_bytes when the last mark ended
 std::uint64_t allocated_at_step = 0;
 
@@ -186,6 +191,18 @@ void note_rescan(Object* o)
     rescans().push_back(o);
 }
 
+void note_finalizable(Object* o)
+{
+    finalizables().push_back(o);
+}
+
+void finalizer_misuse(const char* what)
+{
+    std::fflush(stdout);
+    std::fprintf(stderr, "fatal: a finalizer %s: it may only free what its object owns outside the heap\n", what);
+    std::abort();
+}
+
 void Tracer::mark(const Object* o)
 {
     if (o == nullptr)
@@ -242,9 +259,6 @@ void sweep()
                 const std::uint64_t bit = std::uint64_t{1} << b;
                 dead &= ~bit;
                 char* cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
-                auto* o = reinterpret_cast<Object*>(cell + ((pg->shifted[w] & bit) != 0 ? sizeof(void*) : 0));
-                if (o->type != nullptr && o->type->finalize != nullptr)
-                    o->type->finalize(o);
                 pg->alloc[w] &= ~bit;
                 pg->shifted[w] &= ~bit;
                 *reinterpret_cast<void**>(cell) = h.free;
@@ -265,9 +279,6 @@ void sweep()
             ++it;
             continue;
         }
-        auto* o = reinterpret_cast<Object*>(it->first + it->second.offset);
-        if (o->type != nullptr && o->type->finalize != nullptr)
-            o->type->finalize(o);
         std::free(reinterpret_cast<void*>(it->first));
         it = all.erase(it);
     }
@@ -280,6 +291,10 @@ void sweep()
 
 void link_root(RootNode* n)
 {
+#if defined(SNAKEHEAD_DEBUG)
+    if (ctx().in_finalizer)
+        finalizer_misuse("makes a Handle");
+#endif
     RootNode& head = root_list();
     n->next = head.next;
     n->prev = &head;
@@ -401,6 +416,19 @@ void finish_mark()
     auto& rs = rescans();
     rs.erase(std::remove_if(rs.begin(), rs.end(), [](Object* o) { return !is_marked(o); }), rs.end());
     c.marking = false;
+    // finalizers, once, at depth 0, before the sweep frees the memory:
+    // only the registry is scanned, so the sweep itself never visits a dead object's type
+    auto& fs = finalizables();
+    std::size_t kept = 0;
+    c.in_finalizer = true;
+    for (Object* o : fs) {
+        if (is_marked(o))
+            fs[kept++] = o;
+        else
+            o->type->finalize(o);
+    }
+    c.in_finalizer = false;
+    fs.resize(kept);
     sweep();
     stats.collections += 1;
     allocated_at_cycle = c.allocated_bytes;
@@ -844,6 +872,10 @@ namespace {
 [[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false)
 {
     Context& c = ctx();
+#if defined(SNAKEHEAD_DEBUG)
+    if (c.in_finalizer)
+        finalizer_misuse("faults");
+#endif
     if (c.fault.pending) {
         // a fault in a cleanup on the way out of another: that one becomes the context
         c.fault.has_context = true;

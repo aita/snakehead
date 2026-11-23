@@ -43,7 +43,7 @@ struct Worse : Oops {
     }
 };
 const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, sizeof(Worse),
-                                          &snakehead::trace_object<Worse>};
+                                          &snakehead::trace_object<Worse>, Oops::descriptor.finalize};
 
 // L16: class Scope:
 struct Scope : snakehead::Object {

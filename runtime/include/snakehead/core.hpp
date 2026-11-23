@@ -445,6 +445,10 @@ struct Context {
     // An incremental mark is under way: stores of references into the heap shade what they
     // store (snakehead::shaded), and new objects start grey.
     bool marking = false;
+    // A finalizer is running: it may only free what its object owns outside the heap (in
+    // debug builds, allocating, faulting, making a Handle or running script code stops the
+    // program).
+    bool in_finalizer = false;
     // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault = false;
@@ -583,6 +587,10 @@ void note_shifted(void* p, std::size_t offset);
 void born_grey(Object* o);
 // An object whose fields change without a barrier (a generator): traced again at a mark's end.
 void note_rescan(Object* o);
+// An object whose type has a finalizer (a host class): finalized once a mark leaves it unreached.
+void note_finalizable(Object* o);
+// A finalizer did what it may not (debug builds): stops the program.
+[[noreturn]] SNAKEHEAD_COLD void finalizer_misuse(const char* what);
 
 SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
 {
@@ -594,6 +602,10 @@ SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
 {
     Context& c = ctx();
+#if defined(SNAKEHEAD_DEBUG)
+    if (c.in_finalizer) [[unlikely]]
+        finalizer_misuse("allocates");
+#endif
     c.allocations += 1;
     c.allocated_bytes += bytes;
     if (bytes <= heap_small) {
@@ -630,6 +642,8 @@ T* make(Args&&... args)
         note_shifted(p, offset);
     if (T::descriptor.rescan)
         note_rescan(o);
+    if (T::descriptor.finalize != nullptr)
+        note_finalizable(o);
     if (ctx().marking) [[unlikely]]
         born_grey(o);
     return o;
@@ -1268,6 +1282,10 @@ template <class F>
 SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
 {
     Recovery r;
+#if defined(SNAKEHEAD_DEBUG)
+    if (ctx().in_finalizer) [[unlikely]]
+        finalizer_misuse("runs script code");
+#endif
     if (setjmp(r.jump) != 0) {
         ctx().fault.pending = false;
         return true;

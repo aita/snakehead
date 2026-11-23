@@ -52,7 +52,8 @@ struct B : A {
         A::trace_fields(t);
     }
 };
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B), &snakehead::trace_object<B>};
+const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B), &snakehead::trace_object<B>,
+                                      A::descriptor.finalize};
 
 // L24: class Later:
 struct Later : snakehead::Object {

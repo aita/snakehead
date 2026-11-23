@@ -469,8 +469,14 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
   let defs = if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else [] in
   (C.DStruct (comment, cn, base, members, Some (def_id m c.cloc))
    :: (if c.value then []
-       else [ C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>};"
-                         cn c.cname base_desc cn cn) ]),
+       else
+         (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
+         let finalize = match c.base with
+           | Some { chost = Some q; _ } -> ", " ^ q ^ "::descriptor.finalize"
+           | Some b when not b.cbuiltin -> ", " ^ Semantic.Names.cpp b.cname ^ "::descriptor.finalize"
+           | _ -> "" in
+         [ C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>%s};"
+                      cn c.cname base_desc cn cn finalize) ]),
    defs)
 
 let lower_const (k : const) : C.decl =

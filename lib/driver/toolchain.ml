@@ -172,20 +172,20 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src 
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the fault report would lose its line *)
-    let debug = if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
+    let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ extra_clang_flags () @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
-    let debug = if t.debug then "-g" :: no_tail_merge else [] in
+    let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ emscripten_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Msvc { cl; env } ->
-    let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
+    let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules = ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     run_exn ~env ~quiet:true cl (msvc_flags @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                  @ [ "/c"; src; "/Fo" ^ obj ])

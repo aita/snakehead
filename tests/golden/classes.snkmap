@@ -21,20 +21,20 @@ file classes.cppm classes.py
 130 56 class Derived(Base):
 136 57 def twice(self) -> int:
 136 58 return self.describe() * 2
-147 61 class Cursor:
-152 65 def move(self, x: int) -> int:
-154 66 self.x += x
-155 67 return self.x
-167 70 def main() -> None:
-173 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-174 72 print(p.x, p.y, p.norm1())
-175 73 b = Box(3)
-176 74 b.items.append(Item(2))
-177 75 b.items.append(Item(5, 0.25))
-178 76 print(b.size, len(b.items), b.items[1], b.opened)
-179 77 s = Shelf(3)
-180 78 print(s.total, s.boxes[2].size)
-181 79 print(Derived(4).twice())
-182 80 c = Cursor()
-183 81 c.move(3)
-184 82 print(c.move(4))
+148 61 class Cursor:
+153 65 def move(self, x: int) -> int:
+155 66 self.x += x
+156 67 return self.x
+168 70 def main() -> None:
+174 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+175 72 print(p.x, p.y, p.norm1())
+176 73 b = Box(3)
+177 74 b.items.append(Item(2))
+178 75 b.items.append(Item(5, 0.25))
+179 76 print(b.size, len(b.items), b.items[1], b.opened)
+180 77 s = Shelf(3)
+181 78 print(s.total, s.boxes[2].size)
+182 79 print(Derived(4).twice())
+183 80 c = Cursor()
+184 81 c.move(3)
+185 82 print(c.move(4))

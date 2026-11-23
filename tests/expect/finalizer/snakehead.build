@@ -1,0 +1,4 @@
+"""The finalizer check: its host module and driver."""
+build(main="greedy_run.cpp")
+sources("greedy.cppm")
+stubgen_files("greedy.snkstub")

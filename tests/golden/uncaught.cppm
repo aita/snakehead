@@ -49,7 +49,8 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>};
+                                           &snakehead::trace_object<Square>,
+                                           Shape::descriptor.finalize};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {

@@ -829,7 +829,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       in
       C.Call (target, List.tl cargs)
     | Ctor c ->
-      let n = Semantic.Names.cpp c.cname in
+      (* a host class by its C++ name (host::Resource) *)
+      let n = match c.chost with Some q -> q | None -> Semantic.Names.cpp c.cname in
       if c.value then C.Braced (Some n, cargs)
       else if Semantic.Escape.is_frame e.loc then begin
         (* in the frame: storage declared first in the body, built in place here *)

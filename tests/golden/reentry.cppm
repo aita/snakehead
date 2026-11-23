@@ -69,6 +69,7 @@ struct Mover : host::Node {
     }
 };
 const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, sizeof(Mover),
-                                          &snakehead::trace_object<Mover>};
+                                          &snakehead::trace_object<Mover>,
+                                          host::Node::descriptor.finalize};
 
 }  // namespace reentry

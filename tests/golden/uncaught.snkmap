@@ -7,23 +7,23 @@ file uncaught.cppm uncaught.py
 40 14 self.name = "square"
 41 15 self.sides = 4
 42 16 self.size = size
-55 19 class Boom(Exception):
-59 20 def __init__(self, code: int) -> None:
-70 25 def inner(n: int) -> int:
-72 26 if n > 2:
-74 27 raise Boom(n)
-77 28 return n
-81 31 def middle(n: int) -> int:
-84 32 try:
-87 33 return inner(n)
-93 35 print("seen", b.code)
-95 36 raise
-97 32 try:
-103 39 def main() -> None:
-106 40 s = Square(3)
-107 41 print(s.name, s.sides, s.size)
-108 42 try:
-111 43 print(middle(1))
-116 44 print(middle(5))
-122 46 print("cleanup")
-124 42 try:
+56 19 class Boom(Exception):
+60 20 def __init__(self, code: int) -> None:
+71 25 def inner(n: int) -> int:
+73 26 if n > 2:
+75 27 raise Boom(n)
+78 28 return n
+82 31 def middle(n: int) -> int:
+85 32 try:
+88 33 return inner(n)
+94 35 print("seen", b.code)
+96 36 raise
+98 32 try:
+104 39 def main() -> None:
+107 40 s = Square(3)
+108 41 print(s.name, s.sides, s.size)
+109 42 try:
+112 43 print(middle(1))
+117 44 print(middle(5))
+123 46 print("cleanup")
+125 42 try:

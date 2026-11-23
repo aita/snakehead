@@ -4,6 +4,8 @@ under CPython) takes a collector step after each step, in the collector's test m
 from dataclasses import dataclass
 from typing import Callable, Iterator
 
+from pool import Resource
+
 
 @dataclass
 class Node:
@@ -64,6 +66,14 @@ class Wide:
     f35: int
 
 
+class Tracked(Resource):
+    """A script class deriving from a host class with a finalizer: it inherits it."""
+
+    def __init__(self, n: int) -> None:
+        super().__init__()
+        self.n = n
+
+
 class State:
     def __init__(self) -> None:
         self.kept: list[Node] = []
@@ -72,6 +82,7 @@ class State:
         self.fns: list[Callable[[int], int]] = []
         self.shapes: list[Shape] = []
         self.wides: list[Wide] = []
+        self.resources: list[Resource] = []
 
 
 def evens(n: int) -> Iterator[int]:
@@ -108,6 +119,10 @@ def step(s: State, i: int) -> None:
         s.kept[0] = s.kept[len(s.kept) - 1]
         s.kept[len(s.kept) - 1] = a
         a.next = Node(i, a.next)
+    held: list[Resource] = [Resource(), Tracked(i)]   # two per step; one step in ten keeps them
+    if i % 10 == 0:
+        s.resources.append(held[0])
+        s.resources.append(held[1])
     if i % 10 == 0 and head is not None:
         s.shapes.append(shapes[1])
         s.wides.append(wide)
@@ -135,4 +150,4 @@ def report(s: State) -> str:
     wides = 0
     for w in s.wides:
         wides += w.f0 + w.f35
-    return f"{len(s.kept)} {chain} {names} {s.total} {f} {areas} {wides}"
+    return f"{len(s.kept)} {chain} {names} {s.total} {f} {areas} {wides} {len(s.resources)}"

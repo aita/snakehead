@@ -56,7 +56,8 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>};
+                                           &snakehead::trace_object<Square>,
+                                           Shape::descriptor.finalize};
 
 // L27: class Labelled(Square):
 struct Labelled : Square {
@@ -78,7 +79,8 @@ struct Labelled : Square {
     }
 };
 const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor, sizeof(Labelled),
-                                             &snakehead::trace_object<Labelled>};
+                                             &snakehead::trace_object<Labelled>,
+                                             Square::descriptor.finalize};
 
 // L39: @dataclass
 // L40: class Point:
