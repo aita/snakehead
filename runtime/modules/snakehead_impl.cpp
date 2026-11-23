@@ -25,6 +25,7 @@ module;
 #include <emscripten.h>
 #elif defined(__linux__)
 #include <dlfcn.h>
+#include <unistd.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN

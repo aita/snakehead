@@ -16,6 +16,7 @@
 #include <emscripten.h>
 #elif defined(__linux__)
 #include <dlfcn.h>
+#include <unistd.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -258,11 +259,20 @@ const std::vector<MapFile>& source_map()
     char exe[MAX_PATH];
     const DWORD n = GetModuleFileNameA(nullptr, exe, MAX_PATH);
     path.assign(exe, n);
+#elif defined(__linux__)
+    char exe[4096];
+    const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe);
+    if (n > 0)
+        path.assign(exe, static_cast<std::size_t>(n));
 #endif
-    const auto dot = path.find_last_of('.');
-    if (path.empty() || dot == std::string::npos)
+    if (path.empty())
         return files;
-    path = path.substr(0, dot) + ".snkmap";
+    // <program>.exe (or <program> without an extension) -> <program>.snkmap
+    const auto slash = path.find_last_of("\\/");
+    const auto dot = path.find_last_of('.');
+    if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
+        path.erase(dot);
+    path += ".snkmap";
     std::FILE* f = nullptr;
 #if defined(_MSC_VER)
     if (fopen_s(&f, path.c_str(), "rb") != 0)

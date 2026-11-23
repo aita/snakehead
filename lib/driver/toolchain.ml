@@ -161,7 +161,9 @@ let msvc ~build_dir ~debug () =
 let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src obj =
   match t.kind with
   | Clang exe ->
-    let debug = if t.debug then [ "-g"; "-gcodeview" ] @ no_tail_merge else [] in
+    (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
+       replace DWARF with nothing, and the fault report would lose its line *)
+    let debug = if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
     run_exn exe (clang_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
