@@ -1,4 +1,4 @@
-// Snakehead runtime, core: the context, the counting allocator, faults.
+// Snakehead runtime, core: the context, the allocator's slow path, faults.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #endif
@@ -48,21 +48,25 @@ namespace snakehead {
 const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException)};
 const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception)};
 
-Context& ctx()
-{
-    static Context context;
-    return context;
-}
+constinit Context context;
 
-void* allocate(std::size_t bytes)
+void* allocate_slow(std::size_t bytes)
 {
-    Context& c = ctx();
-    c.allocations += 1;
-    c.allocated_bytes += bytes;
-    void* p = std::malloc(bytes);
-    if (p == nullptr)
+    if (bytes > heap_small) {
+        void* p = std::malloc(bytes);
+        if (p == nullptr)
+            fault(FaultKind::MemoryError, "out of memory");
+        return p;
+    }
+    // the class's page is full: a new one (the rest of the old one waits for the collector)
+    const std::size_t k = (bytes - 1) / heap_step;
+    char* page = static_cast<char*>(std::malloc(heap_page));
+    if (page == nullptr)
         fault(FaultKind::MemoryError, "out of memory");
-    return p;
+    HeapClass& h = ctx().heap[k];
+    h.cursor = page + (k + 1) * heap_step;
+    h.limit = page + heap_page;
+    return page;
 }
 
 namespace {

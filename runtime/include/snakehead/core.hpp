@@ -368,17 +368,35 @@ struct FaultInfo {
     char text[256] = {};       // the message, when made at the fault
 };
 
+// The script heap. Small objects come from pages of one cell size each (cell sizes in steps of
+// heap_step, up to heap_small bytes); the non-moving collector (step 2) will sweep a page's
+// dead cells into a free list for its class. Larger objects come from malloc.
+inline constexpr std::size_t heap_step = 16;   // also the alignment of every object
+inline constexpr std::size_t heap_small = 256;
+inline constexpr std::size_t heap_classes = heap_small / heap_step;
+inline constexpr std::size_t heap_page = 64 * 1024;
+
+// One size class: the unused cells at the end of its current page.
+struct HeapClass {
+    char* cursor = nullptr;
+    char* limit = nullptr;
+};
+
 struct Context {
     Recovery* recovery = nullptr;    // innermost record
     BaseException* raised = nullptr; // the pending user exception
     FaultInfo fault;                 // the fault being unwound
     std::uint32_t depth = 0;         // calls of recursive functions under way
     std::uint32_t depth_limit = 1000;
-    std::uint64_t allocations = 0;   // counting allocator
+    std::uint64_t allocations = 0;   // objects allocated so far
     std::uint64_t allocated_bytes = 0;
+    HeapClass heap[heap_classes] = {};
 };
 
-Context& ctx();
+// The one runtime context (core.cpp), reached without a call: the allocator's fast path and
+// the recursion guard read it inline.
+extern Context context;
+SNAKEHEAD_INLINE Context& ctx() { return context; }
 
 inline void push_recovery(Recovery* r)
 {
@@ -430,7 +448,28 @@ struct Object {
     const Descriptor* type;
 };
 
-void* allocate(std::size_t bytes);
+// A new page for a size class, or a large object.
+void* allocate_slow(std::size_t bytes);
+
+// Inline: for make<T> the size is a constant, so the class is chosen at compile time and an
+// allocation is a bounds check and a pointer bump.
+SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
+{
+    Context& c = ctx();
+    c.allocations += 1;
+    c.allocated_bytes += bytes;
+    if (bytes <= heap_small) {
+        const std::size_t k = (bytes - 1) / heap_step;   // bytes > 0: the size of an object
+        const std::size_t cell = (k + 1) * heap_step;
+        HeapClass& h = c.heap[k];
+        if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
+            void* p = h.cursor;
+            h.cursor += cell;
+            return p;
+        }
+    }
+    return allocate_slow(bytes);
+}
 
 // `T(args...)` on the script heap.
 template <class T, class... Args>
