@@ -57,6 +57,13 @@ public:
     // s[start:stop], clamped as Python does (the compiler passes 0 and len(s) for
     // omitted bounds)
     str slice(Int start, Int stop) const;
+    // s[start:stop:step] in code points; an omitted bound is nullptr, a zero step a ValueError
+    SNAKEHEAD_INLINE str slice(Bound start, Bound stop, Int step) const
+    {
+        check_step(step);
+        return slice_stepped(start, stop, step);
+    }
+    str slice_stepped(Bound start, Bound stop, Int step) const;
 
     bool contains(const str& part) const;   // part in s
     bool startswith(const str& prefix) const;
@@ -133,6 +140,78 @@ public:
     }
 
     list<str> chars() const;   // for c in s: each code point as a str
+
+    // find, rfind, index, rindex, count, startswith, endswith within s[start:end], with the
+    // positions in code points of the whole string, as CPython adjusts them
+    Int find(const str& part, Bound start, Bound end = nullptr) const;
+    Int rfind(const str& part, Bound start, Bound end = nullptr) const;
+    SNAKEHEAD_INLINE Int index(const str& part, Bound start, Bound end = nullptr) const
+    {
+        const Int i = find(part, start, end);
+        if (i.value() < 0) [[unlikely]]
+            fault(FaultKind::ValueError, "substring not found");
+        return i;
+    }
+    SNAKEHEAD_INLINE Int rindex(const str& part, Bound start, Bound end = nullptr) const
+    {
+        const Int i = rfind(part, start, end);
+        if (i.value() < 0) [[unlikely]]
+            fault(FaultKind::ValueError, "substring not found");
+        return i;
+    }
+    Int count(const str& part, Bound start, Bound end = nullptr) const;
+    bool startswith(const str& prefix, Bound start, Bound end = nullptr) const;
+    bool endswith(const str& suffix, Bound start, Bound end = nullptr) const;
+    // s.startswith((a, b)): any of a tuple's
+    template <class T>
+    bool startswith_any(const T& prefixes) const
+    {
+        return std::apply([&](const auto&... p) { return (startswith(p) || ...); }, prefixes);
+    }
+    template <class T>
+    bool endswith_any(const T& suffixes) const
+    {
+        return std::apply([&](const auto&... p) { return (endswith(p) || ...); }, suffixes);
+    }
+
+    str expandtabs(Int tabsize = 8) const;
+    str removeprefix(const str& prefix) const;
+    str removesuffix(const str& suffix) const;
+    str replace(const str& old, const str& replacement, Int count) const;   // at most count (all if < 0)
+
+    // partition and rpartition: an empty separator is a ValueError
+    SNAKEHEAD_INLINE std::tuple<str, str, str> partition(const str& separator) const
+    {
+        if (separator.view().empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "empty separator");
+        return partition_on(separator, false);
+    }
+    SNAKEHEAD_INLINE std::tuple<str, str, str> rpartition(const str& separator) const
+    {
+        if (separator.view().empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "empty separator");
+        return partition_on(separator, true);
+    }
+    std::tuple<str, str, str> partition_on(const str& separator, bool from_right) const;
+
+    // split(sep, maxsplit), rsplit(...), and split(None, maxsplit) on whitespace; maxsplit < 0
+    // splits everywhere
+    SNAKEHEAD_INLINE list<str> split(const str& separator, Int maxsplit) const
+    {
+        if (separator.view().empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "empty separator");
+        return split_at_most(separator, maxsplit, false);
+    }
+    list<str> rsplit() const { return split_whitespace(-1, true); }
+    SNAKEHEAD_INLINE list<str> rsplit(const str& separator, Int maxsplit = -1) const
+    {
+        if (separator.view().empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "empty separator");
+        return split_at_most(separator, maxsplit, true);
+    }
+    list<str> split_at_most(const str& separator, Int maxsplit, bool from_right) const;
+    list<str> split_whitespace(Int maxsplit, bool from_right = false) const;
+    list<str> splitlines(bool keepends = false) const;
 
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
@@ -221,11 +300,44 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 str chr_unchecked(std::int64_t code);
 
 // f"{x:spec}": Python's format-spec mini-language, for a spec the compiler has checked
-// ([[fill]align][sign][#][0][width][,|_][.precision][type]).
+// ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
 str format_int(Int v, const char* spec);
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
 str format_bool(bool v, const char* spec);   // as an int, as bool.__format__ does with a spec
+// f"{x:{w}.{p}f}": a spec made when the program runs, checked then as CPython checks it
+// (ValueError with its message); an empty one formats as str() does.
+namespace detail {
+// why CPython rejects the spec for a value of this kind ('i' int, 'f' float, 's' str), or
+// an empty string
+std::string spec_problem(char kind, std::string_view spec);
+}
+SNAKEHEAD_INLINE void check_spec(char kind, const str& spec)
+{
+    const std::string why = detail::spec_problem(kind, spec.view());
+    if (!why.empty()) [[unlikely]]
+        fault_message(FaultKind::ValueError, why.data(), why.size());
+}
+SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
+{
+    check_spec('i', spec);
+    return format_int(v, spec.text().c_str());
+}
+SNAKEHEAD_INLINE str format_float(double v, const str& spec)
+{
+    check_spec('f', spec);
+    return format_float(v, spec.text().c_str());
+}
+SNAKEHEAD_INLINE str format_str(const str& s, const str& spec)
+{
+    check_spec('s', spec);
+    return format_str(s, spec.text().c_str());
+}
+SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
+{
+    check_spec('i', spec);
+    return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.text().c_str());
+}
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {
@@ -249,7 +361,9 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
     return value;
 }
 
-// Dict keys and set elements: int, str, bool.
+// Dict keys and set elements: int, float, str, bool, and tuples of them. Their order is
+// insertion order (a set is walked only through sorted()), so the hash needs only to agree
+// with equality.
 inline std::uint64_t hash_key(Int v)
 {
     auto x = static_cast<std::uint64_t>(v.value());   // splitmix64's finaliser
@@ -262,6 +376,68 @@ std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
 inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+
+// A float: -0.0 and 0.0 are one key, hashed alike. A nan equals nothing, and CPython finds
+// one only as the same float object, which compiled code cannot tell: check_key faults.
+inline std::uint64_t hash_key(double v)
+{
+    if (v == 0.0)
+        v = 0.0;
+    std::uint64_t bits;
+    std::memcpy(&bits, &v, sizeof bits);
+    return hash_key(Int(static_cast<std::int64_t>(bits)));
+}
+inline bool key_equal(double a, double b) { return a == b; }
+
+// A tuple: its elements' hashes combined, its elements compared in turn.
+inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return hash_key(Int(static_cast<std::int64_t>(h * 31 + x))); }
+template <class A, class B>
+std::uint64_t hash_key(const std::pair<A, B>& p)
+{
+    return hash_combine(hash_key(p.first), hash_key(p.second));
+}
+template <class... Ts>
+std::uint64_t hash_key(const std::tuple<Ts...>& t)
+{
+    std::uint64_t h = 0;
+    std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs))), ...); }, t);
+    return h;
+}
+template <class A, class B>
+bool key_equal(const std::pair<A, B>& a, const std::pair<A, B>& b)
+{
+    return key_equal(a.first, b.first) && key_equal(a.second, b.second);
+}
+template <class... Ts>
+bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
+{
+    return [&]<std::size_t... I>(std::index_sequence<I...>) {
+        return (key_equal(std::get<I>(a), std::get<I>(b)) && ...);
+    }(std::index_sequence_for<Ts...>{});
+}
+
+// A key or element about to be looked up or stored: a nan (alone or in a tuple) is a ValueError
+// fault. Inlined into the generated function, so that the fault is reported at its line.
+template <class K>
+SNAKEHEAD_INLINE void check_key(const K&)
+{
+}
+SNAKEHEAD_INLINE void check_key(double v)
+{
+    if (v != v) [[unlikely]]
+        fault(FaultKind::ValueError, "a nan as a dict key or set element (CPython finds one only as the same float object)");
+}
+template <class A, class B>
+SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p)
+{
+    check_key(p.first);
+    check_key(p.second);
+}
+template <class... Ts>
+SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t)
+{
+    std::apply([](const auto&... xs) { (check_key(xs), ...); }, t);
+}
 
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);

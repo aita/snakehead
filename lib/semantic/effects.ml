@@ -32,6 +32,11 @@ let callee_faults = function
   | Builtin (RuntimeFn (_, faults, _)) -> faults
   | Builtin _ -> false
 
+(* The block analyses, for a comprehension inside an expression (set below). *)
+let block_raises_ref : (stmt list -> cls list) ref = ref (fun _ -> [])
+let block_faults_ref : (stmt list -> bool) ref = ref (fun _ -> false)
+let block_unsafe_ref : (stmt list -> unsafe option) ref = ref (fun _ -> None)
+
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
   match e.e with
@@ -43,6 +48,7 @@ let rec expr_raises (e : expr) =
   | IfExp (a, b, c) -> sub [ a; b; c ]
   | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue (c, xs) -> sub (c :: xs)   (* a function value raises no user exception (checked) *)
+  | Comp (b, _) -> !block_raises_ref b
   | _ -> []
 
 (* A divisor known not to be zero (a constant). *)
@@ -70,6 +76,7 @@ let rec expr_faults (e : expr) =
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue _ -> true   (* whatever function it holds may fault *)
+  | Comp (b, _) -> !block_faults_ref b
   | _ -> false
 
 (* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
@@ -124,6 +131,8 @@ and stmt_faults (s : stmt) =
   | BaseInit (m, _, _) -> m.mfaults
   | _ -> false
 
+let () = block_raises_ref := block_raises; block_faults_ref := block_faults
+
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
 let rec reject_broad_handlers body =
   List.iter (fun (s : stmt) ->
@@ -171,7 +180,8 @@ let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) m.munsafe)
     (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) m.moverrides))
 
-let str_or_list (e : expr) = match e.ty with TStr -> Some "allocates a str" | TList _ -> Some "allocates a list" | _ -> None
+let str_or_list (e : expr) =
+  match e.ty with TStr | TTuple _ -> Some "allocates a str" | TList _ -> Some "allocates a list" | _ -> None
 
 let builtin_unsafe b (e : expr) (xs : expr list) =
   match b with
@@ -188,6 +198,8 @@ let builtin_unsafe b (e : expr) (xs : expr list) =
   | BMethod (("insert" | "extend"), _, _) -> Some "grows a list, which can allocate"
   | BMethod ("copy", _, _) -> Some "allocates a list"
   | BMethod ("sort", _, _) -> Some "sorts a list, which can allocate (a stable sort's buffer)"
+  | BMethod ("sort_by", _, _) -> Some "sorts a list by a key, which allocates the keys"
+  | BMethod ("set_slice", _, _) -> Some "replaces part of a list, which can allocate"
   | RuntimeFn (_, _, why) -> why
   | BMethod (_, _, _) -> ( match xs with { ty = TStr; _ } :: _ -> str_or_list e | _ -> None)
   | _ -> None
@@ -230,6 +242,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | Closure _ -> here (Some "makes a function value, which allocates")
   | FuncRef _ -> here (Some "makes a function value, which allocates")
   | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
+  | Comp (b, _) -> !block_unsafe_ref b
   | _ -> None
 
 (* x op= y on a str or a set makes a new one *)
@@ -256,6 +269,8 @@ and stmt_unsafe (s : stmt) =
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) -> meth_unsafe s.sloc m
       | _ -> None))
+
+let () = block_unsafe_ref := block_unsafe
 
 (* The @realtime claims: each claimed function (and every override of a claimed
    method, which a call may dispatch to) must have no unsafe site. *)

@@ -1,4 +1,4 @@
-# error: 6:18: dict keys must be int, str, bool or an Enum yet
+# error: 6:18: dict keys must be int, float, str, bool, an Enum or a tuple of them yet
 from snakehead import i32
 
 

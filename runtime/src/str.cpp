@@ -201,6 +201,38 @@ str str::slice(Int start, Int stop) const
     return str(t.substr(from, offset_of(t, n, b) - from));
 }
 
+str str::slice_stepped(Bound start, Bound stop, Int step) const
+{
+    const std::int64_t n = size().value();
+    const SliceRange r = slice_range(start, stop, step, n);
+    const std::string_view t = view();
+    if (r.count == 0)
+        return str(std::string_view());
+    if (r.step == 1) {
+        const std::size_t from = offset_of(t, n, r.start);
+        return str(t.substr(from, offset_of(t, n, r.start + r.count) - from));
+    }
+    std::string out;
+    if (all_ascii()) {
+        out.reserve(static_cast<std::size_t>(r.count));
+        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+            out += t[static_cast<std::size_t>(i)];
+        return str(std::move(out));
+    }
+    // where each code point starts, and the end
+    std::vector<std::size_t> at;
+    at.reserve(static_cast<std::size_t>(n) + 1);
+    for (std::size_t b = 0; b < t.size(); ++b)
+        if (!continuation(t[b]))
+            at.push_back(b);
+    at.push_back(t.size());
+    for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
+        const auto c = static_cast<std::size_t>(i);
+        out.append(t.substr(at[c], at[c + 1] - at[c]));
+    }
+    return str(std::move(out));
+}
+
 bool str::contains(const str& part) const { return view().find(part.view()) != std::string_view::npos; }
 bool str::startswith(const str& prefix) const { return view().starts_with(prefix.view()); }
 bool str::endswith(const str& suffix) const { return view().ends_with(suffix.view()); }
@@ -721,6 +753,286 @@ Int str::rfind(const str& part) const
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
+namespace {
+// CPython's ADJUST_INDICES: the bounds of s[start:end] in code points (start may be past the end)
+void adjust(Bound start, Bound end, std::int64_t n, std::int64_t& a, std::int64_t& b)
+{
+    a = start.given ? start.value : 0;
+    b = end.given ? end.value : n;
+    if (b > n)
+        b = n;
+    else if (b < 0) {
+        b += n;
+        if (b < 0)
+            b = 0;
+    }
+    if (a < 0) {
+        a += n;
+        if (a < 0)
+            a = 0;
+    }
+}
+
+bool line_break(char32_t c)
+{
+    return c == '\n' || c == '\r' || c == 0x0B || c == 0x0C || c == 0x1C || c == 0x1D || c == 0x1E || c == 0x85 ||
+           c == 0x2028 || c == 0x2029;
+}
+}  // namespace
+
+Int str::find(const str& part, Bound start, Bound end) const
+{
+    const std::int64_t n = size().value();
+    std::int64_t a, b;
+    adjust(start, end, n, a, b);
+    if (a > n || b - a < part.size().value())
+        return -1;
+    const std::string_view t = view();
+    const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
+    const std::size_t at = t.substr(from, to - from).find(part.view());
+    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+}
+
+Int str::rfind(const str& part, Bound start, Bound end) const
+{
+    const std::int64_t n = size().value();
+    std::int64_t a, b;
+    adjust(start, end, n, a, b);
+    if (a > n || b - a < part.size().value())
+        return -1;
+    const std::string_view t = view();
+    const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
+    const std::size_t at = t.substr(from, to - from).rfind(part.view());
+    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+}
+
+Int str::count(const str& part, Bound start, Bound end) const
+{
+    const std::int64_t n = size().value();
+    std::int64_t a, b;
+    adjust(start, end, n, a, b);
+    if (a > n || b < a)
+        return 0;
+    if (part.view().empty())
+        return b - a + 1;
+    const std::string_view t = view();
+    const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
+    const std::string_view w = t.substr(from, to - from), p = part.view();
+    std::int64_t k = 0;
+    for (std::size_t at = w.find(p); at != std::string_view::npos; at = w.find(p, at + p.size()))
+        ++k;
+    return k;
+}
+
+bool str::startswith(const str& prefix, Bound start, Bound end) const
+{
+    const std::int64_t n = size().value();
+    std::int64_t a, b;
+    adjust(start, end, n, a, b);
+    if (b - prefix.size().value() < a)
+        return false;
+    const std::string_view t = view();
+    const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
+    return t.substr(from, to - from).starts_with(prefix.view());
+}
+
+bool str::endswith(const str& suffix, Bound start, Bound end) const
+{
+    const std::int64_t n = size().value();
+    std::int64_t a, b;
+    adjust(start, end, n, a, b);
+    if (b - suffix.size().value() < a)
+        return false;
+    const std::string_view t = view();
+    const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
+    return t.substr(from, to - from).ends_with(suffix.view());
+}
+
+str str::expandtabs(Int tabsize) const
+{
+    const std::string_view t = view();
+    std::string out;
+    std::int64_t column = 0;
+    for (std::size_t at = 0; at < t.size();) {
+        const std::size_t start = at;
+        const char32_t c = decode(t, at);
+        if (c == '\t') {
+            if (tabsize.value() > 0) {
+                const std::int64_t pad = tabsize.value() - column % tabsize.value();
+                out.append(static_cast<std::size_t>(pad), ' ');
+                column += pad;
+            }
+        } else {
+            out += t.substr(start, at - start);
+            column = (c == '\n' || c == '\r') ? 0 : column + 1;
+        }
+    }
+    return str(std::move(out));
+}
+
+str str::removeprefix(const str& prefix) const
+{
+    return view().starts_with(prefix.view()) ? str(view().substr(prefix.view().size())) : *this;
+}
+
+str str::removesuffix(const str& suffix) const
+{
+    return !suffix.view().empty() && view().ends_with(suffix.view()) ? str(view().substr(0, view().size() - suffix.view().size()))
+                                                                    : *this;
+}
+
+str str::replace(const str& old, const str& replacement, Int count) const
+{
+    if (count.value() < 0)
+        return replace(old, replacement);
+    const std::string_view t = view(), o = old.view(), r = replacement.view();
+    std::string out;
+    std::int64_t left = count.value();
+    if (o.empty()) {   // "ab".replace("", "-", 2) is "-a-b"
+        std::size_t at = 0;
+        while (at < t.size() && left > 0) {
+            out += r;
+            --left;
+            const std::size_t start = at;
+            decode(t, at);
+            out += t.substr(start, at - start);
+        }
+        if (at == t.size() && left > 0)
+            out += r;
+        out += t.substr(at);
+        return str(std::move(out));
+    }
+    std::size_t from = 0;
+    for (std::size_t at = t.find(o); at != std::string_view::npos && left > 0; at = t.find(o, from), --left) {
+        out += t.substr(from, at - from);
+        out += r;
+        from = at + o.size();
+    }
+    out += t.substr(from);
+    return str(std::move(out));
+}
+
+std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
+{
+    const std::string_view t = view(), s = separator.view();
+    const std::size_t at = from_right ? t.rfind(s) : t.find(s);
+    if (at == std::string_view::npos)
+        return from_right ? std::tuple<str, str, str>{str(""), str(""), *this} : std::tuple<str, str, str>{*this, str(""), str("")};
+    return {str(t.substr(0, at)), separator, str(t.substr(at + s.size()))};
+}
+
+list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right) const
+{
+    const std::string_view t = view(), s = separator.view();
+    std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
+    std::vector<std::string_view> parts;
+    if (!from_right) {
+        std::size_t from = 0;
+        for (std::size_t at = t.find(s); at != std::string_view::npos && left > 0; at = t.find(s, from), --left) {
+            parts.push_back(t.substr(from, at - from));
+            from = at + s.size();
+        }
+        parts.push_back(t.substr(from));
+    } else {
+        std::size_t to = t.size();
+        while (left > 0 && to >= s.size()) {
+            const std::size_t at = t.substr(0, to).rfind(s);
+            if (at == std::string_view::npos)
+                break;
+            parts.push_back(t.substr(at + s.size(), to - at - s.size()));
+            to = at;
+            --left;
+        }
+        parts.push_back(t.substr(0, to));
+        std::reverse(parts.begin(), parts.end());
+    }
+    list<str> out;
+    for (const auto& p : parts)
+        out.append(str(p));
+    return out;
+}
+
+list<str> str::split_whitespace(Int maxsplit, bool from_right) const
+{
+    const std::string_view t = view();
+    std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
+    // the code points with their byte offsets
+    std::vector<std::size_t> at;
+    std::vector<bool> space;
+    for (std::size_t b = 0; b < t.size();) {
+        at.push_back(b);
+        space.push_back(is_space(decode(t, b)));
+    }
+    at.push_back(t.size());
+    const auto n = static_cast<std::int64_t>(space.size());
+    std::vector<std::string_view> parts;
+    auto piece = [&](std::int64_t i, std::int64_t j) {
+        return t.substr(at[static_cast<std::size_t>(i)], at[static_cast<std::size_t>(j)] - at[static_cast<std::size_t>(i)]);
+    };
+    if (!from_right) {
+        std::int64_t i = 0;
+        while (true) {
+            while (i < n && space[static_cast<std::size_t>(i)])
+                ++i;
+            if (i == n)
+                break;
+            if (left == 0) {   // the rest, its trailing whitespace kept
+                parts.push_back(piece(i, n));
+                break;
+            }
+            std::int64_t j = i;
+            while (j < n && !space[static_cast<std::size_t>(j)])
+                ++j;
+            parts.push_back(piece(i, j));
+            --left;
+            i = j;
+        }
+    } else {
+        std::int64_t j = n;
+        while (true) {
+            while (j > 0 && space[static_cast<std::size_t>(j - 1)])
+                --j;
+            if (j == 0)
+                break;
+            if (left == 0) {
+                parts.push_back(piece(0, j));
+                break;
+            }
+            std::int64_t i = j;
+            while (i > 0 && !space[static_cast<std::size_t>(i - 1)])
+                --i;
+            parts.push_back(piece(i, j));
+            --left;
+            j = i;
+        }
+        std::reverse(parts.begin(), parts.end());
+    }
+    list<str> out;
+    for (const auto& p : parts)
+        out.append(str(p));
+    return out;
+}
+
+list<str> str::splitlines(bool keepends) const
+{
+    const std::string_view t = view();
+    list<str> out;
+    std::size_t start = 0;
+    for (std::size_t at = 0; at < t.size();) {
+        const std::size_t here = at;
+        const char32_t c = decode(t, at);
+        if (!line_break(c))
+            continue;
+        if (c == '\r' && at < t.size() && t[at] == '\n')
+            ++at;   // \r\n is one break
+        out.append(str(t.substr(start, (keepends ? at : here) - start)));
+        start = at;
+    }
+    if (start < t.size())
+        out.append(str(t.substr(start)));
+    return out;
+}
+
 list<str> str::chars() const
 {
     list<str> out;
@@ -741,6 +1053,7 @@ struct Spec {
     std::string fill = " ";
     char align = 0;
     char sign = '-';
+    bool no_neg_0 = false;   // z
     bool alt = false;
     bool zero = false;
     std::int64_t width = -1;
@@ -768,6 +1081,10 @@ Spec parse_spec(std::string_view s)
     }
     if (i < s.size() && (s[i] == '+' || s[i] == '-' || s[i] == ' '))
         p.sign = s[i++];
+    if (i < s.size() && s[i] == 'z') {
+        p.no_neg_0 = true;
+        ++i;
+    }
     if (i < s.size() && s[i] == '#') {
         p.alt = true;
         ++i;
@@ -798,16 +1115,76 @@ Spec parse_spec(std::string_view s)
     return p;
 }
 
-// separators every `size` digits of an integer part, from the right
-std::string grouped(const std::string& digits, char sep, int size)
+// separators every `size` digits of an integer part, from the right; with zero padding
+// (min_width > 0) zeros are grouped in front until the part is at least that wide, as
+// CPython's _PyUnicode_InsertThousandsGrouping does (never starting with a separator)
+std::string grouped(const std::string& digits, char sep, int size, std::int64_t min_width = 0)
 {
-    std::string out;
-    const auto n = static_cast<std::int64_t>(digits.size());
-    for (std::int64_t i = 0; i < n; ++i) {
-        if (i > 0 && (n - i) % size == 0)
+    std::string out;   // built from the right, reversed at the end
+    std::int64_t remaining = static_cast<std::int64_t>(digits.size());
+    bool first = true;
+    for (;;) {
+        const std::int64_t l = (std::min<std::int64_t>)(size, (std::max<std::int64_t>)((std::max)(remaining, min_width), 1));
+        const std::int64_t zeros = (std::max<std::int64_t>)(0, l - remaining);
+        const std::int64_t chars = (std::max<std::int64_t>)(0, (std::min)(remaining, l));
+        if (!first)
             out += sep;
-        out += digits[static_cast<std::size_t>(i)];
+        for (std::int64_t k = 0; k < chars; ++k)
+            out += digits[static_cast<std::size_t>(remaining - 1 - k)];
+        out.append(static_cast<std::size_t>(zeros), '0');
+        first = false;
+        remaining -= chars;
+        min_width -= l;
+        if (remaining <= 0 && min_width <= 0)
+            break;
+        min_width -= 1;
     }
+    std::reverse(out.begin(), out.end());
+    return out;
+}
+
+// the width the integer part fills when zeros pad a grouped number (0 when they do not)
+std::int64_t zero_group_width(const Spec& p, std::int64_t others)
+{
+    return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
+}
+
+// a float in 'g' form with p significant digits: CPython's rules for switching to e notation
+// (with none_type, those of a spec with a precision and no type); # keeps trailing zeros
+// and the point
+std::string g_form(double a, int p, bool alt, bool none_type)
+{
+    char buf[512];
+    auto r = std::to_chars(buf, buf + sizeof buf, a, std::chars_format::scientific, p - 1);
+    const std::string s(buf, r.ptr);   // "d.ddde+XX"
+    const auto e_at = s.find('e');
+    const int exponent = std::atoi(s.c_str() + e_at + 1);
+    std::string digits = s.substr(0, e_at);
+    digits.erase(std::remove(digits.begin(), digits.end(), '.'), digits.end());
+    const int decpt = exponent + 1;
+    if (!alt)
+        while (digits.size() > 1 && digits.back() == '0')
+            digits.pop_back();
+    const bool use_exp = decpt <= -4 || decpt > (none_type ? p - 1 : p);
+    std::string out;
+    if (use_exp) {
+        out = digits.substr(0, 1);
+        if (digits.size() > 1 || alt)
+            out += "." + digits.substr(1);
+        char ebuf[8];
+        std::snprintf(ebuf, sizeof ebuf, "e%c%02d", exponent < 0 ? '-' : '+', std::abs(exponent));
+        out += ebuf;
+    } else if (decpt <= 0) {
+        out = "0." + std::string(static_cast<std::size_t>(-decpt), '0') + digits;
+    } else if (static_cast<std::size_t>(decpt) >= digits.size()) {
+        out = digits + std::string(static_cast<std::size_t>(decpt) - digits.size(), '0');
+        if (alt)
+            out += ".";
+    } else {
+        out = digits.substr(0, static_cast<std::size_t>(decpt)) + "." + digits.substr(static_cast<std::size_t>(decpt));
+    }
+    if (none_type && out.find_first_of(".e") == std::string::npos)
+        out += ".0";
     return out;
 }
 
@@ -843,7 +1220,7 @@ std::string sign_of(const Spec& p, bool negative)
 str format_float(double v, const char* spec_text)
 {
     const Spec p = parse_spec(spec_text);
-    const bool negative = std::signbit(v) && !std::isnan(v);
+    bool negative = std::signbit(v) && !std::isnan(v);
     double a = std::fabs(v);
     std::string body;
     const bool upper = p.type == 'E' || p.type == 'F' || p.type == 'G';
@@ -861,31 +1238,40 @@ str format_float(double v, const char* spec_text)
         case 'f':
         case 'F':
             body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
+            if (p.alt && body.find('.') == std::string::npos)
+                body += ".";
             break;
         case 'e':
         case 'E':
             body = chars(std::chars_format::scientific, static_cast<int>(p.precision < 0 ? 6 : p.precision));
+            if (p.alt && body.find('.') == std::string::npos)
+                body.insert(1, ".");
             break;
         case '%':
             a *= 100.0;
-            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision)) + "%";
+            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
+            if (p.alt && body.find('.') == std::string::npos)
+                body += ".";
+            body += "%";
             break;
         case 'g':
         case 'G':
-        case 'n': {
-            const int prec = static_cast<int>(p.precision < 0 ? 6 : (p.precision == 0 ? 1 : p.precision));
-            body = chars(std::chars_format::general, prec);
+        case 'n':
+            body = g_form(a, static_cast<int>(p.precision < 0 ? 6 : (p.precision == 0 ? 1 : p.precision)), p.alt, false);
             break;
-        }
         default:
-            if (p.precision < 0) {   // as str() writes it
+            if (p.precision < 0) {   // as str() writes it; # puts a point in e notation
                 body = to_text(a);
+                if (p.alt && body.find('.') == std::string::npos)
+                    body.insert(body.find('e') == std::string::npos ? body.size() : 1, ".");
             } else {   // like g, with at least one digit after the point when not in e notation
-                body = chars(std::chars_format::general, static_cast<int>(p.precision == 0 ? 1 : p.precision));
-                if (body.find_first_of(".e") == std::string::npos)
-                    body += ".0";
+                body = g_form(a, static_cast<int>(p.precision == 0 ? 1 : p.precision), p.alt, true);
             }
         }
+        // z: a negative value that rounds to zero loses its sign
+        if (p.no_neg_0 && negative &&
+            body.substr(0, body.find_first_of("eE")).find_first_not_of("0.%") == std::string::npos)
+            negative = false;
     }
     if (upper)
         for (char& c : body)
@@ -893,7 +1279,9 @@ str format_float(double v, const char* spec_text)
     if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
         const std::size_t end = body.find_first_of(".eE%");
         const std::string digits = body.substr(0, end);
-        body = grouped(digits, p.group, 3) + (end == std::string::npos ? "" : body.substr(end));
+        const std::string rest = end == std::string::npos ? "" : body.substr(end);
+        const std::string sign = sign_of(p, negative);
+        body = grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) + rest;
     }
     return str(padded(p, sign_of(p, negative), body, '>'));
 }
@@ -918,12 +1306,13 @@ str format_int(Int v, const char* spec_text)
         digits.insert(digits.begin(), static_cast<char>(d < 10 ? '0' + d : (p.type == 'X' ? 'A' : 'a') + d - 10));
         m /= static_cast<std::uint64_t>(base);
     } while (m != 0);
-    if (p.group)
-        digits = grouped(digits, p.group, base == 10 ? 3 : 4);
     std::string prefix;
     if (p.alt && base != 10)
         prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
-    return str(padded(p, sign_of(p, negative) + prefix, digits, '>'));
+    const std::string sign = sign_of(p, negative) + prefix;
+    if (p.group)
+        digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
+    return str(padded(p, sign, digits, '>'));
 }
 
 str format_str(const str& s, const char* spec_text)
@@ -937,6 +1326,91 @@ str format_bool(bool v, const char* spec_text)
 {
     return format_int(v ? 1 : 0, spec_text);
 }
+
+namespace detail {
+
+// The checks the compiler makes of a literal spec (format_spec_error in check.ml), with
+// CPython's messages, for a spec made when the program runs.
+std::string spec_problem(char kind, std::string_view s)
+{
+    const char* type_name = kind == 'i' ? "int" : kind == 'f' ? "float" : "str";
+    const std::size_t n = s.size();
+    std::size_t i = 0;
+    auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
+    char align = 0;
+    if (n > 0) {
+        std::size_t after = 0;
+        decode(s, after);
+        if (after < n && is_align(s[after])) {
+            align = s[after];
+            i = after + 1;
+        } else if (is_align(s[0])) {
+            align = s[0];
+            i = 1;
+        }
+    }
+    auto take = [&](auto pred) -> char { return i < n && pred(s[i]) ? s[i++] : 0; };
+    const char sign = take([](char c) { return c == '+' || c == '-' || c == ' '; });
+    const bool z = take([](char c) { return c == 'z'; }) != 0;
+    const bool alt = take([](char c) { return c == '#'; }) != 0;
+    const bool zero = take([](char c) { return c == '0'; }) != 0;
+    while (i < n && ascii_digit(s[i]))
+        ++i;
+    const char group = take([](char c) { return c == ',' || c == '_'; });
+    bool precision = false;
+    if (take([](char c) { return c == '.'; })) {
+        const std::size_t start = i;
+        while (i < n && ascii_digit(s[i]))
+            ++i;
+        if (i == start)
+            return "Format specifier missing precision";
+        precision = true;
+    }
+    const char type = i < n ? s[i++] : 0;
+    if (i < n)
+        return "Invalid format specifier '" + std::string(s) + "' for object of type '" + type_name + "'";
+    auto unknown = [&] { return std::string("Unknown format code '") + type + "' for object of type '" + type_name + "'"; };
+    const std::string_view int_types = "bcdoxXn", float_types = "eEfFgGn%";
+    if (kind == 's') {
+        if (type != 0 && type != 's')
+            return unknown();
+        if (sign)
+            return "Sign not allowed in string format specifier";
+        if (z)
+            return "Negative zero coercion (z) not allowed in format specifier";
+        if (alt)
+            return "Alternate form (#) not allowed in string format specifier";
+        if (group)
+            return std::string("Cannot specify '") + group + "' with 's'.";
+        if (zero || align == '=')
+            return "'=' alignment not allowed in string format specifier";
+        return "";
+    }
+    if (kind == 'f') {
+        if (type != 0 && float_types.find(type) == std::string_view::npos)
+            return unknown();
+        if (type == 'n' && group)
+            return std::string("Cannot specify '") + group + "' with 'n'.";
+        return "";
+    }
+    if (type != 0 && int_types.find(type) == std::string_view::npos && float_types.find(type) == std::string_view::npos)
+        return unknown();
+    if (type != 0 && float_types.find(type) != std::string_view::npos && type != 'n')
+        return "";   // the int as a float
+    if (z)
+        return "Negative zero coercion (z) not allowed in integer format specifier";
+    if (precision)
+        return "Precision not allowed in integer format specifier";
+    if (type == 'c' && (sign || alt))
+        return std::string(sign ? "Sign" : "Alternate form (#)") + " not allowed with integer format specifier 'c'";
+    if ((type == 'c' || type == 'n') && group)
+        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
+    if ((type == 'b' || type == 'o' || type == 'x' || type == 'X') && group == ',')
+        return std::string("Cannot specify ',' with '") + type + "'.";
+    return "";
+}
+
+}  // namespace detail
 
 namespace detail {
 

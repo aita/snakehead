@@ -1,5 +1,6 @@
 // snakehead::dict<K, V> and snakehead::set<T>: handles to tables on the script heap, as
-// list<T> is to a list. Keys and elements are Int, str or bool.
+// list<T> is to a list. Keys and elements are Int, double, str, bool, an Enum, or a tuple of
+// them (a nan faults: check_key).
 //
 // A dict keeps insertion order, as CPython's does, and iterating over one that
 // gains or loses a key faults as CPython raises RuntimeError. A set is never
@@ -153,8 +154,10 @@ public:
     dict() : o_(make<DictObject<K, V>>()) {}
     dict(std::initializer_list<std::pair<K, V>> items) : dict()
     {
-        for (const auto& [key, value] : items)
+        for (const auto& [key, value] : items) {
+            check_key(key);
             o_->table.insert(key, value);
+        }
     }
 
     Int size() const { return o_->table.used; }
@@ -163,6 +166,7 @@ public:
     // insertion of a new key.
     SNAKEHEAD_INLINE V& operator[](const K& key) const
     {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -170,11 +174,20 @@ public:
     }
 
     // d[key] = value
-    void set(const K& key, V value) const { o_->table.insert(key, std::move(value)); }
-    bool contains(const K& key) const { return o_->table.find(key) >= 0; }
-
-    V get(const K& key, V otherwise) const
+    SNAKEHEAD_INLINE void set(const K& key, V value) const
     {
+        check_key(key);
+        o_->table.insert(key, std::move(value));
+    }
+    SNAKEHEAD_INLINE bool contains(const K& key) const
+    {
+        check_key(key);
+        return o_->table.find(key) >= 0;
+    }
+
+    SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
+    {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
@@ -182,13 +195,15 @@ public:
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
         return take(at);
     }
-    V pop(const K& key, V otherwise) const
+    SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
@@ -196,6 +211,7 @@ public:
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -204,8 +220,9 @@ public:
 
     void clear() const { o_->table.clear(); }
 
-    V setdefault(const K& key, V otherwise) const
+    SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
+        check_key(key);
         const std::int64_t at = o_->table.find(key);
         if (at >= 0)
             return o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -338,20 +355,30 @@ public:
     }
 
     Int size() const { return o_->table.used; }
-    bool contains(const T& item) const { return o_->table.find(item) >= 0; }
-    void add(T item) const { o_->table.insert(item, {}); }
+    SNAKEHEAD_INLINE bool contains(const T& item) const
+    {
+        check_key(item);
+        return o_->table.find(item) >= 0;
+    }
+    SNAKEHEAD_INLINE void add(T item) const
+    {
+        check_key(item);
+        o_->table.insert(item, {});
+    }
 
     // s.remove(item): a KeyError fault when absent
     SNAKEHEAD_INLINE void remove(const T& item) const
     {
+        check_key(item);
         const std::int64_t at = o_->table.find(item);
         if (at < 0) [[unlikely]]
             detail::fault_key(item);
         o_->table.remove_at(at);
     }
 
-    void discard(const T& item) const
+    SNAKEHEAD_INLINE void discard(const T& item) const
     {
+        check_key(item);
         const std::int64_t at = o_->table.find(item);
         if (at >= 0)
             o_->table.remove_at(at);

@@ -1,0 +1,2 @@
+noisy: realtime
+main: may fault; not realtime: line 20 allocates a str

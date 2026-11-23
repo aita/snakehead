@@ -33,7 +33,7 @@ type menv = {
    when the element type is known), the element type expected, its name and place. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict ];
+  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;
@@ -161,7 +161,12 @@ let rec has_dataclass = function
   | _ -> false
 
 (* What can be a dict key or a set element yet. *)
-let hashable = function TInt | TStr | TBool | TEnum _ -> true | _ -> false
+(* Dict keys and set elements: CPython's equality is what the runtime compares (a float nan,
+   which CPython finds only as the same object, faults). A tuple of them too, not nested. *)
+let hashable = function
+  | TInt | TFloat | TStr | TBool | TEnum _ -> true
+  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) ts
+  | _ -> false
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -207,11 +212,11 @@ let rec ann_ty menv (e : A.expr) : ty =
     union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
-    if not (hashable_decl kt) then error k.loc "dict keys must be int, str, bool or an Enum yet";
+    if not (hashable_decl kt) then error k.loc "dict keys must be int, float, str, bool, an Enum or a tuple of them yet";
     TDict (kt, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "set"; _ }, t) ->
     let et = ann_ty menv t in
-    if not (hashable_decl et) then error t.loc "set elements must be int, str, bool or an Enum yet";
+    if not (hashable_decl et) then error t.loc "set elements must be int, float, str, bool, an Enum or a tuple of them yet";
     TSet et
   | A.Subscript ({ desc = A.Name ("dict" | "set"); _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | A.Attribute _ when dotted_name e <> None ->
@@ -488,7 +493,13 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
         | None -> mk (Int d) TInt loc
         | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
       call_builtin_ (RuntimeFn ("slice", false, Some "allocates a list")) v.ty loc [ v; bound 0L lo; bound Int64.max_int hi ] [ 0; 1; 2 ]
-    | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str and list slices without a step are)" (ty_name v.ty)
+    | (TStr | TList _), A.Slice (lo, hi, Some st) ->
+      (* xs[a:b:c]: omitted bounds are None (their meaning depends on the step's sign) *)
+      let st' = check_expr fs st in
+      if st'.ty <> TInt then error st.loc "a slice step must be an int";
+      let what = if v.ty = TStr then "allocates a str" else "allocates a list" in
+      call_builtin_ (RuntimeFn (".slice", true, Some what)) v.ty loc [ v; slice_bound fs lo; slice_bound fs hi; st' ] [ 0; 1; 2; 3 ]
+    | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str and list slices are)" (ty_name v.ty)
     | TDict (k, t), _ ->
       let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
       mk (Index (v, i')) t loc
@@ -520,40 +531,25 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     let part (p : A.expr) =
       match p.desc with
       | A.Constant (A.Str s) -> FLit s
-      | A.FormattedValue (v, conv, spec) -> (
+      | A.FormattedValue (v, conv, spec) ->
         if conv = 97 then error v.loc "f-string conversion !a is not supported";
         let v' = check_expr fs v in
-        (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
-        let v' = match v'.ty with
-          | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check v.loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
-          | _ -> v' in
-        (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
-        let v' = if spec <> None then enum_as_value v' else v' in
-        match spec with
-        | None ->
-          printable_check v.loc v'.ty;
-          FValue (via_str v')
-        | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ }
-          when String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f'
-               && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub s 1 (String.length s - 2)) ->
-          if v'.ty <> TFloat && v'.ty <> TInt then error v.loc "the format .Nf needs a number";
-          (match int_of_string_opt (String.sub s 1 (String.length s - 2)) with
-           | Some n when n <= 100 -> FFixed (to_float v', n)
-           | _ -> error v.loc "the precision of .Nf must be at most 100")
-        | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ } -> (
-          (* Python's format-spec mini-language, checked here as CPython would check it *)
-          let fn = match v'.ty with
-            | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
-            | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
-            | t -> error v.loc "a format spec on a %s is not supported yet" (ty_name t) in
-          (match format_spec_error v'.ty s with Some why -> error v.loc "format spec %S: %s" s why | None -> ());
-          FValue (call_builtin_ (RuntimeFn (fn, false, Some "allocates a str")) TStr v.loc [ v'; mk (Str s) TStr v.loc ] [ 0; 1 ]))
-        | Some _ -> error v.loc "a format spec with replacement fields is not supported yet")
+        (* the spec: written out, or made when the program runs from its fields (f"{x:{w}}") *)
+        let spec = match spec with
+          | None | Some { desc = A.JoinedStr []; _ } -> `None
+          | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ } -> `Lit s
+          | Some { desc = A.JoinedStr qs; _ } ->
+            `Dyn (List.map (fun (q : A.expr) ->
+                match q.desc with
+                | A.Constant (A.Str s) -> FLit s
+                | A.FormattedValue (w, c, None) -> format_field v.loc (check_expr fs w) c `None
+                | _ -> error q.loc "a replacement field with a spec inside a format spec is not supported yet") qs)
+          | Some s -> error s.loc "unsupported format spec" in
+        format_field v.loc v' conv spec
       | _ -> error p.loc "unsupported f-string part"
     in
     mk (Format (List.map part parts)) TStr loc
-  | A.ListComp _ ->
-    error loc "a list comprehension is supported as the whole value of an assignment or a return yet"
+  | A.ListComp _ | A.SetComp _ | A.DictComp _ -> comp_expr fs ?expected e
   | A.Dict (ks, vs) -> (
     let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
     match (expected, keys) with
@@ -561,18 +557,16 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
     | _, k :: _ ->
       let k' = check_expr fs k and v' = check_expr fs (List.hd vs) in
-      if not (hashable k'.ty) then error k.loc "dict keys must be int, str, bool or an Enum yet";
+      if not (hashable k'.ty) then error k.loc "dict keys must be int, float, str, bool, an Enum or a tuple of them yet";
       dict_lit fs loc k'.ty v'.ty keys vs)
   | A.Set elts -> (
     let et = match (expected, elts) with
       | Some (TSet t), _ -> t
       | _, first :: _ -> (check_expr fs first).ty
       | _, [] -> error loc "unexpected empty set" in
-    if not (hashable et) then error loc "set elements must be int, str, bool or an Enum yet";
+    if not (hashable et) then error loc "set elements must be int, float, str, bool, an Enum or a tuple of them yet";
     let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x') elts in
     call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
-  | A.DictComp _ | A.SetComp _ ->
-    error loc "a dict or set comprehension is supported as the whole value of an assignment or a return yet"
   | A.Lambda (args, body) -> (
     match expected with
     | Some (TFunc (pts, r) as ty) ->
@@ -591,7 +585,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) (TFunc (pts, r)) loc
     | _ ->
       error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument")
-  | A.GeneratorExp _ -> error loc "generator expressions are not supported yet"
+  | A.GeneratorExp _ ->
+    error loc "a generator expression is supported only as the argument of sum, min, max, any, all, sorted, list, set or str.join yet"
   | A.Yield _ | A.YieldFrom _ -> error loc "yield is supported only as a statement"
   | A.NamedExpr _ -> error loc "assignment expressions (:=) are not supported"
   | A.Starred _ -> error loc "* unpacking is not supported"
@@ -707,7 +702,10 @@ and check_binop fs loc op (a : expr) (b : expr) =
       match const_int b with
       | Some n when Int64.compare n 0L >= 0 -> mk (Arith (A.Pow, a, b)) TInt loc
       | Some _ -> mk (Arith (A.Pow, to_float a, to_float b)) TFloat loc
-      | None -> error loc "int ** int needs a constant exponent (its sign decides whether CPython gives an int or a float): write float(a) ** b for a float")
+      | None ->
+        (* known only when it runs: an int, and a negative exponent (a float in CPython) is a
+           ValueError fault *)
+        mk (Arith (A.Pow, a, b)) TInt loc)
     | A.LShift | A.RShift ->
       (match const_int b with Some n when Int64.compare n 0L < 0 -> error loc "negative shift count" | _ -> ());
       mk (Arith (op, a, b)) TInt loc
@@ -730,6 +728,15 @@ and check_binop fs loc op (a : expr) (b : expr) =
         mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
+  | TStr, _ when op = A.Mod -> (
+    match a.e with
+    | Str s ->
+      let args = match (b.e, b.ty) with
+        | TupleLit xs, _ -> xs
+        | _, TTuple _ -> error b.loc "%% formatting with a tuple that is not written out is not supported yet"
+        | _ -> [ b ] in
+      percent_format loc s args
+    | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
@@ -953,18 +960,22 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | [ ({ ty = TInt; _ } as x) ] -> call_builtin Chr TStr loc [ x ]
       | _ -> error loc "chr() takes an int")
     | "sorted" -> (
-      match simple_args fs loc n args [] 1 with
+      match simple_args fs loc n (List.map genexp_as_list args) [] 1 with
       | [ { ty = TSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
       | [ ({ ty = TSet t; _ } as x) ] ->
         if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
         call_builtin Sorted (TList t) loc [ x ]
+      | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
+        let key, reverse, order = sort_kws fs loc t kws in
+        mk (Call (Builtin (RuntimeFn ("snakehead::sorted_by", true, Some "allocates a list")), [ x; Option.get key; reverse ], 0 :: order))
+          (TList t) loc
       | [ ({ ty = TList t; _ } as x) ] when sortable t ->
         call_builtin (RuntimeFn ("snakehead::sorted", t = TFloat, Some "allocates a list")) (TList t) loc [ x; sort_reverse fs loc kws ]
       | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
       | _ -> assert false)
+    | ("min" | "max") as which when kws <> [] -> min_max_kws fs loc which args kws
     | ("min" | "max") as which -> (
-      if kws <> [] then error loc "%s() takes no keyword arguments here" which;
-      let xs = List.map (check_expr fs) args in
+      let xs = List.map (check_expr fs) (match args with [ a ] -> [ genexp_as_list a ] | _ -> args) in
       match xs with
       | [ ({ ty = TList t; _ } as x) ] when sortable t ->
         call_builtin (RuntimeFn ("snakehead::list_" ^ which, true, None)) t loc [ x ]
@@ -978,10 +989,22 @@ and check_call fs loc (f : A.expr) args kws : expr =
         let f = RuntimeFn ("snakehead::" ^ which ^ "_of<" ^ (match first.ty with TInt -> "snakehead::Int" | TFloat -> "double" | _ -> "snakehead::str") ^ ">", false, None) in
         List.fold_left (fun acc x -> call_builtin f first.ty loc [ acc; x ]) first (List.tl xs))
     | "sum" -> (
-      match simple_args fs loc n args kws 1 with
+      let args = match (args, kws) with
+        | [ a ], [ { arg = Some "start"; value; _ } ] -> [ a; value ]
+        | _, [] -> args
+        | _ -> error loc "sum() takes only start=... as a keyword" in
+      match List.map (check_expr fs) (match args with a :: rest -> genexp_as_list a :: rest | [] -> []) with
       | [ ({ ty = TList TInt; _ } as x) ] -> call_builtin (RuntimeFn ("snakehead::list_sum", true, None)) TInt loc [ x ]
-      | [ x ] -> error loc "sum() of a %s is not supported yet (of a list of ints it is)" (ty_name x.ty)
-      | _ -> assert false)
+      | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_builtin (RuntimeFn ("snakehead::list_sum", true, None)) TInt loc [ x; s ]
+      | [ ({ ty = TList TFloat; _ } as x) ] ->
+        (* an empty list gives the int 0 in CPython: a fault (sum(xs, 0.0) has none) *)
+        call_builtin (RuntimeFn ("snakehead::list_fsum", true, None)) TFloat loc [ x ]
+      | [ ({ ty = TList TFloat; _ } as x); ({ ty = TInt; _ } as s) ] ->
+        call_builtin (RuntimeFn ("snakehead::list_fsum_from", true, None)) TFloat loc [ x; s ]
+      | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
+        call_builtin (RuntimeFn ("snakehead::list_fsum", false, None)) TFloat loc [ x; s ]
+      | [ x ] | [ x; _ ] -> error loc "sum() of a %s is not supported yet (of a list of ints or floats it is)" (ty_name x.ty)
+      | _ -> error loc "sum() takes one or two arguments")
     | "isinstance" -> (
       match (args, kws) with
       | [ a; t ], [] ->
@@ -1003,6 +1026,17 @@ and check_call fs loc (f : A.expr) args kws : expr =
          | Some k -> mk (IsInstance (x, k)) TBool loc
          | None -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
       | _ -> error loc "isinstance() takes a value and a type")
+    | "any" | "all" -> any_all fs loc n args kws
+    | "list" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) ->
+      check_expr fs (genexp_as_list (List.hd args))
+    | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
+      match (List.hd args).desc with
+      | A.GeneratorExp (x, gens) -> comp_of fs loc `Set [ x ] gens
+      | _ -> assert false)
+    | "list" when kws = [] && List.length args = 1 -> (
+      match check_expr fs (List.hd args) with
+      | { ty = TList _; _ } as x -> mk (Call (Builtin (BMethod ("copy", false, false)), [ x ], [ 0 ])) x.ty loc
+      | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
     | "type" | "getattr" | "setattr" | "eval" | "exec"
     | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
       error loc "%s() is not supported yet" n
@@ -1047,6 +1081,7 @@ and check_call fs loc (f : A.expr) args kws : expr =
       | _ -> error loc "%s.%s() is not supported" m attr)
     | A.Call ({ desc = A.Name "super"; _ }, [], []) ->
       error loc "super().%s() is supported only as a statement super().__init__() in __init__" attr
+    | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
     | _ -> (
       let b = check_expr fs base in
       (* an IntEnum or StrEnum member has its value's methods too *)
@@ -1075,13 +1110,39 @@ and check_call fs loc (f : A.expr) args kws : expr =
           let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
           mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
         | _ -> error loc "append() takes one argument")
+      | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
+        if args <> [] then error loc "sort() takes no positional arguments";
+        let key, reverse, order = sort_kws fs loc t kws in
+        mk (Call (Builtin (BMethod ("sort_by", true, true)), [ b; Option.get key; reverse ], 0 :: order)) TNone loc
       | TList t when attr = "sort" ->
         if args <> [] then error loc "sort() takes no positional arguments";
         if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
         let reverse = sort_reverse fs loc kws in
         mk (Call (Builtin (BMethod ("sort", true, t = TFloat)), [ b; reverse ], [ 0; 1 ])) TNone loc
+      | TStr when (attr = "startswith" || attr = "endswith") && kws = []
+                  && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
+        (* s.startswith((a, b)): any of them *)
+        let tup = check_expr fs (List.hd args) in
+        (match tup.ty with
+         | TTuple ts when List.for_all (fun t -> t = TStr) ts -> ()
+         | t -> error tup.loc "%s() of a %s is not supported (a tuple of strs is)" attr (ty_name t));
+        mk (Call (Builtin (BMethod (attr ^ "_any", false, false)), [ b; tup ], [ 0; 1 ])) TBool loc
+      | TStr when (attr = "split" || attr = "rsplit")
+                  && (match str_kw_args loc attr args kws with
+                      | { A.desc = A.Constant A.None_; _ } :: _ | [] -> kws <> [] || args <> []
+                      | _ -> false) -> (
+        (* split(None, n), split(maxsplit=n): on whitespace, at most n times *)
+        let args = str_kw_args loc attr args kws in
+        let maxsplit = match args with
+          | [ _; n ] -> expect_ty n.loc ~target:TInt (check_expr fs n)
+          | [ _ ] | [] -> mk (Int (-1L)) TInt loc
+          | _ -> error loc "%s() takes at most two arguments" attr in
+        mk (Call (Builtin (BMethod ("split_whitespace", false, false)), [ b; maxsplit; mk (Bool (attr = "rsplit")) TBool loc ], [ 0; 1; 2 ]))
+          (TList TStr) loc)
       | (TDict _ | TSet _ | TStr | TList _) as t -> (
-        let xs = List.map (fun (a : A.expr) -> a) args in
+        let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
+        let kws = if t = TStr then [] else kws in
+        let xs = if t = TStr && attr = "join" then List.map genexp_as_list args else args in
         if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
         match container_method t attr (List.length xs) with
         | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
@@ -1142,7 +1203,7 @@ and generic_call fs loc (fn : func) (args : A.expr list) kws =
   (* a type parameter used as a dict key or set element must be hashable where it is called *)
   let rec keys t =
     (match t with
-     | TDict (k, _) | TSet k -> if not (hashable k) then error loc "dict keys and set elements must be int, str, bool or an Enum yet (here %s)" (ty_name k)
+     | TDict (k, _) | TSet k -> if not (hashable k) then error loc "dict keys and set elements must be int, float, str, bool, an Enum or a tuple of them yet (here %s)" (ty_name k)
      | _ -> ());
     ignore (map_ty (fun u -> keys u; u) t) in
   List.iter (fun (p : param) -> keys (subst (rename p.pty))) fn.fsig.params;
@@ -1158,6 +1219,374 @@ and sort_reverse fs loc (kws : A.keyword list) =
   | [ { arg = Some "reverse"; value = { desc = A.Constant (A.Bool b); _ }; _ } ] -> mk (Bool b) TBool loc
   | [ { arg = Some "reverse"; value; _ } ] -> expect_ty value.loc ~target:TBool (check_expr fs value)
   | _ -> error loc "sorting takes only reverse=... here"
+
+(* One replacement field of an f-string or str.format(): the value with its conversion (!r,
+   !s) and spec, written out (checked here as CPython would check it) or made when the program
+   runs (checked then). *)
+and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
+  (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
+  let v' = match v'.ty with
+    | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+    | _ -> v' in
+  (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
+  let v' = if spec <> `None then enum_as_value v' else v' in
+  let fn () = match v'.ty with
+    | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
+    | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
+    | t -> error loc "a format spec on a %s is not supported yet" (ty_name t) in
+  match spec with
+  | `None ->
+    printable_check loc v'.ty;
+    FValue (via_str v')
+  | `Lit s
+    when String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f'
+         && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub s 1 (String.length s - 2)) ->
+    if v'.ty <> TFloat && v'.ty <> TInt then error loc "the format .Nf needs a number";
+    (match int_of_string_opt (String.sub s 1 (String.length s - 2)) with
+     | Some n when n <= 100 -> FFixed (to_float v', n)
+     | _ -> error loc "the precision of .Nf must be at most 100")
+  | `Lit s ->
+    (* Python's format-spec mini-language, checked here as CPython would check it *)
+    let fn = fn () in
+    (match format_spec_error v'.ty s with Some why -> error loc "format spec %S: %s" s why | None -> ());
+    FValue (call_builtin_ (RuntimeFn (fn, false, Some "allocates a str")) TStr v'.loc [ v'; mk (Str s) TStr v'.loc ] [ 0; 1 ])
+  | `Dyn parts ->
+    (* the value first, then the spec's fields, as CPython evaluates them; an invalid spec is
+       CPython's ValueError *)
+    let fn = fn () in
+    FValue (call_builtin_ (RuntimeFn (fn, true, Some "allocates a str")) TStr v'.loc [ v'; mk (Format parts) TStr v'.loc ] [ 0; 1 ])
+
+(* The keyword arguments of a str method as positional ones (split(maxsplit=1) is
+   split(None, 1)); a skipped sep of split is None. *)
+and str_kw_args loc attr (args : A.expr list) (kws : A.keyword list) =
+  let names = match attr with
+    | "split" | "rsplit" -> [ "sep"; "maxsplit" ]
+    | "splitlines" -> [ "keepends" ]
+    | "expandtabs" -> [ "tabsize" ]
+    | "replace" -> [ "old"; "new"; "count" ]
+    | _ -> if kws = [] then [] else error loc "str.%s() takes no keyword arguments here" attr in
+  if kws = [] then args
+  else begin
+    let slots = Array.make (List.length names) None in
+    if List.length args > Array.length slots then error loc "str.%s() takes at most %d arguments" attr (Array.length slots);
+    List.iteri (fun i a -> slots.(i) <- Some a) args;
+    List.iter (fun (k : A.keyword) ->
+        match Option.bind k.arg (fun n -> List.find_index (( = ) n) names) with
+        | Some i when slots.(i) = None -> slots.(i) <- Some k.value
+        | Some _ -> error k.kloc "argument given twice"
+        | None -> error k.kloc "str.%s() has no keyword argument %s" attr (Option.value k.arg ~default:"**")) kws;
+    let last = ref (-1) in
+    Array.iteri (fun i s -> if s <> None then last := i) slots;
+    List.init (!last + 1) (fun i ->
+        match slots.(i) with
+        | Some a -> a
+        | None when i = 0 && (attr = "split" || attr = "rsplit") -> A.mk (A.Constant A.None_) loc
+        | None -> error loc "str.%s(): argument %s is missing" attr (List.nth names i))
+  end
+
+(* "...".format(args): the template's fields as an f-string's, its numbered ({0}, {}) and
+   named ({x}) fields taking the arguments. The arguments are evaluated first, once each, in
+   order (hidden locals where they could have effects), as CPython evaluates them before
+   formatting. *)
+and str_format fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword list) =
+  let simple (x : expr) = match x.e with Local _ | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> true | _ -> false in
+  let pre = ref [] in
+  let bind k (x : expr) =
+    if simple x then x
+    else begin
+      let v = new_var (Printf.sprintf "_arg%d" k) x.ty in
+      v.cname_ <- Printf.sprintf "_arg%d_%d_%d" k loc.line loc.col;
+      fs.all_vars <- v :: fs.all_vars;
+      pre := !pre @ [ mk_stmt (Assign (v, x)) loc ];
+      mk (Local v) x.ty x.loc
+    end in
+  let positional = List.mapi (fun k a -> bind k (unwiden (check_expr fs a))) args in
+  let named = List.mapi (fun k (kw : A.keyword) ->
+      match kw.arg with
+      | Some n -> (n, bind (List.length args + k) (unwiden (check_expr fs kw.value)))
+      | None -> error kw.kloc "** arguments are not supported") kws in
+  let n = String.length tmpl in
+  let auto = ref 0 and manual = ref false and numbered = ref false in
+  let value name =
+    if name = "" then begin
+      if !manual then error loc "cannot switch from manual field specification to automatic field numbering";
+      numbered := true;
+      let k = !auto in
+      incr auto;
+      match List.nth_opt positional k with Some x -> widen x | None -> error loc "Replacement index %d out of range for positional args tuple" k
+    end else if String.for_all (fun c -> c >= '0' && c <= '9') name then begin
+      if !numbered then error loc "cannot switch from automatic field numbering to manual field specification";
+      manual := true;
+      let k = int_of_string name in
+      match List.nth_opt positional k with Some x -> widen x | None -> error loc "Replacement index %d out of range for positional args tuple" k
+    end else if String.contains name '.' || String.contains name '[' then
+      error loc "attribute and index lookups in a format field are not supported"
+    else match List.assoc_opt name named with
+      | Some x -> widen x
+      | None -> error loc "no keyword argument %s for the field {%s}" name name in
+  (* a field from after its "{" to its "}": name, conversion, spec (with its own fields) *)
+  let i = ref 0 in
+  let parts = ref [] and lit = Buffer.create 16 in
+  let flush () = if Buffer.length lit > 0 then (parts := FLit (Buffer.contents lit) :: !parts; Buffer.clear lit) in
+  let rec field ~nested =
+    let start = !i in
+    while !i < n && tmpl.[!i] <> '!' && tmpl.[!i] <> ':' && tmpl.[!i] <> '}' && tmpl.[!i] <> '{' do incr i done;
+    if !i >= n || tmpl.[!i] = '{' then error loc "expected '}' before end of string";
+    let name = String.sub tmpl start (!i - start) in
+    let x = value name in
+    let conv =
+      if tmpl.[!i] = '!' then begin
+        if !i + 1 >= n then error loc "end of string while looking for conversion specifier";
+        let c = tmpl.[!i + 1] in
+        i := !i + 2;
+        match c with 'r' -> 114 | 's' -> 115 | 'a' -> error loc "the conversion !a is not supported" | _ -> error loc "Unknown conversion specifier %c" c
+      end else 0 in
+    if !i < n && tmpl.[!i] = ':' && not nested then begin
+      incr i;
+      (* the spec, with fields of its own *)
+      let sparts = ref [] and sl = Buffer.create 8 and dynamic = ref false in
+      while !i < n && tmpl.[!i] <> '}' do
+        if tmpl.[!i] = '{' then begin
+          if Buffer.length sl > 0 then (sparts := FLit (Buffer.contents sl) :: !sparts; Buffer.clear sl);
+          incr i;
+          sparts := field ~nested:true :: !sparts;
+          dynamic := true
+        end else (Buffer.add_char sl tmpl.[!i]; incr i)
+      done;
+      if !i >= n then error loc "expected '}' before end of string";
+      incr i;
+      if Buffer.length sl > 0 then sparts := FLit (Buffer.contents sl) :: !sparts;
+      let spec = match List.rev !sparts with
+        | [] -> `None
+        | [ FLit s ] when not !dynamic -> `Lit s
+        | ps -> `Dyn ps in
+      format_field loc x conv spec
+    end else begin
+      if !i >= n || tmpl.[!i] <> '}' then error loc "expected '}' before end of string";
+      incr i;
+      format_field loc x conv `None
+    end in
+  while !i < n do
+    let c = tmpl.[!i] in
+    if c = '{' && !i + 1 < n && tmpl.[!i + 1] = '{' then (Buffer.add_char lit '{'; i := !i + 2)
+    else if c = '}' && !i + 1 < n && tmpl.[!i + 1] = '}' then (Buffer.add_char lit '}'; i := !i + 2)
+    else if c = '}' then error loc "Single '}' encountered in format string"
+    else if c = '{' then begin
+      incr i;
+      flush ();
+      parts := field ~nested:false :: !parts
+    end else (Buffer.add_char lit c; incr i)
+  done;
+  flush ();
+  let text = mk (Format (List.rev !parts)) TStr loc in
+  if !pre = [] then text
+  else begin
+    let res = new_var "_formatted" TStr in
+    res.cname_ <- Printf.sprintf "_formatted_%d_%d" loc.line loc.col;
+    fs.all_vars <- res :: fs.all_vars;
+    mk (Comp (!pre @ [ mk_stmt (Assign (res, text)) loc ], res)) TStr loc
+  end
+
+(* str(x) and repr(x) of a checked value, as the builtins give them *)
+and str_of loc (x : expr) =
+  match x.ty with
+  | TStr -> x
+  | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TClass c when find_method c "__str__" <> None -> via_str x
+  | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TNone -> mk (Str "None") TStr loc
+  | t -> error loc "str() of a %s is not supported yet" (ty_name t)
+
+and repr_of loc (x : expr) =
+  match x.ty with
+  | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TNone -> mk (Str "None") TStr loc
+  | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
+
+(* fmt % args with a literal fmt: each conversion as the f-string field it amounts to, the
+   arguments in order (a tuple literal, or one value). CPython's TypeErrors for a wrong count
+   or type are errors here. *)
+and percent_format loc (fmt : string) (args : expr list) : expr =
+  let n = String.length fmt in
+  let parts = ref [] and lit = Buffer.create 16 and rest = ref args and i = ref 0 in
+  let flush () = if Buffer.length lit > 0 then (parts := FLit (Buffer.contents lit) :: !parts; Buffer.clear lit) in
+  let peek () = if !i < n then fmt.[!i] else '\000' in
+  while !i < n do
+    if fmt.[!i] <> '%' then (Buffer.add_char lit fmt.[!i]; incr i)
+    else begin
+      incr i;
+      if peek () = '%' then (Buffer.add_char lit '%'; incr i)
+      else begin
+        if peek () = '(' then error loc "%%(name) conversions are not supported yet";
+        let minus = ref false and plus = ref false and space = ref false and alt = ref false and zero = ref false in
+        let rec flags () =
+          match peek () with
+          | '-' -> minus := true; incr i; flags ()
+          | '+' -> plus := true; incr i; flags ()
+          | ' ' -> space := true; incr i; flags ()
+          | '#' -> alt := true; incr i; flags ()
+          | '0' -> zero := true; incr i; flags ()
+          | _ -> () in
+        flags ();
+        let digits () = let start = !i in while peek () >= '0' && peek () <= '9' do incr i done; String.sub fmt start (!i - start) in
+        if peek () = '*' then error loc "a * width or precision in %% formatting is not supported yet";
+        let width = digits () in
+        let precision = if peek () = '.' then (incr i; if peek () = '*' then error loc "a * width or precision in %% formatting is not supported yet"; Some (let d = digits () in if d = "" then "0" else d)) else None in
+        while peek () = 'h' || peek () = 'l' || peek () = 'L' do incr i done;   (* ignored, as CPython ignores them *)
+        if !i >= n then error loc "incomplete format";
+        let c = fmt.[!i] in
+        incr i;
+        let x = match !rest with x :: r -> rest := r; x | [] -> error loc "not enough arguments for format string" in
+        let numeric = String.contains "diuxXoeEfFgGc" c && c <> 'c' in
+        let spec =
+          (if width <> "" && !minus then "<" else if width <> "" && not numeric then ">" else "")
+          ^ (if numeric && !plus then "+" else if numeric && !space then " " else "")
+          ^ (if numeric && !alt && c <> 'd' && c <> 'i' && c <> 'u' then "#" else "")
+          ^ (if numeric && !zero && not !minus && width <> "" then "0" else "")
+          ^ width
+          ^ (match precision with Some p when not (String.contains "diuxXo" c) -> "." ^ p | _ -> "") in
+        let num_spec t = spec ^ String.make 1 t in
+        let field = match c with
+          | 'd' | 'i' | 'u' ->
+            if precision <> None then error loc "a precision with %%%c is not supported yet" c;
+            let x = match x.ty with
+              | TInt | TBool -> x
+              | TFloat -> call_builtin FloatToInt TInt x.loc [ x ]
+              | t -> error x.loc "%%%c format: a real number is required, not %s" c (ty_name t) in
+            format_field loc x 0 (`Lit (num_spec 'd'))
+          | 'x' | 'X' | 'o' ->
+            if precision <> None then error loc "a precision with %%%c is not supported yet" c;
+            (match x.ty with TInt | TBool -> () | t -> error x.loc "%%%c format: an integer is required, not %s" c (ty_name t));
+            format_field loc x 0 (`Lit (num_spec c))
+          | 'e' | 'E' | 'f' | 'F' | 'g' | 'G' ->
+            let x = match x.ty with
+              | TInt -> to_float x
+              | TFloat -> x
+              | t -> error x.loc "%%%c format: a real number is required, not %s" c (ty_name t) in
+            format_field loc x 0 (`Lit (num_spec c))
+          | 's' | 'r' | 'c' ->
+            let text = match c with
+              | 's' -> str_of x.loc x
+              | 'r' -> repr_of x.loc x
+              | _ -> (match x.ty with
+                  | TInt -> call_builtin Chr TStr x.loc [ x ]
+                  | t -> error x.loc "%%c of a %s is not supported yet (of an int it is)" (ty_name t)) in
+            if spec = "" then FValue text else format_field loc text 0 (`Lit spec)
+          | 'a' -> error loc "%%a is not supported"
+          | c -> error loc "unsupported format character '%c'" c in
+        flush ();
+        parts := field :: !parts
+      end
+    end
+  done;
+  if !rest <> [] then error loc "not all arguments converted during string formatting";
+  flush ();
+  mk (Format (List.rev !parts)) TStr loc
+
+(* A bound of a slice with a step: an int, or None when omitted (or written None). *)
+and slice_bound fs (b : A.expr option) =
+  match b with
+  | None | Some { desc = A.Constant A.None_; _ } -> mk None_ TNone (match b with Some x -> x.loc | None -> A.no_loc)
+  | Some x -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x'
+
+(* What a key function may give: values compared with < as CPython compares them. A tuple of
+   floats is not among them: CPython compares tuples with == first, which a nan fails. *)
+and key_comparable = function
+  | TInt | TFloat | TStr | TBool -> true
+  | TTuple ts -> List.for_all (function TInt | TStr | TBool -> true | _ -> false) ts
+  | _ -> false
+
+(* key=f of sort(), sorted(), min() and max(): a function of one element. A lambda learns its
+   parameter's type from the elements. *)
+and key_fn fs (elt : ty) (k : A.expr) =
+  let builtin n = lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && not (Hashtbl.mem fs.menv.globals n) in
+  (* key=len, key=str.lower and the like: the lambda calling it *)
+  let lambda body =
+    let x = { A.name = "_key"; annotation = None; aloc = k.loc } in
+    let args = { A.posonlyargs = []; args = [ x ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    A.mk (A.Lambda (args, body (A.mk (A.Name "_key") k.loc))) k.loc in
+  let k = match k.desc with
+    | A.Name n when builtin n && List.mem n [ "len"; "abs"; "str"; "int"; "float"; "ord"; "repr" ] ->
+      lambda (fun x -> A.mk (A.Call (k, [ x ], [])) k.loc)
+    | A.Attribute ({ desc = A.Name "str"; _ }, m) when builtin "str" ->
+      lambda (fun x -> A.mk (A.Call (A.mk (A.Attribute (x, m)) k.loc, [], [])) k.loc)
+    | _ -> k in
+  let x = match k.desc with
+    | A.Lambda _ -> check_expr fs ~expected:(TFunc ([ elt ], TVar "K")) k
+    | _ -> check_expr fs k in
+  match x.ty with
+  | TFunc ([ p ], r) when equal_ty p elt ->
+    if not (key_comparable r) then error k.loc "a key of type %s is not supported yet (ints, floats, strs, bools and tuples of ints, strs and bools are)" (ty_name r);
+    x
+  | t -> error k.loc "key= must be a function of one %s (this is %s)" (ty_name elt) (ty_name t)
+
+(* key= and reverse= of sort() and sorted(): the key, reverse, and their evaluation order (as
+   the parameters 1 and 2 of the runtime function, in source order) *)
+and sort_kws fs loc elt (kws : A.keyword list) =
+  let key = ref None and reverse = ref None and order = ref [] in
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some "key" -> key := Some (key_fn fs elt k.value); order := !order @ [ 1 ]
+      | Some "reverse" -> reverse := Some (sort_reverse fs loc [ k ]); order := !order @ [ 2 ]
+      | _ -> error k.kloc "sorting takes only key=... and reverse=... here") kws;
+  let reverse = match !reverse with Some r -> r | None -> order := !order @ [ 2 ]; mk (Bool false) TBool loc in
+  (!key, reverse, !order)
+
+(* min() and max() with key= or default=, over one iterable or several arguments *)
+and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
+  let key = ref None and default = ref None in
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some "key" -> key := Some k
+      | Some "default" -> default := Some k
+      | _ -> error k.kloc "%s() takes only key=... and default=... as keywords" which) kws;
+  (* evaluated in source order: the arguments, then the keywords as written *)
+  let kw_order = List.filter_map (fun (k : A.keyword) -> k.arg) kws in
+  match args with
+  | [ a ] -> (
+    (match (a.desc, !key) with
+     | A.GeneratorExp _, Some _ ->
+       error a.loc "%s() of a generator expression with key= is not supported yet: CPython calls the key between the elements (pass a list comprehension)" which
+     | _ -> ());
+    let xs = check_expr fs (genexp_as_list a) in
+    let t = match xs.ty with TList t -> t | t -> error a.loc "%s() of a %s is not supported yet" which (ty_name t) in
+    let key_x = Option.map (fun (k : A.keyword) -> key_fn fs t k.value) !key in
+    let default_x, ty = match !default with
+      | None -> (None, t)
+      | Some k -> (
+        match k.value.desc with
+        | A.Constant A.None_ when is_reference t -> (Some (mk None_ TNone k.value.loc), TOptional t)
+        | _ ->
+          let d = check_expr fs ~expected:t k.value in
+          (Some (expect_ty k.value.loc ~target:t d), t)) in
+    let pos name = match List.find_index (( = ) name) kw_order with Some i -> i | None -> 0 in
+    match (key_x, default_x) with
+    | None, None -> assert false
+    | None, Some d ->
+      if not (sortable t) then error a.loc "%s() of a list[%s] is not supported yet" which (ty_name t);
+      mk (Call (Builtin (RuntimeFn ("snakehead::list_" ^ which ^ "_or", false, None)), [ xs; d ], [ 0; 1 ])) ty loc
+    | Some kx, None -> mk (Call (Builtin (RuntimeFn ("snakehead::list_" ^ which ^ "_by", true, Some "calls its key function, a function value, which may do anything")), [ xs; kx ], [ 0; 1 ])) ty loc
+    | Some kx, Some d ->
+      let order = if pos "key" < pos "default" then [ 0; 1; 2 ] else [ 0; 2; 1 ] in
+      mk (Call (Builtin (RuntimeFn ("snakehead::list_" ^ which ^ "_by", true, Some "calls its key function, a function value, which may do anything")), [ xs; kx; d ], order)) ty loc)
+  | first :: _ :: _ -> (
+    if !default <> None then error loc "%s() with several arguments takes no default= (CPython raises TypeError)" which;
+    let xs = List.map (check_expr fs) args in
+    let t = (List.hd xs).ty in
+    List.iter (fun (x : expr) -> if not (equal_ty x.ty t) then
+                  error x.loc "%s() mixing %s and %s: CPython gives either type back" which (ty_name t) (ty_name x.ty)) xs;
+    ignore first;
+    match !key with
+    | Some k ->
+      let kx = key_fn fs t k.value in
+      let n = List.length xs in
+      (* the key is the runtime function's first parameter, evaluated after the arguments *)
+      mk (Call (Builtin (RuntimeFn ("snakehead::" ^ which ^ "_by", true, Some "calls its key function, a function value, which may do anything")), kx :: xs, List.init n (fun i -> i + 1) @ [ 0 ])) t loc
+    | None -> assert false)
+  | _ -> error loc "%s() needs arguments" which
 
 (* A value as print and str() show it: through its class's __str__ where it has one. *)
 and via_str (x : expr) =
@@ -1190,6 +1619,7 @@ and format_spec_error t (s : string) =
   let take p = if !i < n && p s.[!i] then (let c = s.[!i] in incr i; Some c) else None in
   let digits () = let start = !i in while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done; !i > start in
   let sign = take (fun c -> c = '+' || c = '-' || c = ' ') in
+  let z = take (fun c -> c = 'z') <> None in
   let alt = take (fun c -> c = '#') <> None in
   let zero = take (fun c -> c = '0') <> None in
   ignore (digits ());
@@ -1199,12 +1629,12 @@ and format_spec_error t (s : string) =
   let ty = take (fun _ -> true) in
   let int_types = "bcdoxXn" and float_types = "eEfFgGn%" in
   let in_ c set = String.contains set c in
-  if !i < n then Some "invalid format specifier (or z, not supported yet)"
+  if !i < n then Some "invalid format specifier"
   else if had_dot && not precision then Some "format specifier missing precision"
-  else if zero && group <> None then Some "zero padding with a separator is not supported yet"
   else match t with
     | TStr ->
       if sign <> None then Some "sign not allowed in string format specifier"
+      else if z then Some "negative zero coercion (z) not allowed in format specifier"
       else if alt then Some "alternate form (#) not allowed in string format specifier"
       else if group <> None then Some "cannot specify ',' or '_' with a string"
       else if zero || !align = Some '=' then Some "'=' alignment not allowed in string format specifier"
@@ -1212,13 +1642,13 @@ and format_spec_error t (s : string) =
     | TFloat -> (
       match ty with
       | Some c when not (in_ c float_types) -> Some (Printf.sprintf "unknown format code '%c' for a float" c)
-      | _ when alt -> Some "the alternate form (#) for floats is not supported yet"
       | Some 'n' when group <> None -> Some "cannot specify ',' or '_' with 'n'"
       | _ -> None)
     | _ -> (
       match ty with
       | Some c when not (in_ c int_types || in_ c float_types) -> Some (Printf.sprintf "unknown format code '%c' for an int" c)
-      | Some c when in_ c float_types && c <> 'n' -> if alt then Some "the alternate form (#) for floats is not supported yet" else None
+      | Some c when in_ c float_types && c <> 'n' -> None   (* the int as a float *)
+      | _ when z -> Some "negative zero coercion (z) not allowed in integer format specifier"
       | _ when precision -> Some "precision not allowed in integer format specifier"
       | Some 'c' when sign <> None || alt -> Some "sign or alternate form not allowed with integer format specifier 'c'"
       | Some ('c' | 'n') when group <> None -> Some "cannot specify ',' or '_' with 'c' or 'n'"
@@ -1332,6 +1762,21 @@ and container_method t name nargs =
   | TStr, "split", 0 -> Some ([], TList TStr, false, false)
   | TStr, "split", 1 -> Some ([ TStr ], TList TStr, false, true)   (* an empty separator: ValueError *)
   | TStr, "join", 1 -> Some ([ TList TStr ], TStr, false, false)
+  (* within s[start:end] *)
+  | TStr, ("find" | "rfind" | "count"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TInt, false, false)
+  | TStr, ("index" | "rindex"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TInt, false, true)
+  | TStr, ("startswith" | "endswith"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TBool, false, false)
+  | TStr, "expandtabs", 0 -> Some ([], TStr, false, false)
+  | TStr, "expandtabs", 1 -> Some ([ TInt ], TStr, false, false)
+  | TStr, ("removeprefix" | "removesuffix"), 1 -> Some ([ TStr ], TStr, false, false)
+  | TStr, ("partition" | "rpartition"), 1 -> Some ([ TStr ], TTuple [ TStr; TStr; TStr ], false, true)   (* empty: ValueError *)
+  | TStr, "replace", 3 -> Some ([ TStr; TStr; TInt ], TStr, false, false)
+  | TStr, "split", 2 -> Some ([ TStr; TInt ], TList TStr, false, true)
+  | TStr, "rsplit", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "rsplit", 1 -> Some ([ TStr ], TList TStr, false, true)
+  | TStr, "rsplit", 2 -> Some ([ TStr; TInt ], TList TStr, false, true)
+  | TStr, "splitlines", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "splitlines", 1 -> Some ([ TBool ], TList TStr, false, false)
   | _ -> None
 
 and dict_lit fs loc kt vt (keys : A.expr list) (vs : A.expr list) =
@@ -1438,6 +1883,23 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | Some stmts -> stmts
   | None ->
   match st.s with
+  | A.Expr { desc = A.Call ({ desc = A.Name "<comp>"; _ }, [ elt ], []); _ }
+    when (match fs.comp_state with Some { cs_kind = `Any | `All; _ } -> true | _ -> false) ->
+    (* any(): the first true element ends the loops with True; all(): the first false one
+       with False *)
+    let cs = Option.get fs.comp_state in
+    let c = check_cond fs elt in
+    let res = match !(cs.cs_result) with
+      | Some r -> r
+      | None -> let r = new_var cs.cs_name TBool in cs.cs_result := Some r; r in
+    let found = cs.cs_kind = `Any in
+    let c = if found then c else mk (Not c) TBool c.loc in
+    one (If (c, [ mk_stmt (Assign (res, mk (Bool found) TBool loc)) loc; mk_stmt Break loc ], []))
+  | A.Expr { desc = A.Call ({ desc = A.Name "<compdone>"; _ }, [], []); _ } ->
+    let cs = Option.get fs.comp_state in
+    let res = Option.get !(cs.cs_result) in
+    let v = mk (Local res) TBool loc in
+    one (If ((if cs.cs_kind = `Any then v else mk (Not v) TBool loc), [ mk_stmt Break loc ], []))
   | A.Expr { desc = A.Call ({ desc = A.Name "<comp>"; _ }, elts, []); _ } -> (
     (* the append of a comprehension's element (only desugar_comp writes this) *)
     let cs = Option.get fs.comp_state in
@@ -1455,8 +1917,8 @@ and check_stmt fs (st : A.stmt) : stmt list =
       (pre, x) in
     let res_ty_of xs = match (cs.cs_kind, xs) with
       | `List, [ (x : expr) ] -> TList x.ty
-      | `Set, [ x ] -> if not (hashable x.ty) then error x.loc "set elements must be int, str, bool or an Enum yet"; TSet x.ty
-      | `Dict, [ k; v ] -> if not (hashable k.ty) then error k.loc "dict keys must be int, str, bool or an Enum yet"; TDict (k.ty, v.ty)
+      | `Set, [ x ] -> if not (hashable x.ty) then error x.loc "set elements must be int, float, str, bool, an Enum or a tuple of them yet"; TSet x.ty
+      | `Dict, [ k; v ] -> if not (hashable k.ty) then error k.loc "dict keys must be int, float, str, bool, an Enum or a tuple of them yet"; TDict (k.ty, v.ty)
       | _ -> assert false in
     let pre_and_xs = match (cs.cs_kind, elts) with
       | `Dict, [ k; v ] -> [ element k cs.cs_elt; element v cs.cs_val ]
@@ -1759,6 +2221,15 @@ and check_stmt fs (st : A.stmt) : stmt list =
     one (If (mk (Not c) TBool c.loc, [ fail ], []))
   | A.Global _ -> error loc "global in functions is not supported"
   | A.Nonlocal _ -> error loc "nonlocal is not supported"
+  | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } ] -> (
+    let l = check_expr fs v in
+    match l.ty with
+    | TList _ ->
+      let lo = slice_bound fs lo and hi = slice_bound fs hi in
+      let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
+      let args = [ l; lo; hi ] @ Option.to_list st in
+      one (ExprStmt (call_builtin_ (BMethod ("erase_slice", true, true)) TNone loc args (List.init (List.length args) Fun.id)))
+    | t -> error loc "del of a slice of a %s is not supported" (ty_name t))
   | A.Delete [ ({ desc = A.Subscript (d, k); _ } as t) ] -> (
     match (check_expr_ fs t).e with
     | Index (d', k') when (match d'.ty with TDict _ | TList _ -> true | _ -> false) ->
@@ -1814,6 +2285,34 @@ and exits (body : A.stmt list) =
   | { A.s = A.If (_, b, o); _ } :: _ -> exits b && exits o
   | _ -> false
 
+(* A comprehension where an expression may appear: its loops and the hidden local they build. *)
+and comp_expr fs ?expected (e : A.expr) =
+  match comp_form e with
+  | Some (kind, elts, gens) -> comp_of fs ?expected e.loc kind elts gens
+  | None -> assert false
+
+and comp_of fs ?expected loc kind elts gens =
+  let pre, name = desugar_comp fs ~expected loc kind elts gens in
+  let res = Hashtbl.find fs.vars name in
+  mk (Comp (pre, res)) res.vty loc
+
+(* A generator expression passed to a builtin that takes all its elements before doing
+   anything else (sum, min, max, sorted, list, str.join): the list comprehension it gives. *)
+and genexp_as_list (e : A.expr) =
+  match e.desc with A.GeneratorExp (x, gens) -> { e with desc = A.ListComp (x, gens) } | _ -> e
+
+(* any(it) and all(it): a loop that stops at the first true (false) element, as CPython
+   stops taking elements; over a list or another iterable through a hidden variable. *)
+and any_all fs loc which (args : A.expr list) kws =
+  if kws <> [] then error loc "%s() takes no keyword arguments" which;
+  let kind = if which = "any" then `Any else `All in
+  match args with
+  | [ { desc = A.GeneratorExp (x, gens); _ } ] -> comp_of fs loc kind [ x ] gens
+  | [ it ] ->
+    let v = A.mk (A.Name "_elt") it.loc in
+    comp_of fs loc kind [ v ] [ { A.target = v; iter = it; ifs = [] } ]
+  | _ -> error loc "%s() takes one argument" which
+
 (* [elt for t in it if c ...]: the loops, written as for statements whose variables are the
    comprehension's own, appending to a hidden list; it is made empty first. Gives the
    statements and the list's name. *)
@@ -1822,9 +2321,18 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   let result = ref None in
   let first = List.hd elts in
   let append = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name "<comp>") first.loc, elts, [])) first.loc); sloc = loc } in
-  let body = List.fold_right (fun (g : A.comprehension) body ->
-      let guarded = List.fold_right (fun c b -> [ { A.s = A.If (c, b, []); sloc = loc } ]) g.ifs body in
-      [ { A.s = A.For (g.target, g.iter, guarded, []); sloc = loc } ]) gens [ append ] in
+  (* any() and all() leave every loop at their answer: after an inner loop, the outer one
+     breaks too *)
+  let done_ = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name "<compdone>") loc, [], [])) loc); sloc = loc } in
+  let shortcut = (match kind with `Any | `All -> true | _ -> false) in
+  let rec build = function
+    | [] -> [ append ]
+    | (g : A.comprehension) :: rest ->
+      let inner = build rest in
+      let inner = if rest <> [] && shortcut then inner @ [ done_ ] else inner in
+      let guarded = List.fold_right (fun c b -> [ { A.s = A.If (c, b, []); sloc = loc } ]) g.ifs inner in
+      [ { A.s = A.For (g.target, g.iter, guarded, []); sloc = loc } ] in
+  let body = build gens in
   let saved_state = fs.comp_state and saved_scoped = fs.scoped in
   let elt_ty, val_ty = match (kind, expected) with
     | `List, Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
@@ -1840,6 +2348,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   Hashtbl.replace fs.vars name res;
   fs.all_vars <- res :: fs.all_vars;
   let empty = match res.vty with
+    | TBool -> mk (Bool (kind = `All)) TBool loc
     | TSet _ -> call_builtin_ SetLit res.vty loc [] []
     | TDict _ -> call_builtin_ DictLit res.vty loc [] []
     | _ -> mk (ListLit []) res.vty loc in
@@ -1876,6 +2385,19 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
       let x = expect_ty value.loc ~target:fld.fty x in
       one (SetField (obj, c, fld, x))
     | _ -> error loc "unsupported assignment target")
+  | A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }) -> (
+    (* xs[a:b] = ys, xs[a:b:c] = ys: ys first, then xs and the bounds, as CPython evaluates them *)
+    let l = check_expr fs v in
+    match l.ty with
+    | TList _ ->
+      let lo = slice_bound fs lo and hi = slice_bound fs hi in
+      let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
+      let x = expect_ty value.loc ~target:l.ty (check_expr fs ~expected:l.ty value) in
+      let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
+      let n = List.length args in
+      one (ExprStmt (call_builtin_ (BMethod ("set_slice", true, true)) TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
+    | TStr -> error loc "str is immutable"
+    | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t))
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
     match t.e with

@@ -11,6 +11,9 @@ type state = S.t option
 let join a b =
   match (a, b) with None, x | x, None -> x | Some x, Some y -> Some (S.inter x y)
 
+(* the block analysis, for a comprehension inside an expression (set below) *)
+let block_ref : (state -> stmt list -> state) ref = ref (fun st _ -> st)
+
 let rec expr (set : S.t) (e : expr) =
   let go = expr set in
   match e.e with
@@ -26,6 +29,7 @@ let rec expr (set : S.t) (e : expr) =
   | Closure f -> List.iter (fun (v : var) -> go (mk (Local v) v.vty e.loc)) f.captures   (* read when it is made *)
   | FuncRef _ -> ()
   | CallValue (c, xs) -> go c; List.iter go xs
+  | Comp (b, _) -> ignore (!block_ref (Some set) b)
 
 (* A break that leaves this loop (not one of a nested loop). *)
 let rec breaks (body : stmt list) =
@@ -81,6 +85,8 @@ and stmt (st : state) (s : stmt) : state =
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body *)
       if exit.msig.ret = TBool then join after st else after)
+
+let () = block_ref := block
 
 let params (ps : param list) = List.fold_left (fun acc p -> S.add p.pvar.vid acc) S.empty ps
 

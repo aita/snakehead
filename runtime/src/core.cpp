@@ -1,6 +1,7 @@
 // Snakehead runtime, core: the context, the allocator's slow path, faults.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#include "snakehead/list.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -1016,6 +1017,15 @@ void fault_index(std::int64_t, std::int64_t)
     fault_at(FaultKind::IndexError, "list index out of range", SNAKEHEAD_RETURN_ADDRESS());
 }
 
+void fault_slice_size(std::int64_t given, std::int64_t positions)
+{
+    char text[120];
+    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %lld to extended slice of size %lld",
+                                static_cast<long long>(given), static_cast<long long>(positions));
+    staged_text.assign(text, static_cast<std::size_t>(n));
+    fault_at(FaultKind::ValueError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
 void fault_overflow()
 {
     fault_at(FaultKind::OverflowError, "integer overflow", SNAKEHEAD_RETURN_ADDRESS());
@@ -1142,6 +1152,70 @@ int run_main(void (*body)(), int argc, char** argv)
         return 1;
     }
     return 0;
+}
+
+// -- sum() of floats ----------------------------------------------------------------------
+
+namespace {
+// Neumaier's compensated sum from f over xs[from:], as CPython's builtin_sum_impl adds floats
+double neumaier(const list<double>& xs, std::int64_t from, double f)
+{
+    double c = 0.0;
+    for (std::int64_t i = from; i < xs.size().value(); ++i) {
+        const double x = xs.unchecked(i);
+        const double t = f + x;
+        if (std::fabs(f) >= std::fabs(x))
+            c += (f - t) + x;
+        else
+            c += (x - t) + f;
+        f = t;
+    }
+    // keeps the sign of a negative zero, and an infinite or overflowed sum from becoming nan
+    if (c != 0.0 && std::isfinite(c))
+        f += c;
+    return f;
+}
+}  // namespace
+
+namespace detail {
+double fsum_after_first(const list<double>& xs, Int start)
+{
+    // CPython adds ints exactly until the first float: start + xs[0] is one rounding
+    return neumaier(xs, 1, static_cast<double>(start.value()) + xs.unchecked(0));
+}
+}  // namespace detail
+
+double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, start); }
+
+// -- slices ------------------------------------------------------------------------------
+
+SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
+{
+    std::int64_t step = step_.value();
+    constexpr std::int64_t max = INT64_MAX;
+    if (step < -max)
+        step = -max;   // so that -step does not overflow, as CPython clamps it
+    std::int64_t a = start.given ? start.value : (step < 0 ? max : 0);
+    std::int64_t b = stop.given ? stop.value : (step < 0 ? INT64_MIN : max);
+    const auto adjust = [n, step](std::int64_t& i) {
+        if (i < 0) {
+            i += n;
+            if (i < 0)
+                i = step < 0 ? -1 : 0;
+        } else if (i >= n) {
+            i = step < 0 ? n - 1 : n;
+        }
+    };
+    adjust(a);
+    adjust(b);
+    std::int64_t count = 0;
+    if (step < 0) {
+        if (b < a)
+            count = (a - b - 1) / (-step) + 1;
+    } else if (a < b) {
+        count = (b - a - 1) / step + 1;
+    }
+    return {a, step, count};
 }
 
 }  // namespace snakehead

@@ -83,6 +83,8 @@ template <class Build>
 }
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
+// xs[a:b:c] = ys with len(ys) not the slice's length (ValueError, CPython's message)
+[[noreturn]] SNAKEHEAD_COLD void fault_slice_size(std::int64_t given, std::int64_t positions);
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
 [[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
@@ -222,6 +224,44 @@ SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
             a = a * a;
     }
     return r;
+}
+
+// a ** n for an exponent known only when it runs. A negative n gives a float in CPython,
+// which an int expression cannot hold: a ValueError fault (0 ** -n is CPython's own
+// ZeroDivisionError). Overflow faults as ipow's does.
+SNAKEHEAD_INLINE Int ipow(Int a, Int n)
+{
+    if (n.value() < 0) [[unlikely]] {
+        if (a.value() == 0)
+            fault(FaultKind::ZeroDivisionError, "0.0 cannot be raised to a negative power");
+        fault(FaultKind::ValueError, "an int to a negative power (CPython gives a float)");
+    }
+    return ipow(a, n.value());
+}
+
+// A bound of a slice: an int, or omitted (None, written nullptr), whose meaning depends on
+// the step's sign.
+struct Bound {
+    Bound(std::nullptr_t) {}
+    Bound(Int i) : given(true), value(i.value()) {}
+    Bound(std::int64_t i) : given(true), value(i) {}
+    Bound(int i) : given(true), value(i) {}
+    bool given = false;
+    std::int64_t value = 0;
+};
+
+// The positions a slice [start:stop:step] takes of a sequence of length n, as CPython's
+// PySlice_Unpack and PySlice_AdjustIndices compute them: the first, the step and the count.
+// The step is not zero (check_step: the check is inlined, so that a fault is reported at the
+// generated line).
+struct SliceRange {
+    std::int64_t start, step, count;
+};
+SliceRange slice_range(Bound start, Bound stop, Int step, std::int64_t n);
+SNAKEHEAD_INLINE void check_step(Int step)
+{
+    if (step.value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "slice step cannot be zero");
 }
 
 // a << n and a >> n: a negative count is a ValueError, as CPython raises; << beyond 64

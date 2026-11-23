@@ -47,7 +47,7 @@ experimental/snakehead/
 ### 3.1 The rule
 
 - **[Decided]** A program the compiler accepts is a valid Python program, and compiled it **gives the same result as under CPython, or stops with a documented fault** (section 4.1). The compiler only rejects; it never gives a construct a meaning CPython does not.
-- Rules that follow from it: iterating a `set` only through `sorted()` (CPython's order depends on the hash seed); `**` with a non-negative constant exponent or a `float` operand; deep recursion and integer overflow are faults.
+- Rules that follow from it: iterating a `set` only through `sorted()` (CPython's order depends on the hash seed); `int ** int` is an int, and a negative exponent known only when the program runs is a fault (CPython gives a float; a negative constant exponent gives a float, as in CPython); deep recursion and integer overflow are faults.
 
 ### 3.2 Types
 

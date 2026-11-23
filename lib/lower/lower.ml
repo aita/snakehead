@@ -200,6 +200,9 @@ let header_comment src ~(decorators : Syntax.Ast.loc list) (loc : Syntax.Ast.loc
          match c with
          | '\'' | '"' -> quote := Some c; Buffer.add_char buf c
          | '(' | '[' | '{' -> incr depth; Buffer.add_char buf c
+         (* a function the compiler wrote for an argument (key=len): the argument's text *)
+         | ')' | ']' | '}' when !depth = 0 -> fin := true
+         | ',' when !depth = 0 && not (String.starts_with ~prefix:"lambda" (Buffer.contents buf)) -> fin := true
          | ')' | ']' | '}' -> decr depth; Buffer.add_char buf c
          | ':' when !depth = 0 -> Buffer.add_char buf c; fin := true
          | '#' -> col := String.length l
@@ -395,8 +398,15 @@ let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-21474836
 (* The C++ type of a temporary holding an expression of this kind. *)
 let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
 
+(* The statements' lowering, for a comprehension inside an expression (set below). *)
+let lblock_ref : (fctx -> sctx -> stmt list -> C.stmt list) ref = ref (fun _ _ _ -> [])
+
 let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
+  | Comp (b, v) ->
+    (* its loops come first, in Python's order with the operands around it (seq_k); its
+       variables are declared in them *)
+    (!lblock_ref fx sx b, C.Id v.cname_, KNone)
   | Int n -> ([], C.Id (int_literal n), if small_int n then KLit else KRaw)
   | EnumMember (en, i) ->
     ([], C.Id (enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
@@ -501,7 +511,9 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
-        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; cb ]), KInt)   (* a constant exponent *)
+        | Syntax.Ast.Pow when Semantic.Check.const_value b <> None ->
+          (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; cb ]), KInt)   (* a constant exponent *)
+        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ca ka; as_int cb kb ]), KInt)
         | _ ->
@@ -736,7 +748,10 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
   let arr = Array.of_list lowered in
   let n = Array.length arr in
   (* an operand already evaluated into a temporary has no effects left *)
-  let is_temp i = let _, _, (_, c, _) = arr.(i) in residual_done fx c in
+  let is_temp i =
+    let x, _, (_, c, _) = arr.(i) in
+    (* a comprehension's value is its hidden local, which nothing else writes *)
+    (match x.e with Comp _ -> true | _ -> false) || residual_done fx c in
   let level i = if is_temp i then An.Pure else let x, _, _ = arr.(i) in An.expr_level x in
   let stable i = let x, _, _ = arr.(i) in is_temp i || An.stable x in
   let others i p = let r = ref false in for j = 0 to n - 1 do if j <> i && p j then r := true done; !r in
@@ -836,6 +851,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   (* the object of a dict, set or str method is a snakehead::str even when it is a literal *)
   (match callee with
    | Builtin (BMethod _ | Contains _ | Sorted | StrSlice) -> by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
+   | Builtin (RuntimeFn (name, _, _)) when name.[0] = '.' -> by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
    | _ -> ());
   let kargs = Array.to_list by_param in
   let cargs = List.map fst kargs in
@@ -958,6 +974,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
       | EnumValue -> call "enum_value_"
       | RuntimeFn ("slice", _, _) -> C.Call (C.Dot (List.hd cargs, "slice"), List.tl cargs)
+      | RuntimeFn (name, _, _) when name.[0] = '.' ->
+        (* a method of the first argument *)
+        C.Call (C.Dot (List.hd cargs, String.sub name 1 (String.length name - 1)), List.tl cargs)
       | RuntimeFn (name, _, _) -> C.Call (C.Id name, cargs)
       | AssertFail ->
         (* the text from a helper that is not inlined, so the fault is reported at this line *)
@@ -1779,6 +1798,8 @@ and drop_trailing_return (b : C.stmt list) =
   | _ -> b
 
 (* -- temporaries numbered in order of appearance ----------------------------------- *)
+
+let () = lblock_ref := lblock
 
 let rec map_expr f (e : C.expr) : C.expr =
   let m = map_expr f in

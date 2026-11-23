@@ -33,6 +33,8 @@ let rec callee_level = function
 and expr_level (e : expr) : level =
   let sub xs = List.fold_left (fun acc x -> max_level acc (expr_level x)) Pure xs in
   match e.e with
+  | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->
+    Heap   (* a key function: whatever it does *)
   | Call (c, xs, _) -> max_level (callee_level c) (sub xs)
   | Operator (_, _, m, a, b) -> max_level (callee_level (Method m)) (sub [ a; b ])
   | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_level x
@@ -41,6 +43,7 @@ and expr_level (e : expr) : level =
   | IfExp (a, b, c) -> sub [ a; b; c ]
   | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue _ | Closure _ -> Heap   (* whatever the function value does *)
+  | Comp _ -> Heap   (* statements: its loops, the calls in them *)
   | _ -> Pure
 
 (* The level of a body; writes to the object under construction in __init__ do
@@ -112,6 +115,7 @@ let rec has_raising_call (e : expr) =
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue (c, xs) -> any (c :: xs)
+  | Comp (b, _) -> any (Hir.block_exprs b)
   | _ -> false
 
 (* -- always returns --------------------------------------------------------------- *)
@@ -128,12 +132,8 @@ and stmt_returns (s : stmt) =
 
 (* -- statements: children and variable occurrences -------------------------------- *)
 
-let blocks_of (s : stmt) =
-  match s.s with
-  | If (_, a, b) -> [ a; b ]
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
-  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
-  | _ -> []
+(* with the statements of the comprehensions in its expressions *)
+let blocks_of = Hir.sub_blocks
 
 let rec vars_in_expr acc (e : expr) =
   match e.e with

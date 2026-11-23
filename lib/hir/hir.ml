@@ -174,6 +174,9 @@ and edesc =
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
   | EnumMember of enum_ * int  (** Color.RED: the enum and the member's position *)
+  | Comp of stmt list * var
+      (** a comprehension (or any() / all() of a generator expression) where an expression may
+          appear: the statements that build the hidden local, then its value *)
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
@@ -449,9 +452,20 @@ let sub_exprs (x : expr) =
   | CallValue (c, xs) -> c :: xs
   | _ -> []
 
+(* The statements of the comprehensions in an expression (not those inside them, which are
+   found from their own statements). Statement walkers see them as blocks of the statement
+   holding the expression; sub_exprs does not enter a comprehension. *)
+let rec comp_blocks (x : expr) =
+  match x.e with Comp (b, _) -> [ b ] | _ -> List.concat_map comp_blocks (sub_exprs x)
+
 let sub_blocks (s : stmt) =
-  match s.s with
-  | If (_, a, b) -> [ a; b ]
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
-  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
-  | _ -> []
+  (match s.s with
+   | If (_, a, b) -> [ a; b ]
+   | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
+   | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
+   | _ -> [])
+  @ List.concat_map comp_blocks (exprs_of_stmt s)
+
+(* Every expression a block holds, its nested blocks' included. *)
+let rec block_exprs (b : stmt list) =
+  List.concat_map (fun (s : stmt) -> exprs_of_stmt s @ List.concat_map block_exprs (sub_blocks s)) b

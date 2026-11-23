@@ -295,7 +295,7 @@ let rec reads_self (x : expr) =
    initialiser. *)
 let rec checked_in_place (x : expr) =
   match x.e with
-  | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) -> true
+  | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) | Comp _ -> true
   | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> checked_in_place y
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists checked_in_place xs
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> checked_in_place a || checked_in_place b

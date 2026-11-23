@@ -182,6 +182,110 @@ public:
         return out;
     }
 
+    // xs[start:stop:step]: a new list; an omitted bound is nullptr, a zero step a ValueError
+    SNAKEHEAD_INLINE list slice(Bound start, Bound stop, Int step) const
+    {
+        check_step(step);
+        return slice_stepped(start, stop, step);
+    }
+    list slice_stepped(Bound start, Bound stop, Int step) const
+    {
+        const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
+        list out;
+        out.o_->items.reserve(static_cast<std::size_t>(r.count));
+        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+            out.o_->items.push_back(o_->items[static_cast<std::size_t>(i)]);
+        return out;
+    }
+
+    // xs[start:stop] = values: the part replaced by the values, of any length; with a step
+    // other than 1 the values must be as many as the positions (ValueError otherwise)
+    void set_slice(Bound start, Bound stop, const list& values) const { replace_slice(start, stop, 1, values); }
+    SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
+    {
+        check_step(step);
+        if (step.value() != 1) {
+            const std::int64_t count = slice_range(start, stop, step, size().value()).count;
+            if (values.size().value() != count) [[unlikely]]
+                fault_slice_size(values.size().value(), count);
+        }
+        replace_slice(start, stop, step, values);
+    }
+    void replace_slice(Bound start, Bound stop, Int step, const list& values) const
+    {
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const SliceRange r = slice_range(start, stop, step, n);
+        shaded(values);   // its elements come into this list: traced with it
+        // a copy first: the values may be this list
+        const std::vector<typename Slot::type> v(values.o_->items.begin(), values.o_->items.end());
+        const auto m = static_cast<std::int64_t>(v.size());
+        if (r.step == 1) {
+            const std::int64_t lo = r.start, hi = r.start + r.count;
+            std::vector<typename Slot::type> next(o_->items.begin(), o_->items.begin() + lo);
+            next.insert(next.end(), v.begin(), v.end());
+            next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
+            o_->items.assign(next.begin(), next.end());
+            return;
+        }
+        (void)m;   // as many as the positions (set_slice checked)
+        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+            o_->items[static_cast<std::size_t>(i)] = v[static_cast<std::size_t>(k)];
+    }
+
+    // del xs[start:stop] and del xs[start:stop:step]
+    void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
+    {
+        check_step(step);
+        erase_stepped(start, stop, step);
+    }
+    void erase_stepped(Bound start, Bound stop, Int step) const
+    {
+        const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
+        if (r.count == 0)
+            return;
+        // the positions from the lowest up
+        const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
+        const std::int64_t by = r.step > 0 ? r.step : -r.step;
+        std::int64_t k = 0;
+        o_->items.erase_if([&](const auto&) {
+            const std::int64_t i = k++;
+            return i >= first && (i - first) % by == 0 && (i - first) / by < r.count;
+        });
+    }
+
+    // xs.sort(key=f, reverse=...): the keys computed first, in order, while the list is empty
+    // (CPython empties it during a sort: a key that looks at it sees no elements, and one that
+    // adds to it is a ValueError); then a stable sort by them. A float key that is a nan
+    // faults, as in sort().
+    template <class F>
+    void sort_by(F key, bool descending = false) const
+    {
+        std::vector<typename Slot::type> items(o_->items.begin(), o_->items.end());
+        o_->items.clear();
+        using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+        std::vector<K> keys;
+        keys.reserve(items.size());
+        for (auto& x : items)
+            keys.push_back(key(Slot::get(x)));
+        if (!o_->items.empty()) [[unlikely]]
+            fault(FaultKind::ValueError, "list modified during sort");
+        if constexpr (std::is_floating_point_v<K>) {
+            for (const K& k : keys)
+                if (std::isnan(k)) [[unlikely]]
+                    fault(FaultKind::ValueError, "sorting floats with a nan (CPython's order depends on its algorithm)");
+        }
+        std::vector<std::size_t> order(items.size());
+        for (std::size_t i = 0; i < order.size(); ++i)
+            order[i] = i;
+        if (descending)
+            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return keys[b] < keys[a]; });
+        else
+            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return keys[a] < keys[b]; });
+        for (std::size_t i : order)
+            o_->items.push_back(items[i]);
+    }
+
     // xs + ys and xs * n (n < 0 gives an empty list)
     friend list operator+(const list& a, const list& b)
     {
@@ -279,6 +383,16 @@ list<T> sorted(const list<T>& xs, bool descending = false)
     return out;
 }
 
+// sorted(xs, key=f, reverse=...): a copy, sorted by the keys (the copy is what is emptied
+// while they are computed, not xs)
+template <class T, class F>
+list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
+{
+    list<T> out = xs.copy();
+    out.sort_by(key, descending);
+    return out;
+}
+
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a
 // later one that compares less (min) or greater (max); ValueError on an empty list.
 template <class T>
@@ -304,6 +418,104 @@ T list_max(const list<T>& xs)
     return best;
 }
 
+// min(xs, key=f) and max(xs, key=f): the key of each element once, in order; a later element
+// replaces the best only when its key compares less (greater). With default=, an empty list
+// gives it; without, ValueError.
+template <class T, class F>
+T list_min_by_(const list<T>& xs, F key)
+{
+    T best = xs.unchecked(0);
+    auto best_key = key(best);
+    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
+        T x = xs.unchecked(i);
+        auto k = key(x);
+        if (k < best_key) {
+            best = x;
+            best_key = k;
+        }
+    }
+    return best;
+}
+template <class T, class F>
+T list_max_by_(const list<T>& xs, F key)
+{
+    T best = xs.unchecked(0);
+    auto best_key = key(best);
+    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
+        T x = xs.unchecked(i);
+        auto k = key(x);
+        if (best_key < k) {
+            best = x;
+            best_key = k;
+        }
+    }
+    return best;
+}
+template <class T, class F>
+SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    return list_min_by_(xs, key);
+}
+template <class T, class F>
+SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    return list_max_by_(xs, key);
+}
+template <class T, class F>
+T list_min_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_min_by_(xs, key);
+}
+template <class T, class F>
+T list_max_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_max_by_(xs, key);
+}
+template <class T>
+T list_min_or(const list<T>& xs, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_min(xs);
+}
+template <class T>
+T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_max(xs);
+}
+
+// min(a, b, c, key=f) and max(...): each key once, in order
+template <class F, class T, class... Ts>
+T min_by(F key, T first, Ts... rest)
+{
+    T best = first;
+    auto best_key = key(best);
+    ([&](T x) {
+        auto k = key(x);
+        if (k < best_key) {
+            best = x;
+            best_key = k;
+        }
+    }(rest), ...);
+    return best;
+}
+template <class F, class T, class... Ts>
+T max_by(F key, T first, Ts... rest)
+{
+    T best = first;
+    auto best_key = key(best);
+    ([&](T x) {
+        auto k = key(x);
+        if (best_key < k) {
+            best = x;
+            best_key = k;
+        }
+    }(rest), ...);
+    return best;
+}
+
 // min(a, b) and max(a, b): b replaces a only when it compares less (greater), as CPython
 // walks its arguments; min(a, b, c) is min_of(min_of(a, b), c)
 template <class T>
@@ -317,13 +529,30 @@ T max_of(T a, T b)
     return a < b ? b : a;
 }
 
-// sum(xs) of ints: overflow faults
-inline Int list_sum(const list<Int>& xs)
+// sum(xs) and sum(xs, start) of ints: overflow faults
+inline Int list_sum(const list<Int>& xs, Int start = 0)
 {
-    Int total = 0;
+    Int total = start;
     for (const Int& x : xs)
         total = total + x;
     return total;
 }
+
+// sum(xs) of floats as CPython 3.12 and later add them: an int start (0 unless given) plus
+// the first element, then the rest with Neumaier's compensated sum, the compensation added
+// at the end when it is not zero and finite. An empty list would give the int start back,
+// which a float expression cannot hold: a ValueError fault (sum(xs, 0.0) never faults).
+namespace detail {
+double fsum_after_first(const list<double>& xs, Int start);
+}
+SNAKEHEAD_INLINE double list_fsum_from(const list<double>& xs, Int start)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "sum() of an empty list of floats (CPython gives back the int start: pass a float start, sum(xs, 0.0))");
+    return detail::fsum_after_first(xs, start);
+}
+SNAKEHEAD_INLINE double list_fsum(const list<double>& xs) { return list_fsum_from(xs, 0); }
+// sum(xs, start) with a float start: the compensated sum from it, over every element
+double list_fsum(const list<double>& xs, double start);
 
 }  // namespace snakehead
