@@ -51,6 +51,18 @@ const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, 
 
 constinit Context context;
 
+namespace {
+
+// Fault messages made at the fault, of any length (CPython's KeyError shows the whole key):
+// the fault's, the one it replaced in a cleanup (its context), one being staged by
+// fault_built, and one a host function reported. Globals, so no longjmp skips them.
+std::string fault_text;
+std::string context_text;
+std::string staged_text;
+std::string host_text;
+
+}  // namespace
+
 void* allocate_slow(std::size_t bytes)
 {
     if (bytes > heap_small) {
@@ -370,24 +382,30 @@ std::string one_report(FaultKind kind, const char* message, void* address, const
 
 }  // namespace
 
-void fault_report(char* out, std::size_t size)
+// The whole report, however long; fault_report copies it into the host's buffer.
+std::string fault_report_text()
 {
     const Context& c = ctx();
     const std::string none;
     std::string text;
 #if defined(__EMSCRIPTEN__)
     if (c.fault.has_context)
-        text = one_report(c.fault.context_kind, c.fault.context_text, c.fault.context_address, context_wasm_file,
+        text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, context_wasm_file,
                           context_wasm_offset) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
     text += one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
 #else
     if (c.fault.has_context)
-        text = one_report(c.fault.context_kind, c.fault.context_text, c.fault.context_address, none, none) +
+        text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, none, none) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
     text += one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
 #endif
-    std::snprintf(out, size, "%s", text.c_str());
+    return text;
+}
+
+void fault_report(char* out, std::size_t size)
+{
+    std::snprintf(out, size, "%s", fault_report_text().c_str());
 }
 
 namespace detail {
@@ -430,21 +448,19 @@ namespace {
     Context& c = ctx();
     Recovery* r = c.recovery;
     if (r == nullptr) {   // no recovery point at all (not under run_main): report and exit
-        char report[2048];
-        fault_report(report, sizeof report);
+        const std::string report = fault_report_text();
         std::fflush(stdout);
-        std::fputs(report, stderr);
+        std::fputs(report.c_str(), stderr);
         std::exit(1);
     }
     if (r->host_calls != c.host_calls) {
         // the jump would skip the frames of a host function under way (specification 4.3)
-        char report[2048];
-        fault_report(report, sizeof report);
+        const std::string report = fault_report_text();
         std::fflush(stdout);
         std::fputs("fatal: a fault crossed a host function: a host function that calls script code "
                    "must be marked @reenters (and push its own host entry), and host code must not fault\n",
                    stderr);
-        std::fputs(report, stderr);
+        std::fputs(report.c_str(), stderr);
         std::abort();
     }
     c.recovery = r->outer;
@@ -454,7 +470,7 @@ namespace {
     std::longjmp(r->jump, 1);
 }
 
-// copy: the message is in the caller's buffer, copied into the fault's own.
+// copy: the message is in a buffer of its caller's, copied into the fault's own.
 [[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false)
 {
     Context& c = ctx();
@@ -463,7 +479,7 @@ namespace {
         c.fault.has_context = true;
         c.fault.context_kind = c.fault.kind;
         c.fault.context_address = c.fault.address;
-        std::snprintf(c.fault.context_text, sizeof c.fault.context_text, "%s", c.fault.message);
+        context_text = c.fault.message;   // it may be fault_text: copied before that changes
 #if defined(__EMSCRIPTEN__)
         context_wasm_file = wasm_file;
         context_wasm_offset = wasm_offset;
@@ -474,8 +490,8 @@ namespace {
     c.fault.pending = true;
     c.fault.kind = kind;
     if (copy) {
-        std::snprintf(c.fault.text, sizeof c.fault.text, "%s", message);
-        message = c.fault.text;
+        fault_text = message;
+        message = fault_text.c_str();
     }
     c.fault.message = message;
     c.fault.address = address;
@@ -509,13 +525,27 @@ void fault(FaultKind kind, const char* message)
 
 void fault_message(FaultKind kind, const char* text, std::size_t size)
 {
-    // into a buffer of its own first: the fault's may still hold the message of a fault this
-    // one replaces (the context)
-    char out[sizeof ctx().fault.text];
-    const std::size_t n = size < sizeof out - 1 ? size : sizeof out - 1;
-    std::memcpy(out, text, n);
-    out[n] = '\0';
-    fault_at(kind, out, SNAKEHEAD_RETURN_ADDRESS(), true);
+    // staged first: fault_text may still hold the message of a fault this one replaces
+    staged_text.assign(text, size);
+    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+void fault_stage(const char* text, std::size_t size)
+{
+    staged_text.assign(text, size);
+}
+
+void fault_staged(FaultKind kind)
+{
+    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+void fault_from_host()
+{
+    Context& c = ctx();
+    c.host_fault = false;
+    staged_text = host_text;
+    fault_at(c.host_fault_kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_index(std::int64_t, std::int64_t)
@@ -606,9 +636,7 @@ int run_main(void (*body)(), int argc, char** argv)
     const bool faulted = guarded_call([&] { body(); });
     std::fflush(stdout);
     if (faulted) {
-        char report[2048];
-        fault_report(report, sizeof report);
-        std::fputs(report, stderr);
+        std::fputs(fault_report_text().c_str(), stderr);
         return 1;
     }
     if (raised()) {
@@ -638,7 +666,6 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
     for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::TypeError); k++)
         if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
             c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
-    c.host_fault_size = size < sizeof c.host_fault_text ? size : sizeof c.host_fault_text;
-    std::memcpy(c.host_fault_text, text, c.host_fault_size);
+    snakehead::host_text.assign(text, size);
     c.host_fault = true;
 }

@@ -102,7 +102,9 @@ let clang ?(exe = "clang++") ~debug () =
       Str.matched_group 1 first
     with Not_found -> "x"
   in
-  { kind = Clang exe; name = "clang-" ^ major; debug }
+  (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
+     module built by one clang 18 is no use to the other *)
+  { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ~debug () =

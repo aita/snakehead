@@ -62,6 +62,9 @@ enum class FaultKind : std::uint8_t {
 [[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
 // A fault whose message is made at the fault (a KeyError's key); the text is copied.
 [[noreturn]] SNAKEHEAD_COLD void fault_message(FaultKind kind, const char* text, std::size_t size);
+// fault_built's two steps: the message is copied into the runtime (any length), then raised.
+void fault_stage(const char* text, std::size_t size);
+[[noreturn]] SNAKEHEAD_COLD void fault_staged(FaultKind kind);
 
 // A fault whose message is built as a std::string (or anything with data() and size()) by
 // build(): the message is copied out and destroyed before the fault's longjmp, which must
@@ -69,15 +72,11 @@ enum class FaultKind : std::uint8_t {
 template <class Build>
 [[noreturn]] SNAKEHEAD_INLINE void fault_built(FaultKind kind, Build build)
 {
-    char text[256];
-    std::size_t n = 0;
     {
         const auto message = build();
-        n = message.size() < sizeof text ? message.size() : sizeof text;
-        for (std::size_t i = 0; i < n; i++)
-            text[i] = message.data()[i];
+        fault_stage(message.data(), message.size());
     }
-    fault_message(kind, text, n);
+    fault_staged(kind);
 }
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
@@ -389,7 +388,6 @@ struct FaultInfo {
     FaultKind kind = FaultKind::IndexError;
     const char* message = nullptr;
     void* address = nullptr;   // the return address of the fault function
-    char text[256] = {};       // the message, when made at the fault
     // Set from a fault until a host entry catches it: a fault while it is set (in a cleanup
     // on the way out) replaces it, and the first becomes the report's context, as CPython's
     // "During handling of the above exception".
@@ -397,7 +395,6 @@ struct FaultInfo {
     bool has_context = false;
     FaultKind context_kind = FaultKind::IndexError;
     void* context_address = nullptr;
-    char context_text[256] = {};
 };
 
 // The script heap. Small objects come from pages of one cell size each (cell sizes in steps of
@@ -433,8 +430,6 @@ struct Context {
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault = false;
     FaultKind host_fault_kind = FaultKind::RuntimeError;
-    std::size_t host_fault_size = 0;
-    char host_fault_text[256] = {};
 };
 
 // The one runtime context (core.cpp), reached without a call: the allocator's fast path and
@@ -455,6 +450,8 @@ inline void push_recovery(Recovery* r)
 // 0 at an idle point: no script code is running under a host entry.
 inline std::uint32_t script_depth() { return ctx().script_depth; }
 
+[[noreturn]] SNAKEHEAD_COLD void fault_from_host();   // the fault a host function reported
+
 namespace detail {
 
 // After a host call: a fault the host reported is raised here, in the generated function (this
@@ -462,10 +459,8 @@ namespace detail {
 SNAKEHEAD_INLINE void host_returned(Context& c)
 {
     --c.host_calls;
-    if (c.host_fault) [[unlikely]] {
-        c.host_fault = false;
-        fault_message(c.host_fault_kind, c.host_fault_text, c.host_fault_size);
-    }
+    if (c.host_fault) [[unlikely]]
+        fault_from_host();
 }
 
 [[noreturn]] SNAKEHEAD_COLD void host_allocated();   // a host function allocated without @allocates
