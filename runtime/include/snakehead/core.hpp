@@ -413,6 +413,7 @@ inline constexpr std::size_t heap_bitmap_words = heap_page / heap_step / 64;
 struct PageHeader {
     std::uint32_t cell;    // bytes per cell
     std::uint32_t cells;   // cells in the page
+    std::uint64_t swept;   // the sweep that last passed it (lazy sweeping: one not yet swept keeps its marks)
     std::uint64_t alloc[heap_bitmap_words];
     std::uint64_t mark[heap_bitmap_words];
     std::uint64_t shifted[heap_bitmap_words];
@@ -445,6 +446,9 @@ struct Context {
     // An incremental mark is under way: stores of references into the heap shade what they
     // store (snakehead::shaded), and new objects start grey.
     bool marking = false;
+    // The sweep after a mark is under way, a few pages per step (lazy sweeping): a cell taken
+    // from a page it has not reached yet is marked, so that page's sweep keeps it.
+    bool sweeping = false;
     // A finalizer is running: it may only free what its object owns outside the heap (in
     // debug builds, allocating, faulting, making a Handle or running script code stops the
     // program).
@@ -585,6 +589,8 @@ void* allocate_slow(std::size_t bytes);
 void note_shifted(void* p, std::size_t offset);
 // A new object while a mark is under way: grey, so it is traced before the mark ends.
 void born_grey(Object* o);
+// A cell taken while the sweep is under way: marked if its page is not swept yet.
+void taken_while_sweeping(PageHeader* pg, std::size_t i);
 // An object whose fields change without a barrier (a generator): traced again at a mark's end.
 void note_rescan(Object* o);
 // An object whose type has a finalizer (a host class): finalized once a mark leaves it unreached.
@@ -625,6 +631,8 @@ SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
         PageHeader* pg = page_of(p);
         const std::size_t i = (static_cast<char*>(p) - reinterpret_cast<char*>(pg) - heap_page_header) / cell;
         pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
+        if (c.sweeping) [[unlikely]]
+            taken_while_sweeping(pg, i);
         return p;
     }
     return allocate_slow(bytes);
@@ -779,8 +787,8 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
 // nothing done, otherwise). It starts a mark once enough was allocated since the last one,
 // marks a part paced by what was allocated since the last step, and when the mark is done
-// (the roots and generator frames traced again) sweeps: unreached objects are freed, a
-// finalizer first where their type has one. Called between frames.
+// (the roots and generator frames traced again, finalizers run for the unreached objects
+// that have one) sweeps a few pages per step until the heap is swept. Called between frames.
 bool collect_step();
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.

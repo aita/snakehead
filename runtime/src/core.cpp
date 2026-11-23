@@ -110,6 +110,12 @@ std::vector<Object*>& finalizables()
 }
 std::uint64_t allocated_at_cycle = 0;   // allocated_bytes when the last mark ended
 std::uint64_t allocated_at_step = 0;
+// the lazy sweep: its number (a page it passed records it), and the pages still to sweep
+std::uint64_t sweep_number = 0;
+std::size_t sweep_next = 0;
+std::size_t sweep_end = 0;
+std::uint64_t sweep_objects = 0;
+std::uint64_t sweep_bytes = 0;
 
 void* aligned_page()
 {
@@ -140,6 +146,7 @@ void* allocate_slow(std::size_t bytes)
     std::memset(static_cast<void*>(pg), 0, heap_page_header);
     pg->cell = static_cast<std::uint32_t>(cell);
     pg->cells = static_cast<std::uint32_t>((heap_page - heap_page_header) / cell);
+    pg->swept = sweep_number;   // made after the mark: nothing in it to sweep
     pages().push_back(pg);
     page_set().insert(reinterpret_cast<std::uintptr_t>(pg));
     HeapClass& h = ctx().heap[k];
@@ -178,6 +185,12 @@ void* detail::new_buffer(std::size_t bytes)
     if (ctx().marking)
         born_grey(b);
     return p;
+}
+
+void taken_while_sweeping(PageHeader* pg, std::size_t i)
+{
+    if (pg->swept != sweep_number)
+        pg->mark[i >> 6] |= std::uint64_t{1} << (i & 63);
 }
 
 void born_grey(Object* o)
@@ -245,46 +258,73 @@ std::vector<std::pair<void (*)(Tracer&, void*), void*>>& root_tracers()
     return all;
 }
 
-void sweep()
+// One page: its unreached cells into its class's free list, its marks cleared.
+void sweep_page(PageHeader* pg)
 {
     Context& c = ctx();
-    std::uint64_t objects = 0, bytes = 0;
-    for (PageHeader* pg : pages()) {
-        char* cells = reinterpret_cast<char*>(pg) + heap_page_header;
-        HeapClass& h = c.heap[pg->cell / heap_step - 1];
-        for (std::size_t w = 0; w < heap_bitmap_words; w++) {
-            std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
-            while (dead != 0) {
-                const int b = std::countr_zero(dead);
-                const std::uint64_t bit = std::uint64_t{1} << b;
-                dead &= ~bit;
-                char* cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
-                pg->alloc[w] &= ~bit;
-                pg->shifted[w] &= ~bit;
-                *reinterpret_cast<void**>(cell) = h.free;
-                h.free = cell;
-            }
-            pg->mark[w] = 0;
-            const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
-            objects += live;
-            bytes += live * pg->cell;
+    char* cells = reinterpret_cast<char*>(pg) + heap_page_header;
+    HeapClass& h = c.heap[pg->cell / heap_step - 1];
+    for (std::size_t w = 0; w < heap_bitmap_words; w++) {
+        std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
+        while (dead != 0) {
+            const int b = std::countr_zero(dead);
+            const std::uint64_t bit = std::uint64_t{1} << b;
+            dead &= ~bit;
+            char* cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
+            pg->alloc[w] &= ~bit;
+            pg->shifted[w] &= ~bit;
+            *reinterpret_cast<void**>(cell) = h.free;
+            h.free = cell;
         }
+        pg->mark[w] = 0;
+        const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
+        sweep_objects += live;
+        sweep_bytes += live * pg->cell;
     }
+    pg->swept = sweep_number;
+}
+
+// After a mark: the large objects now, the pages over the next steps.
+void start_sweep()
+{
+    sweep_number += 1;
+    sweep_next = 0;
+    sweep_end = pages().size();
+    sweep_objects = 0;
+    sweep_bytes = 0;
     auto& all = larges();
     for (auto it = all.begin(); it != all.end();) {
         if (it->second.mark) {
             it->second.mark = false;
-            objects += 1;
-            bytes += it->second.size;
+            sweep_objects += 1;
+            sweep_bytes += it->second.size;
             ++it;
             continue;
         }
         std::free(reinterpret_cast<void*>(it->first));
         it = all.erase(it);
     }
-    stats.live_objects = objects;
-    stats.live_bytes = bytes;
-    stats.pages = pages().size();
+    ctx().sweeping = sweep_end > 0;
+    if (sweep_end == 0) {
+        stats.live_objects = sweep_objects;
+        stats.live_bytes = sweep_bytes;
+    }
+}
+
+// Up to `budget` pages (-1: all that are left).
+void sweep_some(std::int64_t budget)
+{
+    while (sweep_next < sweep_end && budget != 0) {
+        sweep_page(pages()[sweep_next++]);
+        if (budget > 0)
+            budget -= 1;
+    }
+    if (sweep_next == sweep_end && ctx().sweeping) {
+        ctx().sweeping = false;
+        stats.live_objects = sweep_objects;
+        stats.live_bytes = sweep_bytes;
+        stats.pages = pages().size();
+    }
 }
 
 }  // namespace
@@ -429,7 +469,7 @@ void finish_mark()
     }
     c.in_finalizer = false;
     fs.resize(kept);
-    sweep();
+    start_sweep();
     stats.collections += 1;
     allocated_at_cycle = c.allocated_bytes;
 }
@@ -443,6 +483,11 @@ bool collect_step()
         return false;
     const std::uint64_t since_step = c.allocated_bytes - allocated_at_step;
     allocated_at_step = c.allocated_bytes;
+    if (c.sweeping) {
+        // a few pages: about one per 4 KiB allocated since the last step, at least 16
+        sweep_some(test_mode ? 1 : static_cast<std::int64_t>(since_step / 4096 > 16 ? since_step / 4096 : 16));
+        return true;
+    }
     if (!c.marking) {
         // a mark once as much was allocated as is live (at least 1 MiB)
         const std::uint64_t threshold = stats.live_bytes > (1u << 20) ? stats.live_bytes : (1u << 20);
@@ -464,9 +509,11 @@ bool collect()
     Context& c = ctx();
     if (c.script_depth != 0)
         return false;
+    sweep_some(-1);   // a sweep under way first
     if (!c.marking)
         start_mark();
     finish_mark();
+    sweep_some(-1);
     return true;
 }
 
