@@ -253,7 +253,8 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | And xs | Or xs | TupleLit xs | Chain (xs, _) -> subs xs
   | Compare (_, a, b) -> subs [ a; b ]
   | IfExp (a, b, c) -> subs [ a; b; c ]
-  | Closure _ -> here (Some "makes a function value, which can allocate")
+  | Closure _ -> here (Some "makes a function value, which allocates")
+  | FuncRef _ -> here (Some "makes a function value, which allocates")
   | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
   | _ -> None
 

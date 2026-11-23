@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <functional>
 #include <utility>
 
 export module generics;
@@ -44,7 +43,7 @@ template <class T> T last(snakehead::list<T> xs)
 }
 
 // L24: def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
-template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs, std::function<U(T)> f)
+template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs, snakehead::fn<U(T)> f)
 {
     snakehead::list<U> out_;
     for (T x : xs) {
@@ -54,7 +53,7 @@ template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs, s
 }
 
 // L31: def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
-template <class T> snakehead::list<T> keep(snakehead::list<T> xs, std::function<bool(T)> test)
+template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
 {
     snakehead::list<T> out_;
     for (T x : xs) {
@@ -158,7 +157,7 @@ void main()
     snakehead::print(map_list_1, map_list_2);
     // L74: print(map_list(["ab", "cde"], lambda s: len(s)))
     snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{"ab", "cde"};
-    std::function<snakehead::Int(snakehead::str)> f = lambda_closure_74_34{};
+    snakehead::fn<snakehead::Int(snakehead::str)> f = lambda_closure_74_34{};
     snakehead::print(map_list<snakehead::str, snakehead::Int>(xs, f));
     snakehead::list<Unit*> units{snakehead::make<Unit>("orc", 3), snakehead::make<Unit>("elf", 0),
                              snakehead::make<Unit>("imp", 7)};

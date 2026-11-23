@@ -130,7 +130,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
 
 (* A closure: a struct of the captured values, whose operator() is the body. The captures
    are read only, so copying them when the closure is made reads what CPython reads when it
-   runs. Made into a std::function where it is stored. *)
+   runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
 let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
   let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in

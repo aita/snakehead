@@ -8,10 +8,6 @@
 // functions as values; Callable parameters, results, locals, list elements and fields; a
 // closure made inside a closure. The last call indexes past the end of a captured list
 // (IndexError).
-module;
-
-#include <functional>
-
 export module closures;
 
 import snakehead;
@@ -33,9 +29,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item)};
 struct Button : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
-    std::function<void()> on_click;
+    snakehead::fn<void()> on_click;
 
-    Button(snakehead::str label, std::function<void()> on_click) : label(label), on_click(on_click) {}
+    Button(snakehead::str label, snakehead::fn<void()> on_click) : label(label), on_click(on_click) {}
 
     // L64: def click(self) -> None:
     void click()
@@ -84,22 +80,22 @@ struct Counter : snakehead::Object {
     explicit Counter(snakehead::Int step) : step(step) {}
 
     // L74: def adder(self) -> Callable[[int], int]:
-    std::function<snakehead::Int(snakehead::Int)> adder() { return lambda_closure_76_15{this}; }
+    snakehead::fn<snakehead::Int(snakehead::Int)> adder() { return lambda_closure_76_15{this}; }
 
     // L78: def bump_all(self, xs: list[int]) -> None:
     void bump_all(snakehead::list<snakehead::Int> xs)
     {
-        std::function<void(snakehead::Int)> bump = bump_closure_79_8{this};
+        snakehead::fn<void(snakehead::Int)> bump = bump_closure_79_8{this};
         for (snakehead::Int x : xs) {
             bump(x);
         }
     }
 
     // L84: def label(self) -> Callable[[str], str]:
-    std::function<snakehead::str(snakehead::str)> label()
+    snakehead::fn<snakehead::str(snakehead::str)> label()
     {
         snakehead::str prefix = "#";
-        std::function<snakehead::str(snakehead::str)> show = show_closure_87_8{this, prefix};
+        snakehead::fn<snakehead::str(snakehead::str)> show = show_closure_87_8{this, prefix};
         return show;
     }
 };
@@ -122,7 +118,7 @@ snakehead::str lambda_closure_88_39::operator()()
 // L87: def show(name: str) -> str:
 snakehead::str show_closure_87_8::operator()(snakehead::str name)
 {
-    std::function<snakehead::str()> inner = lambda_closure_88_39{self_, name, prefix};
+    snakehead::fn<snakehead::str()> inner = lambda_closure_88_39{self_, name, prefix};
     return inner();
 }
 
@@ -133,11 +129,10 @@ snakehead::Int double_(snakehead::Int x)
 }
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-snakehead::list<snakehead::Int> apply_all(snakehead::list<std::function<snakehead::Int(snakehead::Int)>> fs,
-                                  snakehead::Int x)
+snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs, snakehead::Int x)
 {
     snakehead::list<snakehead::Int> out_;
-    for (std::function<snakehead::Int(snakehead::Int)> f : fs) {
+    for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
         out_.append(f(x));
     }
     return out_;
@@ -150,9 +145,9 @@ struct add_closure_28_4 {
 };
 
 // L27: def make_adder(n: int) -> Callable[[int], int]:
-std::function<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n)
+snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n)
 {
-    std::function<snakehead::Int(snakehead::Int)> add = add_closure_28_4{n};
+    snakehead::fn<snakehead::Int(snakehead::Int)> add = add_closure_28_4{n};
     return add;
 }
 
@@ -163,27 +158,27 @@ struct lambda_closure_34_11 {
 };
 
 // L33: def make_scaler(k: float) -> Callable[[float], float]:
-std::function<double(double)> make_scaler(double k)
+snakehead::fn<double(double)> make_scaler(double k)
 {
     return lambda_closure_34_11{k};
 }
 
 // L38: lambda x:
 struct lambda_closure_38_11 {
-    std::function<snakehead::Int(snakehead::Int)> g;
-    std::function<snakehead::Int(snakehead::Int)> f;
+    snakehead::fn<snakehead::Int(snakehead::Int)> g;
+    snakehead::fn<snakehead::Int(snakehead::Int)> f;
     snakehead::Int operator()(snakehead::Int x) { return g(f(x)); }
 };
 
 // L37: def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
-std::function<snakehead::Int(snakehead::Int)> compose(std::function<snakehead::Int(snakehead::Int)> f,
-                                              std::function<snakehead::Int(snakehead::Int)> g)
+snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::Int(snakehead::Int)> f,
+                                          snakehead::fn<snakehead::Int(snakehead::Int)> g)
 {
     return lambda_closure_38_11{g, f};
 }
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
-snakehead::Int count_if(snakehead::list<Item*> items, std::function<bool(Item*)> test)
+snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test)
 {
     snakehead::Int n = 0;
     for (Item* it : items) {
@@ -207,16 +202,16 @@ struct text_closure_52_4 {
     snakehead::str prefix;
     snakehead::str operator()(snakehead::Int i)
     {
-        std::function<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
+        snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
         return inner(i * 10);
     }
 };
 
 // L49: def make_counter_text(prefix: str) -> Callable[[int], str]:
-std::function<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix)
+snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix)
 {
     snakehead::str sep = ": ";
-    std::function<snakehead::str(snakehead::Int)> text = text_closure_52_4{sep, prefix};
+    snakehead::fn<snakehead::str(snakehead::Int)> text = text_closure_52_4{sep, prefix};
     return text;
 }
 
@@ -233,7 +228,7 @@ struct lambda_closure_98_11 {
 };
 
 // L97: def pick(xs: list[int]) -> Callable[[int], int]:
-std::function<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs)
+snakehead::fn<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs)
 {
     return lambda_closure_98_11{xs};
 }
@@ -271,19 +266,18 @@ struct lambda_closure_119_30 {
 // L101: def main() -> None:
 void main()
 {
-    std::function<snakehead::Int(snakehead::Int)> add5 = make_adder(5);
+    snakehead::fn<snakehead::Int(snakehead::Int)> add5 = make_adder(5);
     // L103: print(add5(1), make_adder(-2)(10))
     snakehead::Int tmp_1 = add5(snakehead::Int(1));
     snakehead::Int tmp_2 = make_adder(-2)(snakehead::Int(10));
     snakehead::print(tmp_1, tmp_2);
     // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
-    std::function<snakehead::Int(snakehead::Int)> tmp_3 = double_;
-    std::function<snakehead::Int(snakehead::Int)> tmp_4 = lambda_closure_104_35{};
-    snakehead::print(apply_all(snakehead::list<std::function<snakehead::Int(snakehead::Int)>>{tmp_3, add5, tmp_4},
-                           7));
-    std::function<double(double)> half = make_scaler(0.5);
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_3 = double_;
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_4 = lambda_closure_104_35{};
+    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_3, add5, tmp_4}, 7));
+    snakehead::fn<double(double)> half = make_scaler(0.5);
     snakehead::print(half(3.0));
-    std::function<snakehead::Int(snakehead::Int)> both = compose(double_, add5);
+    snakehead::fn<snakehead::Int(snakehead::Int)> both = compose(double_, add5);
     // L108: print(both(4), compose(add5, double)(4))
     snakehead::Int tmp_5 = both(snakehead::Int(4));
     snakehead::Int tmp_6 = compose(add5, double_)(snakehead::Int(4));
@@ -295,17 +289,17 @@ void main()
     snakehead::Int count_if_1 = count_if(items, lambda_closure_111_26{limit});
     snakehead::Int count_if_2 = count_if(items, lambda_closure_111_72{});
     snakehead::print(count_if_1, count_if_2);
-    std::function<snakehead::str(snakehead::Int)> t = make_counter_text("row");
+    snakehead::fn<snakehead::str(snakehead::Int)> t = make_counter_text("row");
     snakehead::print(t(snakehead::Int(3)));
     Button* b = snakehead::make<Button>("ok", say_hello);
     b->click();
     snakehead::str greeting = "bye";
     Button* b2 = snakehead::make<Button>("quit", lambda_closure_117_24{greeting});
     b2->click();
-    std::function<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
     snakehead::print(f(snakehead::Int(9)));
     Counter* c = snakehead::make<Counter>(3);
-    std::function<snakehead::Int(snakehead::Int)> add = c->adder();
+    snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
     snakehead::print(add(snakehead::Int(2)));
     c->bump_all(snakehead::list<snakehead::Int>{1, 2});
     // L125: print(c.total, add(2), c.label()("n"))
@@ -313,7 +307,7 @@ void main()
     snakehead::Int tmp_8 = add(snakehead::Int(2));
     snakehead::str tmp_9 = c->label()("n");
     snakehead::print(tmp_7, tmp_8, tmp_9);
-    std::function<snakehead::Int(snakehead::Int)> get = pick(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::fn<snakehead::Int(snakehead::Int)> get = pick(snakehead::list<snakehead::Int>{1, 2, 3});
     // L127: print(get(0), get(len(sys.argv) + 5))
     snakehead::Int tmp_10 = get(snakehead::Int(0));
     snakehead::Int tmp_11 = get(snakehead::len(snakehead::sys::argv) + 5);

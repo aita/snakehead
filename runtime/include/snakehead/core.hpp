@@ -505,6 +505,49 @@ T* make(Args&&... args)
     return o;
 }
 
+// -- function values ----------------------------------------------------------------------
+//
+// A Callable is a snakehead::fn<R(A...)>: one pointer to a heap object that holds the callable
+// (a closure's struct of captured values, or a function's address) and calls it through a
+// virtual function. Unlike std::function it has no destructor, so a fault's longjmp may skip
+// a local holding one (specification 4.3), and the collector sees what it holds.
+
+template <class R, class... A>
+struct FnObject : Object {
+    virtual R call(A... a) = 0;
+};
+
+template <class F, class R, class... A>
+struct FnImpl final : FnObject<R, A...> {
+    static const Descriptor descriptor;
+    F f;
+    explicit FnImpl(F callable) : f(callable) {}
+    R call(A... a) override { return f(a...); }
+};
+
+// outside the class: FnImpl is complete only after its definition (MSVC insists)
+template <class F, class R, class... A>
+const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, sizeof(FnImpl<F, R, A...>)};
+
+template <class Sig>
+class fn;
+
+template <class R, class... A>
+class fn<R(A...)> {
+public:
+    fn() = default;
+    // from a closure's struct or a function: a new heap object holding it
+    template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
+                                                std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
+    fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
+    {
+    }
+    R operator()(A... a) const { return o_->call(a...); }
+
+private:
+    FnObject<R, A...>* o_ = nullptr;
+};
+
 inline bool is_instance(const Object* o, const Descriptor* d)
 {
     for (const Descriptor* t = o->type; t != nullptr; t = t->base)

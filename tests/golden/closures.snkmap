@@ -1,100 +1,100 @@
 snakehead-sourcemap 1
 file closures.cppm closures.py
-23 11 class Item:
-33 59 class Button:
-38 60 def __init__(self, label: str, on_click: Callable[[], None]) -> None:
-41 64 def click(self) -> None:
-43 65 print("click", self.label)
-44 66 self.on_click()
-52 76 return lambda x: x * self.step + self.total
-58 79 def bump(x: int) -> None:
-64 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
-72 87 def show(name: str) -> str:
-79 69 class Counter:
-84 70 def __init__(self, step: int) -> None:
-87 74 def adder(self) -> Callable[[int], int]:
-87 76 return lambda x: x * self.step + self.total
-90 78 def bump_all(self, xs: list[int]) -> None:
-92 79 def bump(x: int) -> None:
-93 81 for x in xs:
-94 82 bump(x)
-99 84 def label(self) -> Callable[[str], str]:
-101 85 prefix = "#"
-102 87 def show(name: str) -> str:
-103 90 return show
-108 76 return lambda x: x * self.step + self.total
-113 79 def bump(x: int) -> None:
-115 80 self.total += x * self.step
-118 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
-123 87 def show(name: str) -> str:
-125 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
-126 89 return inner()
-130 16 def double(x: int) -> int:
-132 17 return x * 2
-136 20 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-139 21 out: list[int] = []
-140 22 for f in fs:
-141 23 out.append(f(x))
-143 24 return out
-147 28 def add(x: int) -> int:
-149 29 return x + n
-153 27 def make_adder(n: int) -> Callable[[int], int]:
-155 28 def add(x: int) -> int:
-156 30 return add
-160 34 return lambda v: v * k
-166 33 def make_scaler(k: float) -> Callable[[float], float]:
-168 34 return lambda v: v * k
-172 38 return lambda x: g(f(x))
-179 37 def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
-182 38 return lambda x: g(f(x))
-186 41 def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
-188 42 n = 0
-189 43 for it in items:
-190 44 if test(it):
-191 45 n += 1
-194 46 return n
-198 53 def inner(j: int) -> str:
-201 54 return prefix + sep + str(j)
-205 52 def text(i: int) -> str:
-210 53 def inner(j: int) -> str:
-211 55 return inner(i * 10)
-216 49 def make_counter_text(prefix: str) -> Callable[[int], str]:
-218 50 sep = ": "
-219 52 def text(i: int) -> str:
-220 56 return text
-224 93 def say_hello() -> None:
-226 94 print("hello")
-230 98 return lambda i: xs[i]
-236 97 def pick(xs: list[int]) -> Callable[[int], int]:
-238 98 return lambda i: xs[i]
-242 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-247 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-258 117 b2 = Button("quit", lambda: print(greeting))
-267 119 f: Callable[[int], int] = lambda x: x * x
-272 101 def main() -> None:
-274 102 add5 = make_adder(5)
-276 103 print(add5(1), make_adder(-2)(10))
-280 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-284 105 half = make_scaler(0.5)
-285 106 print(half(3.0))
-286 107 both = compose(double, add5)
-288 108 print(both(4), compose(add5, double)(4))
-291 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
-293 110 limit = 100
-295 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-298 112 t = make_counter_text("row")
-299 113 print(t(3))
-300 114 b = Button("ok", say_hello)
-301 115 b.click()
-302 116 greeting = "bye"
-303 117 b2 = Button("quit", lambda: print(greeting))
-304 118 b2.click()
-305 119 f: Callable[[int], int] = lambda x: x * x
-306 120 print(f(9))
-307 121 c = Counter(3)
-308 122 add = c.adder()
-309 123 print(add(2))
-310 124 c.bump_all([1, 2])
-312 125 print(c.total, add(2), c.label()("n"))
-316 126 get = pick([1, 2, 3])
-318 127 print(get(0), get(len(sys.argv) + 5))
+19 11 class Item:
+29 59 class Button:
+34 60 def __init__(self, label: str, on_click: Callable[[], None]) -> None:
+37 64 def click(self) -> None:
+39 65 print("click", self.label)
+40 66 self.on_click()
+48 76 return lambda x: x * self.step + self.total
+54 79 def bump(x: int) -> None:
+60 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
+68 87 def show(name: str) -> str:
+75 69 class Counter:
+80 70 def __init__(self, step: int) -> None:
+83 74 def adder(self) -> Callable[[int], int]:
+83 76 return lambda x: x * self.step + self.total
+86 78 def bump_all(self, xs: list[int]) -> None:
+88 79 def bump(x: int) -> None:
+89 81 for x in xs:
+90 82 bump(x)
+95 84 def label(self) -> Callable[[str], str]:
+97 85 prefix = "#"
+98 87 def show(name: str) -> str:
+99 90 return show
+104 76 return lambda x: x * self.step + self.total
+109 79 def bump(x: int) -> None:
+111 80 self.total += x * self.step
+114 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
+119 87 def show(name: str) -> str:
+121 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
+122 89 return inner()
+126 16 def double(x: int) -> int:
+128 17 return x * 2
+132 20 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
+134 21 out: list[int] = []
+135 22 for f in fs:
+136 23 out.append(f(x))
+138 24 return out
+142 28 def add(x: int) -> int:
+144 29 return x + n
+148 27 def make_adder(n: int) -> Callable[[int], int]:
+150 28 def add(x: int) -> int:
+151 30 return add
+155 34 return lambda v: v * k
+161 33 def make_scaler(k: float) -> Callable[[float], float]:
+163 34 return lambda v: v * k
+167 38 return lambda x: g(f(x))
+174 37 def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
+177 38 return lambda x: g(f(x))
+181 41 def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
+183 42 n = 0
+184 43 for it in items:
+185 44 if test(it):
+186 45 n += 1
+189 46 return n
+193 53 def inner(j: int) -> str:
+196 54 return prefix + sep + str(j)
+200 52 def text(i: int) -> str:
+205 53 def inner(j: int) -> str:
+206 55 return inner(i * 10)
+211 49 def make_counter_text(prefix: str) -> Callable[[int], str]:
+213 50 sep = ": "
+214 52 def text(i: int) -> str:
+215 56 return text
+219 93 def say_hello() -> None:
+221 94 print("hello")
+225 98 return lambda i: xs[i]
+231 97 def pick(xs: list[int]) -> Callable[[int], int]:
+233 98 return lambda i: xs[i]
+237 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+242 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+253 117 b2 = Button("quit", lambda: print(greeting))
+262 119 f: Callable[[int], int] = lambda x: x * x
+267 101 def main() -> None:
+269 102 add5 = make_adder(5)
+271 103 print(add5(1), make_adder(-2)(10))
+275 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+278 105 half = make_scaler(0.5)
+279 106 print(half(3.0))
+280 107 both = compose(double, add5)
+282 108 print(both(4), compose(add5, double)(4))
+285 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
+287 110 limit = 100
+289 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+292 112 t = make_counter_text("row")
+293 113 print(t(3))
+294 114 b = Button("ok", say_hello)
+295 115 b.click()
+296 116 greeting = "bye"
+297 117 b2 = Button("quit", lambda: print(greeting))
+298 118 b2.click()
+299 119 f: Callable[[int], int] = lambda x: x * x
+300 120 print(f(9))
+301 121 c = Counter(3)
+302 122 add = c.adder()
+303 123 print(add(2))
+304 124 c.bump_all([1, 2])
+306 125 print(c.total, add(2), c.label()("n"))
+310 126 get = pick([1, 2, 3])
+312 127 print(get(0), get(len(sys.argv) + 5))

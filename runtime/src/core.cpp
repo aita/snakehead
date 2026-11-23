@@ -131,7 +131,10 @@ void wasm_location()
         const auto module_name = function.find(".wasm.");   // "<program>.wasm.<function>"
         if (module_name != std::string::npos)
             function = function.substr(module_name + 6);
-        if (function.rfind("snakehead::", 0) == 0 || function.find("emscripten") != std::string::npos ||
+        // the runtime's own frames, but not a function value's call: the closure it runs is
+        // inlined into it, so its offset is the closure's line
+        const bool runtime_frame = function.rfind("snakehead::", 0) == 0 && function.rfind("snakehead::FnImpl", 0) != 0;
+        if (runtime_frame || function.find("emscripten") != std::string::npos ||
             function.find("$") == 0)
             continue;   // the runtime's own frames
         wasm_file = function;

@@ -59,8 +59,7 @@ let rec cty ?(q = "") (t : ty) =
   | TFixed k -> fixed_cty k
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
-    need "functional";
-    "std::function<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+    "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
