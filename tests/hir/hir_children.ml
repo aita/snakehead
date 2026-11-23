@@ -33,7 +33,7 @@ let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];
     ealiases = []; estatics = []; eprops = []; estr = None; erepr = None }
 
-let const = { kname = "K"; kty = TInt; kvalue = leaf 99; kint = Some 99L; kmod = "m" }
+let const = { kname = "K"; kty = TInt; kvalue = leaf 99; kint = Some 99L; kmod = "m"; kruntime = None }
 let stmt n d = { s = d; id = n; sloc = loc }
 let block n = [ stmt n Pass ]
 

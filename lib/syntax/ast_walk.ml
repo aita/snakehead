@@ -84,7 +84,7 @@ let is_private n =
 
 (* A string annotation ("Node"), parsed as the expression it holds. *)
 let parse_string_annotation (loc : A.loc) s =
-  try !Lexer.fstring_hook s 0 (String.length s) 1 0
+  try Parse.expr_of_string s 0 (String.length s) 1 0
   with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
 
 (* -- definitions ------------------------------------------------------------------ *)

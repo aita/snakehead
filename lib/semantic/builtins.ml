@@ -49,9 +49,12 @@ let printable_check (loc : A.loc) (t : ty) =
     | t -> ok t in
   if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
 
-let call_builtin_ b ty loc args order = mk (Call (Builtin b, args, order)) ty loc
+(* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
+include Builtin_facts
 
-let call_builtin b ty loc args = mk (Call (Builtin b, args, List.init (List.length args) Fun.id)) ty loc
+let call_builtin_ = Builtin_facts.call_
+
+let call_builtin = Builtin_facts.call
 
 let math_fn = function
   | "sqrt" -> Some MathSqrt
@@ -65,7 +68,9 @@ let operator_methods =
 
 let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr | _ -> TInt
 
-let builtin_const name ty loc v = mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = "" }) ty loc
+let builtin_const k ty loc v =
+  let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" in
+  mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k }) ty loc
 
 (* What sort() and sorted() order: elements with < as CPython orders them. *)
 let sortable = function TInt | TFloat | TStr | TBool | TFixed _ -> true | _ -> false
@@ -184,6 +189,19 @@ let container_method t name nargs =
   | TStr, "splitlines", 1 -> Some ([ TBool ], TList TStr, false, false)
   | _ -> None
 
+(* The facts of a container method container_method accepts: what it allocates, and its C++
+   name (str.isdigit() is isdigit_: the C library may define the names as macros). *)
+let container_method_info t name ~ret ~writes ~faults =
+  let allocates = match (t, name) with
+    | TDict _, "setdefault" -> Some "can insert into a dict, which can allocate"
+    | TSet _, "add" -> Some "adds to a set, which can allocate"
+    | TList _, ("insert" | "extend") -> Some "grows a list, which can allocate"
+    | TList _, "copy" -> Some "allocates a list"
+    | TStr, _ -> str_or_list ret
+    | _ -> None in
+  let cpp = if t = TStr && String.length name > 2 && String.sub name 0 2 = "is" then name ^ "_" else name in
+  method_fact ?allocates ~writes ~faults cpp
+
 let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
 
 (* -- the builtins of one value, checked --------------------------------------------- *)
@@ -205,7 +223,7 @@ let float_of loc (x : expr) =
 let abs_of loc (x : expr) =
   match x.ty with
   | TFloat -> call_builtin Abs TFloat loc [ x ]
-  | TInt -> call_builtin (RuntimeFn ("snakehead::abs_int", true, None)) TInt loc [ x ]
+  | TInt -> call_rt (runtime ~faults:true (CFunc "snakehead::abs_int")) TInt loc [ x ]
   | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
 
 (* str(x): through an Enum's own __str__, otherwise as str_of *)
@@ -274,30 +292,11 @@ let flag_binop loc op (x : expr) (y : expr) =
   | _ -> error loc "unsupported operand types %s and %s" (ty_name x.ty) (ty_name y.ty)
 
 (* ~flag: the members' bits it lacks *)
-let flag_invert loc (x : expr) = call_builtin (RuntimeFn ("enum_invert_", false, None)) x.ty loc [ x ]
+let flag_invert loc (x : expr) = call_rt (runtime (CFunc "enum_invert_")) x.ty loc [ x ]
 
 (* -- the built-in exceptions ---------------------------------------------------------- *)
 
-(* The built-in exception classes: one pair for the whole program. *)
-let base_exc = builtin_class "BaseException" None
-
-let exc = builtin_class "Exception" (Some base_exc)
-
-let generator_exit = builtin_class "GeneratorExit" (Some base_exc)
-
-let stop_iteration = builtin_class "StopIteration" (Some exc)
-
-(* the tasks' exceptions (SPEC.md 9.4 C6, D6), from the support package: `from snakehead import TaskFailed` *)
-let task_failed = builtin_class "TaskFailed" (Some exc)
-
-let task_cancelled = builtin_class "TaskCancelled" (Some exc)
-
-let () =
-  Effects.builtin_exc := (function
-      | "StopIteration" -> stop_iteration
-      | "TaskFailed" -> task_failed
-      | "TaskCancelled" -> task_cancelled
-      | n -> failwith n)
+include Exceptions
 
 (* -- operators ---------------------------------------------------------------------- *)
 

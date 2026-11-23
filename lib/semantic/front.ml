@@ -1,5 +1,5 @@
 (* The front end as one call: load the program's modules, parse, check, definite
-   assignment, effects (specification 7.2).
+   assignment, effects, escapes and levels (Passes.analyse; specification 7.2).
 
    A program is its first module (the file given, or a package's __main__.py) and the
    modules it imports from beside it, as CPython finds them with the first module's
@@ -602,12 +602,6 @@ let reach st (root : unit_) =
 
 (* -- the program ------------------------------------------------------------------ *)
 
-type program = {
-  name : string;  (** the executable's and the source map's name *)
-  root : module_;  (** the first module (the one with main) *)
-  modules : module_ list;  (** every module, each after the ones it imports; the first module last *)
-}
-
 (* The first module of [source]: a .py file, or a package directory with __main__.py (run as
    `python -m package` from its parent). *)
 let root_of source =
@@ -673,22 +667,10 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
       Hashtbl.replace mod_private u.cname m.private_names;
       m) st.order in
-  List.iter (fun (m : module_) ->
-      enter_mod m.mod_name;
-      List.iter (function
-          | IFunc f -> Defassign.check_func f
-          | IClass c -> List.iter Defassign.check_meth c.methods
-          | IConst _ | IEnum _ -> ()) m.items;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) modules;
-  (* the effects of the whole program at once: an override in one module changes what a call
-     of the method it overrides, in another, may do *)
   let root_m = List.nth modules (List.length modules - 1) in
-  let whole = { root_m with items = List.concat_map (fun (m : module_) -> m.items) modules;
-                            closures = List.concat_map (fun (m : module_) -> m.closures) modules;
-                            method_closures = List.concat_map (fun (m : module_) -> m.method_closures) modules } in
-  Effects.run whole;
+  let p = { name = prog_name; root = root_m; modules } in
+  Passes.analyse p;
   enter_mod root_m.mod_name;
-  { name = prog_name; root = root_m; modules }
+  p
 
 let load ?project file : module_ = (load_program ?project file).root

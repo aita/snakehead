@@ -52,12 +52,8 @@ let qualify md name =
     "::" ^ namespace_of md ^ "::" ^ name
   end
 
-(* The C++ names of the runtime's constants (Hir.is_runtime_const), by their Python names. *)
-let runtime_const_cpp (k : const) =
-  match k.kname with
-  | "math.pi" -> "snakehead::math::pi"
-  | "sys.argv" -> "snakehead::sys::argv"
-  | n -> failwith ("runtime_const_cpp: not a constant of the runtime's: " ^ n)
+(* The C++ names of the runtime's constants (Hir.runtime_const). *)
+let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "snakehead::sys::argv"
 
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)

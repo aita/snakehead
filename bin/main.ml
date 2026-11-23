@@ -101,7 +101,7 @@ let () =
       exit (if Driver.Build.stubgen t ?runtime:o.runtime ~build_dir ~check specs > 0 then 1 else 0)
     with
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
-    | Failure msg -> prerr_endline ("snakehead: " ^ msg); exit 1
+    | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
@@ -153,4 +153,4 @@ let () =
     (* in a program of several modules, the error's own module *)
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     prerr_endline (Syntax.Diag.format ~file l msg); exit 1
-  | Failure msg -> prerr_endline ("snakehead: " ^ msg); exit 1
+  | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

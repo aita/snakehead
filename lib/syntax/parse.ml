@@ -25,12 +25,12 @@ let run entry (toks : Lexer.tok array) =
     in
     raise (Diag.Error (l, what))
 
-let () =
-  Lexer.fstring_hook :=
-    fun src start stop line bol ->
-      run Parser.expr_input (Lexer.tokenize_expr src ~start ~stop ~line ~bol)
+(* src.[start, stop) parsed as an expression (an f-string's replacement field, a string
+   annotation); line and bol locate start, so the locations are the source's. *)
+let rec expr_of_string src start stop line bol =
+  run Parser.expr_input (Lexer.tokenize_expr ~parse_expr:expr_of_string src ~start ~stop ~line ~bol)
 
-let module_ (src : string) : Ast.module_ = run Parser.file_input (Lexer.tokenize src)
+let module_ (src : string) : Ast.module_ = run Parser.file_input (Lexer.tokenize ~parse_expr:expr_of_string src)
 
 let read_file path =
   let ic = open_in_bin path in

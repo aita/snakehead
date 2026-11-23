@@ -6,82 +6,8 @@ open Hir
 
 (* -- side effects ----------------------------------------------------------------- *)
 
-(* Pure < Ordered (output, the random stream: order among themselves matters)
-   < Heap (writes state other code can see, or runs code that might). *)
-type level = Pure | Ordered | Heap
-
-let max_level a b = match (a, b) with Heap, _ | _, Heap -> Heap | Ordered, _ | _, Ordered -> Ordered | _ -> Pure
-
-let func_levels : (string, level) Hashtbl.t = Hashtbl.create 32
-
-let key_func = func_key
-let key_meth = meth_key
-
-let rec callee_level = function
-  | Builtin (Print _ | RandomRandom | RandomSeed | PerfCounter) -> Ordered
-  | Builtin (Append | DictSet | DelItem) -> Heap
-  | Builtin (BMethod (_, true, _)) -> Heap   (* writes its receiver *)
-  | Builtin (GenOp _) -> Heap   (* runs the generator *)
-  | Builtin _ -> Pure
-  | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
-  | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
-  | Method m | GenericMethod (m, _) -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
-  | Ctor c -> (
-    match find_method c "__init__" with
-    | Some m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
-    | None -> Pure)
-
-and expr_level (e : expr) : level =
-  let sub xs = List.fold_left (fun acc x -> max_level acc (expr_level x)) Pure xs in
-  match e.e with
-  | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->
-    Heap   (* a key function: whatever it does *)
-  | Call (c, xs, _) -> max_level (callee_level c) (sub xs)
-  | Operator (_, _, m, a, b) -> max_level (callee_level (Method m)) (sub [ a; b ])
-  | CallValue _ | Closure _ -> Heap   (* whatever the function value does *)
-  | Comp _ -> Heap   (* statements: its loops, the calls in them *)
-  | _ -> sub (children e)
-
-(* The level of a body; writes to the object under construction in __init__ do
-   not count. *)
-let rec body_level ~init (body : stmt list) =
-  List.fold_left (fun acc s -> max_level acc (stmt_level ~init s)) Pure body
-
-and stmt_level ~init (s : stmt) =
-  let e = expr_level and b = body_level ~init in
-  match s.s with
-  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) -> e x
-  | YieldFrom _ | Await _ -> Heap   (* the generator delegated to runs *)
-  | SetField ({ e = Self; _ }, _, _, x) when init -> e x
-  | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> max_level Heap (max_level (e o) (e x))
-  | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> max_level Heap (max_level (e l) (max_level (e i) (e x)))
-  | If (c, x, y) -> max_level (e c) (max_level (b x) (b y))
-  | While (c, x) -> max_level (e c) (b x)
-  | ForRange (_, x, y, _, body) -> max_level (e x) (max_level (e y) (b body))
-  | ForList (_, x, body) | ForIter (_, x, body) -> max_level (e x) (b body)
-  | Return x -> Option.fold ~none:Pure ~some:e x
-  | Raise _ -> Heap
-  | Try _ | With _ -> Heap
-  | Break | Continue | Pass | SuperInit -> Pure
-  | BaseInit (m, xs, _) -> List.fold_left (fun acc x -> max_level acc (e x)) (callee_level (Method m)) xs
-
-(* Levels of one module; those of the modules it imports, lowered before it, stay. *)
-let compute_levels (m : module_) =
-  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items in
-  let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
-  (* start optimistic, raise to a fixed point *)
-  List.iter (fun f -> Hashtbl.replace func_levels (key_func f) (if f.generator <> None then Heap else Pure)) funcs;
-  List.iter (fun me -> Hashtbl.replace func_levels (key_meth me) Pure) meths;
-  let rank = function Pure -> 0 | Ordered -> 1 | Heap -> 2 in
-  let changed = ref true in
-  while !changed do
-    changed := false;
-    let update k l =
-      if rank l > rank (Hashtbl.find func_levels k) then (Hashtbl.replace func_levels k l; changed := true)
-    in
-    List.iter (fun (f : func) -> if f.generator = None then update (key_func f) (body_level ~init:false f.body)) funcs;
-    List.iter (fun (me : meth) -> update (key_meth me) (body_level ~init:(me.mname = "__init__") me.mbody)) meths
-  done
+(* The levels, computed for the whole program by Passes.analyse *)
+include Semantic.Levels
 
 (* An expression whose value cannot be changed by evaluating something else:
    literals, locals (not those in a cell, which a closure called may assign), constants, pure
@@ -95,7 +21,7 @@ let rec stable (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
   | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
   | Operator (_, _, m, a, b) -> callee_level (Method m) = Pure && stable a && stable b
-  | Call (c, xs, _) -> (match c with Ctor cl -> cl.value | Method m | GenericMethod (m, _) -> m.mcls.value | _ -> false)
+  | Call (c, xs, _) -> (match c with Ctor (cl, _) -> cl.value | Method m | GenericMethod (m, _) -> m.mcls.value | _ -> false)
                        && callee_level c = Pure && List.for_all stable xs
   | IfExp (a, b, c) -> stable a && stable b && stable c
   | _ -> false
@@ -242,9 +168,9 @@ let place (body : stmt list) ~(params : var list) : placement =
 let rec body_keeps_lengths (body : stmt list) =
   let rec e (x : expr) =
     match x.e with
-    | Call (Builtin (Len | ParseInt | FloatToInt | Abs | MathSqrt | MathSin | MathCos | MathFabs | Print _
-                    | RandomRandom | RandomSeed | PerfCounter), xs, _) -> List.for_all e xs
-    | Call (Ctor c, xs, _) when c.value -> List.for_all e xs
+    | Call (Builtin { bk = Len | ParseInt | FloatToInt | Abs | MathSqrt | MathSin | MathCos | MathFabs | Print _
+                         | RandomRandom | RandomSeed | PerfCounter; _ }, xs, _) -> List.for_all e xs
+    | Call (Ctor (c, _), xs, _) when c.value -> List.for_all e xs
     | Call (Method m, xs, _) when m.mcls.value && callee_level (Method m) = Pure -> List.for_all e xs
     | Call _ -> false
     | Operator (_, _, m, a, b) -> m.mcls.value && callee_level (Method m) = Pure && e a && e b
@@ -270,7 +196,7 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   match e.e with
   | Int _ | Const _ -> true
   | Local v -> not (assigns_var body v)
-  | Call (Builtin Len, [ { e = Local v; _ } ], _) -> not (assigns_var body v) && body_keeps_lengths body
+  | Call (Builtin { bk = Len; _ }, [ { e = Local v; _ } ], _) -> not (assigns_var body v) && body_keeps_lengths body
   | Arith (_, a, b) -> stop_is_stable a body && stop_is_stable b body
   | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false

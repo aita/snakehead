@@ -50,7 +50,7 @@ type fctx = {
   returning_name : string;
   mutable tail_guard : int option;
   self_via : string option;  (** in a closure in a method: the field holding the captured self *)
-  frames : (int * int, string) Hashtbl.t;  (** an object in the frame: its site -> its storage *)
+  frames : (int, string) Hashtbl.t;  (** an object in the frame: its site (Hir.Ctor) -> its storage *)
   frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
 }
 

@@ -11,20 +11,6 @@ type state = S.t option
 let join a b =
   match (a, b) with None, x | x, None -> x | Some x, Some y -> Some (S.inter x y)
 
-(* the block analysis, for a comprehension inside an expression (set below) *)
-let block_ref : (state -> stmt list -> state) ref = ref (fun st _ -> st)
-
-let rec expr (set : S.t) (e : expr) =
-  match e.e with
-  | Local v ->
-    if not (S.mem v.vid set) then
-      Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
-  | Closure f ->
-    (* read when it is made; a nested function calling itself reads its own cell later *)
-    List.iter (fun (v : var) -> if not (v.boxed && v.vname = f.name) then expr set (mk (Local v) v.vty e.loc)) f.captures
-  | Comp (b, _) -> ignore (!block_ref (Some set) b)
-  | _ -> List.iter (expr set) (children e)
-
 (* A break that leaves this loop (not one of a nested loop). *)
 let rec breaks (body : stmt list) =
   List.exists (fun (s : stmt) ->
@@ -35,7 +21,18 @@ let rec breaks (body : stmt list) =
       | With (_, _, _, _, a) -> breaks a
       | _ -> false) body
 
-let rec block (st : state) (body : stmt list) : state = List.fold_left stmt st body
+let rec expr (set : S.t) (e : expr) =
+  match e.e with
+  | Local v ->
+    if not (S.mem v.vid set) then
+      Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
+  | Closure f ->
+    (* read when it is made; a nested function calling itself reads its own cell later *)
+    List.iter (fun (v : var) -> if not (v.boxed && v.vname = f.name) then expr set (mk (Local v) v.vty e.loc)) f.captures
+  | Comp (b, _) -> ignore (block (Some set) b)
+  | _ -> List.iter (expr set) (children e)
+
+and block (st : state) (body : stmt list) : state = List.fold_left stmt st body
 
 and stmt (st : state) (s : stmt) : state =
   match st with
@@ -75,8 +72,6 @@ and stmt (st : state) (s : stmt) : state =
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body *)
       if exit.msig.ret = TBool then join after st else after)
-
-let () = block_ref := block
 
 let params (ps : param list) = List.fold_left (fun acc p -> S.add p.pvar.vid acc) S.empty ps
 

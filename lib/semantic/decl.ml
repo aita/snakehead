@@ -115,7 +115,7 @@ let rec signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : sig
 and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
-    error (match a.args with x :: _ -> x.aloc | [] -> A.no_loc) "only plain parameters are supported yet (no /, *, *args, **kwargs)";
+    error (match a.args with x :: _ -> x.aloc | [] -> loc) "only plain parameters are supported yet (no /, *, *args, **kwargs)";
   let args = if is_method then (match a.args with
       | { name = "self"; _ } :: rest -> rest
       | x :: _ -> error x.aloc "a method's first parameter must be self"
@@ -367,9 +367,6 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      | _ -> error loc "unknown base class %s" b)
    | [ { desc = A.Subscript _; loc } ] -> error loc "deriving from a generic class is not supported yet"
    | _ -> error s.sloc "multiple inheritance is not supported");
-  (match (cls.tparams, cls.base) with
-   | _ :: _, _ when cls.frozen -> error s.sloc "a frozen generic dataclass is not supported yet"
-   | _ -> ());
   List.iter (fun (d : A.expr) ->
       cls.decorators <- cls.decorators @ [ d.loc ];
       match d.desc with
@@ -387,7 +384,7 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
       let define n v =
         let x = unwiden (const menv v) in   (* X: Final = i32(3): an i32 *)
-        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name } in
+        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name; kruntime = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
       match s.s with

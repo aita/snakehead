@@ -1,7 +1,7 @@
 """Generic classes (class Box[T]): fields and methods in the type parameters, instances
 annotated Box[int] or inferred from the constructor's arguments, a generic dataclass, a
 generic class of two parameters, generic functions taking instances, a generic method of a
-generic class. The last call pops an empty stack (IndexError)."""
+generic class, a frozen generic dataclass. The last call pops an empty stack (IndexError)."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -88,6 +88,8 @@ def main() -> None:
     q.value.append(3)
     print(p, q, p.key, q.value, q.count)
     print(Tagged[int](3).tag.s)
+    mark = Mark[str](3)
+    print(mark, mark.same("a"), Mark[float](4).same(1.5))
     empty: Stack[str] = Stack()
     print(empty.pop())
 
@@ -103,6 +105,15 @@ class Tagged[T]:
 class Tag:
     def __init__(self, s: str) -> None:
         self.s = s
+
+
+# a frozen generic dataclass of value fields: a value struct template
+@dataclass(frozen=True)
+class Mark[T]:
+    n: int
+
+    def same(self, x: T) -> T:
+        return x
 
 
 if __name__ == "__main__":

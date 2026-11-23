@@ -292,7 +292,7 @@ let rec constant_init (x : expr) =
   | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
   | Neg a -> constant_init a
   | ListLit xs -> List.for_all constant_init xs
-  | Call (Ctor c, xs, _) -> c.value && List.for_all constant_init xs
+  | Call (Ctor (c, _), xs, _) -> c.value && List.for_all constant_init xs
   | _ -> false
 
 let rec reads_self (x : expr) =
@@ -305,7 +305,7 @@ let rec reads_self (x : expr) =
    initialiser. *)
 let rec checked_in_place (x : expr) =
   match x.e with
-  | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) | Comp _ -> true
+  | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _; _ }, _, _) | Comp _ -> true
   | _ -> List.exists checked_in_place (Hir.children x)
 
 let init_of fx (x : expr) : C.init =
@@ -556,7 +556,7 @@ let lower_const (k : const) : C.decl =
     | TBool -> "bool"
     | TEnum en -> enum_cpp en
     | TFixed f -> fixed_cty f
-    | _ -> Syntax.Diag.error k.kvalue.loc "only int, float, bool, Enum and fixed-width constants are supported yet"
+    | _ -> failwith "lower_const: a constant of another type (Restrictions rejects it)"
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
@@ -577,7 +577,6 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   enter_mod m.mod_name;
   fixed_helper := false;
   union_helper := false;
-  An.compute_levels m;
   let src = source_of m in
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in

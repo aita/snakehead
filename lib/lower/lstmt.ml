@@ -189,7 +189,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
       let body = loop_flags lp (lblock fx sx' b) in
       (* d.keys(), d.values(), d.items(): the dict's view *)
       let t = match l.e with
-        | Call (Builtin (BMethod (("keys" | "values" | "items") as view, _, _)), [ d ], _) ->
+        | Call (Builtin { bk = DictView view; _ }, [ d ], _) ->
           let dt = cty d.ty in
           Printf.sprintf "%s::view<%s::%s>" dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
@@ -375,7 +375,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let sx' = { sx with loop = Some lp; crossed = false } in
   let raw = Hashtbl.mem fx.place.raw_loops s.id in
   let proven = match (start.e, stop.e) with
-    | Int n, Call (Builtin Len, [ { e = Local xs; _ } ], _) when n >= 0L && raw && step = 1L && An.stop_is_stable stop b -> Some xs
+    | Int n, Call (Builtin { bk = Len; _ }, [ { e = Local xs; _ } ], _) when n >= 0L && raw && step = 1L && An.stop_is_stable stop b -> Some xs
     | _ -> None
   in
   let saved = !proven_ranges in
@@ -411,7 +411,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let far =
     match (stop.e, Semantic.Check.const_value stop) with
     | _, Some v -> if step > 0L then Int64.compare v (Int64.sub Int64.max_int step) <= 0 else Int64.compare v (Int64.sub Int64.min_int step) >= 0
-    | Call (Builtin Len, _, _), _ -> true
+    | Call (Builtin { bk = Len; _ }, _, _), _ -> true
     | _ -> false
   in
   let incr n =
@@ -466,7 +466,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     | Some x ->
       let pre, init =
         match x.e with
-        | Call (Ctor c, _, _) when c.value -> (
+        | Call (Ctor (c, _), _, _) when c.value -> (
           let pre, i = lvalue_init fx sx x ~decl:true in
           match i with C.Brace xs -> (pre, C.Braced (None, xs)) | C.Eq e -> (pre, e) | C.NoInit -> (pre, C.Id ""))
         | TupleLit _ -> (

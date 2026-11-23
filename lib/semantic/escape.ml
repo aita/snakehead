@@ -15,23 +15,22 @@
 
 open Hir
 
-type value = V of int | S | A of (int * int)
+type value = V of int | S | A of int  (** a local, self, an allocation site (by its id) *)
 
-let key (l : loc) = (l.line, l.col)
 
 (* -- results ---------------------------------------------------------------------- *)
 
-(* sites by their module (Hir.cur_mod when they are looked up) and place *)
-let site_key (l : loc) = (!cur_mod, l.line, l.col)
+(* Lifetime of the tables below: one program, from Escape.run (Passes.analyse) on; the realtime
+   check and the lowering read them. The sites, by their id (Hir.Ctor). *)
 
-let frame_sites : (string * int * int, unit) Hashtbl.t = Hashtbl.create 16
-let heap_reasons : (string * int * int, string) Hashtbl.t = Hashtbl.create 16
+let frame_sites : (int, unit) Hashtbl.t = Hashtbl.create 16
+let heap_reasons : (int, string) Hashtbl.t = Hashtbl.create 16
 let reports : (string * loc * string * string) list ref = ref []
 
-let is_frame (l : loc) = Hashtbl.mem frame_sites (site_key l)
+let is_frame (site : int) = Hashtbl.mem frame_sites site
 
 (* Why a site's object is on the heap (for the realtime message), if it is. *)
-let heap_reason (l : loc) = Hashtbl.find_opt heap_reasons (site_key l)
+let heap_reason (site : int) = Hashtbl.find_opt heap_reasons site
 
 (* -- parameter summaries ---------------------------------------------------------- *)
 
@@ -46,7 +45,7 @@ let rec arg_escapes callee i =
   | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (func_key f) i
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (meth_key m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
-  | Ctor c -> (
+  | Ctor (c, _) -> (
     match find_method c "__init__" with
     | Some m when m.mcls.chost = None -> get (meth_key m) (i + 1)
     | Some _ -> true
@@ -64,7 +63,7 @@ let printing_escapes (x : expr) =
 
 (* -- one body --------------------------------------------------------------------- *)
 
-type site = { sloc : loc; scls : cls; in_loop : bool; binder : int option }
+type site = { sid : int; sloc : loc; scls : cls; in_loop : bool; binder : int option }
 
 type body_result = {
   esc : (value, string) Hashtbl.t;
@@ -76,7 +75,7 @@ let rec flows (e : expr) : value list =
   match e.e with
   | Local v -> [ V v.vid ]
   | Self -> [ S ]
-  | Call (Ctor c, _, _) when not c.value -> [ A (e.loc.line, e.loc.col) ]
+  | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x -> flows x
@@ -91,19 +90,19 @@ let analyse (body : stmt list) : body_result =
     (match e.e with
      | Call (callee, args, _) -> (
        (match callee with
-        | Ctor c when not c.value -> sites := { sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
+        | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
         | _ -> ());
        match callee with
-       | Builtin (Print _ | Len | Contains _ | StrOf | ReprOf) ->
+       | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } ->
          List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
-       | Builtin Append -> List.iteri (fun i x -> if i > 0 then esc_e (at "stored in a list" e.loc) x) args
-       | Builtin (BMethod _) -> List.iteri (fun i x -> if i > 0 then esc_e (at "stored in a container" e.loc) x) args
-       | Builtin _ -> List.iter (esc_e (at "passed to a built-in" e.loc)) args
+       | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
+         List.iteri (fun i x -> if i > 0 then esc_e (at what e.loc) x) args
+       | Builtin { info = { args_escape = ArgsPassed; _ }; _ } -> List.iter (esc_e (at "passed to a built-in" e.loc)) args
        | Func { extern = Some _; name; _ } ->
          List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args
        | _ ->
          let name = match callee with
-           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname | Ctor c -> c.cname ^ "()"
+           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
@@ -144,9 +143,9 @@ let analyse (body : stmt list) : body_result =
   let binders = Hashtbl.create 8 in
   List.iter (iter_stmt (fun (s : stmt) ->
       match s.s with
-      | Assign (v, ({ e = Call (Ctor c, _, _); _ } as x)) when not c.value -> Hashtbl.replace binders (key x.loc) v.vid
+      | Assign (v, { e = Call (Ctor (c, site), _, _); _ }) when not c.value -> Hashtbl.replace binders site v.vid
       | _ -> ())) body;
-  let sites = List.map (fun s -> { s with binder = Hashtbl.find_opt binders (key s.sloc) }) !sites in
+  let sites = List.map (fun s -> { s with binder = Hashtbl.find_opt binders s.sid }) !sites in
   (* a local that escapes takes every value flowing into it with it *)
   let changed = ref true in
   while !changed do
@@ -170,7 +169,7 @@ let reaches (r : body_result) (v : value) =
 
 let rec field_size (t : ty) = match t with TClass c when c.value -> fields_size c | _ -> 8
 and fields_size (c : cls) =
-  List.fold_left (fun acc (f : field) -> acc + field_size (member_ty c f.fty)) 0 (generic_of c).fields
+  List.fold_left (fun acc (f : field) -> acc + field_size (Types.member_ty c f.fty)) 0 (generic_of c).fields
   + match c.base with Some b -> fields_size b | None -> 0
 
 let object_size (c : cls) =
@@ -195,7 +194,7 @@ let class_problem (c : cls) =
   else if List.exists (fun (k : cls) -> k.cbuiltin) all then Some "an exception"
   else
     (* an instance of a generic class: its fields in its type arguments *)
-    let fields = List.concat_map (fun (k : cls) -> List.map (fun (f : field) -> (f, member_ty k f.fty)) (generic_of k).fields) all in
+    let fields = List.concat_map (fun (k : cls) -> List.map (fun (f : field) -> (f, Types.member_ty k f.fty)) (generic_of k).fields) all in
     match List.find_opt (fun (_, t) -> not (frame_field t)) fields with
     | Some (f, t) -> Some (Printf.sprintf "its field %s is a %s" f.fname (ty_name t))
     | None -> (
@@ -205,14 +204,12 @@ let class_problem (c : cls) =
 
 (* -- the analysis ----------------------------------------------------------------- *)
 
-let run (m : module_) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
+let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
   Hashtbl.reset frame_sites;
   Hashtbl.reset heap_reasons;
   Hashtbl.reset summaries;
   reports := [];
-  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures
-              @ List.map fst m.method_closures in
-  let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
+  let funcs = program_funcs p and meths = program_meths p in
   (* summaries: a fixed point from "borrowed" *)
   let summarise_f (f : func) =
     let a = if f.generator <> None then Array.make (List.length f.fsig.params) true
@@ -243,10 +240,10 @@ let run (m : module_) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
           else match class_problem s.scls with
             | Some p -> Some p
             | None -> (
-              match Hashtbl.find_opt r.esc (A (key s.sloc)) with
+              match Hashtbl.find_opt r.esc (A s.sid) with
               | Some why -> Some ("it escapes: " ^ why)
               | None ->
-                let holders = reaches r (A (key s.sloc)) in
+                let holders = reaches r (A s.sid) in
                 if s.in_loop && not (holders = [] || (match s.binder with Some b -> holders = [ V b ] | None -> false)) then
                   Some "in a loop, another local holds it too"
                 else
@@ -255,8 +252,8 @@ let run (m : module_) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
                   else (used := !used + size; None))
         in
         (match reason with
-         | None -> Hashtbl.replace frame_sites (site_key s.sloc) ()
-         | Some why -> Hashtbl.replace heap_reasons (site_key s.sloc) why);
+         | None -> Hashtbl.replace frame_sites s.sid ()
+         | Some why -> Hashtbl.replace heap_reasons s.sid why);
         reports := (!cur_mod, s.sloc, s.scls.cname, match reason with None -> "frame" | Some why -> "heap (" ^ why ^ ")") :: !reports)
       (List.rev r.sites)
   in

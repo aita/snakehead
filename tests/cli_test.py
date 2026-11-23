@@ -1,0 +1,36 @@
+"""Errors that are not of a place in a program (a missing file, an unknown toolchain) print as
+every user error does: `WHERE: error: MESSAGE`, WHERE "snakehead" when no file is concerned.
+
+    python tests/cli_test.py [--snakehead PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+CASES = [
+    (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
+    (["build", "corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    args = ap.parse_args()
+    failed = 0
+    for argv, expected in CASES:
+        r = subprocess.run([str(args.snakehead), *argv], capture_output=True, text=True, cwd=ROOT)
+        if r.returncode == 0 or r.stderr.strip() != expected:
+            print(f"FAIL snakehead {' '.join(argv)}: expected {expected!r}\n  got: {r.stderr.strip()!r}")
+            failed += 1
+    print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

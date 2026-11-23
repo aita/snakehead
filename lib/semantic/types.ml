@@ -32,7 +32,32 @@ let instantiate (g : cls) (args : ty list) : cls =
       pctx.instances <- i :: pctx.instances;
       i
 
-let () = Hir.instantiate_hook := instantiate
+(* A type with [f] applied to the types directly inside it. *)
+let map_ty f = function
+  | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
+  | TList t -> TList (f t)
+  | TSet t -> TSet (f t)
+  | TOptional t -> TOptional (f t)
+  | TIter t -> TIter (f t)
+  | TGen (y, s, r) -> TGen (f y, f s, f r)
+  | TCoro t -> TCoro (f t)
+  | TDict (a, b) -> TDict (f a, f b)
+  | TTuple ts -> TTuple (List.map f ts)
+  | TUnion ts -> TUnion (List.map f ts)
+  | TFunc (ps, r) -> TFunc (List.map f ps, f r)
+  | t -> t
+
+(* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
+   its type parameters replaced by the instance's type arguments. *)
+let rec member_ty (c : cls) (t : ty) =
+  match c.origin with
+  | None -> t
+  | Some g -> (
+    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
+    match t with
+    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+    | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
+    | t -> map_ty (member_ty c) t)
 
 (* A type whose values are pointers (an object, a generator...): `T | None` of it is a null pointer. *)
 let is_reference = function
@@ -106,6 +131,10 @@ let hashable = function
   | TUnion ts -> List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
   | _ -> false
 
+(* What [hashable] accepts, for the messages. *)
+let hashable_kinds =
+  "int, float, str, bool, an Enum, a tuple of those, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
+
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
 let hashable_decl = function TVar _ -> true | t -> hashable t
@@ -115,9 +144,9 @@ let hashable_decl = function TVar _ -> true | t -> hashable t
 let require_hashable ?(decl = false) what loc t =
   if not (if decl then hashable_decl t else hashable t) then
     match what with
-    | `Key -> error loc "dict keys must be int, float, str, bool, an Enum or a tuple of them yet"
-    | `Elt -> error loc "set elements must be int, float, str, bool, an Enum or a tuple of them yet"
-    | `Either -> error loc "dict keys and set elements must be int, float, str, bool, an Enum or a tuple of them yet (here %s)" (ty_name t)
+    | `Key -> error loc "dict keys must be %s yet" hashable_kinds
+    | `Elt -> error loc "set elements must be %s yet" hashable_kinds
+    | `Either -> error loc "dict keys and set elements must be %s yet (here %s)" hashable_kinds (ty_name t)
 
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
@@ -238,7 +267,7 @@ let enum_as_value (e : expr) =
   match e.ty with
   | TEnum ({ ekind = EIntEnum | EStrEnum | EIntFlag; _ } as en) ->
     let ty = if en.ekind = EStrEnum then TStr else TInt in
-    mk (Call (Builtin EnumValue, [ e ], [ 0 ])) ty e.loc
+    Builtin_facts.call_ EnumValue ty e.loc [ e ] [ 0 ]
   | _ -> e
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width

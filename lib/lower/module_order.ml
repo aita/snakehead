@@ -8,13 +8,6 @@ open Hir
 open Cnames
 open Genregions
 
-let rec classes_in_ty acc = function
-  | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
-  | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
-  | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
-  | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
-  | _ -> acc
 
 type plan = {
   ordered : item list;  (** the module's items in C++ order *)
@@ -54,7 +47,7 @@ let order_classes (classes : cls list) =
   let sorted = ref [] and visiting = ref [] in
   let rec place (c : cls) =
     if not (List.memq c !sorted) then begin
-      if List.memq c !visiting then Syntax.Diag.error c.cloc "value classes that contain each other are not supported";
+      if List.memq c !visiting then failwith "order_classes: value classes containing each other (Restrictions rejects them)";
       visiting := c :: !visiting;
       List.iter place (needs c);
       sorted := !sorted @ [ c ]
@@ -68,7 +61,7 @@ let order_classes (classes : cls list) =
 let rec named_in_expr acc (x : expr) =
   let acc = classes_in_ty acc x.ty in
   let acc = match x.e with
-    | Call (Ctor c, _, _) -> c :: acc
+    | Call (Ctor (c, _), _, _) -> c :: acc
     | Call ((Method mm | GenericMethod (mm, _)), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
     | Field (_, c, _) -> c :: acc
     | Closure fn -> named_in_body fn.body @ acc
@@ -137,13 +130,14 @@ let forward_classes (m : module_) used_early =
 (* C++ names must be distinct (_Foo and Foo_ both become Foo_). *)
 let check_cpp_names (m : module_) =
   let cpp_names = List.map (function
-      | IConst k -> Semantic.Names.cpp k.kname
-      | IClass c -> cls_name c
-      | IFunc f -> func_cpp f
-      | IEnum en -> enum_cpp en) m.items in
-  List.iter (fun n ->
-      if List.length (List.filter (( = ) n) cpp_names) > 1 then
-        Syntax.Diag.error Syntax.Ast.no_loc "two definitions have the C++ name %s: rename one" n) cpp_names
+      | IConst k -> (Semantic.Names.cpp k.kname, k.kvalue.loc)
+      | IClass c -> (cls_name c, c.cloc)
+      | IFunc f -> (func_cpp f, f.floc_)
+      | IEnum en -> (enum_cpp en, en.eloc)) m.items in
+  (* reported at the later definition *)
+  ignore (List.fold_left (fun seen (n, loc) ->
+      if List.mem n seen then Syntax.Diag.error loc "two definitions have the C++ name %s: rename one" n;
+      n :: seen) [] cpp_names)
 
 let plan (m : module_) : plan =
   let enums = List.filter (function IEnum _ -> true | _ -> false) m.items in

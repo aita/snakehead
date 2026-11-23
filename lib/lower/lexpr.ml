@@ -111,7 +111,7 @@ let unchecked_index (l : expr) (i : expr) =
 let callee_name = function
   | Func f | Generic (f, _) -> f.name
   | Method m | GenericMethod (m, _) -> m.mname
-  | Ctor c -> String.lowercase_ascii c.cname
+  | Ctor (c, _) -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
 
 (* A method's C++ name: the dunder methods the runtime calls by fixed names, operators. *)
@@ -156,15 +156,15 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
-let ctor_call fx (e : expr) (c : cls) (cargs : C.expr list) =
+let ctor_call fx (c : cls) (site : int) (cargs : C.expr list) =
   (* a host class by its C++ name (host::Resource) *)
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = match ctor_meth c with Some me -> me.mcls.two_phase | None -> false in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
   if c.value then C.Braced (Some n, cargs)
-  else wrap @@ if Semantic.Escape.is_frame e.loc then begin
-    let k = (e.loc.line, e.loc.col) in
+  else wrap @@ if Semantic.Escape.is_frame site then begin
+    let k = site in
     let store = match Hashtbl.find_opt fx.frames k with
       | Some s -> s
       | None ->
@@ -176,91 +176,57 @@ let ctor_call fx (e : expr) (c : cls) (cargs : C.expr list) =
   end
   else C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
 
-(* A call of a built-in: what each is in C++ (the runtime's functions and methods), its
-   arguments lowered already (by parameter, with their int kinds in [kargs]). *)
+(* A call of a built-in, its arguments lowered already (by parameter, with their int kinds in
+   [kargs]): a function or a method of the first argument as its facts name it
+   (Hir.builtin_info), or a form written here. *)
 let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr list) (kargs : (C.expr * ik) list) =
-  let call n = C.Call (C.Id n, cargs) in
-  match b with
+  let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
+  match (b.info.bcall, b.bk) with
+  | CFunc n, _ -> C.Call (C.Id n, cargs)
+  | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
-  | Print _ ->
+  | CForm, Print stderr ->
     let cargs = List.map2 (fun (a : expr) c -> match a.ty with TUnion _ -> union_text "union_text_" c | _ -> c) args cargs in
-    C.Call (C.Id (if b = Print true then "snakehead::print_stderr" else "snakehead::print"), cargs)
-  | Len -> call "snakehead::len"
-  | ParseInt -> call "snakehead::parse_int"
-  | FloatToInt -> call "snakehead::to_int"
-  | Abs -> call "snakehead::abs"
-  | MathSqrt -> call "snakehead::math::sqrt"
-  | MathSin -> call "snakehead::math::sin"
-  | MathCos -> call "snakehead::math::cos"
-  | MathFabs -> call "snakehead::math::fabs"
-  | RandomRandom -> call "snakehead::random::random"
-  | RandomSeed -> call "snakehead::random::seed"
-  | PerfCounter -> call "snakehead::time::perf_counter"
-  | Append -> C.Call (C.Dot (List.hd cargs, "append"), List.tl cargs)
-  | BMethod (name, _, _) ->
-    (* str.isdigit() and the like: isdigit_ (the C library may define the names as macros) *)
-    let name = match args with
-      | { ty = TStr; _ } :: _ when String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
-      | _ -> name in
-    C.Call (C.Dot (List.hd cargs, name), List.tl cargs)
-  | Contains neg ->
+    C.Call (C.Id (if stderr then "snakehead::print_stderr" else "snakehead::print"), cargs)
+  | CForm, Contains neg ->
     let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
     if neg then C.Un ("!", c) else c
-  | DictLit ->
+  | CForm, DictLit ->
     let rec pairs = function k :: v :: rest -> C.Braced (None, [ k; v ]) :: pairs rest | _ -> [] in
     if cargs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), pairs cargs)
-  | SetLit -> if cargs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cargs)
-  | DictSet -> C.Call (C.Dot (List.nth cargs 0, "set"), [ List.nth cargs 1; List.nth cargs 2 ])
-  | DelItem -> C.Call (C.Dot (List.nth cargs 0, "erase"), [ List.nth cargs 1 ])
-  | Sorted -> C.Call (C.Dot (List.hd cargs, "sorted"), [])
-  | StrOf when (match (List.hd args).ty with TUnion _ -> true | _ -> false) ->
+  | CForm, SetLit -> if cargs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cargs)
+  | CForm, StrOf when (match first_ty with TUnion _ -> true | _ -> false) ->
     C.Call (C.Id "snakehead::str", [ union_text "union_text_" (List.hd cargs) ])
-  | ReprOf when (match (List.hd args).ty with TUnion _ -> true | _ -> false) ->
+  | CForm, ReprOf when (match first_ty with TUnion _ -> true | _ -> false) ->
     C.Call (C.Id "snakehead::str", [ union_text "union_repr_" (List.hd cargs) ])
-  | StrOf when (match (List.hd args).ty with TEnum _ -> true | _ -> false) ->
+  | CForm, StrOf when (match first_ty with TEnum _ -> true | _ -> false) ->
     C.Call (C.Id "snakehead::str", [ C.Call (C.Id "to_text", cargs) ])
-  | StrOf ->
+  | CForm, StrOf ->
     (* to_str has Int, double and bool overloads: an int literal or std::int64_t is passed as a snakehead::Int *)
     let a, k = List.hd kargs in
-    C.Call (C.Id "snakehead::to_str", [ (if (List.hd args).ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a) ])
-  | ReprOf when (match (List.hd args).ty with TTuple _ -> true | _ -> false) ->
+    C.Call (C.Id "snakehead::to_str", [ (if first_ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a) ])
+  | CForm, ReprOf when (match first_ty with TTuple _ -> true | _ -> false) ->
     (* a tuple: the runtime's (argument-dependent lookup would look in std only) *)
     C.Call (C.Id "snakehead::str", [ C.Call (C.Id "snakehead::repr_text", cargs) ])
-  | ReprOf when (match (List.hd args).ty with TClass c -> c.value | _ -> false) ->
+  | CForm, ReprOf when (match first_ty with TClass c -> c.value | _ -> false) ->
     (* a frozen value dataclass: not an Object, so the runtime's is not found by argument-dependent lookup *)
     C.Call (C.Id "snakehead::str", [ C.Call (C.Id "snakehead::repr_text", cargs) ])
-  | ReprOf when (List.hd args).ty <> TStr ->
+  | CForm, ReprOf when first_ty <> TStr ->
     (* an Enum member: its repr_text, found next to it; an object: its repr_ *)
     C.Call (C.Id "snakehead::str", [ C.Call (C.Id "repr_text", cargs) ])
-  | ReprOf -> call "snakehead::repr"
-  | Ord -> call "snakehead::ord"
-  | Chr -> call "snakehead::chr"
-  | ParseFloat -> call "snakehead::parse_float"
-  | StrSlice -> C.Call (C.Dot (List.nth cargs 0, "slice"), [ List.nth cargs 1; List.nth cargs 2 ])
+  | CForm, ReprOf -> C.Call (C.Id "snakehead::repr", cargs)
   (* an Enum's helpers take the enum type: Color{} picks the overload *)
-  | EnumName -> C.Call (C.Id "snakehead::str", [ call "enum_name_" ])
-  | EnumValue -> call "enum_value_"
-  | RuntimeFn ("slice", _, _) -> C.Call (C.Dot (List.hd cargs, "slice"), List.tl cargs)
-  | RuntimeFn (name, _, _) when name.[0] = '.' ->
-    (* a method of the first argument *)
-    C.Call (C.Dot (List.hd cargs, String.sub name 1 (String.length name - 1)), List.tl cargs)
-  | RuntimeFn (name, _, _) -> C.Call (C.Id name, cargs)
-  | AssertFail ->
+  | CForm, EnumName -> C.Call (C.Id "snakehead::str", [ C.Call (C.Id "enum_name_", cargs) ])
+  | CForm, AssertFail ->
     (* the text from a helper that is not inlined, so the fault is reported at this line *)
     let line = C.Id (string_of_int e.loc.line) in
     let text = match cargs with
       | [ m ] -> C.Call (C.Id "snakehead::assertion_text", [ C.Call (C.Id "snakehead::str", [ m ]); line ])
       | _ -> C.Call (C.Id "snakehead::assertion_text", [ line ]) in
     C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
-  | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ -> assert false   (* lowered by lexpr_k *)
-  | EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
-  | GenOp op ->
-    call (match op with
-        | "next" -> "snakehead::next_or_stop"
-        | "next_or" -> "snakehead::next_or"
-        | "send" -> "snakehead::send"
-        | "throw" -> "snakehead::throw_into"
-        | _ -> "snakehead::close_by_hand")
+  | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
+  | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
+  | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can
    re-enter script code only as a statement of its own; one that can raise, inside an
@@ -298,13 +264,13 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | None_ -> ([], C.Id "nullptr", KNone)
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
   | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
-  | Const k when is_runtime_const k -> ([], C.Id (runtime_const_cpp k), KNone)
+  | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
     (pre, field_cpp fx o obj f, int_k e)
-  | Call (Builtin ((EnumOf en | EnumNamed en) as b), [ x ], _) ->
+  | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
     (* Color(value), Color[name]: the fault is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
     let px, cx = lexpr fx sx x in
@@ -326,8 +292,8 @@ let rec lexpr_k fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (px @ pv @ [ C.s (C.Decl (at_ty, at, C.Eq (C.Call (C.Id (if by_name then "enum_name_index_" else "enum_index_"), [ C.Id (n ^ "{}"); cv ]))));
                  C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
-  | Call (Builtin (StoreFixed k), [ x ], _) -> lstore_fixed fx sx k x
-  | Call (Builtin (WrapFixed k), [ x ], _) ->
+  | Call (Builtin { bk = StoreFixed k; _ }, [ x ], _) -> lstore_fixed fx sx k x
+  | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) ->
     let px, cx = lint64 fx sx x in
     let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
     (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
@@ -679,7 +645,7 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
    the check of a call that can raise (checked_call). *)
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
-  | Builtin (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
   | _ ->
   let pre, recv, kargs = lcall_args fx sx callee args order in
   let cargs = List.map fst kargs in
@@ -705,7 +671,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
       in
       C.Call (target, List.tl cargs)
-    | Ctor c -> ctor_call fx e c cargs
+    | Ctor (c, site) -> ctor_call fx c site cargs
     | Builtin b -> builtin_call e b args cargs kargs
   in
   checked_call fx sx ~top e callee pre ce
@@ -718,10 +684,10 @@ and lcall_args fx sx callee (args : expr list) order =
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
     | Method m | GenericMethod (m, _) -> "self" :: List.map (fun p -> p.pname) m.msig.params
-    | Ctor c -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
+    | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
-  let text = match callee with Builtin (Print _) -> true | _ -> false in
+  let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with
     | Method _ | GenericMethod _ -> (Some arr.(0), List.filter (( <> ) 0) order)
@@ -744,8 +710,8 @@ and lcall_args fx sx callee (args : expr list) order =
   in
   (* the object of a dict, set or str method is a snakehead::str even when it is a literal *)
   (match callee with
-   | Builtin (BMethod _ | Contains _ | Sorted | StrSlice) -> by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
-   | Builtin (RuntimeFn (name, _, _)) when name.[0] = '.' -> by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
+   | Builtin { bk = Contains _; _ } | Builtin { info = { bcall = CMethod _; _ }; _ } ->
+     by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
    | _ -> ());
   (pre_recv @ pre_args, recv, Array.to_list by_param)
 
@@ -753,11 +719,11 @@ and lcall_args fx sx callee (args : expr list) order =
    lists keep their braces. *)
 let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
   match x.e with
-  | Call (Ctor c, args, order) when c.value ->
-    let pre, ce = lcall fx sx ~top:true x (Ctor c) args order in
+  | Call ((Ctor (c, _) as ctor), args, order) when c.value ->
+    let pre, ce = lcall fx sx ~top:true x ctor args order in
     (match ce with C.Braced (_, xs) when decl -> (pre, C.Brace xs) | C.Braced (_, xs) -> (pre, C.Eq (C.Braced (None, xs))) | _ -> (pre, C.Eq ce))
   | ListLit [] when decl -> ([], C.NoInit)
-  | Call (Builtin (DictLit | SetLit), [], _) when decl -> ([], C.NoInit)
+  | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) when decl -> ([], C.NoInit)
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in
     match ce with C.Braced (_, xs) -> (pre, C.Brace xs) | _ -> (pre, C.Eq ce))

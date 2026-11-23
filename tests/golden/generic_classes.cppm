@@ -7,7 +7,7 @@
 // Generic classes (class Box[T]): fields and methods in the type parameters, instances
 // annotated Box[int] or inferred from the constructor's arguments, a generic dataclass, a
 // generic class of two parameters, generic functions taking instances, a generic method of a
-// generic class. The last call pops an empty stack (IndexError).
+// generic class, a frozen generic dataclass. The last call pops an empty stack (IndexError).
 module;
 
 #include <utility>
@@ -136,7 +136,7 @@ struct Unit : snakehead::Object {
 };
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
 
-// L95: class Tagged[T]:
+// L97: class Tagged[T]:
 template <class T>
 struct Tagged : snakehead::Object {
     static const snakehead::Descriptor descriptor;
@@ -155,7 +155,7 @@ template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", n
                                                                  sizeof(Tagged<T>),
                                                                  &snakehead::trace_object<Tagged<T>>};
 
-// L103: class Tag:
+// L105: class Tag:
 struct Tag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str s;
@@ -168,6 +168,24 @@ struct Tag : snakehead::Object {
     }
 };
 const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>};
+
+// L111: @dataclass(frozen=True)
+// L112: class Mark[T]:
+template <class T>
+struct Mark {
+    snakehead::Int n;
+
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const { return snakehead::format("Mark(n=", n, ")"); }
+
+    // L115: def same(self, x: T) -> T:
+    T same(T x) const { return x; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+    }
+};
 
 // L57: def unbox[T](b: Box[T]) -> T:
 template <class T> T unbox(Box<T>* b)
@@ -233,6 +251,8 @@ void main()
     q->value.append(3);
     snakehead::print(p, q, p->key, q->value, q->count);
     snakehead::print(tagged_obj.make(3)->tag->s);
+    Mark<snakehead::str> mark{3};
+    snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
     Stack<snakehead::str>* empty = stack_obj_1.make();
     snakehead::print(empty->pop());
 }

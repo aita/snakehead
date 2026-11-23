@@ -1,7 +1,7 @@
 (* The hand-written lexer: indentation (INDENT, DEDENT, NEWLINE), implicit line
    joining inside brackets, numbers, strings with their escapes, and f-strings,
-   whose replacement fields are parsed as expressions through [fstring_hook]
-   (set by Parse) on the same source text, so their locations are right. *)
+   whose replacement fields are parsed as expressions by the [parse_expr] Parse gives
+   (Parse.expr_of_string) on the same source text, so their locations are right. *)
 
 open Parser
 
@@ -9,14 +9,12 @@ type pos = { pline : int; pcol : int }
 
 type tok = { t : token; s : pos; e : pos }
 
-(* Parses src.[start, stop) as an expression; line and bol locate start. *)
-let fstring_hook : (string -> int -> int -> int -> int -> Ast.expr) ref =
-  ref (fun _ _ _ _ _ -> failwith "fstring_hook not set")
-
 type st = {
   src : string;
   stop : int;
   expr_mode : bool;
+  parse_expr : string -> int -> int -> int -> int -> Ast.expr;
+      (** parses src.[start, stop) as an expression (an f-string's field); line and bol locate start *)
   mutable i : int;
   mutable line : int;
   mutable bol : int;
@@ -313,7 +311,7 @@ and replacement_field st start qt ~raw =
       | None -> st.i <- st.i + 1)
   done;
   let e_stop = st.i in
-  let value = !fstring_hook st.src e_start e_stop e_line e_bol in
+  let value = st.parse_expr st.src e_start e_stop e_line e_bol in
   let conversion =
     if peek st 0 = '!' then begin
       let c = peek st 1 in
@@ -447,8 +445,8 @@ let rec scan st =
     scan st
   end
 
-let make src ~start ~stop ~line ~bol ~expr_mode =
-  { src; stop; expr_mode; i = start; line; bol; depth = (if expr_mode then 1 else 0);
+let make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode =
+  { src; stop; expr_mode; parse_expr; i = start; line; bol; depth = (if expr_mode then 1 else 0);
     indents = [ 0 ]; at_bol = not expr_mode; toks = [];
     last_end = { pline = line; pcol = start - bol }; line_has_tokens = false }
 
@@ -482,14 +480,14 @@ let check_coding src =
                                "source encodings other than UTF-8 are not supported")))
     first
 
-let tokenize src =
+let tokenize ~parse_expr src =
   check_coding src;
   let start = if String.length src >= 3 && String.sub src 0 3 = "\xEF\xBB\xBF" then 3 else 0 in
-  let st = make src ~start ~stop:(String.length src) ~line:1 ~bol:start ~expr_mode:false in
+  let st = make ~parse_expr src ~start ~stop:(String.length src) ~line:1 ~bol:start ~expr_mode:false in
   scan st;
   finish st
 
-let tokenize_expr src ~start ~stop ~line ~bol =
-  let st = make src ~start ~stop ~line ~bol ~expr_mode:true in
+let tokenize_expr ~parse_expr src ~start ~stop ~line ~bol =
+  let st = make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode:true in
   scan st;
   finish st

@@ -204,17 +204,30 @@ and edesc =
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
-and const = { kname : string; kty : ty; kvalue : expr; kint : int64 option; kmod : string  (** its C++ module; empty for a constant of the runtime's (is_runtime_const) *) }
+and const = {
+  kname : string;
+  kty : ty;
+  kvalue : expr;
+  kint : int64 option;
+  kmod : string;  (** its C++ module; empty for a constant of the runtime's *)
+  kruntime : runtime_const option;  (** a constant the runtime defines, in no module of the program's *)
+}
+
+and runtime_const = MathPi | SysArgv
 
 and callee =
   | Func of func
   | Generic of func * ty list  (** a generic function, with its type arguments in order *)
   | Method of meth  (** the receiver is the first argument *)
   | GenericMethod of meth * ty list  (** a generic method, with its type arguments in order *)
-  | Ctor of cls
+  | Ctor of cls * int  (** the class, and the allocation site's id (fresh_site): the escape analysis's key *)
   | Builtin of builtin
 
-and builtin =
+(* A built-in: what it is, and its facts (Builtins.info_of), which the checker attaches and
+   every later pass reads. *)
+and builtin = { bk : bkind; info : builtin_info }
+
+and bkind =
   | Print of bool  (** to stderr *)
   | Len
   | ParseInt
@@ -228,8 +241,7 @@ and builtin =
   | RandomSeed
   | PerfCounter
   | Append  (** list.append: the list is the first argument *)
-  | BMethod of string * bool * bool
-      (** a method of dict, set, str: name, writes its receiver (the first argument), can fault *)
+  | DictView of string  (** d.keys(), d.values(), d.items() *)
   | Contains of bool  (** container, x: `x in c`, negated for `not in`; evaluated x first *)
   | DictLit  (** k1, v1, k2, v2, ... *)
   | SetLit
@@ -247,14 +259,42 @@ and builtin =
   | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
   | EnumNamed of enum_  (** Color[name]: a KeyError fault when no member has the name *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
-  | RuntimeFn of string * bool * string option
-      (** a runtime function or list method ("slice"): its C++ name, whether it can fault, what it allocates *)
+  | Runtime
+      (** any other function or method of the runtime's (or a helper generated next to an Enum):
+          all there is to it is in its info *)
   | AssertFail  (** a failed assert: an AssertionError fault, with the message if there is one *)
   | StoreFixed of fixed  (** i32(x): an OverflowError fault when x does not fit; f32 rounds *)
   | WrapFixed of fixed  (** wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
           (next(g, default)), "send", "throw", "close" *)
+
+(* What a built-in is and does, for every pass after the checker. *)
+and builtin_info = {
+  bcall : bcpp;  (** how C++ calls it *)
+  bfaults : bool;  (** can fault *)
+  balloc : string option;  (** what it allocates, as realtime reports it ("allocates a list") *)
+  level : level;  (** its side effects, for the evaluation order *)
+  writes_receiver : bool;  (** writes its first argument (a container) *)
+  args_escape : args_escape;  (** what it does with its arguments (the escape analysis) *)
+}
+
+(* How the C++ calls a built-in, with its arguments in parameter order. *)
+and bcpp =
+  | CFunc of string
+      (** a function, by its full C++ name: the runtime's (snakehead::len), or a helper generated next
+          to an Enum, found by argument-dependent lookup (enum_value_) *)
+  | CMethod of string  (** a method of the first argument, called with the others *)
+  | CForm  (** a form the lowering writes itself (print, a literal, a checked conversion) *)
+
+(* Pure < Ordered (output, the random stream: order among themselves matters) < Heap (writes
+   state other code can see, or runs code that might). *)
+and level = Pure | Ordered | Heap
+
+and args_escape =
+  | ArgsPrinted  (** only read, or printed: a __str__ that keeps its object makes that escape *)
+  | ArgsStored of string  (** the arguments after the first are stored in it ("stored in a list") *)
+  | ArgsPassed  (** passed to code the analysis cannot see *)
 
 (* -- statements ------------------------------------------------------------------- *)
 
@@ -314,13 +354,35 @@ type module_ = {
   imports : string list;  (** the program's own modules it imports (C++ module names) *)
 }
 
+(* -- the program ------------------------------------------------------------------ *)
+
+type program = {
+  name : string;  (** the executable's and the source map's name *)
+  root : module_;  (** the first module (the one with main) *)
+  modules : module_ list;  (** every module, each after the ones it imports; the first module last *)
+}
+
+(* The program's functions: the modules' own, then the closures in functions, then those in
+   methods (the whole-program analyses walk them in this order). *)
+let program_funcs (p : program) =
+  List.concat_map (fun m -> List.filter_map (function IFunc f -> Some f | _ -> None) m.items) p.modules
+  @ List.concat_map (fun m -> List.map fst m.closures) p.modules
+  @ List.concat_map (fun m -> List.map fst m.method_closures) p.modules
+
+let program_classes (p : program) =
+  List.concat_map (fun m -> List.filter_map (function IClass c -> Some c | _ -> None) m.items) p.modules
+
+let program_meths (p : program) = List.concat_map (fun c -> c.methods) (program_classes p)
+
 (* -- modules ---------------------------------------------------------------------- *)
 
-(* The module being checked, analysed or lowered (its C++ name): the escape analysis's sites
-   are keyed by it and their place, and the lowering qualifies other modules' names. *)
+(* The module being checked, analysed or lowered (its C++ name), set by enter_mod: the escape
+   report names it, and the lowering qualifies other modules' names. Lifetime: until the next
+   enter_mod. *)
 let cur_mod = ref ""
 
-(* Each module's file (for errors) and its names that are not exported from its C++ module. *)
+(* Each module's file (for errors) and its names that are not exported from its C++ module.
+   Lifetime: one program (Front.load_program resets them and the next table). *)
 let mod_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 
@@ -342,11 +404,20 @@ let namespace_of m = String.concat "::" (String.split_on_char '.' m)
 
 (* -- helpers ---------------------------------------------------------------------- *)
 
+(* The statements' ids (the source map's nodes): unique for the life of the process. *)
 let next_id = ref 0
 
 let fresh_id () =
   incr next_id;
   !next_id
+
+(* The ids of allocation sites (a constructor call), for the whole program: apart from the
+   statements' ids, which the source map is written from. *)
+let next_site = ref 0
+
+let fresh_site () =
+  incr next_site;
+  !next_site
 
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
@@ -417,25 +488,6 @@ let rec equal_ty a b =
   | TFunc _, _ | _, TFunc _ -> false
   | _ -> a = b
 
-(* The checker's cache of instances of generic classes (Box[int]): Hir cannot see it, the
-   checker sets this. *)
-let instantiate_hook : (cls -> ty list -> cls) ref = ref (fun c _ -> c)
-
-(* A type with [f] applied to the types directly inside it. *)
-let map_ty f = function
-  | TClass ({ origin = Some g; targs; _ }) -> TClass (!instantiate_hook g (List.map f targs))
-  | TList t -> TList (f t)
-  | TSet t -> TSet (f t)
-  | TOptional t -> TOptional (f t)
-  | TIter t -> TIter (f t)
-  | TGen (y, s, r) -> TGen (f y, f s, f r)
-  | TCoro t -> TCoro (f t)
-  | TDict (a, b) -> TDict (f a, f b)
-  | TTuple ts -> TTuple (List.map f ts)
-  | TUnion ts -> TUnion (List.map f ts)
-  | TFunc (ps, r) -> TFunc (List.map f ps, f r)
-  | t -> t
-
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
@@ -472,6 +524,15 @@ let is_value_ty = function
    (Box[T]), whose fields and methods it has. *)
 let generic_of c = match c.origin with Some g -> g | None -> c
 
+(* The user classes a type names (their definitions), onto [acc]. *)
+let rec classes_in_ty acc = function
+  | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
+  | TList t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
+  | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
+  | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
+  | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
+  | _ -> acc
+
 let rec find_method c name =
   let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
@@ -489,23 +550,7 @@ let rec find_field c name =
 let ctor_meth c =
   match find_method c "__init__" with Some m -> Some m | None -> find_method c "__post_init__"
 
-(* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
-   its type parameters replaced by the instance's type arguments. *)
-let rec member_ty (c : cls) (t : ty) =
-  match c.origin with
-  | None -> t
-  | Some g -> (
-    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
-    match t with
-    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
-    | TClass d when d == g -> TClass (!instantiate_hook g c.targs)   (* Box[T] in Box's own members *)
-    | t -> map_ty (member_ty c) t)
-
 let mk e ty loc = { e; ty; loc }
-
-(* A constant the runtime defines (math.pi, sys.argv), in no module of the program's: the
-   checker makes it with an empty kmod; Cnames.runtime_const_cpp names it in C++. *)
-let is_runtime_const (k : const) = k.kmod = ""
 
 (* -- walking -------------------------------------------------------------------- *)
 

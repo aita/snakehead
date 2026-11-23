@@ -20,10 +20,6 @@ let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else ac
    generator of the program raises (their union, kept by the fixed point of [run]). *)
 let any_generator_raises : cls list ref = ref []
 
-(* The built-in exceptions the checker defines (set by it): StopIteration, TaskFailed and
-   TaskCancelled. *)
-let builtin_exc : (string -> cls) ref = ref (fun _ -> assert false)
-
 (* What resuming the generator (or coroutine) an expression gives may raise. *)
 let resumed_raises (g : expr) =
   match g.e with
@@ -54,38 +50,17 @@ let rec callee_raises = function
   | Func f | Generic (f, _) -> f.raises
   | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
   | GenericMethod (m, _) -> m.mraises   (* never virtual *)
-  | Ctor c -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
-  | Builtin (GenOp ("next" | "send" | "throw")) -> union !any_generator_raises [ !builtin_exc "StopIteration" ]
-  | Builtin (GenOp _) -> !any_generator_raises
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  | Builtin { bk = GenOp ("next" | "send" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
+  | Builtin { bk = GenOp _; _ } -> !any_generator_raises
   | Builtin _ -> []
 
 let callee_faults = function
-  | Builtin (GenOp _) -> true   (* the generator may fault *)
+  | Builtin b -> b.info.bfaults
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
   | GenericMethod (m, _) -> m.mfaults
-  | Ctor c -> ( match ctor_meth c with Some m -> m.mfaults | None -> false)
-  | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | EnumNamed _ | AssertFail) -> true
-  | Builtin (BMethod (_, _, faults)) -> faults
-  | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
-  | Builtin (RuntimeFn (_, faults, _)) -> faults
-  | Builtin _ -> false
-
-(* The block analyses, for a comprehension inside an expression (set below). *)
-let block_raises_ref : (stmt list -> cls list) ref = ref (fun _ -> [])
-let block_faults_ref : (stmt list -> bool) ref = ref (fun _ -> false)
-let block_unsafe_ref : (stmt list -> unsafe option) ref = ref (fun _ -> None)
-
-let rec expr_raises (e : expr) =
-  let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
-  match e.e with
-  | Call (Builtin (GenOp "throw"), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
-    union (sub xs) (union (callee_raises (Builtin (GenOp "throw"))) [ c ])
-  | Call (c, xs, _) -> union (sub xs) (callee_raises c)
-  | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
-  | CallValue (c, xs) -> union (sub (c :: xs)) (value_raises c.ty)
-  | Comp (b, _) -> !block_raises_ref b
-  | _ -> sub (children e)
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfaults | None -> false)
 
 (* A divisor known not to be zero (a constant). *)
 let rec nonzero (e : expr) =
@@ -95,6 +70,61 @@ let rec nonzero (e : expr) =
   | Const { kvalue; _ } -> nonzero kvalue
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
+
+(* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
+   loop body may do that when it writes a dict or calls user code, which may write one. *)
+let iterates_dict (x : expr) =
+  match (x.ty, x.e) with
+  | TDict _, _ -> true
+  | _, Call (Builtin { bk = DictView _; _ }, [ { ty = TDict _; _ } ], _) -> true
+  | _ -> false
+
+let rec writes_dict_expr (x : expr) =
+  (match x.e with
+   | Call (Builtin { bk = DictSet | DelItem; _ }, _, _) -> true
+   | Call (Builtin { info = { writes_receiver = true; _ }; _ }, { ty = TDict _; _ } :: _, _) -> true
+   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | Operator _ -> true
+   | _ -> false)
+  || List.exists writes_dict_expr (children x)
+
+let rec may_write_dict body =
+  List.exists (fun (s : stmt) ->
+      List.exists writes_dict_expr (stmt_exprs s)
+      || (match s.s with With _ -> true | _ -> false)
+      || List.exists may_write_dict (sub_blocks s)) body
+
+let rec expr_raises (e : expr) =
+  let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
+  match e.e with
+  | Call ((Builtin { bk = GenOp "throw"; _ } as t), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
+    union (sub xs) (union (callee_raises t) [ c ])
+  | Call (c, xs, _) -> union (sub xs) (callee_raises c)
+  | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
+  | CallValue (c, xs) -> union (sub (c :: xs)) (value_raises c.ty)
+  | Comp (b, _) -> block_raises b
+  | _ -> sub (children e)
+
+and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
+
+and stmt_raises (s : stmt) =
+  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) [] (stmt_exprs s) in
+  match s.s with
+  | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
+  | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
+  | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
+  | YieldFrom (g, _) -> union own (resumed_raises g)
+  | Await (w, _) -> (
+    match w.ty with
+    | TCoro _ -> union own (resumed_raises w)
+    (* a host awaitable: the error of the wait, which is what the task waited on raised, or
+       TaskFailed, or TaskCancelled *)
+    | _ -> union own (union !any_generator_raises [ Exceptions.task_failed; Exceptions.task_cancelled ]))
+  | Try (b, hs, o, f) ->
+    let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
+    List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
+  | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
+  | BaseInit (m, _, _) -> union own m.mraises
+  | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
 let rec expr_faults (e : expr) =
   let any = List.exists expr_faults in
@@ -111,54 +141,10 @@ let rec expr_faults (e : expr) =
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fault *)
   | NotNone _ -> true   (* None again: AttributeError *)
-  | Comp (b, _) -> !block_faults_ref b
+  | Comp (b, _) -> block_faults b
   | _ -> any (children e)
 
-(* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
-   loop body may do that when it writes a dict or calls user code, which may write one. *)
-let iterates_dict (x : expr) =
-  match (x.ty, x.e) with
-  | TDict _, _ -> true
-  | _, Call (Builtin (BMethod (("keys" | "values" | "items"), false, _)), [ { ty = TDict _; _ } ], _) -> true
-  | _ -> false
-
-let rec writes_dict_expr (x : expr) =
-  (match x.e with
-   | Call (Builtin (DictSet | DelItem), _, _) -> true
-   | Call (Builtin (BMethod (_, true, _)), { ty = TDict _; _ } :: _, _) -> true
-   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | Operator _ -> true
-   | _ -> false)
-  || List.exists writes_dict_expr (children x)
-
-let rec may_write_dict body =
-  List.exists (fun (s : stmt) ->
-      List.exists writes_dict_expr (stmt_exprs s)
-      || (match s.s with With _ -> true | _ -> false)
-      || List.exists may_write_dict (sub_blocks s)) body
-
-let rec block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
-
-and stmt_raises (s : stmt) =
-  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) [] (stmt_exprs s) in
-  match s.s with
-  | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
-  | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
-  | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
-  | YieldFrom (g, _) -> union own (resumed_raises g)
-  | Await (w, _) -> (
-    match w.ty with
-    | TCoro _ -> union own (resumed_raises w)
-    (* a host awaitable: the error of the wait, which is what the task waited on raised, or
-       TaskFailed, or TaskCancelled *)
-    | _ -> union own (union !any_generator_raises [ !builtin_exc "TaskFailed"; !builtin_exc "TaskCancelled" ]))
-  | Try (b, hs, o, f) ->
-    let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
-    List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
-  | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
-  | BaseInit (m, _, _) -> union own m.mraises
-  | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
-
-let rec block_faults body = List.exists stmt_faults body
+and block_faults body = List.exists stmt_faults body
 
 and stmt_faults (s : stmt) =
   List.exists expr_faults (stmt_exprs s)
@@ -170,8 +156,6 @@ and stmt_faults (s : stmt) =
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
   | BaseInit (m, _, _) -> m.mfaults
   | _ -> List.exists block_faults (stmt_blocks s)
-
-let () = block_raises_ref := block_raises; block_faults_ref := block_faults
 
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
 let rec reject_broad_handlers body =
@@ -214,30 +198,9 @@ let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) m.munsafe)
     (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) m.moverrides))
 
-let str_or_list (e : expr) =
-  match e.ty with TStr | TTuple _ -> Some "allocates a str" | TList _ -> Some "allocates a list" | _ -> None
-
-let builtin_unsafe b (e : expr) (xs : expr list) =
-  match b with
-  | Append -> Some "appends to a list, which can allocate"
-  | DictLit -> Some "allocates a dict"
-  | SetLit -> Some "allocates a set"
-  | DictSet -> Some "stores into a dict, which can allocate"
-  | Sorted -> Some "allocates a list"
-  | EnumValue when e.ty = TStr -> Some "allocates a str"
-  | StrOf | ReprOf | Chr | StrSlice | EnumName -> Some "allocates a str"
-  | BMethod (("keys" | "values" | "items"), _, _) -> None   (* views *)
-  | BMethod ("setdefault", _, _) -> Some "can insert into a dict, which can allocate"
-  | BMethod ("add", _, _) -> Some "adds to a set, which can allocate"
-  | BMethod (("insert" | "extend"), _, _) -> Some "grows a list, which can allocate"
-  | BMethod ("copy", _, _) -> Some "allocates a list"
-  | BMethod ("sort", _, _) -> Some "sorts a list, which can allocate (a stable sort's buffer)"
-  | BMethod ("sort_by", _, _) -> Some "sorts a list by a key, which allocates the keys"
-  | BMethod ("set_slice", _, _) -> Some "replaces part of a list, which can allocate"
-  | RuntimeFn (_, _, why) -> why
-  | GenOp _ -> Some "resumes a generator, which may do anything"
-  | BMethod (_, _, _) -> ( match xs with { ty = TStr; _ } :: _ -> str_or_list e | _ -> None)
-  | _ -> None
+(* x op= y on a str or a set makes a new one *)
+let aug_unsafe loc ty =
+  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | _ -> None
 
 let rec expr_unsafe (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -246,7 +209,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
-      | Builtin b -> here (builtin_unsafe b e xs)
+      | Builtin b -> here b.info.balloc
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
@@ -256,11 +219,11 @@ let rec expr_unsafe (e : expr) : unsafe option =
         here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
       | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
       | Method m | GenericMethod (m, _) -> meth_unsafe e.loc m
-      | Ctor c when not c.value && not (Escape.is_frame e.loc) ->
-        here (Some (match Escape.heap_reason e.loc with
+      | Ctor (c, site) when not c.value && not (Escape.is_frame site) ->
+        here (Some (match Escape.heap_reason site with
             | Some why -> Printf.sprintf "allocates a %s object (%s)" c.cname why
             | None -> Printf.sprintf "allocates a %s object" c.cname))
-      | Ctor c -> Option.bind (ctor_meth c) (meth_unsafe e.loc)))
+      | Ctor (c, _) -> Option.bind (ctor_meth c) (meth_unsafe e.loc)))
   | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
   | Format parts ->
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
@@ -273,14 +236,10 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
   | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
   | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
-  | Comp (b, _) -> !block_unsafe_ref b
+  | Comp (b, _) -> block_unsafe b
   | _ -> subs (children e)
 
-(* x op= y on a str or a set makes a new one *)
-let aug_unsafe loc ty =
-  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | _ -> None
-
-let rec block_unsafe body = first_of stmt_unsafe body
+and block_unsafe body = first_of stmt_unsafe body
 
 and stmt_unsafe (s : stmt) =
   match s.s with
@@ -297,8 +256,6 @@ and stmt_unsafe (s : stmt) =
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) -> meth_unsafe s.sloc m
       | _ -> first_of block_unsafe (stmt_blocks s)))
-
-let () = block_unsafe_ref := block_unsafe
 
 (* The @realtime claims: each claimed function (and every override of a claimed
    method, which a call may dispatch to) must have no unsafe site. *)
@@ -322,10 +279,11 @@ let check_realtime funcs meths =
                   (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) m.moverrides
       | None -> ()) meths
 
-let run (m : module_) =
-  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures
-              @ List.map fst m.method_closures in
-  let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
+(* What the program's functions and methods may raise and whether they may fault, which are
+   recursive, and which classes are made in two phases. Before the escape analysis, which reads
+   the recursive ones. *)
+let raises_and_faults (p : program) =
+  let funcs = program_funcs p and meths = program_meths p in
   (* functions on a cycle of the call graph count their depth (4.3) *)
   let callees_of body =
     let acc = ref [] in
@@ -333,7 +291,7 @@ let run (m : module_) =
       (match x.e with
        | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := `F f :: !acc
        | Call ((Method m | GenericMethod (m, _)), _, _) -> acc := `M m :: !acc; List.iter (fun o -> acc := `M o :: !acc) m.moverrides
-       | Call (Ctor c, _, _) -> (match ctor_meth c with Some m -> acc := `M m :: !acc | None -> ())
+       | Call (Ctor (c, _), _, _) -> (match ctor_meth c with Some m -> acc := `M m :: !acc | None -> ())
        | Operator (_, _, m, _, _) -> acc := `M m :: !acc
        | _ -> ());
       List.iter e (children x)
@@ -401,7 +359,7 @@ let run (m : module_) =
   (* two-phase construction (4.2): a class whose __init__ (or __post_init__) may raise, or whose
      subclass calls its __init__ with arguments that may raise; and the base of a two-phase class
      with an __init__, whose init_ the subclass's calls *)
-  let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
+  let classes = program_classes p in
   List.iter (fun c ->
       match ctor_meth c with
       | Some me when me.mcls == c && me.mraises <> [] -> c.two_phase <- true
@@ -426,8 +384,13 @@ let run (m : module_) =
             Syntax.Diag.error c.cloc "%s is made in two phases (its __init__ may raise), which a host base class does not support yet" c.cname
           | _ -> ()) classes
   done;
-  (* which objects live in their function's frame: realtime needs it *)
-  Escape.run m ~is_recursive:(function `F f -> rec_f f | `M me -> rec_m me);
+  ()
+
+(* Which functions and methods are realtime, and the rules on effects: the @realtime claims,
+   what overrides and generators may raise, `except Exception` around faults. After the escape
+   analysis: an object in its function's frame is not an allocation. *)
+let realtime_and_rules (p : program) =
+  let funcs = program_funcs p and meths = program_meths p in
   (* realtime: a fixed point too (a site only ever appears) *)
   let changed = ref true in
   while !changed do
