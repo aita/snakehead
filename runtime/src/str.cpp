@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -17,7 +18,7 @@
 
 namespace snakehead {
 
-const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject), nullptr, &finalize_object<StrObject>};
+const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject)};
 
 namespace {
 
@@ -158,25 +159,35 @@ str strip_chars(std::string_view t, std::string_view chars, bool left, bool righ
 
 str::str(const char* text) : str(std::string_view(text)) {}
 
-str::str(std::string text) : o_(make<StrObject>())
+namespace {
+
+// A new str object: one allocation, the bytes and a NUL after the header.
+StrObject* new_str(std::string_view text)
 {
-    o_->text = std::move(text);
-    o_->length = code_points(o_->text);
+    void* p = allocate(sizeof(StrObject) + text.size() + 1);
+    auto* o = ::new (p) StrObject();
+    o->size = text.size();
+    std::memcpy(o->data(), text.data(), text.size());
+    o->data()[text.size()] = '\0';
+    o->length = code_points(text);
+    o->type = &StrObject::descriptor;
+    if (ctx().marking)
+        born_grey(o);
+    return o;
 }
 
-str::str(std::string_view text) : o_(make<StrObject>())
-{
-    o_->text.assign(text.data(), text.size());
-    o_->length = code_points(o_->text);
-}
+}  // namespace
 
-const std::string& str::text() const
-{
-    static const std::string empty;
-    return o_ != nullptr ? o_->text : empty;
-}
+str::str(std::string text) : o_(new_str(text)) {}
 
-std::string_view str::view() const { return text(); }
+str::str(std::string_view text) : o_(new_str(text)) {}
+
+std::string str::text() const { return std::string(view()); }
+
+std::string_view str::view() const
+{
+    return o_ != nullptr ? std::string_view(o_->data(), o_->size) : std::string_view();
+}
 
 str str::unchecked(std::int64_t i) const
 {

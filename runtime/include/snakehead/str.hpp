@@ -18,10 +18,14 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
+// One heap object, immutable: the header, then the UTF-8 bytes and a NUL (a host may pass
+// them to a C API). No destructor and no finalizer.
 struct StrObject : Object {
     static const Descriptor descriptor;
-    std::string text;
-    std::int64_t length = 0;   // in code points; text.size() when all ASCII
+    std::int64_t length = 0;   // in code points; size when all ASCII
+    std::size_t size = 0;      // in bytes
+    const char* data() const { return reinterpret_cast<const char*>(this + 1); }
+    char* data() { return reinterpret_cast<char*>(this + 1); }
 };
 
 class str {
@@ -32,7 +36,7 @@ public:
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
     explicit str(std::string text);
     explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
-    const std::string& text() const;
+    std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
     Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
@@ -139,7 +143,7 @@ private:
     {
         if (fill.size().value() != 1) [[unlikely]]
             fault(FaultKind::TypeError, "The fill character must be exactly one character long");
-        return fill.text().c_str();
+        return fill.view().data();   // NUL-terminated
     }
     str upper_ascii() const;
     str lower_ascii() const;
