@@ -72,29 +72,29 @@ file closures.cppm closures.py
 253 117 b2 = Button("quit", lambda: print(greeting))
 262 119 f: Callable[[int], int] = lambda x: x * x
 267 101 def main() -> None:
-269 102 add5 = make_adder(5)
-271 103 print(add5(1), make_adder(-2)(10))
-275 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-278 105 half = make_scaler(0.5)
-279 106 print(half(3.0))
-280 107 both = compose(double, add5)
-282 108 print(both(4), compose(add5, double)(4))
-285 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
-287 110 limit = 100
-289 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-292 112 t = make_counter_text("row")
-293 113 print(t(3))
-294 114 b = Button("ok", say_hello)
-295 115 b.click()
-296 116 greeting = "bye"
-297 117 b2 = Button("quit", lambda: print(greeting))
-298 118 b2.click()
-299 119 f: Callable[[int], int] = lambda x: x * x
-300 120 print(f(9))
-301 121 c = Counter(3)
-302 122 add = c.adder()
-303 123 print(add(2))
-304 124 c.bump_all([1, 2])
-306 125 print(c.total, add(2), c.label()("n"))
-310 126 get = pick([1, 2, 3])
-312 127 print(get(0), get(len(sys.argv) + 5))
+271 102 add5 = make_adder(5)
+273 103 print(add5(1), make_adder(-2)(10))
+277 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+280 105 half = make_scaler(0.5)
+281 106 print(half(3.0))
+282 107 both = compose(double, add5)
+284 108 print(both(4), compose(add5, double)(4))
+287 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
+289 110 limit = 100
+291 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+294 112 t = make_counter_text("row")
+295 113 print(t(3))
+296 114 b = Button("ok", say_hello)
+297 115 b.click()
+298 116 greeting = "bye"
+299 117 b2 = Button("quit", lambda: print(greeting))
+300 118 b2.click()
+301 119 f: Callable[[int], int] = lambda x: x * x
+302 120 print(f(9))
+303 121 c = Counter(3)
+304 122 add = c.adder()
+305 123 print(add(2))
+306 124 c.bump_all([1, 2])
+308 125 print(c.total, add(2), c.label()("n"))
+312 126 get = pick([1, 2, 3])
+314 127 print(get(0), get(len(sys.argv) + 5))

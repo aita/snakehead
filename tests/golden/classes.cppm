@@ -123,16 +123,20 @@ const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, sizeof(Cursor)
 // L70: def main() -> None:
 void main()
 {
+    snakehead::stack<Box> box_obj;
+    snakehead::stack<Shelf> shelf_obj;
+    snakehead::stack<Derived> derived_obj;
+    snakehead::stack<Cursor> cursor_obj;
     P p = P{1.0, -2.0} + P{0.5, 0.5};
     snakehead::print(p.x, p.y, p.norm1());
-    Box* b = snakehead::make<Box>(3);
+    Box* b = box_obj.make(3);
     b->items.append(snakehead::make<Item>(2, 1.0));
     b->items.append(snakehead::make<Item>(5, 0.25));
     snakehead::print(b->size, snakehead::len(b->items), b->items[1], b->opened);
-    Shelf* s = snakehead::make<Shelf>(3);
+    Shelf* s = shelf_obj.make(3);
     snakehead::print(s->total, s->boxes[2]->size);
-    snakehead::print(snakehead::make<Derived>(4)->twice());
-    Cursor* c = snakehead::make<Cursor>();
+    snakehead::print(derived_obj.make(4)->twice());
+    Cursor* c = cursor_obj.make();
     c->move(3);
     snakehead::print(c->move(4));
 }

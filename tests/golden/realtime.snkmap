@@ -32,13 +32,13 @@ file realtime.cppm realtime.py
 94 62 found += d[k]
 97 63 return found
 101 66 def main() -> None:
-103 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-104 68 for _ in range(4):
-105 69 b.step(0.25)
-107 70 print(b.pos.x, b.pos.y, b.steps)
-108 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-109 72 print(fib(20))
-110 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-112 74 xs = [1, 2, 3]
-113 75 print(total(xs, 3))
-114 76 print(total(xs, 4))
+104 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+105 68 for _ in range(4):
+106 69 b.step(0.25)
+108 70 print(b.pos.x, b.pos.y, b.steps)
+109 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+110 72 print(fib(20))
+111 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+113 74 xs = [1, 2, 3]
+114 75 print(total(xs, 3))
+115 76 print(total(xs, 4))

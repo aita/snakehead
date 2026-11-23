@@ -25,22 +25,22 @@ file fixed_width.cppm fixed_width.py
 157 60 def big(n: int) -> i64:
 159 61 return i64(n * 1000000)
 163 64 def main() -> None:
-165 65 u = Unit(10)
-166 66 u.hit(3)
-167 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
-171 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
-173 69 print(p, p.r + p.g, p.alpha)
-175 70 c = Cell(i16(-3), i16(4))
-176 71 print(c.x * c.y, c.x, c.y)
-178 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
-181 73 xs.append(i32(len(xs)))
-187 74 xs[0] = i32(xs[0] + 100)
-192 75 print(xs, total(xs), len(xs))
-193 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-196 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
-200 78 h: i32 = u.hp
-202 79 h = i32(h + 1)
-207 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
-211 81 floats = [f32(0.5), f32(1.0 / 3.0)]
-218 82 print(floats, floats[1] * 3.0)
-220 83 print(i32(2147483647 + len(sys.argv)))
+167 65 u = Unit(10)
+168 66 u.hit(3)
+169 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
+173 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
+175 69 print(p, p.r + p.g, p.alpha)
+177 70 c = Cell(i16(-3), i16(4))
+178 71 print(c.x * c.y, c.x, c.y)
+180 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
+183 73 xs.append(i32(len(xs)))
+189 74 xs[0] = i32(xs[0] + 100)
+194 75 print(xs, total(xs), len(xs))
+195 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
+198 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
+202 78 h: i32 = u.hp
+204 79 h = i32(h + 1)
+209 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
+213 81 floats = [f32(0.5), f32(1.0 / 3.0)]
+220 82 print(floats, floats[1] * 3.0)
+222 83 print(i32(2147483647 + len(sys.argv)))

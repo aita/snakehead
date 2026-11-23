@@ -100,7 +100,8 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d, snake
 // L66: def main() -> None:
 void main()
 {
-    Body* b = snakehead::make<Body>(Vec{0.0, 0.0}, Vec{1.5, -0.5});
+    snakehead::stack<Body> body_obj;
+    Body* b = body_obj.make(Vec{0.0, 0.0}, Vec{1.5, -0.5});
     for (std::int64_t _ = 0; _ < 4; _++) {
         b->step(0.25);
     }

@@ -36,6 +36,7 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named)};
 // L12: def main() -> None:
 void main()
 {
+    snakehead::stack<Named> named_obj;
     snakehead::str s = "héllo, world";
     snakehead::print(snakehead::len(s), s[0], s[1], s[-1], s.slice(0, 5), s.slice(7, snakehead::len(s)),
                  s.slice(0, -6), s.slice(100, snakehead::len(s)));
@@ -50,7 +51,7 @@ void main()
     snakehead::print(snakehead::to_str(snakehead::Int(42)), snakehead::to_str(2.5), snakehead::to_str(true),
                  snakehead::parse_float("1.25") * 2.0, snakehead::ord("A"), snakehead::chr(66),
                  snakehead::repr("it's"));
-    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ", snakehead::make<Named>("box", 3)));
+    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ", named_obj.make("box", 3)));
     snakehead::str t = "";
     if (snakehead::len(t) == 0) {
         snakehead::print("empty");

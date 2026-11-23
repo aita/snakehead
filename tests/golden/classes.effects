@@ -7,4 +7,4 @@ Base.describe: may fault; realtime
 Derived.twice: may fault; realtime
 Cursor.__init__: realtime
 Cursor.move: realtime
-main: may fault; not realtime: line 73 allocates a Box object
+main: may fault; not realtime: line 73 calls Box.__init__, which allocates a list (line 36)

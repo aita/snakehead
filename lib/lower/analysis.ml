@@ -269,7 +269,7 @@ let rec body_keeps_lengths (body : stmt list) =
   List.for_all (fun (s : stmt) ->
       (* a yield lets the consumer run, and it may append *)
       (match s.s with Try _ | With _ | ForIter _ | Yield _ -> false | _ -> true)
-      && List.for_all e (Semantic.Effects.exprs_of_stmt s)
+      && List.for_all e (Hir.exprs_of_stmt s)
       && List.for_all body_keeps_lengths (blocks_of s)) body
 
 let rec assigns_var (body : stmt list) (v : var) =

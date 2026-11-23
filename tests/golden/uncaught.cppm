@@ -82,7 +82,8 @@ snakehead::Int middle(snakehead::Int n)
 // L39: def main() -> None:
 void main()
 {
-    Square* s = snakehead::make<Square>(3);
+    snakehead::stack<Square> square_obj;
+    Square* s = square_obj.make(3);
     snakehead::print(s->name, s->sides, s->size);
     snakehead::try_(
         [&] {

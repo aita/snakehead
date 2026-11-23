@@ -429,6 +429,8 @@ snakehead::str describe(State s, Mode m = Mode::SAFE)
 // L108: def main() -> None:
 void main()
 {
+    snakehead::stack<Unit> unit_obj;
+    snakehead::stack<Order> order_obj;
     State s;
     for (State s_item_1 : enum_members_(State{})) {
         s = s_item_1;
@@ -437,7 +439,7 @@ void main()
     snakehead::print(4, 2, enum_value_(State::DEAD));
     snakehead::print(next_state(State::IDLE), next_state(State::WALKING), next_state(State::DEAD));
     snakehead::print(describe(State::WALKING, Mode::SAFE), describe(State::DEAD, Mode::FAST));
-    Unit* u = snakehead::make<Unit>("orc");
+    Unit* u = unit_obj.make("orc");
     for (std::int64_t _ = 0; _ < 4; _++) {
         u->hit();
         snakehead::print(u->name, u->state_, u->hp);
@@ -453,7 +455,7 @@ void main()
     snakehead::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), snakehead::len(seen));
     snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
                  snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
-    Order* o = snakehead::make<Order>(7, Mode::FAST);
+    Order* o = order_obj.make(7, Mode::FAST);
     snakehead::print(o, o->mode == Mode::FAST, o->mode != Mode::SAFE);
     Tile t{2, Mode::SAFE};
     snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);

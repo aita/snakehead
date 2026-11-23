@@ -46,6 +46,7 @@ snakehead::str describe(Box* b)
 // L26: def main() -> None:
 void main()
 {
+    snakehead::stack<Box> box_obj;
     snakehead::str s;
     for (snakehead::str s_item_1 : snakehead::list<snakehead::str>{"42", " -7 ", "+3", "1_000", "0", "-0",
                                                        "007", "9223372036854775807",
@@ -60,7 +61,7 @@ void main()
     }
     Box* b = biggest(snakehead::list<Box*>{snakehead::make<Box>(3), snakehead::make<Box>(9),
                                        snakehead::make<Box>(4)});
-    snakehead::print(describe(b), describe(nullptr), describe(snakehead::make<Box>(-1)));
+    snakehead::print(describe(b), describe(nullptr), describe(box_obj.make(-1)));
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     snakehead::print(snakehead::parse_int(words[0]) + snakehead::parse_int(words[2]),
                  snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]));

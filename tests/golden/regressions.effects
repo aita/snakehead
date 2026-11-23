@@ -1,6 +1,6 @@
 A.name: realtime
 B.name: realtime
-uses_later: may fault; not realtime: line 21 allocates a Later object
+uses_later: may fault; realtime
 Later.__init__: realtime
 Later.twice: may fault; realtime
 trace: realtime
@@ -14,4 +14,4 @@ range_bounds: realtime
 generator_with_check: not realtime: line 84 is a generator, whose call allocates its frame
 shift: realtime
 literal_choice: not realtime: line 98 allocates a list
-main: may fault; not realtime: line 104 allocates a B object
+main: may fault; not realtime: line 106 calls comment_ends_in_backslash, which raises Stop, which allocates the exception (line 39)

@@ -7,6 +7,6 @@ file visibility.cppm visibility.py
 40 17 def _shifted(x: int) -> int:
 42 18 return x + _OFFSET
 50 21 def compute(x: int) -> int:
-52 22 return _Helper(_shifted(x)).apply(x)
-56 25 def main() -> None:
-58 26 print(compute(2), compute(-1))
+53 22 return _Helper(_shifted(x)).apply(x)
+57 25 def main() -> None:
+59 26 print(compute(2), compute(-1))

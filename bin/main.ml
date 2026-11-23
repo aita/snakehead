@@ -19,6 +19,7 @@ options:
   --no-debug         build without debug information (fault reports then lack the Python line)
   --no-ast-compare   check without comparing with CPython's ast
   --effects          check: print each function's effects (raises, faults, realtime)
+  --escapes          check: print each object made, and whether it lives in its function's frame
 |}
 
 type opts = {
@@ -29,12 +30,13 @@ type opts = {
   mutable debug : bool;
   mutable ast_compare : bool;
   mutable effects : bool;
+  mutable escapes : bool;
   mutable args : string list;
   mutable project : string option;
 }
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; args = []; project = None } in
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -45,6 +47,7 @@ let parse_opts args =
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
+    | "--escapes" :: rest -> o.escapes <- true; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -103,6 +106,7 @@ let () =
       let m = Semantic.Front.load ~project file in
       ignore (Lowering.Decls.lower_module ~hand_written_main:true m);
       if o.effects then List.iter print_endline (Semantic.Effects.report m);
+      if o.escapes then List.iter print_endline (Semantic.Escape.report file);
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
          match Driver.Astcheck.compare ~root file with

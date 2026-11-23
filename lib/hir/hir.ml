@@ -386,3 +386,37 @@ let rec find_field c name =
   | None -> ( match c.base with Some b -> find_field b name | None -> None)
 
 let mk e ty loc = { e; ty; loc }
+
+(* -- walking -------------------------------------------------------------------- *)
+
+(* The expressions a statement holds directly. *)
+let exprs_of_stmt (s : stmt) =
+  match s.s with
+  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield x -> [ x ]
+  | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> [ o; x ]
+  | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> [ l; i; x ]
+  | If (c, _, _) | While (c, _) -> [ c ]
+  | ForRange (_, a, b, _, _) -> [ a; b ]
+  | ForList (_, x, _) | ForIter (_, x, _) -> [ x ]
+  | Return x | Raise (x, _) -> Option.to_list x
+  | With (m, _, _, _, _) -> [ m ]
+  | BaseInit (_, xs, _) -> xs
+  | _ -> []
+
+(* The direct subexpressions of an expression, and the blocks a statement holds. *)
+let sub_exprs (x : expr) =
+  match x.e with
+  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
+  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
+  | IfExp (a, b, c) -> [ a; b; c ]
+  | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
+  | CallValue (c, xs) -> c :: xs
+  | _ -> []
+
+let sub_blocks (s : stmt) =
+  match s.s with
+  | If (_, a, b) -> [ a; b ]
+  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
+  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
+  | _ -> []

@@ -1,0 +1,9 @@
+Vec.length2: realtime
+Shape.__init__: realtime
+Shape.area: realtime
+Circle.area: realtime
+scale: realtime
+total_area: realtime
+dist2: realtime
+depth: may fault; realtime
+main: may fault; not realtime: line 72 allocates a list

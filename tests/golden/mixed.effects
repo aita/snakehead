@@ -1,8 +1,8 @@
 Node.__init__: realtime
 tick: realtime
-make: not realtime: line 32 allocates a Item object
-chain: may fault; not realtime: line 36 allocates a Node object
+make: not realtime: line 32 allocates a Item object (it escapes: returned at line 32)
+chain: may fault; not realtime: line 36 allocates a Node object (it escapes: returned at line 42)
 length: realtime
 minmax: may fault; realtime
 evens: may fault; not realtime: line 64 is a generator, whose call allocates its frame
-main: may fault; not realtime: line 73 calls make, which allocates a Item object (line 32)
+main: may fault; not realtime: line 73 calls make, which allocates a Item object (it escapes: returned at line 32) (line 32)

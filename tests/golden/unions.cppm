@@ -200,11 +200,13 @@ std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehea
 // L64: def main() -> None:
 void main()
 {
+    snakehead::stack<Point> point_obj;
+    snakehead::stack<Circle> circle_obj;
     snakehead::print(describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
                  describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 41}),
                  describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "hi"}));
-    snakehead::print(size(std::variant<Circle*, Point*>{std::in_place_index<1>, snakehead::make<Point>(2, 3)}),
-                 size(std::variant<Circle*, Point*>{std::in_place_index<0>, snakehead::make<Circle>(1.0)}));
+    snakehead::print(size(std::variant<Circle*, Point*>{std::in_place_index<1>, point_obj.make(2, 3)}),
+                 size(std::variant<Circle*, Point*>{std::in_place_index<0>, circle_obj.make(1.0)}));
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
         std::variant<snakehead::Int, snakehead::str> p = parse(t);
         snakehead::print(union_text_(p), snakehead::str(union_repr_(p)), snakehead::str(union_text_(p)),

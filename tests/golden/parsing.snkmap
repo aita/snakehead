@@ -13,11 +13,11 @@ file parsing.cppm parsing.py
 41 22 return "none or negative"
 43 23 return "box " + str(b.v)
 47 26 def main() -> None:
-50 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-54 28 print(repr(s), int(s))
-56 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-59 30 print(repr(s), float(s))
-61 31 b = biggest([Box(3), Box(9), Box(4)])
-63 32 print(describe(b), describe(None), describe(Box(-1)))
-64 33 words = ["12", "x", "34"]
-65 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+51 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
+55 28 print(repr(s), int(s))
+57 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+60 30 print(repr(s), float(s))
+62 31 b = biggest([Box(3), Box(9), Box(4)])
+64 32 print(describe(b), describe(None), describe(Box(-1)))
+65 33 words = ["12", "x", "34"]
+66 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))

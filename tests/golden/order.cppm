@@ -65,6 +65,7 @@ snakehead::Int must(snakehead::Int v)
 // L40: def main() -> None:
 void main()
 {
+    snakehead::stack<Counter> counter_obj;
     // L41: print(pair(trace("a", 1), trace("b", 2)))
     snakehead::Int first = trace("a", 1);
     snakehead::Int second = trace("b", 2);
@@ -78,7 +79,7 @@ void main()
     snakehead::Int trace_2 = trace("f", 6);
     snakehead::Int trace_3 = trace("g", 7);
     snakehead::print(trace_1 - trace_2 * trace_3);
-    Counter* c = snakehead::make<Counter>();
+    Counter* c = counter_obj.make();
     // L45: c.n += c.bump(5)
     snakehead::Int old_1 = c->n;
     c->n = old_1 + c->bump(5);

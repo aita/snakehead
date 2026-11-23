@@ -74,37 +74,6 @@ let rec expr_faults (e : expr) =
   | CallValue _ -> true   (* whatever function it holds may fault *)
   | _ -> false
 
-let exprs_of_stmt (s : stmt) =
-  match s.s with
-  | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield x -> [ x ]
-  | SetField (o, _, _, x) | AugField (o, _, _, _, x) -> [ o; x ]
-  | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> [ l; i; x ]
-  | If (c, _, _) | While (c, _) -> [ c ]
-  | ForRange (_, a, b, _, _) -> [ a; b ]
-  | ForList (_, x, _) | ForIter (_, x, _) -> [ x ]
-  | Return x | Raise (x, _) -> Option.to_list x
-  | With (m, _, _, _, _) -> [ m ]
-  | BaseInit (_, xs, _) -> xs
-  | _ -> []
-
-(* The direct subexpressions of an expression, and the blocks a statement holds. *)
-let sub_exprs (x : expr) =
-  match x.e with
-  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
-  | IfExp (a, b, c) -> [ a; b; c ]
-  | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-  | CallValue (c, xs) -> c :: xs
-  | _ -> []
-
-let sub_blocks (s : stmt) =
-  match s.s with
-  | If (_, a, b) -> [ a; b ]
-  | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> [ b ]
-  | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
-  | _ -> []
-
 (* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
    loop body may do that when it writes a dict or calls user code, which may write one. *)
 let iterates_dict (x : expr) =
@@ -242,7 +211,10 @@ let rec expr_unsafe (e : expr) : unsafe option =
         here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
       | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
       | Method m -> meth_unsafe e.loc m
-      | Ctor c when not c.value -> here (Some (Printf.sprintf "allocates a %s object" c.cname))
+      | Ctor c when not c.value && not (Escape.is_frame e.loc) ->
+        here (Some (match Escape.heap_reason e.loc with
+            | Some why -> Printf.sprintf "allocates a %s object (%s)" c.cname why
+            | None -> Printf.sprintf "allocates a %s object" c.cname))
       | Ctor c -> Option.bind (find_method c "__init__") (meth_unsafe e.loc)))
   | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
   | Format parts ->
@@ -364,6 +336,8 @@ let run (m : module_) =
         let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
         if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
   done;
+  (* which objects live in their function's frame: realtime needs it *)
+  Escape.run m ~is_recursive:(function `F f -> rec_f f | `M me -> rec_m me);
   (* realtime: a fixed point too (a site only ever appears) *)
   let changed = ref true in
   while !changed do

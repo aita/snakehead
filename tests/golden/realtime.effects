@@ -6,4 +6,4 @@ clamp: realtime
 total: may fault; realtime
 fib: may fault; realtime
 count_in: may fault; realtime
-main: may fault; not realtime: line 67 allocates a Body object
+main: may fault; not realtime: line 73 allocates a dict

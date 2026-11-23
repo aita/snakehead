@@ -162,13 +162,15 @@ std::int64_t big(snakehead::Int n)
 // L64: def main() -> None:
 void main()
 {
-    Unit* u = snakehead::make<Unit>(10);
+    snakehead::stack<Unit> unit_obj;
+    snakehead::stack<Pixel> pixel_obj;
+    Unit* u = unit_obj.make(10);
     u->hit(3);
     snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
                  snakehead::Int(static_cast<std::int64_t>(u->hp)) * 2 + 1,
                  snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
                  snakehead::Int(static_cast<std::int64_t>(LIMIT)) - static_cast<std::int64_t>(u->hp));
-    Pixel* p = brighter(snakehead::make<Pixel>(static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
+    Pixel* p = brighter(pixel_obj.make(static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
                         10);
     snakehead::print(p, snakehead::Int(static_cast<std::int64_t>(p->r)) + static_cast<std::int64_t>(p->g),
                  static_cast<double>(p->alpha));

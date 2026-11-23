@@ -586,6 +586,26 @@ T* make(Args&&... args)
     return o;
 }
 
+// An object in its function's frame: the compiler proved it does not
+// outlive the function, so it takes no heap allocation. make() builds it in place, as
+// snakehead::make does on the heap; a loop may build again over the last one. No destructor, so a
+// fault's longjmp may skip it (specification 4.3).
+template <class T>
+class stack {
+public:
+    template <class... Args>
+    T* make(Args&&... args)
+    {
+        static_assert(std::is_trivially_destructible_v<T>, "an object in the frame has no destructor");
+        T* o = ::new (static_cast<void*>(storage_)) T(std::forward<Args>(args)...);
+        o->type = &T::descriptor;
+        return o;
+    }
+
+private:
+    alignas(T) unsigned char storage_[sizeof(T)];
+};
+
 // -- function values ----------------------------------------------------------------------
 //
 // A Callable is a snakehead::fn<R(A...)>: one pointer to a heap object that holds the callable

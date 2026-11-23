@@ -61,7 +61,7 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
   in
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
-             tail_guard; self_via = None } in
+             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref [] } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   fx
@@ -80,7 +80,7 @@ let finish_body fx (body : C.stmt list) =
      else [])
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
-  let body = flow @ renumber_temps fx body in
+  let body = !(fx.frame_decls) @ flow @ renumber_temps fx body in
   if fx.ret = TNone && not fx.is_exit then drop_trailing_return body else body
 
 (* A context for constant expressions (defaults, module constants). *)
@@ -89,7 +89,7 @@ let const_fctx () =
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
     place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
-    self_via = None }
+    self_via = None; frames = Hashtbl.create 1; frame_decls = ref [] }
 
 let default_text (p : param) =
   match p.pdefault with
@@ -626,7 +626,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   in
   let rec named_in_body (body : stmt list) =
     List.concat_map (fun (s : stmt) ->
-        List.concat_map (named_in_expr []) (Semantic.Effects.exprs_of_stmt s)
+        List.concat_map (named_in_expr []) (Hir.exprs_of_stmt s)
         @ List.concat_map named_in_body (An.blocks_of s)) body
   in
   let rec gens_in_body (body : stmt list) =
@@ -660,7 +660,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
               | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
               | _ -> [])
         in
-        List.concat_map e (Semantic.Effects.exprs_of_stmt s) @ List.concat_map calls_in (An.blocks_of s)) body
+        List.concat_map e (Hir.exprs_of_stmt s) @ List.concat_map calls_in (An.blocks_of s)) body
   in
   List.iter (function
       | IFunc f ->

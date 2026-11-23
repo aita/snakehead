@@ -6,4 +6,4 @@ Labelled.__init__: realtime
 Labelled.__str__: not realtime: line 33 allocates a str
 Labelled.__repr__: not realtime: line 36 allocates a str
 Segment.__str__: not realtime: line 52 allocates a str
-main: may fault; not realtime: line 68 allocates a Square object
+main: may fault; not realtime: line 69 calls Shape.describe, which allocates a str (line 15)

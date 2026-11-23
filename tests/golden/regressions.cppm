@@ -91,7 +91,8 @@ const snakehead::Descriptor generator_with_check::descriptor{"generator_with_che
 // L20: def uses_later() -> int:
 snakehead::Int uses_later()
 {
-    return snakehead::make<Later>(4)->twice();
+    snakehead::stack<Later> later_obj;
+    return later_obj.make(4)->twice();
 }
 
 // L32: def trace(label: str, v: int) -> int:
@@ -215,7 +216,8 @@ snakehead::str literal_choice(bool flag)
 // L103: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::make<B>()->name(), uses_later());
+    snakehead::stack<B> b_obj;
+    snakehead::print(b_obj.make()->name(), uses_later());
     snakehead::try_(
         [&] {
             comment_ends_in_backslash(1);

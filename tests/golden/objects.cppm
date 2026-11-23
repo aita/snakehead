@@ -141,7 +141,13 @@ struct Vec {
 // L67: def main() -> None:
 void main()
 {
-    Square* s = snakehead::make<Square>(3.0);
+    snakehead::stack<Square> square_obj;
+    snakehead::stack<Point> point_obj;
+    snakehead::stack<Segment> segment_obj;
+    snakehead::stack<Segment> segment_obj_1;
+    snakehead::stack<Segment> segment_obj_2;
+    snakehead::stack<Segment> segment_obj_3;
+    Square* s = square_obj.make(3.0);
     snakehead::print(s->describe(), s->area());
     Labelled* lab = snakehead::make<Labelled>(2.0, "box");
     snakehead::print(lab->describe(), lab->area(), lab->str____(), lab->str____(),
@@ -149,14 +155,14 @@ void main()
                  snakehead::format("[", lab->str____(), "] ", snakehead::str(repr_text(lab))),
                  snakehead::list<Labelled*>{lab});
     auto [p, q] = std::pair<Point*, Point*>{snakehead::make<Point>(1, 2), snakehead::make<Point>(1, 2)};
-    snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::make<Point>(2, 1)), p);
+    snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(point_obj.make(2, 1)), p);
     Segment* seg = snakehead::make<Segment>(p, snakehead::make<Point>(3, 4), 1.0);
-    Segment* other = snakehead::make<Segment>(snakehead::make<Point>(1, 2), snakehead::make<Point>(3, 4), 1.0);
-    snakehead::print(seg->eq_(other), !seg->eq_(snakehead::make<Segment>(p, p, 1.0)), seg->str____(),
+    Segment* other = segment_obj.make(snakehead::make<Point>(1, 2), snakehead::make<Point>(3, 4), 1.0);
+    snakehead::print(seg->eq_(other), !seg->eq_(segment_obj_1.make(p, p, 1.0)), seg->str____(),
                  snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
-    Segment* nan_seg = snakehead::make<Segment>(p, q, snakehead::parse_float("nan"));
+    Segment* nan_seg = segment_obj_2.make(p, q, snakehead::parse_float("nan"));
     snakehead::print(nan_seg->eq_(nan_seg),
-                 nan_seg->eq_(snakehead::make<Segment>(p, q, snakehead::parse_float("nan"))));
+                 nan_seg->eq_(segment_obj_3.make(p, q, snakehead::parse_float("nan"))));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                               "a",
                                                                                               2.5};

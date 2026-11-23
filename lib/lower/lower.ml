@@ -232,6 +232,8 @@ type fctx = {
   returning_name : string;
   mutable tail_guard : int option;
   self_via : string option;  (** in a closure in a method: the field holding the captured self *)
+  frames : (int * int, string) Hashtbl.t;  (** an object in the frame: its site -> its storage *)
+  frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
 }
 
 type sctx = {
@@ -821,7 +823,20 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (target, List.tl cargs)
     | Ctor c ->
       let n = Semantic.Names.cpp c.cname in
-      if c.value then C.Braced (Some n, cargs) else C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
+      if c.value then C.Braced (Some n, cargs)
+      else if Semantic.Escape.is_frame e.loc then begin
+        (* in the frame: storage declared first in the body, built in place here *)
+        let k = (e.loc.line, e.loc.col) in
+        let store = match Hashtbl.find_opt fx.frames k with
+          | Some s -> s
+          | None ->
+            let s = fresh_plain fx (String.lowercase_ascii c.cname ^ "_obj") in
+            Hashtbl.replace fx.frames k s;
+            fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("snakehead::stack<" ^ n ^ ">", s, C.NoInit)) ];
+            s in
+        C.Call (C.Dot (C.Id store, "make"), cargs)
+      end
+      else C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
     | Builtin b -> (
       let call n = C.Call (C.Id n, cargs) in
       match b with

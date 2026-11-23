@@ -1,5 +1,5 @@
 _Helper.__init__: realtime
 _Helper.apply: may fault; realtime
 _shifted: may fault; realtime
-compute: may fault; not realtime: line 22 allocates a _Helper object
-main: may fault; not realtime: line 26 calls compute, which allocates a _Helper object (line 22)
+compute: may fault; realtime
+main: may fault; realtime

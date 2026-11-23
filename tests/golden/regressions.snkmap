@@ -16,60 +16,60 @@ file regressions.cppm regressions.py
 75 86 if trace("check", i) >= 1:   # a temporary before a yield
 77 87 yield i
 92 20 def uses_later() -> int:
-94 21 return Later(4).twice()   # a class defined after its first use
-98 32 def trace(label: str, v: int) -> int:
-100 33 print("eval", label)
-101 34 return v
-105 37 def comment_ends_in_backslash(n: int) -> int:
-107 38 if n > 0:
-109 39 raise Stop()  # a comment ending in a backslash: C:\notes\
-112 40 return n
-116 43 def else_after_jumps() -> None:
-118 44 for i in range(3):
-121 45 try:
-123 46 if i == 0:
-124 47 continue   # leaves the try: its else does not run
-127 48 if i == 2:
-128 49 break
-137 53 print("else", i)
-139 45 try:
-147 56 def literal_ints(c: bool) -> None:
-149 57 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
-150 58 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
-155 61 def nested_same_counter() -> None:
-157 62 for i in range(3):
-159 63 for i in range(2):   # one Python variable for both loops
-162 65 print("i", i)
-167 68 def chain_order() -> bool:
-170 69 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-176 72 def aug_target_once(xs: list[int]) -> None:
-179 73 xs[trace("index", 1)] //= 3   # the index is evaluated once
-181 74 print(xs[0], xs[1], xs[2])
-185 77 def range_bounds() -> int:
-187 78 s = 0
-190 79 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
-193 80 s += k
-195 81 return s
-199 90 def shift(p: float, by: float) -> float:
-201 91 p = p + by   # assigning a parameter
-202 92 return p
-206 95 def literal_choice(flag: bool) -> str:
-208 97 word = "yes" if flag else "no"
-209 98 same = ("yes" if flag else "no") == "".join(["y", "es"])
-211 99 padded = (" on " if flag else " off ").strip() + "!"
-212 100 return f"{word} {same} {padded}"
-216 103 def main() -> None:
-218 104 print(B().name(), uses_later())
-219 105 try:
-221 106 comment_ends_in_backslash(1)
-226 108 print("caught")
-228 109 else_after_jumps()
-229 110 literal_ints(True)
-230 111 nested_same_counter()
-231 112 print(chain_order())
-232 113 aug_target_once([3, 9, 27])
-233 114 print(range_bounds())
-235 115 for g in generator_with_check(3):
-237 116 print("yield", g)
-239 117 print(shift(1.5, 2.0), "a\0b")
-240 118 print(literal_choice(True), literal_choice(False))
+95 21 return Later(4).twice()   # a class defined after its first use
+99 32 def trace(label: str, v: int) -> int:
+101 33 print("eval", label)
+102 34 return v
+106 37 def comment_ends_in_backslash(n: int) -> int:
+108 38 if n > 0:
+110 39 raise Stop()  # a comment ending in a backslash: C:\notes\
+113 40 return n
+117 43 def else_after_jumps() -> None:
+119 44 for i in range(3):
+122 45 try:
+124 46 if i == 0:
+125 47 continue   # leaves the try: its else does not run
+128 48 if i == 2:
+129 49 break
+138 53 print("else", i)
+140 45 try:
+148 56 def literal_ints(c: bool) -> None:
+150 57 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
+151 58 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
+156 61 def nested_same_counter() -> None:
+158 62 for i in range(3):
+160 63 for i in range(2):   # one Python variable for both loops
+163 65 print("i", i)
+168 68 def chain_order() -> bool:
+171 69 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+177 72 def aug_target_once(xs: list[int]) -> None:
+180 73 xs[trace("index", 1)] //= 3   # the index is evaluated once
+182 74 print(xs[0], xs[1], xs[2])
+186 77 def range_bounds() -> int:
+188 78 s = 0
+191 79 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+194 80 s += k
+196 81 return s
+200 90 def shift(p: float, by: float) -> float:
+202 91 p = p + by   # assigning a parameter
+203 92 return p
+207 95 def literal_choice(flag: bool) -> str:
+209 97 word = "yes" if flag else "no"
+210 98 same = ("yes" if flag else "no") == "".join(["y", "es"])
+212 99 padded = (" on " if flag else " off ").strip() + "!"
+213 100 return f"{word} {same} {padded}"
+217 103 def main() -> None:
+220 104 print(B().name(), uses_later())
+221 105 try:
+223 106 comment_ends_in_backslash(1)
+228 108 print("caught")
+230 109 else_after_jumps()
+231 110 literal_ints(True)
+232 111 nested_same_counter()
+233 112 print(chain_order())
+234 113 aug_target_once([3, 9, 27])
+235 114 print(range_bounds())
+237 115 for g in generator_with_check(3):
+239 116 print("yield", g)
+241 117 print(shift(1.5, 2.0), "a\0b")
+242 118 print(literal_choice(True), literal_choice(False))

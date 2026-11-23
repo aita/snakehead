@@ -160,6 +160,13 @@ let msvc ~build_dir ~debug () =
 
 (* Compile one translation unit. [interface]: a module interface unit, whose
    BMI goes to [bmi]. *)
+(* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
+   analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
+let extra_clang_flags () =
+  match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
+  | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
+  | None -> []
+
 let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src obj =
   match t.kind with
   | Clang exe ->
@@ -168,7 +175,7 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src 
     let debug = if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     let modules = ("-fprebuilt-module-path=" ^ bmi)
                   :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
-    run_exn exe (clang_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
+    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
@@ -185,7 +192,7 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src 
 
 let link t objs exe =
   match t.kind with
-  | Clang c -> run_exn c ((if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
+  | Clang c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
   | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))

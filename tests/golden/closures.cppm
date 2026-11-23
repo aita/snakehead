@@ -266,6 +266,8 @@ struct lambda_closure_119_30 {
 // L101: def main() -> None:
 void main()
 {
+    snakehead::stack<Button> button_obj;
+    snakehead::stack<Button> button_obj_1;
     snakehead::fn<snakehead::Int(snakehead::Int)> add5 = make_adder(5);
     // L103: print(add5(1), make_adder(-2)(10))
     snakehead::Int tmp_1 = add5(snakehead::Int(1));
@@ -291,10 +293,10 @@ void main()
     snakehead::print(count_if_1, count_if_2);
     snakehead::fn<snakehead::str(snakehead::Int)> t = make_counter_text("row");
     snakehead::print(t(snakehead::Int(3)));
-    Button* b = snakehead::make<Button>("ok", say_hello);
+    Button* b = button_obj.make("ok", say_hello);
     b->click();
     snakehead::str greeting = "bye";
-    Button* b2 = snakehead::make<Button>("quit", lambda_closure_117_24{greeting});
+    Button* b2 = button_obj_1.make("quit", lambda_closure_117_24{greeting});
     b2->click();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
     snakehead::print(f(snakehead::Int(9)));

@@ -1,0 +1,263 @@
+(* Escape analysis: an object that never outlives the
+   function creating it lives in that function's frame (snakehead::stack<T>) instead of on the
+   script heap. It is then not an allocation, so realtime code may create it.
+
+   The values followed are locals, self and allocation sites (a class's constructor call).
+   Assignments make a value flow into a local; an escaping use (returned, yielded, raised,
+   stored in a field or a container, passed to a parameter that escapes or to code the
+   analysis cannot see, captured by a closure) makes a value escape, and with it every value
+   flowing into that local. Each function's and method's parameters (self too) are summarised
+   as escaping or borrowed, a fixed point over the call graph that starts from "borrowed".
+
+   A site goes in the frame when its class can live there, it is not in a generator, it does
+   not escape, its __init__ borrows self, it fits the frame budget, and, in a loop, only the
+   local it is directly assigned to holds it (the storage is reused by the next iteration). *)
+
+open Hir
+
+type value = V of int | S | A of (int * int)
+
+let key (l : loc) = (l.line, l.col)
+
+(* -- results ---------------------------------------------------------------------- *)
+
+let frame_sites : (int * int, unit) Hashtbl.t = Hashtbl.create 16
+let heap_reasons : (int * int, string) Hashtbl.t = Hashtbl.create 16
+let reports : (loc * string * string) list ref = ref []
+
+let is_frame (l : loc) = Hashtbl.mem frame_sites (key l)
+
+(* Why a site's object is on the heap (for the realtime message), if it is. *)
+let heap_reason (l : loc) = Hashtbl.find_opt heap_reasons (key l)
+
+(* -- parameter summaries ---------------------------------------------------------- *)
+
+let summaries : (string, bool array) Hashtbl.t = Hashtbl.create 32
+
+let func_key (f : func) = Printf.sprintf "f:%s:%d:%d" f.name f.floc_.line f.floc_.col
+let meth_key (m : meth) = "m:" ^ m.mcls.cname ^ "." ^ m.mname
+
+let get k i = match Hashtbl.find_opt summaries k with Some a when i < Array.length a -> a.(i) | _ -> false
+
+(* Whether argument i of a call escapes (a method's receiver is argument 0). *)
+let rec arg_escapes callee i =
+  match callee with
+  | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (func_key f) i
+  | Method m ->
+    m.mcls.chost <> None || get (meth_key m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
+  | Ctor c -> (
+    match find_method c "__init__" with
+    | Some m when m.mcls.chost = None -> get (meth_key m) (i + 1)
+    | Some _ -> true
+    | None -> true   (* a dataclass's constructor stores its arguments in fields *))
+  | Builtin _ -> true
+
+let self_escapes (m : meth) = m.mcls.chost <> None || get (meth_key m) 0
+
+(* A class printed through a user __str__ / __repr__ that keeps self. *)
+let printing_escapes (x : expr) =
+  match x.ty with
+  | TClass c ->
+    List.exists (fun n -> match find_method c n with Some m -> self_escapes m | None -> false) [ "__str__"; "__repr__" ]
+  | _ -> false
+
+(* -- one body --------------------------------------------------------------------- *)
+
+type site = { sloc : loc; scls : cls; in_loop : bool; binder : int option }
+
+type body_result = {
+  esc : (value, string) Hashtbl.t;
+  edges : (value * value) list;   (* (from, to): from flows into the local to *)
+  sites : site list;
+}
+
+let rec flows (e : expr) : value list =
+  match e.e with
+  | Local v -> [ V v.vid ]
+  | Self -> [ S ]
+  | Call (Ctor c, _, _) when not c.value -> [ A (e.loc.line, e.loc.col) ]
+  | IfExp (_, a, b) -> flows a @ flows b
+  | Or xs | And xs -> List.concat_map flows xs
+  | ToUnion (_, x) | UnionGet (x, _) -> flows x
+  | _ -> []
+
+let analyse (body : stmt list) : body_result =
+  let esc = Hashtbl.create 16 and edges = ref [] and sites = ref [] in
+  let mark v why = if not (Hashtbl.mem esc v) then Hashtbl.add esc v why in
+  let esc_e why (x : expr) = List.iter (fun v -> mark v why) (flows x) in
+  let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line in
+  let rec ex loop (e : expr) =
+    (match e.e with
+     | Call (callee, args, _) -> (
+       (match callee with
+        | Ctor c when not c.value -> sites := { sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
+        | _ -> ());
+       match callee with
+       | Builtin (Print _ | Len | Contains _ | StrOf | ReprOf) ->
+         List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
+       | Builtin Append -> List.iteri (fun i x -> if i > 0 then esc_e (at "stored in a list" e.loc) x) args
+       | Builtin (BMethod _) -> List.iteri (fun i x -> if i > 0 then esc_e (at "stored in a container" e.loc) x) args
+       | Builtin _ -> List.iter (esc_e (at "passed to a built-in" e.loc)) args
+       | Func { extern = Some _; name; _ } ->
+         List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args
+       | _ ->
+         let name = match callee with
+           | Func f | Generic (f, _) -> f.name | Method m -> m.mcls.cname ^ "." ^ m.mname | Ctor c -> c.cname ^ "()"
+           | Builtin _ -> "" in
+         List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
+     | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
+     | CallValue (_, xs) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
+     | Closure f ->
+       List.iter (fun (v : var) -> mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;
+       if f.captures_self <> None then mark S (at "captured by a closure" e.loc)
+     | Format ps ->
+       List.iter (function FValue x | FFixed (x, _) -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x | FLit _ -> ()) ps
+     | _ -> ());
+    List.iter (ex loop) (sub_exprs e)
+  in
+  let rec st loop (s : stmt) =
+    (match s.s with
+     | Assign (v, x) -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
+     | Return (Some x) -> esc_e (at "returned" s.sloc) x
+     | Yield x -> esc_e (at "yielded" s.sloc) x
+     | Raise (Some x, _) -> esc_e (at "raised" s.sloc) x
+     | SetField (_, _, _, x) -> esc_e (at "stored in a field" s.sloc) x
+     | SetIndex (_, _, x) -> esc_e (at "stored in a container" s.sloc) x
+     | AugLocal (_, _, x) | AugField (_, _, _, _, x) | AugIndex (_, _, _, x) -> esc_e (at "stored" s.sloc) x
+     | Unpack (_, x) -> esc_e (at "unpacked" s.sloc) x
+     | With (mgr, _, enter, exit_, _) ->
+       if self_escapes enter || self_escapes exit_ then esc_e (at "kept by its __enter__ or __exit__" s.sloc) mgr
+     | BaseInit (m, xs, _) ->
+       if self_escapes m then mark S (at "kept by the base class's __init__" s.sloc);
+       List.iteri (fun i x -> if get (meth_key m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
+     | _ -> ());
+    let inner = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> loop in
+    List.iter (ex loop) (exprs_of_stmt s);
+    List.iter (List.iter (st inner)) (sub_blocks s)
+  in
+  List.iter (st false) body;
+  (* binders: a site assigned directly to a local *)
+  let binders = Hashtbl.create 8 in
+  let rec bind (s : stmt) =
+    (match s.s with
+     | Assign (v, ({ e = Call (Ctor c, _, _); _ } as x)) when not c.value -> Hashtbl.replace binders (key x.loc) v.vid
+     | _ -> ());
+    List.iter (List.iter bind) (sub_blocks s)
+  in
+  List.iter bind body;
+  let sites = List.map (fun s -> { s with binder = Hashtbl.find_opt binders (key s.sloc) }) !sites in
+  (* a local that escapes takes every value flowing into it with it *)
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    List.iter (fun (src, dst) ->
+        match Hashtbl.find_opt esc dst with
+        | Some why when not (Hashtbl.mem esc src) -> Hashtbl.add esc src why; changed := true
+        | _ -> ()) !edges
+  done;
+  { esc; edges = !edges; sites }
+
+(* The locals a value flows into, directly or through others. *)
+let reaches (r : body_result) (v : value) =
+  let seen = Hashtbl.create 8 in
+  let rec go x =
+    List.iter (fun (src, dst) -> if src = x && not (Hashtbl.mem seen dst) then (Hashtbl.add seen dst (); go dst)) r.edges in
+  go v;
+  Hashtbl.fold (fun k () acc -> k :: acc) seen []
+
+(* -- the frame's budget ----------------------------------------------------------- *)
+
+let rec field_size (t : ty) = match t with TClass c when c.value -> fields_size c | _ -> 8
+and fields_size (c : cls) =
+  List.fold_left (fun acc (f : field) -> acc + field_size f.fty) 0 c.fields
+  + match c.base with Some b -> fields_size b | None -> 0
+
+let object_size (c : cls) =
+  let rec virt (c : cls) = List.exists (fun (m : meth) -> m.mvirtual) c.methods || match c.base with Some b -> virt b | None -> false in
+  8 + (if virt c then 8 else 0) + fields_size c
+
+let site_budget = 512
+let function_budget = 2048
+let recursive_budget = 256
+
+(* A field type the frame can hold: its C++ type has no destructor. *)
+let rec frame_field (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TDict _ | TSet _ | TFunc _ | TOptional _ -> true
+  | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
+  | _ -> false
+
+let class_problem (c : cls) =
+  let rec chain (c : cls) = c :: (match c.base with Some b -> chain b | None -> []) in
+  let all = chain c in
+  if List.exists (fun (k : cls) -> k.chost <> None) all then Some "a host class, or derived from one"
+  else if List.exists (fun (k : cls) -> k.cbuiltin) all then Some "an exception"
+  else
+    match List.concat_map (fun (k : cls) -> k.fields) all |> List.find_opt (fun (f : field) -> not (frame_field f.fty)) with
+    | Some f -> Some (Printf.sprintf "its field %s is a %s" f.fname (ty_name f.fty))
+    | None -> ( match find_method c "__init__" with Some m when self_escapes m -> Some "its __init__ keeps self" | _ -> None)
+
+(* -- the analysis ----------------------------------------------------------------- *)
+
+let run (m : module_) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
+  Hashtbl.reset frame_sites;
+  Hashtbl.reset heap_reasons;
+  Hashtbl.reset summaries;
+  reports := [];
+  let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items @ List.map fst m.closures
+              @ List.map fst m.method_closures in
+  let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
+  (* summaries: a fixed point from "borrowed" *)
+  let summarise_f (f : func) =
+    let a = if f.generator <> None then Array.make (List.length f.fsig.params) true
+      else
+        let r = analyse f.body in
+        Array.of_list (List.map (fun (p : param) -> Hashtbl.mem r.esc (V p.pvar.vid)) f.fsig.params) in
+    a in
+  let summarise_m (me : meth) =
+    let r = analyse me.mbody in
+    Array.of_list (Hashtbl.mem r.esc S :: List.map (fun (p : param) -> Hashtbl.mem r.esc (V p.pvar.vid)) me.msig.params) in
+  List.iter (fun f -> Hashtbl.replace summaries (func_key f) (Array.make (List.length f.fsig.params) false)) funcs;
+  List.iter (fun me -> Hashtbl.replace summaries (meth_key me) (Array.make (1 + List.length me.msig.params) false)) meths;
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    let update k a = if Hashtbl.find_opt summaries k <> Some a then (Hashtbl.replace summaries k a; changed := true) in
+    List.iter (fun f -> update (func_key f) (summarise_f f)) funcs;
+    List.iter (fun me -> update (meth_key me) (summarise_m me)) meths
+  done;
+  (* the sites *)
+  let place owner (body : stmt list) ~generator =
+    let r = analyse body in
+    let budget = if is_recursive owner then recursive_budget else function_budget in
+    let used = ref 0 in
+    List.iter (fun (s : site) ->
+        let reason =
+          if generator then Some "in a generator"
+          else match class_problem s.scls with
+            | Some p -> Some p
+            | None -> (
+              match Hashtbl.find_opt r.esc (A (key s.sloc)) with
+              | Some why -> Some ("it escapes: " ^ why)
+              | None ->
+                let holders = reaches r (A (key s.sloc)) in
+                if s.in_loop && not (holders = [] || (match s.binder with Some b -> holders = [ V b ] | None -> false)) then
+                  Some "in a loop, another local holds it too"
+                else
+                  let size = object_size s.scls in
+                  if size > site_budget || !used + size > budget then Some "beyond the frame's size budget"
+                  else (used := !used + size; None))
+        in
+        (match reason with
+         | None -> Hashtbl.replace frame_sites (key s.sloc) ()
+         | Some why -> Hashtbl.replace heap_reasons (key s.sloc) why);
+        reports := (s.sloc, s.scls.cname, match reason with None -> "frame" | Some why -> "heap (" ^ why ^ ")") :: !reports)
+      (List.rev r.sites)
+  in
+  List.iter (fun (f : func) -> place (`F f) f.body ~generator:(f.generator <> None)) funcs;
+  List.iter (fun (me : meth) -> place (`M me) me.mbody ~generator:false) meths
+
+(* `snakehead check --escapes`: every allocation site, where its object lives and why. *)
+let report (file : string) =
+  List.sort (fun ((a : loc), _, _) ((b : loc), _, _) -> compare (a.line, a.col) (b.line, b.col)) !reports
+  |> List.map (fun ((l : loc), c, p) -> Printf.sprintf "%s:%d:%d %s: %s" (Filename.basename file) l.line (l.col + 1) c p)

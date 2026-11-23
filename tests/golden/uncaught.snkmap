@@ -20,10 +20,10 @@ file uncaught.cppm uncaught.py
 75 36 raise
 77 32 try:
 83 39 def main() -> None:
-85 40 s = Square(3)
-86 41 print(s.name, s.sides, s.size)
-87 42 try:
-90 43 print(middle(1))
-95 44 print(middle(5))
-101 46 print("cleanup")
-103 42 try:
+86 40 s = Square(3)
+87 41 print(s.name, s.sides, s.size)
+88 42 try:
+91 43 print(middle(1))
+96 44 print(middle(5))
+102 46 print("cleanup")
+104 42 try:

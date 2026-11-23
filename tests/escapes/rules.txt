@@ -1,0 +1,17 @@
+rules.py:114:9 Box: frame
+rules.py:116:14 Box: frame
+rules.py:117:11 Box: frame
+rules.py:120:13 Box: frame
+rules.py:126:9 Box: heap (it escapes: returned at line 142)
+rules.py:127:9 Box: heap (it escapes: passed to Holder.keep, which keeps it at line 128)
+rules.py:129:11 Box: heap (it escapes: stored in a literal at line 129)
+rules.py:130:12 Box: frame
+rules.py:132:13 Box: heap (in a loop, another local holds it too)
+rules.py:136:42 Box: heap (it escapes: passed to identity, which keeps it at line 136)
+rules.py:137:11 Big: heap (beyond the frame's size budget)
+rules.py:141:19 Registered: heap (its __init__ keeps self)
+rules.py:146:9 Box: heap (in a generator)
+rules.py:151:11 Boom: heap (an exception)
+rules.py:155:28 Holder: frame
+rules.py:155:41 Holder: frame
+rules.py:155:55 Box: frame

@@ -49,7 +49,8 @@ export namespace visibility {
 // L21: def compute(x: int) -> int:
 snakehead::Int compute(snakehead::Int x)
 {
-    return snakehead::make<Helper_>(_shifted(x))->apply(x);
+    snakehead::stack<Helper_> _helper_obj;
+    return _helper_obj.make(_shifted(x))->apply(x);
 }
 
 // L25: def main() -> None:
