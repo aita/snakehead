@@ -89,10 +89,12 @@ let compute_levels (m : module_) =
   done
 
 (* An expression whose value cannot be changed by evaluating something else:
-   literals, locals, constants, pure arithmetic on them, fields of values. *)
+   literals, locals (not those in a cell, which a closure called may assign), constants, pure
+   arithmetic on them, fields of values. *)
 let rec stable (e : expr) =
   match e.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self -> true
+  | Local v -> not v.boxed
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self -> true
   | Field (x, c, _) -> c.value && stable x
   | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
@@ -111,14 +113,9 @@ let rec has_raising_call (e : expr) =
   let any = List.exists has_raising_call in
   match e.e with
   | Call (c, xs, _) -> callee_raises c <> [] || any xs
-  | Operator (_, _, _, a, b) | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> any [ a; b ]
-  | Field (x, _, _) | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> has_raising_call x
-  | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
-  | IfExp (a, b, c) -> any [ a; b; c ]
-  | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue (c, xs) -> Semantic.Effects.value_raises c.ty <> [] || any (c :: xs)
   | Comp (b, _) -> any (Hir.block_exprs b)
-  | _ -> false
+  | _ -> any (Hir.sub_exprs e)
 
 (* -- always returns --------------------------------------------------------------- *)
 

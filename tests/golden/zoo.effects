@@ -25,5 +25,6 @@ unit_x: realtime
 Circle.__init__: realtime
 Circle.area: realtime
 capped: may fault; realtime
-take_all: not realtime: line 36 calls Stock.take, which raises StockError, which allocates the exception (line 36)
-main: may raise StockError; may fault; not realtime: line 46 allocates a Square object (it escapes: stored in a literal at line 46)
+take_all: not realtime: line 38 calls Stock.take, which raises StockError, which allocates the exception (line 36)
+main: may raise StockError; may fault; not realtime: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
+guarded: may fault; not realtime: line 69 is a generator, whose call allocates its frame

@@ -11,4 +11,6 @@ Stack.size: realtime
 unbox: realtime
 fill: not realtime: line 63 calls Stack.push, which appends to a list, which can allocate (line 36)
 main: may fault; not realtime: line 68 calls Box.__init__, which allocates a list (line 12)
+Tagged.__init__: not realtime: line 99 allocates a Tag object (it escapes: stored in a field at line 99)
+Tag.__init__: realtime
 lambda (line 70): may fault; realtime

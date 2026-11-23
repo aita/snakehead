@@ -292,24 +292,15 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> reads_self y
-  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists reads_self xs
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> reads_self a || reads_self b
-  | IfExp (a, b, c) -> reads_self a || reads_self b || reads_self c
-  | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> reads_self y) ps
-  | _ -> false
+  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | _ -> List.exists reads_self (Hir.sub_exprs x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member
    initialiser. *)
 let rec checked_in_place (x : expr) =
   match x.e with
   | Call (Builtin (EnumOf _ | EnumNamed _ | StoreFixed _), _, _) | Comp _ -> true
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> checked_in_place y
-  | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> List.exists checked_in_place xs
-  | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> checked_in_place a || checked_in_place b
-  | IfExp (a, b, c) -> checked_in_place a || checked_in_place b || checked_in_place c
-  | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> checked_in_place y) ps
-  | _ -> false
+  | _ -> List.exists checked_in_place (Hir.sub_exprs x)
 
 let init_of fx (x : expr) : C.init =
   let pre, init = lvalue_init fx top_sx x ~decl:true in
@@ -788,8 +779,10 @@ and lower_flag src (en : enum_) : C.decl list =
 
 let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TOptional t | TIter t -> classes_in_ty acc t
-  | TTuple ts -> List.fold_left classes_in_ty acc ts
+  | TList t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
+  | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
+  | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
+  | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
   | _ -> acc
 
 type output = { cppm : C.file; main_cpp : C.file option }
@@ -857,23 +850,18 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
       | [] -> max_int
       | x :: rest -> (match x with IClass c when c.cname = name -> i | IFunc f when f.name = name -> i | _ -> go (i + 1) rest) in
     go 0 ordered in
-  (* classes and generators a method body names *)
+  (* classes and generators a method body names (a comprehension's statements are blocks of
+     the statement holding it; a closure's body is its own) *)
   let rec named_in_expr acc (x : expr) =
     let acc = classes_in_ty acc x.ty in
     let acc = match x.e with
       | Call (Ctor c, _, _) -> c :: acc
-      | Call ((Method mm | GenericMethod (mm, _)), _, _) -> mm.mcls :: acc
+      | Call ((Method mm | GenericMethod (mm, _)), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
       | Field (_, c, _) -> c :: acc
+      | Closure fn -> named_in_body fn.body @ acc
       | _ -> acc in
-    List.fold_left named_in_expr acc (match x.e with
-        | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-        | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
-        | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
-        | IfExp (a, b, c) -> [ a; b; c ]
-        | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-        | _ -> [])
-  in
-  let rec named_in_body (body : stmt list) =
+    List.fold_left named_in_expr acc (Hir.sub_exprs x)
+  and named_in_body (body : stmt list) =
     List.concat_map (fun (s : stmt) ->
         List.concat_map (named_in_expr []) (Hir.exprs_of_stmt s)
         @ List.concat_map named_in_body (An.blocks_of s)) body

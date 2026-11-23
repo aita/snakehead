@@ -18,6 +18,9 @@ import snakehead;
 
 export namespace generic_classes {
 
+struct Tag;
+
+
 // L9: class Box[T]:
 template <class T>
 struct Box : snakehead::Object {
@@ -133,6 +136,39 @@ struct Unit : snakehead::Object {
 };
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
 
+// L95: class Tagged[T]:
+template <class T>
+struct Tagged : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Tag> tag;
+    T v;
+
+    explicit Tagged(T v) : tag(snakehead::make<Tag>("x")), v(v) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->tag);
+        snakehead::trace(t, this->v);
+    }
+};
+template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
+                                                                 sizeof(Tagged<T>),
+                                                                 &snakehead::trace_object<Tagged<T>>};
+
+// L103: class Tag:
+struct Tag : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::str s;
+
+    explicit Tag(snakehead::str s) : s(s) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->s);
+    }
+};
+const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>};
+
 // L57: def unbox[T](b: Box[T]) -> T:
 template <class T> T unbox(Box<T>* b)
 {
@@ -164,6 +200,7 @@ void main()
     snakehead::stack<Stack<double>> stack_obj;
     snakehead::stack<Pair<snakehead::str, snakehead::Int>> pair_obj;
     snakehead::stack<Pair<snakehead::str, snakehead::list<snakehead::Int>>> pair_obj_1;
+    snakehead::stack<Tagged<snakehead::Int>> tagged_obj;
     snakehead::stack<Stack<snakehead::str>> stack_obj_1;
     Box<snakehead::Int>* b = box_obj.make(3);
     b->put(4);
@@ -195,6 +232,7 @@ void main()
                                                                    5);
     q->value.append(3);
     snakehead::print(p, q, p->key, q->value, q->count);
+    snakehead::print(tagged_obj.make(3)->tag->s);
     Stack<snakehead::str>* empty = stack_obj_1.make();
     snakehead::print(empty->pop());
 }

@@ -1,7 +1,9 @@
 """Programs that once compiled to something other than what CPython does (found
 by review), each a small function; the comments name what went wrong."""
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from types import TracebackType
+
+from snakehead import i32
 
 
 class Stop(Exception):
@@ -158,6 +160,61 @@ def main() -> None:
         print("yield", g)
     print(shift(1.5, 2.0), "a\0b")
     print(literal_choice(True), literal_choice(False))
+    checked_once()
+    print(Grabber().grab(Runner()))
+    relay = Relay(lambda x: x * 2, 4)
+    print(relay.y, relay.z)
+
+
+def apply_int(f: Callable[[int], int], x: int) -> int:
+    return f(x)
+
+
+class Bag:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def items(self) -> list[int]:
+        return [self.n, self.n + 1]
+
+
+def checked_once() -> None:
+    # an operand of |, the first element of a literal and the object of a view in a for loop
+    # were checked twice: each lambda in them became two C++ structs of one name (and a chain
+    # of | took exponential time)
+    y = apply_int(lambda v: v + 1, 3) | 4
+    xs = [apply_int(lambda v: v * 2, 5), 1]
+    d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+    s = {apply_int(lambda v: v + 7, 0)}
+    total = 0
+    for k, v in {apply_int(lambda v: v, 1): 2}.items():
+        total += k + v
+    for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+        total += n
+    a = 1
+    many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
+    print(y, xs, d, sorted(s), total, many)
+
+
+class Grabber:
+    def grab(self, r: "Runner") -> int:
+        # a bound method of a class defined later: this method moves out of line
+        f: Callable[[], int] = r.run
+        return f()
+
+
+class Runner:
+    def run(self) -> int:
+        return 1
+
+
+class Relay:
+    def __init__(self, cb: Callable[[int], int], v: int) -> None:
+        # a check (i32) inside a call of a function value: the field is set in the body, not
+        # in a member initialiser
+        self.cb = cb
+        self.y = cb(i32(v))
+        self.z = self.cb(3)
 
 
 if __name__ == "__main__":

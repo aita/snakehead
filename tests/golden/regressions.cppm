@@ -9,18 +9,47 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 export module regressions;
 
 import snakehead;
 
+namespace regressions {
+
+[[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
+{
+    static std::string message;
+    message = std::to_string(value) + " does not fit in " + type;
+    return message.c_str();
+}
+
+[[gnu::noinline]] inline const char* fixed_overflow_(double value, const char* type, int)
+{
+    static std::string message;
+    message = snakehead::to_text(value) + " does not fit in " + type;
+    return message.c_str();
+}
+
+}  // namespace regressions
+
 export namespace regressions {
 
+struct Runner;
 snakehead::Int trace(snakehead::str label, snakehead::Int v);
+void checked_once();
+
+}  // namespace regressions
+
+namespace regressions {
 
 
-// L7: class Stop(Exception):
+}  // namespace regressions
+
+export namespace regressions {
+
+// L9: class Stop(Exception):
 struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
@@ -29,22 +58,22 @@ struct Stop : snakehead::Exception {
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
                                          &snakehead::trace_object<Stop>};
 
-// L11: class A:
+// L13: class A:
 struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
-    // L12: def name(self) -> str:
+    // L14: def name(self) -> str:
     virtual snakehead::str name() { return "A"; }
 
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A), &snakehead::trace_object<A>};
 
-// L16: class B(A):
+// L18: class B(A):
 struct B : A {
     static const snakehead::Descriptor descriptor;
 
-    // L17: def name(self) -> str:
+    // L19: def name(self) -> str:
     snakehead::str name() override { return "B"; }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -55,14 +84,14 @@ struct B : A {
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B), &snakehead::trace_object<B>,
                                       A::descriptor.finalize};
 
-// L25: class Later:
+// L27: class Later:
 struct Later : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
     explicit Later(snakehead::Int v) : v(v) {}
 
-    // L29: def twice(self) -> int:
+    // L31: def twice(self) -> int:
     snakehead::Int twice() { return v * 2; }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -73,19 +102,19 @@ struct Later : snakehead::Object {
 const snakehead::Descriptor Later::descriptor{"Later", nullptr, sizeof(Later),
                                           &snakehead::trace_object<Later>};
 
-// L104: class Plain:
+// L106: class Plain:
 // A context manager whose __enter__ returns nothing (`with p:` did not compile).
 struct Plain : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth = 0;
 
-    // L110: def __enter__(self) -> None:
+    // L112: def __enter__(self) -> None:
     void enter_()
     {
         depth += 1;
     }
 
-    // L113: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+    // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*)
     {
         depth -= 1;
@@ -100,7 +129,7 @@ struct Plain : snakehead::Object {
 const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, sizeof(Plain),
                                           &snakehead::trace_object<Plain>};
 
-// L122: class Link:
+// L124: class Link:
 struct Link : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
@@ -116,7 +145,84 @@ struct Link : snakehead::Object {
 };
 const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>};
 
-// L85: def generator_with_check(n: int) -> Iterator[int]:
+// L173: class Bag:
+struct Bag : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n;
+
+    explicit Bag(snakehead::Int n) : n(n) {}
+
+    // L177: def items(self) -> list[int]:
+    snakehead::list<snakehead::Int> items() { return snakehead::list<snakehead::Int>{n, n + 1}; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->n);
+    }
+};
+const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>};
+
+// L199: class Grabber:
+struct Grabber : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+
+    snakehead::Int grab(Runner* r);
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, sizeof(Grabber),
+                                            &snakehead::trace_object<Grabber>};
+
+// L206: class Runner:
+struct Runner : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+
+    // L207: def run(self) -> int:
+    snakehead::Int run() { return 1; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, sizeof(Runner),
+                                           &snakehead::trace_object<Runner>};
+
+// L211: class Relay:
+struct Relay : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    snakehead::fn<snakehead::Int(snakehead::Int)> cb;
+    snakehead::Int y;
+    snakehead::Int z;
+
+    // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
+    Relay(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
+    {
+        this->cb = snakehead::shaded(cb);
+        // L216: self.y = cb(i32(v))
+        std::int64_t value_1 = v.value();
+        if (value_1 < (-2147483648) || value_1 > 2147483647) {
+            snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "i32", 216));
+        }
+        y = cb(snakehead::Int(static_cast<std::int64_t>(static_cast<std::int32_t>(value_1))));
+        z = this->cb(snakehead::Int(3));
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->cb);
+        snakehead::trace(t, this->y);
+        snakehead::trace(t, this->z);
+    }
+};
+const snakehead::Descriptor Relay::descriptor{"Relay", nullptr, sizeof(Relay),
+                                          &snakehead::trace_object<Relay>};
+
+// L200: def grab(self, r: "Runner") -> int:
+snakehead::Int Grabber::grab(Runner* r)
+{
+    snakehead::fn<snakehead::Int()> f = snakehead::bind_method(r, &Runner::run);
+    return f();
+}
+
+// L87: def generator_with_check(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::Descriptor descriptor;
@@ -135,7 +241,7 @@ struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehe
         case 0:
             for (i = 0; i < n; i++) {
                 if (trace("check", i) >= 1) {
-                    // L88: yield i
+                    // L90: yield i
                     out = i;
                     state = 1;
                     return true;
@@ -163,32 +269,32 @@ const snakehead::Descriptor generator_with_check::descriptor{"generator_with_che
                                                          &snakehead::trace_object<generator_with_check>,
                                                          nullptr, true};
 
-// L21: def uses_later() -> int:
+// L23: def uses_later() -> int:
 snakehead::Int uses_later()
 {
     snakehead::stack<Later> later_obj;
     return later_obj.make(4)->twice();
 }
 
-// L33: def trace(label: str, v: int) -> int:
+// L35: def trace(label: str, v: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int v)
 {
     snakehead::print("eval", label);
     return v;
 }
 
-// L38: def comment_ends_in_backslash(n: int) -> int:
+// L40: def comment_ends_in_backslash(n: int) -> int:
 snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 {
     if (n > 0) {
-        // L40: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
+        // L42: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
         snakehead::raise(snakehead::make<Stop>());
         return 0;
     }
     return n;
 }
 
-// L44: def else_after_jumps() -> None:
+// L46: def else_after_jumps() -> None:
 void else_after_jumps()
 {
     for (std::int64_t i = 0; i < 3; i++) {
@@ -221,7 +327,7 @@ void else_after_jumps()
     }
 }
 
-// L57: def literal_ints(c: bool) -> None:
+// L59: def literal_ints(c: bool) -> None:
 void literal_ints(bool c)
 {
     snakehead::print(std::int64_t{10000000000}, std::int64_t{4294967297});
@@ -229,7 +335,7 @@ void literal_ints(bool c)
                  (c ? snakehead::Int(100000) : snakehead::Int(1)) * 100000);
 }
 
-// L62: def nested_same_counter() -> None:
+// L64: def nested_same_counter() -> None:
 void nested_same_counter()
 {
     for (std::int64_t i_i_2 = 0; i_i_2 < 3; i_i_2++) {
@@ -241,29 +347,29 @@ void nested_same_counter()
     }
 }
 
-// L69: def chain_order() -> bool:
+// L71: def chain_order() -> bool:
 bool chain_order()
 {
-    // L70: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+    // L72: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
     snakehead::Int tmp_1 = trace("first", 5);
     snakehead::Int tmp_2 = trace("middle", 2);
     return tmp_1 < tmp_2 && tmp_2 < trace("last", 3);
 }
 
-// L73: def aug_target_once(xs: list[int]) -> None:
+// L75: def aug_target_once(xs: list[int]) -> None:
 void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
-    // L74: xs[trace("index", 1)] //= 3   # the index is evaluated once
+    // L76: xs[trace("index", 1)] //= 3   # the index is evaluated once
     snakehead::Int target_1 = trace("index", 1);
     xs[target_1] = snakehead::floordiv(xs[target_1], snakehead::Int(3));
     snakehead::print(xs[0], xs[1], xs[2]);
 }
 
-// L78: def range_bounds() -> int:
+// L80: def range_bounds() -> int:
 snakehead::Int range_bounds()
 {
     snakehead::Int s = 0;
-    // L80: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+    // L82: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
     //          s += k
     std::int64_t k_start_1 = trace("start", 0).value();
     snakehead::Int k_stop_1 = trace("stop", 3);
@@ -273,14 +379,14 @@ snakehead::Int range_bounds()
     return s;
 }
 
-// L91: def shift(p: float, by: float) -> float:
+// L93: def shift(p: float, by: float) -> float:
 double shift(double p, double by)
 {
     p = p + by;
     return p;
 }
 
-// L96: def literal_choice(flag: bool) -> str:
+// L98: def literal_choice(flag: bool) -> str:
 snakehead::str literal_choice(bool flag)
 {
     snakehead::str word = flag ? snakehead::str("yes") : snakehead::str("no");
@@ -290,13 +396,13 @@ snakehead::str literal_choice(bool flag)
     return snakehead::format(word, " ", same, " ", padded);
 }
 
-// L117: def narrowed_branch(b: B | None) -> str:
+// L119: def narrowed_branch(b: B | None) -> str:
 snakehead::str narrowed_branch(B* b)
 {
     return b != nullptr ? b->name() : "none";
 }
 
-// L128: def field_or_local(head: Link, fresh: bool) -> int:
+// L130: def field_or_local(head: Link, fresh: bool) -> int:
 snakehead::Int field_or_local(Link* head, bool fresh)
 {
     snakehead::stack<Link> link_obj;
@@ -305,7 +411,7 @@ snakehead::Int field_or_local(Link* head, bool fresh)
     return pick != nullptr ? pick->n : snakehead::Int(-1);
 }
 
-// L135: def with_plain() -> int:
+// L137: def with_plain() -> int:
 snakehead::Int with_plain()
 {
     snakehead::stack<Plain> plain_obj;
@@ -317,14 +423,23 @@ snakehead::Int with_plain()
     return inside * 10 + p->depth;
 }
 
-// L142: def main() -> None:
+// L165: lambda x:
+struct lambda_closure_165_18 {
+    snakehead::Int operator()(snakehead::Int x) { return x * 2; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L144: def main() -> None:
 void main()
 {
     snakehead::stack<B> b_obj;
     snakehead::stack<B> b_obj_1;
     snakehead::stack<Link> link_obj;
+    snakehead::stack<Grabber> grabber_obj;
+    snakehead::stack<Relay> relay_obj;
     snakehead::print(b_obj.make()->name(), uses_later());
-    // L144: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
+    // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     snakehead::str narrowed_branch_1 = narrowed_branch(b_obj_1.make());
     snakehead::str narrowed_branch_2 = narrowed_branch(nullptr);
     snakehead::Int with_plain_1 = with_plain();
@@ -353,6 +468,90 @@ void main()
     }
     snakehead::print(shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
     snakehead::print(literal_choice(true), literal_choice(false));
+    checked_once();
+    snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
+    Relay* relay = relay_obj.make(lambda_closure_165_18{}, 4);
+    snakehead::print(relay->y, relay->z);
+}
+
+// L169: def apply_int(f: Callable[[int], int], x: int) -> int:
+snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
+{
+    return f(x);
+}
+
+// L185: lambda v:
+struct lambda_closure_185_18 {
+    snakehead::Int operator()(snakehead::Int v) { return v + 1; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L186: lambda v:
+struct lambda_closure_186_20 {
+    snakehead::Int operator()(snakehead::Int v) { return v * 2; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L187: lambda v:
+struct lambda_closure_187_19 {
+    snakehead::Int operator()(snakehead::Int v) { return v - 1; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L187: lambda v:
+struct lambda_closure_187_50 {
+    snakehead::Int operator()(snakehead::Int v) { return v * 3; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L188: lambda v:
+struct lambda_closure_188_19 {
+    snakehead::Int operator()(snakehead::Int v) { return v + 7; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L190: lambda v:
+struct lambda_closure_190_27 {
+    snakehead::Int operator()(snakehead::Int v) { return v; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L192: lambda v:
+struct lambda_closure_192_27 {
+    snakehead::Int operator()(snakehead::Int v) { return v * 10; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L181: def checked_once() -> None:
+void checked_once()
+{
+    snakehead::stack<Bag> bag_obj;
+    snakehead::Int y = apply_int(lambda_closure_185_18{}, 3) | 4;
+    snakehead::list<snakehead::Int> xs{apply_int(lambda_closure_186_20{}, 5), 1};
+    // L187: d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+    snakehead::Int apply_int_1 = apply_int(lambda_closure_187_19{}, 3);
+    snakehead::Int apply_int_2 = apply_int(lambda_closure_187_50{}, 2);
+    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_1,
+                                                                                 apply_int_2}};
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int(lambda_closure_188_19{}, 0)};
+    snakehead::Int total = 0;
+    for (auto [k, v] : snakehead::dict<snakehead::Int,
+         snakehead::Int>{{apply_int(lambda_closure_190_27{}, 1), 2}}.items()) {
+        total += k + v;
+    }
+    for (snakehead::Int n : bag_obj.make(apply_int(lambda_closure_192_27{}, 1))->items()) {
+        total += n;
+    }
+    snakehead::Int a = 1;
+    snakehead::Int many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
+    snakehead::print(y, xs, d, s.sorted(), total, many);
 }
 
 }  // namespace regressions

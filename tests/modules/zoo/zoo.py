@@ -5,6 +5,8 @@ method becomes virtual in its own module), module constants, Enums, a user excep
 raised in one module and caught in another, generators (one closed early, its finally
 running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
 uncaught."""
+from collections.abc import Iterator
+
 import geometry.shapes
 import inventory
 from geometry import Vec, unit_x
@@ -58,7 +60,17 @@ def main() -> None:
         break
     seen = [c for c in inventory.guarded(stocks)]
     print(sum(seen))
+    for c in guarded(stocks):
+        print("wrapped", c)
+        break
     inventory.Stock(Kind.TOY, 0).take(1)
+
+
+def guarded(stocks: list[Stock]) -> Iterator[int]:
+    # named as the generator it iterates in inventory.py: closing this one closes that one,
+    # whose finally runs
+    for c in inventory.guarded(stocks):
+        yield c * 10
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ Account.deposit: realtime
 Savings.deposit: may fault; realtime
 apply_twice: may fault; not realtime: line 118 calls a function value, which may do anything
 main: may fault; not realtime: line 123 calls make_counter, which makes a function value, which allocates (line 13)
+assigned_inside: may fault; not realtime: line 169 makes a function value, which allocates
 bump (line 13): realtime
 peek (line 18): realtime
 add (line 26): not realtime: line 29 allocates a str
@@ -22,5 +23,8 @@ fib (line 55): may fault; not realtime: line 60 calls a function value, which ma
 greet (line 67): not realtime: line 68 allocates a str
 remember (line 148): not realtime: line 149 appends to a list, which can allocate
 add_seen (line 154): realtime
+setk (line 169): realtime
+deep (line 174): realtime
+outer (line 173): may fault; not realtime: line 174 makes a function value, which allocates
 lambda (line 82): not realtime: line 82 allocates a str
 lambda (line 95): realtime

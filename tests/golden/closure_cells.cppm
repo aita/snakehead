@@ -20,6 +20,9 @@ import snakehead;
 
 export namespace closure_cells {
 
+std::pair<snakehead::Int, snakehead::Int> assigned_inside();
+
+
 struct Button;
 
 // L82: lambda:
@@ -190,15 +193,15 @@ std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make
 
 // L26: def add(s: str) -> str:
 struct add_closure_26_4 {
-    snakehead::str text;
+    snakehead::Cell<snakehead::str>* text;
     snakehead::str operator()(snakehead::str s)
     {
-        if (snakehead::len(text) != 0) {
-            text = text + "," + s;
+        if (snakehead::len(text->value) != 0) {
+            text->value = snakehead::shaded(text->value + "," + s);
         } else {
-            text = s;
+            text->value = snakehead::shaded(s);
         }
-        return text;
+        return text->value;
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -210,7 +213,8 @@ struct add_closure_26_4 {
 // L23: def running_text() -> Callable[[str], str]:
 snakehead::fn<snakehead::str(snakehead::str)> running_text()
 {
-    snakehead::str text = "";
+    snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
+    text->value = snakehead::shaded("");
     snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_26_4{text};
     return add;
 }
@@ -414,7 +418,69 @@ void main()
     total->value = 0;
     snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};
     add_seen();
+    snakehead::print(assigned_inside());
     snakehead::print(seen, total->value, seen[total->value]);
+}
+
+// L169: def setk(v: int) -> None:
+struct setk_closure_169_4 {
+    snakehead::Cell<snakehead::Int>* k;
+    void operator()(snakehead::Int v)
+    {
+        k->value = v;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->k);
+    }
+};
+
+// L174: def deep() -> None:
+struct deep_closure_174_8 {
+    snakehead::Cell<snakehead::Int>* total;
+    void operator()()
+    {
+        total->value = 7;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->total);
+    }
+};
+
+// L173: def outer() -> int:
+struct outer_closure_173_4 {
+    snakehead::Cell<snakehead::Int>* total;
+    snakehead::Int operator()()
+    {
+        snakehead::fn<void()> deep = deep_closure_174_8{total};
+        deep();
+        return total->value;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->total);
+    }
+};
+
+// L163: def assigned_inside() -> tuple[int, int]:
+std::pair<snakehead::Int, snakehead::Int> assigned_inside()
+{
+    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    k->value = 1;
+    total->value = 0;
+    snakehead::fn<void(snakehead::Int)> setk = setk_closure_169_4{k};
+    snakehead::fn<snakehead::Int()> outer = outer_closure_173_4{total};
+    setk(snakehead::Int(5));
+    // L180: return (k, outer() + total)
+    snakehead::Int tmp_1 = k->value;
+    snakehead::Int tmp_2 = outer();
+    snakehead::Int tmp_3 = tmp_2 + total->value;
+    return {tmp_1, tmp_3};
 }
 
 }  // namespace closure_cells

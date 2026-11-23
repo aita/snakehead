@@ -87,8 +87,22 @@ def main() -> None:
     q: Pair[str, list[int]] = Pair("xs", [1, 2], 5)
     q.value.append(3)
     print(p, q, p.key, q.value, q.count)
+    print(Tagged[int](3).tag.s)
     empty: Stack[str] = Stack()
     print(empty.pop())
+
+
+class Tagged[T]:
+    # __init__ constructs a class defined later, whose fields are inferred in the middle of
+    # this body: T stays in scope after it
+    def __init__(self, v: T) -> None:
+        self.tag = Tag("x")
+        self.v: T = v
+
+
+class Tag:
+    def __init__(self, s: str) -> None:
+        self.s = s
 
 
 if __name__ == "__main__":

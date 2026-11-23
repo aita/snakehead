@@ -1518,8 +1518,8 @@ and ldelegate fx sx (s : stmt) (x : expr) (v : var option) ~what =
 and gen_closes (f : func) =
   let seen = Hashtbl.create 4 in
   let rec closes (f : func) =
-    f.generator <> None && not (Hashtbl.mem seen f.name)
-    && (Hashtbl.replace seen f.name (); List.exists region (all_stmts f.body))
+    f.generator <> None && not (Hashtbl.mem seen (func_key f))
+    && (Hashtbl.replace seen (func_key f) (); List.exists region (all_stmts f.body))
   and region (s : stmt) =
     match s.s with
     | Try (b, hs, o, fin) ->

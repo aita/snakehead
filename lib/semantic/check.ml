@@ -577,22 +577,22 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
-  | A.BinOp (a, ((A.BitOr | A.BitAnd | A.BitXor) as op), b)
-    when (match (check_expr fs a).ty, (check_expr fs b).ty with
-        | TEnum en, _ | _, TEnum en -> is_flag en
-        | _ -> false) -> (
-    (* Flag values combine into a value of the Flag; an IntFlag's with an int too *)
-    let x = check_expr fs a and y = check_expr fs b in
-    match (x.ty, y.ty) with
-    | TEnum e1, TEnum e2 when e1 == e2 -> mk (Arith (op, x, y)) x.ty loc
-    | TEnum ({ ekind = EIntFlag; _ } as en), TInt -> mk (Arith (op, x, call_builtin (EnumOf en) x.ty y.loc [ y ])) x.ty loc
-    | TInt, TEnum ({ ekind = EIntFlag; _ } as en) -> mk (Arith (op, call_builtin (EnumOf en) y.ty x.loc [ x ], y)) y.ty loc
-    | _ -> error loc "unsupported operand types %s and %s" (ty_name x.ty) (ty_name y.ty))
-  | A.BinOp (a, op, b) -> check_binop fs loc op (enum_as_value (as_bound (check_expr fs a))) (enum_as_value (as_bound (check_expr fs b)))
-  | A.UnaryOp (A.Invert, a) when (match (check_expr fs a).ty with TEnum en -> is_flag en | _ -> false) ->
-    (* ~flag: the members' bits it lacks *)
+  | A.BinOp (a, op, b) -> (
+    (* each operand checked once (checking makes closures, and a chain of | would take
+       exponential time), then the operator chosen by their types; the right one first, as
+       before (the order a closure lists its captures in) *)
+    let y = check_expr fs b in
     let x = check_expr fs a in
-    call_builtin (RuntimeFn ("enum_invert_", false, None)) x.ty loc [ x ]
+    let flag = match (x.ty, y.ty) with TEnum en, _ | _, TEnum en -> is_flag en | _ -> false in
+    match op with
+    | A.BitOr | A.BitAnd | A.BitXor when flag -> (
+      (* Flag values combine into a value of the Flag; an IntFlag's with an int too *)
+      match (x.ty, y.ty) with
+      | TEnum e1, TEnum e2 when e1 == e2 -> mk (Arith (op, x, y)) x.ty loc
+      | TEnum ({ ekind = EIntFlag; _ } as en), TInt -> mk (Arith (op, x, call_builtin (EnumOf en) x.ty y.loc [ y ])) x.ty loc
+      | TInt, TEnum ({ ekind = EIntFlag; _ } as en) -> mk (Arith (op, call_builtin (EnumOf en) y.ty x.loc [ x ], y)) y.ty loc
+      | _ -> error loc "unsupported operand types %s and %s" (ty_name x.ty) (ty_name y.ty))
+    | _ -> check_binop fs loc op (enum_as_value (as_bound x)) (enum_as_value (as_bound y)))
   | A.UnaryOp (A.USub, a) -> (
     let a = enum_as_value (as_bound (check_expr fs a)) in
     match a.ty with
@@ -603,7 +603,13 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool loc
   | A.UnaryOp (A.Invert, a) -> (
-    let a = enum_as_value (as_bound (check_expr fs a)) in
+    let x = check_expr fs a in
+    match x.ty with
+    | TEnum en when is_flag en ->
+      (* ~flag: the members' bits it lacks *)
+      call_builtin (RuntimeFn ("enum_invert_", false, None)) x.ty loc [ x ]
+    | _ ->
+    let a = enum_as_value (as_bound x) in
     match a.ty with
     | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
     | t -> error loc "~ on %s is not supported" (ty_name t))
@@ -694,11 +700,12 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       let es = List.map (fun x -> let x' = check_expr fs ~expected:t x in expect_ty x.A.loc ~target:t x') elts in
       mk (ListLit es) (TList t) loc
     | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
-    | _, first :: _ ->
+    | _, first :: rest ->
+      (* the first element checked once: its type is the list's *)
       let f = unwiden (check_expr fs first) in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
       if f.ty = TNone then error first.loc "a list of None is not supported";
-      let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') elts in
-      mk (ListLit es) (TList f.ty) loc)
+      let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
+      mk (ListLit (f :: es)) (TList f.ty) loc)
   | A.Tuple elts ->
     let es = List.map (check_expr fs) elts in
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
@@ -732,16 +739,21 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
     | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
     | _, k :: _ ->
-      let k' = check_expr fs k and v' = check_expr fs (List.hd vs) in
+      (* the first item checked once: its types are the dict's *)
+      let k' = check_expr fs k in
+      let v' = check_expr fs (List.hd vs) in
       if not (hashable k'.ty) then error k.loc "dict keys must be int, float, str, bool, an Enum or a tuple of them yet";
-      dict_lit fs loc k'.ty v'.ty keys vs)
+      dict_lit fs loc ~first:(k', v') k'.ty v'.ty keys vs)
   | A.Set elts -> (
-    let et = match (expected, elts) with
-      | Some (TSet t), _ -> t
-      | _, first :: _ -> (check_expr fs first).ty
+    (* without a type expected, the first element checked once: its type is the set's *)
+    let et, first = match (expected, elts) with
+      | Some (TSet t), _ -> (t, None)
+      | _, first :: _ -> let f = check_expr fs first in (f.ty, Some f)
       | _, [] -> error loc "unexpected empty set" in
     if not (hashable et) then error loc "set elements must be int, float, str, bool, an Enum or a tuple of them yet";
-    let es = List.map (fun x -> let x' = check_expr fs ~expected:et x in expect_ty x.A.loc ~target:et x') elts in
+    let es = List.mapi (fun i x ->
+        let x' = match first with Some f when i = 0 -> f | _ -> check_expr fs ~expected:et x in
+        expect_ty x.A.loc ~target:et x') elts in
     call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es))
   | A.Lambda (args, body) -> (
     match expected with
@@ -1320,15 +1332,16 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
         if types = [] then error tloc "isinstance() with an empty tuple is not supported";
         let tests = List.map (fun t -> check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ a; t ], [])) loc)) types in
         mk (Or tests) TBool loc
-      | [ a; { desc = A.Name n; _ } ], [] when
-          (match ((check_expr fs a).ty, Hashtbl.find_opt fs.menv.globals n) with
-           | TClass c, Some (GClass d) -> lookup_local fs n = None && subclass c d
-           | _ -> false) ->
-        (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
-        ignore (check_expr fs a);
-        mk (Bool true) TBool loc
       | [ a; t ], [] ->
         let x = check_expr fs a in
+        let same_class = match (x.ty, t.A.desc) with
+          | TClass c, A.Name n -> (
+            match Hashtbl.find_opt fs.menv.globals n with
+            | Some (GClass d) -> lookup_local fs n = None && subclass c d
+            | _ -> false)
+          | _ -> false in
+        (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
+        if same_class then mk (Bool true) TBool loc else
         let ts = match x.ty with
           | TUnion ts -> ts
           | ty -> error a.loc "isinstance() is supported only on a union yet (this is %s)" (ty_name ty) in
@@ -1414,125 +1427,128 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       let xs, order = bind_args fs loc fn.fsig.params args kws in
       mk (Call (Func fn, xs, order)) fn.fsig.ret loc
     | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
-    | _ -> (
-      let b = as_bound (check_expr fs base) in
-      (* an IntEnum or StrEnum member has its value's methods too *)
-      let b = match b.ty with
-        | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
-        | _ -> b in
-      match b.ty with
-      | TEnum en when List.mem attr en.estatics ->
-        (* a static method through a member: the member is not passed *)
-        (match b.e with
-         | Local _ | EnumMember _ -> ()
-         | _ -> error loc "call %s.%s() on the Enum itself here" en.ename attr);
-        let fn = List.assoc attr en.emethods in
-        let xs, order = bind_args fs loc fn.fsig.params args kws in
-        mk (Call (Func fn, xs, order)) fn.fsig.ret loc
-      | TEnum en when List.mem attr en.eprops -> error loc "%s is a property: read it without calling it" attr
-      | TEnum en when List.mem_assoc attr en.emethods ->
-        let fn = List.assoc attr en.emethods in
-        let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
-        mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
-      | TClass c -> (
-        match find_method c attr with
-        | Some m ->
-          if String.length attr > 4 && String.sub attr 0 2 = "__" then
-            error loc "calling %s directly is not supported" attr;
-          (* a generic class's method on an instance: in its type arguments *)
-          let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
-          let mret = member_ty c m.msig.ret in
-          if m.mast.type_params <> [] then begin
-            (* a generic method: its type arguments inferred as a generic function's *)
-            let tys, xs, order, ret = infer_generic fs loc attr m.mast.type_params params mret args kws in
-            mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
-          end else
-          let xs, order = bind_args fs loc params args kws in
-          mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc
-        | None -> (
-          match find_field c attr with
-          | Some { fty = TFunc _; _ } -> call_value fs loc (check_expr fs f) args kws   (* a field holding a function *)
-          | _ -> error loc "%s has no method %s" c.cname attr))
-      | TList t when attr = "append" -> (
-        match simple_args fs loc attr [] kws 0, args with
-        | _, [ a ] ->
-          let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
-          mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
-        | _ -> error loc "append() takes one argument")
-      | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
-        if args <> [] then error loc "sort() takes no positional arguments";
-        let key, reverse, order = sort_kws fs loc t kws in
-        mk (Call (Builtin (BMethod ("sort_by", true, true)), [ b; Option.get key; reverse ], 0 :: order)) TNone loc
-      | TList t when attr = "sort" ->
-        if args <> [] then error loc "sort() takes no positional arguments";
-        if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
-        let reverse = sort_reverse fs loc kws in
-        mk (Call (Builtin (BMethod ("sort", true, t = TFloat)), [ b; reverse ], [ 0; 1 ])) TNone loc
-      | TStr when (attr = "startswith" || attr = "endswith") && kws = []
-                  && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
-        (* s.startswith((a, b)): any of them *)
-        let tup = check_expr fs (List.hd args) in
-        (match tup.ty with
-         | TTuple ts when List.for_all (fun t -> t = TStr) ts -> ()
-         | t -> error tup.loc "%s() of a %s is not supported (a tuple of strs is)" attr (ty_name t));
-        mk (Call (Builtin (BMethod (attr ^ "_any", false, false)), [ b; tup ], [ 0; 1 ])) TBool loc
-      | TStr when (attr = "split" || attr = "rsplit")
-                  && (match str_kw_args loc attr args kws with
-                      | { A.desc = A.Constant A.None_; _ } :: _ | [] -> kws <> [] || args <> []
-                      | _ -> false) -> (
-        (* split(None, n), split(maxsplit=n): on whitespace, at most n times *)
-        let args = str_kw_args loc attr args kws in
-        let maxsplit = match args with
-          | [ _; n ] -> expect_ty n.loc ~target:TInt (check_expr fs n)
-          | [ _ ] | [] -> mk (Int (-1L)) TInt loc
-          | _ -> error loc "%s() takes at most two arguments" attr in
-        mk (Call (Builtin (BMethod ("split_whitespace", false, false)), [ b; maxsplit; mk (Bool (attr = "rsplit")) TBool loc ], [ 0; 1; 2 ]))
-          (TList TStr) loc)
-      | (TDict _ | TSet _ | TStr | TList _) as t -> (
-        let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
-        let kws = if t = TStr then [] else kws in
-        let xs = if t = TStr && attr = "join" then List.map genexp_as_list args else args in
-        if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
-        match container_method t attr (List.length xs) with
-        | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
-        | Some (ptys, ret, _, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
-          (* elements compared by __eq__, as CPython does *)
-          let e = match t with TList e -> e | _ -> assert false in
-          if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
-          mark_compared e;
-          let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
-          let why = None in
-          mk (Call (Builtin (RuntimeFn ("snakehead::py_" ^ attr, faults, why)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc
-        | Some (ptys, ret, writes, faults) ->
-          let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
-          mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
-      | (TIter y | TGen (y, _, _)) as t -> (
-        if kws <> [] then error loc "%s() takes no keyword arguments" attr;
-        match (attr, args, t) with
-        | ("throw" | "close"), _, TIter _ ->
-          error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
-        | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]
-        | "send", [ a ], TGen (_, s, _) ->
-          let x = expect_ty a.loc ~target:s (check_expr fs ~expected:s a) in
-          call_builtin (GenOp "send") y loc [ b; x ]
-        | "send", [ _ ], _ -> error loc "send() needs the generator's send type: annotate it Generator[Y, S, R]"
-        | "throw", [ a ], _ ->
-          let x = match a.desc with
-            | A.Name n when (match Hashtbl.find_opt fs.menv.globals n with Some (GClass _) -> lookup_local fs n = None | _ -> false) ->
-              check_expr fs { a with desc = A.Call (a, [], []) }   (* g.throw(Stop): an instance of it *)
-            | _ -> check_expr fs a in
-          (match x.ty with
-           | TClass c when subclass c (base_exception fs.menv) -> ()
-           | t -> error a.loc "throw() takes an exception, not a %s" (ty_name t));
-          call_builtin (GenOp "throw") y loc [ b; x ]
-        | _ -> error loc "%s.%s() with %d argument(s) is not supported" (ty_name t) attr (List.length args))
-      | TOptional _ -> error loc "this value may be None: test `is not None` first"
-      | t -> error loc "%s has no method %s" (ty_name t) attr))
+    | _ -> method_call fs loc f (check_expr fs base) attr args kws)
   | _ -> (
     let c = check_expr fs f in
     match c.ty with
     | TFunc _ -> call_value fs loc c args kws
     | _ -> error loc "this call is not supported")
+
+(* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
+and method_call fs loc (f : A.expr) (b : expr) attr args kws =
+  let b = as_bound b in
+  (* an IntEnum or StrEnum member has its value's methods too *)
+  let b = match b.ty with
+    | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
+    | _ -> b in
+  match b.ty with
+  | TEnum en when List.mem attr en.estatics ->
+    (* a static method through a member: the member is not passed *)
+    (match b.e with
+     | Local _ | EnumMember _ -> ()
+     | _ -> error loc "call %s.%s() on the Enum itself here" en.ename attr);
+    let fn = List.assoc attr en.emethods in
+    let xs, order = bind_args fs loc fn.fsig.params args kws in
+    mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+  | TEnum en when List.mem attr en.eprops -> error loc "%s is a property: read it without calling it" attr
+  | TEnum en when List.mem_assoc attr en.emethods ->
+    let fn = List.assoc attr en.emethods in
+    let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
+    mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
+  | TClass c -> (
+    match find_method c attr with
+    | Some m ->
+      if String.length attr > 4 && String.sub attr 0 2 = "__" then
+        error loc "calling %s directly is not supported" attr;
+      (* a generic class's method on an instance: in its type arguments *)
+      let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
+      let mret = member_ty c m.msig.ret in
+      if m.mast.type_params <> [] then begin
+        (* a generic method: its type arguments inferred as a generic function's *)
+        let tys, xs, order, ret = infer_generic fs loc attr m.mast.type_params params mret args kws in
+        mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
+      end else
+      let xs, order = bind_args fs loc params args kws in
+      mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc
+    | None -> (
+      match find_field c attr with
+      | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
+      | _ -> error loc "%s has no method %s" c.cname attr))
+  | TList t when attr = "append" -> (
+    match simple_args fs loc attr [] kws 0, args with
+    | _, [ a ] ->
+      let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
+      mk (Call (Builtin Append, [ b; x ], [ 0; 1 ])) TNone loc
+    | _ -> error loc "append() takes one argument")
+  | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
+    if args <> [] then error loc "sort() takes no positional arguments";
+    let key, reverse, order = sort_kws fs loc t kws in
+    mk (Call (Builtin (BMethod ("sort_by", true, true)), [ b; Option.get key; reverse ], 0 :: order)) TNone loc
+  | TList t when attr = "sort" ->
+    if args <> [] then error loc "sort() takes no positional arguments";
+    if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
+    let reverse = sort_reverse fs loc kws in
+    mk (Call (Builtin (BMethod ("sort", true, t = TFloat)), [ b; reverse ], [ 0; 1 ])) TNone loc
+  | TStr when (attr = "startswith" || attr = "endswith") && kws = []
+              && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
+    (* s.startswith((a, b)): any of them *)
+    let tup = check_expr fs (List.hd args) in
+    (match tup.ty with
+     | TTuple ts when List.for_all (fun t -> t = TStr) ts -> ()
+     | t -> error tup.loc "%s() of a %s is not supported (a tuple of strs is)" attr (ty_name t));
+    mk (Call (Builtin (BMethod (attr ^ "_any", false, false)), [ b; tup ], [ 0; 1 ])) TBool loc
+  | TStr when (attr = "split" || attr = "rsplit")
+              && (match str_kw_args loc attr args kws with
+                  | { A.desc = A.Constant A.None_; _ } :: _ | [] -> kws <> [] || args <> []
+                  | _ -> false) -> (
+    (* split(None, n), split(maxsplit=n): on whitespace, at most n times *)
+    let args = str_kw_args loc attr args kws in
+    let maxsplit = match args with
+      | [ _; n ] -> expect_ty n.loc ~target:TInt (check_expr fs n)
+      | [ _ ] | [] -> mk (Int (-1L)) TInt loc
+      | _ -> error loc "%s() takes at most two arguments" attr in
+    mk (Call (Builtin (BMethod ("split_whitespace", false, false)), [ b; maxsplit; mk (Bool (attr = "rsplit")) TBool loc ], [ 0; 1; 2 ]))
+      (TList TStr) loc)
+  | (TDict _ | TSet _ | TStr | TList _) as t -> (
+    let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
+    let kws = if t = TStr then [] else kws in
+    let xs = if t = TStr && attr = "join" then List.map genexp_as_list args else args in
+    if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
+    match container_method t attr (List.length xs) with
+    | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
+    | Some (ptys, ret, _, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
+      (* elements compared by __eq__, as CPython does *)
+      let e = match t with TList e -> e | _ -> assert false in
+      if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
+      mark_compared e;
+      let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
+      let why = None in
+      mk (Call (Builtin (RuntimeFn ("snakehead::py_" ^ attr, faults, why)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc
+    | Some (ptys, ret, writes, faults) ->
+      let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
+      mk (Call (Builtin (BMethod (attr, writes, faults)), b :: xs', List.init (List.length xs' + 1) Fun.id)) ret loc)
+  | (TIter y | TGen (y, _, _)) as t -> (
+    if kws <> [] then error loc "%s() takes no keyword arguments" attr;
+    match (attr, args, t) with
+    | ("throw" | "close"), _, TIter _ ->
+      error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
+    | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]
+    | "send", [ a ], TGen (_, s, _) ->
+      let x = expect_ty a.loc ~target:s (check_expr fs ~expected:s a) in
+      call_builtin (GenOp "send") y loc [ b; x ]
+    | "send", [ _ ], _ -> error loc "send() needs the generator's send type: annotate it Generator[Y, S, R]"
+    | "throw", [ a ], _ ->
+      let x = match a.desc with
+        | A.Name n when (match Hashtbl.find_opt fs.menv.globals n with Some (GClass _) -> lookup_local fs n = None | _ -> false) ->
+          check_expr fs { a with desc = A.Call (a, [], []) }   (* g.throw(Stop): an instance of it *)
+        | _ -> check_expr fs a in
+      (match x.ty with
+       | TClass c when subclass c (base_exception fs.menv) -> ()
+       | t -> error a.loc "throw() takes an exception, not a %s" (ty_name t));
+      call_builtin (GenOp "throw") y loc [ b; x ]
+    | _ -> error loc "%s.%s() with %d argument(s) is not supported" (ty_name t) attr (List.length args))
+  | TOptional _ -> error loc "this value may be None: test `is not None` first"
+  | t -> error loc "%s has no method %s" (ty_name t) attr
 
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
@@ -2185,8 +2201,8 @@ and make_closure fs inner name loc params ret body =
       | Some s ->
         let n = assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         (* assigned again after the closure is made: it reads the variable's cell, as CPython
-           reads the variable when it runs *)
-        if n > 1 then box fs loc v)
+           reads the variable when it runs; nonlocal in the closure: the closure writes it *)
+        if n > 1 || List.mem v.vname inner.nonlocals then box fs loc v)
     inner.captures;
   let fn = { name; fsig = { params; ret }; body; floc_ = loc; fdoc = None;
              fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
@@ -2329,10 +2345,12 @@ and container_method t name nargs =
   | TStr, "splitlines", 1 -> Some ([ TBool ], TList TStr, false, false)
   | _ -> None
 
-and dict_lit fs loc kt vt (keys : A.expr list) (vs : A.expr list) =
-  let items = List.concat (List.map2 (fun (k : A.expr) (v : A.expr) ->
-      let k' = check_expr fs ~expected:kt k and v' = check_expr fs ~expected:vt v in
-      [ expect_ty k.loc ~target:kt k'; expect_ty v.loc ~target:vt v' ]) keys vs) in
+and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
+  let items = List.concat (List.mapi (fun i ((k : A.expr), (v : A.expr)) ->
+      let k', v' = match first with
+        | Some kv when i = 0 -> kv   (* checked already, for the dict's types *)
+        | _ -> let k' = check_expr fs ~expected:kt k in (k', check_expr fs ~expected:vt v) in
+      [ expect_ty k.loc ~target:kt k'; expect_ty v.loc ~target:vt v' ]) (List.combine keys vs)) in
   call_builtin_ DictLit (TDict (kt, vt)) loc items (List.mapi (fun i _ -> i) items)
 
 (* A call of class [c]'s constructor (an instance of a generic class: in its type arguments). *)
@@ -2629,6 +2647,24 @@ and check_stmt fs (st : A.stmt) : stmt list =
       fs.narrowed <- kill_assigned fs saved body;
       one (make b)
     in
+    (* a loop over a value of another type *)
+    let iterate (it : expr) =
+      match it.ty with
+      | TList t ->
+        let var = declare_var fs target.loc name t in
+        loop (fun b -> ForList (var, it, b))
+      | TDict (k, _) ->   (* a dict iterates its keys *)
+        let var = declare_var fs target.loc name k in
+        loop (fun b -> ForList (var, it, b))
+      | TStr ->   (* each code point as a str *)
+        let var = declare_var fs target.loc name TStr in
+        let chars = call_builtin_ (BMethod ("chars", false, false)) (TList TStr) iter.loc [ it ] [ 0 ] in
+        loop (fun b -> ForList (var, chars, b))
+      | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+      | TIter t | TGen (t, _, _) ->   (* a generator value, or a generator method's *)
+        let var = declare_var fs target.loc name t in
+        loop (fun b -> ForIter (var, it, b))
+      | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t) in
     (match iter.desc with
      | A.Call ({ desc = A.Name "range"; _ }, args, []) when lookup_local fs "range" = None
                                                         && not (Hashtbl.mem fs.menv.globals "range") ->
@@ -2658,33 +2694,18 @@ and check_stmt fs (st : A.stmt) : stmt list =
        let call = mk (Call (Func fn, xs, order)) fn.fsig.ret iter.loc in
        let var = declare_var fs target.loc name (Option.get fn.generator) in
        loop (fun b -> ForIter (var, call, b))
-     | A.Call ({ desc = A.Attribute (d, (("keys" | "values" | "items") as view)); _ }, [], []) when
-         (match (check_expr fs d).ty with TDict _ -> true | _ -> false) ->
+     | A.Call (({ desc = A.Attribute (d, (("keys" | "values" | "items") as view)); _ } as callee), [], []) -> (
+       (* d checked once: a dict's view, or another object's method *)
        let d' = check_expr fs d in
-       let k, v = match d'.ty with TDict (k, v) -> (k, v) | _ -> assert false in
-       let elt = match view with "keys" -> k | "values" -> v | _ -> TTuple [ k; v ] in
-       (* the view is an iterable of the loop only (as a list type here) *)
-       let it = call_builtin_ (BMethod (view, false, false)) (TList elt) iter.loc [ d' ] [ 0 ] in
-       let var = declare_var fs target.loc name elt in
-       loop (fun b -> ForList (var, it, b))
-     | _ -> (
-       let it = check_expr fs iter in
-       match it.ty with
-       | TList t ->
-         let var = declare_var fs target.loc name t in
+       match d'.ty with
+       | TDict (k, v) ->
+         let elt = match view with "keys" -> k | "values" -> v | _ -> TTuple [ k; v ] in
+         (* the view is an iterable of the loop only (as a list type here) *)
+         let it = call_builtin_ (BMethod (view, false, false)) (TList elt) iter.loc [ d' ] [ 0 ] in
+         let var = declare_var fs target.loc name elt in
          loop (fun b -> ForList (var, it, b))
-       | TDict (k, _) ->   (* a dict iterates its keys *)
-         let var = declare_var fs target.loc name k in
-         loop (fun b -> ForList (var, it, b))
-       | TStr ->   (* each code point as a str *)
-         let var = declare_var fs target.loc name TStr in
-         let chars = call_builtin_ (BMethod ("chars", false, false)) (TList TStr) iter.loc [ it ] [ 0 ] in
-         loop (fun b -> ForList (var, chars, b))
-       | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
-       | TIter t | TGen (t, _, _) ->   (* a generator value, or a generator method's *)
-         let var = declare_var fs target.loc name t in
-         loop (fun b -> ForIter (var, it, b))
-       | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)))
+       | _ -> iterate (method_call fs iter.loc callee d' view [] []))
+     | _ -> iterate (check_expr fs iter))
   | A.Return v ->
     if fs.in_finally then error loc "return inside finally is not allowed (it would swallow a fault)";
     (* what return gives: in a generator its return type, in an async def its result *)
@@ -3170,20 +3191,28 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] }
 
-and check_method menv (c : cls) (m : meth) : stmt list =
-  narrowed_reads := [];
-  let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
-      m.msig.params m.mast.body in
-  if m.mname = "__init__" then init_shape c m.mast.body;
-  (* a generic method's type parameters, and its class's *)
-  let tps = c.tparams @ m.mast.type_params in
+(* [k] checked with the type parameters [tps] in scope; the context of the body being
+   checked when this one began (ensure_fields checks an __init__ in the middle of another
+   body) is restored after it. *)
+and with_body_context menv (tps : A.type_param list) k =
+  let saved = (!type_vars, !type_bounds, !cur_type_params, !narrowed_reads) in
+  narrowed_reads := [];   (* each read is converted in its own statement *)
   type_vars := List.map (fun (t : A.type_param) -> t.tname) tps;
   type_bounds := type_param_bounds menv tps;
   cur_type_params := tps;
+  Fun.protect k ~finally:(fun () ->
+      let tv, tb, tp, nr = saved in
+      type_vars := tv; type_bounds := tb; cur_type_params := tp; narrowed_reads := nr)
+
+and check_method menv (c : cls) (m : meth) : stmt list =
+  let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
+      m.msig.params m.mast.body in
+  if m.mname = "__init__" then init_shape c m.mast.body;
   let saved_class = !cur_class in
   cur_class := Some c;
-  Fun.protect ~finally:(fun () -> type_vars := []; type_bounds := []; cur_type_params := []; cur_class := saved_class)
-    (fun () -> check_block fs m.mast.body)
+  (* a generic method's type parameters, and its class's *)
+  Fun.protect ~finally:(fun () -> cur_class := saved_class) (fun () ->
+      with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> check_block fs m.mast.body))
 
 (* __init__ must give every object all its fields before anything can see it:
    a new field is assigned at the top level of __init__ (not under an if or a
@@ -3254,7 +3283,10 @@ and init_shape (c : cls) (body : A.stmt list) =
         | _ -> List.iter uses_self (stmt_exprs s)
       end) body
 
+(* The expressions directly inside an expression: all of them (a lambda's body and defaults,
+   a comprehension's parts too). *)
 and sub_exprs (e : A.expr) : A.expr list =
+  let gens = List.concat_map (fun (g : A.comprehension) -> g.target :: g.iter :: g.ifs) in
   match e.desc with
   | A.BoolOp (_, xs) | A.List xs | A.Tuple xs | A.Set xs | A.JoinedStr xs -> xs
   | A.BinOp (a, _, b) | A.NamedExpr (a, b) | A.Subscript (a, b) -> [ a; b ]
@@ -3265,7 +3297,11 @@ and sub_exprs (e : A.expr) : A.expr list =
   | A.FormattedValue (v, _, s) -> v :: Option.to_list s
   | A.Yield v -> Option.to_list v
   | A.Slice (a, b, c) -> List.filter_map Fun.id [ a; b; c ]
-  | _ -> []
+  | A.Dict (ks, vs) -> List.filter_map Fun.id ks @ vs
+  | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> x :: gens gs
+  | A.DictComp (k, v, gs) -> k :: v :: gens gs
+  | A.Lambda (a, body) -> a.defaults @ List.filter_map Fun.id a.kw_defaults @ [ body ]
+  | A.Constant _ | A.Name _ -> []
 
 (* Every expression of a statement, nested statements included. *)
 and stmt_exprs (s : A.stmt) : A.expr list =
@@ -3285,14 +3321,9 @@ and stmt_exprs (s : A.stmt) : A.expr list =
   | _ -> []
 
 let check_function menv (f : func) : stmt list * var list =
-  narrowed_reads := [];   (* each read is converted in its own statement *)
   let fs = make_scope menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
       f.fsig.params f.fast.body in
-  type_vars := List.map (fun (t : A.type_param) -> t.tname) f.fast.type_params;
-  type_bounds := type_param_bounds menv f.fast.type_params;
-  cur_type_params := f.fast.type_params;
-  let body = Fun.protect ~finally:(fun () -> type_vars := []; type_bounds := []; cur_type_params := [])
-      (fun () -> check_block fs f.fast.body) in
+  let body = with_body_context menv f.fast.type_params (fun () -> check_block fs f.fast.body) in
   (body, List.rev fs.all_vars)
 
 (* -- declarations ----------------------------------------------------------------- *)

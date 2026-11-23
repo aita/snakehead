@@ -3,6 +3,7 @@ isinstance(), a local narrowed to some members passed as the smaller union, isin
 with a tuple of types, containers of unions printed, unions as dict keys and set elements.
 At the end a field tested not None is set to None by a call before it is read
 (AttributeError)."""
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -86,9 +87,22 @@ def main() -> None:
     seen.add(1)
     seen.add("b")
     print(len(seen), None in seen, "a" in seen, 2 in seen)
+    h = Holder(Spot(1))
+    print(isinstance(h.p, int), Holder(2).p)
     if a.next is not None:
         a.unlink()
         print(a.next.name)
+
+
+class Holder:
+    # a union field of a value dataclass defined later: the dataclass is declared first
+    def __init__(self, p: "Spot | int") -> None:
+        self.p = p
+
+
+@dataclass(frozen=True)
+class Spot:
+    x: int
 
 
 if __name__ == "__main__":

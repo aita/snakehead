@@ -23,7 +23,7 @@ import snakehead;
 
 export namespace union_features {
 
-// L9: class Color(Enum):
+// L10: class Color(Enum):
 enum class Color { RED, BLUE };
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
@@ -119,7 +119,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace union_features {
 
-// L14: class Node:
+// L15: class Node:
 struct Node : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
@@ -132,7 +132,7 @@ struct Node : snakehead::Object {
     {
     }
 
-    // L20: def describe(self) -> str:
+    // L21: def describe(self) -> str:
     snakehead::str describe()
     {
         if (next != nullptr) {
@@ -141,7 +141,7 @@ struct Node : snakehead::Object {
         return name + "->end";
     }
 
-    // L25: def value_text(self) -> str:
+    // L26: def value_text(self) -> str:
     snakehead::str value_text()
     {
         if (value.index() == 0) {
@@ -152,7 +152,7 @@ struct Node : snakehead::Object {
         return "nothing";
     }
 
-    // L32: def unlink(self) -> None:
+    // L33: def unlink(self) -> None:
     void unlink()
     {
         next = nullptr;
@@ -167,7 +167,36 @@ struct Node : snakehead::Object {
 };
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
 
-// L36: def show(x: int | str) -> str:
+// L103: @dataclass(frozen=True)
+// L104: class Spot:
+struct Spot {
+    snakehead::Int x;
+
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const { return snakehead::format("Spot(x=", x, ")"); }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->x);
+    }
+};
+
+// L97: class Holder:
+struct Holder : snakehead::Object {
+    static const snakehead::Descriptor descriptor;
+    std::variant<Spot, snakehead::Int> p;
+
+    explicit Holder(std::variant<Spot, snakehead::Int> p) : p(p) {}
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->p);
+    }
+};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
+                                           &snakehead::trace_object<Holder>};
+
+// L37: def show(x: int | str) -> str:
 snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
 {
     if (x.index() == 0) {
@@ -176,7 +205,7 @@ snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
     return "text " + *std::get_if<1>(&x);
 }
 
-// L42: def kind(x: int | str | float | None) -> str:
+// L43: def kind(x: int | str | float | None) -> str:
 snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate> x)
 {
     if (x.index() == 3) {
@@ -188,7 +217,7 @@ snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::mo
     return show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, *std::get_if<2>(&x)});
 }
 
-// L50: def total(xs: list[int | str]) -> int:
+// L51: def total(xs: list[int | str]) -> int:
 snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
 {
     snakehead::Int t = 0;
@@ -200,7 +229,7 @@ snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str
     return t;
 }
 
-// L58: def first_word(n: Node) -> str:
+// L59: def first_word(n: Node) -> str:
 snakehead::str first_word(Node* n)
 {
     std::variant<snakehead::Int, snakehead::str, std::monostate> v = n->value;
@@ -210,7 +239,7 @@ snakehead::str first_word(Node* n)
     return "-";
 }
 
-// L65: def main() -> None:
+// L66: def main() -> None:
 void main()
 {
     Node* a = snakehead::make<Node>("a");
@@ -267,6 +296,10 @@ void main()
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "a"}),
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 2}));
+    Holder* h = snakehead::make<Holder>(std::variant<Spot,
+                                    snakehead::Int>{std::in_place_index<0>, Spot{1}});
+    snakehead::print(h->p.index() == 1,
+                 union_text_(snakehead::make<Holder>(std::variant<Spot, snakehead::Int>{std::in_place_index<1>, 2})->p));
     if (a->next != nullptr) {
         a->unlink();
         snakehead::print(snakehead::not_none(a->next)->name);

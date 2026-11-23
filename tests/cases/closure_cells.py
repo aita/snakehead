@@ -156,7 +156,28 @@ def main() -> None:
         for k in seen:
             total += k
     add_seen()
+    print(assigned_inside())
     print(seen, total, seen[total])
+
+
+def assigned_inside() -> tuple[int, int]:
+    # a plain assignment to a nonlocal variable (no +=) reaches the enclosing function, also
+    # from a function nested two deep; total is read from its cell after the call assigning it
+    k = 1
+    total = 0
+
+    def setk(v: int) -> None:
+        nonlocal k
+        k = v
+
+    def outer() -> int:
+        def deep() -> None:
+            nonlocal total
+            total = 7
+        deep()
+        return total
+    setk(5)
+    return (k, outer() + total)
 
 
 if __name__ == "__main__":
