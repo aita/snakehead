@@ -106,7 +106,7 @@ struct evens : snakehead::Object {
     }
 };
 const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),
-                                          &snakehead::trace_object<evens>};
+                                          &snakehead::trace_object<evens>, nullptr, true};
 
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)

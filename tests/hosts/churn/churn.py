@@ -1,5 +1,6 @@
-"""Garbage on every step, some of it kept: the collector frees the rest and keeps everything
-still reachable. The driver (churn_run.cpp; run.py under CPython) collects after each step."""
+"""Garbage on every step, some of it kept, and references moved between kept objects: the
+collector frees the rest and keeps everything still reachable. The driver (churn_run.cpp; run.py
+under CPython) takes a collector step after each step, in the collector's test mode."""
 from dataclasses import dataclass
 from typing import Callable, Iterator
 
@@ -101,6 +102,12 @@ def step(s: State, i: int) -> None:
         s.total += e
     shapes: list[Shape] = [Shape(), Square(i % 7)]
     wide = Wide(i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i)
+    if i % 7 == 3 and len(s.kept) > 1:
+        # references move between long-lived objects while a mark may be under way
+        a = s.kept[0]
+        s.kept[0] = s.kept[len(s.kept) - 1]
+        s.kept[len(s.kept) - 1] = a
+        a.next = Node(i, a.next)
     if i % 10 == 0 and head is not None:
         s.shapes.append(shapes[1])
         s.wides.append(wide)

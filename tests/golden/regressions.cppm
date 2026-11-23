@@ -110,7 +110,8 @@ struct generator_with_check : snakehead::Object {
 };
 const snakehead::Descriptor generator_with_check::descriptor{"generator_with_check", nullptr,
                                                          sizeof(generator_with_check),
-                                                         &snakehead::trace_object<generator_with_check>};
+                                                         &snakehead::trace_object<generator_with_check>,
+                                                         nullptr, true};
 
 // L20: def uses_later() -> int:
 snakehead::Int uses_later()

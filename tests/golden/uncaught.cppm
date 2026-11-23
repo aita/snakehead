@@ -37,7 +37,7 @@ struct Square : Shape {
     // L12: def __init__(self, size: int) -> None:
     explicit Square(snakehead::Int size) : Shape("rect")
     {
-        name = "square";
+        name = snakehead::shaded("square");
         sides = 4;
         this->size = size;
     }

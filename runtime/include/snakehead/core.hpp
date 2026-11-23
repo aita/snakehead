@@ -442,6 +442,9 @@ struct Context {
     // past one, since the host's frames would be jumped over (4.3); unwind() checks.
     std::uint64_t host_calls = 0;
     HeapClass heap[heap_classes] = {};
+    // An incremental mark is under way: stores of references into the heap shade what they
+    // store (snakehead::shaded), and new objects start grey.
+    bool marking = false;
     // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault = false;
@@ -563,6 +566,7 @@ struct Descriptor {
     std::size_t size;
     void (*trace)(struct Object*, class Tracer&) = nullptr;   // marks what its fields refer to
     void (*finalize)(struct Object*) = nullptr;               // frees what it owns outside the heap
+    bool rescan = false;   // its fields change without a barrier (a generator's): traced again at a mark's end
 };
 
 struct Object {
@@ -575,6 +579,10 @@ struct Object {
 void* allocate_slow(std::size_t bytes);
 // The object at p keeps its Object part `offset` bytes in (after a vtable pointer).
 void note_shifted(void* p, std::size_t offset);
+// A new object while a mark is under way: grey, so it is traced before the mark ends.
+void born_grey(Object* o);
+// An object whose fields change without a barrier (a generator): traced again at a mark's end.
+void note_rescan(Object* o);
 
 SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
 {
@@ -620,6 +628,10 @@ T* make(Args&&... args)
     const auto offset = static_cast<std::size_t>(reinterpret_cast<char*>(static_cast<Object*>(o)) - static_cast<char*>(p));
     if (offset != 0)
         note_shifted(p, offset);
+    if (T::descriptor.rescan)
+        note_rescan(o);
+    if (ctx().marking) [[unlikely]]
+        born_grey(o);
     return o;
 }
 
@@ -659,6 +671,11 @@ void trace(Tracer&, R (*const&)(A...))
 {
 }
 inline void trace(Tracer&, std::nullptr_t) {}
+inline void trace(Tracer&, const char*) {}   // a C string (a literal on its way into a str)
+template <std::size_t N>
+void trace(Tracer&, const char (&)[N])
+{
+}
 inline void trace(Tracer&, const Int&) {}
 inline void trace(Tracer&, const std::monostate&) {}
 template <class... Ts>
@@ -732,9 +749,32 @@ private:
 // Many roots at once (an engine's table of nodes): fn(t, data) traces them at each collection.
 void add_root_tracer(void (*fn)(Tracer&, void*), void* data);
 
-// A collection, when no script code runs (script_depth() == 0); false, and nothing done,
-// otherwise. Unreached objects are freed (a finalizer first, where their type has one).
+// The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
+// mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
+// (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
+template <class T>
+SNAKEHEAD_INLINE const T& shaded(const T& v)
+{
+    if (ctx().marking) [[unlikely]] {
+        Tracer t;
+        trace(t, v);
+    }
+    return v;
+}
+
+// A step of the collector's work, when no script code runs (script_depth() == 0; false, and
+// nothing done, otherwise). It starts a mark once enough was allocated since the last one,
+// marks a part paced by what was allocated since the last step, and when the mark is done
+// (the roots and generator frames traced again) sweeps: unreached objects are freed, a
+// finalizer first where their type has one. Called between frames.
+bool collect_step();
+
+// A whole collection at once (a mark under way is finished first); false when script code runs.
 bool collect();
+
+// Test mode (specification 8): each step marks one object, and each mark is checked against a
+// stop-the-world mark of the same heap before the sweep (stops the program if it missed one).
+void gc_test_mode(bool on);
 
 struct HeapStats {
     std::uint64_t collections = 0;
@@ -827,7 +867,8 @@ public:
     member(T* p) : p_(p) {}
     member& operator=(T* p)
     {
-        p_ = p;   // barrier: shade p while marking
+        p_ = p;
+        shaded(p);   // the write barrier (a host's stores come through here too)
         return *this;
     }
     T* operator->() const { return p_; }

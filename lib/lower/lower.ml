@@ -198,6 +198,13 @@ let doc_comment = function
     let rec trim_end = function "" :: rest -> trim_end rest | l -> l in
     List.rev (trim_end (List.rev (trim_end ls)))
 
+(* A value that can refer to a heap object: storing it into the heap needs the write barrier. *)
+let rec holds_references = function
+  | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback -> false
+  | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
+  | TTuple ts | TUnion ts -> List.exists holds_references ts
+  | _ -> true
+
 (* -- contexts --------------------------------------------------------------------- *)
 
 type loop = { mutable break_flag : string option; mutable cont_flag : string option }
@@ -1003,10 +1010,14 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   | SetField (obj, _, f, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
     let cx, co = (List.nth xs 0, List.nth xs 1) in
+    (* the write barrier for a reference not in a member<T> (which shades by itself) *)
+    let member_field = match f.fty with TClass c | TOptional (TClass c) -> not c.value && not c.cbuiltin | _ -> false in
+    let cx = if (not member_field) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
     split pre [ C.s (C.ExprS (C.Bin ("=", field_cpp fx co obj f, cx))) ]
   | SetIndex (l, i, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
-    split pre [ C.s (C.ExprS (C.Bin ("=", C.Index (List.nth xs 1, List.nth xs 2), List.nth xs 0))) ]
+    let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Index (List.nth xs 1, List.nth xs 2), cx))) ]
   | AugLocal (v, op, x) -> aug fx sx s (C.Id v.cname_) (mk (Local v) v.vty s.sloc) op x [] split
   | AugField (obj, c, f, op, x) ->
     let target_h = mk (Field (obj, c, f)) f.fty s.sloc in

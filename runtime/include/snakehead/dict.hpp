@@ -62,8 +62,10 @@ struct Table {
     }
 
     // Insert or replace (a replaced key keeps its position); the entry's position.
-    std::int64_t insert(const K& key, V value)   // barrier: shade key and value
+    std::int64_t insert(const K& key, V value)
     {
+        shaded(key);   // the write barrier
+        shaded(value);
         const std::int64_t at = find(key);
         if (at >= 0) {
             entries[static_cast<std::size_t>(at)].value = std::move(value);

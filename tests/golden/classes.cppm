@@ -93,7 +93,7 @@ struct Shelf : snakehead::Object {
     // L41: def __init__(self, n: int) -> None:
     explicit Shelf(snakehead::Int n)
     {
-        boxes = snakehead::list<Box*>();
+        boxes = snakehead::shaded(snakehead::list<Box*>());
         for (std::int64_t i = 0; i < n; i++) {
             boxes.append(snakehead::make<Box>(snakehead::Int(i) + 1));
         }

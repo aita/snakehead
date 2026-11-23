@@ -74,7 +74,7 @@ public:
     }
 
     T& unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
-    void append(T value) const { o_->items.push_back(value); }   // barrier: shade value
+    void append(T value) const { o_->items.push_back(shaded(value)); }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
     bool contains(const T& value) const { return find(value) >= 0; }
@@ -111,12 +111,13 @@ public:
         if (i < 0)
             i = std::max<std::int64_t>(i + n, 0);
         i = std::min(i, n);
-        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), value);
+        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), shaded(value));
     }
 
     // xs.extend(ys), safe when ys is xs
     void extend(const list& other) const
     {
+        shaded(other);   // its elements come into this list: traced with it
         const auto copy = other.o_->items;
         o_->items.insert(o_->items.end(), copy.begin(), copy.end());
     }
@@ -202,6 +203,7 @@ public:
     // change); xs += xs doubles it
     friend const list& operator+=(const list& a, const list& b)
     {
+        shaded(b);
         const auto copy = b.o_->items;
         a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());
         return a;

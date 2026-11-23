@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <bit>
 #include <cstring>
 #include <map>
@@ -96,6 +97,14 @@ std::vector<Object*>& grey()
     return stack;
 }
 HeapStats stats;
+std::vector<Object*>& rescans()
+{
+    static std::vector<Object*> all;
+    return all;
+}
+bool test_mode = false;
+std::uint64_t allocated_at_cycle = 0;   // allocated_bytes when the last mark ended
+std::uint64_t allocated_at_step = 0;
 
 void* aligned_page()
 {
@@ -152,6 +161,17 @@ void note_shifted(void* p, std::size_t offset)
     PageHeader* pg = page_of(p);
     const std::size_t i = (a - reinterpret_cast<std::uintptr_t>(pg) - heap_page_header) / pg->cell;
     pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
+}
+
+void born_grey(Object* o)
+{
+    Tracer t;
+    t.mark(o);
+}
+
+void note_rescan(Object* o)
+{
+    rescans().push_back(o);
 }
 
 void Tracer::mark(const Object* o)
@@ -266,27 +286,153 @@ void add_root_tracer(void (*fn)(Tracer&, void*), void* data)
     root_tracers().push_back({fn, data});
 }
 
+namespace {
+
+void mark_roots(Tracer& t)
+{
+    for (RootNode* n = root_list().next; n != &root_list(); n = n->next)
+        n->trace_root(n, t);
+    for (auto& [fn, data] : root_tracers())
+        fn(t, data);
+    t.mark(ctx().raised);
+}
+
+// Trace grey objects: at most `budget` of them (-1: all).
+void drain(Tracer& t, std::int64_t budget)
+{
+    while (!grey().empty() && budget != 0) {
+        Object* o = grey().back();
+        grey().pop_back();
+        if (o->type != nullptr && o->type->trace != nullptr)
+            o->type->trace(o, t);
+        if (budget > 0)
+            budget -= 1;
+    }
+}
+
+bool is_marked(const Object* o)
+{
+    const auto a = reinterpret_cast<std::uintptr_t>(o);
+    const std::uintptr_t base = a & ~(heap_page - 1);
+    if (page_set().count(base) != 0) {
+        auto* pg = reinterpret_cast<PageHeader*>(base);
+        const std::size_t i = (a - base - heap_page_header) / pg->cell;
+        return (pg->mark[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0;
+    }
+    auto& all = larges();
+    auto it = all.upper_bound(a);
+    if (it == all.begin())
+        return true;   // not on the heap
+    --it;
+    return it->second.mark;
+}
+
+void start_mark()
+{
+    Context& c = ctx();
+    grey().clear();
+    c.marking = true;
+    Tracer t;
+    mark_roots(t);
+}
+
+// Test mode: every object a stop-the-world mark reaches must be marked already.
+void verify_mark()
+{
+    std::vector<std::uint64_t> saved;
+    for (PageHeader* pg : pages())
+        saved.insert(saved.end(), pg->mark, pg->mark + heap_bitmap_words);
+    std::vector<bool> saved_large;
+    for (auto& [a, l] : larges())
+        saved_large.push_back(l.mark);
+    for (PageHeader* pg : pages())
+        std::memset(pg->mark, 0, sizeof pg->mark);
+    for (auto& [a, l] : larges())
+        l.mark = false;
+    Tracer t;
+    mark_roots(t);   // from the roots only: what the incremental mark kept beyond is floating garbage
+    drain(t, -1);
+    std::size_t k = 0;
+    bool missed = false;
+    for (PageHeader* pg : pages())
+        for (std::size_t w = 0; w < heap_bitmap_words; w++, k++) {
+            if ((pg->mark[w] & ~saved[k]) != 0)
+                missed = true;
+            pg->mark[w] |= saved[k];
+        }
+    std::size_t j = 0;
+    for (auto& [a, l] : larges()) {
+        if (l.mark && !saved_large[j])
+            missed = true;
+        l.mark = l.mark || saved_large[j];
+        j++;
+    }
+    if (missed) {
+        std::fputs("fatal: the incremental mark missed an object a stop-the-world mark reaches\n", stderr);
+        std::abort();
+    }
+}
+
+void finish_mark()
+{
+    Context& c = ctx();
+    Tracer t;
+    drain(t, -1);
+    // what changed without a barrier: the roots, and the generators still alive
+    mark_roots(t);
+    for (Object* o : rescans())
+        if (is_marked(o) && o->type != nullptr && o->type->trace != nullptr)
+            o->type->trace(o, t);
+    drain(t, -1);
+    if (test_mode)
+        verify_mark();
+    auto& rs = rescans();
+    rs.erase(std::remove_if(rs.begin(), rs.end(), [](Object* o) { return !is_marked(o); }), rs.end());
+    c.marking = false;
+    sweep();
+    stats.collections += 1;
+    allocated_at_cycle = c.allocated_bytes;
+}
+
+}  // namespace
+
+bool collect_step()
+{
+    Context& c = ctx();
+    if (c.script_depth != 0)
+        return false;
+    const std::uint64_t since_step = c.allocated_bytes - allocated_at_step;
+    allocated_at_step = c.allocated_bytes;
+    if (!c.marking) {
+        // a mark once as much was allocated as is live (at least 1 MiB)
+        const std::uint64_t threshold = stats.live_bytes > (1u << 20) ? stats.live_bytes : (1u << 20);
+        if (!test_mode && c.allocated_bytes - allocated_at_cycle < threshold)
+            return true;
+        start_mark();
+    }
+    Tracer t;
+    // paced by allocation: about one object traced per 16 bytes allocated, at least 256
+    const std::int64_t budget = test_mode ? 1 : static_cast<std::int64_t>(since_step / 16 > 256 ? since_step / 16 : 256);
+    drain(t, budget);
+    if (grey().empty())
+        finish_mark();
+    return true;
+}
+
 bool collect()
 {
     Context& c = ctx();
     if (c.script_depth != 0)
         return false;
-    Tracer t;
-    grey().clear();
-    for (RootNode* n = root_list().next; n != &root_list(); n = n->next)
-        n->trace_root(n, t);
-    for (auto& [fn, data] : root_tracers())
-        fn(t, data);
-    t.mark(c.raised);
-    while (!grey().empty()) {
-        Object* o = grey().back();
-        grey().pop_back();
-        if (o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
-    }
-    sweep();
-    stats.collections += 1;
+    if (!c.marking)
+        start_mark();
+    finish_mark();
     return true;
+}
+
+void gc_test_mode(bool on)
+{
+    test_mode = on;
 }
 
 HeapStats heap_stats()

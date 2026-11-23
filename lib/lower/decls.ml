@@ -249,7 +249,9 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
                @ [ C.MBlank; C.MFunc next ] @ close
                @ [ C.MBlank; trace_method (fields @ List.filter (function C.MField _ -> true | _ -> false) extra) ],
                Some (def_id m f.floc_));
-    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>};"
+    (* rescan: a generator's fields change without the write barrier, so a mark traces it again
+       at its end *)
+    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>, nullptr, true};"
                gname f.name gname gname) ]
 
 (* -- classes ---------------------------------------------------------------------- *)
