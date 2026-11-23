@@ -798,7 +798,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
             | TStr, _ -> C.Call (C.Dot (a, "view"), [])
             | TInt, _ when k = KInt -> C.Call (C.Dot (a, "value"), [])   (* snakehead::Int -> std::int64_t *)
             | _ -> a) (List.combine f.fsig.params args) kargs in
-        let call = C.Call (C.Id x.cpp, cargs) in
+        (* through snakehead::host_call: a fault in script code the host function calls must not
+           jump over the host's frames, which unwind() checks (specification 4.3) *)
+        let call = C.Call (C.Id "snakehead::host_call", C.Id x.cpp :: cargs) in
         if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
         else call
       | None ->

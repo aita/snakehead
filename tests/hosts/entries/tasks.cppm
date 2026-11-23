@@ -15,6 +15,10 @@ struct Task : snakehead::Object {
     virtual void run() {}
 };
 
+// Runs task->run() with no host entry of its own, so the stub does not mark it @reenters:
+// a fault in the script code it runs must stop the program (tests/expect/crossing).
+void run_unmarked(Task* task) { task->run(); }
+
 }  // namespace tasks
 
 const snakehead::Descriptor tasks::Task::descriptor{"Task", nullptr, sizeof(tasks::Task)};

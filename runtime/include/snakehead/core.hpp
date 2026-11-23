@@ -378,7 +378,9 @@ SNAKEHEAD_INLINE bool operator>=(double a, Int b) { return b <= a; }
 struct Recovery {
     std::jmp_buf jump;
     Recovery* outer = nullptr;
-    std::uint32_t depth = 0;   // the recursion depth to go back to
+    std::uint32_t depth = 0;          // the recursion depth to go back to
+    std::uint32_t script_depth = 0;   // the host entries under way, to go back to
+    std::uint64_t host_calls = 0;     // the host calls under way when it was pushed
 };
 
 struct BaseException;
@@ -412,6 +414,12 @@ struct Context {
     std::uint32_t depth_limit = 1000;
     std::uint64_t allocations = 0;   // objects allocated so far
     std::uint64_t allocated_bytes = 0;
+    // Host entries under way (guarded_call, guarded_loop, run_main): 0 at an idle point, where
+    // the collector may run (specification 5).
+    std::uint32_t script_depth = 0;
+    // Host functions under way, called from script code (host_call): a fault must not unwind
+    // past one, since the host's frames would be jumped over (4.3); unwind() checks.
+    std::uint64_t host_calls = 0;
     HeapClass heap[heap_classes] = {};
 };
 
@@ -425,7 +433,30 @@ inline void push_recovery(Recovery* r)
     Context& c = ctx();
     r->outer = c.recovery;
     r->depth = c.depth;
+    r->script_depth = c.script_depth;
+    r->host_calls = c.host_calls;
     c.recovery = r;
+}
+
+// 0 at an idle point: no script code is running under a host entry.
+inline std::uint32_t script_depth() { return ctx().script_depth; }
+
+// Generated code calls a host function through this: while it runs, a fault in script code
+// it calls must come back to a host entry the host pushed itself (a host function that can
+// re-enter script code is marked @reenters and does), not jump over the host's frames.
+template <class F, class... A>
+SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
+{
+    Context& c = ctx();
+    ++c.host_calls;
+    if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
+        f(std::forward<A>(a)...);
+        --c.host_calls;
+    } else {
+        decltype(auto) result = f(std::forward<A>(a)...);
+        --c.host_calls;
+        return result;
+    }
 }
 
 inline void pop_recovery(Recovery* r)
@@ -808,7 +839,9 @@ SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
     if (setjmp(r.jump) != 0)
         return true;
     push_recovery(&r);
+    ++ctx().script_depth;
     f();
+    --ctx().script_depth;
     pop_recovery(&r);
     return entry_uncaught();
 }
@@ -825,11 +858,13 @@ SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& 
         i = i + 1;
     }
     push_recovery(&r);
+    ctx().script_depth = r.script_depth + 1;   // again after a fault, which restored it
     for (; i < count; i = i + 1) {
         body(static_cast<std::int64_t>(i));
         if (entry_uncaught())
             on_fault(static_cast<std::int64_t>(i));
     }
+    ctx().script_depth = r.script_depth;
     pop_recovery(&r);
 }
 

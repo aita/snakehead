@@ -396,8 +396,20 @@ namespace {
         std::fputs(report, stderr);
         std::exit(1);
     }
+    if (r->host_calls != c.host_calls) {
+        // the jump would skip the frames of a host function under way (specification 4.3)
+        char report[2048];
+        fault_report(report, sizeof report);
+        std::fflush(stdout);
+        std::fputs("fatal: a fault crossed a host function: a host function that calls script code "
+                   "must be marked @reenters (and push its own host entry), and host code must not fault\n",
+                   stderr);
+        std::fputs(report, stderr);
+        std::abort();
+    }
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.script_depth = r->script_depth;
     c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
     std::longjmp(r->jump, 1);
 }

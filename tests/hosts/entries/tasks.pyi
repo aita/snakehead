@@ -10,3 +10,7 @@ __cpp_module__: Final = "tasks"
 class Task:
     @virtual
     def run(self) -> None: ...
+
+
+@cpp("tasks::run_unmarked")
+def run_unmarked(task: Task) -> None: ...
