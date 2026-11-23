@@ -221,7 +221,7 @@ sequenceDiagram
 
 - **B1.** Arguments passed to a host function escape by default (5.1); a script subclass of a host class never lives in a frame. A `@borrows` annotation comes when lists or strings can live in frames (**not implemented**).
 - **B2.** A host refers to script objects through `snakehead::Handle<T>` in off-heap memory, or through a root tracer for many at once. Never through a handle inside a heap object: that makes an uncollectable cycle. Inside heap objects, `member<T>`.
-- **B3.** In v1 a host class has no fields that point into the script heap (`member<T>`, containers), so it needs no trace function; stubgen leaves such classes out. Stubgen generates trace functions when a host needs them.
+- **B3.** A host class's references into the script heap are declared fields of reference types (`HostRef`, `HostRefVec`, the core's intrusive tree links), as Unreal does with `UPROPERTY` / `TObjectPtr`; stubgen generates its trace function from those declarations, and an assignment through the reference type calls the write barrier (decision D2, 9.7). A host class with any other script-heap field (`member<T>`, containers) is left out by stubgen. (then widened by D2 the same day. **Not implemented yet.**)
 - **B4.** Host code never faults by `longjmp`. A host function reports a fault with `snakehead_host_fault(kind, text, size)` from `snakehead/host.h` and returns; the caller faults after the call, at its line. A fault that escapes anyway is caught by I3.
 - **B5.** A script override of a host class's virtual method may not raise a user exception (checked; "may raise" is part of a method's contract, 4.2). A host entry still reports one that escapes as its fault (`FaultKind::Uncaught`), and `unwind()` clears the pending exception.
 - **B6.** Host functions callable from script are `noexcept`; stubgen leaves out the others.
@@ -337,7 +337,7 @@ IndexError: list index out of range
 
 - **[Decided]** Planned for the engine's 0.3, together with the C++ runtime a shipped game needs and the first non-desktop export (the web, then Android); comment. Besides compiled node classes, the binding covers a game's entry point, scenes and tasks, so that a whole game runs without CPython.
 
-- After 0.2's extension API exists, a compiled class can be a plugin node class: registered through `bc_*`, its fields as declared properties, its methods as the virtual functions; the engine drives it with host entries (section 4.3).
+- **The design** is in 9.2 to 9.8 (from, revision 2, reviewed with Fable). It says what the engine's 0.2 core provides so that the binding fits it (C1 to C7), what snakehead adds (S1 to S7), and in what order. The core issues are .
 - Python does not see compiled objects (section 1); if needed, the type descriptors are extended with properties, methods and signals reachable by name through the host API, like Qt's meta-objects.
 - To settle then: properties (`prop()`), hot reload and state migration between interpreted and compiled code, which host calls can re-enter compiled code.
 
@@ -355,6 +355,153 @@ IndexError: list index out of range
 - **[Decided]** A modded desktop game ships **compiled** (the game by snakehead, the mods in the VM, one runtime). A game on CPython would need a second boundary between CPython objects and VM objects. So for games that take mods, "desktop builds ship compiled code" is settled: they do. For other desktop games it stays open.
 - **[Proposed]** During development a mod runs in CPython like game code, without the sandbox; the SDK's test command runs it in the VM against the shipped game.
 - **[Open]** When: after the 0.3 exports is the earliest that makes sense, since it needs the binding (section 9) and a compiled desktop build.
+
+### 9.2 Two hosts, one core source
+
+```
+              game code (the snakehead subset)
+           ┌──────────────┴──────────────┐
+   desktop: CPython                 other targets: compiled by snakehead
+   CPython binding                  snakehead binding
+           └──── bc/host.hpp (compile-time host) ────┘
+                 core (C++, no Python.h)
+```
+
+- **[Proposed] One core source, built once per host.** A compile-time header, `bc/host.hpp`, supplies:
+  - the object base (`PyObject` or `snakehead::Object`);
+  - the reference hooks (C4);
+  - the entry loop (C2).
+
+  The CPython product and the snakehead product are never the same binary. The core's algorithms are written once against `NodeData*` and these hooks; they are never templated per call site or duplicated.
+- A node's identity is its host object (consequence 2; nodes on the script heap, section 5).
+- The same game source runs on both hosts, so every public API must fit the subset (consequence 5), and both bindings come from one description (C7).
+
+### 9.4 What the engine's 0.2 core provides
+
+#### C1. Node data inside the host object, for both hosts
+
+- **[Decided]** (D1) A node's engine data (`NodeData`, `Node2DData`: transform, world cache, flags) sits inside the host object, for the CPython host as well. CPython objects do not move either, so this is step 0 gate 2's "inside" option, chosen for both.
+  - The core works on `NodeData*`; `host_of(data)` is a fixed offset.
+  - Two placements would mean two code paths for every tree algorithm.
+  - The layout stays behind inline accessors, as requires for plugins.
+- **Tree links are intrusive and live in `NodeData`:** `parent`, `first_child`, `next_sibling` (trivially destructible).
+  - **Collector cost:** with links in side tables, the root tracer would walk the whole tree at the start and again at the end of every mark, an O(nodes) pause twice per cycle. With intrusive links, only scene roots are roots, and the tree is marked incrementally like any object graph.
+  - **[Decided]** (D2) **As Unreal does with UObjects:** the links and every other script-heap reference a host class holds are declared fields of reference types (`HostRef`, `HostRefVec`, the intrusive link type), like `UPROPERTY` / `TObjectPtr`. The trace function is **generated from those declarations** by snakehead's stubgen (section 5.2 B3, option (b)), never written by hand, and an assignment through the reference type calls the write barrier (through `bc/host.hpp`), as Unreal 5.4's incremental reachability does. A raw pointer to a host object is not traced and is not allowed in the core (C4).
+  - This replaces the v1 rule "host classes hold no script-heap fields" (section 5.2 B3) for classes whose fields are all of the declared reference types; a host class with any other script-heap field is still left out by stubgen.
+- Other host references a node holds (`image`, `frames`, `hitbox`, `tint`, groups, the pool, its task group) are `HostRef` fields (C4), traced by the same function.
+- No node needs a finalizer.
+
+#### C2. The host interface: virtual calls, entries, errors
+
+- **Virtual dispatch:** a script override is a C++ override of the core class's virtual function. Override flags come from the compiler at registration (C3); the core skips nodes that override nothing.
+- **Host entries:** the core calls script code only inside an entry: a batch loop (`guarded_loop` under snakehead) or one call (`guarded_call`).
+- **What no core frame may hold between an entry and the script call:**
+  - a non-trivial destructor (locks, profiler scopes, iterators over containers);
+  - a half-updated invariant.
+
+  A tree walk is a flattened index list made before the batch, which tolerates add and kill during it.
+- **To verify in 0.2:** `longjmp` on Windows x64 can unwind through SEH and run destructors, where Linux skips them. Emscripten needs one longjmp mode across all translation units.
+- **Lifecycle callbacks are queued, not called synchronously.** `add_child` → ready, `kill` → `on_killed`, `Signal.emit`, `Future.set_result` and the like are recorded and drained from the frame loop. Then few API functions re-enter script code, and every one that does is marked `reenters` in the API description (C7). A missed mark stops the program in release builds ("a fault crossed a host function", snakehead).
+- **Errors from core functions:**
+  - **Faults:** a precondition broken (an index, a killed node used) is reported through the host: a Python exception on the desktop, `snakehead_host_fault` under snakehead. The function then returns.
+  - **User exceptions:** a function that can fail in a way a game handles declares it (`raises LoadError`). Both hosts raise it as a catchable exception. The API description separates the two, so an error is never catchable on the desktop and uncatchable when compiled.
+  - **Asynchronous failures** (a load that fails later) are made by a host hook, `make_error(kind, message)`, and stored in the Future (C6).
+- No C++ exceptions cross the interface. The functions scripts call are `noexcept`.
+
+#### C3. Class registration, with compiled classes as a fourth user
+
+- **Users:** the CPython binding, C++ plugins, snakehead-compiled classes, and later the mod VM (mods).
+- **A compiled class registers:**
+  - its name and parent, and its size;
+  - its descriptor (trace, finalize);
+  - its overrides;
+  - a **factory**: a scene file instantiates by name; a constructor can fault, so the factory runs under a host entry;
+  - its **properties**: typed get and set thunks, with a value representation for numbers, str, enums, node references and lists, and a barrier on set. The editor and scene files set properties by name;
+  - its **methods and signals by name** (section 9).
+- **Removing a class** (mods): the registry entry goes at once, but the descriptor (trace, finalize, vtable) stays until a full collection proves no instance is left.
+
+#### C4. Host references: one slot type, enumerable
+
+- **[Proposed]** The core stores a host object only in `HostRef` (one reference) or `HostRefVec` (many), never in a raw pointer. Their hooks come from `bc/host.hpp`:
+  - **CPython:** acquire and release are INCREF and DECREF, and the same enumeration serves `tp_traverse`.
+  - **snakehead:** acquire shades (the write barrier); release does nothing.
+- **What holds them:**
+  - scene roots;
+  - the frame queue (results posted for a later frame, also while paused);
+  - outboxes and merge-point queues;
+  - Pool free lists;
+  - Futures' results and stored exceptions;
+  - task inboxes (`task.send`);
+  - signal arguments queued for another domain;
+  - timers, due owners, groups and name tables;
+  - nodes out of the tree whose tasks are suspended.
+
+  Since every one is a `HostRef`, completeness is a property of the type, not of a list.
+- **The snakehead binding registers one root tracer** (`snakehead::add_root_tracer`). It visits the core's root holders; nodes are reached through C1's trace function.
+- **0.2 CI tests the enumeration** with a small host that has no Python: a "paranoid host" that, at a simulated collection, poisons every host object not enumerated. The core's tests run under it with AddressSanitizer. The CPython host never exercises the enumeration, so without this an omission would only show as a use after free in a compiled game.
+- **The idle point:** each frame the core calls the host once with no host frame live, after `submit` and before the next `input` stage. Paused and loading frames call it too. Under snakehead it runs `snakehead::collect_step()` (incremental, paced by allocation, lazy sweep).
+
+#### C5. Resources other threads read
+
+- An object a host class wraps (a texture, a sound, a font) is reference-counted in the core.
+- The host object's finalizer only drops its reference. In-flight draw lists and playing voices hold references of their own, so a collection at the idle point never frees what the render thread or the mixer still reads.
+
+#### C6. The scheduler and host coroutines
+
+defines a task as `{resume, destroy, state}` plus the wait it returned. holds the details. Proposed for both hosts:
+
+- **The core carries no script values.** `resume(task) -> waiting | done | failed | faulted`. The result or the exception of a wait lives in the typed host Future or Task object it waited on. Generated code reads `w.result()`, or raises, after the suspension.
+- **Typing in the subset:**
+  - A wait with a value is awaited: `x = await load_image(path)` in an `async def` (rev 7 decided `async def`), typed per awaitable.
+  - A generator's `yield` is for waits without a value (`yield seconds(1)`, `yield frames(1)`). `x = yield w` cannot be typed when waits differ, since a generator has one send type.
+  - `yield 0.5` (a bare number) and bare `yield` stay desktop-only, or become `yield seconds(0.5)` and `yield frames(1)`: an item consequence 5's list.
+- **What has that the protocol must keep:**
+  - **Throw:** `Task.throw(exc)`; a waiter gets the waited task's error at its suspension; `TaskCancelled` reaches waiters.
+  - **Nested bodies:** `await coro()` and `yield gen()` run inside the same task.
+  - **Inbox:** `task.send`.
+  - **Combinators:** `all_of`, `any_of` and `timeout` cancel their parts.
+- **Cancel is deferred** to a fixed point (the end of the tasks stage), never run inside `kill()`. Then `kill()` calls no script code, and a task cancelling itself or its owner mid-step is safe.
+- **Faults seen by waiters:** under snakehead a fault cannot be caught. **[Decided]** (D6) one rule for both hosts: a waiter whose task faulted gets `TaskFailed`, a user exception, at its suspension. On the desktop the original exception is its cause.
+- **The watchdog** (`TaskHung`, through `sys.monitoring`) is desktop development only. A compiled step that never yields is not preempted. A debug-build poll on loop back-edges is a later option.
+- **Mark-end cost:** the collector traces all live generators again at a mark's end. A dirty flag set on resume limits that to the tasks that ran.
+
+#### C7. One API description for both hosts
+
+- The public API is declared once: C++ headers of the core plus a description of each function and class:
+  - its Python types, including generics (`Future[T]`, `Signal`, `Channel[T]`, `Pool[T]`);
+  - `raises X`, `reenters`, `allocates`, `async`.
+- Both bindings are generated from it: the CPython types and functions, and the snakehead stub (`engine.pyi`, by `snakehead stubgen`).
+- **Checks:**
+  - mypy over the same games against the real package and against the stub;
+  - **behaviour parity:** the same games run on both hosts (desktop CPython, desktop compiled) with their recorded frames and output compared, as compares the two node implementations.
+- **[Decided]** (D4) The desktop Python API is generated from the description where it is a thin binding over the core; hand-written Python modules stay desktop-only and are listed.
+
+### 9.6 Order
+
+| when | core (0.2) | snakehead |
+|---|---|---|
+| now | `bc/host.hpp` as the contract; `HostRef` everywhere; intrusive links; queued lifecycle callbacks; the idle-point hook; the paranoid host in CI | S1 several modules; a mock core against `bc/host.hpp` |
+| core scheduler (0.2) | resume, cancel and Futures (C6) | S4: a prototype compiled task (cancel, throw, nested body) on the mock before C6 is frozen |
+| 0.3 | the C++ runtime (frame loop, scenes, input, audio, assets) | S5 to S7; export to the web, then Android |
+
+### 9.7 Decisions
+
+| | options | decision |
+|---|---|---|
+| **[Decided]** D1 where node data lives | inside the host object for both hosts / chosen per host | inside, for both hosts (C1) |
+| **[Decided]** D2 script-heap references in core node classes | hand-written trace and barrier on tree links / tree links in side tables traced as roots / as Unreal: declared reference fields, trace generated | **as Unreal** (C1): declared reference fields, trace function generated by stubgen, barrier in the reference type's assignment |
+| **[Decided]** D3 where the snakehead binding and the paranoid host live | the engine / the snakehead runtime | the engine (they depend on the core) |
+| **[Decided]** D4 the desktop Python API | generated where thin / hand-written and checked | generated where thin |
+| **[Decided]** D5 `in_thread` with a script function | run on the frame thread / rejected under snakehead / rejected on both hosts / a separate heap per thread | **a separate heap per thread**, plain data copied in and out, built with the mod VM; rejected at compile time until then |
+| **[Decided]** D6 a fault seen by a waiter | `TaskFailed` for both hosts / host-specific | `TaskFailed` for both hosts |
+| **[Proposed]** D7 the resume protocol | as in C6, prototyped first | as in C6 |
+
+### 9.8 Not in this design
+
+- Hot reload stays CPython-only.
+- Moving state between interpreted and compiled code (section 9, open).
+- The mod VM (section 9.1). One tension is noted: each mod's heap region needs its own roots, which C4's single root tracer does not yet split.
+- Compiling hot classes for desktop builds (open question 4).
 
 ## 10. Steps
 
