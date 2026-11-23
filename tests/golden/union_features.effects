@@ -1,0 +1,9 @@
+Node.__init__: realtime
+Node.describe: may fault; not realtime: line 22 allocates a str
+Node.value_text: may fault; not realtime: line 27 allocates a str
+Node.unlink: realtime
+show: not realtime: line 38 allocates a str
+kind: not realtime: line 46 allocates a str
+total: realtime
+first_word: not realtime: line 61 calls show, which allocates a str (line 38)
+main: may fault; not realtime: line 66 allocates a Node object (its field value is a int | str | None)

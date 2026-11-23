@@ -30,9 +30,10 @@ type ty =
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
 
-(* The fixed-width storage types (specification 3.3). u64 is not among them yet: its values
-   above 2**63 - 1 do not fit in an int. *)
-and fixed = I8 | I16 | I32 | I64 | U8 | U16 | U32 | F32 | F64
+(* The fixed-width storage types (specification 3.3). A u64 holds what an int can store into it
+   (0 to 2**63 - 1, or anything wrap_u64 and the host give it); reading one above 2**63 - 1,
+   which no int holds, is an OverflowError fault. *)
+and fixed = I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 | F32 | F64
 
 (* An Enum: its members in definition order, with their values (all ints or all strs). *)
 and enum_ = {
@@ -43,10 +44,16 @@ and enum_ = {
   ekind : ekind;
   emod : string;  (** the C++ module defining it *)
   mutable emethods : (string * func) list;  (** its methods: functions taking the member first *)
+  mutable ealiases : (string * int) list;  (** a name with the value of an earlier member: that member *)
+  mutable estatics : string list;  (** its static and class methods (functions without the member) *)
+  mutable eprops : string list;  (** its properties (methods read as attributes) *)
+  mutable estr : func option;  (** its __str__ *)
+  mutable erepr : func option;  (** its __repr__ *)
 }
 
-(** Enum; IntEnum and StrEnum, whose members are also ints or strs (their values) *)
-and ekind = EPlain | EIntEnum | EStrEnum
+(** Enum; IntEnum and StrEnum, whose members are also ints or strs (their values); Flag and
+    IntFlag, whose values combine with | & ^ ~ (an IntFlag's are ints too) *)
+and ekind = EPlain | EIntEnum | EStrEnum | EFlag | EIntFlag
 
 and evalue = EInt of int64 | EStr of string
 
@@ -68,6 +75,14 @@ and cls = {
   mutable compared : bool;  (** a dataclass compared with ==: needs eq_() *)
   mutable host_export : bool;
   mutable cmod : string;  (** the C++ module defining it; empty for built-in and host classes *)
+  mutable two_phase : bool;
+      (** made in two phases (specification 4.2): allocated, then its __init__ (init_) runs, which
+          may raise; or a subclass calls its __init__ late, or with arguments that use self *)
+  mutable tparams : Syntax.Ast.type_param list;  (** a generic class's type parameters (class Box[T]) *)
+  mutable targs : ty list;  (** an instance of a generic class (Box[int]): its type arguments *)
+  mutable origin : cls option;
+      (** an instance: the generic class, whose fields and methods (in its type parameters) it
+          has; the instance's own lists stay empty *)
 }
 
 and field = {
@@ -104,6 +119,9 @@ and var = {
   vty : ty;
   vid : int;
   mutable raw : bool;  (** a range()-proven counter: std::int64_t *)
+  mutable boxed : bool;
+      (** shared with a closure that assigns it (nonlocal), or reads it after it changes: it
+          lives in a heap cell (snakehead::Cell) the function and its closures share *)
   mutable cname_ : string;  (** its C++ name *)
 }
 
@@ -169,6 +187,9 @@ and edesc =
   | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
   | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
   | FuncRef of func  (** a module function as a value *)
+  | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
+  | BoundMethod of expr * meth  (** obj.method as a value: the object is read now *)
+  | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError fault if None by now *)
   | CallValue of expr * expr list  (** a call of a function value: the callee first, then the arguments *)
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
@@ -186,6 +207,7 @@ and callee =
   | Func of func
   | Generic of func * ty list  (** a generic function, with its type arguments in order *)
   | Method of meth  (** the receiver is the first argument *)
+  | GenericMethod of meth * ty list  (** a generic method, with its type arguments in order *)
   | Ctor of cls
   | Builtin of builtin
 
@@ -332,6 +354,7 @@ let rec ty_name = function
   | TNone -> "None"
   | TList t -> "list[" ^ ty_name t ^ "]"
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
+  | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
   | TClass c -> c.cname
   | TOptional t -> ty_name t ^ " | None"
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
@@ -347,11 +370,11 @@ let rec ty_name = function
 
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
-  | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | F32 -> "f32" | F64 -> "f64"
+  | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | U64 -> "u64" | F32 -> "f32" | F64 -> "f64"
 
 let fixed_of_name = function
   | "i8" -> Some I8 | "i16" -> Some I16 | "i32" -> Some I32 | "i64" -> Some I64
-  | "u8" -> Some U8 | "u16" -> Some U16 | "u32" -> Some U32 | "f32" -> Some F32 | "f64" -> Some F64
+  | "u8" -> Some U8 | "u16" -> Some U16 | "u32" -> Some U32 | "u64" -> Some U64 | "f32" -> Some F32 | "f64" -> Some F64
   | _ -> None
 
 let fixed_is_float = function F32 | F64 -> true | _ -> false
@@ -361,6 +384,7 @@ let fixed_range = function
   | I8 -> (-128L, 127L) | I16 -> (-32768L, 32767L) | I32 -> (-2147483648L, 2147483647L)
   | I64 -> (Int64.min_int, Int64.max_int)
   | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, 4294967295L)
+  | U64 -> (0L, Int64.max_int)   (* what an int can store; more only through wrap_u64 or the host *)
   | F32 | F64 -> (0L, 0L)
 
 (* What a fixed-width value reads as. *)
@@ -380,8 +404,13 @@ let rec equal_ty a b =
   | TFunc _, _ | _, TFunc _ -> false
   | _ -> a = b
 
+(* The checker's cache of instances of generic classes (Box[int]): Hir cannot see it, the
+   checker sets this. *)
+let instantiate_hook : (cls -> ty list -> cls) ref = ref (fun c _ -> c)
+
 (* A type with [f] applied to the types directly inside it. *)
 let map_ty f = function
+  | TClass ({ origin = Some g; targs; _ }) -> TClass (!instantiate_hook g (List.map f targs))
   | TList t -> TList (f t)
   | TSet t -> TSet (f t)
   | TOptional t -> TOptional (f t)
@@ -394,6 +423,7 @@ let map_ty f = function
 
 let rec mentions_var n = function
   | TVar m -> m = n
+  | TClass c -> List.exists (mentions_var n) c.targs
   | TList t | TSet t | TOptional t | TIter t -> mentions_var n t
   | TDict (a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -402,26 +432,57 @@ let rec mentions_var n = function
 
 let rec has_type_var = function
   | TVar _ -> true
+  | TClass c -> List.exists has_type_var c.targs
   | TList t | TSet t | TOptional t | TIter t -> has_type_var t
   | TDict (a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
   | _ -> false
 
+let is_flag (en : enum_) = en.ekind = EFlag || en.ekind = EIntFlag
+
+(* The members a Flag iterates and counts: those of one bit (others name combinations). *)
+let canonical_members (en : enum_) =
+  if not (is_flag en) then en.members
+  else List.filter (fun (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) en.members
+
 let is_value_ty = function
   | TInt | TFloat | TBool | TEnum _ | TFixed _ -> true
   | TClass c -> c.value
   | _ -> false
 
+(* A class as its definition: an instance of a generic class (Box[int]) is the generic class
+   (Box[T]), whose fields and methods it has. *)
+let generic_of c = match c.origin with Some g -> g | None -> c
+
 let rec find_method c name =
+  let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
   | None -> ( match c.base with Some b -> find_method b name | None -> None)
 
 let rec find_field c name =
+  let c = generic_of c in
   match List.find_opt (fun f -> f.fname = name) c.fields with
   | Some f -> Some f
   | None -> ( match c.base with Some b -> find_field b name | None -> None)
+
+(* What runs when an object of [c] is made: its __init__, or a dataclass's __post_init__ (the
+   generated __init__ calls it). *)
+let ctor_meth c =
+  match find_method c "__init__" with Some m -> Some m | None -> find_method c "__post_init__"
+
+(* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
+   its type parameters replaced by the instance's type arguments. *)
+let rec member_ty (c : cls) (t : ty) =
+  match c.origin with
+  | None -> t
+  | Some g -> (
+    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
+    match t with
+    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+    | TClass d when d == g -> TClass (!instantiate_hook g c.targs)   (* Box[T] in Box's own members *)
+    | t -> map_ty (member_ty c) t)
 
 let mk e ty loc = { e; ty; loc }
 
@@ -445,7 +506,8 @@ let exprs_of_stmt (s : stmt) =
 let sub_exprs (x : expr) =
   match x.e with
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
-  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _) -> [ y ]
+  | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
+  | BoundMethod (y, _) | NotNone y -> [ y ]
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps

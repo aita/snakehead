@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file union_features.cppm union_features.py
+123 14 class Node:
+129 15 def __init__(self, name: str) -> None:
+136 20 def describe(self) -> str:
+138 21 if self.next is not None:
+139 22 return self.name + "->" + self.next.name
+141 23 return self.name + "->end"
+145 25 def value_text(self) -> str:
+147 26 if isinstance(self.value, int):
+148 27 return "int " + str(self.value + 1)
+149 28 elif isinstance(self.value, str):
+150 29 return "str " + self.value.upper()
+152 30 return "nothing"
+156 32 def unlink(self) -> None:
+158 33 self.next = None
+171 36 def show(x: int | str) -> str:
+173 37 if isinstance(x, int):
+174 38 return "number " + str(x)
+176 39 return "text " + x
+180 42 def kind(x: int | str | float | None) -> str:
+182 43 if x is None:
+183 44 return "none"
+185 45 if isinstance(x, (int, float)):
+186 46 return "numeric " + str(x)
+188 47 return show(x)
+192 50 def total(xs: list[int | str]) -> int:
+194 51 t = 0
+195 52 for x in xs:
+196 53 if isinstance(x, int):
+197 54 t += x
+200 55 return t
+204 58 def first_word(n: Node) -> str:
+206 59 v = n.value
+207 60 if v is not None:
+208 61 return show(v)
+210 62 return "-"
+214 65 def main() -> None:
+216 66 a = Node("a")
+217 67 b = Node("b")
+218 68 print(a.describe(), b.describe())
+219 69 a.next = b
+220 70 print(a.describe())
+221 71 a.value = 41
+223 72 b.value = "hi"
+225 73 print(a.value_text(), b.value_text(), Node("c").value_text())
+226 74 if a.next is not None and a.next.value is not None:
+227 75 print("next has", a.next.value)
+229 76 print(first_word(a), first_word(b), first_word(Node("z")))
+230 77 print(kind(3), kind(2.5), kind("s"), kind(None))
+234 78 mixed: list[int | str] = [1, "two", 3]
+240 79 print(mixed, total(mixed))
+241 80 maybe: list[int | None] = [None, 4]
+245 81 print(maybe, {"k": mixed})
+247 82 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
+249 83 tags[2] = Color.BLUE
+250 84 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
+255 85 seen: set[str | int | None] = {1, "a", None}
+264 86 seen.add(1)
+265 87 seen.add("b")
+266 88 print(len(seen), None in seen, "a" in seen, 2 in seen)
+270 89 if a.next is not None:
+271 90 a.unlink()
+272 91 print(a.next.name)

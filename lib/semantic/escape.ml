@@ -44,7 +44,7 @@ let get k i = match Hashtbl.find_opt summaries k with Some a when i < Array.leng
 let rec arg_escapes callee i =
   match callee with
   | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (func_key f) i
-  | Method m ->
+  | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (meth_key m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor c -> (
     match find_method c "__init__" with
@@ -79,7 +79,7 @@ let rec flows (e : expr) : value list =
   | Call (Ctor c, _, _) when not c.value -> [ A (e.loc.line, e.loc.col) ]
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
-  | ToUnion (_, x) | UnionGet (x, _) -> flows x
+  | ToUnion (_, x) | UnionGet (x, _) | NotNone x -> flows x
   | _ -> []
 
 let analyse (body : stmt list) : body_result =
@@ -103,11 +103,12 @@ let analyse (body : stmt list) : body_result =
          List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args
        | _ ->
          let name = match callee with
-           | Func f | Generic (f, _) -> f.name | Method m -> m.mcls.cname ^ "." ^ m.mname | Ctor c -> c.cname ^ "()"
+           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname | Ctor c -> c.cname ^ "()"
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
      | CallValue (_, xs) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
+     | BoundMethod (x, _) -> esc_e (at "kept by a bound method" e.loc) x
      | Closure f ->
        List.iter (fun (v : var) -> mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;
        if f.captures_self <> None then mark S (at "captured by a closure" e.loc)
@@ -118,6 +119,7 @@ let analyse (body : stmt list) : body_result =
   in
   let rec st loop (s : stmt) =
     (match s.s with
+     | Assign (v, x) when v.boxed -> esc_e (at "stored in a variable a closure shares" s.sloc) x
      | Assign (v, x) -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
      | Return (Some x) -> esc_e (at "returned" s.sloc) x
      | Yield x -> esc_e (at "yielded" s.sloc) x
@@ -170,7 +172,7 @@ let reaches (r : body_result) (v : value) =
 
 let rec field_size (t : ty) = match t with TClass c when c.value -> fields_size c | _ -> 8
 and fields_size (c : cls) =
-  List.fold_left (fun acc (f : field) -> acc + field_size f.fty) 0 c.fields
+  List.fold_left (fun acc (f : field) -> acc + field_size (member_ty c f.fty)) 0 (generic_of c).fields
   + match c.base with Some b -> fields_size b | None -> 0
 
 let object_size (c : cls) =
@@ -194,9 +196,14 @@ let class_problem (c : cls) =
   if List.exists (fun (k : cls) -> k.chost <> None) all then Some "a host class, or derived from one"
   else if List.exists (fun (k : cls) -> k.cbuiltin) all then Some "an exception"
   else
-    match List.concat_map (fun (k : cls) -> k.fields) all |> List.find_opt (fun (f : field) -> not (frame_field f.fty)) with
-    | Some f -> Some (Printf.sprintf "its field %s is a %s" f.fname (ty_name f.fty))
-    | None -> ( match find_method c "__init__" with Some m when self_escapes m -> Some "its __init__ keeps self" | _ -> None)
+    (* an instance of a generic class: its fields in its type arguments *)
+    let fields = List.concat_map (fun (k : cls) -> List.map (fun (f : field) -> (f, member_ty k f.fty)) (generic_of k).fields) all in
+    match List.find_opt (fun (_, t) -> not (frame_field t)) fields with
+    | Some (f, t) -> Some (Printf.sprintf "its field %s is a %s" f.fname (ty_name t))
+    | None -> (
+      match ctor_meth c with
+      | Some m when self_escapes m -> Some (Printf.sprintf "its %s keeps self" m.mname)
+      | _ -> None)
 
 (* -- the analysis ----------------------------------------------------------------- *)
 

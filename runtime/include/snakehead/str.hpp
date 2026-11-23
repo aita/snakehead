@@ -11,6 +11,7 @@
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #endif
 
 #include "core.hpp"
@@ -376,6 +377,21 @@ std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
 inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+// a union key: its member's (None's for std::monostate); members of different types differ
+inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
+inline bool key_equal(std::monostate, std::monostate) { return true; }
+template <class... Ts>
+std::uint64_t hash_key(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::uint64_t { return hash_key(x); }, v) ^ v.index();
+}
+template <class... Ts>
+bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+{
+    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+        return key_equal(x, *std::get_if<std::decay_t<decltype(x)>>(&b));
+    }, a);
+}
 
 // A float: -0.0 and 0.0 are one key, hashed alike. A nan equals nothing, and CPython finds
 // one only as the same float object, which compiled code cannot tell: check_key faults.
@@ -470,12 +486,65 @@ std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
 
+// A Flag value's name: a member's (the first with that value), or the names of the one-bit
+// members it has in the order of their bits, joined by |, with the bits no member has as a
+// number (an IntFlag's); empty when it has no member's bit.
+inline std::string flag_name(std::int64_t v, const std::int64_t* values, const char* const* names, int n)
+{
+    for (int i = 0; i < n; i++)
+        if (values[i] == v)
+            return names[i];
+    std::string out;
+    std::int64_t rest = v;
+    for (int bit = 0; bit < 63; bit++) {
+        std::int64_t b = std::int64_t{1} << bit;
+        if ((v & b) == 0)
+            continue;
+        for (int i = 0; i < n; i++)
+            if (values[i] == b) {
+                out += out.empty() ? "" : "|";
+                out += names[i];
+                rest &= ~b;
+                break;
+            }
+    }
+    if (rest == v)
+        return "";
+    if (rest != 0)
+        out += "|" + std::to_string(rest);
+    return out;
+}
+
+// ~ of an IntFlag value: its bits flipped up to the highest of its members' and its own.
+inline std::int64_t flag_invert(std::int64_t v, std::int64_t mask)
+{
+    std::int64_t top = mask > v ? mask : v;
+    std::int64_t all = 0;
+    while (all < top)
+        all = (all << 1) | 1;
+    return all ^ v;
+}
+
 // An element as a container shows it: strs by repr, everything else as print does.
 inline std::string repr_text(const str& s) { return repr(s).text(); }
+// a union element: its member's (an Enum's found next to it)
+template <class... Ts>
+std::string repr_text(const std::variant<Ts...>& v);
 template <class T>
 std::string repr_text(const T& v)
 {
     return to_text(v);
+}
+
+template <class... Ts>
+std::string repr_text(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
 }
 
 template <class A, class B>

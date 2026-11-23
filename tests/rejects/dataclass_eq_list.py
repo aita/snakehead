@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Bag:
-    items: list[int]
+    items: set[int]
 
 
 def f(a: Bag, b: Bag) -> bool:

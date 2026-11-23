@@ -550,6 +550,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::ValueError: return "ValueError";
     case FaultKind::RuntimeError: return "RuntimeError";
     case FaultKind::TypeError: return "TypeError";
+    case FaultKind::AttributeError: return "AttributeError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
@@ -1225,7 +1226,7 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
 {
     snakehead::Context& c = snakehead::ctx();
     c.host_fault_kind = snakehead::FaultKind::RuntimeError;
-    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::TypeError); k++)
+    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::AttributeError); k++)
         if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
             c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
     snakehead::host_text.assign(text, size);

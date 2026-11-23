@@ -285,6 +285,13 @@ let rec decl o ind = function
   | DStruct (comment, name, base, members, src) ->
     List.iter (fun l -> line o ind (comment_line l)) comment;
     record o src;
+    (* a template: "template <class T> Name", its head on a line of its own *)
+    let name =
+      if String.starts_with ~prefix:"template <" name then begin
+        let k = String.index name '>' in
+        line o ind (String.sub name 0 (k + 1));
+        String.trim (String.sub name (k + 1) (String.length name - k - 1))
+      end else name in
     line o ind ("struct " ^ name ^ (match base with Some b -> " : " ^ b | None -> "") ^ " {");
     List.iter (function
         | MField (t, n, i) -> line o (ind + 1) (t ^ " " ^ n ^ init_text i ^ ";")

@@ -119,6 +119,7 @@ and classdef = {
   keywords : keyword list;
   cbody : stmt list;
   cdecorators : expr list;
+  ctype_params : type_param list;  (** class Box[T] *)
 }
 
 and withitem = { context_expr : expr; optional_vars : expr option }

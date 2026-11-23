@@ -1,4 +1,4 @@
-# error: 8:20: i is assigned more than once (or in a loop): a closure can read only a variable assigned once
+# error: 8:20: i is assigned by a for loop: a closure sharing it is not supported yet
 from collections.abc import Callable
 
 

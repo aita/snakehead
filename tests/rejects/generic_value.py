@@ -1,4 +1,4 @@
-# error: 10:31: the generic function ident can only be called here: as a value it is not supported yet
+# error: 10:9: the generic function ident needs a function type here
 from collections.abc import Callable
 
 
@@ -7,5 +7,6 @@ def ident[T](x: T) -> T:
 
 
 def main() -> None:
-    f: Callable[[int], int] = ident
-    print(f(1))
+    f = ident
+    g: Callable[[int], int] = f
+    print(g(1))

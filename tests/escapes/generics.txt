@@ -1,0 +1,8 @@
+generics.py:35:9 Hit: frame
+generics.py:37:9 Hit: heap (it escapes: passed to same, which keeps it at line 38)
+generics.py:40:14 Hit: heap (it escapes: passed to keep_all, which keeps it at line 40)
+generics.py:41:11 Box: frame
+generics.py:42:30 Hit: heap (it escapes: passed to Box.peek, which keeps it at line 42)
+generics.py:43:14 Hit: heap (it escapes: passed to Box.hold, which keeps it at line 43)
+generics.py:44:9 Hit: heap (it escapes: captured by a closure at line 45)
+generics.py:48:13 Hit: heap (it escapes: passed to a function value at line 48)

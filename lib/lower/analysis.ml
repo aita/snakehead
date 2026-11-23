@@ -24,7 +24,7 @@ let rec callee_level = function
   | Builtin _ -> Pure
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
   | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
-  | Method m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
+  | Method m | GenericMethod (m, _) -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
   | Ctor c -> (
     match find_method c "__init__" with
     | Some m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
@@ -96,7 +96,7 @@ let rec stable (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
   | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
   | Operator (_, _, m, a, b) -> callee_level (Method m) = Pure && stable a && stable b
-  | Call (c, xs, _) -> (match c with Ctor cl -> cl.value | Method m -> m.mcls.value | _ -> false)
+  | Call (c, xs, _) -> (match c with Ctor cl -> cl.value | Method m | GenericMethod (m, _) -> m.mcls.value | _ -> false)
                        && callee_level c = Pure && List.for_all stable xs
   | IfExp (a, b, c) -> stable a && stable b && stable c
   | _ -> false
@@ -114,7 +114,7 @@ let rec has_raising_call (e : expr) =
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
-  | CallValue (c, xs) -> any (c :: xs)
+  | CallValue (c, xs) -> Semantic.Effects.value_raises c.ty <> [] || any (c :: xs)
   | Comp (b, _) -> any (Hir.block_exprs b)
   | _ -> false
 
@@ -144,6 +144,7 @@ let rec vars_in_expr acc (e : expr) =
   | IfExp (a, b, c) -> List.fold_left vars_in_expr acc [ a; b; c ]
   | Format parts -> List.fold_left (fun acc p -> match p with FLit _ -> acc | FValue x | FFixed (x, _) -> vars_in_expr acc x) acc parts
   | CallValue (c, xs) -> List.fold_left vars_in_expr acc (c :: xs)
+  | BoundMethod (x, _) | NotNone x -> vars_in_expr acc x
   | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
   | _ -> acc
 

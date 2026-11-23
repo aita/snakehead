@@ -59,6 +59,7 @@ enum class FaultKind : std::uint8_t {
     ValueError,
     RuntimeError,   // a dict changed size during iteration
     TypeError,      // ord() of a string whose length is not 1
+    AttributeError, // a field tested `is not None` that is None again where it is read
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
@@ -1085,6 +1086,24 @@ private:
     alignas(T) unsigned char storage_[sizeof(T)];
 };
 
+// A u64 read as an int: one above 2**63 - 1 (stored by wrap_u64 or the host) does not fit in an
+// int, an OverflowError fault where it is read.
+SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
+{
+    if (v > 0x7fffffffffffffffULL) [[unlikely]]
+        fault(FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int");
+    return static_cast<std::int64_t>(v);
+}
+
+// Two-phase construction (specification 4.2): a class whose __init__ may raise is allocated
+// first and then its init_ runs; the caller checks snakehead::raised() after, as for any call.
+template <class T, class... A>
+SNAKEHEAD_INLINE T* init(T* object, A&&... args)
+{
+    object->init_(std::forward<A>(args)...);
+    return object;
+}
+
 // -- function values ----------------------------------------------------------------------
 //
 // A Callable is a snakehead::fn<R(A...)>: one pointer to a heap object that holds the callable
@@ -1110,6 +1129,78 @@ struct FnImpl final : FnObject<R, A...> {
 template <class F, class R, class... A>
 const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, sizeof(FnImpl<F, R, A...>),
                                                 &trace_object<FnImpl<F, R, A...>>};
+
+// A local variable a closure shares with its function (one that a closure assigns, by
+// `nonlocal`, or reads after it changes): a heap cell, made once per call, that both refer to.
+template <class T>
+struct Cell final : Object {
+    static const Descriptor descriptor;
+    T value{};
+    void trace_fields(Tracer& t) const { trace(t, value); }
+};
+
+template <class T>
+const Descriptor Cell<T>::descriptor{"cell", nullptr, sizeof(Cell<T>), &trace_object<Cell<T>>};
+
+// obj.method as a value: the object, read when the value is made, and the method, called
+// through its pointer (virtually, as Python looks it up on the object). A frozen value
+// dataclass is copied.
+template <class T, class R, class... A>
+struct BoundMethod {
+    T* self;
+    R (T::*method)(A...);
+    R operator()(A... a) const { return (self->*method)(a...); }
+    void trace_fields(Tracer& t) const { trace(t, self); }
+};
+
+template <class T, class R, class... A>
+struct BoundValueMethod {
+    T self;
+    R (T::*method)(A...) const;
+    R operator()(A... a) const { return (self.*method)(a...); }
+    void trace_fields(Tracer& t) const { trace(t, self); }
+};
+
+template <class O, class T, class R, class... A>
+BoundMethod<T, R, A...> bind_method(O* self, R (T::*method)(A...))
+{
+    return {self, method};
+}
+
+template <class T, class R, class... A>
+BoundValueMethod<T, R, A...> bind_method(const T& self, R (T::*method)(A...) const)
+{
+    return {self, method};
+}
+
+// A union value narrowed to some of its members (by isinstance() or `is None`) as the union of
+// those members: the member it holds, which a narrowing proved is among them.
+template <class T, class V>
+struct variant_has;
+template <class T, class... Ts>
+struct variant_has<T, std::variant<Ts...>> : std::bool_constant<(std::is_same_v<T, Ts> || ...)> {};
+
+template <class Target, class... Ts>
+Target union_cast(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> Target {
+        using X = std::decay_t<decltype(x)>;
+        if constexpr (variant_has<X, Target>::value)
+            return Target{std::in_place_type<X>, x};
+        else
+            fault(FaultKind::TypeError, "a union holds a member its narrowing ruled out");
+    }, v);
+}
+
+// A field narrowed by isinstance(): the member it holds, read again where it is used. A call
+// since the test may have stored another member (Python's typing does not see it): a fault.
+template <std::size_t K, class... Ts>
+SNAKEHEAD_INLINE const auto& narrowed_member(const std::variant<Ts...>& v)
+{
+    if (v.index() != K) [[unlikely]]
+        fault(FaultKind::TypeError, "a field narrowed by isinstance() holds another type where it is read");
+    return *std::get_if<K>(&v);
+}
 
 template <class Sig>
 class fn;
@@ -1166,6 +1257,21 @@ public:
 private:
     T* p_ = nullptr;
 };
+
+// A field narrowed by `is not None`, read again where it is used: None by then (a call since
+// the test stored it) is an AttributeError fault, as CPython's attribute access of None.
+template <class T>
+SNAKEHEAD_INLINE T* not_none(T* p)
+{
+    if (p == nullptr) [[unlikely]]
+        fault(FaultKind::AttributeError, "'NoneType' object has no attribute (a field tested not None is None again)");
+    return p;
+}
+template <class T>
+SNAKEHEAD_INLINE T* not_none(const member<T>& p)
+{
+    return not_none(static_cast<T*>(p));
+}
 
 // A vector of references into the script heap, as a field of a host class (specification
 // 5.2 B3; the core's child lists, a group's members): its elements live in a block on the

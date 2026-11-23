@@ -123,8 +123,12 @@ let rec stmt (s : stmt) =
              f.type_params) ]))
   | ClassDef c ->
     n "ClassDef"
-      [ ("name", text c.cname); ("bases", list expr c.bases); ("keywords", list keyword c.keywords);
-        ("body", body c.cbody); ("decorator_list", list expr c.cdecorators) ]
+      ([ ("name", text c.cname); ("bases", list expr c.bases); ("keywords", list keyword c.keywords);
+         ("body", body c.cbody); ("decorator_list", list expr c.cdecorators) ]
+       @ (if c.ctype_params = [] then []
+         else [ ("type_params", list (fun (t : type_param) ->
+             node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
+             c.ctype_params) ]))
   | Return v -> n "Return" [ ("value", opt expr v) ]
   | Delete ts -> n "Delete" [ ("targets", list expr ts) ]
   | Assign (ts, v) -> n "Assign" [ ("targets", list expr ts); ("value", expr v) ]

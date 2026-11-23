@@ -26,8 +26,11 @@ let rec expr (set : S.t) (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> go a; go b
   | IfExp (a, b, c) -> go a; go b; go c
   | Format parts -> List.iter (function FLit _ -> () | FValue x | FFixed (x, _) -> go x) parts
-  | Closure f -> List.iter (fun (v : var) -> go (mk (Local v) v.vty e.loc)) f.captures   (* read when it is made *)
-  | FuncRef _ -> ()
+  | Closure f ->
+    (* read when it is made; a nested function calling itself reads its own cell later *)
+    List.iter (fun (v : var) -> if not (v.boxed && v.vname = f.name) then go (mk (Local v) v.vty e.loc)) f.captures
+  | FuncRef _ | GenericRef _ -> ()
+  | BoundMethod (x, _) | NotNone x -> go x
   | CallValue (c, xs) -> go c; List.iter go xs
   | Comp (b, _) -> ignore (!block_ref (Some set) b)
 

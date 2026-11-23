@@ -1,4 +1,4 @@
-# error: 9:5: __post_init__ in a dataclass is not supported yet
+# error: 9:5: __post_init__ must be `def __post_init__(self) -> None`
 from dataclasses import dataclass
 
 
@@ -6,5 +6,5 @@ from dataclasses import dataclass
 class P:
     x: int
 
-    def __post_init__(self) -> None:
-        print("made")
+    def __post_init__(self, y: int) -> None:
+        pass

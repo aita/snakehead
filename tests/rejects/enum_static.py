@@ -1,4 +1,4 @@
-# error: 8:5: an Enum's method takes self first (static and class methods are not supported yet)
+# error: 8:5: an Enum's method takes self first
 from enum import Enum
 
 

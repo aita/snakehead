@@ -67,7 +67,7 @@ struct Labelled : Square {
     Labelled(double size, snakehead::str label) : Square(size), label(label) {}
 
     // L32: def __str__(self) -> str:
-    snakehead::str str____() { return "<" + label + ">"; }
+    snakehead::str str_() { return "<" + label + ">"; }
 
     // L35: def __repr__(self) -> str:
     snakehead::str repr_() { return "Labelled(" + snakehead::repr(label) + ")"; }
@@ -130,7 +130,7 @@ struct Segment : snakehead::Object {
     }
 
     // L51: def __str__(self) -> str:
-    snakehead::str str____() { return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y); }
+    snakehead::str str_() { return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -200,15 +200,14 @@ void main()
     Square* s = square_obj.make(3.0);
     snakehead::print(s->describe(), s->area());
     Labelled* lab = snakehead::make<Labelled>(2.0, "box");
-    snakehead::print(lab->describe(), lab->area(), lab->str____(), lab->str____(),
-                 snakehead::str(repr_text(lab)),
-                 snakehead::format("[", lab->str____(), "] ", snakehead::str(repr_text(lab))),
+    snakehead::print(lab->describe(), lab->area(), lab->str_(), lab->str_(), snakehead::str(repr_text(lab)),
+                 snakehead::format("[", lab->str_(), "] ", snakehead::str(repr_text(lab))),
                  snakehead::list<Labelled*>{lab});
     auto [p, q] = std::pair<Point*, Point*>{snakehead::make<Point>(1, 2), snakehead::make<Point>(1, 2)};
     snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(point_obj.make(2, 1)), p);
     Segment* seg = snakehead::make<Segment>(p, snakehead::make<Point>(3, 4), 1.0);
     Segment* other = segment_obj.make(snakehead::make<Point>(1, 2), snakehead::make<Point>(3, 4), 1.0);
-    snakehead::print(seg->eq_(other), !seg->eq_(segment_obj_1.make(p, p, 1.0)), seg->str____(),
+    snakehead::print(seg->eq_(other), !seg->eq_(segment_obj_1.make(p, p, 1.0)), seg->str_(),
                  snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
     Segment* nan_seg = segment_obj_2.make(p, q, snakehead::parse_float("nan"));
     snakehead::print(nan_seg->eq_(nan_seg),

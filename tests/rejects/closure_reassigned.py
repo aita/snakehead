@@ -1,11 +1,10 @@
-# error: 8:5: n is assigned more than once (or in a loop): a closure can read only a variable assigned once
+# error: 8:9: a closure sharing the parameter n, which is assigned, is not supported yet
 from collections.abc import Callable
 
 
-def f() -> Callable[[], int]:
-    n = 1
-
-    def g() -> int:
+def counter(n: int) -> Callable[[], int]:
+    def bump() -> int:
+        nonlocal n
+        n += 1
         return n
-    n = 2
-    return g
+    return bump

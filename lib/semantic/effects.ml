@@ -16,16 +16,37 @@ let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
+(* What a call of a function value may raise flows through its type: each function type the
+   program makes values of (closures, functions, bound methods) with the user exceptions those
+   values may raise, a fixed point with the rest. A call of a value of type t may raise what
+   any value of t may: the type is all the call knows of the value. Type parameters match any
+   type (a generic function calls whatever it is passed). *)
+let fn_raises : (ty * cls list) list ref = ref []
+
+let rec ty_match a b =
+  match (a, b) with
+  | TVar _, _ | _, TVar _ -> true
+  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> ty_match x y
+  | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
+  | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
+  | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
+  | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
+  | _ -> equal_ty a b
+
+let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
+
 let rec callee_raises = function
   | Func f | Generic (f, _) -> f.raises
   | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
-  | Ctor c -> ( match find_method c "__init__" with Some m -> m.mraises | None -> [])
+  | GenericMethod (m, _) -> m.mraises   (* never virtual *)
+  | Ctor c -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   | Builtin _ -> []
 
 let callee_faults = function
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
-  | Ctor c -> ( match find_method c "__init__" with Some m -> m.mfaults | None -> false)
+  | GenericMethod (m, _) -> m.mfaults
+  | Ctor c -> ( match ctor_meth c with Some m -> m.mfaults | None -> false)
   | Builtin (ParseInt | FloatToInt | MathSqrt | Ord | Chr | ParseFloat | DelItem | EnumOf _ | EnumNamed _ | AssertFail) -> true
   | Builtin (BMethod (_, _, faults)) -> faults
   | Builtin (StoreFixed k) -> k <> I64 && k <> F64   (* out of range: OverflowError *)
@@ -47,7 +68,8 @@ let rec expr_raises (e : expr) =
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
   | IfExp (a, b, c) -> sub [ a; b; c ]
   | Format parts -> sub (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
-  | CallValue (c, xs) -> sub (c :: xs)   (* a function value raises no user exception (checked) *)
+  | CallValue (c, xs) -> union (sub (c :: xs)) (value_raises c.ty)
+  | BoundMethod (x, _) | NotNone x -> expr_raises x
   | Comp (b, _) -> !block_raises_ref b
   | _ -> []
 
@@ -66,9 +88,12 @@ let rec expr_faults (e : expr) =
   | Call (c, xs, _) -> callee_faults c || any xs
   | Index _ -> true
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true
+  | Arith (_, { ty = TVar _; _ }, _) -> true   (* a constrained type parameter's: as an int, it can overflow *)
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> x.ty = TInt || expr_faults x
+  | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
+  | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
   | Field (x, _, _) | Not x | ToFloat x | Widen x | ToUnion (_, x) | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> expr_faults x
   | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> any xs
   | Arith (_, a, b) | Compare (_, a, b) -> any [ a; b ]
@@ -76,6 +101,8 @@ let rec expr_faults (e : expr) =
   | IfExp (a, b, c) -> any [ a; b; c ]
   | Format parts -> any (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts)
   | CallValue _ -> true   (* whatever function it holds may fault *)
+  | BoundMethod (x, _) -> expr_faults x
+  | NotNone _ -> true   (* None again: AttributeError *)
   | Comp (b, _) -> !block_faults_ref b
   | _ -> false
 
@@ -91,7 +118,7 @@ let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin (DictSet | DelItem), _, _) -> true
    | Call (Builtin (BMethod (_, true, _)), { ty = TDict _; _ } :: _, _) -> true
-   | Call ((Func _ | Generic _ | Method _ | Ctor _), _, _) | Operator _ -> true
+   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | Operator _ -> true
    | _ -> false)
   || List.exists writes_dict_expr (sub_exprs x)
 
@@ -220,12 +247,12 @@ let rec expr_unsafe (e : expr) : unsafe option =
       | Func { extern = Some _; fsig = { ret = TStr; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
       | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
-      | Method m -> meth_unsafe e.loc m
+      | Method m | GenericMethod (m, _) -> meth_unsafe e.loc m
       | Ctor c when not c.value && not (Escape.is_frame e.loc) ->
         here (Some (match Escape.heap_reason e.loc with
             | Some why -> Printf.sprintf "allocates a %s object (%s)" c.cname why
             | None -> Printf.sprintf "allocates a %s object" c.cname))
-      | Ctor c -> Option.bind (find_method c "__init__") (meth_unsafe e.loc)))
+      | Ctor c -> Option.bind (ctor_meth c) (meth_unsafe e.loc)))
   | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
   | Format parts ->
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
@@ -240,7 +267,9 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | Compare (_, a, b) -> subs [ a; b ]
   | IfExp (a, b, c) -> subs [ a; b; c ]
   | Closure _ -> here (Some "makes a function value, which allocates")
-  | FuncRef _ -> here (Some "makes a function value, which allocates")
+  | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
+  | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
+  | NotNone x -> expr_unsafe x
   | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
   | Comp (b, _) -> !block_unsafe_ref b
   | _ -> None
@@ -304,8 +333,8 @@ let run (m : module_) =
     let rec e (x : expr) =
       (match x.e with
        | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := `F f :: !acc
-       | Call (Method m, _, _) -> acc := `M m :: !acc; List.iter (fun o -> acc := `M o :: !acc) m.moverrides
-       | Call (Ctor c, _, _) -> (match find_method c "__init__" with Some m -> acc := `M m :: !acc | None -> ())
+       | Call ((Method m | GenericMethod (m, _)), _, _) -> acc := `M m :: !acc; List.iter (fun o -> acc := `M o :: !acc) m.moverrides
+       | Call (Ctor c, _, _) -> (match ctor_meth c with Some m -> acc := `M m :: !acc | None -> ())
        | Operator (_, _, m, _, _) -> acc := `M m :: !acc
        | _ -> ());
       List.iter e (sub_exprs x)
@@ -339,15 +368,66 @@ let run (m : module_) =
       end) nodes;
   let rec_f (f : func) = Hashtbl.mem recursive (func_key f) in
   let rec_m (me : meth) = Hashtbl.mem recursive (meth_key me) in
+  (* the function values the program makes: their types, and what they may raise *)
+  let value_sites = ref [] in
+  let rec sites_e (x : expr) =
+    (match x.e with
+     | Closure f | FuncRef f | GenericRef (f, _) -> value_sites := (x.ty, fun () -> f.raises) :: !value_sites
+     | BoundMethod (_, m) -> value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites
+     | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
+     | _ -> ());
+    List.iter sites_e (sub_exprs x)
+  and sites_s (s : stmt) = List.iter sites_e (exprs_of_stmt s); List.iter (List.iter sites_s) (sub_blocks s) in
+  List.iter (fun (f : func) -> List.iter sites_s f.body) funcs;
+  List.iter (fun (me : meth) -> List.iter sites_s me.mbody) meths;
+  let update_values () =
+    fn_raises := List.fold_left (fun acc (t, rs) ->
+        let rs = rs () in
+        if rs = [] then acc
+        else match List.find_opt (fun (t', _) -> equal_ty t t') acc with
+          | Some (_, old) -> (t, union old rs) :: List.filter (fun (t', _) -> not (equal_ty t t')) acc
+          | None -> (t, rs) :: acc) [] !value_sites in
+  fn_raises := [];
   let changed = ref true in
   while !changed do
     changed := false;
+    let before = List.map (fun (_, rs) -> List.length rs) !fn_raises in
+    update_values ();
+    if List.map (fun (_, rs) -> List.length rs) !fn_raises <> before then changed := true;
     List.iter (fun (f : func) -> enter_mod f.fmod;
         let r = block_raises f.body and fl = block_faults f.body || rec_f f in
         if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed := true)) funcs;
     List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
         let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
         if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
+  done;
+  (* two-phase construction (4.2): a class whose __init__ (or __post_init__) may raise, or whose
+     subclass calls its __init__ with arguments that may raise; and the base of a two-phase class
+     with an __init__, whose init_ the subclass's calls *)
+  let classes = List.filter_map (function IClass c -> Some c | _ -> None) m.items in
+  List.iter (fun c ->
+      match ctor_meth c with
+      | Some me when me.mcls == c && me.mraises <> [] -> c.two_phase <- true
+      | _ -> ()) classes;
+  List.iter (fun c ->
+      match find_method c "__init__" with
+      | Some me when me.mcls == c ->
+        List.iter (fun (s : stmt) ->
+            match s.s with
+            | BaseInit (bm, xs, _) when List.exists (fun x -> expr_raises x <> []) xs -> bm.mcls.two_phase <- true
+            | _ -> ()) me.mbody
+      | _ -> ()) classes;
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    List.iter (fun c ->
+        if c.two_phase then
+          match Option.bind c.base (fun b -> find_method b "__init__") with
+          | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not bm.mcls.two_phase ->
+            bm.mcls.two_phase <- true; changed := true
+          | Some bm when bm.mcls.chost <> None ->
+            Syntax.Diag.error c.cloc "%s is made in two phases (its __init__ may raise), which a host base class does not support yet" c.cname
+          | _ -> ()) classes
   done;
   (* which objects live in their function's frame: realtime needs it *)
   Escape.run m ~is_recursive:(function `F f -> rec_f f | `M me -> rec_m me);
@@ -391,21 +471,10 @@ let run (m : module_) =
           o.mraises
       | _ -> ()) meths;
   List.iter (fun (f : func) -> enter_mod f.fmod; reject_broad_handlers f.body) funcs;
-  (* a function value may not raise: its callers cannot know what it raises *)
-  let no_raises loc (f : func) =
-    match f.raises with
-    | [] -> ()
-    | c :: _ -> Syntax.Diag.error loc "this function value may raise %s: function values that raise are not supported yet" c.cname in
-  List.iter (fun ((c : func), _) -> enter_mod c.fmod; no_raises c.floc_ c) m.closures;
-  List.iter (fun ((c : func), _) -> enter_mod c.fmod; no_raises c.floc_ c) m.method_closures;
-  let rec refs (x : expr) = (match x.e with FuncRef f -> no_raises x.loc f | _ -> ()); List.iter refs (sub_exprs x) in
-  let rec refs_in (s : stmt) = List.iter refs (exprs_of_stmt s); List.iter (List.iter refs_in) (sub_blocks s) in
-  List.iter (fun (f : func) -> enter_mod f.fmod; List.iter refs_in f.body) funcs;
-  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; List.iter refs_in me.mbody) meths;
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; reject_broad_handlers me.mbody) meths;
   (* user operators called from runtime templates may not raise (4.2) *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__lt__"; "__repr__" ]
+      if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method. *)

@@ -450,4 +450,118 @@ Int len(const set<T>& s)
     return s.size();
 }
 
+// == as Python's on what a dataclass's field or a list's element holds: the same object, or an
+// object's __eq__ (eq_: a dataclass's, or its own), and otherwise identity; lists, dicts and
+// pairs element by element; anything else by its ==.
+template <class T>
+bool py_eq(const T& a, const T& b);
+template <class T>
+bool py_eq(T* a, T* b);
+template <class T>
+bool py_eq(const list<T>& a, const list<T>& b);
+template <class K, class V>
+bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
+template <class A, class B>
+bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
+
+template <class T>
+bool py_eq(T* a, T* b)
+{
+    if (a == b)
+        return true;
+    if (a == nullptr || b == nullptr)
+        return false;
+    if constexpr (requires { a->eq_(b); })
+        return a->eq_(b);
+    else
+        return false;
+}
+
+template <class T>
+bool py_eq(const member<T>& a, const member<T>& b)
+{
+    return py_eq(static_cast<T*>(a), static_cast<T*>(b));
+}
+
+template <class T>
+bool py_eq(const list<T>& a, const list<T>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (std::int64_t i = 0; i < a.size().value(); i++)
+        if (!py_eq(a.unchecked(i), b.unchecked(i)))
+            return false;
+    return true;
+}
+
+template <class K, class V>
+bool py_eq(const dict<K, V>& a, const dict<K, V>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (auto [key, value] : a.items()) {
+        if (!b.contains(key))
+            return false;
+        if (!py_eq(value, b[key]))
+            return false;
+    }
+    return true;
+}
+
+template <class A, class B>
+bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b)
+{
+    return py_eq(a.first, b.first) && py_eq(a.second, b.second);
+}
+
+template <class T>
+bool py_eq(const T& a, const T& b)
+{
+    if constexpr (requires { a.eq_(b); })
+        return a.eq_(b);   // a frozen value dataclass
+    else
+        return a == b;
+}
+
+// `x in xs`, xs.index(x), xs.count(x) and xs.remove(x) where the elements compare by their
+// __eq__ (dataclasses)
+template <class T>
+bool py_contains(const list<T>& xs, const T& x)
+{
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        if (py_eq(xs.unchecked(i), x))
+            return true;
+    return false;
+}
+
+template <class T>
+SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const T& x)
+{
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        if (py_eq(xs.unchecked(i), x))
+            return i;
+    fault(FaultKind::ValueError, "value is not in list");
+}
+
+template <class T>
+Int py_count(const list<T>& xs, const T& x)
+{
+    std::int64_t n = 0;
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        if (py_eq(xs.unchecked(i), x))
+            ++n;
+    return n;
+}
+
+template <class T>
+SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const T& x)
+{
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        if (py_eq(xs.unchecked(i), x)) {
+            xs.erase(i);
+            return;
+        }
+    fault(FaultKind::ValueError, "list.remove(x): x not in list");
+}
+
 }  // namespace snakehead

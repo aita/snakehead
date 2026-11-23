@@ -236,10 +236,11 @@ compound_stmt:
     { let s = $startpos(kw) in ignore kw;
       compound (FunctionDef { fname = n; fargs = build_arguments (loc $startpos $endpos) ps; body = b;
                               decorators = ds; returns = r; type_params = tps }) s $endpos }
-  | ds = list(decorator) kw = CLASS n = NAME args = class_args COLON b = block
+  | ds = list(decorator) kw = CLASS n = NAME tps = loption(delimited(LSQB, separated_nonempty_list(COMMA, type_param), RSQB))
+    args = class_args COLON b = block
     { let s = $startpos(kw) in ignore kw;
       let (bases, kws) = args in
-      compound (ClassDef { cname = n; bases; keywords = kws; cbody = b; cdecorators = ds }) s $endpos }
+      compound (ClassDef { cname = n; bases; keywords = kws; cbody = b; cdecorators = ds; ctype_params = tps }) s $endpos }
 
 class_args:
   | { ([], []) }

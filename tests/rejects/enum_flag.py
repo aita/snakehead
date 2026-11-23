@@ -1,6 +1,10 @@
-# error: 2:18: from enum import Flag is not supported yet (only Enum, IntEnum, StrEnum and auto)
+# error: 10:12: unsupported operand types Perm and int
 from enum import Flag
 
 
 class Perm(Flag):
-    READ = 1
+    R = 1
+
+
+def f(p: Perm) -> Perm:
+    return p | 2
