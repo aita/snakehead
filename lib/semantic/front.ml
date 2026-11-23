@@ -18,6 +18,7 @@
      override a method of the imported one. *)
 
 module A = Syntax.Ast
+module W = Syntax.Ast_walk
 open Hir
 
 let error = Syntax.Diag.error
@@ -44,6 +45,10 @@ let cpp_module_name pyname =
       Buffer.contents b
   in
   String.concat "." (List.map part (String.split_on_char '.' pyname))
+
+(* A module's __all__: the names it lists (other elements are rejected when it is checked). *)
+let all_names body =
+  Option.map (List.filter_map (fun (x : A.expr) -> match x.desc with A.Constant (A.Str n) -> Some n | _ -> None)) (W.dunder_all body)
 
 (* -- loading ---------------------------------------------------------------------- *)
 
@@ -115,12 +120,6 @@ let relative_to dir file =
   let d, f = strip (path_parts dir) (path_parts file) in
   String.concat "/" (List.map (fun _ -> "..") d @ f)
 
-let rec dotted (e : A.expr) =
-  match e.desc with
-  | A.Name n -> Some [ n ]
-  | A.Attribute (b, x) -> Option.map (fun d -> d @ [ x ]) (dotted b)
-  | _ -> None
-
 let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
   { pyname; cname; path; display; rel; package; ast; defs = Hashtbl.create 16; names = Hashtbl.create 16;
     aliases = Hashtbl.create 8; deps = [] }
@@ -141,30 +140,9 @@ let lookup (env : env) n = List.assoc_opt n env
 let module_of env n = match lookup env n with Some { bind = BMod m; _ } -> Some m | _ -> None
 
 (* The direct subexpressions of [e], not inside a lambda (a scope of its own). *)
-let children (e : A.expr) : A.expr list =
-  let comps cs = List.concat_map (fun (c : A.comprehension) -> c.target :: c.iter :: c.ifs) cs in
-  match e.desc with
-  | A.BoolOp (_, xs) | A.Set xs | A.List xs | A.Tuple xs | A.JoinedStr xs -> xs
-  | A.NamedExpr (a, b) | A.BinOp (a, _, b) | A.Subscript (a, b) -> [ a; b ]
-  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a | A.Await a -> [ a ]
-  | A.Lambda _ -> []
-  | A.IfExp (a, b, c) -> [ a; b; c ]
-  | A.Dict (ks, vs) -> List.filter_map Fun.id ks @ vs
-  | A.ListComp (x, cs) | A.SetComp (x, cs) | A.GeneratorExp (x, cs) -> x :: comps cs
-  | A.DictComp (k, v, cs) -> k :: v :: comps cs
-  | A.Yield x -> Option.to_list x
-  | A.Compare (a, _, cs) -> a :: cs
-  | A.Call (f, args, kws) -> (f :: args) @ List.map (fun (k : A.keyword) -> k.value) kws
-  | A.FormattedValue (v, _, s) -> v :: Option.to_list s
-  | A.Slice (a, b, c) -> List.filter_map Fun.id [ a; b; c ]
-  | A.Constant _ | A.Name _ -> []
+let children (e : A.expr) : A.expr list = match e.desc with A.Lambda _ -> [] | _ -> W.children e
 
-let rec target_names (e : A.expr) =
-  match e.desc with
-  | A.Name n -> [ n ]
-  | A.Tuple xs | A.List xs -> List.concat_map target_names xs
-  | A.Starred x -> target_names x
-  | _ -> []
+let target_names = W.target_names
 
 (* x := ... binds x in the enclosing function, even inside a comprehension. *)
 let rec walrus_names (e : A.expr) =
@@ -173,44 +151,37 @@ let rec walrus_names (e : A.expr) =
 (* The names a scope's body binds (Python: assigned anywhere in it, not in a nested scope),
    other than by imports; and the names it declares global. *)
 let rec scope_names (body : A.stmt list) : string list * string list =
-  let w = walrus_names in
+  let w = walrus_names and opt f = Option.fold ~none:[] ~some:f in
   let both = List.map (fun (s : A.stmt) ->
-      match s.s with
-      | A.FunctionDef f -> ([ f.fname ], [])
-      | A.ClassDef c -> ([ c.cname ], [])
-      | A.Assign (ts, v) -> (List.concat_map target_names ts @ w v, [])
-      | A.AugAssign (t, _, v) -> (target_names t @ w v, [])
-      | A.AnnAssign (t, _, v, _) -> (target_names t @ Option.fold ~none:[] ~some:w v, [])
-      | A.Delete ts -> (List.concat_map target_names ts, [])
-      | A.For (t, it, b, o) -> let b1, g1 = scope_names b and b2, g2 = scope_names o in (target_names t @ w it @ b1 @ b2, g1 @ g2)
-      | A.While (t, b, o) | A.If (t, b, o) -> let b1, g1 = scope_names b and b2, g2 = scope_names o in (w t @ b1 @ b2, g1 @ g2)
-      | A.With (items, b) ->
-        let b1, g1 = scope_names b in
-        (List.concat_map (fun (it : A.withitem) -> w it.context_expr @ Option.fold ~none:[] ~some:target_names it.optional_vars) items @ b1, g1)
-      | A.Try (b, hs, o, f) ->
-        let parts = [ scope_names b; scope_names o; scope_names f ] @ List.map (fun (h : A.handler) -> scope_names h.hbody) hs in
-        (List.filter_map (fun (h : A.handler) -> h.hname) hs @ List.concat_map fst parts, List.concat_map snd parts)
-      | A.Return (Some e) | A.Expr e -> (w e, [])
-      | A.Raise (a, b) -> (Option.fold ~none:[] ~some:w a @ Option.fold ~none:[] ~some:w b, [])
-      | A.Assert (a, b) -> (w a @ Option.fold ~none:[] ~some:w b, [])
-      | A.Global ns -> ([], ns)
-      | A.Return None | A.Import _ | A.ImportFrom _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue -> ([], [])) body in
+      let own = match s.s with
+        | A.FunctionDef f -> ([ f.fname ], [])
+        | A.ClassDef c -> ([ c.cname ], [])
+        | A.Assign (ts, v) -> (List.concat_map target_names ts @ w v, [])
+        | A.AugAssign (t, _, v) -> (target_names t @ w v, [])
+        | A.AnnAssign (t, _, v, _) -> (target_names t @ opt w v, [])
+        | A.Delete ts -> (List.concat_map target_names ts, [])
+        | A.For (t, it, _, _) -> (target_names t @ w it, [])
+        | A.While (t, _, _) | A.If (t, _, _) -> (w t, [])
+        | A.With (items, _) -> (List.concat_map (fun (it : A.withitem) -> w it.context_expr @ opt target_names it.optional_vars) items, [])
+        | A.Try (_, hs, _, _) -> (List.filter_map (fun (h : A.handler) -> h.hname) hs, [])
+        | A.Return (Some e) | A.Expr e -> (w e, [])
+        | A.Raise (a, b) -> (opt w a @ opt w b, [])
+        | A.Assert (a, b) -> (w a @ opt w b, [])
+        | A.Global ns -> ([], ns)
+        | A.Return None | A.Import _ | A.ImportFrom _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue -> ([], []) in
+      let inner = List.map scope_names (W.blocks s) in
+      (fst own @ List.concat_map fst inner, snd own @ List.concat_map snd inner)) body in
   (List.concat_map fst both, List.concat_map snd both)
 
 (* An import inside a compound statement of a function (if, for, while, try, with): rejected,
    since whether it ran would decide whether its names are bound. *)
 let rec nested_imports (body : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
-      let inner b = List.iter (fun (st : A.stmt) ->
+      List.iter (List.iter (fun (st : A.stmt) ->
           match st.s with
           | A.Import _ | A.ImportFrom _ ->
             error st.sloc "an import inside a function must be a statement of the function's body itself (not inside if, for, while, try or with): whether it ran would decide what its names are"
-          | _ -> nested_imports [ st ]) b in
-      match s.s with
-      | A.For (_, _, b, o) | A.While (_, b, o) | A.If (_, b, o) -> inner b; inner o
-      | A.With (_, b) -> inner b
-      | A.Try (b, hs, o, f) -> inner b; List.iter (fun (h : A.handler) -> inner h.hbody) hs; inner o; inner f
-      | _ -> ()) body
+          | _ -> nested_imports [ st ])) (W.blocks s)) body
 
 (* -- loading ---------------------------------------------------------------------- *)
 
@@ -219,12 +190,11 @@ let rec nested_imports (body : A.stmt list) =
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   if not (List.mem n u.deps) && n <> u.pyname then u.deps <- u.deps @ [ n ];
   match Hashtbl.find_opt st.units n with
-  | Some v when List.mem n st.stack ->
+  | Some _ when List.mem n st.stack ->
     (* the stack holds the modules being loaded, innermost first: n ... u *)
     let rec upto acc = function [] -> acc | x :: rest -> if x = n then x :: acc else upto (x :: acc) rest in
     let chain = upto [] st.stack @ [ n ] in
     Syntax.Diag.file := u.display;
-    ignore v;
     error loc "circular import: %s; C++ modules cannot import each other, so move what they share into a module both import"
       (String.concat " imports " chain)
   | Some v -> v
@@ -260,11 +230,7 @@ and from_module (u : unit_) (s : A.stmt) modname level =
    definitions and what its own imports bind), as targets; and its imports of built-in
    modules and host APIs that bind such names, as statements to repeat. *)
 and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt list =
-  let all = List.find_map (fun (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ { desc = A.Name "__all__"; _ } ], { desc = A.List xs | A.Tuple xs; _ }) ->
-        Some (List.filter_map (fun (x : A.expr) -> match x.desc with A.Constant (A.Str n) -> Some n | _ -> None) xs)
-      | _ -> None) v.ast.body in
+  let all = all_names v.ast.body in
   let wanted n = match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.') in
   let keys tbl = Hashtbl.fold (fun k _ acc -> k :: acc) tbl [] in
   let candidates = List.sort_uniq compare (List.filter wanted (keys v.defs @ keys v.names @ keys v.aliases @ Option.value all ~default:[])) in
@@ -294,7 +260,7 @@ and load st (u : unit_) =
   st.stack <- u.pyname :: st.stack;
   Syntax.Diag.file := u.display;
   let ast = Syntax.Parse.module_ (Syntax.Parse.read_file u.path) in
-  List.iter (fun (s : A.stmt) -> match Check.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
+  List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.Import aliases ->
@@ -355,7 +321,7 @@ and load st (u : unit_) =
   (* m.x in expressions: the name "m.x" *)
   u.ast <- { body = List.map (rewrite_stmt st u env ~fn_env:env) u.ast.body };
   (* the definitions as rewritten: what the program reaches is found from them *)
-  List.iter (fun (s : A.stmt) -> match Check.def_name s with
+  List.iter (fun (s : A.stmt) -> match W.def_name s with
       | Some n when Hashtbl.mem u.defs n -> Hashtbl.replace u.defs n s
       | _ -> ()) u.ast.body;
   u.ast <- { body = u.ast.body @ st.hoisted };
@@ -472,8 +438,8 @@ and check_since env n (loc : A.loc) =
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
   match e.desc with
-  | A.Attribute _ when (match dotted e with Some (p :: _ :: _) -> module_of env p <> None | _ -> false) -> (
-    match module_ref st u env ~quiet:false (Option.get (dotted e)) e.loc with
+  | A.Attribute _ when (match W.dotted_parts e with Some (p :: _ :: _) -> module_of env p <> None | _ -> false) -> (
+    match module_ref st u env ~quiet:false (Option.get (W.dotted_parts e)) e.loc with
     | Some (name, tail) ->
       List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name name; loc = e.loc } tail
     | None -> e)
@@ -487,9 +453,9 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   | A.Constant (A.Str s) ->
     (* a string annotation naming m.X: bind the name for the checker *)
     (try
-       let x = Check.parse_string_annotation e.loc s in
+       let x = W.parse_string_annotation e.loc s in
        let rec scan (x : A.expr) =
-         (match dotted x with Some parts -> ignore (module_ref st u env ~quiet:true parts e.loc) | None -> ());
+         (match W.dotted_parts x with Some parts -> ignore (module_ref st u env ~quiet:true parts e.loc) | None -> ());
          match x.desc with
          | A.BinOp (a, _, b) | A.Subscript (a, b) -> scan a; scan b
          | A.Tuple xs | A.List xs -> List.iter scan xs
@@ -546,7 +512,7 @@ and arg_names (a : A.arguments) =
 and rewrite_args st u env (a : A.arguments) =
   let r = rewrite_expr st u env in
   let arg (x : A.arg) = { x with annotation = Option.map r x.annotation } in
-  { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+  { A.posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
            kwonlyargs = List.map arg a.kwonlyargs; kw_defaults = List.map (Option.map r) a.kw_defaults;
            kwarg = Option.map arg a.kwarg; defaults = List.map r a.defaults }
 
@@ -601,22 +567,17 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
 (* -- reachability across modules -------------------------------------------------- *)
 
 let is_private_in (u : unit_) n =
-  let all = List.find_map (fun (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ { desc = A.Name "__all__"; _ } ], { desc = A.List xs | A.Tuple xs; _ }) ->
-        Some (List.filter_map (fun (x : A.expr) -> match x.desc with A.Constant (A.Str n) -> Some n | _ -> None) xs)
-      | _ -> None) u.ast.body in
-  match all with Some names -> not (List.mem n names) | None -> Check.is_private n
+  match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
 
-(* For each module other than the first, the names of it the program reaches (the first
-   module finds its own from its main guard or its public names, as alone). *)
+(* For each module, the names of it the program reaches: from the first module's main guard,
+   or (a module a host drives) its public names. Only these are checked and compiled. *)
 let reach st (root : unit_) =
   let seen : (string * string, unit) Hashtbl.t = Hashtbl.create 64 in
   let rec visit (u : unit_) n =
     if Hashtbl.mem u.defs n && not (Hashtbl.mem seen (u.pyname, n)) then begin
       Hashtbl.replace seen (u.pyname, n) ();
       let acc = Hashtbl.create 16 in
-      Check.names_in_stmt acc (Hashtbl.find u.defs n);
+      W.names_in_stmt acc (Hashtbl.find u.defs n);
       Hashtbl.iter (fun k () ->
           if Hashtbl.mem u.defs k then visit u k
           else match Hashtbl.find_opt u.names k with
@@ -632,8 +593,8 @@ let reach st (root : unit_) =
     end
   in
   let roots =
-    match List.find_map Check.is_main_guard root.ast.body with
-    | Some main -> [ main ]
+    match W.main_guard root.ast.body with
+    | Some (main, _) -> [ main ]
     | None -> Hashtbl.fold (fun k _ acc -> if is_private_in root k then acc else k :: acc) root.defs []
   in
   List.iter (visit root) roots;
@@ -674,8 +635,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
   Hashtbl.reset mod_private;
   Hashtbl.reset mod_pynames;
-  Hashtbl.reset Check.module_globals;
-  Hashtbl.reset Check.stub_cache;
+  Hashtbl.reset Context.pctx.module_globals;
+  Hashtbl.reset Stubs.cache;
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = [] } in
@@ -703,13 +664,12 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       let bindings = Hashtbl.fold (fun local (t, _) acc ->
           match t with
           | Def (m, x) -> (
-            match Hashtbl.find_opt Check.module_globals (cname_of m) with
+            match Hashtbl.find_opt Context.pctx.module_globals (cname_of m) with
             | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
             | None -> acc)
           | Mod _ -> acc) u.names [] in
-      let roots = if u == root then None else Some (reached u) in
       let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(Syntax.Parse.read_file u.path) ~stubs:project.stubs
-          ~bindings ?roots ~imports:(List.map cname_of u.deps)
+          ~bindings ~reachable:(reached u) ~root:(u == root) ~imports:(List.map cname_of u.deps)
           ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
       Hashtbl.replace mod_private u.cname m.private_names;
       m) st.order in

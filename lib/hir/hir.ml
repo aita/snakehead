@@ -26,7 +26,7 @@ type ty =
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
   | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
-  | TFunc of ty list * ty  (** Callable[[A, B], R]: a function value, a std::function *)
+  | TFunc of ty list * ty  (** Callable[[A, B], R]: a function value, a snakehead::fn *)
   | TVar of string  (** a type parameter of a generic function (def f[T]), a template parameter *)
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
@@ -137,7 +137,6 @@ and func = {
   fdoc : string option;
   fast : Syntax.Ast.funcdef;
   generator : ty option;  (** the element type of a generator *)
-  mutable locals : var list;
   mutable raises : cls list;
   mutable faults : bool;
   extern : extern option;  (** a host function *)
@@ -307,7 +306,6 @@ type module_ = {
   doc : string option;
   items : item list;  (** in source order, only what is reachable *)
   main : func option;
-  externs : func list;
   host_imports : host_import list;
   private_names : string list;  (** not exported from the C++ module *)
   stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)

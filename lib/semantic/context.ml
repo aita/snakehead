@@ -1,0 +1,192 @@
+(* What the checker knows while it checks a module: the names the module sees, and the
+   classes the compiler makes itself. *)
+
+module A = Syntax.Ast
+open Hir
+
+(* -- module-level names ----------------------------------------------------------- *)
+
+type modref = MRandom | MMath | MSys | MTime
+
+type global =
+  | GClass of cls
+  | GFunc of func
+  | GConst of const
+  | GModule of modref
+  | GTyping of string  (** dataclass, Final, Iterator, TracebackType, Enum, auto *)
+  | GEnum of enum_
+
+(* The module being checked: what its names stand for (its definitions, its imports, the
+   built-in exceptions). *)
+type menv = { globals : (string, global) Hashtbl.t }
+
+(* A class record of the compiler's own (a built-in exception, a host class from a stub
+   before its details are filled in). *)
+let builtin_class name base =
+  { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
+    value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None }
+
+(* A function record, before its body is checked. *)
+let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ~fmod ~name ~fsig
+    ~floc fast =
+  { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; faults; extern; realtime; unsafe = None; captures;
+    captures_self; fmod }
+
+(* -- hidden locals ---------------------------------------------------------------- *)
+
+(* The names of the locals the checker makes itself, all here. Each is named from the place
+   of what it is made for (line and column), so two never meet; the C++ names are these, or
+   these with the place added. *)
+module Hidden = struct
+  (* the list (set, dict, answer) a comprehension builds *)
+  let comp (loc : A.loc) = Printf.sprintf "_comp_%d_%d" loc.line loc.col
+
+  (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
+  let item (loc : A.loc) = Printf.sprintf "_item%d_%d" loc.line loc.col
+
+  (* what `return await w` (or `return yield from g`) gives, before it returns *)
+  let result (loc : A.loc) = Printf.sprintf "result_%d_%d" loc.line loc.col
+
+  (* argument [k] of "...".format(...), evaluated once before the formatting *)
+  let arg k = Printf.sprintf "_arg%d" k
+
+  let arg_cpp k (loc : A.loc) = Printf.sprintf "_arg%d_%d_%d" k loc.line loc.col
+
+  (* the text "...".format(...) gives when its arguments were evaluated first *)
+  let formatted = "_formatted"
+
+  let formatted_cpp (loc : A.loc) = Printf.sprintf "_formatted_%d_%d" loc.line loc.col
+
+  (* the element of any(it) and all(it) over an iterable *)
+  let elt = "_elt"
+
+  (* the parameter of the lambda key=len (key=str.lower...) stands for *)
+  let key = "_key"
+
+  (* a comprehension's own variable [name] in C++: one per comprehension *)
+  let scoped_cpp name (loc : A.loc) = Printf.sprintf "%s_%d_%d" (Names.cpp name) loc.line loc.col
+end
+
+(* -- function scope --------------------------------------------------------------- *)
+
+(* A comprehension being checked, as the loops it is desugared into: the hidden local it
+   builds (made at its first append, when the element type is known), the element type
+   expected, its name and place, and the two statements of its own the loops hold. These are
+   markers the checker made (found by identity, never written by a program): [cs_append]
+   appends [cs_elts] (for any() and all(): stops at the answer); [cs_done], after an inner
+   loop of any() or all(), leaves the outer one too once the answer is known. *)
+type comp_state = {
+  cs_result : var option ref;
+  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_elt : ty option;  (** the element (a dict's key) type expected *)
+  cs_val : ty option;  (** a dict's value type expected *)
+  cs_name : string;
+  cs_loc : A.loc;
+  cs_elts : A.expr list;  (** the element; a dict's key and value *)
+  cs_append : A.stmt;
+  cs_done : A.stmt;
+}
+
+type fscope = {
+  menv : menv;
+  self_cls : cls option;
+  ret : ty;
+  in_init : bool;
+  gen_elt : ty option;
+  local_names : (string, unit) Hashtbl.t;  (** every name assigned in the body *)
+  vars : (string, var) Hashtbl.t;  (** the locals typed so far *)
+  mutable scoped : (string * var) list;  (** handler variables *)
+  mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
+  mutable loops : int;
+  mutable in_finally : bool;
+  mutable handler : var option list;  (** enclosing handlers' variables, innermost first *)
+  outer : fscope option;  (** a closure's enclosing function *)
+  mutable captures : var list;  (** a closure's outer locals it reads *)
+  body_ast : A.stmt list;
+  param_names : string list;
+  mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
+  mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
+  mutable nonlocals : string list;  (** a closure's `nonlocal` names *)
+  mutable local_funcs : (int * param list) list;  (** nested functions with defaults: their variable, parameters *)
+}
+
+(* A type parameter's bound (def f[T: Shape]) or constraints (def f[T: (int, str)]). *)
+type tbound = TBound of ty | TConstraints of ty list
+
+(* -- the checker's state ------------------------------------------------------------ *)
+
+(* The body being declared or checked: a function's or a method's, or a class's
+   declarations. Set when it begins; with_body_context and check_method restore what they
+   change when it ends (ensure_fields checks an __init__ in the middle of another body). *)
+type fn_ctx = {
+  mutable type_vars : string list;  (** the type parameters in scope *)
+  mutable type_bounds : (string * tbound) list;  (** their bounds and constraints *)
+  mutable type_params : A.type_param list;
+      (** the generic function's type parameters: a closure inside it is a template of them too *)
+  mutable cls : cls option;
+      (** the (generic) class whose fields and methods are declared or checked: there Box[T] of its
+          own parameters is the class itself *)
+  mutable narrowed_reads : (expr * ty) list;
+      (** reads of a union local narrowed to some of its members, with the union of those: where
+          such a union is expected the value converts to it *)
+  mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
+}
+
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; eq_other = None }
+
+(* The module being checked: reset when check_module begins. *)
+type module_ctx = {
+  mutable closures : func list;  (** the closures of the module function being checked, inner ones first *)
+  mutable method_closures : (func * cls) list;  (** the closures in its methods (__init__ too), with their class *)
+  in_progress : (string, unit) Hashtbl.t;  (** the classes whose __init__ is being checked (their fields) *)
+}
+
+let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8 }
+
+let reset_module () =
+  mctx.closures <- [];
+  mctx.method_closures <- [];
+  Hashtbl.reset mctx.in_progress
+
+(* The program: lives for one compilation. Ids stay unique across its modules. *)
+type program_ctx = {
+  mutable instances : cls list;  (** the instances of generic classes made so far (Box[int]), one record each *)
+  mutable var_count : int;  (** variables made so far: the next one's id *)
+  mutable generic_count : int;  (** generic calls checked so far: their type parameters' fresh names *)
+  stmt_ids : (int, A.loc) Hashtbl.t;  (** every statement's place, by id (the source map) *)
+  module_globals : (string, (string, global) Hashtbl.t) Hashtbl.t;
+      (** each checked module's names (by C++ module name), for the modules importing it *)
+}
+
+let pctx = { instances = []; var_count = 0; generic_count = 0; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
+
+let new_var name ty =
+  pctx.var_count <- pctx.var_count + 1;
+  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name }
+
+(* A local, or in a closure an outer local, which the closure then captures. *)
+let rec lookup_local fs name =
+  match List.assoc_opt name fs.scoped with
+  | Some v -> Some v
+  | None -> (
+    match Hashtbl.find_opt fs.vars name with
+    | Some v -> Some v
+    | None when Hashtbl.mem fs.local_names name -> None
+    | None -> (
+      match fs.outer with
+      | None -> None
+      | Some o -> (
+        match lookup_local o name with
+        | Some v ->
+          if not (List.memq v fs.captures) then fs.captures <- fs.captures @ [ v ];
+          Some v
+        | None -> None)))
+
+(* What a name stands for where no local of the function (or of one around it) hides it: the
+   module's global of that name. *)
+let global_of fs n =
+  if lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) then Hashtbl.find_opt fs.menv.globals n else None
+
+(* A name that is neither a local nor a global: a builtin's (print, len...) or an unknown one. *)
+let builtin_name fs n = lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && not (Hashtbl.mem fs.menv.globals n)

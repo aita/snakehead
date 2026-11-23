@@ -78,7 +78,7 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
     (List.sort (fun (a : var) b -> compare a.vid b.vid) vars);
   fx
 
-let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = []; main = None; externs = [];
+let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = []; main = None;
                      host_imports = []; private_names = [];
                      stmt_locs = Hashtbl.create 1; closures = []; method_closures = []; imports = [] }
 

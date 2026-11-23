@@ -26,7 +26,7 @@ let meth =
     mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None }
 
 let func =
-  { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None; locals = [];
+  { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;
     raises = []; faults = false; extern = None; realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "m" }
 
 let enum =

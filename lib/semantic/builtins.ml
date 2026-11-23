@@ -1,0 +1,331 @@
+(* The builtins' facts: which exceptions are faults, the methods of list, dict, set and
+   str, the math functions, the operators classes define, what sort() orders, what print
+   shows, what == compares, and str() and repr() of a value. *)
+
+module A = Syntax.Ast
+open Hir
+open Context
+open Types
+
+let error = Syntax.Diag.error
+
+let fault_types =
+  [ ("IndexError", "check the index first: `if 0 <= i < len(xs)`");
+    ("KeyError", "use `d.get(k, default)` or `if k in d`");
+    ("ZeroDivisionError", "check the divisor first");
+    ("OverflowError", "keep values in the 64-bit range");
+    ("AssertionError", "a failed assert is a fault");
+    ("RecursionError", "recursion beyond the limit is a fault");
+    ("MemoryError", "heap exhaustion is a fault");
+    ("ValueError", "a math domain error is a fault: check the argument first") ]
+
+let printable_check (loc : A.loc) (t : ty) =
+  let rec ok = function
+    | TInt | TFloat | TBool | TStr | TEnum _ -> true
+    | TFixed k -> k <> U32 && k <> U64   (* the runtime has no text for an unsigned element yet *)
+    | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when c.dataclass ->
+      (generic_of c).printed <- true;
+      (* a fixed-width field is read as an int or a float in its repr *)
+      List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t) (generic_of c).fields
+    | TTuple ts -> List.for_all ok ts
+    | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
+    | TList t -> ok t
+    | TDict (k, v) -> ok k && ok v
+    | TSet _ -> false   (* its order is CPython's hash order *)
+    | TVar n -> (
+      (* a constrained type parameter: printable as each of its types *)
+      match bound_of n with
+      | Some (TBound b) -> ok b
+      | Some (TConstraints cs) -> List.for_all (fun c -> match c with TClass _ -> false | c -> ok c) cs
+      | None -> false)
+    | _ -> false
+  in
+  (* a union only at the top: its text is chosen by the member it holds *)
+  let ok_top = function
+    | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
+    | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    | TNone -> true   (* None itself *)
+    | t -> ok t in
+  if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+
+let call_builtin_ b ty loc args order = mk (Call (Builtin b, args, order)) ty loc
+
+let call_builtin b ty loc args = mk (Call (Builtin b, args, List.init (List.length args) Fun.id)) ty loc
+
+let math_fn = function
+  | "sqrt" -> Some MathSqrt
+  | "sin" -> Some MathSin
+  | "cos" -> Some MathCos
+  | "fabs" -> Some MathFabs
+  | _ -> None
+
+let operator_methods =
+  [ (A.Add, "__add__", "+"); (A.Sub, "__sub__", "-"); (A.Mult, "__mul__", "*"); (A.Div, "__truediv__", "/") ]
+
+let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr | _ -> TInt
+
+let builtin_const name ty loc v = mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = "" }) ty loc
+
+(* What sort() and sorted() order: elements with < as CPython orders them. *)
+let sortable = function TInt | TFloat | TStr | TBool | TFixed _ -> true | _ -> false
+
+(* What a key function may give: values compared with < as CPython compares them. A tuple of
+   floats is not among them: CPython compares tuples with == first, which a nan fails. *)
+let key_comparable = function
+  | TInt | TFloat | TStr | TBool -> true
+  | TTuple ts -> List.for_all (function TInt | TStr | TBool -> true | _ -> false) ts
+  | _ -> false
+
+(* A value as print and str() show it: through its class's __str__ where it has one. *)
+let via_str (x : expr) =
+  match x.ty with
+  | TEnum { estr = Some f; _ } -> mk (Call (Func f, [ x ], [ 0 ])) TStr x.loc   (* its own __str__ *)
+  | TClass c -> (
+    match find_method c "__str__" with
+    | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr x.loc
+    | None -> x)
+  | _ -> x
+
+(* str(x) and repr(x) of a checked value, as the builtins give them *)
+let str_of loc (x : expr) =
+  match x.ty with
+  | TStr -> x
+  | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TClass c when find_method c "__str__" <> None -> via_str x
+  | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TNone -> mk (Str "None") TStr loc
+  | t -> error loc "str() of a %s is not supported yet" (ty_name t)
+
+let repr_of loc (x : expr) =
+  match x.ty with
+  | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TNone -> mk (Str "None") TStr loc
+  | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
+
+(* == between dataclasses compares their fields, as the __eq__ @dataclass makes: fields of
+   types the generated code compares as CPython does (lists, dicts and tuples element by
+   element, an object by its __eq__ or else its identity). *)
+let rec eq_comparable = function
+  | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
+  | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
+  | TClass c when c.dataclass -> List.for_all (fun f -> eq_comparable f.fty) c.fields
+  | TClass c -> not c.value   (* identity *)
+  | TList t | TOptional t -> eq_comparable t
+  | TDict (_, v) -> eq_comparable v
+  | TTuple [ a; b ] -> eq_comparable a && eq_comparable b
+  | _ -> false
+
+(* The dataclasses a comparison reaches need their eq_ generated. *)
+let rec mark_compared (t : ty) =
+  match t with
+  | TClass k when k.dataclass && not k.compared && find_method k "__eq__" = None ->
+    k.compared <- true;
+    List.iter (fun f -> mark_compared f.fty) k.fields
+  | TList t | TOptional t | TDict (_, t) -> mark_compared t
+  | TTuple ts -> List.iter mark_compared ts
+  | _ -> ()
+
+(* The methods of dict, set and str snakehead supports: by receiver, name and number of
+   arguments, their parameter types, result, whether they write the receiver and
+   whether they can fault. *)
+let container_method t name nargs =
+  match (t, name, nargs) with
+  | TList t, "pop", 0 -> Some ([], t, true, true)
+  | TList t, "pop", 1 -> Some ([ TInt ], t, true, true)
+  | TList t, "insert", 2 -> Some ([ TInt; t ], TNone, true, false)
+  | TList t, "extend", 1 -> Some ([ TList t ], TNone, true, false)
+  | TList t, "remove", 1 -> Some ([ t ], TNone, true, true)
+  | TList t, "index", 1 -> Some ([ t ], TInt, false, true)
+  | TList t, "count", 1 -> Some ([ t ], TInt, false, false)
+  | TList _, ("clear" | "reverse"), 0 -> Some ([], TNone, true, false)
+  | TList t, "copy", 0 -> Some ([], TList t, false, false)
+  | TDict (k, v), "get", 2 -> Some ([ k; v ], v, false, false)
+  | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
+  | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
+  | TDict _, "clear", 0 -> Some ([], TNone, true, false)
+  | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
+  | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)
+  | TSet t, "discard", 1 -> Some ([ t ], TNone, true, false)
+  | TSet _, "clear", 0 -> Some ([], TNone, true, false)
+  | TStr, ("startswith" | "endswith"), 1 -> Some ([ TStr ], TBool, false, false)
+  | TStr, ("find" | "count"), 1 -> Some ([ TStr ], TInt, false, false)
+  | TStr, "replace", 2 -> Some ([ TStr; TStr ], TStr, false, false)
+  | TStr, ("upper" | "lower" | "capitalize" | "title" | "swapcase" | "casefold"), 0 -> Some ([], TStr, false, false)
+  | TStr, ("isdigit" | "isdecimal" | "isnumeric" | "isalpha" | "isalnum" | "isupper" | "islower" | "istitle"
+          | "isprintable" | "isidentifier" | "isspace" | "isascii"), 0 -> Some ([], TBool, false, false)
+  | TStr, ("zfill" | "center" | "ljust" | "rjust"), 1 -> Some ([ TInt ], TStr, false, false)
+  | TStr, ("center" | "ljust" | "rjust"), 2 -> Some ([ TInt; TStr ], TStr, false, true)   (* a fill of one character *)
+  | TStr, "rfind", 1 -> Some ([ TStr ], TInt, false, false)
+  | TStr, ("index" | "rindex"), 1 -> Some ([ TStr ], TInt, false, true)
+  | TStr, ("strip" | "lstrip" | "rstrip"), 0 -> Some ([], TStr, false, false)
+  | TStr, ("strip" | "lstrip" | "rstrip"), 1 -> Some ([ TStr ], TStr, false, false)
+  | TStr, "split", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "split", 1 -> Some ([ TStr ], TList TStr, false, true)   (* an empty separator: ValueError *)
+  | TStr, "join", 1 -> Some ([ TList TStr ], TStr, false, false)
+  (* within s[start:end] *)
+  | TStr, ("find" | "rfind" | "count"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TInt, false, false)
+  | TStr, ("index" | "rindex"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TInt, false, true)
+  | TStr, ("startswith" | "endswith"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TBool, false, false)
+  | TStr, "expandtabs", 0 -> Some ([], TStr, false, false)
+  | TStr, "expandtabs", 1 -> Some ([ TInt ], TStr, false, false)
+  | TStr, ("removeprefix" | "removesuffix"), 1 -> Some ([ TStr ], TStr, false, false)
+  | TStr, ("partition" | "rpartition"), 1 -> Some ([ TStr ], TTuple [ TStr; TStr; TStr ], false, true)   (* empty: ValueError *)
+  | TStr, "replace", 3 -> Some ([ TStr; TStr; TInt ], TStr, false, false)
+  | TStr, "split", 2 -> Some ([ TStr; TInt ], TList TStr, false, true)
+  | TStr, "rsplit", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "rsplit", 1 -> Some ([ TStr ], TList TStr, false, true)
+  | TStr, "rsplit", 2 -> Some ([ TStr; TInt ], TList TStr, false, true)
+  | TStr, "splitlines", 0 -> Some ([], TList TStr, false, false)
+  | TStr, "splitlines", 1 -> Some ([ TBool ], TList TStr, false, false)
+  | _ -> None
+
+let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
+
+(* -- the builtins of one value, checked --------------------------------------------- *)
+
+let int_of loc (x : expr) =
+  match x.ty with
+  | TStr -> call_builtin ParseInt TInt loc [ x ]
+  | TFloat -> call_builtin FloatToInt TInt loc [ x ]
+  | TInt -> x
+  | _ -> error loc "int() of a %s is not supported yet" (ty_name x.ty)
+
+let float_of loc (x : expr) =
+  match x.ty with
+  | TInt -> mk (ToFloat x) TFloat loc
+  | TFloat -> x
+  | TStr -> call_builtin ParseFloat TFloat loc [ x ]
+  | _ -> error loc "float() of a %s is not supported yet" (ty_name x.ty)
+
+let abs_of loc (x : expr) =
+  match x.ty with
+  | TFloat -> call_builtin Abs TFloat loc [ x ]
+  | TInt -> call_builtin (RuntimeFn ("snakehead::abs_int", true, None)) TInt loc [ x ]
+  | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
+
+(* str(x): through an Enum's own __str__, otherwise as str_of *)
+let str_builtin loc (x : expr) =
+  match x.ty with
+  | TEnum { estr = Some _; _ } -> via_str x
+  | _ -> str_of loc x
+
+let bool_of loc (x : expr) =
+  match x.ty with
+  | TBool -> x
+  | TEnum en when is_flag en ->
+    mk (Compare (A.NotEq, call_builtin EnumValue TInt loc [ x ], mk (Int 0L) TInt loc)) TBool loc
+  | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
+
+let ord_of loc (x : expr) =
+  match x.ty with
+  | TStr -> call_builtin Ord TInt loc [ x ]
+  | _ -> error loc "ord() takes a str"
+
+let chr_of loc (x : expr) =
+  match x.ty with
+  | TInt -> call_builtin Chr TStr loc [ x ]
+  | _ -> error loc "chr() takes an int"
+
+(* i32(x), f32(x), wrap_u8(x) and the like ([n]): a store into a fixed-width type, its range
+   checked (a constant's here, as CPython would raise OverflowError), or a wrap into it. *)
+let fixed_cast loc n (x : expr) =
+  match (fixed_of_name n, wrap_of_name n) with
+  | Some k, _ when fixed_is_float k ->
+    let x = match x.ty with
+      | TFloat -> x
+      | TInt -> to_float x
+      | t -> error loc "%s() of a %s is not supported" n (ty_name t) in
+    (* a literal beyond float's range: CPython would raise OverflowError *)
+    (match x.e with
+     | Float (v, _) | Neg { e = Float (v, _); _ } when k = F32 ->
+       let r = Int32.float_of_bits (Int32.bits_of_float v) in
+       if Float.abs r = Float.infinity && Float.abs v <> Float.infinity then
+         error loc "%s does not fit in f32" (Printf.sprintf "%g" v)
+     | _ -> ());
+    call_builtin (StoreFixed k) (TFixed k) loc [ x ]
+  | Some k, _ ->
+    if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
+    (match const_value x with
+     | Some v ->
+       let lo, hi = fixed_range k in
+       if Int64.compare v lo < 0 || Int64.compare v hi > 0 then error loc "%Ld does not fit in %s" v n
+     | None -> ());
+    call_builtin (StoreFixed k) (TFixed k) loc [ x ]
+  | None, Some k ->
+    if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
+    call_builtin (WrapFixed k) (TFixed k) loc [ x ]
+  | None, None -> assert false
+
+(* -- Flag operators ------------------------------------------------------------------- *)
+
+(* x | y, x & y, x ^ y with a Flag value: Flag values combine into a value of the Flag; an
+   IntFlag's with an int too. *)
+let flag_binop loc op (x : expr) (y : expr) =
+  match (x.ty, y.ty) with
+  | TEnum e1, TEnum e2 when e1 == e2 -> mk (Arith (op, x, y)) x.ty loc
+  | TEnum ({ ekind = EIntFlag; _ } as en), TInt -> mk (Arith (op, x, call_builtin (EnumOf en) x.ty y.loc [ y ])) x.ty loc
+  | TInt, TEnum ({ ekind = EIntFlag; _ } as en) -> mk (Arith (op, call_builtin (EnumOf en) y.ty x.loc [ x ], y)) y.ty loc
+  | _ -> error loc "unsupported operand types %s and %s" (ty_name x.ty) (ty_name y.ty)
+
+(* ~flag: the members' bits it lacks *)
+let flag_invert loc (x : expr) = call_builtin (RuntimeFn ("enum_invert_", false, None)) x.ty loc [ x ]
+
+(* -- the built-in exceptions ---------------------------------------------------------- *)
+
+(* The built-in exception classes: one pair for the whole program. *)
+let base_exc = builtin_class "BaseException" None
+
+let exc = builtin_class "Exception" (Some base_exc)
+
+let generator_exit = builtin_class "GeneratorExit" (Some base_exc)
+
+let stop_iteration = builtin_class "StopIteration" (Some exc)
+
+(* the tasks' exceptions (SPEC.md 9.4 C6, D6), from the support package: `from snakehead import TaskFailed` *)
+let task_failed = builtin_class "TaskFailed" (Some exc)
+
+let task_cancelled = builtin_class "TaskCancelled" (Some exc)
+
+let () =
+  Effects.builtin_exc := (function
+      | "StopIteration" -> stop_iteration
+      | "TaskFailed" -> task_failed
+      | "TaskCancelled" -> task_cancelled
+      | n -> failwith n)
+
+(* -- operators ---------------------------------------------------------------------- *)
+
+(* a op b of ints: an int (a float for /, and for ** of a negative constant exponent);
+   constant operands are checked as CPython would raise for them. *)
+let int_binop loc op (a : expr) (b : expr) =
+  match op with
+  | A.Add | A.Sub | A.Mult ->
+    (match (const_int a, const_int b) with Some x, Some y -> ignore (fold_int loc op x y) | _ -> ());
+    mk (Arith (op, a, b)) TInt loc
+  | A.FloorDiv | A.Mod ->
+    (match const_int b with Some 0L -> error loc "division by zero" | _ -> ());
+    mk (Arith (op, a, b)) TInt loc
+  | A.Div ->
+    (match const_int b with Some 0L -> error loc "division by zero" | _ -> ());
+    mk (Arith (A.Div, a, b)) TFloat loc
+  | A.Pow -> (
+    (* CPython's result is an int for an exponent >= 0 and a float for a negative one: the
+       compiler must know which, so the exponent is a constant *)
+    match const_int b with
+    | Some n when Int64.compare n 0L >= 0 -> mk (Arith (A.Pow, a, b)) TInt loc
+    | Some _ -> mk (Arith (A.Pow, to_float a, to_float b)) TFloat loc
+    | None ->
+      (* known only when it runs: an int, and a negative exponent (a float in CPython) is a
+         ValueError fault *)
+      mk (Arith (A.Pow, a, b)) TInt loc)
+  | A.LShift | A.RShift ->
+    (match const_int b with Some n when Int64.compare n 0L < 0 -> error loc "negative shift count" | _ -> ());
+    mk (Arith (op, a, b)) TInt loc
+  | A.BitAnd | A.BitOr | A.BitXor -> mk (Arith (op, a, b)) TInt loc
+  | A.MatMult -> error loc "@ is not supported"

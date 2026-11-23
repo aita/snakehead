@@ -1,0 +1,99 @@
+(* Host APIs: the stubs (.pyi) snakehead stubgen writes from a C++ header or module, read into
+   the names they define and where their C++ comes from. A definition whose types snakehead does
+   not support yet is left out, with why ([unusable]). *)
+
+module A = Syntax.Ast
+open Hir
+open Context
+
+let error = Syntax.Diag.error
+
+let decorator_name (d : A.expr) =
+  match d.desc with
+  | A.Name n -> Some (n, [])
+  | A.Call ({ desc = A.Name n; _ }, args, []) -> Some (n, args)
+  | _ -> None
+
+let cpp_name loc (ds : A.expr list) =
+  match
+    List.find_map (fun d ->
+        match decorator_name d with
+        | Some ("cpp", [ { desc = A.Constant (A.Str q); _ } ]) -> Some q
+        | _ -> None) ds
+  with
+  | Some q -> q
+  | None -> error loc "a stub definition needs @cpp(\"C++ name\")"
+
+let has_decorator name (ds : A.expr list) =
+  List.exists (fun d -> match decorator_name d with Some (n, _) -> n = name | None -> false) ds
+
+(* The definitions of stubs left out: "module.name" -> why. *)
+let unusable : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* The stubs read so far in this program, by file. *)
+let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hashtbl.create 4
+
+(* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
+   for its functions and methods). *)
+let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) (spec : Project.stubspec) =
+  let file = spec.output in
+  if not (Sys.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
+  let m = Syntax.Parse.module_ (Syntax.Parse.read_file file) in
+  let globals = Hashtbl.create 16 in
+  let senv = { globals } in
+  let origin = ref None in
+  (* classes first, so that signatures can name them; Callable for function values passed to
+     the host *)
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (Some ("collections.abc" | "typing"), names, 0) ->
+        List.iter (fun (a : A.alias) -> if a.aname = "Callable" then Hashtbl.replace globals "Callable" (GTyping "Callable")) names
+      | A.ClassDef c ->
+        let cls = { (builtin_class c.cname None) with cbuiltin = false; chost = Some (cpp_name s.sloc c.cdecorators);
+                                                      cloc = s.sloc } in
+        Hashtbl.replace globals c.cname (GClass cls)
+      | _ -> ()) m.body;
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.ClassDef c ->
+        let cls = match Hashtbl.find globals c.cname with GClass k -> k | _ -> assert false in
+        (match c.bases with
+         | [ { desc = A.Name b; loc } ] -> (
+           match Hashtbl.find_opt globals b with
+           | Some (GClass bc) -> cls.base <- Some bc
+           | _ -> error loc "unknown base class %s in %s" b file)
+         | _ -> ());
+        List.iter (fun (st : A.stmt) ->
+            match st.s with
+            | A.FunctionDef f -> (
+              match signature ~loc:st.sloc senv f ~is_method:true with
+              | exception Syntax.Diag.Error _ -> ()   (* types snakehead does not support yet *)
+              | msig ->
+                cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
+                                                 mast = f; mraises = []; mfaults = true;
+                                                 mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
+                                                 mrealtime = None; munsafe = None } ])
+            | _ -> ()) c.cbody
+      | A.FunctionDef f -> (
+        match signature ~loc:s.sloc senv f ~is_method:false with
+        | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
+        | fsig ->
+          let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators;
+                      allocates = has_decorator "allocates" f.decorators } in
+          Hashtbl.replace globals f.fname
+            (GFunc (make_func ~faults:true ~extern:ext ~fmod:"" ~name:f.fname ~fsig ~floc:s.sloc f)))
+      | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
+        origin := Some (HostModule n)
+      | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->
+        let header = match spec.header with Some h' -> h' | None -> Filename.concat (Filename.dirname file) h in
+        origin := Some (HostHeader header)
+      | _ -> ()) m.body;
+  match !origin with
+  | Some o -> (globals, o)
+  | None -> error A.no_loc "%s names neither __cpp_module__ nor __cpp_header__" file
+
+(* A stub is read once in a program: modules importing one host class share its record. *)
+let load ~signature (spec : Project.stubspec) =
+  match Hashtbl.find_opt cache spec.output with
+  | Some r -> r
+  | None -> let r = read ~signature spec in Hashtbl.replace cache spec.output r; r

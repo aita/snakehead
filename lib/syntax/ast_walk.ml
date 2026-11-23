@@ -1,0 +1,288 @@
+(* Walking the syntax tree: the children of every node, and the questions the checker and
+   the loader ask of definitions and bodies (what a name is defined by, which names a body
+   assigns, which names a definition refers to, the main guard, docstrings). *)
+
+module A = Ast
+
+(* -- the traversal ---------------------------------------------------------------- *)
+
+(* The expressions directly inside an expression: all of them (a lambda's body and defaults,
+   a comprehension's targets, iterables and conditions too), in source order. *)
+let children (e : A.expr) : A.expr list =
+  let gens = List.concat_map (fun (g : A.comprehension) -> g.target :: g.iter :: g.ifs) in
+  match e.desc with
+  | A.BoolOp (_, xs) | A.List xs | A.Tuple xs | A.Set xs | A.JoinedStr xs -> xs
+  | A.BinOp (a, _, b) | A.NamedExpr (a, b) | A.Subscript (a, b) -> [ a; b ]
+  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a | A.Await a -> [ a ]
+  | A.IfExp (a, b, c) -> [ a; b; c ]
+  | A.Compare (a, _, cs) -> a :: cs
+  | A.Call (f, args, kws) -> (f :: args) @ List.map (fun (k : A.keyword) -> k.value) kws
+  | A.FormattedValue (v, _, s) -> v :: Option.to_list s
+  | A.Yield v -> Option.to_list v
+  | A.Slice (a, b, c) -> List.filter_map Fun.id [ a; b; c ]
+  | A.Dict (ks, vs) -> List.filter_map Fun.id ks @ vs
+  | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> x :: gens gs
+  | A.DictComp (k, v, gs) -> k :: v :: gens gs
+  | A.Lambda (a, body) -> a.defaults @ List.filter_map Fun.id a.kw_defaults @ [ body ]
+  | A.Constant _ | A.Name _ -> []
+
+(* Whether [p] holds of [e] or of an expression inside it. *)
+let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
+
+(* The blocks of a compound statement that run as part of it (if, while, for, with, try: the
+   bodies, handlers, else and finally clauses), in source order; not a nested def's or class's
+   body, which is a scope of its own. *)
+let blocks (s : A.stmt) : A.stmt list list =
+  match s.s with
+  | A.If (_, b, o) | A.While (_, b, o) | A.For (_, _, b, o) -> [ b; o ]
+  | A.With (_, b) -> [ b ]
+  | A.Try (b, hs, o, f) -> (b :: List.map (fun (h : A.handler) -> h.hbody) hs) @ [ o; f ]
+  | _ -> []
+
+(* Every expression a statement evaluates when it runs, those of its blocks included (not a
+   nested def's or class's, nor annotations or del targets); an assignment's value before its
+   targets. *)
+let rec stmt_exprs (s : A.stmt) : A.expr list =
+  let own = match s.s with
+    | A.Expr e -> [ e ]
+    | A.Assign (ts, v) -> v :: ts
+    | A.AugAssign (t, _, v) -> [ t; v ]
+    | A.AnnAssign (t, _, v, _) -> t :: Option.to_list v
+    | A.Return v -> Option.to_list v
+    | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
+    | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
+    | A.For (t, it, _, _) -> [ t; it ]
+    | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
+    | A.Assert (x, y) -> x :: Option.to_list y
+    | _ -> [] in
+  own @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
+
+(* -- names ------------------------------------------------------------------------ *)
+
+(* a.b.c as [ "a"; "b"; "c" ] *)
+let rec dotted_parts (e : A.expr) =
+  match e.desc with
+  | A.Name n -> Some [ n ]
+  | A.Attribute (b, x) -> Option.map (fun d -> d @ [ x ]) (dotted_parts b)
+  | _ -> None
+
+(* a.b.c as "a.b.c" *)
+let dotted_name (e : A.expr) = Option.map (String.concat ".") (dotted_parts e)
+
+(* The names an assignment target binds. *)
+let rec target_names (e : A.expr) =
+  match e.desc with
+  | A.Name n -> [ n ]
+  | A.Tuple xs | A.List xs -> List.concat_map target_names xs
+  | A.Starred x -> target_names x
+  | _ -> []
+
+(* _x and __x are private; dunder names (__init__) are protocol, not private. *)
+let is_private n =
+  let k = String.length n in
+  k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
+
+(* A string annotation ("Node"), parsed as the expression it holds. *)
+let parse_string_annotation (loc : A.loc) s =
+  try !Lexer.fstring_hook s 0 (String.length s) 1 0
+  with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
+
+(* -- definitions ------------------------------------------------------------------ *)
+
+(* The name a top-level statement defines: a function, a class, a constant. *)
+let def_name (s : A.stmt) =
+  match s.s with
+  | A.FunctionDef f -> Some f.fname
+  | A.ClassDef c -> Some c.cname
+  | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> Some n
+  | A.Assign ([ { desc = A.Name n; _ } ], _) -> Some n
+  | _ -> None
+
+(* `if __name__ == "__main__": main()`: the function it calls. *)
+let is_main_guard (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Compare ({ desc = A.Name "__name__"; _ }, [ A.Eq ], [ { desc = A.Constant (A.Str "__main__"); _ } ]); _ },
+          [ { s = A.Expr { desc = A.Call ({ desc = A.Name main; _ }, [], []); _ }; _ } ], []) -> Some main
+  | _ -> None
+
+(* The main guard of a module (the last one, when it has several), with its place. *)
+let main_guard (body : A.stmt list) =
+  List.fold_left (fun acc (s : A.stmt) -> match is_main_guard s with Some m -> Some (m, s.sloc) | None -> acc) None body
+
+(* A module's __all__: the elements of the list or tuple it is assigned. *)
+let dunder_all (body : A.stmt list) =
+  List.find_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name "__all__"; _ } ], { desc = A.List xs | A.Tuple xs; _ }) -> Some xs
+      | _ -> None) body
+
+let docstring (body : A.stmt list) =
+  match body with
+  | { s = A.Expr { desc = A.Constant (A.Str s); _ }; _ } :: _ -> Some s
+  | _ -> None
+
+(* `super().__init__(args)` as a statement: its arguments. *)
+let super_init (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, args, kws); _ } ->
+    Some (args, kws)
+  | _ -> None
+
+let is_super_init s = super_init s <> None
+
+(* What CPython runs when it imports the module, of every definition (reachable or not):
+   module-level statements, class bodies, decorators, defaults. Only definitions, constants
+   and pure values are allowed there: these ([cast n]: n(x) is a checked cast, as i32(3)). *)
+let rec pure_expr ~cast (e : A.expr) =
+  let pure_expr = pure_expr ~cast in
+  match e.desc with
+  | A.Constant _ | A.Name _ -> true
+  | A.BinOp (a, _, b) -> pure_expr a && pure_expr b
+  | A.UnaryOp (_, a) -> pure_expr a
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when cast n -> pure_expr a   (* i32(3): checked *)
+  | A.List xs | A.Tuple xs -> List.for_all pure_expr xs
+  | A.Attribute (a, _) -> pure_expr a
+  | A.Subscript (a, b) -> pure_expr a && pure_expr b
+  | A.BoolOp (_, xs) -> List.for_all pure_expr xs
+  | _ -> false
+
+(* -- bodies ----------------------------------------------------------------------- *)
+
+(* Whether a body yields (a generator's), not counting nested definitions. *)
+let rec contains_yield (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> true
+      | A.Assign (_, { desc = A.Yield _ | A.YieldFrom _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _ | A.YieldFrom _; _ }, _) -> true
+      | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
+      | _ -> List.exists contains_yield (blocks s)) body
+
+(* The names a body assigns (targets, defs, loop and with variables), its blocks included. *)
+let assigned_names (body : A.stmt list) =
+  let names = Hashtbl.create 16 in
+  let rec target (e : A.expr) =
+    match e.desc with
+    | A.Name n -> Hashtbl.replace names n ()
+    | A.Tuple es | A.List es -> List.iter target es
+    | _ -> ()
+  in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.Assign (ts, _) -> List.iter target ts
+     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
+     | A.FunctionDef f -> Hashtbl.replace names f.fname ()
+     | A.For (t, _, _, _) -> target t
+     | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
+     | _ -> ());
+    List.iter (List.iter stmt) (blocks s)
+  in
+  List.iter stmt body;
+  names
+
+(* The field names a body assigns (self.x = ..., p.y += ...). *)
+let rec assigned_fields (body : A.stmt list) =
+  let rec target (e : A.expr) =
+    match e.desc with A.Attribute (_, f) -> [ f ] | A.Tuple es | A.List es -> List.concat_map target es | _ -> [] in
+  List.concat_map (fun (s : A.stmt) ->
+      let own = match s.s with
+        | A.Assign (ts, _) -> List.concat_map target ts
+        | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
+        | _ -> [] in
+      own @ List.concat_map assigned_fields (blocks s)) body
+
+(* How often a name is assigned in a body: a loop counts twice. *)
+let assignments (body : A.stmt list) name =
+  let rec target (e : A.expr) =
+    match e.desc with
+    | A.Name n -> if n = name then 1 else 0
+    | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
+    | _ -> 0 in
+  let rec stmt (s : A.stmt) =
+    let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
+    match s.s with
+    | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
+    | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
+    | A.FunctionDef f -> if f.fname = name then 1 else 0
+    | A.For (t, _, _, _) -> 2 * (target t + inner ())
+    | A.While _ -> 2 * inner ()
+    | A.If _ -> inner ()
+    | A.With (items, _) ->
+      List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + inner ()
+    | A.Try (_, hs, _, _) -> inner () + List.length (List.filter (fun (h : A.handler) -> h.hname = Some name) hs)
+    | _ -> 0
+  and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
+  block body
+
+(* Why a name is not assigned only by plain assignments (x = ..., x += ..., def x), which
+   write its cell: None when it is. *)
+let plain_assigned (body : A.stmt list) name =
+  let rec target (e : A.expr) =
+    match e.desc with A.Name n -> n = name | A.Tuple es | A.List es -> List.exists target es | _ -> false in
+  let rec stmt (s : A.stmt) =
+    match s.s with
+    | A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign _ | A.AugAssign _ | A.FunctionDef _ -> None
+    | A.Assign (ts, _) when List.exists target ts -> Some "an unpacking"
+    | A.For (t, _, _, _) when target t -> Some "a for loop"
+    | A.With (items, _) when List.exists (fun (it : A.withitem) -> match it.optional_vars with Some t -> target t | None -> false) items ->
+      Some "a with statement"
+    | A.Try (_, hs, _, _) when List.exists (fun (h : A.handler) -> h.hname = Some name) hs -> Some "an except clause"
+    | _ -> block (List.concat (blocks s))
+  and block b = List.fold_left (fun acc s -> match acc with Some _ -> acc | None -> stmt s) None b in
+  block body
+
+(* The names a nested function's body declares nonlocal (not those of functions inside it). *)
+let rec nonlocal_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Nonlocal ns -> ns
+      | _ -> List.concat_map nonlocal_names (blocks s)) body
+
+(* -- what definitions refer to (reachability) ------------------------------------- *)
+
+(* The names an expression refers to, into [acc]: names, module.name chains (what an import
+   names), and the names in string annotations. A comprehension's targets bind names rather
+   than refer to them; a lambda's defaults are not looked at (they are rejected). *)
+let rec names_in_expr acc (e : A.expr) =
+  let go = names_in_expr acc in
+  let gens = List.iter (fun (c : A.comprehension) -> go c.iter; List.iter go c.ifs) in
+  match e.desc with
+  | A.Name n -> Hashtbl.replace acc n ()
+  | A.Constant (A.Str s) -> (
+    (* a string may be a forward-referencing annotation; one that does not parse names nothing *)
+    match parse_string_annotation e.loc s with
+    | x -> go x
+    | exception Diag.Error _ -> ())
+  | A.Attribute (a, _) ->
+    Option.iter (fun d -> Hashtbl.replace acc d ()) (dotted_name e);
+    go a
+  | A.ListComp (x, cs) | A.SetComp (x, cs) | A.GeneratorExp (x, cs) -> go x; gens cs
+  | A.DictComp (k, v, cs) -> go k; go v; gens cs
+  | A.Lambda (_, b) -> go b
+  | _ -> List.iter go (children e)
+
+(* The names a definition refers to, into [acc]: its annotations, defaults, decorators, bases
+   and body. *)
+let rec names_in_stmt acc (s : A.stmt) =
+  let e = names_in_expr acc and b = List.iter (names_in_stmt acc) in
+  let args (a : A.arguments) =
+    List.iter (fun (x : A.arg) -> Option.iter e x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs);
+    List.iter e a.defaults
+  in
+  match s.s with
+  | A.FunctionDef f -> args f.fargs; Option.iter e f.returns; List.iter e f.decorators; b f.body
+  | A.ClassDef c -> List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
+  | A.Return v -> Option.iter e v
+  | A.Delete ts -> List.iter e ts
+  | A.Assign (ts, v) -> List.iter e ts; e v
+  | A.AugAssign (t, _, v) -> e t; e v
+  | A.AnnAssign (t, a, v, _) -> e t; e a; Option.iter e v
+  | A.For (t, it, x, y) -> e t; e it; b x; b y
+  | A.While (t, x, y) | A.If (t, x, y) -> e t; b x; b y
+  | A.With (items, x) ->
+    List.iter (fun (it : A.withitem) -> e it.context_expr; Option.iter e it.optional_vars) items; b x
+  | A.Raise (x, y) -> Option.iter e x; Option.iter e y
+  | A.Try (x, hs, y, z) ->
+    b x; List.iter (fun (h : A.handler) -> Option.iter e h.htype; b h.hbody) hs; b y; b z
+  | A.Assert (x, y) -> e x; Option.iter e y
+  | A.Expr x -> e x
+  | _ -> ()
