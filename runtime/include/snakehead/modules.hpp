@@ -56,9 +56,11 @@ SNAKEHEAD_INLINE Int parse_int(const str& s)
     std::int64_t value = 0;
     const int status = detail::parse_int(s.view(), value);
     if (status == 1) [[unlikely]] {
-        std::string message = "invalid literal for int() with base 10: ";
-        message += repr(s).view();
-        fault_message(FaultKind::ValueError, message.data(), message.size());
+        fault_built(FaultKind::ValueError, [&] {
+            std::string message = "invalid literal for int() with base 10: ";
+            message += repr(s).view();
+            return message;
+        });
     }
     if (status == 2) [[unlikely]]
         fault_overflow();

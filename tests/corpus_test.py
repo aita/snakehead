@@ -30,6 +30,8 @@ PROGRAMS = [
     ("paths", "corpus/paths.py", "corpus/paths.py", []),
     # a host API from a header (tests/hosts/counter)
     ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),
+    # host entries leave nothing pending for later script code (tests/hosts/entries)
+    ("entries", "tests/hosts/entries/run.py", "tests/hosts/entries/entries.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

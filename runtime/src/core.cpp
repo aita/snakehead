@@ -85,6 +85,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::ValueError: return "ValueError";
     case FaultKind::RuntimeError: return "RuntimeError";
     case FaultKind::TypeError: return "TypeError";
+    case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
 }
@@ -93,7 +94,8 @@ const char* kind_name(FaultKind kind)
 
 const char* fault_name()
 {
-    return kind_name(ctx().fault.kind);
+    const Context& c = ctx();
+    return c.fault.kind == FaultKind::Uncaught ? c.fault.message : kind_name(c.fault.kind);
 }
 
 namespace {
@@ -341,16 +343,40 @@ std::string location_lines(void* address)
 void fault_report(char* out, std::size_t size)
 {
     const Context& c = ctx();
+    // the last line: "IndexError: list index out of range", or an uncaught exception's type
+    char last[320];
+    if (c.fault.kind == FaultKind::Uncaught)
+        std::snprintf(last, sizeof last, "%s", c.fault.message);
+    else
+        std::snprintf(last, sizeof last, "%s: %s", kind_name(c.fault.kind), c.fault.message);
 #if defined(__EMSCRIPTEN__)
     if (!wasm_file.empty()) {
-        std::snprintf(out, size,
-                      "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s: %s\n",
-                      wasm_file.c_str(), wasm_offset.c_str(), kind_name(c.fault.kind), c.fault.message);
+        std::snprintf(out, size, "Traceback (most recent call last):\n  in %s (wasm offset %s)\n%s\n",
+                      wasm_file.c_str(), wasm_offset.c_str(), last);
         return;
     }
 #endif
-    std::snprintf(out, size, "Traceback (most recent call last):\n%s%s: %s\n",
-                  location_lines(c.fault.address).c_str(), kind_name(c.fault.kind), c.fault.message);
+    std::snprintf(out, size, "Traceback (most recent call last):\n%s%s\n",
+                  location_lines(c.fault.address).c_str(), last);
+}
+
+bool entry_uncaught()
+{
+    Context& c = ctx();
+    BaseException* e = c.raised;
+    if (e == nullptr)
+        return false;
+    c.raised = nullptr;
+    c.fault.kind = FaultKind::Uncaught;
+    c.fault.message = e->type->name;
+#if defined(__EMSCRIPTEN__)
+    c.fault.address = nullptr;
+    wasm_file = e->raised_in;   // where it was first raised, for fault_report
+    wasm_offset = e->raised_offset;
+#else
+    c.fault.address = e->raised_at;
+#endif
+    return true;
 }
 
 namespace {
@@ -369,6 +395,7 @@ namespace {
     }
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
     std::longjmp(r->jump, 1);
 }
 

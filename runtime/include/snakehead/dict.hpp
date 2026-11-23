@@ -119,8 +119,7 @@ private:
 template <class K>
 [[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
 {
-    const std::string text = repr_text(key);
-    fault_message(FaultKind::KeyError, text.data(), text.size());
+    fault_built(FaultKind::KeyError, [&] { return repr_text(key); });
 }
 
 }  // namespace detail

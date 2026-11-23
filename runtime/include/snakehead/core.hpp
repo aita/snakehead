@@ -56,11 +56,29 @@ enum class FaultKind : std::uint8_t {
     ValueError,
     RuntimeError,   // a dict changed size during iteration
     TypeError,      // ord() of a string whose length is not 1
+    Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
 [[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
 // A fault whose message is made at the fault (a KeyError's key); the text is copied.
 [[noreturn]] SNAKEHEAD_COLD void fault_message(FaultKind kind, const char* text, std::size_t size);
+
+// A fault whose message is built as a std::string (or anything with data() and size()) by
+// build(): the message is copied out and destroyed before the fault's longjmp, which must
+// not skip a destructor (specification 4.3). Inline, so the fault is located at the caller.
+template <class Build>
+[[noreturn]] SNAKEHEAD_INLINE void fault_built(FaultKind kind, Build build)
+{
+    char text[256];
+    std::size_t n = 0;
+    {
+        const auto message = build();
+        n = message.size() < sizeof text ? message.size() : sizeof text;
+        for (std::size_t i = 0; i < n; i++)
+            text[i] = message.data()[i];
+    }
+    fault_message(kind, text, n);
+}
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
@@ -68,7 +86,11 @@ enum class FaultKind : std::uint8_t {
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
 [[noreturn]] SNAKEHEAD_COLD void fault_math_domain();
 [[noreturn]] void refault();   // go on outward after a cleanup
-const char* fault_name();      // "IndexError"
+const char* fault_name();      // "IndexError", or the type of an uncaught user exception
+// After script code under a host entry returned: true when it left a user exception
+// pending, which becomes the entry's fault (Uncaught) and is pending no longer, so it
+// cannot surface in later script code. guarded_call and guarded_loop call it.
+bool entry_uncaught();
 
 // -- snakehead::Int: Python's int ------------------------------------------------------------
 //
@@ -445,7 +467,9 @@ struct Descriptor {
 };
 
 struct Object {
-    const Descriptor* type;
+    // Null until make<T> has finished the constructor: a cell whose constructor faulted is
+    // recognisable (the collector will skip it rather than read a stale descriptor).
+    const Descriptor* type = nullptr;
 };
 
 // A new page for a size class, or a large object.
@@ -743,7 +767,7 @@ SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
     push_recovery(&r);
     f();
     pop_recovery(&r);
-    return false;
+    return entry_uncaught();
 }
 
 // For the host: body(i) for i in [0, count) under one recovery point; after a
@@ -758,8 +782,11 @@ SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& 
         i = i + 1;
     }
     push_recovery(&r);
-    for (; i < count; i = i + 1)
+    for (; i < count; i = i + 1) {
         body(static_cast<std::int64_t>(i));
+        if (entry_uncaught())
+            on_fault(static_cast<std::int64_t>(i));
+    }
     pop_recovery(&r);
 }
 

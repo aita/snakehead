@@ -242,9 +242,11 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 {
     double value = 0.0;
     if (!detail::parse_float(s.view(), value)) [[unlikely]] {
-        std::string message = "could not convert string to float: ";
-        message += repr(s).view();
-        fault_message(FaultKind::ValueError, message.data(), message.size());
+        fault_built(FaultKind::ValueError, [&] {
+            std::string message = "could not convert string to float: ";
+            message += repr(s).view();
+            return message;
+        });
     }
     return value;
 }

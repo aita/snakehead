@@ -1,0 +1,6 @@
+"""The entries test's host API (tasks.cppm) as the stub tasks.pyi."""
+stubgen(
+    module_interface="tasks.cppm",
+    output="tasks.pyi",
+    module="tasks",
+)

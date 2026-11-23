@@ -1,0 +1,4 @@
+"""How the entries test is built: the host module, its stub and the driver."""
+build(main="entries_run.cpp")
+sources("tasks.cppm")
+stubgen_files("tasks.snkstub")
