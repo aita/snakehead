@@ -58,7 +58,7 @@ let resolve dir p = if Filename.is_relative p then Filename.concat dir p else p
 
 (* -- .snkstub -------------------------------------------------------------------- *)
 
-type fnspec = { reenters : bool; rename : string option }
+type fnspec = { reenters : bool; allocates : bool; rename : string option }
 
 type stubspec = {
   spfile : string;
@@ -91,8 +91,9 @@ let read_snkstub path : stubspec =
         List.map (fun (name, v) ->
             match v with
             | VCall ("function", ks) ->
-              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "name" ]) then error loc "unknown function argument %s" k) ks;
+              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "allocates"; "name" ]) then error loc "unknown function argument %s" k) ks;
               (name, { reenters = (match List.assoc_opt "reenters" ks with Some b -> bool_ loc "reenters" b | None -> false);
+                       allocates = (match List.assoc_opt "allocates" ks with Some b -> bool_ loc "allocates" b | None -> false);
                        rename = Option.map (str loc "name") (List.assoc_opt "name" ks) })
             | _ -> error loc "functions values must be function(...)") kvs
       | Some _ -> error loc "functions= must be a dict"

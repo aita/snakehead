@@ -125,7 +125,7 @@ and func = {
   mutable captures_self : cls option;  (** a closure in a method that reads self *)
 }
 
-and extern = { cpp : string; reenters : bool }
+and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
 
 (* Why a function is not realtime: its first site [at] that breaks the rule, the
    functions called from there down to the root site, and what the root does. *)

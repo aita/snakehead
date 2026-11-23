@@ -58,7 +58,8 @@ let py_type ~(classes : (string * string) list) (t : string) : (string, string) 
 type cmethod = { m_name : string; m_ret : string; m_params : (string * string) list; m_virtual : bool }
 
 type decl =
-  | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool }
+  | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
+           allocates_attr : bool; noexcept : bool }
   | Class of { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool }
 
 let str_field j k = match J.member k j with `String s -> s | _ -> ""
@@ -72,13 +73,15 @@ let return_type fn_type =
 let params j =
   List.filter_map (fun p -> if str_field p "kind" = "ParmVarDecl" then Some (str_field p "name", qual_type p) else None) (inner j)
 
-let has_reenters_attr j =
-  List.exists (fun a ->
-      str_field a "kind" = "AnnotateAttr"
-      && (let s = Yojson.Safe.to_string a in
-          let k = String.length "snakehead::reenters" in
-          let rec go i = i + k <= String.length s && (String.sub s i k = "snakehead::reenters" || go (i + 1)) in
-          go 0)) (inner j)
+let contains s sub =
+  let k = String.length sub in
+  let rec go i = i + k <= String.length s && (String.sub s i k = sub || go (i + 1)) in
+  go 0
+
+let has_annotation name j =
+  List.exists (fun a -> str_field a "kind" = "AnnotateAttr" && contains (Yojson.Safe.to_string a) name) (inner j)
+
+let has_reenters_attr = has_annotation "snakehead::reenters"
 
 (* Declarations: those inside an `export` (module interface), or inside the
    namespace given (header). *)
@@ -103,7 +106,9 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
           let name = str_field j "name" in
           let qname = String.concat "::" (path @ [ name ]) in
           if kind = "FunctionDecl" then
-            out := Fn { qname; name; ret = return_type (qual_type j); params = params j; reenters_attr = has_reenters_attr j } :: !out
+            out := Fn { qname; name; ret = return_type (qual_type j); params = params j; reenters_attr = has_reenters_attr j;
+                        allocates_attr = has_annotation "snakehead::allocates" j;
+                        noexcept = contains (qual_type j) "noexcept" } :: !out
           else if name <> "" then begin
             let bases = match J.member "bases" j with
               | `List bs -> List.map (fun b -> match J.member "type" b with `Assoc _ as t -> str_field t "qualType" | _ -> "") bs
@@ -185,16 +190,20 @@ let render (spec : P.stubspec) (decls : decl list) : string =
       | Fn f ->
         let spec_fn = List.assoc_opt f.qname spec.functions in
         let reenters = f.reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
+        let allocates = f.allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
         let name = match spec_fn with Some { rename = Some n; _ } -> n | _ -> f.name in
         if reenters && strip f.ret <> "bool" then
           skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called faulted)" f.qname :: !skipped
         else
           match signature ~self:false f.params (if reenters then "void" else f.ret) with
+          | Ok _ when not f.noexcept ->
+            skipped := Printf.sprintf "%s (not noexcept: an exception would pass through generated code, which has none)" f.qname :: !skipped
           | Ok s ->
-            Printf.bprintf body "\n\n@cpp(%S)\n%sdef %s%s: ...\n" f.qname (if reenters then "@reenters\n" else "") name s
+            Printf.bprintf body "\n\n@cpp(%S)\n%s%sdef %s%s: ...\n" f.qname (if allocates then "@allocates\n" else "")
+              (if reenters then "@reenters\n" else "") name s
           | Error e -> skipped := Printf.sprintf "%s (%s)" f.qname e :: !skipped) decls;
   add "from typing import Final\n\n";
-  add "%sfrom snakehead import cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
+  add "%sfrom snakehead import allocates, cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
   (match (spec.header, spec.module_interface) with
    | Some h, _ -> add "\n__cpp_header__: Final = %S\n" (Filename.basename h)
    | _, Some _ -> add "\n__cpp_module__: Final = %S\n" spec.module_name

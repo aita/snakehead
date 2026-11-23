@@ -42,6 +42,8 @@ void main()
     snakehead::print(static_cast<double>(half),
                  static_cast<double>(snakehead::host_call(counter::scale, static_cast<float>(0.1))),
                  static_cast<double>(half) * 2.0);
+    snakehead::print(snakehead::host_call(counter::share, 5));
+    snakehead::print(snakehead::host_call(counter::share, 0));
 }
 
 }  // namespace tally

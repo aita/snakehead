@@ -2,7 +2,7 @@
 from typing import Final
 
 import snakehead
-from snakehead import cpp, reenters, virtual
+from snakehead import allocates, cpp, reenters, virtual
 
 __cpp_header__: Final = "counter.hpp"
 
@@ -21,6 +21,10 @@ def label(name: str) -> str: ...
 
 @cpp("counter::scale")
 def scale(f: snakehead.f32) -> snakehead.f32: ...
+
+
+@cpp("counter::share")
+def share(per: int) -> int: ...
 
 
 # Not in this stub (no Python form yet):

@@ -421,6 +421,12 @@ struct Context {
     // past one, since the host's frames would be jumped over (4.3); unwind() checks.
     std::uint64_t host_calls = 0;
     HeapClass heap[heap_classes] = {};
+    // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
+    // when the host function returns, so no frame of the host is jumped over.
+    bool host_fault = false;
+    FaultKind host_fault_kind = FaultKind::RuntimeError;
+    std::size_t host_fault_size = 0;
+    char host_fault_text[256] = {};
 };
 
 // The one runtime context (core.cpp), reached without a call: the allocator's fast path and
@@ -441,20 +447,61 @@ inline void push_recovery(Recovery* r)
 // 0 at an idle point: no script code is running under a host entry.
 inline std::uint32_t script_depth() { return ctx().script_depth; }
 
-// Generated code calls a host function through this: while it runs, a fault in script code
+namespace detail {
+
+// After a host call: a fault the host reported is raised here, in the generated function (this
+// is inlined there), so the report names the line of the call.
+SNAKEHEAD_INLINE void host_returned(Context& c)
+{
+    --c.host_calls;
+    if (c.host_fault) [[unlikely]] {
+        c.host_fault = false;
+        fault_message(c.host_fault_kind, c.host_fault_text, c.host_fault_size);
+    }
+}
+
+[[noreturn]] SNAKEHEAD_COLD void host_allocated();   // a host function allocated without @allocates
+
+}  // namespace detail
+
+// Generated code calls a host function through these: while it runs, a fault in script code
 // it calls must come back to a host entry the host pushed itself (a host function that can
-// re-enter script code is marked @reenters and does), not jump over the host's frames.
+// re-enter script code is marked @reenters and does), not jump over the host's frames; a fault
+// the host reports is raised when it returns. host_call also checks that the host function
+// allocated nothing on the script heap (realtime code may call it); a function marked
+// @allocates, or @reenters (the script code it runs may allocate), goes through
+// host_call_allocating.
 template <class F, class... A>
-SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
+SNAKEHEAD_INLINE decltype(auto) host_call_allocating(F&& f, A&&... a)
 {
     Context& c = ctx();
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
         f(std::forward<A>(a)...);
-        --c.host_calls;
+        detail::host_returned(c);
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
-        --c.host_calls;
+        detail::host_returned(c);
+        return result;
+    }
+}
+
+template <class F, class... A>
+SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
+{
+    Context& c = ctx();
+    const std::uint64_t allocations = c.allocations;
+    ++c.host_calls;
+    if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
+        f(std::forward<A>(a)...);
+        if (c.allocations != allocations) [[unlikely]]
+            detail::host_allocated();
+        detail::host_returned(c);
+    } else {
+        decltype(auto) result = f(std::forward<A>(a)...);
+        if (c.allocations != allocations) [[unlikely]]
+            detail::host_allocated();
+        detail::host_returned(c);
         return result;
     }
 }

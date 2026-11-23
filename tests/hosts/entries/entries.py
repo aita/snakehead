@@ -5,7 +5,7 @@ raise_boom() under host entries of their own, then calls after(). Faulty faults 
 while a Boom of its own is pending, and raise_boom leaves a Boom uncaught at its entry;
 neither may still be pending when after() runs.
 """
-from tasks import Task
+from tasks import Task, fresh_task
 
 
 class Boom(Exception):
@@ -39,7 +39,7 @@ def _may_raise(fail: bool) -> int:
 
 
 def tasks() -> list[Task]:
-    return [Faulty(), Quiet()]
+    return [Faulty(), Quiet(), fresh_task()]
 
 
 def raise_boom() -> None:

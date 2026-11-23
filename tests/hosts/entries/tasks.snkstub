@@ -3,4 +3,5 @@ stubgen(
     module_interface="tasks.cppm",
     output="tasks.pyi",
     module="tasks",
+    functions={"tasks::fresh_task": function(allocates=True)},
 )

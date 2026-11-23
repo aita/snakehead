@@ -9,3 +9,5 @@ file tally.cppm tally.py
 40 15 print(label("tally"))
 41 16 half = scale(f32(0.5))
 42 17 print(half, scale(f32(0.1)), half * 2.0)
+45 18 print(share(5))
+46 19 print(share(0))   # the host reports a ZeroDivisionError, raised at this line

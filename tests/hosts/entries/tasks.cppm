@@ -17,7 +17,14 @@ struct Task : snakehead::Object {
 
 // Runs task->run() with no host entry of its own, so the stub does not mark it @reenters:
 // a fault in the script code it runs must stop the program (tests/expect/crossing).
-void run_unmarked(Task* task) { task->run(); }
+void run_unmarked(Task* task) noexcept { task->run(); }
+
+// A new task on the script heap: its stub marks it @allocates (tasks.snkstub).
+Task* fresh_task() noexcept { return snakehead::make<Task>(); }
+
+// The same without @allocates in its stub: calling it must stop the program
+// (tests/expect/allocating).
+Task* sneaky_task() noexcept { return snakehead::make<Task>(); }
 
 }  // namespace tasks
 

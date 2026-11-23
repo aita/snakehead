@@ -1,2 +1,2 @@
 _square: may fault; realtime
-main: may fault; realtime
+main: may fault; not realtime: line 15 calls the host function label, whose str result is copied into a new str

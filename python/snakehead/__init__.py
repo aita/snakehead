@@ -21,7 +21,7 @@ import struct
 from typing import Callable, SupportsFloat, SupportsIndex, TypeVar
 
 __all__ = [
-    "cpp", "reenters", "virtual", "realtime",
+    "allocates", "cpp", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
 ]
@@ -42,6 +42,11 @@ def cpp(name: str) -> Callable[[T], T]:
 
 def reenters(f: T) -> T:
     """A host function that can call back into script code (in stubs)."""
+    return f
+
+
+def allocates(f: T) -> T:
+    """A host function that allocates on the script heap: not realtime (in stubs)."""
     return f
 
 

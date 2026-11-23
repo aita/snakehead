@@ -363,6 +363,19 @@ void fault_report(char* out, std::size_t size)
                   location_lines(c.fault.address).c_str(), last);
 }
 
+namespace detail {
+
+void host_allocated()
+{
+    std::fflush(stdout);
+    std::fputs("fatal: a host function allocated on the script heap but its stub does not mark it "
+               "@allocates (realtime code may call it)\n",
+               stderr);
+    std::abort();
+}
+
+}  // namespace detail
+
 bool entry_uncaught()
 {
     Context& c = ctx();
@@ -568,3 +581,16 @@ int run_main(void (*body)(), int argc, char** argv)
 }
 
 }  // namespace snakehead
+
+// The host's C API (snakehead/host.h).
+extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
+{
+    snakehead::Context& c = snakehead::ctx();
+    c.host_fault_kind = snakehead::FaultKind::RuntimeError;
+    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::TypeError); k++)
+        if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
+            c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
+    c.host_fault_size = size < sizeof c.host_fault_text ? size : sizeof c.host_fault_text;
+    std::memcpy(c.host_fault_text, text, c.host_fault_size);
+    c.host_fault = true;
+}

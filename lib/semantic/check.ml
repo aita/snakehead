@@ -2243,7 +2243,8 @@ let load_stub (spec : Project.stubspec) : (string, global) Hashtbl.t * host_impo
         match signature ~loc:s.sloc senv f ~is_method:false with
         | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
         | fsig ->
-          let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators } in
+          let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators;
+                      allocates = has_decorator "allocates" f.decorators } in
           Hashtbl.replace globals f.fname
             (GFunc { name = f.fname; fsig; body = []; floc_ = s.sloc; fdoc = None; fast = f; generator = None; locals = [];
                      raises = []; faults = true; extern = Some ext;

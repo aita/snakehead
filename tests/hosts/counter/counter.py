@@ -19,3 +19,9 @@ def label(name: str) -> str:
 
 def scale(f: f32) -> f32:
     return f32(_total * f)
+
+
+def share(per: int) -> int:
+    if per == 0:
+        raise ZeroDivisionError("share of 0")
+    return _total // per

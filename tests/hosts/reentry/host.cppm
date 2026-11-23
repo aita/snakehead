@@ -24,14 +24,14 @@ struct Node : snakehead::Object {
 
 // Calls node->on_bounce() under its own recovery point, as emitting a signal
 // would: true when that script code faulted (the host has reported it).
-bool emit(Node* node);
+bool emit(Node* node) noexcept;
 
 // -- for the program's driver (reentry_run.cpp), not for script code -------------------
 
 // One frame: update() on every node, one recovery point per frame (or per call).
-void frame(snakehead::list<Node*> movers, double dt, bool per_entry);
-std::int64_t faults();
-std::string first_fault();
+void frame(snakehead::list<Node*> movers, double dt, bool per_entry) noexcept;
+std::int64_t faults() noexcept;
+std::string first_fault() noexcept;
 
 }  // namespace host
 
@@ -61,7 +61,7 @@ void on_update_fault()
 
 }  // namespace
 
-bool emit(Node* node)
+bool emit(Node* node) noexcept
 {
     if (snakehead::guarded_call([&] { node->on_bounce(); })) {
         report("on_bounce");
@@ -71,7 +71,7 @@ bool emit(Node* node)
     return false;
 }
 
-void frame(snakehead::list<Node*> movers, double dt, bool per_entry)
+void frame(snakehead::list<Node*> movers, double dt, bool per_entry) noexcept
 {
     if (per_entry) {
         for (Node* n : movers) {
@@ -86,7 +86,7 @@ void frame(snakehead::list<Node*> movers, double dt, bool per_entry)
         [&](std::int64_t) { on_update_fault(); });
 }
 
-std::int64_t faults() { return fault_count; }
-std::string first_fault() { return first; }
+std::int64_t faults() noexcept { return fault_count; }
+std::string first_fault() noexcept { return first; }
 
 }  // namespace host

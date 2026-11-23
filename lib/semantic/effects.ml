@@ -236,6 +236,10 @@ let rec expr_unsafe (e : expr) : unsafe option =
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
+      | Func { extern = Some { allocates = true; _ }; name; _ } ->
+        here (Some (Printf.sprintf "calls the host function %s, which allocates (@allocates)" name))
+      | Func { extern = Some _; fsig = { ret = TStr; _ }; name; _ } ->
+        here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
       | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
       | Method m -> meth_unsafe e.loc m
       | Ctor c when not c.value -> here (Some (Printf.sprintf "allocates a %s object" c.cname))

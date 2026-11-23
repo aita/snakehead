@@ -800,7 +800,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
             | _ -> a) (List.combine f.fsig.params args) kargs in
         (* through snakehead::host_call: a fault in script code the host function calls must not
            jump over the host's frames, which unwind() checks (specification 4.3) *)
-        let call = C.Call (C.Id "snakehead::host_call", C.Id x.cpp :: cargs) in
+        let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
+        let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
         if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
         else call
       | None ->
@@ -1032,7 +1033,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     end
   | ExprStmt x -> (
     match x.e with
-    | Call ((Func { extern = Some { cpp; reenters = true }; _ } as callee), args, order) ->
+    | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
       comment () :: mark (pre @ [ C.s (C.Check (ce, C.s (C.ExprS (C.Call (C.Id "snakehead::refault", []))))) ])
     | Call (callee, args, order) ->

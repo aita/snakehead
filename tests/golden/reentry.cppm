@@ -43,7 +43,7 @@ struct Mover : host::Node {
         if (x < 0.0 || x > 100.0) {
             vx = -vx;
             // L26: emit(self)
-            if (snakehead::host_call(host::emit, this))
+            if (snakehead::host_call_allocating(host::emit, this))
                 snakehead::refault();
         }
         if (y < 0.0 || y > 100.0) {
