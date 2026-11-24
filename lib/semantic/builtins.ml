@@ -34,6 +34,7 @@ let printable_check (loc : A.loc) (t : ty) =
       List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t) (generic_of c).fields
     | TTuple ts -> List.for_all ok ts
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
+    | TOptional t -> ok t   (* None, or the object's repr *)
     | TList t -> ok t
     | TDict (k, v) -> ok k && ok v
     | TSet _ -> false   (* its order is CPython's hash order *)
@@ -49,6 +50,7 @@ let printable_check (loc : A.loc) (t : ty) =
   let ok_top = function
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
     | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    | TOptional (TClass c) when find_method c "__str__" <> None -> false   (* str() of the one it may be *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
   if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
@@ -76,15 +78,17 @@ let builtin_const k ty loc v =
   let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k }) ty loc
 
-(* What sort() and sorted() order: elements with < as CPython orders them. *)
-let sortable = function TInt | TFloat | TStr | TBool | TFixed _ -> true | _ -> false
-
 (* What a key function may give: values compared with < as CPython compares them. A tuple of
    floats is not among them: CPython compares tuples with == first, which a nan fails. *)
 let key_comparable = function
   | TInt | TFloat | TStr | TBool -> true
   | TTuple ts -> List.for_all (function TInt | TStr | TBool -> true | _ -> false) ts
   | _ -> false
+
+(* What sort(), sorted(), min() and max() order without a key: elements with < as CPython
+   orders them, which are those a key may give (a missing key is the identity) and fixed-width
+   numbers. *)
+let sortable = function TFixed _ -> true | t -> key_comparable t
 
 (* A value as print and str() show it: through its class's __str__ where it has one. *)
 let via_str (x : expr) =
@@ -110,7 +114,7 @@ let str_of loc (x : expr) =
   | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass c when find_method c "__str__" <> None -> via_str x
-  | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TClass _ | TTuple _ | TList _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
 
@@ -118,7 +122,7 @@ let repr_of loc (x : expr) =
   match x.ty with
   | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 

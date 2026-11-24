@@ -466,10 +466,18 @@ std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
 
+// an object, or None (a `T | None` is a pointer that may be null)
 template <class T>
 auto to_text(T* object) -> decltype(object->repr_(), std::string())
 {
-    return object->repr_().text();
+    return object ? object->repr_().text() : "None";
+}
+
+// a field of an object type (print(node.parent)): as its pointer, not as the bool it converts to
+template <class T>
+auto to_text(const member<T>& field) -> decltype(field->repr_(), std::string())
+{
+    return to_text(field.get());
 }
 
 // a frozen value dataclass: a struct with its repr_

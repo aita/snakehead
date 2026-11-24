@@ -88,6 +88,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.BinOp (a, op, b) -> check_binop_expr fs loc a op b
   | A.UnaryOp (op, a) -> check_unary fs loc op a
   | A.BoolOp (op, vs) ->
+    List.iter (fun (v : A.expr) -> match v.desc with
+        | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) ->
+          error loc "`x or []` is not supported yet (`and`/`or` give a bool here): write `x if x is not None else []`"
+        | _ -> ()) vs;
     (* a later operand sees what the earlier ones narrow, as in a condition (check_cond):
        `x is not None and x.v > 0` as a value too *)
     let saved = fs.narrowed in
@@ -177,10 +181,23 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
      `x.n if x is not None else 0` *)
   let then_n, else_n = narrowings fs t in
   let saved = fs.narrowed in
-  fs.narrowed <- then_n @ saved;
-  let b = check_expr fs ?expected b in
-  fs.narrowed <- else_n @ saved;
-  let o = check_expr fs ?expected o in
+  let branch narrowed ?expected x = fs.narrowed <- narrowed @ saved; check_expr fs ?expected x in
+  (* `[n] if n else []`: an empty literal takes the other branch's type, as mypy gives it *)
+  let empty (x : A.expr) = match x.desc with
+    | A.List [] | A.Dict ([], []) -> true
+    | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) -> true
+    | _ -> false in
+  let b, o =
+    match expected with
+    | None when empty b && not (empty o) ->
+      let o = branch else_n o in
+      (branch then_n ~expected:o.ty b, o)
+    | None when empty o && not (empty b) ->
+      let b = branch then_n b in
+      (b, branch else_n ~expected:b.ty o)
+    | _ ->
+      let b = branch then_n ?expected b in
+      (b, branch else_n ?expected o) in
   fs.narrowed <- saved;
   (match expected with
   | Some (TUnion _ as u) when not (equal_ty b.ty o.ty) ->
@@ -522,6 +539,13 @@ and check_compare_ fs loc (a : A.expr) ops cs =
   match (ops, cs) with
   | [ ((A.Is | A.IsNot) as op) ], [ { desc = A.Constant A.None_; _ } ] ->
     let x = check_expr fs a in
+    (* a value narrowed already (`a.next = b`, then `if a.next is not None`) is tested as itself,
+       as mypy does *)
+    let x = match x.e with
+      | NotNone ({ e = Field _; _ } as y) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
+        { x with ty = v.vty }
+      | _ -> x in
     (match x.ty with
      | TOptional _ | TNone -> ()
      | TUnion ts when List.mem TNone ts -> ()
@@ -1799,14 +1823,20 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let saved = fs.narrowed in
   fs.narrowed <- then_n @ saved;
   let b = check_block fs body in
+  let then_end = fs.narrowed in
   fs.narrowed <- else_n @ saved;
   let o = check_block fs orelse in
+  let else_end = fs.narrowed in
   (* after `if x is None: return`, what the other branch narrows holds on *)
-  fs.narrowed <-
-    (match (exits body, exits orelse) with
-     | true, false -> kill_assigned fs (else_n @ saved) orelse
-     | false, true -> kill_assigned fs (then_n @ saved) body
-     | _ -> kill_assigned fs saved (body @ orelse));
+  let kept =
+    match (exits body, exits orelse) with
+    | true, false -> kill_assigned fs (else_n @ saved) orelse
+    | false, true -> kill_assigned fs (then_n @ saved) body
+    | _ -> kill_assigned fs saved (body @ orelse) in
+  (* and what every branch that runs on ends with: after `if self.kids is None: self.kids = []`,
+     the field holds a list on both ways *)
+  let ends = (if exits body then [] else [ then_end ]) @ (if exits orelse then [] else [ else_end ]) in
+  fs.narrowed <- add_missing kept (meet ends);
   one (If (c, b, o))
 
 (* A while loop *)
@@ -1945,7 +1975,12 @@ and check_raise fs loc (e : A.expr) =
 (* try, its handlers (of user exception classes: faults cannot be caught), else and finally *)
 and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : A.stmt list) (final : A.stmt list) =
   let one s = [ mk_stmt s loc ] in
+  let start = fs.narrowed in
   let b = check_block fs body in
+  let body_end = fs.narrowed in
+  (* a handler may start anywhere in the body: nothing the body may undo holds in it *)
+  let handler_start = kill_assigned fs start body in
+  let handler_ends = ref [] in
   let hs =
     List.map (fun (h : A.handler) ->
         let cls =
@@ -1971,15 +2006,25 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             (Some v, saved)
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
+        fs.narrowed <- handler_start;
         let body = check_block fs h.hbody in
+        if not (exits h.hbody) then handler_ends := fs.narrowed :: !handler_ends;
         fs.handler <- List.tl fs.handler;
         fs.scoped <- saved;
         { htype = cls; hvar = var; hbody = body; hloc = h.hloc }) handlers
   in
+  fs.narrowed <- body_end;
   let o = check_block fs orelse in
+  (* after the statement: what the body (and else) and every handler that runs on end with *)
+  if hs <> [] then fs.narrowed <- meet (fs.narrowed :: !handler_ends);
+  let after = fs.narrowed in
   let saved = fs.in_finally in
   fs.in_finally <- true;
+  (* finally may start anywhere in the body, a handler or else (a return, a raise) *)
+  if final <> [] then
+    fs.narrowed <- meet [ after; kill_assigned fs start (body @ List.concat_map (fun (h : A.handler) -> h.hbody) handlers @ orelse) ];
   let f = check_block fs final in
+  if final <> [] then fs.narrowed <- add_missing fs.narrowed (kill_assigned fs after final);
   fs.in_finally <- saved;
   one (Try (b, hs, o, f))
 
@@ -2254,7 +2299,13 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
     let x = check_expr fs ~expected:fty value in
+    let given = x.ty in
     let x = expect_ty value.loc ~target:fty x in
+    (* `self.kids = []`: the field holds a list until something may change it (each read of it
+       checked again, as after `if self.kids is not None`) *)
+    (match (narrow_key t, assigned_narrowing fty given) with
+     | Some id, Some n -> fs.narrowed <- (id, n) :: fs.narrowed
+     | _ -> ());
     one (SetField (obj, c, fld, x))
   | _ -> error loc "unsupported assignment target"
 

@@ -81,7 +81,10 @@ let rec narrowings fs (c : expr) =
     | [] -> []
     | [ t ] when t <> TNone -> [ (id, t) ]
     | ts -> [ (id, TUnion ts) ] in
-  let possible id ts = match List.assoc_opt id fs.narrowed with Some (TUnion us) -> us | _ -> ts in
+  let possible id ts = match List.assoc_opt id fs.narrowed with
+    | Some (TUnion us) -> us
+    | Some t when List.exists (equal_ty t) ts -> [ t ]   (* narrowed to one member, tested again *)
+    | _ -> ts in
   let split_in id ts ms =
     let ps = possible id ts in
     let inn p = List.exists (equal_ty p) ms in
@@ -102,9 +105,16 @@ let rec narrowings fs (c : expr) =
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
   | Not x -> let a, b = narrowings fs x in (b, a)
-  | And xs -> (List.concat_map (fun x -> fst (narrowings fs x)) xs, [])
-  | Or xs -> ([], List.concat_map (fun x -> snd (narrowings fs x)) xs)
+  (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
+  | And xs -> (in_turn fs fst xs, [])
+  | Or xs -> ([], in_turn fs snd xs)
   | _ -> ([], [])
+
+and in_turn fs side xs =
+  let saved = fs.narrowed in
+  let all = List.fold_left (fun acc x -> fs.narrowed <- acc @ saved; side (narrowings fs x) @ acc) [] xs in
+  fs.narrowed <- saved;
+  all
 
 (* A block that never runs on past its end: it ends in return, raise, break or continue. *)
 let rec exits (body : A.stmt list) =
@@ -122,3 +132,26 @@ let kill_assigned fs narrowed (body : A.stmt list) =
   (* fields of those locals, and fields of the names assigned there *)
   let narrowed = Hashtbl.fold (fun n () acc -> match lookup_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
   List.fold_left (fun acc f -> drop_field f acc) narrowed (W.assigned_fields body)
+
+(* What holds where paths meet, from what holds at the end of each path that runs on ([ends]):
+   the narrowings all of them have, to the same type. *)
+let meet ends =
+  match ends with
+  | [] -> []
+  | first :: rest ->
+    List.filter (fun (id, t) ->
+        List.for_all (fun e -> match List.assoc_opt id e with Some u -> equal_ty t u | None -> false) rest) first
+
+(* [narrowed] and, after it, those of [more] for ids it has not *)
+let add_missing narrowed more =
+  narrowed @ List.filter (fun (id, _) -> not (List.mem_assoc id narrowed)) more
+
+(* What an assignment of a value of type [given] (its type before it becomes the field's) to a
+   field of type [fty] narrows the field to, as mypy does: the optional's value, or the union's
+   member it is. None for a value that may be None or is no one member. *)
+let assigned_narrowing fty given =
+  match (fty, given) with
+  | _, (TNone | TOptional _ | TUnion _) -> None
+  | TOptional t, _ -> Some t
+  | TUnion ts, _ when List.exists (equal_ty given) ts -> Some given
+  | _ -> None
