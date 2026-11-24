@@ -129,6 +129,7 @@ and stmt_raises (s : stmt) =
 let rec expr_faults (e : expr) =
   let any = List.exists expr_faults in
   match e.e with
+  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded, proven to fit *)
   | Call (c, xs, _) -> callee_faults c || any xs
   | Index _ -> true
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true

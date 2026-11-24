@@ -373,7 +373,10 @@ let rec const_value (e : expr) : int64 option =
   match e.e with
   | Int n -> Some n
   | Const k -> k.kint
-  | Neg x -> Option.map Int64.neg (const_value x)
+  | Neg x -> (
+    match const_value x with
+    | Some v when v = Int64.min_int -> error e.loc "constant expression overflows 64 bits"
+    | v -> Option.map Int64.neg v)
   | Arith (op, a, b) -> (
     match (const_value a, const_value b) with
     | Some x, Some y -> fold_int e.loc op x y

@@ -157,7 +157,8 @@ StrObject* new_str(std::string_view text)
         born_grey(typed);
     auto* o = detail::construct_typed<StrObject>(p);
     o->size = text.size();
-    std::memcpy(o->data(), text.data(), text.size());
+    if (!text.empty())   // an empty view may have a null data(), which memcpy may not take
+        std::memcpy(o->data(), text.data(), text.size());
     o->length = code_points(text);
     return o;
 }
@@ -1062,16 +1063,20 @@ struct Spec {
     char type = 0;
 };
 
-Spec parse_spec(std::string_view s)
+// default_align: '>' for numbers, '<' for a str (CPython's, which decides what a 0 before
+// the width does)
+Spec parse_spec(std::string_view s, char default_align = '>')
 {
     Spec p;
     std::size_t i = 0;
+    bool fill_given = false;
     auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
     if (!s.empty()) {
         std::size_t after = 0;
         decode(s, after);   // the fill may be any character
         if (after < s.size() && is_align(s[after])) {
             p.fill = std::string(s.substr(0, after));
+            fill_given = true;
             p.align = s[after];
             i = after + 1;
         } else if (is_align(s[0])) {
@@ -1108,9 +1113,13 @@ Spec parse_spec(std::string_view s)
     }
     if (i < s.size())
         p.type = s[i];
-    if (p.zero && p.align == 0) {   // 0 before the width: zeros after the sign
-        p.fill = "0";
-        p.align = '=';
+    // 0 before the width: zeros as the fill unless one is given, after the sign unless an
+    // alignment is given or the default is a str's (CPython 3.10 on: '010' left-aligns a str)
+    if (p.zero) {
+        if (!fill_given)
+            p.fill = "0";
+        if (p.align == 0 && default_align == '>')
+            p.align = '=';
     }
     return p;
 }
@@ -1317,7 +1326,7 @@ str format_int(Int v, const char* spec_text)
 
 str format_str(const str& s, const char* spec_text)
 {
-    const Spec p = parse_spec(spec_text);
+    const Spec p = parse_spec(spec_text, '<');
     const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
     return str(padded(p, "", body.text(), '<'));
 }
@@ -1353,7 +1362,7 @@ std::string spec_problem(char kind, std::string_view s)
     const char sign = take([](char c) { return c == '+' || c == '-' || c == ' '; });
     const bool z = take([](char c) { return c == 'z'; }) != 0;
     const bool alt = take([](char c) { return c == '#'; }) != 0;
-    const bool zero = take([](char c) { return c == '0'; }) != 0;
+    take([](char c) { return c == '0'; });   // zero padding: allowed for every type
     while (i < n && ascii_digit(s[i]))
         ++i;
     const char group = take([](char c) { return c == ',' || c == '_'; });
@@ -1382,7 +1391,7 @@ std::string spec_problem(char kind, std::string_view s)
             return "Alternate form (#) not allowed in string format specifier";
         if (group)
             return std::string("Cannot specify '") + group + "' with 's'.";
-        if (zero || align == '=')
+        if (align == '=')
             return "'=' alignment not allowed in string format specifier";
         return "";
     }
@@ -1422,8 +1431,40 @@ std::int32_t single_code_point(const str& s)
     return static_cast<std::int32_t>(decode(s.view(), at));
 }
 
+// int() and float() take any Unicode decimal digit as its ASCII digit, as CPython does
+// (_PyUnicode_TransformDecimalAndSpaceToASCII): `int("٣٤")` is 34. Decimal digits come in
+// runs of ten from 0 (a Unicode stability policy), so a digit's value is its place in its run.
+std::string ascii_digits(std::string_view text)
+{
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t at = 0; at < text.size();) {
+        const std::size_t from = at;
+        const char32_t c = decode(text, at);
+        if (c >= 0x80 && (unicode::record(c).flags & unicode::decimal) != 0) {
+            char32_t first = c;
+            while ((unicode::record(first - 1).flags & unicode::decimal) != 0)
+                --first;
+            out += static_cast<char>('0' + (c - first) % 10);
+        } else {
+            out.append(text.substr(from, at - from));
+        }
+    }
+    return out;
+}
+
+bool all_ascii(std::string_view text)
+{
+    return std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
+}
+
 int parse_int(std::string_view text, std::int64_t& out)
 {
+    if (!all_ascii(text)) {
+        const std::string ascii = ascii_digits(text);
+        if (ascii != text)
+            return parse_int(ascii, out);
+    }
     const std::string_view t = strip_view(text, true, true, is_space);
     std::size_t at = 0;
     bool negative = false;
@@ -1458,6 +1499,11 @@ int parse_int(std::string_view text, std::int64_t& out)
 
 bool parse_float(std::string_view text, double& out)
 {
+    if (!all_ascii(text)) {
+        const std::string ascii = ascii_digits(text);
+        if (ascii != text)
+            return parse_float(ascii, out);
+    }
     const std::string_view t = strip_view(text, true, true, is_space);
     std::size_t at = 0;
     bool negative = false;

@@ -103,8 +103,8 @@ void main()
                                snakehead::format_int(n, snakehead::format("x")), "]"));
     snakehead::print(snakehead::format("[", snakehead::format_float(f, snakehead::format(w - 4, ".", p + 1, "e")),
                                "] [", snakehead::format_float(-0.0, snakehead::format("z", ".", p, "f")),
-                               "] [", snakehead::format_int(n, snakehead::format(">", w)), "] [",
-                               snakehead::format_str(snakehead::repr("q"), snakehead::format(w)), "]"));
+                               "] [", snakehead::format_str(snakehead::to_str(n), snakehead::format(">", w)),
+                               "] [", snakehead::format_str(snakehead::repr("q"), snakehead::format(w)), "]"));
     snakehead::print(snakehead::format(snakehead::format_int(42, "d"), "|", snakehead::format_int(-42, "5d"), "|",
                                snakehead::format_int(42, "<5d"), "|", snakehead::format_int(-42, "05d"),
                                "|", snakehead::format_int(5, "+d"), "|", snakehead::format_int(5, " d"),

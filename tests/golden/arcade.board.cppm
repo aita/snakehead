@@ -33,7 +33,7 @@ struct Board : snakehead::Object {
     // L11: def put(self, row: int, col: int, value: int) -> None:
     void put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
     {
-        cells[row * ::arcade::SIZE + col] = value;
+        cells.store(row * ::arcade::SIZE + col) = value;
     }
 
     // L14: def get(self, row: int, col: int) -> int:

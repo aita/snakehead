@@ -59,6 +59,8 @@ PROGRAMS += [
     # star imports, imports inside functions, locals named like modules, and a module on
     # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
+    # a first module named main.py (its C++ module is main_)
+    ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
 ]
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)

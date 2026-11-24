@@ -163,7 +163,7 @@ struct averager final : snakehead::Generator<double, double, snakehead::Int> {
                     return false;
                 }
                 x = sent;
-                sent = {};
+                sent = snakehead::nothing_sent<decltype(sent)>();
                 if (x < 0) {
                     break;
                 }
@@ -405,7 +405,7 @@ struct delegating final : snakehead::Generator<double, double, snakehead::NoneTy
             inner_1 = snakehead::make<averager>();
         case 1:;
             inner_1->sent = sent;
-            sent = {};
+            sent = snakehead::nothing_sent<decltype(sent)>();
             if (snakehead::delegate(inner_1, out)) {
                 state = 1;
                 return true;
@@ -425,7 +425,7 @@ struct delegating final : snakehead::Generator<double, double, snakehead::NoneTy
                 state = -1;
                 return false;
             }
-            sent = {};
+            sent = snakehead::nothing_sent<decltype(sent)>();
         }
         state = -1;
         return false;
@@ -1013,7 +1013,7 @@ struct Tree_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
         switch (resume) {
         case 0:
             // L113: yield "  " * depth + str(self.value)
-            out = "  " * depth + snakehead::to_str(self->value);
+            out = snakehead::str("  ") * depth + snakehead::to_str(self->value);
             state = 1;
             return true;
         case 1:;

@@ -83,6 +83,7 @@ template <class Build>
     fault_staged(kind);
 }
 [[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
+[[noreturn]] SNAKEHEAD_COLD void fault_store_index(std::int64_t index, std::int64_t length);
 [[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 // xs[a:b:c] = ys with len(ys) not the slice's length (ValueError, CPython's message)
 [[noreturn]] SNAKEHEAD_COLD void fault_slice_size(std::int64_t given, std::int64_t positions);
@@ -1412,11 +1413,33 @@ struct Iterator : Object {
     virtual bool next(Y& out) = 0;
 };
 
+// What a yield resumed by next() (nothing sent) takes: None where the send type has it (a
+// union with None, `int | None`, whose default would be its first member), otherwise the
+// type's zero value (the annotation excludes the None CPython would give).
+template <class S>
+struct NothingSent {
+    static S get() { return S{}; }
+};
+
+template <class... Ts>
+struct NothingSent<std::variant<Ts...>> {
+    static std::variant<Ts...> get()
+    {
+        if constexpr ((std::is_same_v<Ts, std::monostate> || ...))
+            return std::variant<Ts...>{std::in_place_type<std::monostate>};
+        else
+            return std::variant<Ts...>{};
+    }
+};
+
+template <class S>
+S nothing_sent() { return NothingSent<S>::get(); }
+
 // A generator's send type S (what g.send(v) passes to the yield it resumes, in `sent`) and
 // return type R (the value of its return, in `returned`, for `yield from` and `await`).
 template <class Y, class S = NoneType, class R = NoneType>
 struct Generator : Iterator<Y> {
-    S sent{};
+    S sent = nothing_sent<S>();
     R returned{};
 
     void trace_fields(Tracer& t) const

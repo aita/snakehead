@@ -3,8 +3,8 @@ module arcade.board (arcade/board.py)
 imports arcade
 class Board: heap
   field cells: list[int]
-  def __init__() -> None: may fault; not realtime
+  def __init__() -> None: not realtime
   def put(row: int, col: int, value: int) -> None: may fault; realtime; escapes value
   def get(row: int, col: int) -> int: may fault; realtime
   def score() -> int: may fault; realtime
-cpp-interface 38cd9fbb06696cc0d416d5b62fc8bf0c
+cpp-interface e964351a04d3c7fc2e9a0b8c7b0e661b

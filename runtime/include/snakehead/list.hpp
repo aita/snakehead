@@ -73,6 +73,18 @@ public:
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
 
+    // xs[i] = v: the slot, with CPython's message for an index out of range in a store
+    SNAKEHEAD_INLINE T& store(Int index) const
+    {
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_store_index(index.value(), n);
+        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+    }
+
     T& unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     void append(T value) const { o_->items.push_back(shaded(value)); }
 
@@ -133,7 +145,7 @@ public:
     {
         const std::int64_t i = find(value);
         if (i < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "value is not in list");
+            fault(FaultKind::ValueError, "list.index(x): x not in list");
         return i;
     }
 

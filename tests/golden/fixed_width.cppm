@@ -212,7 +212,7 @@ void main()
     if (value_2 < (-2147483648) || value_2 > 2147483647) {
         snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_2, "i32", 74));
     }
-    xs[0] = static_cast<std::int32_t>(value_2);
+    xs.store(0) = static_cast<std::int32_t>(value_2);
     snakehead::print(xs, total(xs), snakehead::len(xs));
     snakehead::print(static_cast<std::int64_t>(halve(static_cast<std::uint16_t>(65535))), big(3),
                  static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),

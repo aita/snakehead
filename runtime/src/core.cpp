@@ -1021,6 +1021,11 @@ void fault_index(std::int64_t, std::int64_t)
     fault_at(FaultKind::IndexError, "list index out of range", SNAKEHEAD_RETURN_ADDRESS());
 }
 
+void fault_store_index(std::int64_t, std::int64_t)
+{
+    fault_at(FaultKind::IndexError, "list assignment index out of range", SNAKEHEAD_RETURN_ADDRESS());
+}
+
 void fault_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];

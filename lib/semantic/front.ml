@@ -33,6 +33,10 @@ let identifier base =
 
 let module_name file = identifier (Filename.remove_extension (Filename.basename file))
 
+(* A top-level module's C++ name: its namespace is at global scope, where `main` is the entry
+   point's (main.py is the C++ module main_). *)
+let top_level s = if s = "main" then "main_" else s
+
 (* A dotted Python module name as a C++ module name: each part an identifier, without the
    double underscores C++ reserves (a package's __main__ is main_). *)
 let cpp_module_name pyname =
@@ -44,7 +48,9 @@ let cpp_module_name pyname =
       String.iteri (fun i c -> if not (c = '_' && i > 0 && s.[i - 1] = '_') then Buffer.add_char b c) s;
       Buffer.contents b
   in
-  String.concat "." (List.map part (String.split_on_char '.' pyname))
+  match List.map part (String.split_on_char '.' pyname) with
+  | first :: rest -> String.concat "." (top_level first :: rest)
+  | [] -> ""
 
 (* A module's __all__: the names it lists (other elements are rejected when it is checked). *)
 let all_names body =
@@ -634,7 +640,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = [] } in
-  let cname = if package = None then module_name source else cpp_module_name pyname in
+  let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   load st root;
   (* a package's name and its submodule's would be one C++ namespace *)

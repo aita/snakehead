@@ -58,7 +58,7 @@ void main()
                  snakehead::list<snakehead::Int>{0} * 3, 2 * snakehead::list<snakehead::str>{"ab"},
                  snakehead::list<snakehead::Int>{1} * -1);
     snakehead::list<bool> flags{true, false, true};
-    flags[1] = true;
+    flags.store(1) = true;
     flags.append(false);
     snakehead::print(flags, flags[0], flags.count(true), flags.contains(true));
     snakehead::list<snakehead::Int> grow{1, 2};

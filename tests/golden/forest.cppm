@@ -280,7 +280,7 @@ void boundary()
     for (snakehead::Int s : sizes) {
         if (snakehead::len(sizes) < 6) {
             snakehead::host_call_allocating(tree::measure,
-                                        snakehead::list<snakehead::str>{snakehead::str(snakehead::host_call(tree::kind_name, (s % 3).value())), "é" * s},
+                                        snakehead::list<snakehead::str>{snakehead::str(snakehead::host_call(tree::kind_name, (s % 3).value())), snakehead::str("é") * s},
                                         sizes);
         }
     }

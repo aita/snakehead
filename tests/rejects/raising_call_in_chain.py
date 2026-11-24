@@ -1,4 +1,4 @@
-# error: 14:19: a raising call in a comparison chain is not supported yet
+# error: 14:19: a later operand of a comparison chain that needs statements before it (a raising call
 class Oops(Exception):
     pass
 

@@ -1,0 +1,12 @@
+"""A first module named main.py: its C++ namespace was `main`, at global scope where the
+entry point's main function is, so the C++ did not compile; it is the C++ module main_. It
+imports steps.py."""
+import steps
+
+
+def main() -> None:
+    print(steps.twice(21), steps.Step("é").label)
+
+
+if __name__ == "__main__":
+    main()

@@ -10,7 +10,7 @@ values: may fault; not realtime: line 62 is a generator, whose call allocates it
 shifted: may fault; not realtime: line 69 is a generator, whose call allocates its frame
 check: may raise Stop; may fault; not realtime: line 76 raises Stop, which allocates the exception
 positives: may fault; not realtime: line 80 is a generator, whose call allocates its frame
-until_zero: may fault; not realtime: line 92 is a generator, whose call allocates its frame
+until_zero: not realtime: line 92 is a generator, whose call allocates its frame
 guarded: may fault; not realtime: line 105 is a generator, whose call allocates its frame
 caught: may fault; not realtime: line 118 is a generator, whose call allocates its frame
 scoped: may fault; not realtime: line 129 is a generator, whose call allocates its frame

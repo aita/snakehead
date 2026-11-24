@@ -540,7 +540,7 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const T& x)
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
             return i;
-    fault(FaultKind::ValueError, "value is not in list");
+    fault(FaultKind::ValueError, "list.index(x): x not in list");
 }
 
 template <class T>

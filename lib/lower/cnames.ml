@@ -165,6 +165,9 @@ let text_with_nul s =
 
 let int_literal n =
   if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
+  else if n = Int64.min_int then
+    (* C++ has no literal of it: -9223372036854775808 negates a literal beyond int64 *)
+    (need "cstdint"; "(-std::int64_t{9223372036854775807} - 1)")
   else (need "cstdint"; "std::int64_t{" ^ Int64.to_string n ^ "}")
 
 let float_literal f text =

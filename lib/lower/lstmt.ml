@@ -110,7 +110,12 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
-    split pre [ C.s (C.ExprS (C.Bin ("=", C.Index (List.nth xs 1, List.nth xs 2), cx))) ]
+    (* a list's slot through store(): CPython's message for a store out of range *)
+    let target = match l.ty with
+      | TList _ when not (unchecked_index l i) -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])
+      | TList _ -> C.Call (C.Dot (List.nth xs 1, "unchecked"), [ List.nth xs 2 ])
+      | _ -> C.Index (List.nth xs 1, List.nth xs 2) in
+    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
   | AugLocal (v, op, x) ->
     aug fx sx s (if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id v.cname_) (mk (Local v) v.vty s.sloc) op x [] split
   | AugField (obj, c, f, op, x) ->
@@ -296,7 +301,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
       (* what send() passed: the yield's value, taken (a later next() sends nothing) *)
       let take = if not g.shared.sends then []
         else (match v with Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id "sent"))) ] | None -> [])
-             @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Braced (None, [])))) ] in
+             @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::nothing_sent<decltype(sent)>", [])))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
   | Await (x, v) when (match x.ty with TCoro _ -> true | _ -> false) -> ldelegate fx sx s x v ~what:"awaited"
@@ -352,6 +357,8 @@ and aug fx sx (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_t
     | Pow -> C.Call (C.Id "snakehead::ipow", [ a; b ])
     | LShift -> C.Call (C.Id "snakehead::lshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
     | RShift -> C.Call (C.Id "snakehead::rshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
+    | BitAnd | BitOr | BitXor when (match target_h.ty with TEnum _ -> true | _ -> false) ->
+      C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
     | _ -> C.Bin (binop_text op, a, b)
   in

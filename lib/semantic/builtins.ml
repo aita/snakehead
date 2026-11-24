@@ -17,14 +17,18 @@ let fault_types =
     ("AssertionError", "a failed assert is a fault");
     ("RecursionError", "recursion beyond the limit is a fault");
     ("MemoryError", "heap exhaustion is a fault");
-    ("ValueError", "a math domain error is a fault: check the argument first") ]
+    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value) is a fault: check it first") ]
 
 let printable_check (loc : A.loc) (t : ty) =
+  (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
+  let seen = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TEnum _ -> true
     | TFixed k -> k <> U32 && k <> U64   (* the runtime has no text for an unsigned element yet *)
     | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when c.dataclass && List.memq (generic_of c) !seen -> true
     | TClass c when c.dataclass ->
+      seen := generic_of c :: !seen;
       (generic_of c).printed <- true;
       (* a fixed-width field is read as an int or a float in its repr *)
       List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t) (generic_of c).fields
@@ -92,6 +96,13 @@ let via_str (x : expr) =
     | None -> x)
   | _ -> x
 
+(* str(None) and repr(None); a call returning None is no value (none_values in Passes) *)
+let none_text loc (x : expr) =
+  match x.e with
+  | Call _ | CallValue _ ->
+    Syntax.Diag.error x.loc "this call returns None, which is not a value: make the call a statement of its own"
+  | _ -> mk (Str "None") TStr loc
+
 (* str(x) and repr(x) of a checked value, as the builtins give them *)
 let str_of loc (x : expr) =
   match x.ty with
@@ -100,7 +111,7 @@ let str_of loc (x : expr) =
   | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass c when find_method c "__str__" <> None -> via_str x
   | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
-  | TNone -> mk (Str "None") TStr loc
+  | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
 
 let repr_of loc (x : expr) =
@@ -108,21 +119,26 @@ let repr_of loc (x : expr) =
   | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
-  | TNone -> mk (Str "None") TStr loc
+  | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
 (* == between dataclasses compares their fields, as the __eq__ @dataclass makes: fields of
    types the generated code compares as CPython does (lists, dicts and tuples element by
    element, an object by its __eq__ or else its identity). *)
-let rec eq_comparable = function
-  | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
-  | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
-  | TClass c when c.dataclass -> List.for_all (fun f -> eq_comparable f.fty) c.fields
-  | TClass c -> not c.value   (* identity *)
-  | TList t | TOptional t -> eq_comparable t
-  | TDict (_, v) -> eq_comparable v
-  | TTuple [ a; b ] -> eq_comparable a && eq_comparable b
-  | _ -> false
+let eq_comparable t =
+  (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
+     one met again on the way is taken as comparable *)
+  let rec ok seen = function
+    | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
+    | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
+    | TClass c when c.dataclass -> List.memq c seen || List.for_all (fun f -> ok (c :: seen) f.fty) c.fields
+    | TClass c -> not c.value   (* identity *)
+    | TList t | TOptional t -> ok seen t
+    | TDict (_, v) -> ok seen v
+    | TTuple [ a; b ] -> ok seen a && ok seen b
+    | _ -> false
+  in
+  ok [] t
 
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =

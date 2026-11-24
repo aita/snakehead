@@ -402,6 +402,12 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     else if e.ty = TFloat && (op = Mod || op = FloorDiv || op = Pow) then
       (* CPython's float %, // and **: snakehead::mod, floordiv and fpow *)
       (pre, C.Call (C.Id (match op with Mod -> "snakehead::mod" | FloorDiv -> "snakehead::floordiv" | _ -> "snakehead::fpow"), [ ca; cb ]), KNone)
+    else if op = Mult && (a.ty = TStr || b.ty = TStr) then begin
+      (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
+         range counter is one) *)
+      let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
+      (pre, C.Bin ("*", side a ca, side b cb), KNone)
+    end
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
@@ -453,8 +459,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
             (C.Id t, [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, [])
         in
+        (* two str literals would be compared as pointers: one as a snakehead::str, as in Compare *)
+        let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
         go x kx cx rest' ops' (acc_pre @ pre)
-          (C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c, exact_cmp x kx prev_h cx) :: conds)
+          (C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) :: conds)
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)
@@ -484,6 +492,11 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | _ -> (ca, cb) in
     (* a member<T> field and a T* would make the conditional ambiguous: the field as a T* *)
     let as_pointer (x : expr) c = match x.e with
+      | None_ -> c
+      | _ when (let cls = function TClass c | TOptional (TClass c) -> Some c | _ -> None in
+                match (cls x.ty, cls e.ty) with Some a, Some b -> a != b | _ -> false) ->
+        (* objects of two subclasses where their base is expected: as the base's pointer *)
+        C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | Field _ when is_member_field e.ty ->
         C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | _ -> c in

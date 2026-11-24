@@ -286,7 +286,7 @@ let ldelegate fx sx (s : stmt) (x : expr) (v : var option) ~what =
   (* what this generator was sent goes on to the inner one *)
   let pass = match x.ty with
     | TGen (_, sty, _) when g.shared.sends && sty <> TNone ->
-      [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id sub, "sent"), C.Id "sent"))); C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Braced (None, [])))) ]
+      [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id sub, "sent"), C.Id "sent"))); C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::nothing_sent<decltype(sent)>", [])))) ]
     | _ -> [] in
   let result = match v with
     | Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Arrow (C.Id sub, "returned")))) ]

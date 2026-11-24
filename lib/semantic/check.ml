@@ -33,6 +33,23 @@ let comp_form (e : A.expr) =
   | A.DictComp (k, v, gens) -> Some (`Dict, [ k; v ], gens)
   | _ -> None
 
+(* Python's built-in functions and exceptions the subset does not have: named in the message
+   of a call of one, rather than "unknown function" *)
+let python_builtin_functions =
+  [ "aiter"; "anext"; "ascii"; "bin"; "breakpoint"; "bytearray"; "bytes"; "callable"; "classmethod";
+    "compile"; "complex"; "delattr"; "dir"; "divmod"; "filter"; "format"; "frozenset"; "globals";
+    "hasattr"; "hash"; "help"; "hex"; "id"; "input"; "issubclass"; "iter"; "locals"; "map";
+    "memoryview"; "object"; "oct"; "open"; "pow"; "property"; "reversed"; "round"; "slice";
+    "staticmethod"; "vars" ]
+
+let python_builtin_exceptions =
+  [ "ArithmeticError"; "AssertionError"; "AttributeError"; "BaseExceptionGroup"; "BufferError";
+    "EOFError"; "ExceptionGroup"; "FloatingPointError"; "ImportError"; "IndexError"; "KeyError";
+    "LookupError"; "MemoryError"; "NameError"; "NotImplementedError"; "OSError"; "OverflowError";
+    "RecursionError"; "ReferenceError"; "RuntimeError"; "StopAsyncIteration"; "SystemError";
+    "TimeoutError"; "TypeError"; "UnboundLocalError"; "UnicodeError"; "ValueError";
+    "ZeroDivisionError" ]
+
 (* `x in flags`, found inside check_compare's `in` case *)
 exception Flag_in of expr
 
@@ -71,7 +88,14 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.BinOp (a, op, b) -> check_binop_expr fs loc a op b
   | A.UnaryOp (op, a) -> check_unary fs loc op a
   | A.BoolOp (op, vs) ->
-    let vs = List.map (check_expr fs) vs in
+    (* a later operand sees what the earlier ones narrow, as in a condition (check_cond):
+       `x is not None and x.v > 0` as a value too *)
+    let saved = fs.narrowed in
+    let vs = List.map (fun v ->
+        let c = check_expr fs v in
+        if c.ty = TBool then fs.narrowed <- (if op = A.And then fst else snd) (narrowings fs c) @ fs.narrowed;
+        c) vs in
+    fs.narrowed <- saved;
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
     mk (if op = A.And then And vs else Or vs) TBool loc
   | A.Compare (a, ops, cs) -> check_compare fs loc a ops cs
@@ -162,6 +186,9 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   | Some (TUnion _ as u) when not (equal_ty b.ty o.ty) ->
     (* `x - 1 if x > 0 else None` where an int | None is expected: each branch as a member *)
     mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
+  | Some (TClass _ | TOptional _ as e) when not (equal_ty b.ty o.ty) && assignable ~target:e b.ty && assignable ~target:e o.ty ->
+    (* `Sub() if c else Base()` where a Base is expected: both as the class expected *)
+    mk (IfExp (t, expect_ty b.loc ~target:e b, expect_ty o.loc ~target:e o)) e loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -229,6 +256,10 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
 
 (* [a, b, ...]: of the element type expected, or of the first element's *)
 and list_lit fs ?expected loc (elts : A.expr list) =
+  (* where a union of one list type is expected (`list[int] | None`), that list type *)
+  let expected = match expected with
+    | Some (TUnion ts) -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
+    | _ -> expected in
   match (expected, elts) with
   | Some (TList t), _ ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:t x in expect_ty x.A.loc ~target:t x') elts in
@@ -268,6 +299,9 @@ and fstring fs loc (parts : A.expr list) =
 (* {k: v, ...}: of the types expected, or of the first item's *)
 and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
   let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
+  let expected = match expected with
+    | Some (TUnion ts) -> (match List.filter (function TDict _ -> true | _ -> false) ts with [ d ] -> Some d | _ -> expected)
+    | _ -> expected in
   match (expected, keys) with
   | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
   | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
@@ -374,6 +408,8 @@ and check_name fs loc n =
           mk (Bool false) TBool loc
         | "print" | "len" | "int" | "float" | "range" | "abs" | "super" ->
           error loc "%s can only be called here" n
+        | "str" | "bool" | "list" | "dict" | "set" | "tuple" ->
+          error loc "the built-in %s as a value (or its methods, %s.name) is not supported here: write a lambda" n n
         | _ -> error loc "unknown name %s" n)
     end
 
@@ -694,6 +730,9 @@ and call_builtin_fn fs loc n args kws =
     (* a nested function calling itself: its name is assigned only after it is made *)
     let rec outer_names s = match s.outer with Some o -> Hashtbl.mem o.local_names n || outer_names o | None -> false in
     if outer_names fs then error loc "%s cannot call itself yet: a closure reads only variables assigned before it is made" n
+    else if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
+    else if List.mem n python_builtin_exceptions then
+      error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
     else error loc "unknown function %s" n
 
 and builtin_print fs loc args (kws : A.keyword list) =
@@ -972,13 +1011,14 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method t attr (List.length xs) with
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
-  | Some (ptys, ret, _, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
+  | Some (ptys, ret, writes, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
     if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
     mark_compared e;
     let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
-    call_rt (runtime ~faults (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
+    (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
+    call_rt (runtime ~faults ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
   | Some (ptys, ret, writes, faults) ->
     let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
     call_rt (container_method_info t attr ~ret ~writes ~faults) ret loc (b :: xs')
@@ -1141,6 +1181,13 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
   let v' = match v'.ty with
     | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+    | _ -> v' in
+  (* with a spec, !s and !r format the converted str, not the value: f"{True!s:>5}" is " True",
+     f"{5!r:3}" is left-aligned *)
+  let v' = match (spec, v'.ty) with
+    | `None, _ | _, TStr -> v'
+    | _ when conv = 115 -> str_builtin loc v'
+    | _ when conv = 114 -> repr_of loc v'
     | _ -> v' in
   (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
   let v' = if spec <> `None then enum_as_value v' else v' in
@@ -1399,7 +1446,10 @@ and make_closure fs inner name loc params ret body =
         if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false) then Some s
         else match s.outer with Some o -> owner o | None -> None in
       match owner fs with
-      | None -> error loc "%s is not supported in a closure" v.vname
+      | None ->
+        (* not a local of an enclosing function: a comprehension's variable (each lambda of
+           `[lambda: i for i in xs]` shares the one cell in CPython) *)
+        error loc "%s is a comprehension's variable: a closure sharing it is not supported yet" v.vname
       | Some s ->
         let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         (* assigned again after the closure is made: it reads the variable's cell, as CPython
@@ -1479,9 +1529,11 @@ and mk_stmt s (loc : A.loc) =
 and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
   match lookup_local fs name with
   | Some v ->
+    let given = value.ty in
     let value = expect_ty loc ~target:v.vty value in
-    (* an assignment ends a narrowing (`is not None`) unless the value is narrow too *)
-    if not (equal_ty value.ty (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
+    (* an assignment ends a narrowing (`is not None`) unless the value is narrow too (its type
+       before it becomes the union's member) *)
+    if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
       fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
     fs.narrowed <- drop_var v.vid fs.narrowed |> List.append (List.filter (fun (id, _) -> id = v.vid) fs.narrowed);
     (v, value)
@@ -1701,7 +1753,9 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
        error loc "this would store a plain %s in %s: assign %s(...) of the result, which checks the range"
          (ty_name (widened k)) (fixed_name k) (fixed_name k)
      | _ -> ());
-    let r = check_binop fs loc op t v in
+    let flag = match (op, t.ty) with (A.BitOr | A.BitAnd | A.BitXor), TEnum en -> is_flag en | _ -> false in
+    (* x |= F.A of a Flag value combines Flag values, as x | F.A does *)
+    let r = if flag then flag_binop loc op t v else check_binop fs loc op t v in
     if not (equal_ty r.ty t.ty) then
       error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
     match r.e with Arith (_, _, v') -> v' | Operator (_, _, _, _, v') -> v' | _ -> v
@@ -1712,7 +1766,15 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     if List.mem n fs.nonlocals then box fs loc var;
     let t = local_expr fs var target.loc in
     let v' = combine t in
-    one (AugLocal (var, op, v'))
+    (match t.e with
+     | UnionGet _ ->
+       (* a local narrowed to one member of its union: var = var op v, stored as that member *)
+       (match t.ty with
+        | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
+        | _ -> ());
+       let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+       one (Assign (var, x))
+     | _ -> one (AugLocal (var, op, v')))
   | A.Attribute (_, f) -> (
     let t = check_expr_ fs target in
     (match t.e with NotNone _ | UnionGet _ -> error loc "an augmented assignment to a narrowed field is not supported yet" | _ -> ());
@@ -1980,6 +2042,8 @@ and del_item fs loc (t : A.expr) =
 and nested_def fs loc (f : A.funcdef) =
   let one s = [ mk_stmt s loc ] in
   if f.decorators <> [] then error loc "decorators on a nested function are not supported";
+  if f.is_async || W.contains_yield f.body then
+    error loc "a generator or async function nested in a function is not supported yet: define it at the module's top";
   let a = f.fargs in
   if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
     error loc "a nested function with only plain parameters (no /, *, *args, **kwargs) is supported yet";

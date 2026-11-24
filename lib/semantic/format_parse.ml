@@ -154,7 +154,7 @@ let spec_error t (s : string) =
   let sign = take (fun c -> c = '+' || c = '-' || c = ' ') in
   let z = take (fun c -> c = 'z') <> None in
   let alt = take (fun c -> c = '#') <> None in
-  let zero = take (fun c -> c = '0') <> None in
+  ignore (take (fun c -> c = '0'));   (* zero padding: allowed for every type (a str's stays left-aligned) *)
   ignore (digits ());
   let group = take (fun c -> c = ',' || c = '_') in
   let precision = if take (fun c -> c = '.') <> None then (if digits () then true else false) else false in
@@ -170,7 +170,7 @@ let spec_error t (s : string) =
       else if z then Some "negative zero coercion (z) not allowed in format specifier"
       else if alt then Some "alternate form (#) not allowed in string format specifier"
       else if group <> None then Some "cannot specify ',' or '_' with a string"
-      else if zero || !align = Some '=' then Some "'=' alignment not allowed in string format specifier"
+      else if !align = Some '=' then Some "'=' alignment not allowed in string format specifier"
       else (match ty with None | Some 's' -> None | Some c -> Some (Printf.sprintf "unknown format code '%c' for a str" c))
     | TFloat -> (
       match ty with
