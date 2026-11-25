@@ -70,8 +70,8 @@ experimental/snakehead/
 |---|---|
 | **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
 | Next | `dict`, `set`, `str` methods; `enum` |
-| Later | written unions and narrowing; generics; read-only closures and lambdas; `match`; fixed-width storage types; `*args` |
-| Out | `eval`, `exec`, `getattr`/`setattr` with computed names, metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `nonlocal`, `**kwargs`, `global` in functions |
+| Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match`; fixed-width storage types; `*args` |
+| Out | `eval`, `exec`, `getattr`/`setattr` with computed names, metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
 - Standard library allowlist: `math`, `random` (CPython's MT19937 and its algorithms, so seeded output matches), `dataclasses`, `enum`, `typing`, `abc`, `time.perf_counter`, `sys.argv`, `sys.exit`.
 - Module constants are folded from literals and constant expressions; user modules are never imported at build time.
