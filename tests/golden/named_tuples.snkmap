@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file named_tuples.cppm named_tuples.py
+24 8 class Point(NamedTuple):
+83 12 def norm1(self) -> int:
+83 13 return abs(self.x) + abs(self.y)
+97 16 class Person(NamedTuple):
+138 22 class Grade(NamedTuple):
+190 27 def shift(p: Point, dx: int) -> Point:
+192 28 return p._replace(x=p.x + dx)
+196 31 def main() -> None:
+205 32 p = Point(3, -4)
+206 33 q = Point(1)
+207 34 print(p, q, p.norm1(), q.y)
+208 35 print(p[0], p[1], p[-1], len(p))
+209 36 x, y = p
+210 37 print(x + y)
+211 38 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
+212 39 print(shift(p, 2), p._replace(y=9))
+213 40 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
+214 41 total = 0
+215 42 for a, b in points:
+217 43 total += a * b
+219 44 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
+221 45 seen: set[Point] = {p, Point(3, -4), q}
+222 46 print(len(seen), Point(1, 0) in seen)
+223 47 best: dict[Grade, str] = {Grade("art", 9): "top"}
+225 48 best[Grade("art", 9)] = "still top"
+226 49 print(best)
+227 50 ann = Person("Ann", 31, ["a"])
+228 51 ann.tags.append("b")
+229 52 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
+231 53 older = ann._replace(age=32)
+232 54 print(older.age, len(older.tags), older == ann)

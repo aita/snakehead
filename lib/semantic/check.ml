@@ -257,6 +257,21 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
     let what = if v.ty = TStr then "allocates a str" else "allocates a list" in
     call_rt_ (runtime ~faults:true ~allocates:what (CMethod "slice")) v.ty loc [ v; slice_bound fs lo; slice_bound fs hi; st' ] [ 0; 1; 2; 3 ]
+  | TClass c, _ when is_typeddict c -> td_read loc v c (td_key c i)
+  | TClass c, _ when is_namedtuple c -> (
+    (* p[0]: the field at a constant index *)
+    let fields = (generic_of c).fields in
+    let n = List.length fields in
+    match i.desc with
+    | A.Slice _ -> error loc "slices of a NamedTuple are not supported yet"
+    | _ -> (
+      match const_int (check_expr fs i) with
+      | Some k when Int64.to_int k >= -n && Int64.to_int k < n ->
+        let k = Int64.to_int k in
+        let f = List.nth fields (if k < 0 then k + n else k) in
+        mk (Field (v, c, f)) (member_ty c f.fty) loc
+      | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
+      | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str and list slices are)" (ty_name v.ty)
   | TDict (k, t), _ ->
     let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
@@ -320,6 +335,12 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
     | Some (TUnion ts) -> (match List.filter (function TDict _ -> true | _ -> false) ts with [ d ] -> Some d | _ -> expected)
     | _ -> expected in
   match (expected, keys) with
+  | Some (TClass c), _ when is_typeddict c ->
+    (* {"title": "x", "year": 1} where a TypedDict is expected *)
+    td_make fs loc c (List.map2 (fun (k : A.expr) v ->
+        match k.desc with
+        | A.Constant (A.Str n) -> (n, k.loc, v)
+        | _ -> error k.loc "a TypedDict's keys are written as str literals") keys vs)
   | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
   | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
   | _, k :: _ ->
@@ -411,11 +432,14 @@ and check_name fs loc n =
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GFunc f) when f.fast.type_params <> [] ->
         error loc "the generic function %s needs a function type here: assign it where one is annotated (f: Callable[[int], int] = %s)" n n
+      | Some (GFunc f) when Hashtbl.mem overloads (func_key f) ->
+        error loc "the overloaded function %s as a value is not supported yet: call it" n
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping _) -> error loc "%s is a typing name" n
+      | Some (GAlias _) -> error loc "%s is a type alias: it can only be used in annotations" n
       | Some (GEnum _) ->
         error loc "the Enum %s is supported only as %s.MEMBER, %s(value), len(%s) and `for x in %s`" n n n n n
       | None -> (
@@ -453,6 +477,8 @@ and check_attribute fs loc (base : A.expr) attr =
 and field_access fs loc (b : expr) attr =
   let b = as_bound b in
   match b.ty with
+  | TClass c when is_typeddict c ->
+    error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
@@ -556,6 +582,22 @@ and check_compare_ fs loc (a : A.expr) ops cs =
 
 (* x in c, x not in c *)
 and check_in fs loc op (a : A.expr) (c : A.expr) =
+  match c.desc with
+  | A.Tuple (_ :: _ as elts) -> in_tuple fs loc op a elts
+  | _ when (match a.desc with A.Constant (A.Str _) -> true | _ -> false)
+           && (match (check_expr fs c).ty with TClass k -> is_typeddict k | _ -> false) ->
+    (* "k" in d of a TypedDict: always true for a required key *)
+    let d = check_expr fs c in
+    let k = match d.ty with TClass k -> k | _ -> assert false in
+    let f, i = td_key k a in
+    let has =
+      if td_required k f.fname then begin
+        td_simple d "`in`";
+        mk (Bool true) TBool loc
+      end
+      else call_rt (td_fact ~level:Pure "snakehead::has_key") TBool loc [ d; mk (Int (Int64.of_int i)) TInt loc ] in
+    if op = A.NotIn then mk (Not has) TBool loc else has
+  | _ ->
   let x = check_expr fs a in
   let c' = check_expr fs c in
   (match c'.ty with
@@ -584,19 +626,46 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   (* x is evaluated first *)
   call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
 
+(* `x in (a, b)` of constants: `x == a or x == b`, which narrows a Literal (`not in`: `x != a
+   and x != b`); x read again for each, so it must be a name or a field of one. *)
+and in_tuple fs loc op (a : A.expr) (elts : A.expr list) =
+  (match a.desc with
+   | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
+   | _ -> error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet");
+  List.iter (fun (x : A.expr) ->
+      match x.desc with
+      | A.Constant (A.Int _ | A.Str _ | A.Bool _) | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _); _ }) | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
+      | _ -> error x.loc "`in` on a tuple is supported with constants (x in (1, 2), x in (Color.RED,)) yet") elts;
+  let cmp = if op = A.In then A.Eq else A.NotEq in
+  let tests = List.map (fun (x : A.expr) -> A.mk (A.Compare (a, [ cmp ], [ x ])) x.loc) elts in
+  check_expr fs (A.mk (A.BoolOp ((if op = A.In then A.Or else A.And), tests)) loc)
+
 (* a < b, a == b, a < b <= c...: values of one comparable type *)
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let one s = [ mk_stmt s loc ] in
   List.iter (fun op -> match op with
       | A.In | A.NotIn -> error loc "`in` in a comparison chain is not supported yet"
       | _ -> ()) ops;
-  let xs = List.map (fun x -> as_bound (check_expr fs x)) (a :: cs) in
+  let first = as_bound (check_expr fs a) in
+  (* d == {"k": v} of a TypedDict d: the literal is one too *)
+  let expected = match first.ty with TClass c when is_typeddict c -> Some first.ty | _ -> None in
+  let xs = first :: List.map (fun (x : A.expr) ->
+      match (x.desc, expected) with
+      | A.Dict _, Some _ -> as_bound (check_expr fs ?expected x)
+      | _ -> as_bound (check_expr fs x)) cs in
   match (ops, xs) with
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass || find_method c "__eq__" <> None ->
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     if (generic_of c).tparams <> [] && find_method c "__eq__" = None then error loc "== on an instance of a generic dataclass is not supported yet";
     mark_compared x.ty;
+    mk (Compare (op, x, y)) TBool loc
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when is_namedtuple c ->
+    (* tuple order: field by field *)
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if not (nt_ordered (generic_of c)) then
+      error loc "ordering %s is supported when its fields are ints, strs or bools yet (CPython compares a float with == first, which a nan fails)" c.cname;
+    Hashtbl.replace nt_order_used (c.cmod, c.cname, (match op with A.Lt -> "lt_" | A.LtE -> "le_" | A.Gt -> "gt_" | _ -> "ge_")) ();
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum en; _ } as x); y ]
     when en.ekind = EPlain || equal_ty x.ty y.ty ->
@@ -695,6 +764,7 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when global_of fs n = Some (GTyping n) && (fixed_of_name n <> None || wrap_of_name n <> None) ->
     let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
     fixed_cast loc n x
+  | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
   | A.Name n when builtin_name fs n -> call_builtin_fn fs loc n args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
@@ -703,6 +773,16 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     match c.ty with
     | TFunc _ -> call_value fs loc c args kws
     | _ -> error loc "this call is not supported")
+
+(* assert_never(x) where x has no value left (every value of its Literal or Enum was tested
+   before): a statement that cannot run, an AssertionError fault if it did. *)
+and assert_never fs loc args kws =
+  if kws <> [] then error loc "assert_never() takes no keyword arguments";
+  let x = match args with [ a ] -> check_expr fs a | _ -> error loc "assert_never() takes one argument" in
+  (match (unwiden x).ty with
+   | TLiteral (_, []) -> ()
+   | t -> error x.loc "assert_never() of a value that may still be %s (it must have no value left: test each one before)" (ty_name t));
+  call_builtin AssertFail TNone loc [ mk (Str "Expected code to be unreachable") TStr loc ]
 
 (* A call of nested function [v] with default values, by its name: its parameters are known. *)
 and call_local_func fs loc (f : A.expr) (v : var) args kws =
@@ -796,6 +876,10 @@ and builtin_len fs loc args kws =
   | _ -> (
     match simple_args fs loc "len" args kws 1 with
     | [ ({ ty = TList _ | TStr | TDict _ | TSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    | [ ({ ty = TClass c; _ } as x) ] when is_typeddict c -> call_rt (td_fact ~level:Pure "snakehead::key_count") TInt loc [ x ]
+    | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
+      mk (Int (Int64.of_int (List.length (generic_of c).fields))) TInt loc   (* its number of fields *)
+    | [ { ty = TClass c; _ } ] when is_namedtuple c -> error loc "len() of a NamedTuple is supported on a name or a field yet"
     | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
     | _ -> assert false)
 
@@ -866,6 +950,10 @@ and builtin_isinstance fs loc args kws =
         | Some (GClass d) -> lookup_local fs n = None && subclass c d
         | _ -> false)
       | _ -> false in
+    (match t.A.desc with
+     | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p | _ -> false) ->
+       error t.A.loc "isinstance() with a Protocol is not supported: it would need the members at run time (Protocols are checked when compiling)"
+     | _ -> ());
     (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
     if same_class then mk (Bool true) TBool loc else
     let ts = match x.ty with
@@ -894,6 +982,7 @@ and call_global fs ?expected loc n args kws =
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
     | _ -> assert false)
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
+  | Some (GFunc fn) when Hashtbl.mem overloads (func_key fn) -> overload_call fs loc fn args kws
   | Some (GFunc fn) ->
     let xs, order = bind_args fs loc fn.fsig.params args kws in
     mk (Call (Func fn, xs, order)) fn.fsig.ret loc
@@ -906,6 +995,12 @@ and call_global fs ?expected loc n args kws =
       let tys, xs, order, _ = infer_generic fs loc c.cname c.tparams (ctor_params c) TNone args kws in
       let i = instantiate c tys in
       mk (Call (Ctor (i, fresh_site ()), xs, order)) (TClass i) loc)
+  | Some (GClass c) when is_typeddict c ->
+    (* Movie(title="x", year=1) *)
+    if args <> [] then error loc "a TypedDict is made from keyword arguments or a dict literal";
+    td_make fs loc c (List.map (fun (k : A.keyword) ->
+        match k.arg with Some n -> (n, k.kloc, k.value) | None -> error k.kloc "** arguments are not supported") kws)
+  | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
@@ -1009,6 +1104,11 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   match find_method c attr with
+  | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
+  | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
+  | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
+  | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
+    error loc "a NamedTuple's %s is not supported yet" attr
   | Some m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -1026,6 +1126,110 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
     | _ -> error loc "%s has no method %s" c.cname attr)
+
+(* -- TypedDict ------------------------------------------------------------------------ *)
+
+(* The facts of the runtime's TypedDict helpers (snakehead::key_check...): they read the object (or
+   write its keys) and keep nothing. *)
+and td_fact ?(faults = false) ?(writes = false) ~level name = runtime ~faults ~writes ~level ~escape:ArgsPrinted (CFunc name)
+
+(* A key as CPython's KeyError shows it *)
+and key_repr n = "'" ^ n ^ "'"
+
+(* TypedDict [c]'s key written as [k] (a str literal): its field and place. *)
+and td_key (c : cls) (k : A.expr) =
+  match k.desc with
+  | A.Constant (A.Str n) -> (
+    let fields = (generic_of c).fields in
+    match List.find_index (fun f -> f.fname = n) fields with
+    | Some i -> (List.nth fields i, i)
+    | None -> error k.loc "TypedDict %s has no key \"%s\"" c.cname n)
+  | _ -> error k.loc "a TypedDict's key must be a str literal (each key has its own type)"
+
+(* A TypedDict read more than once (d.get(k), "k" in d of a required key): a name or a field *)
+and td_simple (d : expr) what =
+  match d.e with
+  | Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> ()
+  | _ -> error d.loc "%s on a TypedDict is supported on a name or a field yet" what
+
+(* d["k"]: its field; for a key not required, once d is known to have it (snakehead::key_check, a
+   KeyError fault otherwise) *)
+and td_read loc (d : expr) (c : cls) ((f : field), i) =
+  let obj = if td_required c f.fname then d
+    else call_rt (td_fact ~faults:true ~level:Pure "snakehead::key_check") d.ty loc
+        [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ] in
+  mk (Field (obj, c, f)) (member_ty c f.fty) loc
+
+(* d.get("k"), d.get("k", default): a required key's value; a missing one's None or default *)
+and td_get fs loc (d : expr) (c : cls) (args : A.expr list) kws =
+  if kws <> [] then error loc "get() takes no keyword arguments";
+  let k, default = match args with
+    | [ k ] -> (k, None)
+    | [ k; v ] -> (k, Some v)
+    | _ -> error loc "get() takes a key and maybe a default" in
+  let f, i = td_key c k in
+  let t = member_ty c f.fty in
+  let value = mk (Field (d, c, f)) t loc in
+  if td_required c f.fname then begin
+    (match default with Some v -> ignore (check_expr fs ~expected:t v); td_simple d "get() with a default" | None -> ());
+    value
+  end else begin
+    td_simple d "get() of a key that is not required";
+    let has = call_rt (td_fact ~level:Pure "snakehead::has_key") TBool loc [ d; mk (Int (Int64.of_int i)) TInt loc ] in
+    match default with
+    | Some v ->
+      let x = check_expr fs ~expected:t v in
+      if not (equal_ty (unwiden x).ty t || equal_ty x.ty (base_ty t)) then
+        error v.loc "a default of type %s for a key of type %s is not supported yet (give one of type %s)" (ty_name x.ty) (ty_name t) (ty_name t);
+      mk (IfExp (has, value, expect_ty v.loc ~target:t x)) t loc
+    | None ->
+      let r = union_ty loc [ (loc, base_ty t); (loc, TNone) ] in
+      mk (IfExp (has, expect_ty loc ~target:r (widen value), expect_ty loc ~target:r (mk None_ TNone loc))) r loc
+  end
+
+(* A TypedDict from its keys and values in source order (a dict literal, keyword arguments):
+   every required key given, each once, each value of its key's type. The constructor takes
+   them in the class's order, a missing key's place empty (None_, not evaluated), and the
+   order they were given in (the call's evaluation order), which is the dict's. *)
+and td_make fs loc (c : cls) (items : (string * A.loc * A.expr) list) =
+  let fields = (generic_of c).fields in
+  let given = List.map (fun (n, kloc, (v : A.expr)) ->
+      match List.find_index (fun f -> f.fname = n) fields with
+      | Some i ->
+        let t = member_ty c (List.nth fields i).fty in
+        (i, expect_ty v.loc ~target:t (check_expr fs ~expected:t v))
+      | None -> error kloc "TypedDict %s has no key \"%s\"" c.cname n) items in
+  let order = List.map fst given in
+  if List.length (List.sort_uniq compare order) <> List.length order then error loc "a key given twice";
+  List.iteri (fun i f ->
+      if td_required c f.fname && not (List.mem i order) then error loc "missing key \"%s\" for TypedDict %s" f.fname c.cname) fields;
+  let xs = List.mapi (fun i _ -> match List.assoc_opt i given with Some x -> x | None -> mk None_ TNone loc) fields in
+  mk (Call (Ctor (c, fresh_site ()), xs, order)) (TClass c) loc
+
+(* p._replace(f=v): a new NamedTuple of p's fields, those named replaced (p read again for each
+   other field, so it must be a name or a field). *)
+and nt_replace fs loc (b : expr) (c : cls) args (kws : A.keyword list) =
+  if args <> [] then error loc "_replace() takes keyword arguments only";
+  (match b.e with
+   | Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> ()
+   | _ -> error loc "_replace() is supported on a name or a field yet");
+  let fields = (generic_of c).fields in
+  let given = List.map (fun (k : A.keyword) ->
+      match k.arg with
+      | Some n -> (
+        match List.find_index (fun f -> f.fname = n) fields with
+        | Some i ->
+          let t = member_ty c (List.nth fields i).fty in
+          (i, expect_ty k.value.loc ~target:t (check_expr fs ~expected:t k.value))
+        | None -> error k.kloc "%s has no field %s" c.cname n)
+      | None -> error k.kloc "** arguments are not supported") kws in
+  let xs = List.mapi (fun i f ->
+      match List.assoc_opt i given with
+      | Some x -> x
+      | None -> mk (Field (b, c, f)) (member_ty c f.fty) loc) fields in
+  let order = List.map fst given in
+  let order = order @ List.filter (fun i -> not (List.mem i order)) (List.init (List.length fields) Fun.id) in
+  mk (Call (Ctor (c, fresh_site ()), xs, order)) b.ty loc
 
 (* A call of a method of a list, dict, set or str (container_method) *)
 and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword list) =
@@ -1068,6 +1272,58 @@ and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.exp
      | t -> error a.loc "throw() takes an exception, not a %s" (ty_name t));
     call_builtin (GenOp "throw") y loc [ b; x ]
   | _ -> error loc "%s.%s() with %d argument(s) is not supported" (ty_name t) attr (List.length args)
+
+(* A call of an overloaded function: its arguments checked once, then matched against its
+   overloads in order, as mypy does; the first that takes them is the call's, which gives its
+   result type. The call is the implementation's, each argument converted to its parameter and
+   the result from the implementation's type to the overload's. *)
+and overload_call fs loc (fn : func) (args : A.expr list) kws =
+  let sigs = Hashtbl.find overloads (func_key fn) in
+  let pos = List.map (fun a -> check_expr fs a) args in
+  let named = List.map (fun (k : A.keyword) ->
+      match k.arg with
+      | Some n -> (n, check_expr fs k.value)
+      | None -> error k.kloc "** arguments are not supported") kws in
+  (* the arguments by the overload's parameters, converted to them, in source order *)
+  let try_sig (sg : signature) =
+    let n = List.length sg.params in
+    if List.length pos > n then None else
+    try
+      let given = List.mapi (fun i x -> (List.nth sg.params i, x)) pos
+                  @ List.map (fun (nm, x) ->
+                      match List.find_opt (fun p -> p.pname = nm) sg.params with
+                      | Some p -> (p, x)
+                      | None -> raise Not_found) named in
+      let names = List.map (fun ((p : param), _) -> p.pname) given in
+      if List.length (List.sort_uniq compare names) <> List.length names then raise Not_found;
+      List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
+      Some (List.map (fun ((p : param), (x : expr)) -> (p.pname, expect_ty x.loc ~target:p.pty x)) given)
+    with Not_found | Syntax.Diag.Error _ -> None in
+  let rec pick = function
+    | [] ->
+      error loc "no overload of %s takes (%s)" fn.name
+        (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) pos @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
+    | (sg, _) :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
+  let sg, given = pick sigs in
+  let params = fn.fsig.params in
+  let index nm = Option.get (List.find_index (fun (p : param) -> p.pname = nm) params) in
+  let slots = List.map (fun (p : param) ->
+      match List.assoc_opt p.pname given with
+      | Some x -> expect_ty x.loc ~target:p.pty x
+      | None -> (match p.pdefault with Some d -> d | None -> error loc "missing argument %s" p.pname)) params in
+  let order = List.map (fun (nm, _) -> index nm) given in
+  let order = order @ List.filter (fun i -> not (List.mem i order)) (List.init (List.length params) Fun.id) in
+  let call = mk (Call (Func fn, slots, order)) fn.fsig.ret loc in
+  (* the result as the overload gives it *)
+  if equal_ty sg.ret fn.fsig.ret then call
+  else
+    match (fn.fsig.ret, sg.ret) with
+    | TUnion ts, TUnion _ -> mk (UnionCast call) sg.ret loc
+    | TUnion ts, r ->
+      let k = Option.get (List.find_index (equal_ty r) ts) in
+      call_rt (runtime ~faults:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
+    | TOptional _, r -> call_rt (runtime ~faults:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+    | _ -> assert false
 
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
@@ -1131,6 +1387,11 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
   let bounds = type_param_bounds fs.menv tps in
   List.iter2 (fun (orig, _) t ->
       match List.assoc_opt orig bounds with
+      | Some (TBound (TClass p)) when is_protocol p && not (satisfies t (TBound (TClass p))) ->
+        error loc "%s does not conform to the Protocol %s: %s" (ty_name t) p.cname
+          (match class_of_value t with
+           | Some c -> Option.value (conform_error c p) ~default:"its members differ"
+           | None -> "it is not a class")
       | Some b when not (satisfies t b) ->
         error loc "%s would be %s, which does not meet its %s" orig (ty_name t)
           (match b with
@@ -2078,6 +2339,15 @@ and del_slice fs loc (v : A.expr) lo hi st =
 (* del d[k] and del xs[i] *)
 and del_item fs loc (t : A.expr) =
   let one s = [ mk_stmt s loc ] in
+  match t.desc with
+  | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
+    let d = check_expr fs dv in
+    let c = match d.ty with TClass c -> c | _ -> assert false in
+    let f, i = td_key c kx in
+    if td_required c f.fname then error kx.loc "the key \"%s\" of %s is required: it cannot be deleted" f.fname c.cname;
+    one (ExprStmt (call_rt (td_fact ~faults:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
+                     [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ]))
+  | _ ->
   match (check_expr_ fs t).e with
   | Index (d', k') when (match d'.ty with TDict _ | TList _ -> true | _ -> false) ->
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
@@ -2328,6 +2598,18 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
 (* d[k] = v, xs[i] = v *)
 and assign_item fs loc (target : A.expr) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
+  match target.desc with
+  | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
+    (* d["k"] = v of a TypedDict: its field (a key not required is added, last, if missing) *)
+    let d = check_expr fs dv in
+    let c = match d.ty with TClass c -> c | _ -> assert false in
+    let f, i = td_key c kx in
+    let t = member_ty c f.fty in
+    let x = expect_ty value.loc ~target:t (check_expr fs ~expected:t value) in
+    let obj = if td_required c f.fname then d
+      else call_rt (td_fact ~level:Heap ~writes:true "snakehead::key_add") d.ty loc [ d; mk (Int (Int64.of_int i)) TInt loc ] in
+    one (SetField (obj, c, f, x))
+  | _ ->
   let t = check_expr_ fs target in
   match t.e with
   | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
@@ -2346,6 +2628,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
 and assign_unpack fs loc (names : A.expr list) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
+  let x = match x.ty with TClass c when is_namedtuple c -> as_tuple x | _ -> x in   (* a, b = point *)
   match x.ty with
   | TTuple ts when List.length ts = List.length names ->
     let ns = List.filter_map (fun (n : A.expr) -> match n.desc with A.Name n' -> Some n' | _ -> None) names in
@@ -2455,6 +2738,10 @@ let import_names menv modname (names : A.alias list) =
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", "dataclass" | "typing", "Final" | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled")
+        | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
+        | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
+          error a.alias_loc "typing.%s is not supported%s" n
+            (if n = "runtime_checkable" then ": isinstance() with a Protocol would need the members at run time (Protocols are checked when compiling)" else "")
         | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
         | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
         | _ -> false in
@@ -2506,7 +2793,9 @@ let check_bodies menv classes funcs ~class_methods =
   mctx.method_closures <- [];
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
   List.iter (fun (cls, _, _) ->
-      List.iter (fun m -> if m.mname <> "__init__" then m.mbody <- check_method menv cls m) cls.methods) classes;
+      (* a Protocol's methods are signatures only *)
+      if cls.ckind <> CKProtocol then
+        List.iter (fun m -> if m.mname <> "__init__" then m.mbody <- check_method menv cls m) cls.methods) classes;
   let method_closures = mctx.method_closures in
   mctx.method_closures <- [];
   mctx.closures <- [];
@@ -2559,6 +2848,10 @@ let module_items menv (ordered : A.stmt list) enum_methods gen_method_funcs =
    reaches (found by the loader, from the main guard or the public names of the first
    module, [root]); [imports]: the modules it imports; [imported]: the names its imports
    bind. *)
+let () = ensure_fields_hook := fun c ->
+    if not c.fields_done then
+      ensure_fields { globals = Hashtbl.create 1 } c ~reader:(make_scope { globals = Hashtbl.create 1 } ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [])
+
 let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ~reachable ~root ?(imports = [])
     ?(imported = []) (m : A.module_) : module_ =
   reset_module ();
@@ -2587,6 +2880,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   (* Enums, then classes, so that annotations can name them *)
   let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) v in
   let enum_methods = declare_enums menv ~check_value ordered in
+  declare_aliases menv m.body;
   let classes = declare_classes menv mod_name ordered in
   List.iter (class_header menv) classes;
   declare_constants menv ~const:const_expr mod_name ordered;
@@ -2595,6 +2889,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   overrides classes;
   value_structs classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in
+  declare_overloads menv ~const:const_expr m.body;
   let enum_funcs, class_methods = enum_functions menv ~const:const_expr mod_name enum_methods in
   let gen_method_funcs = generator_method_functions menv ~const:const_expr mod_name gen_methods in
   let closures, method_closures = check_bodies menv classes (funcs @ enum_funcs @ gen_method_funcs) ~class_methods in

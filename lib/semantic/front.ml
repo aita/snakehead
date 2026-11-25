@@ -635,6 +635,10 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
   Hashtbl.reset mod_private;
   Hashtbl.reset mod_pynames;
+  Hashtbl.reset nt_order_used;
+  Hashtbl.reset protocol_tvars;
+  Hashtbl.reset Context.erased;
+  Hashtbl.reset Context.overloads;
   Hashtbl.reset Context.pctx.module_globals;
   Hashtbl.reset Stubs.cache;
   let path, root_dir, pyname, package, prog_name, rel = root_of source in

@@ -239,6 +239,7 @@ let private_names (m : module_) =
     | TDict (a, b) -> ty a; ty b
     | TTuple ts | TUnion ts -> List.iter ty ts
     | TFunc (ps, r) -> List.iter ty ps; ty r
+    | TLiteral (b, _) -> ty b
     | TInt | TFloat | TBool | TStr | TNone | TExcType | TTraceback | TFixed _ | TVar _ -> ()
   in
   let func_ (f : func) = if f.extern = None then name f.fmod f.name in

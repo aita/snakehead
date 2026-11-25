@@ -92,6 +92,7 @@ and cty ?(q = "") (t : ty) =
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
     "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+  | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
@@ -131,7 +132,7 @@ let var_ty (v : var) =
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 
-let error_value (t : ty) : C.expr option =
+let rec error_value (t : ty) : C.expr option =
   match t with
   | TNone -> None
   | TInt -> Some (C.Id "0")
@@ -139,6 +140,7 @@ let error_value (t : ty) : C.expr option =
   | TBool -> Some (C.Id "false")
   | TClass c when not c.value -> Some (C.Id "nullptr")
   | TOptional _ -> Some (C.Id "nullptr")
+  | TLiteral (b, _) -> error_value b
   | _ -> Some (C.Braced (None, []))
 
 (* -- literals --------------------------------------------------------------------- *)
@@ -183,4 +185,5 @@ let rec holds_references = function
   | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback -> false
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
+  | TLiteral (b, _) -> holds_references b
   | _ -> true

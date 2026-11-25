@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <initializer_list>
 #include <new>
 #include <tuple>
 #include <type_traits>
@@ -1210,6 +1211,24 @@ SNAKEHEAD_INLINE const auto& narrowed_member(const std::variant<Ts...>& v)
     return *std::get_if<K>(&v);
 }
 
+// The result of an overloaded function's implementation (its own, wider type) as what the
+// overload called gives: one member of its union, or its object where it may be None. The
+// implementation returning another is a fault (CPython's typing does not check it either).
+template <std::size_t K, class... Ts>
+SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v)
+{
+    if (v.index() != K) [[unlikely]]
+        fault(FaultKind::TypeError, "an overloaded function's implementation returned another type than its overload gives");
+    return std::move(*std::get_if<K>(&v));
+}
+template <class T>
+SNAKEHEAD_INLINE T* overload_not_none(T* p)
+{
+    if (p == nullptr) [[unlikely]]
+        fault(FaultKind::TypeError, "an overloaded function's implementation returned None where its overload gives an object");
+    return p;
+}
+
 template <class Sig>
 class fn;
 
@@ -1279,6 +1298,91 @@ template <class T>
 SNAKEHEAD_INLINE T* not_none(const member<T>& p)
 {
     return not_none(static_cast<T*>(p));
+}
+
+// -- TypedDict --------------------------------------------------------------------------
+// The keys a TypedDict object has, by their place in its class, in the order they were added:
+// a dict's order, which its repr shows (one deleted and added again goes last). The generated
+// struct holds one as its member keys_ (COMPILER.md, "Structural types").
+template <std::size_t N>
+struct KeyOrder {
+    std::uint8_t order[N > 0 ? N : 1] = {};
+    std::uint8_t count = 0;
+
+    KeyOrder() = default;
+    KeyOrder(std::initializer_list<int> keys)
+    {
+        for (int k : keys)
+            order[count++] = static_cast<std::uint8_t>(k);
+    }
+    bool has(int k) const
+    {
+        for (int i = 0; i < count; ++i)
+            if (order[i] == k)
+                return true;
+        return false;
+    }
+    void add(int k)
+    {
+        if (!has(k))
+            order[count++] = static_cast<std::uint8_t>(k);
+    }
+    bool remove(int k)
+    {
+        for (int i = 0; i < count; ++i)
+            if (order[i] == k) {
+                for (int j = i + 1; j < count; ++j)
+                    order[j - 1] = order[j];
+                --count;
+                return true;
+            }
+        return false;
+    }
+    bool same_keys(const KeyOrder& other) const
+    {
+        if (count != other.count)
+            return false;
+        for (int i = 0; i < count; ++i)
+            if (!other.has(order[i]))
+                return false;
+        return true;
+    }
+};
+
+// d["k"] of a key that is not required: the object, once it is known to have the key (a
+// KeyError fault otherwise, at the caller's line).
+template <class P>
+SNAKEHEAD_INLINE auto key_check(const P& d, int k, const char* key)
+{
+    auto* o = &*d;
+    if (!o->keys_.has(k)) [[unlikely]]
+        fault(FaultKind::KeyError, key);
+    return o;
+}
+// d["k"] = v of a key that is not required: the object, which has the key from now on.
+template <class P>
+SNAKEHEAD_INLINE auto key_add(const P& d, int k)
+{
+    auto* o = &*d;
+    o->keys_.add(k);
+    return o;
+}
+template <class P>
+SNAKEHEAD_INLINE bool has_key(const P& d, int k)
+{
+    return (&*d)->keys_.has(k);
+}
+// del d["k"]: a KeyError fault when it does not have the key.
+template <class P>
+SNAKEHEAD_INLINE void del_key(const P& d, int k, const char* key)
+{
+    if (!(&*d)->keys_.remove(k)) [[unlikely]]
+        fault(FaultKind::KeyError, key);
+}
+template <class P>
+SNAKEHEAD_INLINE Int key_count(const P& d)
+{
+    return Int((&*d)->keys_.count);
 }
 
 // A vector of references into the script heap, as a field of a host class (specification

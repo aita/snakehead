@@ -68,7 +68,7 @@ type ik =
   | KInt  (** snakehead::Int *)
   | KNone  (** not an int *)
 
-let int_k (e : expr) = if e.ty = TInt then KInt else KNone
+let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
@@ -358,6 +358,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | IsInstance (x, k) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
+  | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
     match x.ty with
@@ -423,6 +424,12 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
+  | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when is_namedtuple c ->
+    (* tuple order: the methods next to the NamedTuple (Structural.nt_order_methods) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
+    (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
   | Compare (op, ({ ty = TClass c; _ } as a), b) when c.dataclass || find_method c "__eq__" <> None ->
     (* the __eq__ @dataclass makes: eq_, field by field *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
@@ -696,6 +703,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
       in
       C.Call (target, List.tl cargs)
+    | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     | Ctor (c, site) -> ctor_call fx c site cargs
     | Builtin b -> builtin_call e b args cargs kargs
   in

@@ -1,0 +1,5 @@
+protocols.py:29:10 Square: heap (it escapes: passed to Shape_of(), which keeps it at line 30)
+protocols.py:30:16 Shape_of: frame
+protocols.py:35:21 Square: heap (it escapes: passed to Shape_of(), which keeps it at line 35)
+protocols.py:35:21 Shape_of: heap (it escapes: stored in a list at line 35)
+protocols.py:39:9 Holder: frame

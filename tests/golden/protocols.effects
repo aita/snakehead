@@ -1,0 +1,19 @@
+Shape.area: realtime
+Shape.scale: realtime
+Square.__init__: realtime
+Square.area: realtime
+Square.scale: realtime
+Circle.area: realtime
+Circle.scale: realtime
+Ring.area: realtime
+Fragile.__init__: realtime
+Fragile.area: may raise TooBig; not realtime: line 61 raises TooBig, which allocates the exception
+Fragile.scale: realtime
+Scene.__init__: not realtime: line 70 allocates a list
+Scene.add: not realtime: line 73 appends to a list, which can allocate
+describe: may raise TooBig; not realtime: line 77 allocates a str
+label: not realtime: line 81 allocates a str
+grow: not realtime: line 86 allocates a str
+total: may raise TooBig; not realtime: line 93 calls Fragile.area, which raises TooBig, which allocates the exception (line 61)
+safe_area: not realtime: line 99 calls Fragile.area, which raises TooBig, which allocates the exception (line 61)
+main: may raise TooBig; may fault; not realtime: line 105 allocates a Square object (it escapes: passed to Shape_of(), which keeps it at line 108)

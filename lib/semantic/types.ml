@@ -68,7 +68,15 @@ let is_reference = function
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
    union a TUnion of its members in a canonical order. Members isinstance could not tell apart
    are rejected. *)
-let union_ty loc (members : (A.loc * ty) list) =
+let rec union_ty loc (members : (A.loc * ty) list) =
+  match members with
+  | (_, TLiteral (b, _)) :: _ when List.for_all (fun (_, t) -> match t with TLiteral (b', _) -> equal_ty b b' | _ -> false) members ->
+    (* Literal['a'] | Literal['b'] is Literal['a', 'b'] *)
+    literal_ty b (List.concat_map (fun (_, t) -> match t with TLiteral (_, ls) -> ls | _ -> []) members)
+  | _ when List.exists (fun (_, t) -> match t with TLiteral _ -> true | _ -> false) members ->
+    let l = fst (List.find (fun (_, t) -> match t with TLiteral _ -> true | _ -> false) members) in
+    Syntax.Diag.error l "a Literal in a union with other types is not supported yet (a union of Literals of one type is)"
+  | _ ->
   let flat = List.concat_map (fun (l, t) ->
       match t with
       | TUnion ts -> List.map (fun t -> (l, t)) ts
@@ -102,6 +110,9 @@ let union_ty loc (members : (A.loc * ty) list) =
   let key t = ((if t = TNone then 1 else 0), ty_name t) in
   TUnion (List.sort (fun a b -> compare (key a) (key b)) ts)
 
+(* Literal[...] of these values of type [b]: each once, in a canonical order. *)
+and literal_ty b (ls : lit list) = TLiteral (b, List.sort_uniq compare ls)
+
 (* wrap_i32 and the like: the type they wrap to. *)
 let wrap_of_name n =
   if String.length n > 5 && String.sub n 0 5 = "wrap_" then
@@ -124,9 +135,13 @@ let rec has_dataclass = function
    tuple of them too, not nested; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
-let hashable = function
+let rec hashable = function
   | TInt | TFloat | TStr | TBool | TEnum _ -> true
+  | TLiteral (b, _) -> hashable b
   | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) ts
+  | TClass c when is_namedtuple c ->
+    (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
+    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None
   | TUnion ts -> List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
   | _ -> false
@@ -180,8 +195,11 @@ let rec ann_ty menv (e : A.expr) : ty =
         (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) c.tparams))
     | Some (GClass c) -> TClass c
     | Some (GEnum en) -> TEnum en
+    | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | _ -> error e.loc "unknown type %s" n)
+  | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
+    literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
@@ -214,6 +232,36 @@ let rec ann_ty menv (e : A.expr) : ty =
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
   | _ -> error e.loc "unsupported type annotation"
 
+(* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would
+   read Literal[1, 'a'] as a union, which the subset does not have yet). *)
+and literal_ann menv loc (args : A.expr list) =
+  let one (a : A.expr) =
+    match a.desc with
+    | A.Constant (A.Int s) -> (match Int64.of_string_opt s with Some n -> (TInt, LInt n) | None -> error a.loc "integer literal beyond 64 bits")
+    | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) -> (
+      match Int64.of_string_opt ("-" ^ s) with Some n -> (TInt, LInt n) | None -> error a.loc "integer literal beyond 64 bits")
+    | A.Constant (A.Str s) -> (TStr, LStr s)
+    | A.Constant (A.Bool v) -> (TBool, LBool v)
+    | A.Attribute ({ desc = A.Name n; _ }, m) -> (
+      match Hashtbl.find_opt menv.globals n with
+      | Some (GEnum en) -> (
+        match List.find_index (fun (x, _) -> x = m) en.members with
+        | Some k -> (TEnum en, LEnum k)
+        | None -> (
+          match List.assoc_opt m en.ealiases with
+          | Some k -> (TEnum en, LEnum k)
+          | None -> error a.loc "%s has no member %s" en.ename m))
+      | _ -> error a.loc "a Literal value must be an int, a str, a bool or an Enum member")
+    | A.Constant A.None_ -> error a.loc "Literal[None] is not supported yet: write None"
+    | _ -> error a.loc "a Literal value must be an int, a str, a bool or an Enum member" in
+  match List.map one args with
+  | [] -> error loc "Literal[] needs a value"
+  | ((b, _) :: _) as vs ->
+    List.iter2 (fun (a : A.expr) (t, _) ->
+        if not (equal_ty t b) then
+          error a.loc "a Literal of values of different types (%s and %s) is not supported yet" (ty_name b) (ty_name t)) args vs;
+    literal_ty b (List.map snd vs)
+
 (* The bounds and constraints of type parameters: `T: Shape` (a class, or int, float, str,
    bool) and `T: (int, str)`. *)
 let type_param_bounds menv (tps : A.type_param list) =
@@ -243,7 +291,81 @@ let rec assignable ~target (t : ty) =
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
+  | TLiteral (b, ls), TLiteral (b', ms) -> equal_ty b b' && List.for_all (fun m -> List.mem m ls) ms
+  | b, TLiteral (b', _) -> equal_ty b b'   (* Literal['a'] where a str is expected *)
   | _ -> false
+
+(* -- Protocols ------------------------------------------------------------------------ *)
+
+(* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
+   one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
+   types and giving the same type (or a subclass of a class). A class conforms by its members
+   alone (structural subtyping); each check that passes makes c's methods implementations of
+   p's, which a call through p may run (the effects and escape analyses read them as
+   overrides). *)
+let rec conform_error (c : cls) (p : cls) : string option =
+  if c == p then None
+  else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
+  else if c.chost <> None || c.cbuiltin then Some (c.cname ^ " is a host or built-in class, which cannot be used as a Protocol yet")
+  else begin
+    !ensure_fields_hook (generic_of c);
+    let field_err (pf : field) =
+      match find_field c pf.fname with
+      | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
+      | Some f ->
+        let t = member_ty c f.fty in
+        if equal_ty t pf.fty then None
+        else Some (Printf.sprintf "its attribute %s is of type %s, where %s's is of type %s" pf.fname (ty_name t) p.cname (ty_name pf.fty)) in
+    let sig_text ps r = "(" ^ String.concat ", " (List.map ty_name ps) ^ ") -> " ^ ty_name r in
+    let meth_err (pm : meth) =
+      match find_method c pm.mname with
+      | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
+      | Some cm ->
+        let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
+        let pps = List.map (fun q -> q.pty) pm.msig.params in
+        let ret_ok = equal_ty cr pm.msig.ret
+                     || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then None
+        else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
+    match List.find_map field_err p.fields with
+    | Some e -> Some e
+    | None -> (
+      match List.find_map meth_err p.methods with
+      | Some e -> Some e
+      | None ->
+        List.iter (fun (pm : meth) ->
+            let cm = Option.get (find_method c pm.mname) in
+            pm.mvirtual <- true;
+            if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
+        None)
+  end
+
+(* The class a value of type [t] is, for a conformance check: a class, or a type parameter's
+   class bound (a Protocol parameter's own Protocol). *)
+and class_of_value t =
+  match t with
+  | TClass c -> Some c
+  | TVar n -> (match bound_of n with Some (TBound (TClass b)) -> Some b | _ -> None)
+  | _ -> None
+
+(* Protocol [p]'s wrapper P_of[T]: a heap object holding a T that conforms (its field obj),
+   deriving from P; made once per Protocol. *)
+let wrapper_of (p : cls) =
+  match Hashtbl.find_opt erased (p.cmod, p.cname) with
+  | Some w -> w
+  | None ->
+    let w = { (builtin_class (p.cname ^ "_of") (Some p)) with
+              cbuiltin = false; cloc = p.cloc; cmod = p.cmod; dataclass = true; ckind = CKErased p;
+              tparams = [ { A.tname = "T"; tbound = None; tloc = p.cloc } ];
+              fields = [ { fname = "obj"; fty = TVar "T"; fdefault = None; floc = p.cloc } ] } in
+    Hashtbl.replace erased (p.cmod, p.cname) w;
+    w
+
+(* A value [e] of a class that conforms to Protocol [p], stored as a P: a new P_of[T] holding it
+   (an allocation, which the escape analysis may put in the frame). *)
+let erase (p : cls) (e : expr) =
+  let i = instantiate (wrapper_of p) [ e.ty ] in
+  mk (Call (Ctor (i, fresh_site ()), [ e ], [ 0 ])) (TClass p) e.loc
 
 (* Whether a type a call binds a type parameter to meets its bound or constraints: a subclass
    of a class bound; exactly int, float, str or bool for those (a bool for `T: int` would be a
@@ -258,6 +380,7 @@ let rec satisfies (t : ty) (b : tbound) =
     | None -> false)
   | _ -> (
     match (t, b) with
+    | TClass c, TBound (TClass d) when is_protocol d -> conform_error c d = None
     | TClass c, TBound (TClass d) -> subclass c d
     | _, TBound b -> equal_ty t b
     | _, TConstraints cs -> List.exists (equal_ty t) cs)
@@ -270,16 +393,60 @@ let enum_as_value (e : expr) =
     Builtin_facts.call_ EnumValue ty e.loc [ e ] [ 0 ]
   | _ -> e
 
+(* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
+   or a constant of one of them. *)
+let rec lit_of_expr (e : expr) =
+  match e.e with
+  | Int n -> Some (TInt, LInt n)
+  | Neg { e = Int n; _ } -> Some (TInt, LInt (Int64.neg n))
+  | Str s -> Some (TStr, LStr s)
+  | Bool v -> Some (TBool, LBool v)
+  | EnumMember (en, k) -> Some (TEnum en, LEnum k)
+  | Const k -> lit_of_expr k.kvalue
+  | _ -> None
+
+(* A NamedTuple's fields as a tuple (its as_tuple_, generated next to it): for unpacking it
+   and where a tuple is expected. *)
+and as_tuple (e : expr) =
+  match e.ty with
+  | TClass c ->
+    let ts = List.map (fun f -> member_ty c f.fty) (generic_of c).fields in
+    Builtin_facts.call_rt (Builtin_facts.runtime (CFunc "as_tuple_")) (TTuple ts) e.loc [ e ]
+  | _ -> invalid_arg "as_tuple"
+
+(* Whether NamedTuple [c]'s fields are of types [ts] *)
+and nt_fits c ts =
+  let fs = List.map (fun f -> member_ty c f.fty) (generic_of c).fields in
+  List.length fs = List.length ts && List.for_all2 equal_ty ts fs
+
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   match (target, e.e) with
+  | (TClass p | TOptional (TClass p)), _
+    when is_protocol p && (match e.ty with TClass c -> c != p | TVar _ -> class_of_value e.ty <> None | _ -> false) -> (
+    (* a value of a class (or a type parameter of one) that conforms, stored as the Protocol *)
+    let c = Option.get (class_of_value e.ty) in
+    match conform_error c p with
+    | None -> expect_ty loc ~target (erase p e)
+    | Some why -> error loc "%s does not conform to the Protocol %s: %s" (ty_name e.ty) p.cname why)
   | _ when (match e.ty with TVar n -> not (equal_ty target e.ty) && (match bound_of n with Some (TBound _) -> true | _ -> false) | _ -> false) ->
     expect_ty loc ~target (as_bound e)   (* a bounded type parameter's value where its bound is expected *)
   | (TInt | TStr), _ when (match e.ty with TEnum { ekind = EIntEnum | EStrEnum | EIntFlag; _ } -> true | _ -> false)
                           && equal_ty target (enum_as_value e).ty ->
     enum_as_value e
   | TFixed k, Widen x when x.ty = TFixed k -> x
+  | TLiteral (b, ls), _ -> (
+    (* a value of a Literal type where one is expected: a constant among its values, or a value
+       of a Literal type of some of them (read where a test narrowed it) *)
+    match e.e with
+    | Widen x when assignable ~target x.ty -> x
+    | IfExp (c, a, b') -> mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b')) target e.loc
+    | _ -> (
+      match lit_of_expr e with
+      | Some (t, l) when equal_ty t b && List.mem l ls -> { e with ty = target }
+      | Some (t, l) when equal_ty t b -> error loc "expected %s, got %s" (ty_name target) (ty_name (TLiteral (t, [ l ])))
+      | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)))
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
@@ -291,6 +458,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     let us = match List.assq_opt e fctx.narrowed_reads with Some (TUnion us) -> us | _ -> assert false in
     if List.for_all (fun t -> List.exists (equal_ty t) us) ts then mk (UnionCast e) target e.loc
     else mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
+  | TTuple ts, _ when (match e.ty with TClass c -> is_namedtuple c && nt_fits c ts | _ -> false) ->
+    (* mypy allows it, but CPython keeps the NamedTuple (its repr is Point(x=1, y=2)), which a
+       compiled tuple would not be *)
+    error loc "a %s where a %s is expected is not supported: CPython keeps it a %s (printed as one), a compiled tuple would not be; build the tuple from its fields, or unpack it"
+      (ty_name e.ty) (ty_name target) (ty_name e.ty)
   | TUnion ts, _ when not (equal_ty target e.ty) -> (
     (* a member's value (or a subclass's): as that member *)
     let rec find i = function
@@ -311,7 +483,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     e
 
 (* A fixed-width value as what it reads as, and back where the type is inferred. *)
-let widen (x : expr) = match x.ty with TFixed k -> mk (Widen x) (widened k) x.loc | _ -> x
+let widen (x : expr) =
+  match x.ty with
+  | TFixed k -> mk (Widen x) (widened k) x.loc
+  | TLiteral (b, _) -> mk (Widen x) b x.loc   (* a Literal's value as its type's *)
+  | _ -> x
 
 let unwiden (x : expr) = match x.e with Widen y -> y | _ -> x
 

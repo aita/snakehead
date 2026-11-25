@@ -72,6 +72,30 @@ let narrowed_field fs (x : expr) =
     | _ -> x)
   | _ -> x
 
+(* `x == v` of a local x of a Literal type, or of an Enum (whose members are its Literal
+   values, as mypy reads it), and a constant v: x's id, its type, the values it may hold and v. *)
+let lit_test (a : expr) (b : expr) =
+  let side (x : expr) (k : expr) =
+    let inner = match x.e with Widen y -> y | _ -> x in
+    match (inner.e, inner.ty, Types.lit_of_expr k) with
+    | Local v, TLiteral (base, ls), Some (t, l) when equal_ty t base -> Some (v.vid, base, ls, l)
+    | Local v, (TEnum en as base), Some (_, (LEnum _ as l)) when not (is_flag en) ->
+      Some (v.vid, base, List.init (List.length en.members) (fun i -> LEnum i), l)
+    | _ -> None in
+  match side a b with Some r -> Some r | None -> side b a
+
+(* `x == a or x == b` (what `x in (a, b)` is) and `x != a and x != b` (`x not in (a, b)`):
+   the narrowings where it holds and where it does not. *)
+let lit_group op (xs : expr list) =
+  let tests = List.map (fun (x : expr) ->
+      match x.e with Compare (o, a, b) when o = op -> lit_test a b | _ -> None) xs in
+  match tests with
+  | Some (id, base, ps, _) :: _ when List.for_all (function Some (id', _, _, _) -> id' = id | None -> false) tests ->
+    let vs = List.filter_map (Option.map (fun (_, _, _, l) -> l)) tests in
+    let inn = List.filter (fun p -> List.mem p vs) ps and out = List.filter (fun p -> not (List.mem p vs)) ps in
+    Some ([ (id, TLiteral (base, inn)) ], [ (id, TLiteral (base, out)) ])
+  | _ -> None
+
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
 let rec narrowings fs (c : expr) =
@@ -104,6 +128,15 @@ let rec narrowings fs (c : expr) =
     (* isinstance(x, (A, B)) *)
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
+  | Compare ((A.Eq | A.NotEq) as op, a, b) when lit_test a b <> None ->
+    (* a Literal's (an Enum's) value compared with one of them *)
+    let id, base, ps, l = Option.get (lit_test a b) in
+    let yes = [ (id, TLiteral (base, List.filter (( = ) l) ps)) ] and no = [ (id, TLiteral (base, List.filter (( <> ) l) ps)) ] in
+    if op = A.Eq then (yes, no) else (no, yes)
+  | Or xs when lit_group A.Eq xs <> None -> Option.get (lit_group A.Eq xs)
+  | And xs when lit_group A.NotEq xs <> None ->
+    (* `not in` narrows only where it does not hold, as mypy does *)
+    let a, _ = Option.get (lit_group A.NotEq xs) in ([], a)
   | Not x -> let a, b = narrowings fs x in (b, a)
   (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
   | And xs -> (in_turn fs fst xs, [])
@@ -120,6 +153,7 @@ and in_turn fs side xs =
 let rec exits (body : A.stmt list) =
   match List.rev body with
   | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
+  | { A.s = A.Expr { desc = A.Call ({ desc = A.Name "assert_never"; _ }, _, _); _ }; _ } :: _ -> true
   | { A.s = A.If (_, b, o); _ } :: _ -> exits b && exits o
   | _ -> false
 

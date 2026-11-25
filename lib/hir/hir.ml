@@ -31,6 +31,13 @@ type ty =
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
+  | TLiteral of ty * lit list
+      (** Literal[...]: some values of int, str, bool or an Enum (the first type), in a canonical
+          order. A storage type, as a fixed-width one is: a value of it reads as the underlying
+          type (Widen), and C++ holds it as that type *)
+
+(* A value a Literal type names: an int, a str, a bool or an Enum member (its position). *)
+and lit = LInt of int64 | LStr of string | LBool of bool | LEnum of int
 
 (* The fixed-width storage types (specification 3.3). A u64 holds what an int can store into it
    (0 to 2**63 - 1, or anything wrap_u64 and the host give it); reading one above 2**63 - 1,
@@ -85,7 +92,19 @@ and cls = {
   mutable origin : cls option;
       (** an instance: the generic class, whose fields and methods (in its type parameters) it
           has; the instance's own lists stay empty *)
+  mutable ckind : ckind;  (** a NamedTuple, a TypedDict or a Protocol: what its class syntax declares *)
 }
+
+(* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
+   types"). *)
+and ckind =
+  | CKPlain
+  | CKNamedTuple  (** class P(NamedTuple): a frozen dataclass that is also a tuple *)
+  | CKTypedDict of string list  (** class M(TypedDict): a dict of fixed str keys; those not required *)
+  | CKProtocol  (** class P(Protocol): a type a class has by its members (structural) *)
+  | CKErased of cls
+      (** the generic wrapper P_of[T] the compiler makes for Protocol P: a value of a class that
+          conforms, stored as a P (type erasure) *)
 
 and field = {
   fname : string;
@@ -426,6 +445,11 @@ let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
 
+(* The type parameters the compiler makes for a function's Protocol parameters (def f(s: Shape)
+   is a template of Shape_s, bounded by Shape): each one's Protocol, which messages name. Lifetime:
+   one program (the names hold the parameter's, so they never meet). *)
+let protocol_tvars : (string, cls) Hashtbl.t = Hashtbl.create 8
+
 let rec ty_name = function
   | TInt -> "int"
   | TFloat -> "float"
@@ -448,7 +472,17 @@ let rec ty_name = function
   | TFixed k -> fixed_name k
   | TUnion ts -> String.concat " | " (List.map ty_name ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
+  | TLiteral (_, []) -> "Never"
+  | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
+
+(* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
+and lit_name b = function
+  | LInt n -> Int64.to_string n
+  | LBool v -> if v then "True" else "False"
+  | LStr s -> "'" ^ String.escaped s ^ "'"
+  | LEnum k -> (match b with TEnum en -> en.ename ^ "." ^ fst (List.nth en.members k) | _ -> string_of_int k)
 
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
@@ -486,6 +520,8 @@ let rec equal_ty a b =
   | TUnion _, _ | _, TUnion _ -> false
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys && equal_ty r s
   | TFunc _, _ | _, TFunc _ -> false
+  | TLiteral (x, ls), TLiteral (y, ms) -> equal_ty x y && List.sort compare ls = List.sort compare ms
+  | TLiteral _, _ | _, TLiteral _ -> false
   | _ -> a = b
 
 let rec mentions_var n = function
@@ -508,6 +544,10 @@ let rec has_type_var = function
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
   | _ -> false
 
+(* A Literal type as the type C++ holds it as; other types as they are. *)
+let base_ty = function TLiteral (b, _) -> b | t -> t
+
+
 let is_flag (en : enum_) = en.ekind = EFlag || en.ekind = EIntFlag
 
 (* The members a Flag iterates and counts: those of one bit (others name combinations). *)
@@ -516,13 +556,31 @@ let canonical_members (en : enum_) =
   else List.filter (fun (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) en.members
 
 let is_value_ty = function
-  | TInt | TFloat | TBool | TEnum _ | TFixed _ -> true
+  | TInt | TFloat | TBool | TEnum _ | TFixed _ | TLiteral ((TInt | TBool | TEnum _), _) -> true
   | TClass c -> c.value
   | _ -> false
 
 (* A class as its definition: an instance of a generic class (Box[int]) is the generic class
    (Box[T]), whose fields and methods it has. *)
 let generic_of c = match c.origin with Some g -> g | None -> c
+
+let is_namedtuple c = (generic_of c).ckind = CKNamedTuple
+let is_typeddict c = match (generic_of c).ckind with CKTypedDict _ -> true | _ -> false
+let is_protocol c = (generic_of c).ckind = CKProtocol
+
+(* A TypedDict's key [name]: whether it is required (a key not required may be missing). *)
+let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (List.mem name nr) | _ -> true
+
+(* The tuple-order methods of NamedTuples that comparisons use ("lt_", "le_", "gt_", "ge_"), by
+   class (module and name): only those are generated. Lifetime: one program. *)
+let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, strs and bools, or
+   Literals of them (a float is not among them: CPython compares items with == first, which a
+   nan fails). *)
+let nt_ordered c =
+  is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
+
 
 (* The user classes a type names (their definitions), onto [acc]. *)
 let rec classes_in_ty acc = function

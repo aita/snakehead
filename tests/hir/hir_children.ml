@@ -16,7 +16,7 @@ let funcdef : Syntax.Ast.funcdef =
 let cls =
   { cname = "C"; cloc = loc; cbuiltin = false; chost = None; base = None; dataclass = false; frozen = false; value = false;
     fields = []; methods = []; fields_done = true; decorators = []; doc = None; printed = false; compared = false;
-    host_export = false; cmod = "m"; two_phase = false; tparams = []; targs = []; origin = None }
+    host_export = false; cmod = "m"; two_phase = false; tparams = []; targs = []; origin = None; ckind = CKPlain }
 
 let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc }
 let signature = { params = []; ret = TNone }

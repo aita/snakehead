@@ -15,6 +15,7 @@ type global =
   | GModule of modref
   | GTyping of string  (** dataclass, Final, Iterator, TracebackType, Enum, auto *)
   | GEnum of enum_
+  | GAlias of ty  (** a type alias of a Literal: Mode = Literal["a", "b"] *)
 
 (* The module being checked: what its names stand for (its definitions, its imports, the
    built-in exceptions). *)
@@ -25,7 +26,8 @@ type menv = { globals : (string, global) Hashtbl.t }
 let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None }
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None;
+    ckind = CKPlain }
 
 (* A function record, before its body is checked. *)
 let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ~fmod ~name ~fsig
@@ -160,6 +162,18 @@ type program_ctx = {
 }
 
 let pctx = { instances = []; var_count = 0; generic_count = 0; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
+
+(* The overloads (@overload) of each function, by Hir.func_key of its implementation: their
+   signatures in order (a parameter with a default has Some None_ there), with their places. *)
+let overloads : (string, (signature * A.loc) list) Hashtbl.t = Hashtbl.create 8
+
+(* Each Protocol's wrapper class P_of[T] (type erasure), by module and name: made when a value is
+   first stored as a P (Types.erase). *)
+let erased : (string * string, cls) Hashtbl.t = Hashtbl.create 8
+
+(* The checker's Check.ensure_fields (a class's fields, inferred from its __init__), which a
+   conformance check needs: set by the checker. *)
+let ensure_fields_hook : (cls -> unit) ref = ref (fun _ -> ())
 
 let new_var name ty =
   pctx.var_count <- pctx.var_count + 1;

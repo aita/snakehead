@@ -175,10 +175,30 @@ let realtime_claim menv what (ds : A.expr list) =
     | _ -> error d.loc "@realtime needs `from snakehead import realtime`")
   | d :: _ -> error d.loc "%s decorators other than @realtime are not supported yet" what
 
+(* Name = Literal[...]: a type alias (of a Literal type, the one kind supported yet). *)
+let is_literal_alias (v : A.expr) = match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false
+
+(* The module's type aliases (every one: an annotation may name one the loader did not see as
+   used), after its Enums, which a Literal may name. *)
+let declare_aliases menv (body : A.stmt list) =
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name n; _ } ], v) when is_literal_alias v -> Hashtbl.replace menv.globals n (GAlias (ann_ty menv v))
+      | _ -> ()) body
+
+(* @overload (from typing) *)
+let is_overload_dec (d : A.expr) = match d.desc with A.Name "overload" | A.Attribute ({ desc = A.Name "typing"; _ }, "overload") -> true | _ -> false
+
 (* What CPython runs when it imports the module, of every definition (reachable or not):
    module-level statements, class bodies, decorators, defaults. Only imports, definitions,
    constants, pure values and the main guard may be there. *)
 let module_shape (body : A.stmt list) =
+  (* the last def of an overloaded name is its implementation *)
+  let last = Hashtbl.create 8 in
+  List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Hashtbl.replace last f.fname (s, f) | _ -> ()) body;
+  Hashtbl.iter (fun name ((s : A.stmt), (f : A.funcdef)) ->
+      if List.exists is_overload_dec f.decorators then
+        error s.sloc "the overloads of %s need an implementation: a def of it without @overload after them" name) last;
   let pure = W.pure_expr ~cast:(fun n -> fixed_of_name n <> None) in
   let known_decorator (d : A.expr) =
     match d.desc with
@@ -194,6 +214,9 @@ let module_shape (body : A.stmt list) =
       match s.s with
       | A.Import _ | A.ImportFrom _ -> ()
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
+      | A.FunctionDef f when List.exists is_overload_dec f.decorators ->
+        (* an overload's signature: its defaults are `...` *)
+        List.iter (fun (d : A.expr) -> if not (is_overload_dec d) then error d.loc "an overload takes only the @overload decorator") f.decorators
       | A.FunctionDef f ->
         List.iter (fun d -> if not (is_realtime d) then error d.A.loc "function decorators are not supported yet") f.decorators;
         defaults f
@@ -210,9 +233,11 @@ let module_shape (body : A.stmt list) =
             | A.FunctionDef f ->
               (* an Enum's static and class methods and properties: their decorators are known *)
               let known (d : A.expr) = enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false) in
+              List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               List.iter (fun d -> if not (is_realtime d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
+      | A.Assign (_, v) when is_literal_alias v -> ()
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
@@ -355,7 +380,34 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
 
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True)). *)
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
-  if c.keywords <> [] then error s.sloc "class keywords (metaclasses) are not supported";
+  let structural = match c.bases with
+    | [ { desc = A.Name b; _ } ] -> (
+      match Hashtbl.find_opt menv.globals b with
+      | Some (GTyping ("NamedTuple" | "TypedDict" | "Protocol" as k)) -> Some k
+      | _ -> None)
+    | _ -> None in
+  if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
+  (match structural with
+   | Some k ->
+     if c.ctype_params <> [] then error s.sloc "a generic %s is not supported yet" k;
+     List.iter (fun (d : A.expr) -> error d.loc "a decorator on a %s is not supported" k) c.cdecorators;
+     (match k with
+      | "NamedTuple" ->
+        (* a frozen dataclass that is also a tuple (COMPILER.md, "Structural types") *)
+        cls.ckind <- CKNamedTuple; cls.dataclass <- true; cls.frozen <- true
+      | "Protocol" -> cls.ckind <- CKProtocol
+      | _ ->
+        let total = List.fold_left (fun _ (kw : A.keyword) ->
+            match (kw.arg, kw.value.desc) with
+            | Some "total", A.Constant (A.Bool b) -> b
+            | _ -> error kw.kloc "only total=True or total=False is supported on a TypedDict") true c.keywords in
+        (* the keys not required, filled in by class_members: all of them when total=False
+           (marked by the empty name until then) *)
+        cls.ckind <- CKTypedDict (if total then [] else [ "" ]);
+        (* its keys are fields, made by its constructor (dict syntax), printed and compared as
+           a dict: the dataclass machinery with a repr, an __eq__ and a constructor of its own *)
+        cls.dataclass <- true)
+   | None ->
   (match c.bases with
    | [] -> ()
    | [ { desc = A.Name b; loc } ] -> (
@@ -377,7 +429,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             match (k.arg, k.value.desc) with
             | Some "frozen", A.Constant (A.Bool b) -> cls.frozen <- b
             | _ -> error k.kloc "only @dataclass(frozen=True) is supported") kws
-      | _ -> error d.loc "unsupported class decorator") c.cdecorators
+      | _ -> error d.loc "unsupported class decorator") c.cdecorators)
 
 (* The module's constants (NAME: Final = value); other module variables are rejected. *)
 let declare_constants menv ~const mod_name (ordered : A.stmt list) =
@@ -389,6 +441,7 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
       in
       match s.s with
       | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "Final"; _ }, Some v, _) -> define n v
+      | A.Assign (_, v) when is_literal_alias v -> ()
       | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) ->
         error s.sloc "module variable %s: only constants (NAME: Final = ...) are supported yet" n
       | _ -> ()) ordered
@@ -417,6 +470,17 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
+  if cls.ckind = CKProtocol then begin
+    (* a Protocol's method: a signature, its body `...` (or a docstring) *)
+    if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
+    if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
+    if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";
+    if f.is_async || W.contains_yield f.body then error s.sloc "a generator or async method in a Protocol is not supported yet";
+    List.iter (fun (st : A.stmt) ->
+        match st.s with
+        | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } | A.Pass -> ()
+        | _ -> error st.sloc "a Protocol's method has no body here: write `...`") f.body
+  end;
   let mrealtime = realtime_claim menv "method" f.decorators in
   fctx.eq_other <- Some cls;
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
@@ -481,18 +545,39 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
   fctx.cls <- Some cls;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.cls <- None) @@ fun () ->
+  if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
   let gens = List.concat (List.mapi (fun i (s : A.stmt) ->
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
+      | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
+        (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
+        let td = cls.ckind <> CKProtocol in
+        if d <> None then error s.sloc "%s" (if td then "a TypedDict's key has no default" else "a Protocol's attribute has no value: declare its type only");
+        let req, ann = match ann.desc with
+          | A.Subscript ({ desc = A.Name ("Required" | "NotRequired" as w); _ }, t)
+            when td && Hashtbl.find_opt menv.globals w = Some (GTyping w) -> (Some (w = "Required"), t)
+          | _ -> (None, ann) in
+        let ty = ann_ty menv ann in
+        cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault = None; floc = loc } ];
+        (match cls.ckind with
+         | CKTypedDict nr ->
+           let total = not (List.mem "" nr) in
+           let required = match req with Some r -> r | None -> total in
+           if not required then cls.ckind <- CKTypedDict (nr @ [ f ])
+         | _ -> ());
+        []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
         if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
         let ty = ann_ty menv ann in
         let fdefault = Option.map (fun d -> let x = const menv d in expect_ty d.A.loc ~target:ty x) d in
         cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault; floc = loc } ];
         []
+      | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
+        error s.sloc "a TypedDict has no methods"
       | A.FunctionDef f -> Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
+  (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
   if cls.dataclass then begin
     cls.fields_done <- true;
     if find_method cls "__init__" <> None then error cls.cloc "a dataclass with its own __init__ is not supported"
@@ -533,14 +618,39 @@ let value_structs classes =
     List.iter (fun (cls, _, _) ->
         if cls.value && not (List.for_all (fun f -> is_value_ty f.fty) cls.fields) then (cls.value <- false; changed := true)) classes
   done;
-  List.iter (fun (cls, _, _) -> if cls.frozen && not cls.value then
+  List.iter (fun (cls, _, _) -> if cls.frozen && not cls.value && cls.ckind <> CKNamedTuple then
                 error cls.cloc "a frozen dataclass with reference fields is not supported yet") classes
+
+(* A module function's parameters of a Protocol type, each a type parameter of its own bounded by
+   the Protocol: the function is a template, which a call instantiates with the argument's class
+   (static dispatch, no wrapper). Not for a generator or coroutine, nor a parameter with a
+   default; those keep the Protocol type (a wrapper, Types.erase). *)
+let protocol_params menv (f : A.funcdef) =
+  if f.is_async || W.contains_yield f.body then f
+  else begin
+    let a = f.fargs in
+    let nd = List.length a.defaults and n = List.length a.args in
+    let extra = ref [] in
+    let args = List.mapi (fun i (x : A.arg) ->
+        match x.annotation with
+        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd -> (
+          match Hashtbl.find_opt menv.globals pn with
+          | Some (GClass p) when is_protocol p ->
+            let tname = pn ^ "_" ^ x.name in
+            Hashtbl.replace protocol_tvars tname p;
+            extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];
+            { x with annotation = Some { ann with desc = A.Name tname } }
+          | _ -> x)
+        | _ -> x) a.args in
+    if !extra = [] then f else { f with fargs = { a with args }; type_params = f.type_params @ !extra }
+  end
 
 (* The module's functions, declared (their signatures). *)
 let declare_functions menv ~const mod_name (ordered : A.stmt list) =
   List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
+        let f = protocol_params menv f in
         let realtime = realtime_claim menv "function" f.decorators in
         let fsig = signature ~const ~loc:s.sloc menv f ~is_method:false in
         let fsig, generator = generator_of s.sloc f fsig in
@@ -594,3 +704,56 @@ let generator_method_functions menv ~const mod_name gen_methods =
       let fn = make_func ?fdoc:(W.docstring f.body) ?generator ~fmod:mod_name ~name:gname ~fsig ~floc:s.sloc f' in
       Hashtbl.replace menv.globals gname (GFunc fn);
       fn) gen_methods
+
+(* The overloads of the module's functions: each @overload def before its implementation (the
+   last def of the name, which the module's own definitions hold), its signature read with its
+   `...` defaults as defaults, and checked against the implementation's, which takes every
+   call: each parameter is one of the implementation's by name, of a type it accepts, and the
+   result is the implementation's or part of it (a member of its union, its object where it may
+   be None), which a call converts it to (COMPILER.md, "Overloads"). *)
+let declare_overloads menv ~const (body : A.stmt list) =
+  let last = Hashtbl.create 8 in
+  List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Hashtbl.replace last f.fname s | _ -> ()) body;
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f when List.exists is_overload_dec f.decorators -> (
+        if Hashtbl.find_opt menv.globals "overload" <> Some (GTyping "overload") then
+          error s.sloc "@overload needs `from typing import overload`";
+        let impl_stmt = Hashtbl.find last f.fname in
+        (match impl_stmt.s with
+         | A.FunctionDef g when List.exists is_overload_dec g.decorators ->
+           error impl_stmt.sloc "the overloads of %s need an implementation: a def of it without @overload after them" f.fname
+         | _ -> ());
+        match Hashtbl.find_opt menv.globals f.fname with
+        | Some (GFunc fn) when fn.fast != f && fn.fmod = !cur_mod ->
+          if f.type_params <> [] || fn.fast.type_params <> [] then error s.sloc "generic overloads are not supported yet";
+          if fn.generator <> None then error s.sloc "overloads of a generator or coroutine are not supported yet";
+          if f.is_async then error s.sloc "async overloads are not supported";
+          let nd = List.length f.fargs.defaults in
+          let sg = signature ~const ~loc:s.sloc menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
+          let n = List.length sg.params in
+          let params = List.mapi (fun i p ->
+              if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
+          List.iter (fun p ->
+              match List.find_opt (fun (q : param) -> q.pname = p.pname) fn.fsig.params with
+              | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
+              | Some q ->
+                let probe = mk (Local p.pvar) p.pty s.sloc in
+                (try ignore (expect_ty s.sloc ~target:q.pty probe) with Syntax.Diag.Error _ ->
+                   error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
+                     (ty_name p.pty) (ty_name q.pty))) params;
+          List.iter (fun (q : param) ->
+              if q.pdefault = None && not (List.exists (fun p -> p.pname = q.pname) params) then
+                error s.sloc "this overload has no parameter %s, which the implementation needs" q.pname) fn.fsig.params;
+          let ok_ret = equal_ty sg.ret fn.fsig.ret
+                       || (match fn.fsig.ret with
+                           | TUnion ts -> List.exists (equal_ty sg.ret) ts
+                                          || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
+                           | TOptional t -> equal_ty t sg.ret
+                           | _ -> false) in
+          if not ok_ret then
+            error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name fn.fsig.ret);
+          let k = func_key fn in
+          Hashtbl.replace overloads k ((match Hashtbl.find_opt overloads k with Some l -> l | None -> []) @ [ ({ params; ret = sg.ret }, s.sloc) ])
+        | _ -> ())
+      | _ -> ()) body

@@ -1,0 +1,74 @@
+(* A Protocol's C++ (COMPILER.md, "Structural types"):
+
+   - the Protocol itself, an abstract struct: a pure virtual function per method, and a
+     reference per attribute, bound to the object's own field;
+   - its wrapper P_of<T>, a heap object holding a T that conforms, whose functions call the
+     object's (type erasure): what a value stored as a P is;
+   - a concept P_protocol, the members a class needs, which constrains the template a function
+     with a P parameter becomes (static dispatch: the class's own functions, no wrapper). *)
+
+open Hir
+open Cnames
+open Comments
+module C = Cppgen.Cpp
+
+let concept_name (p : cls) = Semantic.Names.cpp p.cname ^ "_protocol"
+
+let fname f = Semantic.Names.cpp f.fname
+
+let ret_text t = if t = TNone then "void" else cty t
+
+let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
+
+let lower_protocol src (p : cls) : C.decl list =
+  let name = Semantic.Names.cpp p.cname in
+  let wrapper = name ^ "_of" in
+  let comment = header_comment src ~decorators:[] p.cloc @ doc_comment p.doc in
+  let refs = List.map (fun f -> C.MField (field_ty f.fty ^ "&", fname f, C.NoInit)) p.fields in
+  let ctor =
+    if p.fields = [] then []
+    else
+      [ C.MBlank;
+        C.MFunc { comment = [ "(the attributes: references to the object's own fields)" ]; ret = ""; name;
+                  params = List.map (fun f -> field_ty f.fty ^ "& " ^ fname f) p.fields; qual = "";
+                  inits = List.map (fun f -> (fname f, C.Id (fname f))) p.fields; body = []; fsrc = None;
+                  prefix = (if List.length p.fields = 1 then "explicit " else "") } ] in
+  let virtuals = List.concat_map (fun (me : meth) ->
+      [ C.MBlank ]
+      @ List.map (fun l -> C.MText ("// " ^ l)) (header_comment src ~decorators:[] me.mloc)
+      @ [ C.MText (Printf.sprintf "virtual %s %s(%s) = 0;" (ret_text me.msig.ret) (Semantic.Names.cpp me.mname) (String.concat ", " (params_text me))) ])
+      p.methods in
+  let iface = C.DStruct (comment, name, Some "snakehead::Object", refs @ ctor @ virtuals, None) in
+  (* the wrapper *)
+  let forward (me : meth) =
+    let call = C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
+    C.MFunc { comment = []; ret = ret_text me.msig.ret; name = Semantic.Names.cpp me.mname; params = params_text me; qual = " override"; inits = [];
+              body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fsrc = None; prefix = "" } in
+  let base_init = if p.fields = [] then [] else [ (name, C.Id (String.concat ", " (List.map (fun f -> "obj->" ^ fname f) p.fields))) ] in
+  let wmembers =
+    [ C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
+      C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
+                body = []; fsrc = None; prefix = "explicit " } ]
+    @ List.concat_map (fun me -> [ C.MBlank; forward me ]) p.methods
+    @ [ C.MBlank;
+        C.MFunc { comment = []; ret = "void"; name = "trace_fields"; params = [ "snakehead::Tracer& t" ]; qual = " const"; inits = [];
+                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fsrc = None; prefix = "" } ] in
+  let wrap = C.DStruct ([ Printf.sprintf "a T that conforms to %s, stored as a %s (type erasure): its functions call the object's" p.cname p.cname ],
+                        "template <class T> " ^ wrapper ^ " final", Some name, wmembers, None) in
+  let desc = C.DText (Printf.sprintf "template <class T> const snakehead::Descriptor %s<T>::descriptor{\"%s\", nullptr, sizeof(%s<T>), &snakehead::trace_object<%s<T>>};"
+                        wrapper p.cname wrapper wrapper) in
+  (* the concept *)
+  let k = ref 0 in
+  let req_params = ref [] in
+  let uses = List.map (fun (me : meth) ->
+      let args = List.map (fun (q : param) ->
+          incr k;
+          let a = Printf.sprintf "a%d" !k in
+          req_params := !req_params @ [ cty q.pty ^ " " ^ a ];
+          a) me.msig.params in
+      Printf.sprintf "x->%s(%s);" (Semantic.Names.cpp me.mname) (String.concat ", " args)) p.methods
+    @ List.map (fun f -> Printf.sprintf "x->%s;" (fname f)) p.fields in
+  let concept =
+    C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = requires(%s) { %s };"
+               p.cname (concept_name p) (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses)) in
+  [ iface; C.DBlank; wrap; desc; C.DBlank; concept ]

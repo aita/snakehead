@@ -42,6 +42,7 @@ and stmt (st : state) (s : stmt) : state =
     let add v = Some (S.add v.vid set) in
     match s.s with
     | Assign (v, x) -> e x; add v
+    | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> List.iter e xs; None   (* assert_never(): unreachable *)
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> List.iter e (stmt_exprs s); st
     | AugLocal (v, _, x) -> e (mk (Local v) v.vty s.sloc); e x; st
     | Unpack (vs, x) -> e x; Some (List.fold_left (fun acc v -> S.add v.vid acc) set vs)
@@ -87,5 +88,6 @@ let check_func (f : func) =
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
 let check_meth (m : meth) =
+  if m.mcls.ckind = CKProtocol then () else
   let st = block (Some (params m.msig.params)) m.mbody in
   if m.mname <> "__init__" && m.mname <> "__exit__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

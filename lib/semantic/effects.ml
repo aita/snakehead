@@ -414,6 +414,9 @@ let realtime_and_rules (p : program) =
   check_realtime funcs meths;
   (* an override may not raise what the method it overrides does not (4.2) *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
+      (* a Protocol's method raises what its implementations raise: a call through it is
+         checked for all of them *)
+      if me.mcls.ckind <> CKProtocol then
       List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
           List.iter (fun c ->
               if not (List.exists (fun d -> subclass c d) me.mraises) then

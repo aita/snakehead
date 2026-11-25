@@ -54,7 +54,14 @@ experimental/snakehead/
 - **[Decided]** Types come from annotations, with inference. **No `Any` in v1.**
 - **Written:** every parameter and return; class fields (dataclass fields or class-body annotations); empty containers (`xs: list[int] = []`); module variables that are rebound.
 - **Inferred:** locals from their first assignment, one type per variable; fields assigned in `__init__`; module constants; comprehension element types.
-- **Unions** only where written. The first slice has `T | None`; written unions with narrowing by `isinstance` come later (as `std::variant` or a checked class test). Generics come later, as templates. Not in the type system: `Protocol`, `TypedDict`, `ParamSpec`, user overloads.
+- **Unions** only where written. The first slice has `T | None`; written unions with narrowing by `isinstance` come later (as `std::variant` or a checked class test). Generics come later, as templates.
+- **[Decided]** **Structural types, `Literal` and overloads are in the type system;** each type-checks as mypy does and gives CPython's results (COMPILER.md, "Structural types"):
+  - `typing.Protocol`: a class conforms by its members, with no inheritance, checked at each use. A module function with a Protocol parameter is a template constrained by a C++20 concept (static dispatch, no allocation); a Protocol value that is stored (a local, a field, an element, a result) is a small wrapper object over the class's object (type erasure: an allocation, which the effects and escape analyses see). Generic Protocols, value structs as conformers, and `isinstance()` with a Protocol (`@runtime_checkable`) are not supported yet.
+  - `typing.NamedTuple` (class syntax): a frozen dataclass that is also a tuple (constant indexing, unpacking, `len`, `==`, tuple order, hashing, its repr, `_replace`). Where a plain tuple is expected it is rejected, although mypy allows it: CPython keeps it a NamedTuple, which prints differently.
+  - `typing.TypedDict` (class syntax, `total=`, `Required`, `NotRequired`): a struct with dict syntax, made from a dict literal where one is expected; a missing key that is not required is a KeyError fault; it prints and compares as CPython's dict, its keys in insertion order.
+  - `typing.Literal[...]` of ints, strs, bools and Enum members: held as the underlying type, narrowed by `==`, `is` and `in` a tuple of constants (an Enum is the Literal of its members), exhaustive for `assert_never`. `match` is not in the subset yet.
+  - `@typing.overload` on module functions: a call takes the first overload that fits and its result type; the implementation is compiled once with its own signature and calls convert to it. Overloaded methods and generic overloads are not supported yet.
+- **[Decided]** `ParamSpec` stays out of the type system.
 
 ### 3.3 Numbers
 
@@ -69,7 +76,7 @@ experimental/snakehead/
 | Stage | Constructs |
 |---|---|
 | **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
-| Next | `dict`, `set`, `str` methods; `enum` |
+| Next | `dict`, `set`, `str` methods; `enum`; `Protocol`, `NamedTuple`, `TypedDict`, `Literal`, `@overload` (3.2) |
 | Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match`; fixed-width storage types; `*args` |
 | Out | `eval`, `exec`, `getattr`/`setattr` with computed names, metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
@@ -529,4 +536,4 @@ defines a task as `{resume, destroy, state}` plus the wait it returned. holds th
 
 ## 12. Not in scope now
 
-An SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM other than the mod VM (9.1), for instance to run game code on devices; dynamic typing and `Any` beyond v1; console toolchains (planned later); mods outside the desktop.
+`ParamSpec`; an SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM other than the mod VM (9.1), for instance to run game code on devices; dynamic typing and `Any` beyond v1; console toolchains (planned later); mods outside the desktop.

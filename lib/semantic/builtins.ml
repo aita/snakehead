@@ -24,6 +24,7 @@ let printable_check (loc : A.loc) (t : ty) =
   let seen = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TEnum _ -> true
+    | TLiteral (b, _) -> ok b
     | TFixed k -> k <> U32 && k <> U64   (* the runtime has no text for an unsigned element yet *)
     | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
     | TClass c when c.dataclass && List.memq (generic_of c) !seen -> true
@@ -134,6 +135,7 @@ let eq_comparable t =
      one met again on the way is taken as comparable *)
   let rec ok seen = function
     | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
+    | TLiteral (b, _) -> ok seen b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass -> List.memq c seen || List.for_all (fun f -> ok (c :: seen) f.fty) c.fields
     | TClass c -> not c.value   (* identity *)

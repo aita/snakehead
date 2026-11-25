@@ -119,7 +119,12 @@ let depth_guard fx = C.s (C.Decl ("snakehead::recursion_guard", fresh_plain fx "
 let template_head (tps : Syntax.Ast.type_param list) =
   match tps with
   | [] -> ""
-  | tps -> "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> "class " ^ Semantic.Names.cpp t.tname) tps) ^ "> "
+  | tps ->
+    (* a Protocol parameter's type parameter: constrained by the Protocol's concept *)
+    let kind (t : Syntax.Ast.type_param) = match Hashtbl.find_opt protocol_tvars t.tname with
+      | Some p -> qualify p.cmod (Protocol_cpp.concept_name p)
+      | None -> "class" in
+    "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> kind t ^ " " ^ Semantic.Names.cpp t.tname) tps) ^ "> "
 
 let template_prefix (f : func) = template_head f.fast.type_params
 
@@ -337,7 +342,7 @@ let repr_method (c : cls) : C.member =
   let parts = List.concat (List.mapi (fun i f ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
       [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "="));
-        (match f.fty with
+        (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
          (* an object field: its repr_ called here (inside a member, the runtime's to_text
@@ -378,11 +383,15 @@ let eq_method (c : cls) : C.member =
             params = [ (if c.value then "const " ^ cn ^ "& other" else "const " ^ cn ^ "* other") ];
             qual = " const"; inits = []; body = [ C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
 
-let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+  if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
+
+and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   let comment = header_comment src ~decorators:c.decorators c.cloc @ doc_comment c.doc in
   let field_inits = Hashtbl.create 8 in
   let ctor =
     if c.value then None   (* an aggregate: built with braces *)
+    else if is_typeddict c then Some (Structural.td_ctor c)
     else if c.dataclass && c.two_phase then None   (* init_, below *)
     else if c.dataclass then begin
       let params = List.map (fun f -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
@@ -456,6 +465,7 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
   let members =
     (if c.value then [] else [ C.MText "static const snakehead::Descriptor descriptor;" ])
     @ fields
+    @ Structural.extra_fields c
     @ (match ctor with
         | Some k -> [ C.MBlank; C.MFunc k ]
         | None -> (
@@ -466,8 +476,9 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
             (* the constructor's name is the class's own, unqualified *)
             [ C.MBlank; C.MText (let n = cls_cpp b in Printf.sprintf "using %s::%s;" n (Semantic.Names.cpp b.cname)) ]
           | _ -> []))
-    @ (if c.printed && find_method c "__repr__" = None then [ C.MBlank; repr_method c ] else [])
-    @ (if c.compared && find_method c "__eq__" = None then [ C.MBlank; eq_method c ] else [])
+    @ (if c.printed && find_method c "__repr__" = None && not (is_typeddict c) then [ C.MBlank; repr_method c ] else [])
+    @ (if c.compared && find_method c "__eq__" = None && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
+    @ Structural.class_members c
     @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
     @ [ C.MBlank;
         trace_method ?base:(match c.base with
@@ -508,7 +519,7 @@ let lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list
            | _ -> "" in
          [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>%s};"
                       head cn (exc_type_name c) base_desc cn cn finalize) ])
-   @ hashing,
+   @ hashing @ Structural.class_decls c,
    defs)
 
 let lower_const (k : const) : C.decl =
