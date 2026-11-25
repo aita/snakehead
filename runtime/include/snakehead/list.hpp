@@ -92,7 +92,7 @@ public:
     bool contains(const T& value) const { return find(value) >= 0; }
 
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
-    T pop() const
+    SNAKEHEAD_INLINE T pop() const
     {
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty list");
@@ -100,7 +100,7 @@ public:
         o_->items.pop_back();
         return v;
     }
-    T pop(Int index) const
+    SNAKEHEAD_INLINE T pop(Int index) const
     {
         const std::size_t i = position(index, "pop index out of range");
         T v = Slot::get(o_->items[i]);
@@ -109,7 +109,7 @@ public:
     }
 
     // del xs[i]
-    void erase(Int index) const
+    SNAKEHEAD_INLINE void erase(Int index) const
     {
         const std::size_t i = position(index, "list assignment index out of range");
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
@@ -361,7 +361,7 @@ private:
                 return static_cast<std::int64_t>(i);
         return -1;
     }
-    std::size_t position(Int index, const char* message) const
+    SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();

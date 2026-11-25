@@ -14,7 +14,8 @@ let usage =
 options:
   --project FILE     the project file (default: snakehead.build found upward from FILE)
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
-                     --cc wasm (Emscripten, after emsdk_env.sh; run by node)
+                     --cc wasm (Emscripten, after emsdk_env.sh; run by node);
+                     --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form, --no-modules)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --no-debug         build without debug information (fault reports then lack the Python line)
   --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
@@ -72,6 +73,8 @@ let toolchain o ~build_dir =
   | [ "clang" ] -> Driver.Toolchain.clang ~debug:o.debug ()
   | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~debug:o.debug ()
   | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~debug:o.debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~debug:o.debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~debug:o.debug ()
   | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 

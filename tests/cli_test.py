@@ -23,7 +23,7 @@ CASES = [
     # the header form includes the hosts as headers: a host given as a C++ module needs modules
     (["cpp", "tests/hosts/reentry/reentry.py", "--no-modules"],
      "snakehead: error: the host API host that reentry.py imports is a C++ module: a build without C++ modules "
-     "(--no-modules, build(modules=False)) needs its host API as a header (__cpp_header__)"),
+     "(--no-modules, build(modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
 
 

@@ -19,8 +19,8 @@ let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_su
 (* The header form includes the runtime and the hosts as headers: a host given as a C++ module
    (__cpp_module__, or a module interface in sources(...)) needs the module build. *)
 let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
-  let fail what = failwith (what ^ " is a C++ module: a build without C++ modules (--no-modules, build(modules=False)) \
-                            needs its host API as a header (__cpp_header__)") in
+  let fail what = failwith (what ^ " is a C++ module: a build without C++ modules (--no-modules, build(modules=False), \
+                            or --cc gcc) needs its host API as a header (__cpp_header__)") in
   List.iter (fun (m : Hir.module_) ->
       List.iter (function Hir.HostModule n -> fail ("the host API " ^ n ^ " that " ^ m.file ^ " imports") | Hir.HostHeader _ -> ())
         m.host_imports) p.modules;
@@ -138,7 +138,7 @@ let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang). *)
 let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Project.stubspec list) =
-  let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
+  let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir t.name in
   Toolchain.mkdir_p dir;
@@ -221,7 +221,8 @@ let previous_inputs path =
    imports, directly or not (their C++ interface and their facts); with [explain], each
    compile and the link are printed. *)
 let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ~build_dir file =
-  let modules = modules && project.modules in
+  (* GCC builds the header form only: --cc gcc chooses it *)
+  let modules = modules && project.modules && Toolchain.modules_supported t in
   (match stale_stubs project with
    | [] -> ()
    | sps ->
@@ -234,7 +235,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
   let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
-  let compiler = match t.kind with Toolchain.Clang c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
+  let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;

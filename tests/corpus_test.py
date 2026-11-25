@@ -1,6 +1,6 @@
 """The corpus, compiled by snakehead, against CPython (specification 8).
 
-    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--snakehead PATH] [--no-modules]
+    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
 
 Builds every corpus program and tests/cases/* with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -13,7 +13,9 @@ directory, which CPython runs as `python -m package` from its parent.
 
 With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
 header and a source per module instead of a C++20 module). The programs against a host given as
-a C++ module (MODULE_HOSTS) must then fail to build with the error that says so.
+a C++ module (MODULE_HOSTS) must then fail to build with the error that says so. GCC
+(`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
+--no-modules.
 """
 from __future__ import annotations
 
@@ -153,11 +155,13 @@ def main() -> int:
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         for cc in toolchains:
-            label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if args.no_modules else ""))
+            label = cc if "=" not in cc else (
+                "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
+            headers = args.no_modules or cc.split("=")[0] == "gcc"
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form]
             b = run(cmd)
-            if args.no_modules and program in MODULE_HOSTS:
+            if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
                 ok = ok and rejected
                 rows.append(f"| {program} | {label} | {'module host, rejected' if rejected else 'NOT REJECTED'} | | | |")

@@ -1,5 +1,5 @@
-(* C++ toolchains (specification 7.6): clang++, MSVC and Emscripten (WebAssembly, run by
-   node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
+(* C++ toolchains (specification 7.6): clang++, MSVC, GCC (the header form only) and Emscripten
+   (WebAssembly, run by node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
    its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached. *)
 
@@ -18,16 +18,24 @@ let emscripten_flags = [ "-sSUPPORT_LONGJMP=wasm" ]
    (the fault calls are cold and [[noreturn]]), and so one return address and one line. *)
 let no_tail_merge = [ "-mllvm"; "-enable-tail-merge=false" ]
 
+(* GCC with debug information: its tail merging (of GIMPLE, then cross-jumping of RTL), as
+   clang's, would merge the fault calls of several lines into one. *)
+let gcc_no_tail_merge = [ "-fno-tree-tail-merge"; "-fno-crossjumping" ]
+
 let emscripten_link =
   [ "-sSUPPORT_LONGJMP=wasm"; "-sALLOW_MEMORY_GROWTH=1"; "-sENVIRONMENT=node"; "-sEXIT_RUNTIME=1" ]
 
-type kind = Clang of string | Msvc of { cl : string; env : string array } | Emscripten of string
+type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : string array } | Emscripten of string
 
 type t = { kind : kind; name : string; debug : bool }
 
-let obj_ext t = match t.kind with Clang _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
+let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
-let exe_ext t = match t.kind with Emscripten _ -> ".js" | Clang _ | Msvc _ -> ".exe"
+let exe_ext t = match t.kind with Emscripten _ -> ".js" | Clang _ | Gcc _ | Msvc _ -> ".exe"
+
+(* GCC builds the header form only: snakehead's module build is written for clang's and MSVC's
+   module flags (and GCC 13 crashed on the runtime module). *)
+let modules_supported t = match t.kind with Gcc _ -> false | Clang _ | Msvc _ | Emscripten _ -> true
 
 (* -- processes -------------------------------------------------------------------- *)
 
@@ -107,6 +115,21 @@ let clang ?(exe = "clang++") ~debug () =
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug }
 
+(* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
+   `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
+let gcc ?(exe = "g++") ~debug () =
+  let exe =
+    if Filename.is_implicit exe then
+      match find_on_path (try Sys.getenv "PATH" with Not_found -> "") (if Sys.win32 then exe ^ ".exe" else exe) with
+      | Some p -> p
+      | None -> failwith (exe ^ " not found on PATH")
+    else exe
+  in
+  let first = match String.split_on_char '\n' (capture exe [ "--version" ]) with l :: _ -> String.trim l | [] -> "" in
+  let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
+  let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
+  { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug }
+
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ~debug () =
   let path = try Sys.getenv "PATH" with Not_found -> "" in
@@ -183,6 +206,11 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) ?(mo
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
+  | Gcc exe ->
+    if modules then failwith "GCC builds only the header form (--no-modules)";
+    let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
+    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
+                 @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
@@ -198,7 +226,7 @@ let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) ?(mo
 
 let link t objs exe =
   match t.kind with
-  | Clang c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
+  | Clang c | Gcc c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
   | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))

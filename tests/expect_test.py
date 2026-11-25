@@ -6,7 +6,8 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr.
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules]
 
 --no-modules builds them in the header form (snakehead build --no-modules); a program whose host API
-is a C++ module must then be rejected with the error that says so, and is skipped.
+is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
+builds only the header form, so it is tested as with --no-modules.
 """
 import argparse
 import re
@@ -35,7 +36,8 @@ def main() -> int:
             continue
         out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("-headers" if args.no_modules else ""))
         b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
-        if args.no_modules and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
+        headers = args.no_modules or args.cc.split("=")[0] == "gcc"
+        if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
             skipped += 1
             continue
         if b.returncode != 0:
