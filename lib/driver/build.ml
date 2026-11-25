@@ -3,7 +3,9 @@
 
 type generated = {
   program : string;  (** the executable's, the entry point's and the source map's name *)
-  cppms : (string * string) list;  (** each module's C++ name and module text, each after the ones it imports *)
+  modules : bool;  (** C++20 modules (the default), or the header form (Cppgen.Split) *)
+  cppms : (string * string) list;  (** each module's C++ name and module text, each after the ones it imports (modules) *)
+  headers : (string * string * string) list;  (** each module's C++ name, header and source (the header form) *)
   main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
@@ -12,48 +14,85 @@ type generated = {
   root_name : string;  (** the first module's C++ name *)
 }
 
-let generate ?(project = Semantic.Project.empty) file : generated =
+let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
+
+(* The header form includes the runtime and the hosts as headers: a host given as a C++ module
+   (__cpp_module__, or a module interface in sources(...)) needs the module build. *)
+let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
+  let fail what = failwith (what ^ " is a C++ module: a build without C++ modules (--no-modules, build(modules=False)) \
+                            needs its host API as a header (__cpp_header__)") in
+  List.iter (fun (m : Hir.module_) ->
+      List.iter (function Hir.HostModule n -> fail ("the host API " ^ n ^ " that " ^ m.file ^ " imports") | Hir.HostHeader _ -> ())
+        m.host_imports) p.modules;
+  List.iter (fun src -> if is_module_interface src then fail ("the host source " ^ src)) project.sources
+
+let generate ?(project = Semantic.Project.empty) ?(modules = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
+  if not modules then check_no_module_hosts project p;
+  let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
+  if not modules && List.mem (p.name ^ "_main") names then
+    failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
+                              without C++ modules: rename it" p.name p.name);
   let outs = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Lowering.Decls.lower_module ?entry:(if root then project.entry else None)
           ~hand_written_main:((not root) || project.main <> None) m in
+      let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
+      (* the module form, or the header and the source with their own records *)
       let text, records = Cppgen.Emit.file out.cppm in
-      (m, text, records, out)) p.modules in
-  let main_text = List.find_map (fun (_, _, _, (o : Lowering.Decls.output)) -> Option.map (fun f -> fst (Cppgen.Emit.file f)) o.main_cpp) outs in
-  (* one source map: a `file` section per module *)
-  let smap = String.concat "" (List.mapi (fun i ((m : Hir.module_), _, records, _) ->
-      let s = Lowering.Decls.source_map m ~cpp_name:(m.mod_name ^ ".cppm") records in
-      if i = 0 then s else (match String.index_opt s '
-' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) outs) in
+      let files =
+        if modules then [ (m.mod_name ^ ".cppm", text, records) ]
+        else
+          let h, c = Cppgen.Split.split out.cppm ~header_name:(m.mod_name ^ ".hpp") ~imports:(List.map (fun i -> i ^ ".hpp") imports) in
+          let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
+          [ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ] in
+      (m, text, files, imports, out)) p.modules in
+  let main_text = List.find_map (fun (_, _, _, _, (o : Lowering.Decls.output)) ->
+      Option.map (fun f ->
+          let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") in
+          fst (Cppgen.Emit.file f)) o.main_cpp) outs in
+  (* one source map: a `file` section per generated file *)
+  let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _) ->
+      List.map (fun (cpp_name, _, records) -> Lowering.Decls.source_map m ~cpp_name records) files) outs in
+  let smap = String.concat "" (List.mapi (fun i s ->
+      if i = 0 then s else (match String.index_opt s '\n' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) sections) in
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname h) | Hir.HostModule _ -> None) m.host_imports) p.modules in
-  let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
-  { program = p.name; cppms = List.map (fun ((m : Hir.module_), text, _, _) -> (m.mod_name, text)) outs; main_cpp = main_text; smap;
+  let text_of files suffix = List.find_map (fun (n, t, _) -> if Filename.check_suffix n suffix then Some t else None) files in
+  { program = p.name; modules;
+    cppms = (if modules then List.map (fun ((m : Hir.module_), text, _, _, _) -> (m.mod_name, text)) outs else []);
+    headers = (if modules then []
+               else List.map (fun ((m : Hir.module_), _, files, _, _) ->
+                   (m.mod_name, Option.get (text_of files ".hpp"), Option.get (text_of files ".cpp"))) outs);
+    main_cpp = main_text; smap;
     header_dirs = List.sort_uniq compare header_dirs;
-    summaries = List.map (fun ((m : Hir.module_), text, _, (o : Lowering.Decls.output)) -> (m.mod_name, Summary.make m o.cppm text)) outs;
-    imports = List.map (fun ((m : Hir.module_), _, _, (o : Lowering.Decls.output)) ->
-        (m.mod_name, List.filter (fun i -> List.mem i names && i <> m.mod_name) o.cppm.imports)) outs;
+    summaries = List.map (fun ((m : Hir.module_), text, files, _, (o : Lowering.Decls.output)) ->
+        (m.mod_name, Summary.make ?header:(if modules then None else text_of files ".hpp") m o.cppm text)) outs;
+    imports = List.map (fun ((m : Hir.module_), _, _, imports, _) -> (m.mod_name, imports)) outs;
     root_name = p.root.mod_name }
 
 (* Write [text] to [path] unless it holds it already (its time then stays). *)
 let write_if_changed path text =
   if not (Sys.file_exists path && Syntax.Parse.read_file path = text) then Toolchain.write_file path text
 
-(* The files: each module's .cppm, <program>_main.cpp, <program>.snkmap, and for a program of
-   several modules each module's interface summary (<module>.spi). *)
+(* The files: each module's .cppm (or .hpp and .cpp), <program>_main.cpp, <program>.snkmap, and
+   for a program of several modules each module's interface summary (<module>.spi). The module
+   files come as (module, file) pairs, each module's in order. *)
 let write_generated ?(summaries = false) dir (g : generated) =
   Toolchain.mkdir_p dir;
   let p name = Filename.concat dir name in
-  let cppms = List.map (fun (name, text) -> let f = p (name ^ ".cppm") in write_if_changed f text; (name, f)) g.cppms in
-  let main_cpp = Option.map (fun text -> let f = p (g.program ^ "_main.cpp") in write_if_changed f text; f) g.main_cpp in
+  let put name text = let f = p name in write_if_changed f text; f in
+  let module_files =
+    List.map (fun (name, text) -> (name, put (name ^ ".cppm") text)) g.cppms
+    @ List.concat_map (fun (name, h, c) -> [ (name, put (name ^ ".hpp") h); (name, put (name ^ ".cpp") c) ]) g.headers in
+  let main_cpp = Option.map (fun text -> put (g.program ^ "_main.cpp") text) g.main_cpp in
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
-    if summaries || List.length g.cppms > 1 then
-      List.map (fun (name, text) -> let f = p (name ^ ".spi") in write_if_changed f text; f) g.summaries
+    if summaries || List.length g.summaries > 1 then
+      List.map (fun (name, text) -> put (name ^ ".spi") text) g.summaries
     else [] in
-  (cppms, main_cpp, p (g.program ^ ".snkmap"), spis)
+  (module_files, main_cpp, p (g.program ^ ".snkmap"), spis)
 
 (* The runtime directory: --runtime, or found upward from the executable or the
    current directory. *)
@@ -78,15 +117,23 @@ let rec newest_mtime dir =
       let p = Filename.concat dir name in
       if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
-let build_runtime (t : Toolchain.t) ~runtime ~dir =
+(* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
+   form its sources (runtime/src) as ordinary translation units, each runtime object defined
+   once, in them. *)
+let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
   let newest = newest_mtime runtime in
+  let units =
+    if modules then [ ("modules/snakehead.cppm", true); ("modules/snakehead_impl.cpp", false) ]
+    else
+      List.map (fun n -> (Filename.concat "src" n, false))
+        (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
   List.map (fun (src, interface) ->
       let src = Filename.concat runtime src in
-      let obj = Filename.concat dir (Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
+      let obj = Filename.concat dir ((if modules then "" else "snakehead_rt_") ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
       if not (Sys.file_exists obj) || (Unix.stat obj).Unix.st_mtime < newest then
-        Toolchain.compile t ~include_dir ~bmi:dir ~interface src obj;
-      obj) [ ("modules/snakehead.cppm", true); ("modules/snakehead_impl.cpp", false) ]
+        Toolchain.compile t ~include_dir ~bmi:dir ~interface ~modules src obj;
+      obj) units
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang). *)
@@ -122,8 +169,6 @@ let stale_stubs (project : Semantic.Project.t) =
       let mtime f = (Unix.stat f).Unix.st_mtime in
       List.exists (fun out -> (not (Sys.file_exists out)) || mtime src > mtime out || mtime sp.spfile > mtime out)
         (sp.output :: Option.to_list sp.trace_output)) project.stubs
-
-let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
 (* -- the build cache (specification 7.6) ------------------------------------------- *)
 
@@ -175,7 +220,8 @@ let previous_inputs path =
    a module's object is keyed by its C++ text and the interface summaries of the modules it
    imports, directly or not (their C++ interface and their facts); with [explain], each
    compile and the link are printed. *)
-let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ~build_dir file =
+let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ~build_dir file =
+  let modules = modules && project.modules in
   (match stale_stubs project with
    | [] -> ()
    | sps ->
@@ -191,6 +237,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let compiler = match t.kind with Toolchain.Clang c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
+               "modules " ^ string_of_bool modules;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" (newest_mtime runtime);
@@ -201,30 +248,33 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
-    let g = generate ~project file in
-    let cppms, main_cpp, _, _ = write_generated ~summaries:true dir g in
-    let runtime_objs = build_runtime t ~runtime ~dir in
+    let g = generate ~project ~modules file in
+    let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
+    let runtime_objs = build_runtime ~modules t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let extra_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
                                                      Option.map Filename.dirname sp.trace_output) project.stubs) in
+    (* the header form: the generated headers too (keyed by the summaries, not as host C++) *)
+    let host_includes = extra_includes in
+    let extra_includes = if modules then extra_includes else dir :: extra_includes in
     let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in
     let compile ~key ?interface src obj =
       if not (up_to_date obj key) then begin
         if explain then print_endline ("compile " ^ Filename.basename src);
-        Toolchain.compile t ~include_dir ~extra_includes ~bmi:dir ?interface src obj;
+        Toolchain.compile t ~include_dir ~extra_includes ~bmi:dir ?interface ~modules src obj;
         mark_built obj key;
         compiled := true
       end;
       obj in
-    (* what every object depends on: the toolchain, the runtime and the host's C++ (its
-       sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 3) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
+    (* what every object depends on: the toolchain, the build's form, the runtime and the host's
+       C++ (its sources, the headers beside them and the hand-written main) *)
+    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 4) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     let host_key = Summary.digest (String.concat "\n"
-        (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest extra_includes)) in
+        (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
     let key parts = Summary.digest (String.concat "\n" (env_key :: host_key :: parts)) in
     (* the modules a module depends on: what it imports, directly or not *)
     let rec closure acc n =
@@ -236,10 +286,19 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let interfaces, others = List.partition is_module_interface project.sources in
     let others = others @ traces in
     let host_interfaces = List.map (fun src -> compile ~key:(key [ src ]) ~interface:true src (obj_of src)) interfaces in
-    (* the program's modules, each after the ones it imports *)
-    let scripts = List.map (fun (name, cppm) ->
-        let text = List.assoc name g.cppms in
-        compile ~key:(key (Summary.digest text :: summaries_of (closure [] name))) ~interface:true cppm (o name)) cppms in
+    (* the program's modules, each after the ones it imports: a module's object is keyed by
+       its C++ (the module, or its header and source) and the summaries of what it imports *)
+    let scripts =
+      if modules then
+        List.map (fun (name, cppm) ->
+            let text = List.assoc name g.cppms in
+            compile ~key:(key (Summary.digest text :: summaries_of (closure [] name))) ~interface:true cppm (o name)) module_files
+      else
+        List.filter_map (fun (name, file) ->
+            if not (Filename.check_suffix file ".cpp") then None
+            else
+              let _, h, c = List.find (fun (n, _, _) -> n = name) g.headers in
+              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: summaries_of (closure [] name))) file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) src (obj_of src)) others in
     let root_deps = summaries_of (g.root_name :: closure [] g.root_name) in
     let main_obj = match (main_cpp, project.main) with

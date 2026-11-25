@@ -6,8 +6,14 @@
 // hold (held_k, with_k, an inner generator) must be traced, and rescanned at a mark's end.
 #include <cstdint>
 
+// Built either way: with C++ modules (the default), or as headers (snakehead build --no-modules,
+// which defines SNAKEHEAD_NO_MODULES and puts the generated headers on the include path).
+#ifdef SNAKEHEAD_NO_MODULES
+#include "regions.hpp"
+#else
 import snakehead;
 import regions;
+#endif
 
 namespace {
 

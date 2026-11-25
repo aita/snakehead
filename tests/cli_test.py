@@ -20,6 +20,10 @@ CASES = [
     (["cpp", "tests/rejects/modules/lib/helpers.py"],
      "tests/rejects/modules/lib/helpers.py: error: no entry point: add `if __name__ == \"__main__\": main()`, "
      "or build(entry=...) or build(main=...) in snakehead.build"),
+    # the header form includes the hosts as headers: a host given as a C++ module needs modules
+    (["cpp", "tests/hosts/reentry/reentry.py", "--no-modules"],
+     "snakehead: error: the host API host that reentry.py imports is a C++ module: a build without C++ modules "
+     "(--no-modules, build(modules=False)) needs its host API as a header (__cpp_header__)"),
 ]
 
 

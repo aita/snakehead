@@ -4,7 +4,7 @@ let usage =
   {|usage: snakehead COMMAND FILE [options]
 
   check FILE         parse and check; compare the tree with CPython's ast when python is present
-  cpp FILE           write FILE's C++ module, entry point and source map (-o DIR, default .)
+  cpp FILE           write FILE's C++ modules, entry point and source map (-o DIR, default .)
   build FILE         compile to an executable (in DIR/<toolchain>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
   parse --dump FILE  print the normalised syntax tree (the parser's differential test)
@@ -17,13 +17,16 @@ options:
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --no-debug         build without debug information (fault reports then lack the Python line)
+  --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
+                     a C++20 module (m.cppm); also build(modules=False) in snakehead.build
   --no-ast-compare   check without comparing with CPython's ast
   --effects          check: print each function's effects (raises, faults, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
   --explain          build, run: print each file compiled again and the link (the rest is up to date)
 
 A build compiles only what changed since the last one in the same directory: a module's object
-is keyed by its C++ and the interface summaries (<module>.spi) of the modules it imports. More
+is keyed by its C++ and the interface summaries (<module>.spi) of the modules it imports (their
+C++ interface: what an importer reads of the module, or its header). More
 directories to find modules in: build(paths=[...]) in snakehead.build, then SNAKEHEADPATH.
 |}
 
@@ -39,10 +42,12 @@ type opts = {
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
+  mutable modules : bool;
 }
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false } in
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
+            modules = true } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -55,6 +60,7 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
+    | "--no-modules" :: rest -> o.modules <- false; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -136,13 +142,13 @@ let () =
          go files);
       print_endline (file ^ ": ok")
     | "cpp" ->
-      let g = Driver.Build.generate ~project file in
+      let g = Driver.Build.generate ~project ~modules:(o.modules && project.modules) file in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain o ~build_dir in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~build_dir file in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args

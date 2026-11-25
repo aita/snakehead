@@ -19,6 +19,7 @@
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include <vector>
 #endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/

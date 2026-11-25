@@ -13,6 +13,8 @@
      lines in its debug information, from which faults are reported. Comments are blanked:
      they carry Python lines, not code.
 
+   In the header form (Split) the C++ interface is the module's header.
+
    The effects are whole-program facts: a subclass in an importing module that overrides a
    method makes it virtual and may make it fault, which changes the summary (and the C++) of
    the module defining it, so that module and every module depending on it are redone. *)
@@ -82,12 +84,8 @@ let facts (m : module_) =
 
 (* -- the C++ interface ------------------------------------------------------------ *)
 
-let words s = String.split_on_char ' ' s
-
 (* A namespace-scope function an importer compiles a copy of. *)
-let copied (f : C.func) =
-  List.exists (fun w -> w = "inline" || w = "constexpr" || w = "consteval" || w = "template" || String.starts_with ~prefix:"template<" w)
-    (words f.prefix @ words f.ret)
+let copied = Cppgen.Split.copied
 
 let blank_comments text =
   String.concat "\n" (List.map (fun l -> if String.starts_with ~prefix:"//" (String.trim l) then "//" else l) (String.split_on_char '\n' text))
@@ -134,9 +132,16 @@ let cpp_interface (f : C.file) (text : string) =
 
 let digest s = Digest.to_hex (Digest.string s)
 
-(* The summary of module [m], whose C++ is [cppm] (emitted as [text]). *)
-let make (m : module_) (cppm : C.file) (text : string) =
-  let iface = cpp_interface cppm text in
+(* In the header form the C++ interface is the header itself (comments blanked): it holds
+   every line a file including it compiles, member functions included, and no body that only
+   the module's source compiles. *)
+let header_interface (header : string) = "header
+" ^ blank_comments header
+
+(* The summary of module [m], whose C++ is [cppm] (emitted as [text]); [header]: the header's
+   text, in the header form. *)
+let make ?header (m : module_) (cppm : C.file) (text : string) =
+  let iface = match header with Some h -> header_interface h | None -> cpp_interface cppm text in
   String.concat "\n"
     ([ "snakehead-interface 1"; Printf.sprintf "module %s (%s)" m.mod_name m.file;
        "imports " ^ String.concat " " m.imports ]

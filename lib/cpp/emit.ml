@@ -328,7 +328,14 @@ let file (f : file) =
      end;
      line o 0 ("export module " ^ m ^ ";");
      line o 0 ""
-   | None -> ());
+   | None ->
+     (* an ordinary header or source (the header form) *)
+     if f.pragma_once then (line o 0 "#pragma once"; line o 0 "");
+     if f.includes <> [] || f.local_includes <> [] then begin
+       List.iter (fun i -> line o 0 ("#include <" ^ i ^ ">")) f.includes;
+       if f.includes <> [] && f.local_includes <> [] then line o 0 "";
+       List.iter (fun i -> line o 0 ("#include \"" ^ i ^ "\"")) f.local_includes
+     end);
   List.iter (fun i -> line o 0 ("import " ^ i ^ ";")) f.imports;
   List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
   (Buffer.contents o.buf, List.rev o.records)

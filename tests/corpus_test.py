@@ -1,6 +1,6 @@
 """The corpus, compiled by snakehead, against CPython (specification 8).
 
-    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--snakehead PATH]
+    python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--snakehead PATH] [--no-modules]
 
 Builds every corpus program and tests/cases/* with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -10,6 +10,10 @@ CPython's for the same arguments, and that the uncaught exception is reported at
 CPython's line (the innermost one in the program's own files, where snakehead builds the files
 CPython runs). Programs of several modules are in tests/modules: a file, or a package
 directory, which CPython runs as `python -m package` from its parent.
+
+With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
+header and a source per module instead of a C++20 module). The programs against a host given as
+a C++ module (MODULE_HOSTS) must then fail to build with the error that says so.
 """
 from __future__ import annotations
 
@@ -62,6 +66,10 @@ PROGRAMS += [
     # a first module named main.py (its C++ module is main_)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
 ]
+
+# programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks"}
+MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
@@ -127,8 +135,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
+    form = ["--no-modules"] if args.no_modules else []
     rows = ["| program | toolchain | stdout | exit status | exception | line |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -144,8 +154,16 @@ def main() -> int:
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         for cc in toolchains:
             label = cc if "=" not in cc else "clang " + Path(cc.split("=", 1)[1]).parts[-4]
-            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(BUILD / label.replace(" ", "-"))]
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if args.no_modules else ""))
+            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form]
             b = run(cmd)
+            if args.no_modules and program in MODULE_HOSTS:
+                rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
+                ok = ok and rejected
+                rows.append(f"| {program} | {label} | {'module host, rejected' if rejected else 'NOT REJECTED'} | | | |")
+                if not rejected:
+                    sys.stderr.write(b.stdout + b.stderr)
+                continue
             if b.returncode != 0:
                 ok = False
                 rows.append(f"| {program} | {label} | BUILD FAILED | | |")
@@ -172,6 +190,8 @@ def main() -> int:
             rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")
+    if args.no_modules:
+        rows.insert(0, "Built without C++ modules (--no-modules).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

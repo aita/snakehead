@@ -1,5 +1,6 @@
 (* C++ toolchains (specification 7.6): clang++, MSVC and Emscripten (WebAssembly, run by
-   node). The runtime is built once per toolchain as the C++ module `snakehead` and reused;
+   node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
+   its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached. *)
 
 let clang_flags = [ "-std=c++20"; "-O2"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti" ]
@@ -167,26 +168,31 @@ let extra_clang_flags () =
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []
 
-let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) src obj =
+(* [modules]: false in the header form (snakehead build --no-modules), which reads no BMI and
+   defines SNAKEHEAD_NO_MODULES, so that a hand-written main can include the generated headers
+   instead of importing the modules. *)
+let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) ?(modules = true) src obj =
+  let clang_modules () =
+    if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
+    else ("-fprebuilt-module-path=" ^ bmi)
+         :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
   match t.kind with
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the fault report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
-    let modules = ("-fprebuilt-module-path=" ^ bmi)
-                  :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
-    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
+    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
-    let modules = ("-fprebuilt-module-path=" ^ bmi)
-                  :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
-    run_exn exe (clang_flags @ emscripten_flags @ debug @ modules @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
+    run_exn exe (clang_flags @ emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
                  @ [ "-c"; src; "-o"; obj ])
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    let modules = ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
+    let modules =
+      if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
+      else ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     run_exn ~env ~quiet:true cl (msvc_flags @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                  @ [ "/c"; src; "/Fo" ^ obj ])
 

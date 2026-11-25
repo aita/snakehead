@@ -71,6 +71,7 @@ type decl =
 
 type file = {
   header : string list;  (** comment lines at the top *)
+  pragma_once : bool;  (** a header (the header form: Split) *)
   includes : string list;
   local_includes : string list;  (** #include "..." (host headers) *)
   module_name : string option;

@@ -2,7 +2,7 @@
 built again, and each build must compile exactly the files the edit concerns (`snakehead build
 --explain` prints them) and give CPython's output.
 
-    python tests/cache_test.py [--cc clang] [--snakehead PATH] [--keep DIR]
+    python tests/cache_test.py [--cc clang] [--snakehead PATH] [--keep DIR] [--no-modules]
 
 A module's object is keyed by its C++ and the interface summaries of the modules it imports,
 so: an edit of a function's body recompiles that module alone; an edit of a class (whose
@@ -11,6 +11,10 @@ the modules depending on it; an override in an importing module makes the base's
 virtual and so recompiles the base's module and everything depending on it; nothing changed
 recompiles nothing (and does not even run the front end). The times are printed for the
 record.
+
+With --no-modules the program is built in the header form, where a module's object is keyed by
+its header and source and the summaries (whose C++ interface is the header) of the modules it
+includes: the same steps compile the same modules' sources (`util.cpp` for `util.cppm`).
 """
 from __future__ import annotations
 
@@ -48,9 +52,9 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
 ]
 
 
-def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str]) -> tuple[set[str], bool, str, float]:
+def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> tuple[set[str], bool, str, float]:
     t0 = time.perf_counter()
-    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out), "--explain"],
+    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out), "--explain", *form],
                        capture_output=True, text=True, env=env)
     elapsed = time.perf_counter() - t0
     if r.returncode != 0:
@@ -71,7 +75,15 @@ def main() -> int:
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     ap.add_argument("--keep", type=Path, help="work in this directory (emptied first) and keep it")
+    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     args = ap.parse_args()
+    form = ["--no-modules"] if args.no_modules else []
+
+    def named(files: set[str] | None) -> set[str] | None:
+        """A module's file as this form compiles it: m.cppm, or m.cpp in the header form."""
+        if files is None or not args.no_modules:
+            return files
+        return {f[:-len(".cppm")] + ".cpp" if f.endswith(".cppm") else f for f in files}
     work = args.keep or Path(tempfile.mkdtemp(prefix="snakehead_cache_"))
     if args.keep and work.exists():
         shutil.rmtree(work)
@@ -85,7 +97,8 @@ def main() -> int:
 
     def step(what: str, expected: set[str] | None, env: dict[str, str], py_env: dict[str, str]) -> None:
         nonlocal failed
-        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env)
+        expected = named(expected)
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env, form)
         py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=py_env).stdout
         got = run_exe(exe)
         problems = []

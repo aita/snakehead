@@ -248,7 +248,7 @@ flowchart LR
 ## 6. Runtime
 
 - **[Decided]** C++20 headers for templates (`snakehead::list<T>`, `snakehead::dict<K, V>`, `snakehead::member<T>`) and operations that must inline (`snakehead::Int`, indexing, the barrier, fault checks), plus a static library `libsnakehead` for the collector, strings, formatting (Python's float `repr` and format specs), MT19937, fault reporting. Built once per target and cached.
-- **[Decided]** The runtime is used as the C++ module `snakehead` (`runtime/modules/snakehead.cppm` includes the headers with `SNAKEHEAD_EXPORT` set to `export`; `snakehead_impl.cpp` is the implementation unit). The headers stay the one source.
+- **[Decided]** The runtime is used as the C++ module `snakehead` (`runtime/modules/snakehead.cppm` includes the headers with `SNAKEHEAD_EXPORT` set to `export`; `snakehead_impl.cpp` is the implementation unit). The headers stay the one source: the header form (7.3) includes them directly and compiles `runtime/src` as ordinary sources.
 - All runtime state is one context owned by one module, so several compiled modules share one heap, one pending exception and one recovery stack.
 - No C++ exceptions, no RTTI (`isinstance` uses the descriptors' type ids); C only at the host boundary (`bc_*` table).
 
@@ -270,7 +270,7 @@ flowchart TD
     check --> hir["HIR: resolved calls, explicit conversions,<br/>allocation / raise / fault / barrier sites"]
     hir --> effects["effects report<br/>(allocates, may raise, may fault, host calls)"]
     hir --> desugar["desugar: error lowering, generators,<br/>temporaries for evaluation order"]
-    desugar --> emit["emit: one .cppm per module,<br/>&lt;program&gt;_main.cpp, source map"]
+    desugar --> emit["emit: one .cppm per module (or .hpp and .cpp),<br/>&lt;program&gt;_main.cpp, source map"]
     emit --> build["build: C++ compiler, link-time optimisation"]
     hir -. interface summaries per module .-> declare
 ```
@@ -281,7 +281,8 @@ flowchart TD
 
 ### 7.3 Emission
 
-- **[Decided]** **One C++20 module per Python module:** `app.py` becomes `app.cppm` (`export module app;`, `import snakehead;`, public names in `export namespace app`, standard headers in the global module fragment). `main` is in a separate ordinary translation unit (`app_main.cpp`: `import snakehead; import app;`), since it may not belong to a named module. Step 0: a one-file edit rebuilds 35–50% faster than a header form, at the same run time.
+- **[Decided]** **One C++20 module per Python module, by default:** `app.py` becomes `app.cppm` (`export module app;`, `import snakehead;`, public names in `export namespace app`, standard headers in the global module fragment). `main` is in a separate ordinary translation unit (`app_main.cpp`: `import snakehead; import app;`), since it may not belong to a named module. Step 0: a one-file edit rebuilds 35–50% faster than a header form, at the same run time.
+- **[Decided]** **The header form, an option:** `snakehead build --no-modules` (also `cpp` and `run`), or `build(modules=False)` in snakehead.build, makes each Python module an ordinary header and source instead. `app.hpp` (`#pragma once`) includes the standard headers, the runtime's `snakehead/snakehead.hpp`, the host headers and the headers of the modules it imports, then holds the namespace with the classes, Enums, constants (`inline constexpr`), inline functions, templates and a declaration of every other function (with its default arguments); `app.cpp` includes it and holds what is defined once: the bodies of the other functions, the member functions defined after their classes and the heap classes' descriptors. The runtime is included as headers and built from `runtime/src` as ordinary translation units, so each runtime object is defined once, there. Every translation unit is compiled with `SNAKEHEAD_NO_MODULES` defined, so a hand-written main can include the generated header instead of importing. The order inside a header is the module's own (module_order); modules cannot import each other in a cycle, so headers include each other without one. A host given as a C++ module (`__cpp_module__`) needs the module form: the header form rejects it and asks for a header host (`__cpp_header__`). It works with Clang, MSVC and Emscripten; the corpus gives the same results in both forms.
 - **Values:** Python's `int` is `snakehead::Int` with ordinary operators (`mana -= cost`); frozen dataclasses with value fields are value structs with operators (`Vec operator+`); other objects are heap objects (`snakehead::make<T>`); lists are `snakehead::list<T>` handles.
 - **[Decided] Comments:** class and function definitions carry their Python line and signature (`// L52: def try_cast(self, cost: int) -> bool:`). A statement carries a comment with its Python line and source, on the line above, only where the C++ does not read like the Python: a `raise`, a statement split into several (temporaries), a `yield` lowered to the state machine, a host call that can re-enter script code. The file starts with `// Snakehead source: app.py`.
 - **Evaluation order:** C++ leaves the order of function arguments unspecified and Python goes left to right, so arguments with side effects become named temporaries in Python's order.
@@ -316,7 +317,7 @@ stateDiagram-v2
 
 ### 7.5 Source map
 
-- **[Decided]** The compiler writes `<program>.snkmap` from its HIR node ids: plain text, `snakehead-sourcemap 1`, then per generated file `file <C++ file> <Python file>` and records `<C++ line> <Python line> <Python source>` (a C++ line maps to the greatest record not after it). The runtime reads it beside the program when it reports a fault:
+- **[Decided]** The compiler writes `<program>.snkmap` from its HIR node ids: plain text, `snakehead-sourcemap 1`, then per generated file (in the header form, a module's `.hpp` and its `.cpp`) `file <C++ file> <Python file>` and records `<C++ line> <Python line> <Python source>` (a C++ line maps to the greatest record not after it). The runtime reads it beside the program when it reports a fault:
 
 ```
 Traceback (most recent call last):
@@ -328,7 +329,7 @@ IndexError: list index out of range
 
 ### 7.6 Driver
 
-- Release builds use link-time optimisation (MSVC was 3.5 times slower than Clang without `/GL /LTCG`, close to it with them). The build cache is keyed by the generated file's hash and the interface summaries it depends on (directly or not, changed, a body edit recompiles one module, an override that makes an imported method virtual recompiles the base's module and its dependents, COMPILER.md, "The build cache").
+- Release builds use link-time optimisation (MSVC was 3.5 times slower than Clang without `/GL /LTCG`, close to it with them). The build cache is keyed by the generated file's hash and the interface summaries it depends on (directly or not, changed, a body edit recompiles one module, an override that makes an imported method virtual recompiles the base's module and its dependents, COMPILER.md, "The build cache"). In the header form the key is the module's header and source with the same summaries, whose C++ interface is then the header.
 - Modules are found in the program's directory, then in the directories of `build(paths=[...])` in snakehead.build, then in those of `SNAKEHEADPATH` (as PYTHONPATH).
 
 ## 8. Testing

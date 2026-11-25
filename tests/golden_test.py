@@ -3,7 +3,8 @@ each exercise one part of the lowering (tests/cases: integers, evaluation order,
 errors, generators, classes, locals, visibility), the host API tests and the programs
 of several modules (tests/modules: a .cppm for each module), with
 their effects reports (snakehead check --effects), checked in so that a change to
-the compiler shows as a diff in review.
+the compiler shows as a diff in review. A few programs are also kept in the header form
+(snakehead cpp --no-modules: a header and a source per module), in tests/golden/headers/.
 
     python tests/golden_test.py            # compare
     python tests/golden_test.py --update   # rewrite tests/golden/
@@ -26,6 +27,10 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade",
                "tests/modules/shelf/shelf.py"])
 
+# the header form: a program with classes, a generator and default arguments, and one of
+# several modules
+HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py"]
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -33,22 +38,26 @@ def main() -> int:
     ap.add_argument("--update", action="store_true")
     args = ap.parse_args()
     failed = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        for source in PROGRAMS:
+    runs = [(source, [], GOLDEN, True) for source in PROGRAMS]
+    runs += [(source, ["--no-modules"], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
+    for source, form, golden_dir, effects in runs:
+        with tempfile.TemporaryDirectory() as tmp:
             program = Path(source).stem
-            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp]
+            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp, *form]
             # the files it wrote: a .cppm for each module, the entry point, the source map
             written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
-            # the effects report, without check's closing "FILE: ok"
-            r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
-                               check=True, capture_output=True, text=True)
-            report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
-            Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
-            for name in written + [program + ".effects"]:
+            if effects:
+                # the effects report, without check's closing "FILE: ok"
+                r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
+                                   check=True, capture_output=True, text=True)
+                report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
+                Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
+                written.append(program + ".effects")
+            for name in written:
                 got = Path(tmp, name).read_bytes()
-                golden = GOLDEN / name
+                golden = golden_dir / name
                 if args.update:
-                    GOLDEN.mkdir(parents=True, exist_ok=True)
+                    golden_dir.mkdir(parents=True, exist_ok=True)
                     golden.write_bytes(got)
                 # A checkout may turn the golden files' LF into CRLF (core.autocrlf), as
                 # stubgen --check allows for its stubs.

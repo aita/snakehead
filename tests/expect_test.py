@@ -3,7 +3,10 @@
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with snakehead (its directory's
 snakehead.build), it must exit unsuccessfully with TEXT in its stderr.
 
-    python tests/expect_test.py [--cc clang] [--snakehead PATH]
+    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules]
+
+--no-modules builds them in the header form (snakehead build --no-modules); a program whose host API
+is a C++ module must then be rejected with the error that says so, and is skipped.
 """
 import argparse
 import re
@@ -18,8 +21,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     args = ap.parse_args()
+    form = ["--no-modules"] if args.no_modules else []
     failed = 0
+    skipped = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
     for f in files:
         m = re.match(r"# expect: (.*)", f.read_text(encoding="utf-8").splitlines()[0])
@@ -27,8 +33,11 @@ def main() -> int:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
             continue
-        out = ROOT / "build" / "expect" / args.cc.split("=")[0]
-        b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out)], capture_output=True, text=True)
+        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("-headers" if args.no_modules else ""))
+        b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
+        if args.no_modules and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
+            skipped += 1
+            continue
         if b.returncode != 0:
             print(f"FAIL {f.name}: build failed\n{b.stdout}{b.stderr}")
             failed += 1
@@ -39,7 +48,8 @@ def main() -> int:
         if r.returncode == 0 or m.group(1) not in r.stderr:
             print(f"FAIL {f.name}: expected a failure with {m.group(1)!r}\n  got exit {r.returncode}: {r.stderr.strip()[-400:]}")
             failed += 1
-    print(f"{len(files) - failed} of {len(files)} expected stops")
+    note = f" ({skipped} skipped: host APIs that are C++ modules)" if skipped else ""
+    print(f"{len(files) - skipped - failed} of {len(files) - skipped} expected stops{note}")
     return 1 if failed else 0
 
 
