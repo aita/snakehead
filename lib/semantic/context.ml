@@ -27,6 +27,8 @@ let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
     printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None;
+    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
+    ordered = false; hashed = false;
     ckind = CKPlain }
 
 (* A function record, before its body is checked. *)

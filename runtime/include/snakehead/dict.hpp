@@ -437,6 +437,19 @@ private:
     }
 
 public:
+    // a == b (a dataclass's field): the same elements, which compare by their keys
+    friend bool operator==(const set& a, const set& b)
+    {
+        if (a.size() != b.size())
+            return false;
+        bool all = true;
+        a.each([&](const T& item) {
+            if (all && !b.contains(item))
+                all = false;
+        });
+        return all;
+    }
+
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
 private:
@@ -463,6 +476,8 @@ template <class K, class V>
 bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
 template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
+template <class... Ts>
+bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
 
 template <class T>
 bool py_eq(T* a, T* b)
@@ -512,6 +527,20 @@ template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b)
 {
     return py_eq(a.first, b.first) && py_eq(a.second, b.second);
+}
+
+// a union (a dataclass's field): the same member, holding equal values (the checker takes only
+// unions no value of one member of which equals a value of another)
+template <class... Ts>
+bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+{
+    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+        using X = std::decay_t<decltype(x)>;
+        if constexpr (std::is_same_v<X, std::monostate>)
+            return true;
+        else
+            return py_eq(x, *std::get_if<X>(&b));
+    }, a);
 }
 
 template <class T>

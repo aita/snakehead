@@ -461,6 +461,9 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule MMath) when attr = "pi" -> builtin_const MathPi TFloat loc (mk (Float (Float.pi, "")) TFloat loc)
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
+    | Some (GClass c) when find_classvar c attr <> None ->
+      let k = Option.get (find_classvar c attr) in
+      mk (Const k) k.kty loc
     | Some (GEnum en) -> (
       let rec find i = function
         | [] -> (
@@ -483,6 +486,13 @@ and field_access fs loc (b : expr) attr =
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
     | Some f -> narrowed_field fs (mk (Field (b, c, f)) (member_ty c f.fty) loc)
+    | None when find_classvar c attr <> None ->
+      (* a ClassVar read through an object: the object is a variable, nothing to evaluate *)
+      (match b.e with
+       | Local _ | Self -> ()
+       | _ -> error loc "read the ClassVar %s as %s.%s here" attr c.cname attr);
+      let k = Option.get (find_classvar c attr) in
+      mk (Const k) k.kty loc
     | None -> (
       match find_method c attr with
       | Some m ->
@@ -654,8 +664,21 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _ -> as_bound (check_expr fs ?expected x)
       | _ -> as_bound (check_expr fs x)) cs in
   match (ops, xs) with
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass || find_method c "__eq__" <> None ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
+    (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if c.value then error loc "== on %s (eq=False) compares identity, which a frozen dataclass (a value) does not have: not supported" c.cname;
+    mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None ->
+    (* an object of a subclass compared as one of its base (eq_ dispatches to its class's) *)
+    let x, y = match (x.ty, y.ty) with
+      | TClass a, TClass b when a != b && subclass a b -> ({ x with ty = y.ty }, y)
+      | TClass a, TClass b when a != b && subclass b a -> (x, { y with ty = x.ty })
+      | _ -> (x, y) in
+    let c = match x.ty with TClass c -> c | _ -> c0 in
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
+      error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     if (generic_of c).tparams <> [] && find_method c "__eq__" = None then error loc "== on an instance of a generic dataclass is not supported yet";
     mark_compared x.ty;
@@ -666,6 +689,13 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not (nt_ordered (generic_of c)) then
       error loc "ordering %s is supported when its fields are ints, strs or bools yet (CPython compares a float with == first, which a nan fails)" c.cname;
     Hashtbl.replace nt_order_used (c.cmod, c.cname, (match op with A.Lt -> "lt_" | A.LtE -> "le_" | A.Gt -> "gt_" | _ -> "ge_")) ();
+    mk (Compare (op, x, y)) TBool loc
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass ->
+    let sym = match op with A.Lt -> "<" | A.LtE -> "<=" | A.Gt -> ">" | _ -> ">=" in
+    if not c.dorder then
+      error loc "'%s' is not supported between instances of %s (CPython raises TypeError): give it @dataclass(order=True)" sym c.cname;
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    order_check loc c;
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum en; _ } as x); y ]
     when en.ekind = EPlain || equal_ty x.ty y.ty ->
@@ -703,6 +733,28 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     (match (xs, ops) with
      | [ x; y ], [ op ] -> mk (Compare (op, x, y)) TBool loc
      | _ -> mk (Chain (xs, ops)) TBool loc)
+
+(* < <= > >= of @dataclass(order=True): the fields compared as a tuple, of types C++ orders as
+   CPython does; the methods generated for it and for the dataclasses it holds. *)
+and order_check loc (c : cls) =
+  let rec ok (k : cls) =
+    let g = generic_of k in
+    if g.tparams <> [] then error loc "order comparison of a generic dataclass is not supported yet";
+    if g.subclasses <> [] then
+      error loc "order comparison of %s, a class with subclasses, is not supported yet (CPython compares only objects of one class)" k.cname;
+    List.iter (fun f ->
+        match f.fty with
+        | TInt | TFloat | TBool | TStr | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> ()
+        | TClass d when is_namedtuple d && nt_ordered (generic_of d) ->
+          (* a NamedTuple's tuple order: the order method of each op calls the field's *)
+          List.iter (fun m -> Hashtbl.replace nt_order_used (d.cmod, d.cname, m) ()) [ "lt_"; "le_"; "gt_"; "ge_" ];
+          mark_compared (TClass d)
+        | TClass d when d.dataclass && d.dorder -> ok d
+        | t -> error loc "order comparison of %s: its field %s is a %s, which is not supported yet" k.cname f.fname (ty_name t))
+      (List.filter (fun f -> f.fopts.fcompare) (dc_fields g));
+    if not g.ordered then g.ordered <- true;
+    mark_compared (TClass g) in
+  ok c
 
 (* -- calls ------------------------------------------------------------------------ *)
 
@@ -764,6 +816,9 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when global_of fs n = Some (GTyping n) && (fixed_of_name n <> None || wrap_of_name n <> None) ->
     let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
     fixed_cast loc n x
+  | A.Name n when (match global_of fs n with
+      | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
+      | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
   | A.Name n when builtin_name fs n -> call_builtin_fn fs loc n args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
@@ -793,6 +848,100 @@ and call_local_func fs loc (f : A.expr) (v : var) args kws =
   if given <> List.sort compare given then
     error loc "keyword arguments out of the parameters' order in a call of a nested function are not supported yet";
   mk (CallValue (local_expr fs v f.loc, xs)) (match v.vty with TFunc (_, r) -> r | _ -> assert false) loc
+
+(* A function of dataclasses ([n]): replace(obj, x=...), astuple(obj), and asdict(obj) of a
+   dataclass whose fields are all of one type; fields() and the others are rejected. *)
+and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
+  let the_object () =
+    match args with
+    | a :: _ -> (
+      let x = as_bound (check_expr fs a) in
+      match x.ty with
+      | TClass c when c.dataclass && c.ckind = CKPlain ->
+        (* read field by field: the object must be one that reading does not change *)
+        (match x.e with
+         | Local _ | Self -> ()
+         | _ -> error a.loc "%s() of an expression other than a variable is not supported yet: assign it to a variable first" n);
+        if (generic_of c).subclasses <> [] then
+          error a.loc "%s() of a %s, a class with subclasses, is not supported yet (CPython takes the fields of the object's own class)" n c.cname;
+        (x, c)
+      | t -> error a.loc "%s() takes a dataclass instance, not a %s" n (ty_name t))
+    | [] -> error loc "%s() takes a dataclass instance" n in
+  let read (o : expr) (c : cls) (f : field) =
+    let f = Option.value (find_field c f.fname) ~default:f in
+    mk (Field (o, c, f)) (member_ty c f.fty) o.loc in
+  match n with
+  | "field" -> error loc "field() is supported only as the default of a dataclass field"
+  | "fields" ->
+    error loc "dataclasses.fields() is not supported: it gives Field objects describing the class at run time, which compiled code does not keep"
+  | "InitVar" | "KW_ONLY" | "ClassVar" -> error loc "%s is supported only in a class body's annotations" n
+  | "replace" ->
+    if List.length args <> 1 then error loc "replace() takes the object and keyword arguments: replace(obj, x=1)";
+    let x, c = the_object () in
+    let params = ctor_params c in
+    let slots = Array.make (List.length params) None and order = ref [] in
+    (* the changes in source order, then the fields not changed, read from the object *)
+    List.iter (fun (k : A.keyword) ->
+        match k.arg with
+        | None -> error k.kloc "** arguments are not supported"
+        | Some a -> (
+          match List.find_index (fun p -> p.pname = a) params with
+          | Some i ->
+            if slots.(i) <> None then error k.kloc "argument %s given twice" a;
+            let p = List.nth params i in
+            slots.(i) <- Some (expect_ty k.value.loc ~target:p.pty (check_expr fs ~expected:p.pty k.value));
+            order := i :: !order
+          | None ->
+            if find_field c a <> None then error k.kloc "field %s is declared with init=False, it cannot be specified with replace()" a
+            else error k.kloc "%s has no field %s" c.cname a)) kws;
+    let xs = List.mapi (fun i p ->
+        match slots.(i) with
+        | Some v -> v
+        | None -> (
+          order := i :: !order;
+          match List.find_opt (fun f -> f.fname = p.pname) (generic_of c).dfields with
+          | Some f when not f.fopts.finitvar -> read x c f
+          | _ -> (
+            match p.pdefault with
+            | Some d when not (is_factory_default (Some d)) -> d
+            | _ -> error loc "InitVar %s must be specified with replace()" p.pname))) params in
+    mk (Call (Ctor (c, fresh_site ()), xs, List.rev !order)) (TClass c) loc
+  | "astuple" ->
+    if List.length args <> 1 || kws <> [] then error loc "astuple() takes one dataclass instance";
+    let x, c = the_object () in
+    (* a nested dataclass becomes a nested tuple; what astuple() would copy deeply (lists,
+       dicts, other objects) is left out yet *)
+    let rec tuple_of (o : expr) (c : cls) =
+      let fields = dc_fields c in
+      if fields = [] then error loc "astuple() of %s, which has no fields, is not supported yet" c.cname;
+      let es = List.map (fun f ->
+          let v = read o c f in
+          match v.ty with
+          | TInt | TFloat | TBool | TStr | TEnum _ -> v
+          | TFixed _ -> widen v
+          | TClass k when k.dataclass && (generic_of k).subclasses = [] -> tuple_of v k
+          | t ->
+            error loc "astuple() of %s: its field %s is a %s, which astuple() would copy deeply: not supported yet" c.cname f.fname (ty_name t)) fields in
+      mk (TupleLit es) (TTuple (List.map (fun (e : expr) -> e.ty) es)) loc in
+    tuple_of x c
+  | "asdict" ->
+    if List.length args <> 1 || kws <> [] then error loc "asdict() takes one dataclass instance";
+    let x, c = the_object () in
+    let fields = dc_fields c in
+    let tys = List.sort_uniq compare (List.map (fun f -> ty_name (member_ty c f.fty)) fields) in
+    let vt = match fields with
+      | [] -> error loc "asdict() of %s, which has no fields, is not supported yet" c.cname
+      | f :: _ -> member_ty c f.fty in
+    if List.length tys <> 1 then
+      error loc "asdict() of %s is not supported: its fields are of several types (%s), so the dict's values would be too; read the fields, or use astuple()"
+        c.cname (String.concat ", " tys);
+    (match vt with
+     | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> ()
+     | t -> error loc "asdict() of %s: its fields are of type %s, which asdict() would copy deeply: not supported yet" c.cname (ty_name t));
+    let items = List.concat_map (fun f -> [ mk (Str f.fname) TStr loc; widen (read x c f) ]) fields in
+    let vt = (List.nth items 1).ty in
+    call_builtin_ DictLit (TDict (TStr, vt)) loc items (List.mapi (fun i _ -> i) items)
+  | _ -> assert false
 
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
@@ -992,8 +1141,10 @@ and call_global fs ?expected loc n args kws =
     | Some (TClass i) when generic_of i == c -> construct fs loc i args kws   (* b: Box[float] = Box(1.5) *)
     | _ ->
       (* the type arguments from the constructor's arguments, as a generic function's *)
+      check_positional loc c args;
       let tys, xs, order, _ = infer_generic fs loc c.cname c.tparams (ctor_params c) TNone args kws in
       let i = instantiate c tys in
+      let xs = fill_factories i (ctor_params i) xs in
       mk (Call (Ctor (i, fresh_site ()), xs, order)) (TClass i) loc)
   | Some (GClass c) when is_typeddict c ->
     (* Movie(title="x", year=1) *)
@@ -1782,8 +1933,32 @@ and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
 and construct fs loc (c : cls) args kws =
   ensure_fields fs.menv c ~reader:fs;
   let params = ctor_params c in
+  check_positional loc c args;
   let xs, order = bind_args fs loc params args kws in
+  let xs = fill_factories c params xs in
   mk (Call (Ctor (c, fresh_site ()), xs, order)) (TClass c) loc
+
+(* A dataclass's keyword-only parameters (kw_only, KW_ONLY) take no positional argument. *)
+and check_positional loc (c : cls) (args : A.expr list) =
+  let n = positional_count c in
+  if List.length args > n && List.length args <= List.length (ctor_params c) then
+    error loc "%s() takes %d positional argument(s) but %d were given (the others are keyword-only)" c.cname n (List.length args)
+
+(* The values of default_factory fields that the arguments left out (Decl.factory_default
+   marks them): each made here, by the factory's expression checked in the dataclass's module,
+   so that every call makes a new one with an allocation site of its own. *)
+and fill_factories (c : cls) (params : param list) (xs : expr list) =
+  List.map2 (fun p x ->
+      if x != factory_default then x
+      else
+        match List.find_opt (fun f -> f.fname = p.pname) (generic_of c).dfields with
+        | Some { fopts = { ffactory = Some fx; _ }; _ } -> factory_value c p.pty fx
+        | _ -> assert false) params xs
+
+and factory_value (c : cls) ty (fx : A.expr) =
+  let menv = { globals = Hashtbl.find pctx.module_globals (generic_of c).cmod } in
+  let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
+  expect_ty fx.loc ~target:ty (check_expr fs ~expected:ty fx)
 
 (* -- fields of ordinary classes, inferred from __init__ --------------------------- *)
 
@@ -1991,10 +2166,13 @@ and super_init fs loc (st : A.stmt) =
   if not fs.in_init then error loc "super().__init__() is supported only in __init__";
   match fs.self_cls with
   | Some { base = Some b; _ } when not b.cbuiltin && b.chost = None -> (
-    (* a user base class's __init__: the C++ base initialiser (it is the first statement) *)
-    match find_method b "__init__" with
+    (* a user base class's __init__ (or the one a dataclass generates): the C++ base
+       initialiser (it is the first statement) *)
+    match base_ctor b with
     | Some m ->
+      if is_dinit m then check_positional loc b args;
       let xs, order = bind_args fs loc m.msig.params args kws in
+      let xs = if is_dinit m then fill_factories b m.msig.params xs else xs in
       one (BaseInit (m, xs, order))
     | None -> if args <> [] || kws <> [] then error loc "%s has no __init__ taking arguments" b.cname; one SuperInit)
   | _ ->
@@ -2023,7 +2201,8 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     let c = Option.get fs.self_cls in
     let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
     if find_field c f <> None then error loc "field %s is already declared" f;
-    let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc } in
+    if find_classvar c f <> None then error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" f;
+    let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     c.fields <- c.fields @ [ fld ];
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | _ -> error loc "unsupported declaration"
@@ -2544,11 +2723,12 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let x = check_expr fs ?expected value in
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
-  | A.Attribute (b, f) when is_self fs b && fs.in_init && (find_field (Option.get fs.self_cls) f = None) ->
+  | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
+                            && find_classvar (Option.get fs.self_cls) f = None ->
     let c = Option.get fs.self_cls in
     let x = unwiden (check_expr fs value) in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
-    let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc } in
+    let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     c.fields <- c.fields @ [ fld ];
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | A.Attribute (_, f) -> assign_field fs loc target f value
@@ -2577,6 +2757,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
      | Some id, Some n -> fs.narrowed <- (id, n) :: fs.narrowed
      | _ -> ());
     one (SetField (obj, c, fld, x))
+  | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
   | _ -> error loc "unsupported assignment target"
 
 (* xs[a:b] = ys, xs[a:b:c] = ys *)
@@ -2714,6 +2895,7 @@ let import_module menv ~stub_for (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let r = match a.aname with
         | "random" -> MRandom | "math" -> MMath | "sys" -> MSys | "time" -> MTime
+        | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
           else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
@@ -2736,7 +2918,8 @@ let import_names menv modname (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
-        | "dataclasses", "dataclass" | "typing", "Final" | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
+        | "typing", ("Final" | "ClassVar") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled")
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
@@ -2785,6 +2968,23 @@ let module_top menv ~stubs ~root (body : A.stmt list) =
           | None -> ()))) body;
   (!host_imports, !all, !main, defs)
 
+(* Each default_factory of a dataclass's own fields, checked once here: a field outside
+   __init__ (init=False) keeps it, as its constructor makes the value; the others are checked
+   again where a call leaves their argument out (fill_factories). The generated __init__
+   (cls.dinit) allocates what the former make. *)
+let dc_factories classes =
+  let rec inherited = function Some (b : cls) -> (generic_of b).dfields @ inherited b.base | None -> [] in
+  List.iter (fun ((cls : cls), _, _) ->
+      List.iter (fun (f : field) ->
+          match f.fopts.ffactory with
+          | Some fx when not (List.memq f (inherited cls.base)) ->
+            let x = factory_value cls f.fty fx in
+            if not f.fopts.finit then f.fopts.ffactory_x <- Some x
+          | _ -> ()) cls.dfields;
+      match (cls.dinit, List.find_opt (fun (f : field) -> (not f.fopts.finit) && f.fopts.ffactory <> None) cls.dfields) with
+      | Some m, Some f -> m.munsafe <- Some { at = f.floc; path = []; root_at = f.floc; root = Effects.dc_factory_allocates f }
+      | _ -> ()) classes
+
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
@@ -2792,6 +2992,7 @@ let check_bodies menv classes funcs ~class_methods =
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
   mctx.method_closures <- [];
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
+  dc_factories classes;
   List.iter (fun (cls, _, _) ->
       (* a Protocol's methods are signatures only *)
       if cls.ckind <> CKProtocol then
@@ -2885,7 +3086,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   List.iter (class_header menv) classes;
   declare_constants menv ~const:const_expr mod_name ordered;
   let gen_methods = List.concat_map (class_members menv ~const:const_expr) classes in
-  check_no_dataclass_inheritance classes;
+  check_bases classes;
   overrides classes;
   value_structs classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in

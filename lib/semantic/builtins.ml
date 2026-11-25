@@ -27,12 +27,25 @@ let printable_check (loc : A.loc) (t : ty) =
     | TLiteral (b, _) -> ok b
     | TFixed k -> k <> U32 && k <> U64   (* the runtime has no text for an unsigned element yet *)
     | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
+      (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
+      (match c.base with Some b -> ok (TClass b) | None -> false)
     | TClass c when c.dataclass && List.memq (generic_of c) !seen -> true
-    | TClass c when c.dataclass ->
+    | TClass c when c.dataclass && c.drepr ->
       seen := generic_of c :: !seen;
-      (generic_of c).printed <- true;
+      (* the object may be of a subclass, whose repr_ (a dataclass's) overrides this one's *)
+      let rec mark (k : cls) =
+        k.printed <- true;
+        List.iter mark k.subclasses in
+      mark (generic_of c);
+      let below = ref [] in
+      let rec collect (k : cls) = below := k :: !below; List.iter collect k.subclasses in
+      collect (generic_of c);
       (* a fixed-width field is read as an int or a float in its repr *)
-      List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t) (generic_of c).fields
+      List.for_all (fun (k : cls) ->
+          (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
+          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
+               (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TTuple ts -> List.for_all ok ts
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
     | TOptional t -> ok t   (* None, or the object's repr *)
@@ -77,7 +90,7 @@ let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr 
 
 let builtin_const k ty loc v =
   let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" in
-  mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k }) ty loc
+  mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
 (* What a key function may give: values compared with < as CPython compares them. A tuple of
    floats is not among them: CPython compares tuples with == first, which a nan fails. *)
@@ -137,11 +150,20 @@ let eq_comparable t =
     | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok seen b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
-    | TClass c when c.dataclass -> List.memq c seen || List.for_all (fun f -> ok (c :: seen) f.fty) c.fields
+    | TClass c when c.dataclass && c.deq ->
+      (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
+         overriding the same one is generated with it *)
+      dc_eq_dispatches c
+      && (List.memq c seen
+          || List.for_all (fun (d : cls) ->
+              (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
+            (subtree (eq_root c)))
     | TClass c -> not c.value   (* identity *)
     | TList t | TOptional t -> ok seen t
     | TDict (_, v) -> ok seen v
+    | TSet _ -> true   (* by their keys, which compare as CPython's *)
     | TTuple [ a; b ] -> ok seen a && ok seen b
+    | TUnion ts -> union_eq_ok ts && List.for_all (ok seen) (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
   ok [] t
@@ -149,11 +171,15 @@ let eq_comparable t =
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
   match t with
-  | TClass k when k.dataclass && not k.compared && find_method k "__eq__" = None ->
-    k.compared <- true;
-    List.iter (fun f -> mark_compared f.fty) k.fields
-  | TList t | TOptional t | TDict (_, t) -> mark_compared t
-  | TTuple ts -> List.iter mark_compared ts
+  | TClass k when gen_eq k && not (generic_of k).compared ->
+    (* the eq_ of every class its objects may be of: they override one another *)
+    List.iter (fun (d : cls) ->
+        if gen_eq d && not d.compared then begin
+          d.compared <- true;
+          List.iter (fun f -> mark_compared f.fty) (dc_fields d)
+        end) (subtree (eq_root k))
+  | TList t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
+  | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | _ -> ()
 
 (* The methods of dict, set and str snakehead supports: by receiver, name and number of

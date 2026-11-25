@@ -419,6 +419,15 @@ std::uint64_t hash_key(const std::tuple<Ts...>& t)
     std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs))), ...); }, t);
     return h;
 }
+// A dataclass's fields hashed together: the __hash__ @dataclass generates (frozen, or
+// unsafe_hash), which agrees with its __eq__ as a tuple of the fields would.
+template <class... Ts>
+std::uint64_t hash_fields(const Ts&... xs)
+{
+    std::uint64_t h = 0;
+    ((h = hash_combine(h, hash_key(xs))), ...);
+    return h;
+}
 template <class A, class B>
 bool key_equal(const std::pair<A, B>& a, const std::pair<A, B>& b)
 {

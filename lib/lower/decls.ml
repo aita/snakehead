@@ -338,10 +338,133 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
                         prefix = template_head c.tparams ^ template_head me.mast.type_params;
                         qual = (if c.value then " const" else "") } ])
 
+(* -- dataclasses ------------------------------------------------------------------ *)
+
+(* The nearest dataclass above [c] (through ordinary classes, which have no __init__ then):
+   its fields come first in [c]'s. *)
+let dc_base (c : cls) =
+  let rec up = function
+    | Some b when b.cbuiltin || b.chost <> None -> None
+    | Some b when b.dataclass -> Some b
+    | Some b -> up b.base
+    | None -> None in
+  up c.base
+
+(* The C++ members of [c] and of the classes above it, the topmost first. *)
+let rec chain_members (c : cls) =
+  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ c.fields
+
+(* Whether a dataclass derives from [c] (through ordinary classes) and takes [c]'s fields. *)
+let has_dc_child (c : cls) =
+  let rec below (k : cls) =
+    (k.dataclass && (match dc_base k with Some b -> b == c | None -> false)) || ((not k.dataclass) && List.exists below k.subclasses) in
+  List.exists below c.subclasses
+
+(* Whether the constructor of dataclass [c] takes every member, in order, and does nothing else:
+   a dataclass deriving from it calls it for its base. *)
+let fields_only_ctor (c : cls) =
+  find_method c "__post_init__" = None
+  && List.map (fun (f : field) -> f.fname) (Semantic.Decl.dc_init_fields c) = List.map (fun (f : field) -> f.fname) (chain_members c)
+
+(* A dataclass a dataclass derives from, whose constructor does more than set the fields: it
+   gets a second one that only sets them (tagged snakehead::fields_init). *)
+let needs_fields_ctor (c : cls) =
+  c.dataclass && (not c.value) && (not c.two_phase) && has_dc_child c && not (fields_only_ctor c)
+
+(* The C++ of a field's default where the constructor sets it: its constant, or the value its
+   default_factory makes (a field outside __init__). *)
+let dc_default (f : field) =
+  let d = match (f.fopts.ffactory_x, f.fdefault) with
+    | Some x, _ -> x
+    | None, Some d -> d
+    | None, None -> internal "the field %s outside __init__ without a default (Decl rejects it)" f.fname in
+  let pre, e = lexpr (const_fctx ()) top_sx d in
+  no_pre d "a field's default" pre;
+  e
+
+(* What the constructor of dataclass [c] stores in the member [name]: the parameter, or the
+   default of a field outside __init__. *)
+let dc_value (c : cls) name =
+  match List.find_opt (fun (f : field) -> f.fname = name) (generic_of c).dfields with
+  | Some f when f.fopts.finit -> C.Id (Semantic.Names.cpp name)
+  | Some f -> dc_default f
+  | None -> internal "the member %s of dataclass %s is not among its fields" name c.cname
+
+(* The base initialiser of a dataclass deriving from dataclass [b] through its direct base
+   [direct]: every member of [b] and above, from [value]. *)
+let dc_base_init (direct : cls) (b : cls) value =
+  let vals = List.map (fun (f : field) -> value f.fname) (chain_members b) in
+  let tag = if needs_fields_ctor b then [ C.Id "snakehead::fields_init" ] else [] in
+  (cls_cpp direct, C.Id (String.concat ", " (List.map Cppgen.Emit.expr (tag @ vals))))
+
+(* The parameters of the __init__ dataclass [c] generates; C++ default arguments only for the
+   last ones with constant defaults (C++ wants them last; a call passes every argument anyway). *)
+let dc_params (c : cls) =
+  let fields = Semantic.Decl.dc_init_fields c in
+  let rec trailing = function
+    | (f : field) :: rest when f.fdefault <> None && f.fopts.ffactory = None -> f.fname :: trailing rest
+    | _ -> [] in
+  let with_default = trailing (List.rev fields) in
+  List.map (fun (f : field) ->
+      param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
+      ^ (if List.mem f.fname with_default then
+           default_text { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = Semantic.Check.new_var f.fname f.fty }
+         else "")) fields
+
+(* __post_init__(InitVars...), which the generated __init__ calls last *)
+let post_init_call (c : cls) =
+  match find_method c "__post_init__" with
+  | Some _ ->
+    let initvars = List.filter (fun (f : field) -> f.fopts.finitvar) (generic_of c).dfields in
+    [ C.s (C.ExprS (C.Call (C.Id "post_init_", List.map (fun (f : field) -> C.Id (Semantic.Names.cpp f.fname)) initvars))) ]
+  | None -> []
+
+(* The constructor a dataclass generates: its __init__ (fields set, then __post_init__). *)
+let dc_ctor (c : cls) =
+  let base = match (dc_base c, c.base) with
+    | Some b, Some direct -> [ dc_base_init direct b (dc_value c) ]
+    | _ -> [] in
+  let nparams = List.length (Semantic.Decl.dc_init_fields c) in
+  { C.comment = []; ret = ""; name = cls_name c; params = dc_params c; qual = "";
+    inits = base @ List.map (fun (f : field) -> (Semantic.Names.cpp f.fname, dc_value c f.fname)) c.fields;
+    body = post_init_call c; fsrc = None; prefix = (if nparams = 1 then "explicit " else "") }
+
+(* The constructor that only sets the members, for a dataclass deriving from it. *)
+let dc_fields_ctor (c : cls) =
+  let base = match (dc_base c, c.base) with
+    | Some b, Some direct -> [ dc_base_init direct b (fun n -> C.Id (Semantic.Names.cpp n)) ]
+    | _ -> [] in
+  { C.comment = [ "(the fields alone: what a dataclass deriving from it sets)" ]; ret = ""; name = cls_name c;
+    params = "snakehead::fields_init_t" :: List.map (fun (f : field) -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname) (chain_members c);
+    qual = ""; inits = base @ List.map (fun (f : field) -> let n = Semantic.Names.cpp f.fname in (n, C.Id n)) c.fields;
+    body = []; fsrc = None; prefix = "" }
+
+(* The __init__ of a dataclass whose __post_init__ may raise, as init_ (made in two phases):
+   every member set (its bases' too, which are made in two phases as well), then
+   __post_init__. *)
+let dc_init_method (c : cls) =
+  let set (f : field) =
+    let n = Semantic.Names.cpp f.fname in
+    let v = dc_value c f.fname in
+    let v = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ v ]) else v in
+    C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id "this", n), v))) in
+  { C.comment = [ "(the __init__ @dataclass generates; __post_init__ may raise: made in two phases)" ]; ret = "void"; name = "init_";
+    params = dc_params c; qual = ""; inits = []; body = List.map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
+
+(* Whether [c] generates its repr_, and whether a class above it does (its repr_ overrides it).
+   A TypedDict's is a dict's (Structural.td_repr). *)
+let gen_repr (c : cls) = c.dataclass && c.drepr && c.printed && find_method c "__repr__" = None && not (is_typeddict c)
+
+let rec repr_above (c : cls) = match c.base with Some b -> gen_repr b || repr_above b | None -> false
+
 let repr_method (c : cls) : C.member =
-  let parts = List.concat (List.mapi (fun i f ->
+  let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
+  (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
+  let named = (generic_of c).subclasses <> [] in
+  let parts = List.concat (List.mapi (fun i (f : field) ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
-      [ C.Id (c_string ((if i = 0 then c.cname ^ "(" else ", ") ^ f.fname ^ "="));
+      let label = (if i = 0 then "(" else ", ") ^ f.fname ^ "=" in
+      [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then c.cname else "") ^ label)));
         (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
@@ -354,34 +477,93 @@ let repr_method (c : cls) : C.member =
          | TVar _ -> C.Call (C.Id "repr_text", [ v ])
          | TFixed U64 -> C.Call (C.Id "snakehead::widen_u64", [ v ])
          | TFixed U32 -> C.Call (C.Id "static_cast<std::int64_t>", [ v ])
-         | _ -> v) ]) c.fields) in
-  let using = if List.exists (fun f -> match f.fty with TVar _ -> true | _ -> false) c.fields
+         | _ -> v) ]) fields) in
+  let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | _ -> false) fields
     then [ C.s (C.ExprS (C.Id "using snakehead::repr_text")) ] else [] in
-  let parts = parts @ [ C.Id (c_string ")") ] in
+  let parts = match fields with
+    | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
+    | _ -> parts @ [ C.Id (c_string ")") ] in
+  let parts = if named then C.Arrow (C.Id "type", "name") :: parts else parts in
+  let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
-            qual = " const"; inits = []; body = using @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
-            fsrc = None; prefix = "" }
+            qual = (if repr_above c then " const override" else " const"); inits = [];
+            body = using @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
+            fsrc = None; prefix }
+
+(* A field of [c] as `other` holds it. *)
+let other_field (c : cls) n = if c.value then C.Dot (C.Id "other", n) else C.Arrow (C.Id "other", n)
+
+(* == between two values of a field, as CPython's tuple of fields compares them *)
+let field_eq (c : cls) (f : field) =
+  let n = Semantic.Names.cpp f.fname in
+  match f.fty with
+  | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
+  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ other_field c n ])
+  (* containers, other objects (identity), optional ones, unions: as Python compares them *)
+  | TList _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
+  | _ -> C.Bin ("==", C.Id n, other_field c n)
+
+let other_param (c : cls) =
+  let cn = cls_cpp c in
+  if c.value then "const " ^ cn ^ "& other" else "const " ^ cn ^ "* other"
 
 (* The __eq__ @dataclass makes, for ==: the same object, or field by field (an object first,
-   so that a nan field equals itself, as CPython's identity check gives). *)
+   so that a nan field equals itself, as CPython's identity check gives); an object of a class
+   with subclasses only equals one of its own class, as CPython compares classes first. *)
 let eq_method (c : cls) : C.member =
-  let other f = if c.value then C.Dot (C.Id "other", f) else C.Arrow (C.Id "other", f) in
-  let field_eq f =
-    let n = Semantic.Names.cpp f.fname in
-    match f.fty with
-    | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other n ])
-    | TClass k when k.dataclass || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ other n ])
-    (* containers, other objects (identity), optional ones: as Python compares them *)
-    | TList _ | TDict _ | TTuple _ | TOptional _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other n ])
-    | _ -> C.Bin ("==", C.Id n, other n) in
-  let fields = match List.map field_eq c.fields with
+  let fields = match List.map (field_eq c) (List.filter (fun (f : field) -> f.fopts.fcompare) (dc_fields c)) with
     | [] -> C.Id "true"
     | e :: rest -> List.fold_left (fun acc x -> C.Bin ("&&", acc, x)) e rest in
+  let root = Semantic.Types.eq_root c in
+  let fields =
+    if (generic_of c).subclasses <> [] || root != c then C.Bin ("&&", C.Bin ("==", C.Id "type", C.Arrow (C.Id "other", "type")), fields)
+    else fields in
   let body = if c.value then fields else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id "other"), fields) in
-  let cn = cls_cpp c in
-  C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
-            params = [ (if c.value then "const " ^ cn ^ "& other" else "const " ^ cn ^ "* other") ];
-            qual = " const"; inits = []; body = [ C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
+  if root != c then
+    (* overriding the eq_ of a dataclass above: it takes that class's objects, of this class
+       once their classes are found equal *)
+    let cast = Printf.sprintf "const %s* other = static_cast<const %s*>(other_)" (cls_cpp c) (cls_cpp c) in
+    C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
+              params = [ "const " ^ cls_cpp root ^ "* other_" ]; qual = " const override"; inits = [];
+              body = [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
+  else
+    let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
+    C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
+              params = [ other_param c ]; qual = " const"; inits = []; body = [ C.s (C.Return (Some body)) ]; fsrc = None;
+              prefix = (if overridden then "virtual " else "") }
+
+(* < <= > >= of @dataclass(order=True): the fields compared as tuples, the first that differs
+   (by ==) deciding; all equal, <= and >= hold. *)
+let order_methods (c : cls) : C.member list =
+  let fields = List.filter (fun (f : field) -> f.fopts.fcompare) (dc_fields c) in
+  List.concat_map (fun (name, op, py, on_equal) ->
+      let step (f : field) =
+        let n = Semantic.Names.cpp f.fname in
+        let o = other_field c n in
+        let differs, decides = match f.fty with
+          | TClass k when k.value -> (C.Un ("!", C.Call (C.Dot (C.Id n, "eq_"), [ o ])), C.Call (C.Dot (C.Id n, name), [ o ]))
+          | TClass _ -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
+          | _ -> (C.Bin ("!=", C.Id n, o), C.Bin (op, C.Id n, o)) in
+        C.s (C.If (differs, [ C.s (C.Return (Some decides)) ], [])) in
+      let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id "other"), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in
+      [ C.MBlank;
+        C.MFunc { comment = [ Printf.sprintf "(the %s @dataclass(order=True) generates)" py ]; ret = "bool"; name;
+                  params = [ other_param c ]; qual = " const"; inits = [];
+                  body = same @ List.map step fields @ [ C.s (C.Return (Some (C.Id on_equal))) ]; fsrc = None; prefix = "" } ])
+    [ ("lt_", "<", "__lt__", "false"); ("le_", "<=", "__le__", "true"); ("gt_", ">", "__gt__", "false"); ("ge_", ">=", "__ge__", "true") ]
+
+(* A ClassVar: a static constant of the struct. *)
+let classvar_member (k : const) : C.member =
+  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  no_pre k.kvalue "a ClassVar's value" pre;
+  let t = match k.kty with
+    | TInt -> need "cstdint"; "std::int64_t"
+    | TFloat -> "double"
+    | TBool -> "bool"
+    | TEnum en -> enum_cpp en
+    | TFixed f -> fixed_cty f
+    | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
+  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
 let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
@@ -393,15 +575,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     if c.value then None   (* an aggregate: built with braces *)
     else if is_typeddict c then Some (Structural.td_ctor c)
     else if c.dataclass && c.two_phase then None   (* init_, below *)
-    else if c.dataclass then begin
-      let params = List.map (fun f -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
-                                                                 ^ (match f.fdefault with Some d -> default_text { pname = f.fname; pty = f.fty; pdefault = Some d; pvar = Semantic.Check.new_var f.fname f.fty } | None -> "")) c.fields in
-      Some { C.comment = []; ret = ""; name = cls_name c; params;
-             qual = ""; inits = List.map (fun f -> let n = Semantic.Names.cpp f.fname in (n, C.Id n)) c.fields;
-             (* the __init__ @dataclass generates calls __post_init__ last *)
-             body = (if find_method c "__post_init__" <> None then [ C.s (C.ExprS (C.Call (C.Id "post_init_", []))) ] else []);
-             fsrc = None; prefix = (if List.length c.fields = 1 then "explicit " else "") }
-    end else
+    else if c.dataclass then Some (dc_ctor c)
+    else
       (* an __init__ of its own, unless the class is made in two phases (init_, a method) *)
       match Semantic.Cpp_shape.ctor_init c with
       | Some init ->
@@ -439,32 +614,26 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                  fsrc = Some (def_id m init.mloc); prefix = (if List.length init.msig.params = 1 then "explicit " else "") }
       | _ -> None
   in
-  let fields = List.map (fun f ->
+  let fields = List.map (fun (f : field) ->
       let init = match Hashtbl.find_opt field_inits f.fname with
         | Some i -> i
         | None -> (match f.fdefault with
             | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
             | _ -> C.NoInit) in
       C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+  let classvars = List.map classvar_member c.classvars in
   (* a two-phase class's __init__ is its method init_ *)
   let methods = List.filter (fun me -> me.mname <> "__init__" || c.two_phase) c.methods in
   let ctor = match ctor with
     | None when c.two_phase && c.dataclass ->
       (* a dataclass whose __post_init__ may raise: init_ sets the fields, then calls it *)
-      let params = List.map (fun f -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
-                                      ^ (match f.fdefault with Some d -> default_text { pname = f.fname; pty = f.fty; pdefault = Some d; pvar = Semantic.Check.new_var f.fname f.fty } | None -> "")) c.fields in
-      let set f =
-        let n = Semantic.Names.cpp f.fname in
-        let member_field = match f.fty with TClass k | TOptional (TClass k) -> not k.value && not k.cbuiltin | _ -> false in
-        let v = if (not member_field) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ C.Id n ]) else C.Id n in
-        C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id "this", n), v))) in
-      Some { C.comment = [ "(the __init__ @dataclass generates; __post_init__ may raise: made in two phases)" ]; ret = "void"; name = "init_"; params;
-             qual = ""; inits = []; body = List.map set c.fields @ [ C.s (C.ExprS (C.Call (C.Id "post_init_", []))) ];
-             fsrc = None; prefix = "" }
+      Some (dc_init_method c)
     | k -> k in
   let members =
     (if c.value then [] else [ C.MText "static const snakehead::Descriptor descriptor;" ])
+    @ classvars
     @ fields
+    @ (if needs_fields_ctor c then [ C.MBlank; C.MFunc (dc_fields_ctor c) ] else [])
     @ Structural.extra_fields c
     @ (match ctor with
         | Some k -> [ C.MBlank; C.MFunc k ]
@@ -476,8 +645,9 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             (* the constructor's name is the class's own, unqualified *)
             [ C.MBlank; C.MText (let n = cls_cpp b in Printf.sprintf "using %s::%s;" n (Semantic.Names.cpp b.cname)) ]
           | _ -> []))
-    @ (if c.printed && find_method c "__repr__" = None && not (is_typeddict c) then [ C.MBlank; repr_method c ] else [])
-    @ (if c.compared && find_method c "__eq__" = None && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
+    @ (if gen_repr c then [ C.MBlank; repr_method c ] else [])
+    @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
+    @ (if c.ordered then order_methods c else [])
     @ Structural.class_members c
     @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
     @ [ C.MBlank;
@@ -500,12 +670,21 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   let head = template_head c.tparams in
   (* its own __hash__: a dict key and a set element, by it and by __eq__ (argument-dependent
      lookup finds these next to the class) *)
+  let t = if c.value then "const " ^ cn ^ "&" else cn ^ "*" in
+  let call o f = if c.value then o ^ "." ^ f else o ^ "->" ^ f in
   let hashing = match find_method c "__hash__" with
     | Some m when m.mcls == c ->
       need "cstdint";
-      let t = if c.value then "const " ^ cn ^ "&" else cn ^ "*" in
-      let call o f = if c.value then o ^ "." ^ f else o ^ "->" ^ f in
       [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(%s()); }" head t (call "o" "hash_"));
+        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
+    | None when c.hashed && c.dhash ->
+      (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
+         compares, which hash as CPython's tuple of them would agree *)
+      need "cstdint";
+      let fs = List.filter hash_field (dc_fields c) in
+      let args = List.map (fun (f : field) -> call "o" (Semantic.Names.cpp f.fname)) fs in
+      [ C.DText "// (the __hash__ @dataclass generates)";
+        C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_fields(%s); }" head t (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   let defs = if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else [] in

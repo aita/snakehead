@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file dataclass_fields.cppm dataclass_fields.py
+90 15 class Item:
+127 27 class Inventory:
+169 40 def add(self, item: Item) -> bool:
+171 41 if len(self.items) >= Inventory.LIMIT:
+172 42 self.log.append("full: " + item.name)
+173 43 return False
+175 44 self.items.append(item)
+176 45 self.log.append("added " + item.name)
+177 46 self.version += 1
+178 47 return True
+198 51 class Options:
+230 58 class Window:
+265 67 class Account:
+293 74 def __post_init__(self, rate: float, bonus: int) -> None:
+295 75 self.cents = self.cents + int(self.cents * rate) + bonus
+310 79 class Size:
+326 85 def scaled(self) -> float:
+326 86 return self.w * self.SCALE
+339 90 class Point:
+363 97 class Rgb:
+385 104 class Seg:
+397 21 def starter_items() -> list[Item]:
+399 22 print("starter_items runs")
+400 23 return [Item("knife"), Item("bread", Kind.FOOD, 0.5)]
+405 109 def main() -> None:
+424 110 a = Inventory("ann")
+427 111 b = Inventory("bob")
+430 112 a.add(Item("rope"))
+431 113 a.items[0].weight = 2.5
+432 114 a.slots[0] = 5
+433 115 a.tags.add("red")
+434 116 a.counts["rope"] = 1
+435 118 print(a.items, b.items, a.slots, b.slots, sorted(a.tags), sorted(b.tags), a.counts, b.counts)
+437 119 for name in ["axe", "saw", "pin"]:
+438 120 a.add(Item(name))
+440 121 print(len(a.items), a.log, a.version, b.version)
+441 122 print(a)
+442 123 print(a == Inventory("ann", a.items, a.tags, {}, a.starters, [0, 0, 0]))
+445 124 c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
+450 125 print(c.owner, c.items, sorted(c.tags), c.counts, len(c.starters), c.slots)
+452 126 print(Inventory.LIMIT, c.LIMIT)
+453 128 o = Options(title="main")
+454 129 print(o, Options(height=10, title="t", width=5))
+455 130 w = Window("w", x=3, visible=False)
+456 131 print(w, Window("v", y=7))
+457 133 acc = Account("ann", 1000, "pw", 0.5, 7)
+458 134 print(acc, acc.cents)
+459 135 print(Account("bob", 200), Account("bob", 200, bonus=1))
+461 136 print(acc == Account("ann", 1507, "other"))
+462 138 s = Size(3, 4)
+463 139 print(s.scaled(), Size.SCALE, s)
+464 140 t = replace(s, h=10)
+465 141 print(t, s, replace(t, unit="em", w=1))
+466 142 acc2 = replace(acc, cents=5, bonus=2)
+467 143 print(acc2, acc2.secret)
+468 145 p = Point(1, 2, 9)
+469 146 q = replace(p, y=5)
+470 147 print(p, q, p == Point(1, 2), astuple(p), astuple(q))
+473 148 seg = Seg(p, q)
+474 149 print(astuple(seg), astuple(s), astuple(w))
+480 150 rgb = Rgb(10, 20, 30)
+481 151 d = asdict(rgb)
+484 152 d["g"] = 0
+485 153 print(d, rgb, asdict(rgb))

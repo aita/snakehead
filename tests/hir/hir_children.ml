@@ -16,9 +16,11 @@ let funcdef : Syntax.Ast.funcdef =
 let cls =
   { cname = "C"; cloc = loc; cbuiltin = false; chost = None; base = None; dataclass = false; frozen = false; value = false;
     fields = []; methods = []; fields_done = true; decorators = []; doc = None; printed = false; compared = false;
-    host_export = false; cmod = "m"; two_phase = false; tparams = []; targs = []; origin = None; ckind = CKPlain }
+    host_export = false; cmod = "m"; two_phase = false; tparams = []; targs = []; origin = None;
+    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
+    ordered = false; hashed = false; ckind = CKPlain }
 
-let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc }
+let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc; fopts = plain_fopts () }
 let signature = { params = []; ret = TNone }
 
 let meth =
@@ -33,7 +35,7 @@ let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];
     ealiases = []; estatics = []; eprops = []; estr = None; erepr = None }
 
-let const = { kname = "K"; kty = TInt; kvalue = leaf 99; kint = Some 99L; kmod = "m"; kruntime = None }
+let const = { kname = "K"; kty = TInt; kvalue = leaf 99; kint = Some 99L; kmod = "m"; kruntime = None; kcls = None }
 let stmt n d = { s = d; id = n; sloc = loc }
 let block n = [ stmt n Pass ]
 

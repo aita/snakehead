@@ -162,7 +162,17 @@ let ctor_call fx (c : cls) (site : int) (cargs : C.expr list) =
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = match ctor_meth c with Some me -> me.mcls.two_phase | None -> false in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
-  if c.value then C.Braced (Some n, cargs)
+  if c.value then begin
+    (* in the order of its members: by name where __init__ takes them in another order
+       (keyword-only fields last) or leaves some out (init=False: their own initialisers) *)
+    let members = List.map (fun (f : field) -> f.fname) (dc_fields c) in
+    let params = List.map (fun (f : field) -> f.fname) (Semantic.Decl.dc_init_fields c) in
+    if members = params then C.Braced (Some n, cargs)
+    else
+      let by_name = List.combine params cargs in
+      C.Braced (Some n, List.filter_map (fun m ->
+          Option.map (fun x -> C.Bin ("=", C.Id ("." ^ Semantic.Names.cpp m), x)) (List.assoc_opt m by_name)) members)
+  end
   else wrap @@ if Semantic.Escape.is_frame site then begin
     let k = site in
     let store = match Hashtbl.find_opt fx.frames k with
@@ -275,6 +285,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
   | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
+  | Const { kcls = Some c; kname; _ } ->
+    (* a ClassVar: a static constant of the struct *)
+    ([], C.Id (cls_cpp c ^ "::" ^ Semantic.Names.cpp kname), if e.ty = TInt then KRaw else KNone)
   | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
@@ -424,13 +437,14 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
-  | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when is_namedtuple c ->
-    (* tuple order: the methods next to the NamedTuple (Structural.nt_order_methods) *)
+  | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when c.dataclass ->
+    (* the order methods: lt_, le_, gt_, ge_ of @dataclass(order=True), or a NamedTuple's tuple
+       order next to it (Structural.nt_order_methods) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
-  | Compare (op, ({ ty = TClass c; _ } as a), b) when c.dataclass || find_method c "__eq__" <> None ->
+  | Compare (op, ({ ty = TClass c; _ } as a), b) when (c.dataclass && c.deq) || find_method c "__eq__" <> None ->
     (* the __eq__ @dataclass makes: eq_, field by field *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in

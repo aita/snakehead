@@ -16,6 +16,10 @@ let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
+(* What super().__init__(...) runs of [m]: the __init__ a dataclass generates (Hir.is_dinit)
+   has no body, and runs its __post_init__. *)
+let base_init_runs (m : meth) = if is_dinit m then find_method m.mcls "__post_init__" else Some m
+
 (* What resuming a generator or coroutine known only by its type may raise: what any
    generator of the program raises (their union, kept by the fixed point of [run]). *)
 let any_generator_raises : cls list ref = ref []
@@ -123,7 +127,7 @@ and stmt_raises (s : stmt) =
     let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
-  | BaseInit (m, _, _) -> union own m.mraises
+  | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
 let rec expr_faults (e : expr) =
@@ -155,7 +159,7 @@ and stmt_faults (s : stmt) =
   | ForIter (_, g, b) -> block_faults b || (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
-  | BaseInit (m, _, _) -> m.mfaults
+  | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfaults | None -> false)
   | _ -> List.exists block_faults (stmt_blocks s)
 
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
@@ -195,6 +199,11 @@ let via at name (u : unsafe) = { u with at; path = name :: u.path }
 
 let site at root = { at; path = []; root_at = at; root }
 
+(* What a field's default_factory allocates, as realtime reports it. *)
+let dc_factory_allocates (f : field) =
+  let what = match f.fty with TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TTuple _ -> "tuple" | _ -> "value" in
+  Printf.sprintf "allocates a %s (the default_factory of field %s)" what f.fname
+
 let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) m.munsafe)
     (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) m.moverrides))
@@ -202,6 +211,16 @@ let meth_unsafe at (m : meth) =
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
   match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | _ -> None
+
+(* What the constructor of a dataclass allocates itself: the value of a field outside __init__
+   (init=False) made by a default_factory. *)
+let dc_ctor_unsafe at (c : cls) =
+  match init_source c with
+  | `Gen d -> (
+    match List.find_opt (fun f -> (not f.fopts.finit) && f.fopts.ffactory <> None) (generic_of d).dfields with
+    | Some f -> Some (site at (dc_factory_allocates f))
+    | None -> None)
+  | _ -> None
 
 let rec expr_unsafe (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -224,7 +243,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
         here (Some (match Escape.heap_reason site with
             | Some why -> Printf.sprintf "allocates a %s object (%s)" c.cname why
             | None -> Printf.sprintf "allocates a %s object" c.cname))
-      | Ctor (c, _) -> Option.bind (ctor_meth c) (meth_unsafe e.loc)))
+      | Ctor (c, _) -> first (dc_ctor_unsafe e.loc c) (lazy (Option.bind (ctor_meth c) (meth_unsafe e.loc)))))
   | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
   | Format parts ->
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
@@ -255,7 +274,9 @@ and stmt_unsafe (s : stmt) =
       | AugIndex (l, _, _, _) -> ( match l.ty with TList t | TDict (_, t) -> aug_unsafe s.sloc t | _ -> None)
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
-      | BaseInit (m, _, _) -> meth_unsafe s.sloc m
+      | BaseInit (m, _, _) ->
+        (* a dataclass's generated __init__: what its fields' factories allocate, then its __post_init__ *)
+        first (meth_unsafe s.sloc m) (lazy (if is_dinit m then Option.bind (base_init_runs m) (meth_unsafe s.sloc) else None))
       | _ -> first_of block_unsafe (stmt_blocks s)))
 
 (* The @realtime claims: each claimed function (and every override of a claimed
@@ -298,7 +319,7 @@ let raises_and_faults (p : program) =
       List.iter e (children x)
     in
     let rec st (s : stmt) =
-      (match s.s with BaseInit (m, _, _) -> acc := `M m :: !acc | _ -> ());
+      (match s.s with BaseInit (m, _, _) -> Option.iter (fun r -> acc := `M r :: !acc) (base_init_runs m) | _ -> ());
       List.iter e (stmt_exprs s);
       List.iter (List.iter st) (sub_blocks s)
     in
@@ -364,6 +385,7 @@ let raises_and_faults (p : program) =
   List.iter (fun c ->
       match ctor_meth c with
       | Some me when me.mcls == c && me.mraises <> [] -> c.two_phase <- true
+      | Some me when c.dataclass && me.mraises <> [] -> c.two_phase <- true   (* a __post_init__ it inherits *)
       | _ -> ()) classes;
   List.iter (fun c ->
       match find_method c "__init__" with
@@ -377,13 +399,26 @@ let raises_and_faults (p : program) =
   while !changed do
     changed := false;
     List.iter (fun c ->
-        if c.two_phase then
-          match Option.bind c.base (fun b -> find_method b "__init__") with
+        (if c.two_phase then
+          let base_ctor b = match init_source b with `Own m -> Some m | `Gen d -> d.dinit | `None -> None in
+          match Option.bind c.base base_ctor with
           | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not bm.mcls.two_phase ->
             bm.mcls.two_phase <- true; changed := true
           | Some bm when bm.mcls.chost <> None ->
             Syntax.Diag.error c.cloc "%s is made in two phases (its __init__ may raise), which a host base class does not support yet" c.cname
-          | _ -> ()) classes
+          | _ -> ());
+        (* a dataclass below one made in two phases: its constructor would need the base's
+           (which has none then), so it is made in two phases too *)
+        if c.dataclass && not c.two_phase then begin
+          let rec dc_base = function
+            | Some (b : cls) when b.cbuiltin || b.chost <> None -> None
+            | Some b when b.dataclass -> Some b
+            | Some b -> dc_base b.base
+            | None -> None in
+          match dc_base c.base with
+          | Some b when b.two_phase -> c.two_phase <- true; changed := true
+          | _ -> ()
+        end) classes
   done;
   ()
 

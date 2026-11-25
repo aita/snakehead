@@ -13,6 +13,9 @@
       which read all of the above;
    7. a call returning None used as a value (none_values).
 
+   Before them, the dataclasses hashed by their fields (check_hashed), wherever the program
+   uses them as keys.
+
    They run over all modules at once: a subclass in an importing module can override a method
    of an imported one, which changes what a call of it in the imported module may do. *)
 
@@ -53,7 +56,34 @@ let none_values (m : module_) =
   List.iter (fun ((f : func), _) -> body f.body) m.closures;
   List.iter (fun ((f : func), _) -> body f.body) m.method_closures
 
+(* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
+   of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
+   themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
+let check_hashed (p : program) =
+  let seen = ref [] in
+  let rec hashed (cls : cls) =
+    if not (List.memq cls !seen) then begin
+      seen := cls :: !seen;
+      if cls.subclasses <> [] then
+        Syntax.Diag.error cls.cloc "%s, a class with subclasses, as a dict key or set element (hashed by its fields) is not supported yet" cls.cname;
+      if cls.tparams <> [] then Syntax.Diag.error cls.cloc "a generic dataclass as a dict key or set element (hashed by its fields) is not supported yet";
+      cls.hashed <- true;
+      List.iter (fun (f : field) ->
+          let ok = match f.fty with
+            | TInt | TStr | TBool | TEnum _ -> true
+            | TClass k when find_method k "__hash__" <> None -> true
+            | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
+            | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
+            | _ -> false in
+          if not ok then
+            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
+              cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
+      Builtins.mark_compared (TClass cls)
+    end in
+  List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
+
 let analyse (p : program) =
+  check_hashed p;
   definite_assignment p;
   Effects.raises_and_faults p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);

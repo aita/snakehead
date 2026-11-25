@@ -51,12 +51,46 @@ let func_line (f : func) =
     (effects f.raises f.faults f.unsafe)
     (escapes (func_key f) (List.map (fun p -> p.pname) f.fsig.params))
 
+(* A default value as importers' calls pass it (a dataclass's __init__ is called with every
+   argument). *)
+let rec default_text (x : expr) =
+  match x.e with
+  | Int n -> Int64.to_string n
+  | Float (f, _) -> Printf.sprintf "%h" f
+  | Bool b -> string_of_bool b
+  | Str s -> Printf.sprintf "%S" s
+  | None_ -> "None"
+  | EnumMember (en, i) -> en.ename ^ "." ^ fst (List.nth en.members i)
+  | Const k -> k.kname
+  | Neg a -> "-" ^ default_text a
+  | Widen a | ToFloat a -> default_text a
+  | Arith (_, a, b) -> "(" ^ default_text a ^ " op " ^ default_text b ^ ")"
+  | Call (_, xs, _) -> "call(" ^ String.concat ", " (List.map default_text xs) ^ ")"
+  | _ -> "<" ^ ty_name x.ty ^ ">"
+
+(* The __init__ a dataclass generates, as importers call it: its parameters with their defaults
+   and default factories (made at the call), and the methods it generates. *)
+let dataclass_line (c : cls) =
+  let strip_locs s = Str.global_replace (Str.regexp "@[0-9]+:[0-9]+-[0-9]+:[0-9]+") "" s in
+  let param (f : field) =
+    Printf.sprintf "%s%s: %s%s" (if f.fopts.fkw_only then "*" else "") f.fname (ty_name f.fty)
+      (match (f.fopts.ffactory, f.fdefault) with
+       | Some fx, _ -> " = factory " ^ strip_locs (Syntax.Dump.expr fx)
+       | None, Some d -> " = " ^ default_text d
+       | None, None -> "") in
+  let flags = List.filter_map (fun (b, n) -> if b then Some n else None)
+      [ (c.deq, "eq"); (c.dorder, "order"); (c.dhash, "hash"); (c.drepr, "repr") ] in
+  Printf.sprintf "  dataclass %s; init(%s)" (String.concat " " flags)
+    (String.concat ", " (List.map param (Semantic.Decl.dc_init_fields c)))
+
 let class_lines (c : cls) =
   let kind = String.concat " " (List.filter (fun s -> s <> "")
       [ (if c.value then "value" else "heap"); (if c.dataclass then "dataclass" else ""); (if c.frozen then "frozen" else "") ]) in
   let base = match c.base with Some b -> Printf.sprintf "(%s)" (if b.cmod = "" || b.cmod = c.cmod then b.cname else b.cmod ^ "." ^ b.cname) | None -> "" in
   (Printf.sprintf "class %s%s: %s" c.cname base kind)
   :: List.map (fun f -> Printf.sprintf "  field %s: %s" f.fname (ty_name f.fty)) c.fields
+  @ (if c.dataclass then [ dataclass_line c ] else [])
+  @ List.map (fun (k : const) -> Printf.sprintf "  classvar %s: %s = %s" k.kname (ty_name k.kty) (default_text k.kvalue)) c.classvars
   @ List.map (fun (m : meth) ->
       Printf.sprintf "  def %s(%s) -> %s: %s%s%s%s" m.mname (params m.msig.params) (ty_name m.msig.ret)
         (if m.mvirtual then "virtual; " else "")

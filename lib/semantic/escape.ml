@@ -46,10 +46,9 @@ let rec arg_escapes callee i =
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (meth_key m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor (c, _) -> (
-    match find_method c "__init__" with
-    | Some m when m.mcls.chost = None -> get (meth_key m) (i + 1)
-    | Some _ -> true
-    | None -> true   (* a dataclass's constructor stores its arguments in fields *))
+    match init_source c with
+    | `Own m when m.mcls.chost = None -> get (meth_key m) (i + 1)
+    | _ -> true   (* a host class's, or a dataclass's constructor, which stores its arguments in fields *))
   | Builtin _ -> true
 
 let self_escapes (m : meth) = m.mcls.chost <> None || get (meth_key m) 0
@@ -130,6 +129,12 @@ let analyse (body : stmt list) : body_result =
      | Unpack (_, x) -> esc_e (at "unpacked" s.sloc) x
      | With (mgr, _, enter, exit_, _) ->
        if self_escapes enter || self_escapes exit_ then esc_e (at "kept by its __enter__ or __exit__" s.sloc) mgr
+     | BaseInit (m, xs, _) when is_dinit m ->
+       (* a dataclass's generated __init__ stores its arguments in fields and runs __post_init__ *)
+       (match find_method m.mcls "__post_init__" with
+        | Some p when self_escapes p -> mark S (at "kept by the base class's __post_init__" s.sloc)
+        | _ -> ());
+       List.iter (esc_e (at "passed to the base class's __init__" s.sloc)) xs
      | BaseInit (m, xs, _) ->
        if self_escapes m then mark S (at "kept by the base class's __init__" s.sloc);
        List.iteri (fun i x -> if get (meth_key m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs

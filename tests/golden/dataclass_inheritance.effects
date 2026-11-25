@@ -1,0 +1,9 @@
+Named.describe: realtime
+Shape.__post_init__: realtime
+Shape.describe: not realtime: line 23 allocates a str
+Square.__post_init__: realtime
+Plain.area: realtime
+Custom.__init__: realtime
+Custom.describe: not realtime: line 67 allocates a str
+show: not realtime: line 93 calls Shape.describe, which allocates a str (line 23)
+main: may fault; not realtime: line 97 allocates a Shape object (it escapes: stored in a literal at line 102)

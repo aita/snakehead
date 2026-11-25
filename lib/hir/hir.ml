@@ -92,6 +92,20 @@ and cls = {
   mutable origin : cls option;
       (** an instance: the generic class, whose fields and methods (in its type parameters) it
           has; the instance's own lists stay empty *)
+  mutable deq : bool;  (** @dataclass(eq=...): generates __eq__ (eq_) *)
+  mutable dorder : bool;  (** @dataclass(order=True): generates < <= > >= (lt_, le_, gt_, ge_) *)
+  mutable dhash : bool;  (** generates __hash__ from its fields: eq and frozen, or unsafe_hash *)
+  mutable drepr : bool;  (** @dataclass(repr=...): generates __repr__ (repr_) *)
+  mutable dfields : field list;
+      (** a dataclass's fields in CPython's order: its dataclass base's first (a field redefined
+          keeps its place, with the new options), then its own; InitVars among them *)
+  mutable classvars : const list;  (** ClassVar[T] = constant: static constexpr members *)
+  mutable subclasses : cls list;  (** the user classes deriving from it directly *)
+  mutable dinit : meth option;
+      (** the __init__ @dataclass generates, as the method a subclass's super().__init__(...)
+          calls (it is in no method list) *)
+  mutable ordered : bool;  (** a dataclass compared with < <= > >=: needs lt_ and the others *)
+  mutable hashed : bool;  (** a dataclass hashed by its fields as a key or element: needs hash_key *)
   mutable ckind : ckind;  (** a NamedTuple, a TypedDict or a Protocol: what its class syntax declares *)
 }
 
@@ -111,6 +125,22 @@ and field = {
   fty : ty;
   mutable fdefault : expr option;  (** dataclass default, or a constant initial value *)
   floc : loc;
+  fopts : field_opts;
+}
+
+(* What dataclasses.field(...) says of a dataclass field (an ordinary class's take the
+   defaults). *)
+and field_opts = {
+  finit : bool;  (** a parameter of the generated __init__ (field(init=False): not) *)
+  frepr : bool;  (** in the generated __repr__ *)
+  fcompare : bool;  (** compared by the generated __eq__ and order methods *)
+  fhash : bool option;  (** field(hash=...): None follows compare *)
+  fkw_only : bool;  (** a keyword-only parameter (kw_only=True, or after KW_ONLY) *)
+  ffactory : Syntax.Ast.expr option;
+      (** field(default_factory=f): an expression making a new value, checked where the value is
+          needed ([] for list, {} for dict, a call of a class or function, a lambda's body) *)
+  mutable ffactory_x : expr option;  (** that expression checked, for a field not in __init__ *)
+  finitvar : bool;  (** an InitVar: a parameter of __init__ passed to __post_init__, not stored *)
 }
 
 and meth = {
@@ -230,6 +260,7 @@ and const = {
   kint : int64 option;
   kmod : string;  (** its C++ module; empty for a constant of the runtime's *)
   kruntime : runtime_const option;  (** a constant the runtime defines, in no module of the program's *)
+  kcls : cls option;  (** a class's ClassVar: a static member of its struct *)
 }
 
 and runtime_const = MathPi | SysArgv
@@ -603,10 +634,43 @@ let rec find_field c name =
   | Some f -> Some f
   | None -> ( match c.base with Some b -> find_field b name | None -> None)
 
+(* A ClassVar of [c] or of a class above it. *)
+let rec find_classvar c name =
+  let c = generic_of c in
+  match List.find_opt (fun (k : const) -> k.kname = name) c.classvars with
+  | Some k -> Some k
+  | None -> ( match c.base with Some b -> find_classvar b name | None -> None)
+
+(* The options of a field nothing configures: an ordinary class's, a plain dataclass field's. *)
+let plain_fopts () =
+  { finit = true; frepr = true; fcompare = true; fhash = None; fkw_only = false; ffactory = None; ffactory_x = None;
+    finitvar = false }
+
+(* A dataclass's stored fields in CPython's order (its InitVars left out). *)
+let dc_fields c = List.filter (fun f -> not f.fopts.finitvar) (generic_of c).dfields
+
+(* Whether a dataclass field takes part in the generated __hash__: field(hash=...), else as it
+   takes part in __eq__. *)
+let hash_field f = match f.fopts.fhash with Some h -> h | None -> f.fopts.fcompare
+
+(* What makes an object of [c]: an __init__ of its own or inherited, or the one a dataclass
+   generates (the nearest dataclass's, when no class below it has an __init__). *)
+let rec init_source c =
+  let c = generic_of c in
+  match List.find_opt (fun m -> m.mname = "__init__") c.methods with
+  | Some m -> `Own m
+  | None -> if c.dataclass then `Gen c else match c.base with Some b -> init_source b | None -> `None
+
+(* Whether [m] is the __init__ a dataclass generates (cls.dinit), which has no body. *)
+let is_dinit (m : meth) = match m.mcls.dinit with Some d -> d == m | None -> false
+
 (* What runs when an object of [c] is made: its __init__, or a dataclass's __post_init__ (the
    generated __init__ calls it). *)
 let ctor_meth c =
-  match find_method c "__init__" with Some m -> Some m | None -> find_method c "__post_init__"
+  match init_source c with
+  | `Own m -> Some m
+  | `Gen d -> find_method d "__post_init__"
+  | `None -> None
 
 let mk e ty loc = { e; ty; loc }
 

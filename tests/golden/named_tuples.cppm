@@ -7,7 +7,8 @@
 // NamedTuples (typing.NamedTuple, class syntax): value structs when every field is a value,
 // heap objects otherwise, immutable either way; a tuple too: indexed by a constant, unpacked
 // (in a for loop as well), len(), ==, tuple order, a dict key and set element, its repr, and
-// _replace(); defaults and methods.
+// _replace(); defaults and methods; a field of a dataclass that is ordered and hashed by its
+// fields.
 module;
 
 #include <cstdint>
@@ -20,7 +21,7 @@ import snakehead;
 
 export namespace named_tuples {
 
-// L8: class Point(NamedTuple):
+// L10: class Point(NamedTuple):
 struct Point {
     snakehead::Int x;
     snakehead::Int y = 0;
@@ -79,7 +80,7 @@ struct Point {
         return true;
     }
 
-    // L12: def norm1(self) -> int:
+    // L14: def norm1(self) -> int:
     snakehead::Int norm1() const { return snakehead::abs_int(x) + snakehead::abs_int(y); }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -93,7 +94,7 @@ inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tu
 inline bool key_equal(const Point& a,
                       const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L16: class Person(NamedTuple):
+// L18: class Person(NamedTuple):
 struct Person : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
@@ -134,7 +135,7 @@ inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str
                                                                                                         o->age,
                                                                                                         o->tags}; }
 
-// L22: class Grade(NamedTuple):
+// L24: class Grade(NamedTuple):
 struct Grade : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str subject;
@@ -186,13 +187,86 @@ inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tu
 inline bool key_equal(const Grade* a,
                       const Grade* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L27: def shift(p: Point, dx: int) -> Point:
+// L29: @dataclass(frozen=True, order=True)
+// L30: class Marked:
+struct Marked {
+    Point at;
+    snakehead::Int rank = 0;
+
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const
+    {
+        return snakehead::format("Marked(at=", at.repr_(), ", rank=", rank, ")");
+    }
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Marked& other) const { return at.eq_(other.at) && rank == other.rank; }
+
+    // (the __lt__ @dataclass(order=True) generates)
+    bool lt_(const Marked& other) const
+    {
+        if (!at.eq_(other.at)) {
+            return at.lt_(other.at);
+        }
+        if (rank != other.rank) {
+            return rank < other.rank;
+        }
+        return false;
+    }
+
+    // (the __le__ @dataclass(order=True) generates)
+    bool le_(const Marked& other) const
+    {
+        if (!at.eq_(other.at)) {
+            return at.le_(other.at);
+        }
+        if (rank != other.rank) {
+            return rank <= other.rank;
+        }
+        return true;
+    }
+
+    // (the __gt__ @dataclass(order=True) generates)
+    bool gt_(const Marked& other) const
+    {
+        if (!at.eq_(other.at)) {
+            return at.gt_(other.at);
+        }
+        if (rank != other.rank) {
+            return rank > other.rank;
+        }
+        return false;
+    }
+
+    // (the __ge__ @dataclass(order=True) generates)
+    bool ge_(const Marked& other) const
+    {
+        if (!at.eq_(other.at)) {
+            return at.ge_(other.at);
+        }
+        if (rank != other.rank) {
+            return rank >= other.rank;
+        }
+        return true;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->at);
+        snakehead::trace(t, this->rank);
+    }
+};
+// (the __hash__ @dataclass generates)
+inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
+inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }
+
+// L35: def shift(p: Point, dx: int) -> Point:
 Point shift(const Point& p, snakehead::Int dx)
 {
     return {p.x + dx, p.y};
 }
 
-// L31: def main() -> None:
+// L39: def main() -> None:
 void main()
 {
     snakehead::stack<Grade> grade_obj;
@@ -212,8 +286,8 @@ void main()
     snakehead::print(shift(p, 2), Point{p.x, 9});
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::Int total = 0;
-    for (const Point& _item42_8 : points) {
-        auto [a, b] = as_tuple_(_item42_8);
+    for (const Point& _item50_8 : points) {
+        auto [a, b] = as_tuple_(_item50_8);
         total += a * b;
     }
     snakehead::print(total, grade_obj.make("math", 3)->lt_(grade_obj_1.make("math", 4)),
@@ -230,6 +304,11 @@ void main()
                  ann->eq_(person_obj_1.make("Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
     Person* older = person_obj_2.make(ann->name, 32, ann->tags);
     snakehead::print(older->age, snakehead::len(older->tags), older->eq_(ann));
+    Marked m{Point{1, 2}, 1};
+    snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
+                 m.eq_(Marked{Point{1, 2}, 1}));
+    snakehead::set<Marked> marks = snakehead::set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
+    snakehead::print(snakehead::len(marks), marks.contains(Marked{Point{1, 0}, 0}));
 }
 
 }  // namespace named_tuples

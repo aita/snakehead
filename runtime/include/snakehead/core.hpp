@@ -629,6 +629,13 @@ struct Descriptor {
     bool rescan = false;   // its fields change without a barrier (a generator's): traced again at a mark's end
 };
 
+// The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
+// deriving from it calls for its base (whose own constructor would run __post_init__ too early).
+struct fields_init_t {
+    explicit fields_init_t() = default;
+};
+inline constexpr fields_init_t fields_init{};
+
 struct Object {
     // Set before the constructor of the derived type runs (specification 5.2 A1): make<T>
     // writes it into the zeroed cell, and this constructor takes it again from the context, so

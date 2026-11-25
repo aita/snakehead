@@ -130,6 +130,35 @@ let rec has_dataclass = function
   | TUnion ts -> List.exists has_dataclass ts
   | _ -> false
 
+(* Whether a class has the __eq__ @dataclass generates (its eq_). *)
+let gen_eq (c : cls) =
+  let c = generic_of c in
+  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") c.methods)
+
+(* The topmost class above [c] (or [c]) with a generated eq_: the one whose objects eq_ takes,
+   virtual there where a dataclass below generates its own. *)
+let eq_root (c : cls) =
+  let rec up (k : cls) best =
+    match k.base with
+    | Some b when (not b.cbuiltin) && b.chost = None -> up b (if gen_eq b then b else best)
+    | _ -> best in
+  up (generic_of c) (generic_of c)
+
+(* [c] and the classes below it. *)
+let rec subtree (c : cls) = c :: List.concat_map subtree (generic_of c).subclasses
+
+(* Whether == on a dataclass's static type compares as CPython: no class below it has an
+   __eq__ written there, which the generated eq_ would not dispatch to. *)
+let dc_eq_dispatches (c : cls) =
+  List.for_all (fun (s : cls) -> s == generic_of c || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
+
+(* A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum
+   member equals its int, a StrEnum member its str): == compares the member held. *)
+let union_eq_ok ts =
+  let numeric = List.filter (function TInt | TFloat | TBool | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false) ts in
+  let text = List.filter (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false) ts in
+  List.length numeric <= 1 && List.length text <= 1
+
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, faults); a
    tuple of them too, not nested; an object by its own __hash__ (and __eq__); a union of
@@ -142,7 +171,7 @@ let rec hashable = function
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
-  | TClass c -> find_method c "__hash__" <> None
+  | TClass c -> find_method c "__hash__" <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   | TUnion ts -> List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
   | _ -> false
 
@@ -157,6 +186,11 @@ let hashable_decl = function TVar _ -> true | t -> hashable t
 (* [t] as a dict key ([`Key]), a set element ([`Elt]) or either: an error where it cannot be
    one yet ([decl]: in a declaration, where a type parameter can be one). *)
 let require_hashable ?(decl = false) what loc t =
+  (* a dataclass hashed by its fields: its hash_key is generated (its fields checked once the
+     module is: Check.check_hashed) *)
+  (match t with
+   | TClass c when (generic_of c).dhash && find_method c "__hash__" = None -> (generic_of c).hashed <- true
+   | _ -> ());
   if not (if decl then hashable_decl t else hashable t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds
@@ -354,10 +388,11 @@ let wrapper_of (p : cls) =
   match Hashtbl.find_opt erased (p.cmod, p.cname) with
   | Some w -> w
   | None ->
+    let obj = { fname = "obj"; fty = TVar "T"; fdefault = None; floc = p.cloc; fopts = plain_fopts () } in
     let w = { (builtin_class (p.cname ^ "_of") (Some p)) with
               cbuiltin = false; cloc = p.cloc; cmod = p.cmod; dataclass = true; ckind = CKErased p;
               tparams = [ { A.tname = "T"; tbound = None; tloc = p.cloc } ];
-              fields = [ { fname = "obj"; fty = TVar "T"; fdefault = None; floc = p.cloc } ] } in
+              fields = [ obj ]; dfields = [ obj ] } in
     Hashtbl.replace erased (p.cmod, p.cname) w;
     w
 

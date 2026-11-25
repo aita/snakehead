@@ -1,7 +1,9 @@
 """NamedTuples (typing.NamedTuple, class syntax): value structs when every field is a value,
 heap objects otherwise, immutable either way; a tuple too: indexed by a constant, unpacked
 (in a for loop as well), len(), ==, tuple order, a dict key and set element, its repr, and
-_replace(); defaults and methods."""
+_replace(); defaults and methods; a field of a dataclass that is ordered and hashed by its
+fields."""
+from dataclasses import dataclass
 from typing import NamedTuple
 
 
@@ -22,6 +24,12 @@ class Person(NamedTuple):
 class Grade(NamedTuple):
     subject: str
     score: int
+
+
+@dataclass(frozen=True, order=True)
+class Marked:
+    at: Point
+    rank: int = 0
 
 
 def shift(p: Point, dx: int) -> Point:
@@ -52,6 +60,10 @@ def main() -> None:
     print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
     older = ann._replace(age=32)
     print(older.age, len(older.tags), older == ann)
+    m = Marked(Point(1, 2), 1)
+    print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
+    marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
+    print(len(marks), Marked(Point(1, 0)) in marks)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file dataclass_phases.cppm dataclass_phases.py
+19 9 class BadValue(Exception):
+23 10 def __init__(self, what: str) -> None:
+35 16 class Meter:
+51 21 def __post_init__(self) -> None:
+53 22 if self.value < 0:
+55 23 raise BadValue(self.name + " is negative")
+58 24 self.history.append(self.value)
+73 28 class Gauge(Meter):
+105 33 class Dial(Meter):
+127 36 def __post_init__(self) -> None:
+129 37 self.history.append(float(self.ticks))
+142 40 class Panel(Gauge):
+147 41 def __init__(self, name: str, value: float) -> None:
+149 42 self.label = name.upper()
+150 43 super().__init__(name, value, "A")
+164 47 class Box:
+191 55 class Spot:
+211 61 def make(name: str, value: float) -> None:
+214 62 try:
+216 63 g = Gauge(name, value)
+219 64 print(g, g.history)
+222 66 print("error:", e.what)
+227 69 def main() -> None:
+232 70 make("v", 1.5)
+233 71 make("w", -1.0)
+234 72 d = Dial("d", -5.0, 3)
+235 73 print(d, d.history)
+236 74 try:
+238 75 p = Panel("p", 2.0)
+241 76 print(p, p.label, p.history)
+242 77 Panel("q", -2.0)
+247 79 print("error:", e.what)
+249 80 b = Box(2, h=3)
+250 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+251 82 s = Spot(1, 2)
+252 83 print(s, s.z, s == Spot(1, 2))

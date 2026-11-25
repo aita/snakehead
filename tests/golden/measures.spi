@@ -5,5 +5,6 @@ const UNIT: float
 def area(w: float, h: float) -> float: realtime
 class Box: value dataclass frozen
   field side: float
+  dataclass eq hash repr; init(side: float)
   def volume() -> float: realtime
 cpp-interface 30669dc9f37333ef36edaec7b74092a3

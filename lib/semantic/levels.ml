@@ -13,13 +13,19 @@ let func_levels : (string, level) Hashtbl.t = Hashtbl.create 32
 let key_func = func_key
 let key_meth = meth_key
 
+(* a __post_init__ run by the generated __init__, on the object under construction *)
+let key_post_init m = meth_key m ^ "#init"
+
 let rec callee_level = function
   | Builtin b -> b.info.level
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
   | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
   | Method m | GenericMethod (m, _) -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
   | Ctor (c, _) -> (
-    match find_method c "__init__" with
+    (* its __init__, or a dataclass's __post_init__ (whose writes to the new object do not
+       count there either) *)
+    match ctor_meth c with
+    | Some m when m.mname = "__post_init__" -> Option.value (Hashtbl.find_opt func_levels (key_post_init m)) ~default:Heap
     | Some m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
     | None -> Pure)
 
@@ -66,6 +72,7 @@ let compute (p : program) =
   (* start optimistic, raise to a fixed point *)
   List.iter (fun f -> Hashtbl.replace func_levels (key_func f) (if f.generator <> None then Heap else Pure)) funcs;
   List.iter (fun me -> Hashtbl.replace func_levels (key_meth me) Pure) meths;
+  List.iter (fun me -> if me.mname = "__post_init__" then Hashtbl.replace func_levels (key_post_init me) Pure) meths;
   let rank = function Pure -> 0 | Ordered -> 1 | Heap -> 2 in
   let changed = ref true in
   while !changed do
@@ -74,5 +81,6 @@ let compute (p : program) =
       if rank l > rank (Hashtbl.find func_levels k) then (Hashtbl.replace func_levels k l; changed := true)
     in
     List.iter (fun (f : func) -> if f.generator = None then update (key_func f) (body_level ~init:false f.body)) funcs;
-    List.iter (fun (me : meth) -> update (key_meth me) (body_level ~init:(me.mname = "__init__") me.mbody)) meths
+    List.iter (fun (me : meth) -> update (key_meth me) (body_level ~init:(me.mname = "__init__") me.mbody)) meths;
+    List.iter (fun (me : meth) -> if me.mname = "__post_init__" then update (key_post_init me) (body_level ~init:true me.mbody)) meths
   done

@@ -18,15 +18,39 @@ let same_signature (a : signature) (b : signature) =
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty) a.params b.params
   && equal_ty a.ret b.ret
 
-(* The constructor's parameters: the dataclass fields or __init__'s (of an instance of a
-   generic class, in its type arguments). *)
+(* What a field made by default_factory takes as its default in a parameter list: a mark the
+   checker replaces at each call by a new value (Check.fill_factories), since a default is
+   otherwise one constant expression shared by every call. *)
+let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
+
+let is_factory_default (d : expr option) = match d with Some d -> d == factory_default | None -> false
+
+(* The parameters of the __init__ dataclass [d] generates: its fields in __init__ (InitVars
+   too), the keyword-only ones last, as CPython orders them. *)
+let dc_init_fields (d : cls) =
+  let d = generic_of d in
+  let inits = List.filter (fun f -> f.fopts.finit) d.dfields in
+  List.filter (fun f -> not f.fopts.fkw_only) inits @ List.filter (fun f -> f.fopts.fkw_only) inits
+
+let dc_init_params (d : cls) =
+  List.map (fun f ->
+      let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
+      { pname = f.fname; pty = f.fty; pdefault; pvar = new_var f.fname f.fty }) (dc_init_fields d)
+
+(* How many of them a call may pass by position (the others are keyword-only). *)
+let positional_count (c : cls) =
+  match init_source c with
+  | `Gen d -> List.length (List.filter (fun f -> not f.fopts.fkw_only) (dc_init_fields d))
+  | `Own m -> List.length m.msig.params
+  | `None -> 0
+
+(* The constructor's parameters: __init__'s, or those of the __init__ a dataclass generates (of
+   an instance of a generic class, in its type arguments). *)
 let ctor_params c =
-  let params = match find_method c "__init__" with
-    | Some m -> m.msig.params
-    | None ->
-      if c.dataclass then
-        List.map (fun f -> { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = new_var f.fname f.fty }) (generic_of c).fields
-      else [] in
+  let params = match init_source c with
+    | `Own m -> m.msig.params
+    | `Gen d -> dc_init_params d
+    | `None -> [] in
   if c.origin = None then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
 
 (* __init__ must give every object all its fields before anything can see it:
@@ -229,6 +253,13 @@ let module_shape (body : A.stmt list) =
             | A.Assign ([ { desc = A.Name _; _ } ], _) when enum -> ()   (* members: checked by enum_decl *)
             | A.Pass -> ()
             | A.AnnAssign (_, _, None, _) -> ()
+            | A.AnnAssign (_, _, Some { desc = A.Call ({ desc = A.Name "field"; _ }, _, kws); _ }, _) ->
+              (* dataclasses.field(...): a default made by a function (default_factory: a name or
+                 a lambda) is called later, by __init__ *)
+              List.iter (fun (k : A.keyword) ->
+                  match (k.arg, k.value.desc) with
+                  | Some "default_factory", (A.Name _ | A.Lambda _) -> ()
+                  | _ -> if not (pure k.value) then error k.value.loc "a field default must be a constant") kws
             | A.AnnAssign (_, _, Some v, _) -> if not (pure v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
               (* an Enum's static and class methods and properties: their decorators are known *)
@@ -378,7 +409,11 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
         Some (cls, c, s)
       | _ -> None) ordered
 
-(* A class's base and decorators (@dataclass, @dataclass(frozen=True)). *)
+(* The dataclasses declared with unsafe_hash=True and with kw_only=True. *)
+let dc_unsafe_hash : cls list ref = ref []
+let dc_kw_only : cls list ref = ref []
+
+(* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   let structural = match c.bases with
     | [ { desc = A.Name b; _ } ] -> (
@@ -419,6 +454,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      | _ -> error loc "unknown base class %s" b)
    | [ { desc = A.Subscript _; loc } ] -> error loc "deriving from a generic class is not supported yet"
    | _ -> error s.sloc "multiple inheritance is not supported");
+  (match cls.base with Some b when not b.cbuiltin -> b.subclasses <- b.subclasses @ [ cls ] | _ -> ());
   List.iter (fun (d : A.expr) ->
       cls.decorators <- cls.decorators @ [ d.loc ];
       match d.desc with
@@ -426,17 +462,34 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
       | A.Call ({ desc = A.Name "dataclass"; _ }, [], kws) ->
         cls.dataclass <- true;
         List.iter (fun (k : A.keyword) ->
-            match (k.arg, k.value.desc) with
-            | Some "frozen", A.Constant (A.Bool b) -> cls.frozen <- b
-            | _ -> error k.kloc "only @dataclass(frozen=True) is supported") kws
-      | _ -> error d.loc "unsupported class decorator") c.cdecorators)
+            let flag () = match k.value.desc with
+              | A.Constant (A.Bool b) -> b
+              | _ -> error k.value.loc "@dataclass(%s=...) takes True or False" (Option.value k.arg ~default:"**") in
+            match k.arg with
+            | Some "frozen" -> cls.frozen <- flag ()
+            | Some "eq" -> cls.deq <- flag ()
+            | Some "order" -> cls.dorder <- flag ()
+            | Some "repr" -> cls.drepr <- flag ()
+            | Some "unsafe_hash" -> if flag () then dc_unsafe_hash := cls :: !dc_unsafe_hash
+            | Some "kw_only" -> if flag () then dc_kw_only := cls :: !dc_kw_only
+            (* __slots__ only keeps attributes outside the fields from being added, which the
+               subset never does; there is no match statement for __match_args__ *)
+            | Some ("slots" | "match_args") -> ignore (flag ())
+            | Some "init" -> if not (flag ()) then error k.kloc "@dataclass(init=False) is not supported yet: write the fields' defaults instead"
+            | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
+            | None -> error k.kloc "** arguments are not supported") kws
+      | _ -> error d.loc "unsupported class decorator") c.cdecorators);
+  if cls.dorder && not cls.deq then error s.sloc "@dataclass(order=True) needs eq=True (CPython raises ValueError)";
+  (* a generated __hash__ (an explicit one wins, class_members): eq and frozen, or unsafe_hash;
+     a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
+  cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen))
 
 (* The module's constants (NAME: Final = value); other module variables are rejected. *)
 let declare_constants menv ~const mod_name (ordered : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
       let define n v =
         let x = unwiden (const menv v) in   (* X: Final = i32(3): an i32 *)
-        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name; kruntime = None } in
+        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name; kruntime = None; kcls = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
       match s.s with
@@ -451,8 +504,9 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if List.mem f.fname [ "__str__"; "__repr__" ] && (msig.params <> [] || msig.ret <> TStr) then
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
-  if f.fname = "__post_init__" && (msig.params <> [] || msig.ret <> TNone) then
-    error s.sloc "__post_init__ must be `def __post_init__(self) -> None`";
+  (* its parameters are the InitVars, checked once the fields are known (dc_fields_of) *)
+  if f.fname = "__post_init__" && msig.ret <> TNone then
+    error s.sloc "__post_init__ must be annotated -> None";
   if f.fname = "__post_init__" && cls.frozen then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
   if f.fname = "__eq__" && (List.length msig.params <> 1 || msig.ret <> TBool) then
     error s.sloc "__eq__ must be `def __eq__(self, other: object) -> bool`";
@@ -512,6 +566,14 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   cls.methods <- cls.methods @ [ m ];
   !gen
 
+(* The __init__ that makes the base of [b]'s subclasses: its own or an inherited one, or the
+   one a dataclass generates (Hir.init_source). *)
+let base_ctor (b : cls) =
+  match init_source b with
+  | `Own m -> Some m
+  | `Gen d -> d.dinit
+  | `None -> None
+
 (* A subclass's __init__ calls its base's (a script class's) once, at the top level, so that
    every object has the base's fields. Called first with arguments that do not use self, it
    is the C++ base initialiser; otherwise the base is made in two phases and its init_ is
@@ -519,7 +581,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
-    match (List.find_opt (fun m -> m.mname = "__init__") cls.methods, find_method b "__init__") with
+    match (List.find_opt (fun m -> m.mname = "__init__") cls.methods, base_ctor b) with
     | Some own, Some bm ->
       let body = List.filter (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _); _ } -> false | _ -> true) own.mast.body in
       (match List.filter W.is_super_init body with
@@ -538,14 +600,176 @@ let base_init_shape cls =
     | _ -> ())
   | _ -> ()
 
-(* A class's members: dataclass fields, and methods (their signatures), with its generic
-   type parameters in scope; then what a dataclass and a subclass's __init__ need. Gives the
-   generator methods (declare_method). *)
+(* -- dataclass fields ------------------------------------------------------------- *)
+
+let typing_name menv n = Hashtbl.find_opt menv.globals n = Some (GTyping n)
+
+(* The T of ClassVar[T] or InitVar[T] ([what]) *)
+let wrapped_ann menv what (ann : A.expr) =
+  match ann.desc with
+  | A.Subscript ({ desc = A.Name n; _ }, t) when n = what && typing_name menv what -> Some t
+  | A.Name n when n = what && typing_name menv what -> error ann.loc "%s needs its type: %s[int]" what what
+  | _ -> None
+
+(* A constant default or factory value as written: a literal, a container of them. *)
+let literal_value (e : A.expr) =
+  let pure = W.pure_expr ~cast:(fun n -> fixed_of_name n <> None) in
+  match e.desc with
+  | A.List xs | A.Set xs | A.Tuple xs -> List.for_all pure xs
+  | A.Dict (ks, vs) -> List.for_all (function Some k -> pure k | None -> false) ks && List.for_all pure vs
+  | _ -> pure e
+
+(* What a default_factory makes a new value with, as an expression checked where the value is
+   needed (Check.fill_factories): [] for list, {} for dict, an empty set for set, a call without
+   arguments of a class or a function, a lambda's body. *)
+let factory_expr (v : A.expr) : A.expr =
+  let mk d = A.mk d v.loc in
+  match v.desc with
+  | A.Name "list" -> mk (A.List [])
+  | A.Name "dict" -> mk (A.Dict ([], []))
+  | A.Name "set" -> mk (A.Set [])
+  | A.Name _ -> mk (A.Call (v, [], []))
+  | A.Lambda (a, body) ->
+    if a.args <> [] || a.posonlyargs <> [] || a.kwonlyargs <> [] || a.vararg <> None || a.kwarg <> None then
+      error v.loc "a default_factory takes no arguments";
+    if W.exists_expr (fun e -> match e.desc with
+        | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Lambda _ | A.NamedExpr _ -> true
+        | _ -> false) body then
+      error body.loc "a default_factory lambda with a comprehension, a lambda or := inside is not supported yet";
+    body
+  | _ -> error v.loc "a default_factory must be list, dict, set, a class, a function or a lambda"
+
+(* A dataclass field [f] of type [ty] with its default [d]: a constant, or field(...) with its
+   options; [kw_default]: keyword-only unless field() says otherwise (kw_only=True on the
+   class, or after KW_ONLY). *)
+let dc_field menv ~const ~kw_default (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
+  let init = ref true and repr = ref true and compare = ref true and hash = ref None and kw = ref kw_default in
+  let factory = ref None and default = ref None in
+  let set_default (v : A.expr) =
+    (match v.desc with
+     | A.List _ | A.Dict _ | A.Set _ ->
+       let k = match v.desc with A.List _ -> "list" | A.Dict _ -> "dict" | _ -> "set" in
+       error v.loc "mutable default %s for field %s is not allowed: use default_factory" k f
+     | _ -> ());
+    default := Some (expect_ty v.loc ~target:ty (const menv v)) in
+  (match d with
+   | None -> ()
+   | Some { desc = A.Call ({ desc = A.Name "field"; _ }, args, kws); loc = cl } when typing_name menv "field" ->
+     if args <> [] then error cl "field() takes keyword arguments only";
+     List.iter (fun (k : A.keyword) ->
+         let flag () = match k.value.desc with
+           | A.Constant (A.Bool b) -> b
+           | _ -> error k.value.loc "field(%s=...) takes True or False" (Option.value k.arg ~default:"**") in
+         match k.arg with
+         | Some "default" -> set_default k.value
+         | Some "default_factory" -> factory := Some (factory_expr k.value)
+         | Some "init" -> init := flag ()
+         | Some "repr" -> repr := flag ()
+         | Some "compare" -> compare := flag ()
+         | Some "kw_only" -> kw := flag ()
+         | Some "hash" -> (match k.value.desc with A.Constant A.None_ -> hash := None | _ -> hash := Some (flag ()))
+         | Some a -> error k.kloc "field(%s=...) is not supported" a
+         | None -> error k.kloc "** arguments are not supported") kws;
+     if !default <> None && !factory <> None then error cl "cannot specify both default and default_factory (CPython raises ValueError)"
+   | Some v -> set_default v);
+  if initvar && (!factory <> None || not !init) then error loc "an InitVar takes a plain default only";
+  (* a field outside __init__ is made by the constructor: from a default, or a factory that only
+     builds a literal (which neither raises nor runs code) *)
+  if not !init then begin
+    match (!default, !factory) with
+    | None, None ->
+      error loc "field %s is not in __init__ (init=False) and has no default: give it a default or a default_factory" f
+    | _, Some fx when not (literal_value fx) ->
+      error fx.loc "a field outside __init__ (init=False) made by a default_factory other than a literal (list, dict, set, a lambda giving a literal) is not supported yet"
+    | _ -> ()
+  end;
+  { fname = f; fty = ty; fdefault = !default; floc = loc;
+    fopts = { finit = !init; frepr = !repr; fcompare = !compare; fhash = !hash; fkw_only = !kw; ffactory = !factory;
+              ffactory_x = None; finitvar = initvar } }
+
+(* A dataclass's fields as CPython collects them ([own]: those its body declares): the nearest
+   dataclass above it first (a field redefined keeps its place), then the new ones; its C++
+   members are only the new ones (a redefined field stays the base's member). *)
+let dc_fields_of (cls : cls) (own : field list) =
+  let rec base_dc (k : cls option) =
+    match k with
+    | None -> None
+    | Some b when b.cbuiltin -> None
+    | Some b when b.chost <> None -> error cls.cloc "a dataclass deriving from a host class is not supported yet"
+    | Some b when b.dataclass -> Some b
+    | Some b ->
+      if List.exists (fun m -> m.mname = "__init__") b.methods then
+        error cls.cloc "%s derives from %s, whose __init__ the __init__ @dataclass generates does not call (its fields would be missing): not supported"
+          cls.cname b.cname;
+      base_dc b.base in
+  let bdc = base_dc cls.base in
+  (match bdc with
+   | Some b when b.frozen && not cls.frozen -> error cls.cloc "cannot inherit non-frozen dataclass from a frozen one (CPython raises TypeError)"
+   | Some b when cls.frozen && not b.frozen -> error cls.cloc "cannot inherit frozen dataclass from a non-frozen one (CPython raises TypeError)"
+   | _ -> ());
+  if cls.frozen && cls.base <> None && not (Option.get cls.base).cbuiltin then
+    error cls.cloc "a frozen dataclass deriving from a class is not supported yet (a frozen dataclass is a C++ value struct)";
+  let inherited = match bdc with Some b -> b.dfields | None -> [] in
+  let redefined (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) inherited in
+  let dfields =
+    List.map (fun (g : field) ->
+        match List.find_opt (fun (f : field) -> f.fname = g.fname) own with
+        | Some f ->
+          if f.fopts.finitvar <> g.fopts.finitvar then
+            error f.floc "%s redefines the %s %s of a base class as %s" f.fname (if g.fopts.finitvar then "InitVar" else "field") f.fname
+              (if f.fopts.finitvar then "an InitVar" else "a field");
+          if not (equal_ty f.fty g.fty) then
+            error f.floc "field %s redefines a base class's field of type %s with type %s: not supported" f.fname (ty_name g.fty) (ty_name f.fty);
+          f
+        | None -> g) inherited
+    @ List.filter (fun f -> not (redefined f)) own in
+  cls.dfields <- dfields;
+  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
+  List.iter (fun (k : const) ->
+      if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
+  (* CPython's rule for the positional parameters of the generated __init__ *)
+  let seen = ref None in
+  List.iter (fun (f : field) ->
+      if f.fopts.finit && not f.fopts.fkw_only then
+        if f.fdefault <> None || f.fopts.ffactory <> None then seen := Some f
+        else
+          match !seen with
+          | Some d ->
+            error (if List.memq f own then f.floc else cls.cloc) "non-default argument '%s' follows default argument '%s' (CPython raises TypeError)"
+              f.fname d.fname
+          | None -> ()) dfields;
+  (* __post_init__ takes the InitVars, in order *)
+  let initvars = List.filter (fun (f : field) -> f.fopts.finitvar) dfields in
+  match find_method cls "__post_init__" with
+  | Some m ->
+    let at = if m.mcls == cls then m.mloc else cls.cloc in
+    if List.length m.msig.params <> List.length initvars
+    || not (List.for_all2 (fun p (f : field) -> equal_ty p.pty f.fty) m.msig.params initvars) then begin
+      if initvars = [] then error at "__post_init__ must be `def __post_init__(self) -> None`"
+      else
+        error at "__post_init__ must take the InitVars: `def __post_init__(self, %s) -> None`"
+          (String.concat ", " (List.map (fun (f : field) -> f.fname ^ ": " ^ ty_name f.fty) initvars))
+    end
+  | None -> ()
+
+(* The method record of the __init__ a dataclass generates (Hir.cls.dinit): no body, never
+   lowered; super().__init__(...) of a subclass calls it. *)
+let dc_init_meth (cls : cls) =
+  let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+  { mname = "__init__"; mcls = cls; msig = { params = dc_init_params cls; ret = TNone }; mbody = []; mloc = cls.cloc; mdoc = None;
+    mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
+    mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None }
+
+(* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
+   methods (their signatures), with its generic type parameters in scope; then what a
+   dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
 let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
   fctx.cls <- Some cls;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  let own = ref [] and kw_marker = ref false in
+  let class_kw = List.memq cls !dc_kw_only in
   let gens = List.concat (List.mapi (fun i (s : A.stmt) ->
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
@@ -559,7 +783,9 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
             when td && Hashtbl.find_opt menv.globals w = Some (GTyping w) -> (Some (w = "Required"), t)
           | _ -> (None, ann) in
         let ty = ann_ty menv ann in
-        cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault = None; floc = loc } ];
+        let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
+        (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
+        if td then own := !own @ [ fld ] else cls.fields <- cls.fields @ [ fld ];
         (match cls.ckind with
          | CKTypedDict nr ->
            let total = not (List.mem "" nr) in
@@ -567,11 +793,32 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            if not required then cls.ckind <- CKTypedDict (nr @ [ f ])
          | _ -> ());
         []
+      | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when wrapped_ann menv "ClassVar" ann <> None ->
+        (* a class-level constant: a static member *)
+        let t = Option.get (wrapped_ann menv "ClassVar" ann) in
+        let ty = ann_ty menv t in
+        (match ty with
+         | TInt | TFloat | TBool | TEnum _ | TFixed _ -> ()
+         | _ -> error t.loc "a ClassVar of type %s is not supported yet (int, float, bool, Enum and fixed-width constants are)" (ty_name ty));
+        if cls.ckind = CKNamedTuple then error s.sloc "a ClassVar in a NamedTuple is not supported";
+        let v = match d with Some v -> v | None -> error s.sloc "a ClassVar needs its value here (ClassVar[int] = 3)" in
+        if cls.tparams <> [] then error s.sloc "a ClassVar in a generic class is not supported yet";
+        let x = expect_ty v.loc ~target:ty (const menv v) in
+        if List.exists (fun (k : const) -> k.kname = f) cls.classvars then error loc "%s is defined twice" f;
+        cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
+                                              kmod = cls.cmod; kruntime = None; kcls = Some cls } ];
+        []
+      | A.AnnAssign ({ desc = A.Name _; _ }, { desc = A.Name "KW_ONLY"; _ }, d, _) when cls.dataclass && typing_name menv "KW_ONLY" ->
+        if d <> None then error s.sloc "KW_ONLY takes no value";
+        if !kw_marker then error s.sloc "KW_ONLY is given twice (CPython raises TypeError)";
+        kw_marker := true;
+        []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
         if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
+        let initvar, ann = match wrapped_ann menv "InitVar" ann with Some t -> (true, t) | None -> (false, ann) in
         let ty = ann_ty menv ann in
-        let fdefault = Option.map (fun d -> let x = const menv d in expect_ty d.A.loc ~target:ty x) d in
-        cls.fields <- cls.fields @ [ { fname = f; fty = ty; fdefault; floc = loc } ];
+        if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
+        own := !own @ [ dc_field menv ~const ~kw_default:(class_kw || !kw_marker) f loc ty ~initvar d ];
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
         error s.sloc "a TypedDict has no methods"
@@ -579,15 +826,41 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
   (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
   if cls.dataclass then begin
+    if List.exists (fun m -> m.mname = "__init__") cls.methods then error cls.cloc "a dataclass with its own __init__ is not supported";
+    (* a NamedTuple's fields are names with types and maybe defaults *)
+    if cls.ckind = CKNamedTuple then
+      List.iter (fun (f : field) ->
+          let o = f.fopts in
+          if o.finitvar || o.ffactory <> None || not o.finit || o.fkw_only || not o.frepr || not o.fcompare || o.fhash <> None then
+            error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)") !own;
+    dc_fields_of cls !own;
     cls.fields_done <- true;
-    if find_method cls "__init__" <> None then error cls.cloc "a dataclass with its own __init__ is not supported"
+    (* an explicit __hash__ wins over the generated one; with unsafe_hash it is CPython's TypeError *)
+    if List.exists (fun m -> m.mname = "__hash__") cls.methods then begin
+      if List.memq cls !dc_unsafe_hash then error cls.cloc "Cannot overwrite attribute __hash__ in class %s (unsafe_hash=True)" cls.cname;
+      cls.dhash <- false
+    end;
+    if List.memq cls !dc_unsafe_hash && not cls.deq then error cls.cloc "@dataclass(unsafe_hash=True, eq=False) is not supported yet";
+    if cls.frozen && List.exists (fun (f : field) -> f.fopts.finitvar) cls.dfields then
+      error cls.cloc "an InitVar in a frozen dataclass is not supported yet (it has no __post_init__ to take it)";
+    (* @dataclass generates __repr__ and __eq__ even where a base class wrote its own, which
+       the C++ would not override yet *)
+    let own n = List.exists (fun m -> m.mname = n) cls.methods in
+    let inherited n = (not (own n)) && (match Option.bind cls.base (fun b -> find_method b n) with Some m -> not m.mcls.cbuiltin | None -> false) in
+    if cls.drepr && inherited "__repr__" then
+      error cls.cloc "%s inherits a __repr__ written in a base class, which the __repr__ @dataclass generates would replace: not supported yet (write repr=False, or a __repr__ here)" cls.cname;
+    if cls.deq && inherited "__eq__" then
+      error cls.cloc "%s inherits an __eq__ written in a base class, which the __eq__ @dataclass generates would replace: not supported yet (write eq=False, or an __eq__ here)" cls.cname;
+    cls.dinit <- Some (dc_init_meth cls)
   end;
   base_init_shape cls;
   gens
 
-let check_no_dataclass_inheritance classes =
+(* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
+let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
-      | Some b when not b.cbuiltin && (cls.dataclass || b.dataclass) -> error cls.cloc "dataclass inheritance is not supported yet"
+      | Some b when b.frozen && b.dataclass && not cls.frozen && not cls.dataclass ->
+        error cls.cloc "deriving from the frozen dataclass %s is not supported yet (a frozen dataclass is a C++ value struct)" b.cname
       | _ -> ()) classes
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
@@ -597,8 +870,11 @@ let overrides classes =
       match cls.base with
       | Some b when b.chost = None && not b.cbuiltin ->
         List.iter (fun m ->
+            (* a dataclass's __post_init__ takes its own InitVars: only its own __init__ calls it *)
+            let own_post_init bm = m.mname = "__post_init__" && not (same_signature bm.msig m.msig) in
             if m.mname <> "__init__" then
               match find_method b m.mname with
+              | Some bm when own_post_init bm -> ()
               | Some bm when bm.mcls.chost = None ->
                 if not (same_signature bm.msig m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
