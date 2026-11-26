@@ -1,0 +1,6 @@
+Circle.__init__: realtime
+Square.__init__: realtime
+pair_text: not realtime: line 38 allocates a str
+area: realtime
+describe: may fault; not realtime: line 69 allocates a str
+main: may fault; not realtime: line 91 allocates a Circle object (it escapes: stored in a literal at line 91)

@@ -101,6 +101,8 @@ let split_args l (xs : call_arg list) =
   (pos, kws)
 
 let simple_target (e : expr) = match e.desc with Name _ -> true | _ -> false
+
+let pat p s e = { p; ploc = loc s e }
 %}
 
 %token <string> NAME
@@ -111,6 +113,7 @@ let simple_target (e : expr) = match e.desc with Name _ -> true | _ -> false
 %token FALSE NONE TRUE AND AS ASSERT ASYNC AWAIT BREAK CLASS CONTINUE DEF DEL ELIF ELSE
 %token EXCEPT FINALLY FOR FROM GLOBAL IF IMPORT IN IS LAMBDA NONLOCAL NOT OR PASS RAISE
 %token RETURN TRY WHILE WITH YIELD
+%token MATCH CASE  /* soft keywords: the lexer makes them of `match` and `case` heading a statement */
 %token LPAR RPAR LSQB RSQB LBRACE RBRACE COMMA COLON SEMI DOT EQUAL ARROW ELLIPSIS AT
 %token COLONEQUAL PLUS MINUS STAR SLASH DSLASH PERCENT DSTAR TILDE AMPER VBAR CIRCUMFLEX
 %token LSHIFT RSHIFT LESS GREATER LESSEQ GREATEREQ EQEQ NOTEQ
@@ -220,6 +223,8 @@ import_as_names:
 
 compound_stmt:
   | s = if_stmt { s }
+  | MATCH s = match_subject COLON NEWLINE INDENT cs = nonempty_list(case_block) DEDENT
+    { compound (Match (s, cs)) $startpos $endpos }
   | WHILE t = namedexpr_test COLON b = block e = preceded(pair(ELSE, COLON), block)?
     { let e = Option.value e ~default:[] in compound (While (t, b, e)) $startpos $endpos }
   | FOR t = exprlist IN it = testlist_star_expr COLON b = block e = preceded(pair(ELSE, COLON), block)?
@@ -254,6 +259,118 @@ class_args:
 
 decorator:
   | AT e = namedexpr_test NEWLINE { e }
+
+/* -- match statements ------------------------------------------------------------- */
+
+match_subject:
+  | e = namedexpr_test { e }
+  | e = subject_elem COMMA { tuple [ e ] $startpos $endpos }
+  | e = subject_elem COMMA rest = subject_elems { tuple (e :: rest) $startpos $endpos }
+
+subject_elem:
+  | e = namedexpr_test { e }
+  | e = star_expr { e }
+
+subject_elems:
+  | e = subject_elem { [ e ] }
+  | e = subject_elem COMMA { [ e ] }
+  | e = subject_elem COMMA rest = subject_elems { e :: rest }
+
+case_block:
+  | CASE p = patterns g = preceded(IF, namedexpr_test)? COLON b = block { { pattern = p; guard = g; mbody = b } }
+
+patterns:
+  | ps = open_sequence_pattern { pat (MatchSequence ps) $startpos $endpos }
+  | p = pattern { p }
+
+pattern:
+  | p = or_pattern { p }
+  | p = or_pattern AS n = NAME
+    { if n = "_" then raise (Diag.Error (loc $startpos(n) $endpos(n), "cannot use '_' as a target"));
+      pat (MatchAs (Some p, Some n)) $startpos $endpos }
+
+or_pattern:
+  | p = closed_pattern { p }
+  | p = closed_pattern rest = nonempty_list(preceded(VBAR, closed_pattern)) { pat (MatchOr (p :: rest)) $startpos $endpos }
+
+closed_pattern:
+  | e = literal_expr { match e.desc with Constant ((None_ | Bool _) as c) -> pat (MatchSingleton c) $startpos $endpos | _ -> pat (MatchValue e) $startpos $endpos }
+  | n = NAME { pat (MatchAs (None, (if n = "_" then None else Some n))) $startpos $endpos }
+  | a = name_or_attr DOT n = NAME { pat (MatchValue (mk (Attribute (a, n)) (loc $startpos $endpos))) $startpos $endpos }
+  | LPAR p = pattern RPAR { p }
+  | LPAR RPAR { pat (MatchSequence []) $startpos $endpos }
+  | LPAR ps = open_sequence_pattern RPAR { pat (MatchSequence ps) $startpos $endpos }
+  | LSQB ps = loption(maybe_sequence_pattern) RSQB { pat (MatchSequence ps) $startpos $endpos }
+  | LBRACE RBRACE { pat (MatchMapping ([], [], None)) $startpos $endpos }
+  | LBRACE r = double_star_pattern COMMA? RBRACE { pat (MatchMapping ([], [], Some r)) $startpos $endpos }
+  | LBRACE kvs = key_value_patterns_rev COMMA? RBRACE
+    { let kvs = List.rev kvs in pat (MatchMapping (List.map fst kvs, List.map snd kvs, None)) $startpos $endpos }
+  | LBRACE kvs = key_value_patterns_rev COMMA r = double_star_pattern COMMA? RBRACE
+    { let kvs = List.rev kvs in pat (MatchMapping (List.map fst kvs, List.map snd kvs, Some r)) $startpos $endpos }
+  | c = name_or_attr LPAR a = class_args_pattern RPAR
+    { let (ps, kws) = a in pat (MatchClass (c, ps, List.map fst kws, List.map snd kws)) $startpos $endpos }
+
+literal_expr:
+  | c = NUMBER { mk (Constant c) (loc $startpos $endpos) }
+  | m = MINUS c = NUMBER { ignore m; mk (UnaryOp (USub, mk (Constant c) (loc $startpos(c) $endpos(c)))) (loc $startpos $endpos) }
+  | a = signed_number PLUS c = NUMBER { mk (BinOp (a, Add, mk (Constant c) (loc $startpos(c) $endpos(c)))) (loc $startpos $endpos) }
+  | a = signed_number MINUS c = NUMBER { mk (BinOp (a, Sub, mk (Constant c) (loc $startpos(c) $endpos(c)))) (loc $startpos $endpos) }
+  | ss = nonempty_list(string)
+    { let e = join_strings ss (loc $startpos $endpos) in
+      (match e.desc with JoinedStr _ -> raise (Diag.Error (e.loc, "patterns may only match literals and attribute lookups")) | _ -> ());
+      e }
+  | NONE { mk (Constant None_) (loc $startpos $endpos) }
+  | TRUE { mk (Constant (Bool true)) (loc $startpos $endpos) }
+  | FALSE { mk (Constant (Bool false)) (loc $startpos $endpos) }
+
+signed_number:
+  | c = NUMBER { mk (Constant c) (loc $startpos $endpos) }
+  | m = MINUS c = NUMBER { ignore m; mk (UnaryOp (USub, mk (Constant c) (loc $startpos(c) $endpos(c)))) (loc $startpos $endpos) }
+
+name_or_attr:
+  | n = NAME { mk (Name n) (loc $startpos $endpos) }
+  | a = name_or_attr DOT n = NAME { mk (Attribute (a, n)) (loc $startpos $endpos) }
+
+open_sequence_pattern:
+  | p = maybe_star_pattern COMMA rest = loption(maybe_sequence_pattern) { p :: rest }
+
+maybe_sequence_pattern:
+  | p = maybe_star_pattern { [ p ] }
+  | p = maybe_star_pattern COMMA { [ p ] }
+  | p = maybe_star_pattern COMMA rest = maybe_sequence_pattern { p :: rest }
+
+maybe_star_pattern:
+  | p = pattern { p }
+  | STAR n = NAME { pat (MatchStar (if n = "_" then None else Some n)) $startpos $endpos }
+
+double_star_pattern:
+  | DSTAR n = NAME
+    { if n = "_" then raise (Diag.Error (loc $startpos(n) $endpos(n), "cannot use '_' as a target")); n }
+
+key_value_patterns_rev:
+  | kv = key_value_pattern { [ kv ] }
+  | kvs = key_value_patterns_rev COMMA kv = key_value_pattern { kv :: kvs }
+
+key_value_pattern:
+  | k = literal_expr COLON p = pattern { (k, p) }
+  | a = name_or_attr DOT n = NAME COLON p = pattern { (mk (Attribute (a, n)) (loc $startpos(a) $endpos(n)), p) }
+
+class_args_pattern:
+  | { ([], []) }
+  | ps = positional_patterns_rev COMMA? { (List.rev ps, []) }
+  | kws = keyword_patterns_rev COMMA? { ([], List.rev kws) }
+  | ps = positional_patterns_rev COMMA kws = keyword_patterns_rev COMMA? { (List.rev ps, List.rev kws) }
+
+positional_patterns_rev:
+  | p = pattern { [ p ] }
+  | ps = positional_patterns_rev COMMA p = pattern { p :: ps }
+
+keyword_patterns_rev:
+  | kw = keyword_pattern { [ kw ] }
+  | kws = keyword_patterns_rev COMMA kw = keyword_pattern { kw :: kws }
+
+keyword_pattern:
+  | n = NAME EQUAL p = pattern { (n, p) }
 
 if_stmt:
   | IF t = namedexpr_test COLON b = block rest = elif_chain

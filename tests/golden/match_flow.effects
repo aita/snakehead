@@ -1,0 +1,10 @@
+next_value: may fault; realtime
+Machine.__init__: realtime
+Machine.step: not realtime: line 54 allocates a str
+guard_binds: realtime
+evaluated_once: may fault; not realtime: line 79 allocates a str
+run: realtime
+tokens: not realtime: line 102 is a generator, whose call allocates its frame
+nested: not realtime: line 120 allocates a str
+level: realtime
+main: may fault; not realtime: line 142 calls Machine.step, which allocates a str (line 54)

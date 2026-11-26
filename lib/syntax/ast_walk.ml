@@ -29,6 +29,27 @@ let children (e : A.expr) : A.expr list =
 (* Whether [p] holds of [e] or of an expression inside it. *)
 let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
 
+(* The names a pattern binds (captures, `as` targets, `*rest` and `**rest`), in source order. *)
+let rec pattern_names (p : A.pattern) : string list =
+  match p.p with
+  | A.MatchValue _ | A.MatchSingleton _ -> []
+  | A.MatchSequence ps | A.MatchOr ps -> List.concat_map pattern_names ps
+  | A.MatchMapping (_, ps, rest) -> List.concat_map pattern_names ps @ Option.to_list rest
+  | A.MatchClass (_, ps, _, kps) -> List.concat_map pattern_names (ps @ kps)
+  | A.MatchStar n -> Option.to_list n
+  | A.MatchAs (q, n) -> (match q with Some q -> pattern_names q | None -> []) @ Option.to_list n
+
+(* The expressions in a pattern: the values compared (literals, dotted names), mapping keys and
+   the classes of class patterns. *)
+let rec pattern_exprs (p : A.pattern) : A.expr list =
+  match p.p with
+  | A.MatchValue e -> [ e ]
+  | A.MatchSingleton _ | A.MatchStar _ -> []
+  | A.MatchSequence ps | A.MatchOr ps -> List.concat_map pattern_exprs ps
+  | A.MatchMapping (ks, ps, _) -> ks @ List.concat_map pattern_exprs ps
+  | A.MatchClass (c, ps, _, kps) -> c :: List.concat_map pattern_exprs (ps @ kps)
+  | A.MatchAs (q, _) -> (match q with Some q -> pattern_exprs q | None -> [])
+
 (* The blocks of a compound statement that run as part of it (if, while, for, with, try: the
    bodies, handlers, else and finally clauses), in source order; not a nested def's or class's
    body, which is a scope of its own. *)
@@ -37,6 +58,7 @@ let blocks (s : A.stmt) : A.stmt list list =
   | A.If (_, b, o) | A.While (_, b, o) | A.For (_, _, b, o) -> [ b; o ]
   | A.With (_, b) -> [ b ]
   | A.Try (b, hs, o, f) -> (b :: List.map (fun (h : A.handler) -> h.hbody) hs) @ [ o; f ]
+  | A.Match (_, cases) -> List.map (fun (c : A.match_case) -> c.mbody) cases
   | _ -> []
 
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
@@ -54,6 +76,8 @@ let rec stmt_exprs (s : A.stmt) : A.expr list =
     | A.For (t, it, _, _) -> [ t; it ]
     | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
     | A.Assert (x, y) -> x :: Option.to_list y
+    | A.Match (x, cases) ->
+      x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
     | _ -> [] in
   own @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
 
@@ -173,6 +197,8 @@ let assigned_names (body : A.stmt list) =
      | A.FunctionDef f -> Hashtbl.replace names f.fname ()
      | A.For (t, _, _, _) -> target t
      | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
+     | A.Match (_, cases) ->
+       List.iter (fun (c : A.match_case) -> List.iter (fun n -> Hashtbl.replace names n ()) (pattern_names c.pattern)) cases
      | _ -> ());
     List.iter (List.iter stmt) (blocks s)
   in
@@ -209,6 +235,8 @@ let assignments (body : A.stmt list) name =
     | A.With (items, _) ->
       List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + inner ()
     | A.Try (_, hs, _, _) -> inner () + List.length (List.filter (fun (h : A.handler) -> h.hname = Some name) hs)
+    | A.Match (_, cases) ->
+      inner () + List.length (List.filter (fun (c : A.match_case) -> List.mem name (pattern_names c.pattern)) cases)
     | _ -> 0
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
@@ -231,6 +259,8 @@ let binding_sites (body : A.stmt list) name =
     | A.With (items, _) ->
       List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + inner ()
     | A.Try (_, hs, _, _) -> inner () + List.length (List.filter (fun (h : A.handler) -> h.hname = Some name) hs)
+    | A.Match (_, cases) ->
+      inner () + List.length (List.filter (fun (c : A.match_case) -> List.mem name (pattern_names c.pattern)) cases)
     | _ -> inner ()
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
@@ -290,4 +320,7 @@ let rec names_in_stmt acc (s : A.stmt) =
     b x; List.iter (fun (h : A.handler) -> Option.iter e h.htype; b h.hbody) hs; b y; b z
   | A.Assert (x, y) -> e x; Option.iter e y
   | A.Expr x -> e x
+  | A.Match (x, cases) ->
+    e x;
+    List.iter (fun (c : A.match_case) -> List.iter e (pattern_exprs c.pattern); Option.iter e c.guard; b c.mbody) cases
   | _ -> ()

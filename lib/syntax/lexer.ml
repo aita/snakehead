@@ -472,13 +472,46 @@ let make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode =
     indents = [ 0 ]; at_bol = not expr_mode; toks = [];
     last_end = { pline = line; pcol = start - bol }; line_has_tokens = false }
 
-let finish st =
+let rec finish st =
   if not st.expr_mode then begin
     if st.line_has_tokens then emit_synthetic st NEWLINE;
     List.iter (fun n -> if n > 0 then emit_synthetic st DEDENT) st.indents
   end;
   emit_synthetic st EOF;
-  Array.of_list (List.rev st.toks)
+  soft_keywords (Array.of_list (List.rev st.toks))
+
+(* `match` and `case` are keywords only where they head a match statement or a case clause
+   (PEP 634's soft keywords): first in a statement, followed by something that can start an
+   expression or a pattern, with a colon later on the line outside brackets and no `=` before
+   it (`match = 1`, `match: int`, `match.x = lambda: 0` keep the names). *)
+and soft_keywords (toks : tok array) =
+  let n = Array.length toks in
+  let starts_statement i = i = 0 || (match toks.(i - 1).t with NEWLINE | INDENT | DEDENT -> true | _ -> false) in
+  let heads i =
+    i + 1 < n
+    && (match toks.(i + 1).t with
+        | COLON | EQUAL | AUGASSIGN _ | DOT | COMMA | RPAR | RSQB | RBRACE | SEMI | NEWLINE | EOF
+        | IF | ELSE | AND | OR | IN | IS | AS | COLONEQUAL | VBAR | AMPER | CIRCUMFLEX | LSHIFT | RSHIFT
+        | SLASH | DSLASH | PERCENT | AT | LESS | GREATER | LESSEQ | GREATEREQ | EQEQ | NOTEQ | ARROW -> false
+        | _ -> true)
+    &&
+    let rec scan j depth =
+      if j >= n then false
+      else
+        match toks.(j).t with
+        | NEWLINE | EOF -> false
+        | LPAR | LSQB | LBRACE -> scan (j + 1) (depth + 1)
+        | RPAR | RSQB | RBRACE -> scan (j + 1) (max 0 (depth - 1))
+        | COLON when depth = 0 -> true
+        | (EQUAL | AUGASSIGN _) when depth = 0 -> false
+        | _ -> scan (j + 1) depth in
+    scan (i + 1) 0
+  in
+  Array.mapi (fun i (tk : tok) ->
+      match tk.t with
+      | NAME "match" when starts_statement i && heads i -> { tk with t = MATCH }
+      | NAME "case" when starts_statement i && heads i -> { tk with t = CASE }
+      | _ -> tk) toks
 
 (* A source encoding other than UTF-8 (PEP 263) is not supported. *)
 let check_coding src =

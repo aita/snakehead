@@ -68,6 +68,19 @@ module Hidden = struct
   (* the parameter of the lambda key=len (key=str.lower...) stands for *)
   let key = "_key"
 
+  (* a match statement's subject, evaluated once (an element [k] of a tuple written out) *)
+  let subject (loc : A.loc) = Printf.sprintf "_subject_%d_%d" loc.line loc.col
+
+  let subject_item k (loc : A.loc) = Printf.sprintf "_subject%d_%d_%d" k loc.line loc.col
+
+  (* a part of the subject a pattern tests further (a field, an element, a value), named after
+     what it is *)
+  let part what (loc : A.loc) = Printf.sprintf "_%s_%d_%d" what loc.line loc.col
+
+  (* whether a case of the match statement at [loc] has matched (where a later case cannot be
+     an `elif`: one with a guard, or one whose pattern takes parts out first) *)
+  let matched (loc : A.loc) = Printf.sprintf "_matched_%d_%d" loc.line loc.col
+
   (* a comprehension's own variable [name] in C++: one per comprehension *)
   let scoped_cpp name (loc : A.loc) = Printf.sprintf "%s_%d_%d" (Names.cpp name) loc.line loc.col
 end
@@ -148,6 +161,11 @@ type module_ctx = {
 }
 
 let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8; lifted = [] }
+
+(* The narrowing of a match statement's subject where no case before has matched (`if not
+   matched:`, a test the checker made, found by identity): the members the earlier cases took
+   in full are gone, as mypy narrows it. *)
+let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
 
 let reset_module () =
   mctx.closures <- [];

@@ -190,35 +190,38 @@ type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
 let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
-  let occ : (int, (var * int list) list) Hashtbl.t = Hashtbl.create 32 in
+  let occ : (int, (var * (int * int) list) list) Hashtbl.t = Hashtbl.create 32 in
   let stmts : (int, stmt) Hashtbl.t = Hashtbl.create 64 in
   let vars : (int, var) Hashtbl.t = Hashtbl.create 32 in
   let is_param v = List.exists (fun p -> p.vid = v.vid) params in
-  (* paths: statement ids from the outermost statement to the one that mentions the variable *)
-  let rec walk path (b : stmt list) =
+  (* paths: from the outermost statement to the one that mentions the variable, each statement's
+     id with the place of its block in the statement holding it (an if's body or its else) *)
+  let rec walk path bi (b : stmt list) =
     List.iter (fun (s : stmt) ->
         Hashtbl.replace stmts s.id s;
-        let p = path @ [ s.id ] in
+        let p = path @ [ (s.id, bi) ] in
         List.iter (fun v ->
             if not (is_param v) then begin
               Hashtbl.replace vars v.vid v;
               Hashtbl.replace occ v.vid ((v, p) :: Option.value (Hashtbl.find_opt occ v.vid) ~default:[])
             end) (own_vars s);
-        List.iter (walk p) (blocks_of s)) b
+        List.iteri (walk p) (blocks_of s)) b
   in
-  walk [] body;
+  walk [] 0 body;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
-      (* the deepest statement all paths share, or the first sibling where they part *)
+      (* the deepest statement all paths share, or the first sibling where they part; where they
+         part into different blocks of one statement (an if's body and its else), that statement *)
       let rec go k =
         let at_k = List.map (fun p -> List.nth_opt p k) paths in
-        if List.exists Option.is_none at_k then (List.nth (List.hd paths) (k - 1), false)
+        if List.exists Option.is_none at_k then (fst (List.nth (List.hd paths) (k - 1)), false)
         else
-          let ids = List.map Option.get at_k in
-          if List.for_all (( = ) (List.hd ids)) ids then go (k + 1)
-          else (List.fold_left min max_int ids, true)
+          let es = List.map Option.get at_k in
+          if List.for_all (( = ) (List.hd es)) es then go (k + 1)
+          else if List.for_all (fun (_, bi) -> bi = snd (List.hd es)) es then (List.fold_left min max_int (List.map fst es), true)
+          else (fst (List.nth (List.hd paths) (k - 1)), true)
       in
       (* [parted]: later siblings use it too, so a loop header or a with statement,
          whose scope ends with it, cannot declare it; an assignment still can *)
@@ -235,11 +238,11 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
       Hashtbl.replace decisions vid decision;
       (* a range() counter: only ever the target of range() loops, used only inside them *)
       let in_own_loop p =
-        List.exists (fun id -> match (Hashtbl.find stmts id).s with ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p
+        List.exists (fun (id, _) -> match (Hashtbl.find stmts id).s with ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p
       in
       let written_elsewhere =
         List.exists (fun p ->
-            let last = Hashtbl.find stmts (List.nth p (List.length p - 1)) in
+            let last = Hashtbl.find stmts (fst (List.nth p (List.length p - 1))) in
             match last.s with
             | Assign (v', _) | AugLocal (v', _, _) -> v'.vid = vid
             | Unpack (vs, _) -> List.exists (fun (x : var) -> x.vid = vid) vs
@@ -250,7 +253,7 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
       (* range() loops over the same name, one inside the other, share one Python variable *)
       let nested_same =
         List.exists (fun p ->
-            List.length (List.filter (fun id -> match (Hashtbl.find stmts id).s with
+            List.length (List.filter (fun (id, _) -> match (Hashtbl.find stmts id).s with
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
       if raw && v.vty = TInt && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin

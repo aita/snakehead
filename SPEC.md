@@ -79,7 +79,7 @@ experimental/snakehead/
 |---|---|
 | **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs; `field()` options and factories, `InitVar`, `ClassVar` constants, `KW_ONLY`, `eq`/`order`/`unsafe_hash`/`kw_only`/`slots` on the decorator, dataclass inheritance, hashing by fields, `replace()` and `astuple()`; `asdict()` only of fields of one type, `fields()` out: COMPILER.md, Classes); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
 | Next | `dict`, `set`, `str` methods; `enum`; `Protocol`, `NamedTuple`, `TypedDict`, `Literal`, `@overload` (3.2) |
-| Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match`; fixed-width storage types; `*args` |
+| Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match` (capture, wildcard, value, class, sequence and mapping patterns, `\|`, `as` and guards, narrowing as mypy does, an if chain in C++, COMPILER.md); fixed-width storage types; `*args` |
 | Out | `eval`, `exec`, `getattr`/`setattr`/`hasattr` with computed names (constant names are supported: 6), metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
 - Standard library allowlist: `math`, `random` (CPython's MT19937 and its algorithms, so seeded output matches), `dataclasses`, `enum`, `typing`, `abc`, `time.perf_counter`, `sys.argv`, `sys.exit`.
@@ -532,7 +532,7 @@ defines a task as `{resume, destroy, state}` plus the wait it returned. holds th
 - **Step 1:** front end and checker (`snakehead check`), rejects, parser differential tests.
 - **Step 2:** HIR, effects, error lowering, generators, emission for the first slice; `libsnakehead` with the collector; the corpus green on every target.
 - **Step 3:** `dict`, `set`, `str`, `enum`, the `@realtime` claim.
-- **Step 4:** written unions, generics, closures, fixed-width storage.
+- **Step 4:** written unions, generics, closures, fixed-width storage, `match`.
 - **Then (the engine's 0.3):** the engine binding (section 9) and the web and Android exports.
 - **Later:** the register VM, its verifier and the mod SDK (section 9.1).
 

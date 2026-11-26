@@ -177,6 +177,8 @@ let rec scope_names (body : A.stmt list) : string list * string list =
         | A.Raise (a, b) -> (opt w a @ opt w b, [])
         | A.Assert (a, b) -> (w a @ opt w b, [])
         | A.Global ns -> ([], ns)
+        | A.Match (x, cases) ->
+          (w x @ List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern @ opt w c.guard) cases, [])
         | A.Return None | A.Import _ | A.ImportFrom _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue -> ([], []) in
       let inner = List.map scope_names (W.blocks s) in
       (fst own @ List.concat_map fst inner, snd own @ List.concat_map snd inner)) body in
@@ -602,6 +604,18 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
     | A.Try (x, hs, y, z) -> A.Try (b x, List.map (fun (h : A.handler) -> { h with htype = Option.map r h.htype; hbody = b h.hbody }) hs, b y, b z)
     | A.Assert (x, y) -> A.Assert (r x, Option.map r y)
     | A.Expr x -> A.Expr (r x)
+    | A.Match (x, cases) ->
+      let rec rp (p : A.pattern) : A.pattern =
+        let d = match p.p with
+          | A.MatchValue e -> A.MatchValue (r e)
+          | (A.MatchSingleton _ | A.MatchStar _) as d -> d
+          | A.MatchSequence ps -> A.MatchSequence (List.map rp ps)
+          | A.MatchOr ps -> A.MatchOr (List.map rp ps)
+          | A.MatchMapping (ks, ps, rest) -> A.MatchMapping (List.map r ks, List.map rp ps, rest)
+          | A.MatchClass (c, ps, kws, kps) -> A.MatchClass (r c, List.map rp ps, kws, List.map rp kps)
+          | A.MatchAs (q, n) -> A.MatchAs (Option.map rp q, n) in
+        { p with p = d } in
+      A.Match (r x, List.map (fun (c : A.match_case) -> { A.pattern = rp c.pattern; guard = Option.map r c.guard; mbody = b c.mbody }) cases)
     | (A.Import _ | A.ImportFrom _ | A.Global _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue) as d -> d
   in
   { s with s = d }

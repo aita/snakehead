@@ -1,0 +1,16 @@
+Box.__init__: realtime
+http: not realtime: line 49 allocates a str
+color_name: realtime
+warm: realtime
+where: not realtime: line 77 allocates a str
+shape: not realtime: line 91 allocates a str
+flag: realtime
+value: may fault; not realtime: line 123 allocates a str
+command: may fault; not realtime: line 139 allocates a str
+pair: not realtime: line 157 allocates a str
+nested: may fault; not realtime: line 166 allocates a list
+grid: realtime
+settings: may fault; not realtime: line 192 allocates a dict
+maybe: may fault; realtime
+rows: not realtime: line 211 allocates a list
+main: may fault; not realtime: line 225 allocates a list

@@ -157,6 +157,23 @@ let rec stmt (s : stmt) =
   | Pass -> n "Pass" []
   | Break -> n "Break" []
   | Continue -> n "Continue" []
+  | Match (subject, cases) -> n "Match" [ ("subject", expr subject); ("cases", list match_case cases) ]
+
+and match_case (c : match_case) =
+  node "match_case" "" [ ("pattern", pattern c.pattern); ("guard", opt expr c.guard); ("body", list stmt c.mbody) ]
+
+and pattern (p : pattern) =
+  let n name fields = node name (loc_text p.ploc) fields in
+  match p.p with
+  | MatchValue e -> n "MatchValue" [ ("value", expr e) ]
+  | MatchSingleton c -> n "MatchSingleton" [ ("value", constant c) ]
+  | MatchSequence ps -> n "MatchSequence" [ ("patterns", list pattern ps) ]
+  | MatchMapping (ks, ps, rest) -> n "MatchMapping" [ ("keys", list expr ks); ("patterns", list pattern ps); ("rest", str_opt rest) ]
+  | MatchClass (c, ps, kws, kps) ->
+    n "MatchClass" [ ("cls", expr c); ("patterns", list pattern ps); ("kwd_attrs", list text kws); ("kwd_patterns", list pattern kps) ]
+  | MatchStar name -> n "MatchStar" [ ("name", str_opt name) ]
+  | MatchAs (q, name) -> n "MatchAs" [ ("pattern", opt pattern q); ("name", str_opt name) ]
+  | MatchOr ps -> n "MatchOr" [ ("patterns", list pattern ps) ]
 
 and withitem (w : withitem) =
   node "withitem" "" [ ("context_expr", expr w.context_expr); ("optional_vars", opt expr w.optional_vars) ]

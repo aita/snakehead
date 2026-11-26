@@ -68,6 +68,32 @@ let python_builtin_exceptions =
 (* `x in flags`, found inside check_compare's `in` case *)
 exception Flag_in of expr
 
+(* -- match statements: the syntax they are checked as ------------------------------ *)
+
+(* A step of a case's pattern, in order: a test of the subject, or a statement naming a part of
+   it, true for a capture (bound only once every test passed) and false for a hidden local that
+   later tests read. *)
+type mstep = MTest of A.expr | MLet of A.stmt * bool
+
+let a_name n (l : A.loc) = A.mk (A.Name n) l
+let a_call f args (l : A.loc) = A.mk (A.Call (a_name f l, args, [])) l
+let a_cmp a op b (l : A.loc) = A.mk (A.Compare (a, [ op ], [ b ])) l
+let a_int k (l : A.loc) = A.mk (A.Constant (A.Int (string_of_int k))) l
+let a_assign n v (l : A.loc) = { A.s = A.Assign ([ a_name n l ], v); sloc = l }
+let a_if c b o (l : A.loc) = { A.s = A.If (c, b, o); sloc = l }
+
+let a_and xs (l : A.loc) = match xs with [ x ] -> x | _ -> A.mk (A.BoolOp (A.And, xs)) l
+let a_or xs (l : A.loc) = match xs with [ x ] -> x | _ -> A.mk (A.BoolOp (A.Or, xs)) l
+
+(* Whether a pattern always matches a value of its subject's type (once its class tests pass):
+   captures and wildcards. *)
+let rec irrefutable (p : A.pattern) =
+  match p.p with
+  | A.MatchAs (None, _) -> true
+  | A.MatchAs (Some q, _) -> irrefutable q
+  | A.MatchOr qs -> List.exists irrefutable qs
+  | _ -> false
+
 (* the Enum a name refers to: `Color` in len(Color) and `for c in Color` *)
 let enum_named fs (e : A.expr) =
   match e.desc with
@@ -2611,6 +2637,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
   | A.Try (body, handlers, orelse, final) -> check_try fs loc body handlers orelse final
   | A.With (items, body) -> check_with fs loc items body
   | A.Assert (test, msg) -> check_assert fs loc test msg
+  | A.Match (subject, cases) -> check_match fs loc subject cases
   | A.Global _ -> error loc "global in functions is not supported"
   | A.Nonlocal names ->
     (* taken when the nested function's scope was made *)
@@ -2819,6 +2846,7 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let one s = [ mk_stmt s loc ] in
   let c = check_cond fs test in
   let then_n, else_n = narrowings fs c in
+  let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> n @ then_n | None -> then_n in
   let saved = fs.narrowed in
   fs.narrowed <- then_n @ saved;
   let b = check_block fs body in
@@ -3058,6 +3086,475 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
   nest items
 
 (* assert: a failed one is a fault (AssertionError); the message is made only then *)
+(* -- match statements (PEP 634) ---------------------------------------------------- *)
+
+(* A match statement, checked as the if statements it is: the subject evaluated once (into a
+   hidden local, unless it is a local already, which then narrows as mypy narrows it), then each
+   case's tests in turn. Cases made of tests alone (their captures bound after the tests pass)
+   are an if/elif chain; a case with a guard and captures, or whose pattern takes a part of the
+   subject out before testing it further, sets a flag that the later cases test instead (CPython
+   binds the captures before it runs the guard). *)
+and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
+  let captured = List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern) cases in
+  let ncases = List.length cases in
+  (* CPython rejects these when it compiles the statement *)
+  List.iteri (fun i (c : A.match_case) ->
+      if i < ncases - 1 && c.guard = None && irrefutable c.pattern then
+        error c.pattern.ploc "this pattern makes the cases after it unreachable";
+      let rec bound (p : A.pattern) = match p.p with
+        | A.MatchOr (q :: _) -> bound q   (* every alternative binds the same names *)
+        | A.MatchAs (Some q, n) -> bound q @ Option.to_list n
+        | A.MatchSequence ps -> List.concat_map bound ps
+        | A.MatchClass (_, ps, _, kps) -> List.concat_map bound (ps @ kps)
+        | A.MatchMapping (_, ps, rest) -> List.concat_map bound ps @ Option.to_list rest
+        | _ -> W.pattern_names p in
+      let names = bound c.pattern in
+      List.iter (fun n -> if List.length (List.filter (( = ) n) names) > 1 then
+                    error c.pattern.ploc "the pattern binds %s twice" n) names) cases;
+  (* a name of the module for a union's member, for the isinstance() test of it *)
+  let global_name pred (l : A.loc) what =
+    let ks = Hashtbl.fold (fun k g acc -> if pred g && global_of fs k <> None then k :: acc else acc) fs.menv.globals [] in
+    match List.sort compare ks with k :: _ -> a_name k l | [] -> error l "%s has no name in this module" what in
+  let type_expr (m : ty) (l : A.loc) =
+    match m with
+    | TInt -> a_name "int" l | TFloat -> a_name "float" l | TBool -> a_name "bool" l | TStr -> a_name "str" l
+    | TList _ -> a_name "list" l | TDict _ -> a_name "dict" l | TTuple _ -> a_name "tuple" l | TSet _ -> a_name "set" l
+    | TClass c -> global_name (function GClass d -> d == c | _ -> false) l c.cname
+    | TEnum en -> global_name (function GEnum e -> e == en | _ -> false) l en.ename
+    | t -> error l "a pattern testing for a %s is not supported" (ty_name t) in
+  let none (l : A.loc) = A.mk (A.Constant A.None_) l in
+  let isinstance path t (l : A.loc) = a_call "isinstance" [ path; t ] l in
+  (* -- the subject *)
+  let simple n = lookup_local fs n <> None && not (List.mem n captured) in
+  let tuple_elems : (string, string list) Hashtbl.t = Hashtbl.create 4 in
+  let rec top_sequence (p : A.pattern) =
+    match p.p with
+    | A.MatchSequence _ | A.MatchAs (None, None) -> true
+    | A.MatchOr qs -> List.for_all top_sequence qs
+    | _ -> false in
+  let starred (e : A.expr) = match e.desc with A.Starred _ -> true | _ -> false in
+  let pre, subj =
+    match subject.desc with
+    | A.Name n when simple n -> ([], n)
+    | A.Tuple elts when elts <> [] && not (List.exists starred elts) ->
+      (* match a, b: each element once, matched by the sequence patterns element by element *)
+      let pre, names = List.split (List.mapi (fun k (e : A.expr) ->
+          match e.desc with
+          | A.Name n when simple n -> ([], n)
+          | _ -> let t = Hidden.subject_item k loc in ([ a_assign t e loc ], t)) elts) in
+      let whole = Hidden.subject loc in
+      Hashtbl.replace tuple_elems whole names;
+      let need_whole = not (List.for_all (fun (c : A.match_case) -> top_sequence c.pattern) cases) in
+      (List.concat pre
+       @ (if need_whole then [ a_assign whole (A.mk (A.Tuple (List.map (fun n -> a_name n subject.loc) names)) subject.loc) loc ] else []),
+       whole)
+    | _ -> let t = Hidden.subject loc in ([ a_assign t subject loc ], t) in
+  let pre = check_block fs pre in
+  let type_of n = (check_expr fs (a_name n subject.loc)).ty in
+  let ty = match Hashtbl.find_opt tuple_elems subj with
+    | Some names -> TTuple (List.map type_of names)
+    | None -> type_of subj in
+  (* a tuple's elements, taken out once where a case matches them one by one *)
+  let pre = match ty with
+    | TTuple ts when not (Hashtbl.mem tuple_elems subj)
+                  && List.exists (fun (c : A.match_case) -> match c.pattern.p with A.MatchSequence _ -> true | _ -> false) cases ->
+      let names = List.mapi (fun k _ -> Hidden.subject_item k loc) ts in
+      Hashtbl.replace tuple_elems subj names;
+      pre @ check_stmt fs { A.s = A.Assign ([ A.mk (A.Tuple (List.map (fun n -> a_name n loc) names)) loc ], a_name subj loc); sloc = loc }
+    | _ -> pre in
+  (* -- a pattern's steps, for a part of the subject ([path]) of type [ty] *)
+  let rec compile (path : A.expr) (ty : ty) (p : A.pattern) : mstep list =
+    let l = p.ploc in
+    match p.p with
+    | A.MatchAs (None, None) -> []
+    | A.MatchAs (None, Some n) -> [ MLet (a_assign n path l, true) ]
+    | A.MatchAs (Some q, n) -> compile path ty q @ (match n with Some n -> [ MLet (a_assign n path l, true) ] | None -> [])
+    | A.MatchOr qs ->
+      let names q = List.sort compare (W.pattern_names q) in
+      let first = names (List.hd qs) in
+      List.iter (fun (q : A.pattern) -> if names q <> first then error q.ploc "alternative patterns bind different names") qs;
+      (* each alternative: its tests, and the value of each name it binds *)
+      let alts = List.map (fun (q : A.pattern) ->
+          let steps = compile path ty q in
+          let tests = List.filter_map (function MTest e -> Some e | MLet _ -> None) steps in
+          let binds = List.filter_map (function
+              | MTest _ -> None
+              | MLet ({ s = A.Assign ([ { desc = A.Name n; _ } ], v); _ }, true) -> Some (n, v)
+              | MLet _ ->
+                error q.ploc "an alternative of a | pattern that matches a part of the subject further (a nested class, sequence or mapping pattern, or a tuple taken apart) is not supported yet") steps in
+          (tests, binds)) qs in
+      let rec upto = function
+        | [] -> []
+        | (([], _) as a) :: _ -> [ a ]   (* an irrefutable alternative: the later ones never run *)
+        | a :: rest -> a :: upto rest in
+      let alts = upto alts in
+      let test = if List.exists (fun (ts, _) -> ts = []) alts then [] else [ MTest (a_or (List.map (fun (ts, _) -> a_and ts l) alts) l) ] in
+      (* a name takes its value from the first alternative that matched (its tests again: they
+         are pure) *)
+      let value n =
+        let rec chain = function
+          | [] -> assert false
+          | [ (_, bs) ] -> List.assoc n bs
+          | (ts, bs) :: rest -> A.mk (A.IfExp (a_and ts l, List.assoc n bs, chain rest)) l in
+        chain alts in
+      test @ List.map (fun n -> MLet (a_assign n (value n) l, true)) first
+    | A.MatchValue e -> value_test path ty e l
+    | A.MatchSingleton c -> singleton_test path ty c l
+    | A.MatchClass (ce, ps, kws, kps) -> class_pattern path ty ce ps kws kps l
+    | A.MatchSequence ps -> sequence_pattern path ty ps l
+    | A.MatchMapping (ks, ps, rest) -> mapping_pattern path ty ks ps rest l
+    | A.MatchStar _ -> error l "a starred name is only allowed in a sequence pattern"
+  (* a pattern of a part of the subject: tested on a hidden local holding that part where the
+     tests need a local (to narrow it) *)
+  and sub (path : A.expr) ty (q : A.pattern) what =
+    let rec needs (q : A.pattern) =
+      match q.p with
+      | A.MatchAs (None, _) | A.MatchStar _ -> false
+      | A.MatchAs (Some q, _) -> needs q
+      | A.MatchOr qs -> List.exists needs qs
+      | A.MatchValue _ | A.MatchSingleton _ -> (match ty with TUnion _ | TOptional _ -> true | _ -> false)
+      | A.MatchClass _ | A.MatchSequence _ | A.MatchMapping _ -> true in
+    match path.desc with
+    | A.Name _ -> compile path ty q
+    | _ when not (needs q) -> compile path ty q
+    | _ ->
+      let t = Hidden.part what q.ploc in
+      MLet (a_assign t path q.ploc, false) :: compile (a_name t q.ploc) ty q
+  and value_test path ty (e : A.expr) l =
+    let tv = (check_expr fs e).ty in
+    let eq = a_cmp path A.Eq e l in
+    match ty with
+    | TUnion ts ->
+      let ms = List.filter (fun m -> equal_ty m tv || (m = TFloat && tv = TInt) || (m = TInt && tv = TFloat)) ts in
+      if ms = [] then error l "this value (a %s) never matches a %s" (ty_name tv) (ty_name ty);
+      [ MTest (a_or (List.map (fun m -> a_and [ isinstance path (type_expr m l) l; eq ] l) ms) l) ]
+    | TOptional _ -> [ MTest (a_and [ a_cmp path A.IsNot (none l) l; eq ] l) ]
+    | _ -> [ MTest eq ]
+  and singleton_test path ty (c : A.constant) l =
+    match c with
+    | A.None_ -> (
+      match ty with
+      | TOptional _ -> [ MTest (a_cmp path A.Is (none l) l) ]
+      | TUnion ts when List.exists (( = ) TNone) ts -> [ MTest (a_cmp path A.Is (none l) l) ]
+      | TNone -> []
+      | TAny -> [ MTest (a_cmp path A.Is (none l) l) ]
+      | t -> error l "None never matches a %s" (ty_name t))
+    | A.Bool b -> (
+      (* by identity: only a bool is True or False *)
+      let test = if b then path else A.mk (A.UnaryOp (A.Not, path)) l in
+      match ty with
+      | TBool -> [ MTest test ]
+      | TUnion ts when List.exists (( = ) TBool) ts -> [ MTest (a_and [ isinstance path (a_name "bool" l) l; test ] l) ]
+      | TAny -> [ MTest (a_and [ isinstance path (a_name "bool" l) l; test ] l) ]
+      | t -> error l "%s matches only a bool, never a %s" (if b then "True" else "False") (ty_name t))
+    | _ -> error l "this literal pattern is not supported"
+  and class_pattern path ty (ce : A.expr) ps kws kps l =
+    let n = match ce.desc with A.Name n -> n | _ -> error ce.loc "a class pattern names a class" in
+    let builtin_types = [ "int"; "float"; "str"; "bool"; "list"; "dict"; "tuple"; "set" ] in
+    let matches_builtin m =
+      match (n, m) with
+      | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
+      | "tuple", TTuple _ | "set", TSet _ -> true
+      | _ -> false in
+    let self_sub ty' =
+      (* int(x), Color(c): the one positional pattern matches the subject itself *)
+      if kws <> [] then error l "%s() takes no keyword sub-patterns" n;
+      match ps with
+      | [] -> []
+      | [ q ] -> compile path ty' q
+      | _ -> error l "%s() accepts one positional sub-pattern" n in
+    match global_of fs n with
+    | None when List.mem n builtin_types && builtin_name fs n ->
+      let tests, ty' =
+        match ty with
+        | TUnion ts -> (
+          match List.filter matches_builtin ts with
+          | [ m ] -> ([ MTest (isinstance path ce l) ], m)
+          | [] -> error l "%s() never matches a %s" n (ty_name ty)
+          | _ -> error l "%s() of a %s, which has several such members, is not supported" n (ty_name ty))
+        | t when matches_builtin t -> ([], t)
+        | TAny -> (
+          (* the box's tag, as isinstance tests it (an int pattern matches a bool too) *)
+          match n with
+          | "int" -> ([ MTest (isinstance path ce l) ], TInt)
+          | "float" -> ([ MTest (isinstance path ce l) ], TFloat)
+          | "bool" -> ([ MTest (isinstance path ce l) ], TBool)
+          | "str" -> ([ MTest (isinstance path ce l) ], TStr)
+          | "list" -> ([ MTest (isinstance path ce l) ], TList TAny)
+          | "dict" -> ([ MTest (isinstance path ce l) ], TDict (TStr, TAny))
+          | _ -> error l "%s() of an Any is not supported (an Any holds no %s)" n n)
+        | t -> error l "%s() never matches a %s" n (ty_name t) in
+      tests @ self_sub ty'
+    | Some (GEnum en) ->
+      let tests, ty' =
+        match ty with
+        | TEnum e' when e' == en -> ([], ty)
+        | TUnion ts when List.exists (function TEnum e' -> e' == en | _ -> false) ts -> ([ MTest (isinstance path ce l) ], TEnum en)
+        | t -> error l "%s() never matches a %s" n (ty_name t) in
+      tests @ self_sub ty'
+    | Some (GClass d) ->
+      let tests, c =
+        match ty with
+        | TClass c when subclass (generic_of c) d -> ([], c)
+        | TOptional (TClass c) when subclass (generic_of c) d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
+        | (TClass c | TOptional (TClass c)) when subclass d (generic_of c) -> ([ MTest (isinstance path ce l) ], d)
+        | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
+        | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
+        | t -> error l "%s() never matches a %s" n (ty_name t) in
+      ensure_fields fs.menv c ~reader:fs;
+      (* a dataclass's __match_args__: its fields, its bases' first; a NamedTuple's: its fields *)
+      let rec dc_fields (k : cls) =
+        (match k.base with Some b when b.dataclass -> dc_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) (generic_of k).fields in
+      let positional =
+        match ps with
+        | [] -> []
+        | _ when not d.dataclass && not (is_namedtuple d) ->
+          error l "%s has no __match_args__ (only a dataclass or a NamedTuple has one here): match its fields by keyword, %s(name=...)" d.cname d.cname
+        | _ ->
+          let names = dc_fields d in
+          let k = List.length names in
+          if List.length ps > k then
+            error l "%s() accepts %d positional sub-pattern%s (its __match_args__)" d.cname k (if k = 1 then "" else "s");
+          List.mapi (fun i q -> (List.nth names i, q)) ps in
+      let attrs = positional @ List.combine kws kps in
+      let rec dup = function
+        | [] -> ()
+        | (a, _) :: rest ->
+          (match List.assoc_opt a rest with
+           | Some (q : A.pattern) -> error q.ploc "%s() matches the attribute %s twice" d.cname a
+           | None -> ());
+          dup rest in
+      dup attrs;
+      tests
+      @ List.concat_map (fun (a, (q : A.pattern)) ->
+          match find_field c a with
+          | Some f -> sub (A.mk (A.Attribute (path, a)) q.ploc) (member_ty c f.fty) q a
+          | None -> error q.ploc "%s has no field %s (a class pattern matches fields)" c.cname a) attrs
+    | Some _ -> error ce.loc "%s is not a class" n
+    | None -> error ce.loc "unknown class %s" n
+  and sequence_pattern path ty ps l =
+    let indexed = List.mapi (fun i q -> (i, q)) ps in
+    let star = List.filter_map (fun (i, (q : A.pattern)) -> match q.p with A.MatchStar nm -> Some (i, nm) | _ -> None) indexed in
+    if List.length star > 1 then error l "a sequence pattern has one starred name at most";
+    let n = List.length ps in
+    let k = match star with [ (k, _) ] -> k | _ -> n in
+    let tests, ty' =
+      match ty with
+      | TList _ | TTuple _ -> ([], ty)
+      | TUnion ts -> (
+        match List.filter (function TList _ | TTuple _ -> true | _ -> false) ts with
+        | [ m ] -> ([ MTest (isinstance path (type_expr m l) l) ], m)
+        | [] -> error l "a sequence pattern never matches a %s" (ty_name ty)
+        | _ -> error l "a sequence pattern on a %s, which has several list or tuple members, is not supported" (ty_name ty))
+      | TStr -> error l "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
+      | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
+    let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in
+    match ty' with
+    | TList t ->
+      let len = a_call "len" [ path ] l in
+      let size = if star = [] then a_cmp len A.Eq (a_int n l) l else a_cmp len A.GtE (a_int (n - 1) l) l in
+      tests @ (if n = 1 && star <> [] then [] else [ MTest size ])   (* [*rest]: any list *)
+      @ List.concat_map (fun (i, (q : A.pattern)) ->
+          if i < k then sub (index i) t q "item"
+          else if i > k then sub (index (i - n)) t q "item"
+          else
+            match q.p with
+            | A.MatchStar (Some name) ->
+              let after = n - 1 - k in
+              let stop = if after = 0 then None else Some (A.mk (A.UnaryOp (A.USub, a_int after l)) l) in
+              [ MLet (a_assign name (A.mk (A.Subscript (path, A.mk (A.Slice (Some (a_int k l), stop, None)) l)) l) q.ploc, true) ]
+            | _ -> []) indexed
+    | TTuple ts ->
+      let m = List.length ts in
+      if (star = [] && m <> n) || (star <> [] && m < n - 1) then
+        error l "a sequence pattern of %d element%s never matches a %s" (if star = [] then n else n - 1)
+          (if n = 1 then "" else "s") (ty_name ty');
+      (* the element of pattern [i] *)
+      let pos i = if i < k then i else m - (n - i) in
+      let plain_captures = star = [] && List.for_all (fun (q : A.pattern) -> match q.p with A.MatchAs (None, _) -> true | _ -> false) ps in
+      (match path.desc with
+       | A.Name s when Hashtbl.mem tuple_elems s ->
+         let names = Hashtbl.find tuple_elems s in
+         tests @ elements names ts indexed k star pos l
+       | _ when plain_captures ->
+         (* case (x, y): unpacked into the captures *)
+         let names = List.map (fun (q : A.pattern) -> match q.p with A.MatchAs (None, Some x) -> x | _ -> Hidden.part "_" q.ploc) ps in
+         tests @ [ MLet ({ A.s = A.Assign ([ A.mk (A.Tuple (List.map (fun x -> a_name x l) names)) l ], path); sloc = l }, true) ]
+       | _ ->
+         let names = List.init m (fun i -> Hidden.part ("item" ^ string_of_int i) l) in
+         tests
+         @ [ MLet ({ A.s = A.Assign ([ A.mk (A.Tuple (List.map (fun x -> a_name x l) names)) l ], path); sloc = l }, false) ]
+         @ elements names ts indexed k star pos l)
+    | _ -> assert false
+  (* the patterns of a tuple's elements, held by locals [names] *)
+  and elements names ts indexed k star pos l =
+    let m = List.length ts in
+    let n = List.length indexed in
+    List.concat_map (fun (i, (q : A.pattern)) ->
+        if i <> k || star = [] then compile (a_name (List.nth names (pos i)) l) (List.nth ts (pos i)) q
+        else
+          match q.p with
+          | A.MatchStar (Some name) -> (
+            let taken = List.init (m - (n - 1)) (fun j -> k + j) in
+            match List.map (List.nth ts) taken with
+            | [] -> error q.ploc "a starred name that takes no element of a tuple is not supported (its list has no element type)"
+            | t0 :: rest ->
+              if not (List.for_all (equal_ty t0) rest) then
+                error q.ploc "a starred name over tuple elements of different types is not supported";
+              [ MLet (a_assign name (A.mk (A.List (List.map (fun j -> a_name (List.nth names j) l) taken)) l) q.ploc, true) ])
+          | _ -> []) indexed
+  and mapping_pattern path ty ks ps rest l =
+    let tests, ty' =
+      match ty with
+      | TDict _ -> ([], ty)
+      | TUnion ts -> (
+        match List.filter (function TDict _ -> true | _ -> false) ts with
+        | [ m ] -> ([ MTest (isinstance path (a_name "dict" l) l) ], m)
+        | [] -> error l "a mapping pattern never matches a %s" (ty_name ty)
+        | _ -> error l "a mapping pattern on a %s, which has several dict members, is not supported" (ty_name ty))
+      | t -> error l "a mapping pattern matches a dict, never a %s" (ty_name t) in
+    let vt = match ty' with TDict (_, v) -> v | _ -> assert false in
+    let rec dup = function
+      | [] -> ()
+      | (k : A.expr) :: rest ->
+        (match k.desc with
+         | A.Constant c when List.exists (fun (k' : A.expr) -> k'.desc = A.Constant c) rest ->
+           error k.loc "the mapping pattern has this key twice"
+         | _ -> ());
+        dup rest in
+    dup ks;
+    tests
+    @ List.map (fun k -> MTest (a_cmp k A.In path l)) ks
+    @ List.concat (List.map2 (fun (k : A.expr) (q : A.pattern) -> sub (A.mk (A.Subscript (path, k)) q.ploc) vt q "value") ks ps)
+    @ (match rest with
+       | None -> []
+       | Some r ->
+         (* **rest: the other items, in order *)
+         let kn = a_name "_key" l and vn = a_name "_value" l in
+         let cond = List.map (fun k -> a_cmp kn A.NotEq k l) ks in
+         let items = A.mk (A.Call (A.mk (A.Attribute (path, "items")) l, [], [])) l in
+         let gen = { A.target = A.mk (A.Tuple [ kn; vn ]) l; iter = items; ifs = (if cond = [] then [] else [ a_and cond l ]) } in
+         [ MLet (a_assign r (A.mk (A.DictComp (kn, vn, [ gen ])) l) l, true) ])
+  in
+  (* -- the cases *)
+  let compiled =
+    List.map (fun (c : A.match_case) ->
+        let steps = compile (a_name subj c.pattern.ploc) ty c.pattern in
+        let caps = List.filter_map (function MLet (s, true) -> Some s | _ -> None) steps in
+        let rest = List.filter (function MLet (_, true) -> false | _ -> true) steps in
+        (c, rest, caps)) cases in
+  let tests_of rest = List.filter_map (function MTest e -> Some e | MLet _ -> None) rest in
+  let lets_of rest = List.filter_map (function MLet (s, _) -> Some s | MTest _ -> None) rest in
+  let flat ((c : A.match_case), rest, caps) =
+    let rec let_then_test seen = function
+      | [] -> false
+      | MLet _ :: r -> let_then_test true r
+      | MTest _ :: r -> seen || let_then_test seen r in
+    (not (let_then_test false rest)) && (c.guard = None || caps = []) in
+  (* the last case of a match that covers every value of the subject's type (every member of an
+     Enum or a union, True and False) is its `else`: it can be no other way, as mypy finds *)
+  let atoms =
+    match ty with
+    | TEnum en when not (is_flag en) -> Some (List.map (fun (m, _) -> "." ^ m) en.members)
+    | TBool -> Some [ "True"; "False" ]
+    | TUnion ts -> Some (List.map ty_name ts)
+    | TOptional t -> Some [ ty_name t; "None" ]
+    | _ -> None in
+  let rec covers (p : A.pattern) =
+    match (p.p, atoms) with
+    | _, None -> []
+    | A.MatchAs (None, _), Some all -> all
+    | A.MatchAs (Some q, _), _ -> covers q
+    | A.MatchOr qs, _ -> List.concat_map covers qs
+    | A.MatchValue e, _ -> (
+      match ((check_expr fs e).e, ty) with
+      | EnumMember (en, i), TEnum en' when en == en' -> [ "." ^ fst (List.nth en.members i) ]
+      | _ -> [])
+    | A.MatchSingleton A.None_, _ -> [ "None" ]
+    | A.MatchSingleton (A.Bool b), _ when ty = TBool -> [ (if b then "True" else "False") ]
+    | A.MatchClass ({ desc = A.Name n; _ }, ps, _, kps), _ when List.for_all irrefutable (ps @ kps) ->
+      let members = match ty with TUnion ts -> ts | TOptional t -> [ t ] | _ -> [] in
+      List.filter_map (fun m ->
+          let hit = match (global_of fs n, m) with
+            | Some (GClass d), TClass c -> subclass (generic_of c) d
+            | Some (GEnum en), TEnum e -> en == e
+            | None, _ -> (match (n, m) with
+                | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
+                | "tuple", TTuple _ | "set", TSet _ -> builtin_name fs n
+                | _ -> false)
+            | _ -> false in
+          if hit then Some (ty_name m) else None) members
+    | _ -> [] in
+  let compiled =
+    match (atoms, List.rev compiled) with
+    | Some all, ((last : A.match_case), rest, caps) :: earlier when last.guard = None && flat (last, rest, caps) && tests_of rest <> [] ->
+      let covered = List.concat_map (fun ((c : A.match_case), _, _) -> if c.guard = None then covers c.pattern else []) earlier in
+      let mine = covers last.pattern in
+      let remaining = List.filter (fun a -> not (List.mem a covered)) all in
+      if remaining <> [] && List.for_all (fun a -> List.mem a mine) remaining then
+        List.rev ((last, List.filter (function MTest _ -> false | MLet _ -> true) rest, caps) :: earlier)
+      else List.rev ((last, rest, caps) :: earlier)
+    | _ -> compiled in
+  let matched = Hidden.matched loc in
+  let needs_flag = List.exists (fun x -> not (flat x)) compiled in
+  (* where no case of [earlier] matched: the subject without the members they took in full *)
+  let exclusion (earlier : A.match_case list) =
+    let covered = List.concat_map (fun (c : A.match_case) -> if c.guard = None then covers c.pattern else []) earlier in
+    let key = match ty with TUnion _ | TOptional _ -> narrow_key (check_expr fs (a_name subj loc)) | _ -> None in
+    match (key, ty) with
+    | Some id, (TUnion ms) ->
+      let left = List.filter (fun m -> not (List.mem (ty_name m) covered)) ms in
+      (match left with
+       | [] -> None
+       | [ m ] when m <> TNone -> Some [ (id, m) ]
+       | _ when List.length left < List.length ms -> Some [ (id, TUnion left) ]
+       | _ -> None)
+    | Some id, TOptional t when List.mem "None" covered && not (List.mem (ty_name t) covered) -> Some [ (id, t) ]
+    | _ -> None in
+  let flag_read = ref false in
+  let rec build ?(set_flag = true) earlier = function
+    | [] -> []
+    | (((c : A.match_case), rest, caps) as x) :: more when flat x ->
+      let l = c.pattern.ploc in
+      let tests = tests_of rest @ Option.to_list c.guard in
+      let body = lets_of rest @ caps @ c.mbody in
+      if tests = [] then body   (* the last case, or one only `if not matched` reaches *)
+      else [ a_if (a_and tests l) body (build ~set_flag (earlier @ [ c ]) more) l ]
+    | ((c : A.match_case), rest, caps) :: more ->
+      let l = c.pattern.ploc in
+      let success = (if set_flag then [ a_assign matched (A.mk (A.Constant (A.Bool true)) l) l ] else []) @ c.mbody in
+      let success = caps @ (match c.guard with None -> success | Some g -> [ a_if g success [] l ]) in
+      let rec nest = function
+        | [] -> success
+        | MLet (s, _) :: r -> s :: nest r
+        | (MTest _ :: _) as r ->
+          let rec take acc = function MTest e :: r -> take (e :: acc) r | r -> (List.rev acc, r) in
+          let ts, r = take [] r in
+          [ a_if (a_and ts l) (nest r) [] l ] in
+      let nothing (st : A.stmt) = match st.s with A.Pass -> true | _ -> false in
+      let later = match more with
+        | [] -> []
+        | _ when List.for_all nothing (build ~set_flag (earlier @ [ c ]) more) -> []   (* case _: pass *)
+        | _ ->
+          let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
+          (match exclusion (earlier @ [ c ]) with
+           | Some n -> match_narrowing := (cond, n) :: !match_narrowing
+           | None -> ());
+          flag_read := true;
+          [ a_if cond (build ~set_flag (earlier @ [ c ]) more) [] l ] in
+      nest rest @ later
+  in
+  let chain = build [] compiled in
+  (* no case after the one that would set it: no flag *)
+  let needs_flag = needs_flag && !flag_read in
+  let chain = if needs_flag then chain else build ~set_flag:false [] compiled in
+  let flag = if needs_flag then [ a_assign matched (A.mk (A.Constant (A.Bool false)) loc) loc ] else [] in
+  let out = pre @ check_block fs (flag @ chain) in
+  (* every case returns or raises: the C++ compiler cannot see it past `if (!matched)` *)
+  if needs_flag && not (Defassign.completes out) then
+    out @ [ mk_stmt (ExprStmt (call_rt (runtime ~level:Ordered (CFunc "snakehead::unreachable")) TNone loc [])) loc ]
+  else out
+
 and check_assert fs loc (test : A.expr) (msg : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   (* a failed assert is a fault (AssertionError); the message is made only then *)

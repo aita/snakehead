@@ -102,6 +102,23 @@ and stmt_desc =
   | Pass
   | Break
   | Continue
+  | Match of expr * match_case list
+
+and match_case = { pattern : pattern; guard : expr option; mbody : stmt list }
+
+(* A pattern of a match statement, as CPython's ast has it. *)
+and pattern = { p : pattern_desc; ploc : loc }
+
+and pattern_desc =
+  | MatchValue of expr  (** a literal (-1, "a"), or a dotted name (Color.RED) *)
+  | MatchSingleton of constant  (** None, True, False *)
+  | MatchSequence of pattern list  (** [a, b], (a, *rest) *)
+  | MatchMapping of expr list * pattern list * string option  (** {"k": p, **rest} *)
+  | MatchClass of expr * pattern list * string list * pattern list
+      (** Point(p1, x=p2): the class, the positional patterns, the keywords and their patterns *)
+  | MatchStar of string option  (** *rest, *_ *)
+  | MatchAs of pattern option * string option  (** p as name; a capture (name alone); _ (neither) *)
+  | MatchOr of pattern list
 
 and funcdef = {
   fname : string;

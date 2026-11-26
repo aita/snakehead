@@ -1460,6 +1460,17 @@ SNAKEHEAD_INLINE T* not_none(const member<T>& p)
     return not_none(static_cast<T*>(p));
 }
 
+// The end of a match statement whose every case returns (or raises), which the C++ compiler
+// cannot see: its cases after one with a guard are under `if (!matched)`.
+[[noreturn]] SNAKEHEAD_INLINE void unreachable()
+{
+#if defined(_MSC_VER) && !defined(__clang__)
+    __assume(false);
+#else
+    __builtin_unreachable();
+#endif
+}
+
 // -- TypedDict --------------------------------------------------------------------------
 // The keys a TypedDict object has, by their place in its class, in the order they were added:
 // a dict's order, which its repr shows (one deleted and added again goes last). The generated
