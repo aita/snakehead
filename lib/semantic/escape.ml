@@ -192,7 +192,7 @@ let recursive_budget = 256
 (* A field type the frame can hold: its C++ type has no destructor. *)
 let rec frame_field (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TSet _ | TFunc _ | TOptional _ | TAny -> true
+  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

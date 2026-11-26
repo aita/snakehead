@@ -442,6 +442,13 @@ private:
     }
 
 public:
+    // each element, in no order a program sees (frozenset(s) copies them)
+    template <class F>
+    void each_(F&& f) const
+    {
+        each(f);
+    }
+
     // a == b (a dataclass's field): the same elements, which compare by their keys
     friend bool operator==(const set& a, const set& b)
     {

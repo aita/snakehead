@@ -83,6 +83,7 @@ experimental/snakehead/
 | Out | `eval`, `exec`, `getattr`/`setattr`/`hasattr` with computed names (constant names are supported: 6), metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
 - Standard library allowlist: `math`, `random` (CPython's MT19937 and its algorithms, so seeded output matches), `dataclasses`, `enum`, `typing`, `abc`, `time.perf_counter`, `sys.argv`, `sys.exit`.
+- Built-in functions: besides the containers' and `print`, `len`, `sorted`, `min`, `max`, `sum`, `any`, `all`, `isinstance`, `next` and the conversions, `round`, `divmod`, `pow` (with a modulus), `hash`, `hex`, `bin`, `oct`, `format`, `issubclass` (of class names), the iterators of `iter`, `reversed`, `map` and `filter`, and `frozenset` (hashable). `hash()` gives CPython 3.14's 64-bit values (COMPILER.md, Built-in functions). **[Open]** `hash()` of a str: CPython's key is random per process, so a str's hash has no one CPython answer. Proposed (and implemented for now): the values CPython gives under `PYTHONHASHSEED=0` (SipHash-1-3 of the code points as CPython stores them, with a key of zeros), which are deterministic and equal one real CPython configuration. Alternatives: reject `hash()` of a str (and of tuples, frozensets and plain Enum members, which hash strs), or any stable hash of snakehead's own.
 - Module constants are folded from literals and constant expressions; user modules are never imported at build time.
 
 ## 4. Errors

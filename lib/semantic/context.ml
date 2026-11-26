@@ -62,6 +62,9 @@ module Hidden = struct
 
   let formatted_cpp (loc : A.loc) = Printf.sprintf "_formatted_%d_%d" loc.line loc.col
 
+  (* start of reversed(range(start, ...)) in a for loop, read twice *)
+  let start (loc : A.loc) = Printf.sprintf "_start%d_%d" loc.line loc.col
+
   (* the element of any(it) and all(it) over an iterable *)
   let elt = "_elt"
 

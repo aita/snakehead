@@ -113,7 +113,9 @@ def python_command(py_file: str) -> tuple[list[str], Path, Path]:
 
 
 # CPython finds the support package (`from snakehead import realtime`) in python/
-PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+# PYTHONHASHSEED=0: CPython's str hash with the key snakehead's hash() uses (a fixed one; CPython's
+# default is random per process)
+PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONHASHSEED": "0"}
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:

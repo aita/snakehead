@@ -23,6 +23,7 @@ type ty =
   | TCoro of ty  (** Coroutine[None, None, T]: what calling an async def gives (awaited for a T) *)
   | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
   | TSet of ty  (** set[T]: iterated only through sorted() *)
+  | TFrozenSet of ty  (** frozenset[T]: a set no method changes, hashable *)
   | TExcType  (** type[BaseException] (only in __exit__) *)
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
@@ -343,6 +344,18 @@ and bkind =
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
           (next(g, default)), "send", "throw", "close" *)
+  | Round  (** round(x) of a float: an int *)
+  | RoundDigits of ty  (** round(x, n) of an int or a float (the type) *)
+  | DivMod of ty  (** divmod(a, b) of ints or floats (the type) *)
+  | PowMod  (** pow(base, exp, mod) of ints *)
+  | Hash of ty  (** hash(x) of a value of the type *)
+  | IterOp of string
+      (** an iterator of iter(), reversed(), map() and filter(): "iter" (of a list), "reversed"
+          (of a list), "map" (the function, then the sources), "filter" (the function, then
+          the source), "filter_true" (filter(None, source)); "borrow": a source held elsewhere,
+          which closing the iterator leaves alone *)
+  | FrozenSetOf  (** frozenset(xs) of a list or a set *)
+  | RangeLast  (** the first value of reversed(range(start, stop, step)): start, stop, step *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): no allocation, the box is a value *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty
@@ -576,6 +589,7 @@ let rec ty_name = function
   | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TSet t -> "set[" ^ ty_name t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
   | TEnum e -> e.ename
@@ -620,7 +634,7 @@ let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TCoro x, TCoro y -> equal_ty x y
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
@@ -641,7 +655,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TTupleOf t | TSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -651,7 +665,7 @@ let rec mentions_var n = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TTupleOf t | TSet t | TOptional t | TIter t | TCoro t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
@@ -699,7 +713,7 @@ let nt_ordered c =
 (* The user classes a type names (their definitions), onto [acc]. *)
 let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TTupleOf t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
+  | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
   | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
   | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)

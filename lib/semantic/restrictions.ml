@@ -237,7 +237,7 @@ let private_names (m : module_) =
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
     | TEnum en -> name en.emod en.ename
-    | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TCoro t -> ty t
+    | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t | TCoro t -> ty t
     | TGen (a, b, c) -> ty a; ty b; ty c
     | TDict (a, b) -> ty a; ty b
     | TTuple ts | TUnion ts -> List.iter ty ts

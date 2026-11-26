@@ -40,7 +40,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 let rec ty_match a b =
   match (a, b) with
   | TVar _, _ | _, TVar _ -> true
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> ty_match x y
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
   | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
   | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
@@ -211,7 +211,7 @@ let meth_unsafe at (m : meth) =
 
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
-  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | _ -> None
+  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | TFrozenSet _ -> Some (site loc "allocates a frozenset") | _ -> None
 
 (* What the constructor of a dataclass allocates itself: the value of a field outside __init__
    (init=False) made by a default_factory. *)
@@ -252,7 +252,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
       (lazy (here (Some "allocates a str")))
   | Arith (_, a, b) ->
     first (subs [ a; b ]) (lazy (here (
-      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TList _ -> Some "allocates a list" | _ -> None)))
+      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TFrozenSet _ -> Some "allocates a frozenset" | TList _ -> Some "allocates a list" | _ -> None)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
@@ -346,7 +346,12 @@ let raises_and_faults (p : program) =
   let rec_m (me : meth) = Hashtbl.mem recursive (meth_key me) in
   (* the function values the program makes: their types, and what they may raise *)
   let value_sites = ref [] in
+  (* the function types map() and filter() iterators call when they are resumed *)
+  let iterator_fns = ref [] in
   let rec sites_e (x : expr) =
+    (match x.e with
+     | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
+     | _ -> ());
     (match x.e with
      | Closure f | FuncRef f | GenericRef (f, _) -> value_sites := (x.ty, fun () -> f.raises) :: !value_sites
      | BoundMethod (_, m) -> value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites
@@ -369,6 +374,8 @@ let raises_and_faults (p : program) =
   while !changed do
     changed := false;
     let gr = List.fold_left (fun acc (f : func) -> if f.generator <> None then union acc f.raises else acc) [] funcs in
+    (* resuming an iterator of map() or filter() runs its function *)
+    let gr = List.fold_left (fun acc t -> union acc (value_raises t)) gr !iterator_fns in
     if List.length gr <> List.length !any_generator_raises then (any_generator_raises := gr; changed := true);
     let before = List.map (fun (_, rs) -> List.length rs) !fn_raises in
     update_values ();

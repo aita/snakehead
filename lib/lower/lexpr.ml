@@ -483,7 +483,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, C.Un ("-", x), k)
-  | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> true | _ -> false) ->
+  | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
   | Not a ->
@@ -622,7 +622,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (pre, (match x.ty with
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
-         | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
+         | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in

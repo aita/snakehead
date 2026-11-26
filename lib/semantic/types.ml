@@ -42,6 +42,7 @@ let map_ty f = function
   | TList t -> TList (f t)
   | TTupleOf t -> TTupleOf (f t)
   | TSet t -> TSet (f t)
+  | TFrozenSet t -> TFrozenSet (f t)
   | TOptional t -> TOptional (f t)
   | TIter t -> TIter (f t)
   | TGen (y, s, r) -> TGen (f y, f s, f r)
@@ -101,10 +102,10 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | _ ->
   List.iter (fun (l, t) ->
       match t with
-      | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TTuple _ | TClass _ | TEnum _ -> ()
+      | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
-    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TTuple _ -> Some "tuple" | _ -> None in
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | _ -> None in
   List.iter (fun a ->
       List.iter (fun b ->
           if a != b then begin
@@ -179,6 +180,7 @@ let rec hashable = function
   | TInt | TFloat | TStr | TBool | TEnum _ -> true
   | TLiteral (b, _) -> hashable b
   | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) ts
+  | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
@@ -188,7 +190,7 @@ let rec hashable = function
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a tuple of those, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
+  "int, float, str, bool, an Enum, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -296,6 +298,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     let et = ann_ty menv t in
     require_hashable ~decl:true `Elt t.loc et;
     TSet et
+  | A.Subscript ({ desc = A.Name "frozenset"; _ }, t) ->
+    let et = ann_ty menv t in
+    require_hashable ~decl:true `Elt t.loc et;
+    TFrozenSet et
   | A.Subscript ({ desc = A.Name "dict"; _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
@@ -654,7 +660,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts
   | TFunc (ps, r), TFunc (ts, s) when List.length ps = List.length ts -> List.iter2 unify ps ts; unify r s

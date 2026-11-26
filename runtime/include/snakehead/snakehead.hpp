@@ -1,6 +1,7 @@
 // The Snakehead runtime: include this from generated code.
 #pragma once
 
+#include "builtins.hpp"
 #include "any.hpp"
 #include "core.hpp"
 #include "dict.hpp"

@@ -1,0 +1,639 @@
+// Built-in functions of Python's beyond the containers' methods: round, divmod, pow with a
+// modulus, hash (CPython 3.14's values on 64-bit platforms), frozenset, and the iterators of
+// iter(), reversed(), map() and filter().
+#pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <cmath>
+#include <cstdint>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <variant>
+#endif
+
+#include "core.hpp"
+#include "dict.hpp"
+#include "list.hpp"
+#include "str.hpp"
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// -- round ---------------------------------------------------------------------------------
+
+// round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
+// infinity an OverflowError, as CPython raises them.
+SNAKEHEAD_INLINE Int round_float(double x)
+{
+    if (std::isnan(x)) [[unlikely]]
+        fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+    if (std::isinf(x)) [[unlikely]]
+        fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+    // the default rounding mode rounds a half to even, as CPython's round_half_even does
+    const double r = std::nearbyint(x);
+    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+        fault_overflow();
+    return static_cast<std::int64_t>(r);
+}
+
+// The work of the functions below, out of line; the checks that fault stay inline, so that a
+// fault is located in the generated function (as every check's is).
+namespace detail {
+double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
+bool round_int_digits(std::int64_t v, std::int64_t ndigits, std::int64_t& out);   // false: beyond 64 bits
+bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t& out);   // false: no inverse
+std::int64_t hash_double(double v);   // not a nan
+}  // namespace detail
+
+// round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
+// even, on x's exact binary value), as CPython's double_round gives it; a result beyond
+// double is an OverflowError.
+SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
+{
+    const double r = detail::round_digits(x, ndigits.value());
+    if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
+        fault(FaultKind::OverflowError, "rounded value too large to represent");
+    return r;
+}
+
+// round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
+// 10 ** -ndigits, a half to even; a result beyond 64 bits is an OverflowError.
+SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits)
+{
+    std::int64_t out;
+    if (!detail::round_int_digits(n.value(), ndigits.value(), out)) [[unlikely]]
+        fault_overflow();
+    return out;
+}
+
+// -- divmod and pow ------------------------------------------------------------------------
+
+// divmod(a, b): (a // b, a % b), as CPython's int and float divmod compute them.
+SNAKEHEAD_INLINE std::pair<Int, Int> divmod_int(Int a, Int b) { return {floordiv(a, b), a % b}; }
+SNAKEHEAD_INLINE std::pair<double, double> divmod_float(double a, double b) { return {floordiv(a, b), mod(a, b)}; }
+
+// pow(base, exp, mod) of ints: base ** exp % mod without the power's size, a negative exp
+// through base's inverse modulo mod (CPython 3.8's); mod 0 and a base with no inverse are
+// ValueErrors.
+SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
+{
+    if (mod.value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
+    std::int64_t out;
+    if (!detail::pow_mod(base.value(), exp.value(), mod.value(), out)) [[unlikely]]
+        fault(FaultKind::ValueError, "base is not invertible for the given modulus");
+    return out;
+}
+
+// -- hash ----------------------------------------------------------------------------------
+
+// hash(x) as CPython 3.14 gives it on a 64-bit platform: of an int, its value modulo the
+// Mersenne prime 2 ** 61 - 1 (with its sign); of a float, the same of its exact value (so
+// hash(2.0) == hash(2)), infinities +-314159, and a nan a ValueError (CPython hashes the
+// float object's identity); of a str, SipHash-1-3 of its code points as CPython stores them
+// with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
+// process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
+// shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
+inline Int hash_int(Int v)
+{
+    const std::int64_t x = v.value();
+    const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
+    const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
+    const std::int64_t r = x < 0 ? -h : h;
+    return r == -1 ? -2 : r;
+}
+SNAKEHEAD_INLINE Int hash_float(double v)
+{
+    if (std::isnan(v)) [[unlikely]]
+        fault(FaultKind::ValueError, "hash() of a nan: CPython hashes the float object's identity");
+    return detail::hash_double(v);
+}
+Int hash_str(const str& s);
+SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
+// hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
+SNAKEHEAD_INLINE Int hash_result(Int h) { return h.value() == -1 ? Int(-2) : h; }
+
+namespace detail {
+inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
+inline std::int64_t hash_of(double v) { return hash_float(v).value(); }
+inline std::int64_t hash_of(bool v) { return v ? 1 : 0; }
+inline std::int64_t hash_of(const str& s) { return hash_str(s).value(); }
+template <class A, class B>
+std::int64_t hash_of(const std::pair<A, B>& p);
+template <class... Ts>
+std::int64_t hash_of(const std::tuple<Ts...>& t);
+
+// CPython's tuplehash (Objects/tupleobject.c): xxHash's round over the elements' hashes
+inline std::uint64_t tuple_lane(std::uint64_t acc, std::int64_t lane)
+{
+    acc += static_cast<std::uint64_t>(lane) * 14029467366897019727ULL;
+    acc = (acc << 31) | (acc >> 33);
+    return acc * 11400714785074694791ULL;
+}
+inline std::int64_t tuple_finish(std::uint64_t acc, std::uint64_t n)
+{
+    acc += n ^ (2870177450012600261ULL ^ 3527539ULL);
+    if (acc == static_cast<std::uint64_t>(-1))
+        return 1546275796;
+    return static_cast<std::int64_t>(acc);
+}
+template <class A, class B>
+std::int64_t hash_of(const std::pair<A, B>& p)
+{
+    std::uint64_t acc = 2870177450012600261ULL;
+    acc = tuple_lane(acc, hash_of(p.first));
+    acc = tuple_lane(acc, hash_of(p.second));
+    return tuple_finish(acc, 2);
+}
+template <class... Ts>
+std::int64_t hash_of(const std::tuple<Ts...>& t)
+{
+    std::uint64_t acc = 2870177450012600261ULL;
+    std::apply([&](const auto&... xs) { ((acc = tuple_lane(acc, hash_of(xs))), ...); }, t);
+    return tuple_finish(acc, sizeof...(Ts));
+}
+}  // namespace detail
+
+template <class A, class B>
+Int hash_tuple(const std::pair<A, B>& p)
+{
+    return detail::hash_of(p);
+}
+template <class... Ts>
+Int hash_tuple(const std::tuple<Ts...>& t)
+{
+    return detail::hash_of(t);
+}
+
+// -- frozenset -----------------------------------------------------------------------------
+
+// frozenset[T]: a set no method changes, so it is hashable: a dict key, a set's element. It
+// shares the set's table (SetObject); made from a set or a list (a copy), or empty.
+template <class T>
+class frozenset {
+public:
+    frozenset() : o_(make<SetObject<T>>()) {}
+    explicit frozenset(SetObject<T>* o) : o_(o) {}
+
+    Int size() const { return o_->table.used; }
+    SNAKEHEAD_INLINE bool contains(const T& item) const
+    {
+        check_key(item);
+        return o_->table.find(item) >= 0;
+    }
+
+    // sorted(s): the one way to walk it, as a set's
+    list<T> sorted() const
+    {
+        std::vector<T> items;
+        each([&](const T& item) { items.push_back(item); });
+        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
+        list<T> out;
+        for (const T& item : items)
+            out.append(item);
+        return out;
+    }
+
+    // a | b, a & b, a - b, a ^ b: new frozensets
+    friend frozenset operator|(const frozenset& a, const frozenset& b)
+    {
+        frozenset out;
+        a.each([&](const T& item) { out.add_(item); });
+        b.each([&](const T& item) { out.add_(item); });
+        return out;
+    }
+    friend frozenset operator&(const frozenset& a, const frozenset& b)
+    {
+        frozenset out;
+        a.each([&](const T& item) {
+            if (b.contains(item))
+                out.add_(item);
+        });
+        return out;
+    }
+    friend frozenset operator-(const frozenset& a, const frozenset& b)
+    {
+        frozenset out;
+        a.each([&](const T& item) {
+            if (!b.contains(item))
+                out.add_(item);
+        });
+        return out;
+    }
+    friend frozenset operator^(const frozenset& a, const frozenset& b)
+    {
+        frozenset out;
+        a.each([&](const T& item) {
+            if (!b.contains(item))
+                out.add_(item);
+        });
+        b.each([&](const T& item) {
+            if (!a.contains(item))
+                out.add_(item);
+        });
+        return out;
+    }
+    // ==: the same elements
+    friend bool operator==(const frozenset& a, const frozenset& b)
+    {
+        if (a.size() != b.size())
+            return false;
+        bool same = true;
+        a.each([&](const T& item) { same = same && b.contains(item); });
+        return same;
+    }
+    // a <= b: a is a subset of b (issubset); a < b a proper one
+    friend bool operator<=(const frozenset& a, const frozenset& b)
+    {
+        bool sub = true;
+        a.each([&](const T& item) { sub = sub && b.contains(item); });
+        return sub;
+    }
+    friend bool operator<(const frozenset& a, const frozenset& b) { return a.size() < b.size() && a <= b; }
+    friend bool operator>=(const frozenset& a, const frozenset& b) { return b <= a; }
+    friend bool operator>(const frozenset& a, const frozenset& b) { return b < a; }
+    bool isdisjoint(const frozenset& b) const
+    {
+        bool none = true;
+        each([&](const T& item) { none = none && !b.contains(item); });
+        return none;
+    }
+
+    template <class F>
+    void each(F&& f) const
+    {
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                f(e.key);
+    }
+
+    // made only while it is built: no frozenset changes after it is made
+    void add_(const T& item) const
+    {
+        check_key(item);
+        o_->table.insert(item, {});
+    }
+
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+
+private:
+    SetObject<T>* o_;
+};
+
+template <class T>
+Int len(const frozenset<T>& s)
+{
+    return s.size();
+}
+
+// A frozenset as a KeyError's message shows it: its elements in insertion order (CPython's
+// order is its hash order; a message's text may differ, SPEC.md 8)
+template <class T>
+std::string to_text(const frozenset<T>& s)
+{
+    std::string text = "frozenset({";
+    bool first = true;
+    s.each([&](const T& item) {
+        text += first ? "" : ", ";
+        text += repr_text(item);
+        first = false;
+    });
+    return text + "})";
+}
+
+template <class T>
+bool frozenset_isdisjoint(const frozenset<T>& a, const frozenset<T>& b)
+{
+    return a.isdisjoint(b);
+}
+
+// frozenset(xs) of a list, frozenset(s) of a set or a frozenset
+template <class T>
+frozenset<T> frozenset_of(const list<T>& xs)
+{
+    frozenset<T> out;
+    for (std::int64_t i = 0; i < xs.size().value(); ++i)
+        out.add_(xs.unchecked(i));
+    return out;
+}
+template <class T>
+frozenset<T> frozenset_of(const set<T>& s)
+{
+    frozenset<T> out;
+    s.each_([&](const T& item) { out.add_(item); });
+    return out;
+}
+
+// A frozenset as a dict key or a set's element: equal sets hash alike whatever their order.
+template <class T>
+std::uint64_t hash_key(const frozenset<T>& s)
+{
+    std::uint64_t h = static_cast<std::uint64_t>(s.size().value()) * 0x9e3779b97f4a7c15ULL;
+    s.each([&](const T& item) { h ^= hash_key(item); });
+    return hash_key(Int(static_cast<std::int64_t>(h)));
+}
+template <class T>
+bool key_equal(const frozenset<T>& a, const frozenset<T>& b)
+{
+    return a == b;
+}
+
+namespace detail {
+// CPython's frozenset_hash (Objects/setobject.c): its entries' hashes shuffled and combined
+// by exclusive or, which no order changes, then mixed with its size.
+inline std::uint64_t shuffle_bits(std::uint64_t h) { return ((h ^ 89869747ULL) ^ (h << 16)) * 3644798167ULL; }
+template <class T>
+std::int64_t hash_of(const frozenset<T>& s)
+{
+    std::uint64_t h = 0;
+    s.each([&](const T& item) { h ^= shuffle_bits(static_cast<std::uint64_t>(hash_of(item))); });
+    h ^= (static_cast<std::uint64_t>(s.size().value()) + 1) * 1927868237ULL;
+    h ^= (h >> 11) ^ (h >> 25);
+    h = h * 69069U + 907133923ULL;
+    if (h == static_cast<std::uint64_t>(-1))
+        h = 590923713ULL;
+    return static_cast<std::int64_t>(h);
+}
+}  // namespace detail
+
+template <class T>
+Int hash_frozenset(const frozenset<T>& s)
+{
+    return detail::hash_of(s);
+}
+
+// -- iterators -----------------------------------------------------------------------------
+
+// The iterators iter(), reversed(), map() and filter() give: script-heap objects with the
+// Iterator protocol a generator has (next(out): true with a value, false at the end or with
+// an exception pending). `state` is 0 before the first next(), 1 while it runs on, -1 at
+// its end. Closing one (a for loop letting go of it: next() with GeneratorExit pending)
+// closes what map() and filter() took, unless it was held elsewhere (borrowed).
+
+// A source map() or filter() holds elsewhere too (a local, a field): not closed with it.
+template <class T>
+struct Borrowed {
+    Iterator<T>* it;
+    void trace_fields(Tracer& t) const { t.mark(it); }
+};
+template <class T>
+Borrowed<T> borrow(Iterator<T>* it)
+{
+    return {it};
+}
+
+namespace detail {
+template <class T>
+Iterator<T>* source(Iterator<T>* it)
+{
+    return it;
+}
+template <class T>
+Iterator<T>* source(const Borrowed<T>& b)
+{
+    return b.it;
+}
+template <class T>
+void close_source(Iterator<T>* it)
+{
+    close_generator(it);
+}
+template <class T>
+void close_source(const Borrowed<T>&)
+{
+}
+template <class S>
+struct SourceType;
+template <class T>
+struct SourceType<Iterator<T>*> {
+    using type = T;
+};
+template <class T>
+struct SourceType<Borrowed<T>> {
+    using type = T;
+};
+template <class S>
+using source_t = typename SourceType<S>::type;
+template <class T>
+void trace_source(Tracer& t, Iterator<T>* it)
+{
+    t.mark(it);
+}
+template <class T>
+void trace_source(Tracer& t, const Borrowed<T>& b)
+{
+    t.mark(b.it);
+}
+
+// A value as Python's truth test takes it: filter() keeps the elements its function finds true.
+inline bool truthy(bool v) { return v; }
+inline bool truthy(Int v) { return v.value() != 0; }
+inline bool truthy(double v) { return v != 0.0; }
+inline bool truthy(const str& s) { return s.size().value() != 0; }
+template <class T>
+bool truthy(const list<T>& xs)
+{
+    return xs.size().value() != 0;
+}
+template <class K, class V>
+bool truthy(const dict<K, V>& d)
+{
+    return len(d).value() != 0;
+}
+template <class T>
+bool truthy(const set<T>& s)
+{
+    return s.size().value() != 0;
+}
+template <class T>
+bool truthy(T* p)
+{
+    return p != nullptr;
+}
+}  // namespace detail
+
+// iter(xs) of a list: CPython's list iterator, which reads the element at its next index
+// while the list has one (so it sees appends), and stays at its end once it got there.
+template <class T>
+struct ListIter final : Iterator<T> {
+    static const Descriptor descriptor;
+    list<T> xs;
+    std::int64_t at = 0;
+    explicit ListIter(list<T> items) : xs(items) {}
+    bool next(T& out) override
+    {
+        if (this->state < 0 || raised())
+            return (this->state = -1, false);
+        if (at < xs.size().value()) {
+            out = xs.unchecked(at);
+            at += 1;
+            this->state = 1;
+            return true;
+        }
+        this->state = -1;
+        return false;
+    }
+    void trace_fields(Tracer& t) const { trace(t, xs); }
+};
+template <class T>
+const Descriptor ListIter<T>::descriptor{"list_iterator", nullptr, sizeof(ListIter<T>), &trace_object<ListIter<T>>};
+
+// reversed(xs) of a list: CPython's reverse iterator, from the last index down, stopping
+// where the index is no longer in the list (one that shrank).
+template <class T>
+struct ReversedIter final : Iterator<T> {
+    static const Descriptor descriptor;
+    list<T> xs;
+    std::int64_t at;
+    explicit ReversedIter(list<T> items) : xs(items), at(items.size().value() - 1) {}
+    bool next(T& out) override
+    {
+        if (this->state < 0 || raised())
+            return (this->state = -1, false);
+        if (at >= 0 && at < xs.size().value()) {
+            out = xs.unchecked(at);
+            at -= 1;
+            this->state = 1;
+            return true;
+        }
+        this->state = -1;
+        return false;
+    }
+    void trace_fields(Tracer& t) const { trace(t, xs); }
+};
+template <class T>
+const Descriptor ReversedIter<T>::descriptor{"list_reverseiterator", nullptr, sizeof(ReversedIter<T>),
+                                             &trace_object<ReversedIter<T>>};
+
+template <class T>
+Iterator<T>* iter_list(const list<T>& xs)
+{
+    return make<ListIter<T>>(xs);
+}
+template <class T>
+Iterator<T>* reversed_list(const list<T>& xs)
+{
+    return make<ReversedIter<T>>(xs);
+}
+
+// map(f, *sources): f of the next element of each source, until one of them ends (the
+// sources taken in order, as CPython takes them). f may raise: the exception is pending
+// when next() gives false.
+template <class F, class R, class... S>
+struct MapIter final : Iterator<R> {
+    static const Descriptor descriptor;
+    F f;
+    std::tuple<S...> sources;
+    explicit MapIter(F fn, S... srcs) : f(fn), sources(srcs...) {}
+    bool next(R& out) override
+    {
+        if (this->state < 0)
+            return false;
+        if (raised()) {   // closed: what it took goes too
+            this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
+            return false;
+        }
+        this->state = 1;
+        return take(out, std::index_sequence_for<S...>{});
+    }
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, f);
+        std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
+    }
+
+private:
+    template <std::size_t... I>
+    bool take(R& out, std::index_sequence<I...>)
+    {
+        std::tuple<detail::source_t<S>...> xs;
+        bool more = true;
+        ((more = more && detail::source(std::get<I>(sources))->next(std::get<I>(xs))), ...);
+        if (!more) {
+            this->state = -1;
+            return false;
+        }
+        out = f(std::get<I>(xs)...);
+        return !raised();
+    }
+};
+template <class F, class R, class... S>
+const Descriptor MapIter<F, R, S...>::descriptor{"map", nullptr, sizeof(MapIter<F, R, S...>),
+                                                 &trace_object<MapIter<F, R, S...>>};
+
+template <class F, class... S>
+auto map_iter(F f, S... sources)
+{
+    using R = std::decay_t<std::invoke_result_t<F&, detail::source_t<S>...>>;
+    return static_cast<Iterator<R>*>(make<MapIter<F, R, S...>>(f, sources...));
+}
+
+// filter(f, source): the elements f finds true; filter(None, source) (filter_true) the
+// elements that are true themselves.
+template <class F, class S>
+struct FilterIter final : Iterator<detail::source_t<S>> {
+    using T = detail::source_t<S>;
+    static const Descriptor descriptor;
+    F f;
+    S source;
+    explicit FilterIter(F fn, S src) : f(fn), source(src) {}
+    bool next(T& out) override
+    {
+        if (this->state < 0)
+            return false;
+        if (raised()) {
+            this->state = -1;
+            detail::close_source(source);
+            return false;
+        }
+        this->state = 1;
+        while (detail::source(source)->next(out)) {
+            bool keep;
+            if constexpr (std::is_same_v<F, std::nullptr_t>)
+                keep = detail::truthy(out);
+            else {
+                keep = detail::truthy(f(out));
+                if (raised())
+                    return false;
+            }
+            if (keep)
+                return true;
+        }
+        this->state = -1;
+        return false;
+    }
+    void trace_fields(Tracer& t) const
+    {
+        if constexpr (!std::is_same_v<F, std::nullptr_t>)
+            trace(t, f);
+        detail::trace_source(t, source);
+    }
+};
+template <class F, class S>
+const Descriptor FilterIter<F, S>::descriptor{"filter", nullptr, sizeof(FilterIter<F, S>), &trace_object<FilterIter<F, S>>};
+
+template <class F, class S>
+Iterator<detail::source_t<S>>* filter_iter(F f, S source)
+{
+    return make<FilterIter<F, S>>(f, source);
+}
+template <class S>
+Iterator<detail::source_t<S>>* filter_true(S source)
+{
+    return make<FilterIter<std::nullptr_t, S>>(nullptr, source);
+}
+
+// reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
+// the range gives (start - step when it gives none, so that the reversed loop runs not at
+// all).
+SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
+{
+    const Int n = step.value() > 0 ? (stop.value() > start.value() ? floordiv(stop - start - Int(1), step) + Int(1) : Int(0))
+                                   : (start.value() > stop.value() ? floordiv(start - stop - Int(1), -step) + Int(1) : Int(0));
+    if (n.value() == 0)
+        return start - step;
+    return start + (n - Int(1)) * step;
+}
+
+}  // namespace snakehead

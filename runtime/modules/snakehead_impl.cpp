@@ -40,6 +40,7 @@ module;
 module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
+#include "../src/builtins.cpp"
 #include "../src/core.cpp"
 #include "../src/modules.cpp"
 #include "../src/str.cpp"

@@ -66,6 +66,32 @@ let info_of (bk : bkind) (ret : ty) : info =
       | _ -> "snakehead::close_by_hand" in
     (* runs the generator, which may fault *)
     fact ~faults:true ~allocates:"resumes a generator, which may do anything" ~level:Heap (CFunc name)
+  | Round -> fact ~faults:true (CFunc "snakehead::round_float")   (* nan, an infinity, beyond 64 bits *)
+  | RoundDigits TFloat -> fact ~faults:true (CFunc "snakehead::round_float_digits")   (* beyond double *)
+  | RoundDigits _ -> fact ~faults:true (CFunc "snakehead::round_int_digits")   (* beyond 64 bits *)
+  | DivMod TFloat -> fact ~faults:true (CFunc "snakehead::divmod_float")   (* by zero *)
+  | DivMod _ -> fact ~faults:true (CFunc "snakehead::divmod_int")   (* by zero, overflow *)
+  | PowMod -> fact ~faults:true (CFunc "snakehead::pow_mod")   (* mod 0, no inverse *)
+  | Hash t ->
+    (* a float's nan faults: CPython hashes the object's identity *)
+    let rec has_float = function
+      | TFloat -> true
+      | TTuple ts -> List.exists has_float ts
+      | TFrozenSet t -> has_float t
+      | _ -> false in
+    let name = match t with
+      | TInt -> "snakehead::hash_int" | TFloat -> "snakehead::hash_float" | TBool -> "snakehead::hash_bool"
+      | TStr -> "snakehead::hash_str" | TFrozenSet _ -> "snakehead::hash_frozenset" | _ -> "snakehead::hash_tuple" in
+    fact ~faults:(has_float t) (CFunc name)
+  | IterOp "borrow" -> fact (CFunc "snakehead::borrow")
+  | IterOp op ->
+    (* the iterator keeps its arguments (a list, a function, the sources) *)
+    let name = match op with
+      | "iter" -> "snakehead::iter_list" | "reversed" -> "snakehead::reversed_list" | "map" -> "snakehead::map_iter"
+      | "filter" -> "snakehead::filter_iter" | _ -> "snakehead::filter_true" in
+    fact ~allocates:"allocates an iterator" (CFunc name)
+  | FrozenSetOf -> fact ~faults:true ~allocates:"allocates a frozenset" (CFunc "snakehead::frozenset_of")   (* a nan element *)
+  | RangeLast -> fact ~faults:true (CFunc "snakehead::range_last")   (* beyond 64 bits *)
   (* the box is a value: storing a number or an object pointer in it allocates nothing (the
      escape analysis follows the object through it, Escape.flows) *)
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm

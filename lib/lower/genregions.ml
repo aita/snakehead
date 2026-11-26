@@ -248,7 +248,15 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   let lp = { break_flag = None; cont_flag = None } in
   let pre, cg = lexpr fx sx g in
   let gv = fresh fx "generator" in
-  let held = match g.e with Local _ | Field _ | Self -> true | _ -> false in
+  (* nothing to close: a value held elsewhere, or an iterator that owns no generator (a list's,
+     or map() and filter() of lists and borrowed sources) *)
+  let rec held (g : expr) = match g.e with
+    | Local _ | Field _ | Self -> true
+    | Call (Builtin { bk = IterOp ("iter" | "reversed" | "borrow"); _ }, _, _) -> true
+    | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, _ :: sources, _)
+    | Call (Builtin { bk = IterOp "filter_true"; _ }, sources, _) -> List.for_all held sources
+    | _ -> false in
+  let held = held g in
   let src = Some s.id in
   let mark = with_src s.id in
   if fx.gen <> None && has_yield b then begin

@@ -1,3 +1,3 @@
-# error: 2:15: dict keys must be int, float, str, bool, an Enum, a tuple of those, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums yet
+# error: 2:15: dict keys must be int, float, str, bool, an Enum, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums yet
 def f(d: dict[tuple[int, tuple[int, int]], int]) -> None:
     pass

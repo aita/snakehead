@@ -51,7 +51,7 @@ let printable_check (loc : A.loc) (t : ty) =
     | TOptional t -> ok t   (* None, or the object's repr *)
     | TList t | TTupleOf t -> ok t
     | TDict (k, v) -> ok k && ok v
-    | TSet _ -> false   (* its order is CPython's hash order *)
+    | TSet _ | TFrozenSet _ -> false   (* its order is CPython's hash order *)
     | TVar n -> (
       (* a constrained type parameter: printable as each of its types *)
       match bound_of n with
@@ -309,7 +309,7 @@ let bool_of loc (x : expr) =
   | TBool -> x
   | TEnum en when is_flag en ->
     mk (Compare (A.NotEq, call_builtin EnumValue TInt loc [ x ], mk (Int 0L) TInt loc)) TBool loc
-  | TInt | TFloat | TStr | TList _ | TTupleOf _ | TDict _ | TSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | TInt | TFloat | TStr | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =

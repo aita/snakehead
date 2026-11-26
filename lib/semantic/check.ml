@@ -51,11 +51,9 @@ let rec mypy_reads_as_any (e : A.expr) =
 (* Python's built-in functions and exceptions the subset does not have: named in the message
    of a call of one, rather than "unknown function" *)
 let python_builtin_functions =
-  [ "aiter"; "anext"; "ascii"; "bin"; "breakpoint"; "bytearray"; "bytes"; "callable"; "classmethod";
-    "compile"; "complex"; "delattr"; "dir"; "divmod"; "filter"; "format"; "frozenset"; "globals";
-    "hasattr"; "hash"; "help"; "hex"; "id"; "input"; "issubclass"; "iter"; "locals"; "map";
-    "memoryview"; "object"; "oct"; "open"; "pow"; "property"; "reversed"; "round"; "slice";
-    "staticmethod"; "vars" ]
+  [ "aiter"; "anext"; "ascii"; "breakpoint"; "bytearray"; "bytes"; "callable"; "classmethod";
+    "compile"; "complex"; "delattr"; "dir"; "globals"; "hasattr"; "help"; "id"; "input"; "locals";
+    "memoryview"; "object"; "open"; "property"; "slice"; "staticmethod"; "vars" ]
 
 let python_builtin_exceptions =
   [ "ArithmeticError"; "AssertionError"; "AttributeError"; "BaseExceptionGroup"; "BufferError";
@@ -123,6 +121,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     call_builtin_ SetLit (Option.get expected) loc [] []
   | A.Call ({ desc = A.Name "dict"; _ }, [], []) when (match expected with Some (TDict _) -> builtin_name fs "dict" | _ -> false) ->
     call_builtin_ DictLit (Option.get expected) loc [] []
+  | A.Call ({ desc = A.Name "frozenset"; _ }, args, kws) when builtin_name fs "frozenset" ->
+    builtin_frozenset fs ?expected loc args kws
   | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
@@ -487,7 +487,7 @@ and check_cond fs (e : A.expr) : expr =
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
       mk (Compare (A.NotEq, call_builtin EnumValue TInt e.loc [ x ], mk (Int 0L) TInt e.loc)) TBool e.loc
-    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
@@ -666,6 +666,8 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
   | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub) -> mk (Arith (op, a, b)) a.ty loc
+  | TFrozenSet x, TFrozenSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) ->
+    mk (Arith (op, a, b)) a.ty loc
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
 
 and check_compare fs loc (a : A.expr) ops cs =
@@ -726,14 +728,14 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
    | _ -> ());
   let elt = match c'.ty with
     | TDict (k, _) -> k
-    | TSet t | TList t | TTupleOf t -> t
+    | TSet t | TFrozenSet t | TList t | TTupleOf t -> t
     | TStr -> TStr
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
   let x = expect_ty a.loc ~target:elt x in
-  if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TDict _ -> true | _ -> false)) then begin
+  if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
      | TList _ -> ()
@@ -854,6 +856,8 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       else if List.for_all (fun (x : expr) -> x.ty = TBool) xs
            && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
       else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
+      else if List.for_all (fun (x : expr) -> match x.ty with TFrozenSet _ -> equal_ty x.ty (List.hd xs).ty | _ -> false) xs then xs
+        (* frozensets: == and != by their elements, < <= > >= as subsets *)
       else error loc "comparing %s is not supported yet"
           (String.concat " and " (List.sort_uniq compare (List.map (fun (x : expr) -> ty_name x.ty) xs)))
     in
@@ -1190,6 +1194,24 @@ and call_builtin_fn fs loc n args kws =
   | "isinstance" -> builtin_isinstance fs loc args kws
   | "type" when List.length args = 1 && kws = [] -> type_of fs loc (List.hd args)
   | "any" | "all" -> any_all fs loc n args kws
+  | "round" -> builtin_round fs loc args kws
+  | "divmod" -> builtin_divmod fs loc args kws
+  | "pow" -> builtin_pow fs loc args kws
+  | "hash" -> builtin_hash fs loc args kws
+  | ("hex" | "bin" | "oct") as which -> builtin_radix fs loc which args kws
+  | "format" -> builtin_format fs loc args kws
+  | "issubclass" -> builtin_issubclass fs loc args kws
+  | "iter" -> builtin_iter fs loc args kws
+  | "reversed" -> builtin_reversed fs loc args kws
+  | "map" -> builtin_map fs loc args kws
+  | "filter" -> builtin_filter fs loc args kws
+  | "frozenset" -> builtin_frozenset fs loc args kws
+  | "list" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
+    check_expr fs (as_list_arg fs (List.hd args))
+  | "set" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) -> (
+    match (as_list_arg fs (List.hd args)).desc with
+    | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
+    | _ -> assert false)
   | "list" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) ->
     check_expr fs (genexp_as_list (List.hd args))
   | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
@@ -1263,7 +1285,7 @@ and builtin_len fs loc args kws =
     mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
   | _ -> (
     match List.map as_seq (simple_args fs loc "len" args kws 1) with
-    | [ ({ ty = TList _ | TStr | TDict _ | TSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    | [ ({ ty = TList _ | TStr | TDict _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
     | [ ({ ty = TClass c; _ } as x) ] when is_typeddict c -> call_rt (td_fact ~level:Pure "snakehead::key_count") TInt loc [ x ]
     | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
       mk (Int (Int64.of_int (List.length (generic_of c).fields))) TInt loc   (* its number of fields *)
@@ -1271,10 +1293,275 @@ and builtin_len fs loc args kws =
     | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
     | _ -> assert false)
 
+(* -- round, divmod, pow, hash, hex/bin/oct, format, issubclass ---------------------- *)
+
+(* round(x) and round(x, ndigits): an int of a float (a half to even), x itself of an int;
+   with ndigits, of the type of x *)
+and builtin_round fs loc args (kws : A.keyword list) =
+  let args = match (args, kws) with
+    | _, [] -> args
+    | [ a ], [ { arg = Some "ndigits"; value; _ } ] -> [ a; value ]
+    | _ -> error loc "round() takes only ndigits=... as a keyword" in
+  let number (a : A.expr) = enum_as_value (as_bound (check_expr fs a)) in
+  match args with
+  | [ a ] | [ a; { desc = A.Constant A.None_; _ } ] -> (
+    let x = number a in
+    no_any x "passing it to round()";
+    match x.ty with
+    | TFloat -> call_builtin Round TInt loc [ x ]
+    | TInt -> x
+    | t -> error a.loc "round() of a %s is not supported yet (of an int or a float it is)" (ty_name t))
+  | [ a; n ] -> (
+    let x = number a in
+    no_any x "passing it to round()";
+    let n' = number n in
+    if n'.ty <> TInt then error n.loc "round()'s ndigits must be an int, not a %s" (ty_name n'.ty);
+    match x.ty with
+    | TFloat | TInt -> call_builtin (RoundDigits x.ty) x.ty loc [ x; n' ]
+    | t -> error a.loc "round() of a %s is not supported yet (of an int or a float it is)" (ty_name t))
+  | _ -> error loc "round() takes a number and maybe ndigits"
+
+(* divmod(a, b): (a // b, a % b) of ints, or of floats where either is a float *)
+and builtin_divmod fs loc args kws =
+  match simple_args fs loc "divmod" args kws 2 with
+  | [ a; b ] -> (
+    let a = enum_as_value a and b = enum_as_value b in
+    match (a.ty, b.ty) with
+    | TInt, TInt -> call_builtin (DivMod TInt) (TTuple [ TInt; TInt ]) loc [ a; b ]
+    | (TInt | TFloat), (TInt | TFloat) ->
+      call_builtin (DivMod TFloat) (TTuple [ TFloat; TFloat ]) loc [ float_of a.loc a; float_of b.loc b ]
+    | _ -> error loc "divmod() of %s and %s is not supported (of ints and floats it is)" (ty_name a.ty) (ty_name b.ty))
+  | _ -> assert false
+
+(* pow(base, exp) is base ** exp; pow(base, exp, mod) of ints *)
+and builtin_pow fs loc args kws =
+  if kws <> [] then error loc "pow() takes its arguments by position here";
+  match args with
+  | [ a; b ] -> check_expr fs (A.mk (A.BinOp (a, A.Pow, b)) loc)
+  | [ _; _; _ ] -> (
+    let xs = List.map (fun a -> enum_as_value (as_bound (check_expr fs a))) args in
+    List.iter (fun x -> no_any x "passing it to pow()") xs;
+    List.iter (fun (x : expr) -> if x.ty <> TInt then
+                  error x.loc "pow() with a modulus takes ints (CPython: TypeError), not a %s" (ty_name x.ty)) xs;
+    call_builtin PowMod TInt loc xs)
+  | _ -> error loc "pow() takes two or three arguments"
+
+(* hash(x) as CPython 3.14 gives it (64 bits): of an int, a float, a bool, a str, a tuple of
+   those, a frozenset of those, an Enum member, an object by its own __hash__ *)
+and builtin_hash fs loc args kws =
+  let x = match simple_args fs loc "hash" args kws 1 with [ x ] -> x | _ -> assert false in
+  let rec ok = function
+    | TInt | TFloat | TBool | TStr -> true
+    | TTuple ts -> List.for_all ok ts
+    | TFrozenSet t -> ok t
+    | _ -> false in
+  match x.ty with
+  | TEnum { ekind = EPlain; _ } ->
+    (* Enum.__hash__ is the hash of the member's name *)
+    call_builtin (Hash TStr) TInt loc [ call_builtin EnumName TStr loc [ x ] ]
+  | TEnum { ekind = EIntEnum | EStrEnum; _ } ->
+    (* int's or str's own __hash__, of the value *)
+    let v = enum_as_value x in
+    call_builtin (Hash v.ty) TInt loc [ v ]
+  | TClass c when find_method c "__hash__" <> None ->
+    (* its own __hash__, -1 made -2 as CPython makes it *)
+    let h = mk (Call (Method (Option.get (find_method c "__hash__")), [ x ], [ 0 ])) TInt loc in
+    call_rt (runtime (CFunc "snakehead::hash_result")) TInt loc [ h ]
+  | t when ok t -> call_builtin (Hash t) TInt loc [ x ]
+  | t -> error loc "hash() of a %s is not supported yet" (ty_name t)
+
+(* hex(n), bin(n), oct(n): the int in that base with its prefix, as f"{n:#x}" gives it *)
+and builtin_radix fs loc which args kws =
+  let x = match simple_args fs loc which args kws 1 with [ x ] -> enum_as_value x | _ -> assert false in
+  if x.ty <> TInt && x.ty <> TBool then error loc "%s() takes an int, not a %s" which (ty_name x.ty);
+  let spec = match which with "hex" -> "#x" | "bin" -> "#b" | _ -> "#o" in
+  mk (Format [ format_field loc x 0 (`Lit spec) ]) TStr loc
+
+(* format(x) and format(x, spec): as the f-string f"{x:spec}" formats it; a spec that is not a
+   literal is read when the program runs *)
+and builtin_format fs loc args kws =
+  if kws <> [] then error loc "format() takes its arguments by position here";
+  match args with
+  | [ a ] -> mk (Format [ format_field loc (as_bound (check_expr fs a)) 0 `None ]) TStr loc
+  | [ a; { desc = A.Constant (A.Str s); _ } ] ->
+    let x = as_bound (check_expr fs a) in
+    mk (Format [ format_field loc x 0 (if s = "" then `None else `Lit s) ]) TStr loc
+  | [ a; spec ] ->
+    let x = as_bound (check_expr fs a) in
+    let s = check_expr fs spec in
+    if s.ty <> TStr then error spec.loc "format()'s spec must be a str, not a %s" (ty_name s.ty);
+    mk (Format [ format_field loc x 0 (`Dyn [ format_field spec.loc s 0 `None ]) ]) TStr loc
+  | _ -> error loc "format() takes a value and maybe a spec"
+
+(* issubclass(C, B): classes are not values, so both are class names, and the answer is known
+   when the program is compiled; issubclass(C, (B, D)) is either *)
+and builtin_issubclass fs loc args kws =
+  if kws <> [] then error loc "issubclass() takes no keyword arguments";
+  let cls_of (a : A.expr) =
+    match a.desc with
+    | A.Name n when lookup_local fs n = None -> (
+      match global_of fs n with
+      | Some (GClass c) -> c
+      | _ -> error a.loc "issubclass() takes class names here (a class is not a value in compiled code)")
+    | _ -> error a.loc "issubclass() takes class names here (a class is not a value in compiled code)" in
+  match args with
+  | [ c; { desc = A.Tuple bases; _ } ] ->
+    let c = cls_of c in
+    mk (Bool (List.exists (fun b -> subclass c (cls_of b)) bases)) TBool loc
+  | [ c; b ] -> mk (Bool (subclass (cls_of c) (cls_of b))) TBool loc
+  | _ -> error loc "issubclass() takes two arguments"
+
+(* -- iterators: iter, reversed, map, filter -------------------------------------------- *)
+
+(* An iterable as what map() and filter() take: an iterator over a list or a str (its code
+   points), or a generator itself; one held elsewhere (a local, a field) is borrowed, so that
+   closing the map leaves it open, as CPython leaves an object something else refers to. *)
+and iter_source (x : expr) : expr * ty =
+  no_any x "iterating it";
+  let x = as_seq x in
+  match x.ty with
+  | TList t -> (call_builtin (IterOp "iter") (TIter t) x.loc [ x ], t)
+  | TStr ->
+    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+    (call_builtin (IterOp "iter") (TIter TStr) x.loc [ chars ], TStr)
+  | TIter t | TGen (t, _, _) -> (
+    match x.e with
+    | Local _ | Field _ | Self -> (call_builtin (IterOp "borrow") (TIter t) x.loc [ x ], t)
+    | _ -> (x, t))
+  | TDict _ -> error x.loc "a dict through iter(), map() or filter() is not supported yet: loop over it with for"
+  | TSet _ | TFrozenSet _ -> error x.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+  | t -> error x.loc "iterating a %s is not supported yet" (ty_name t)
+
+(* iter(x): a list's or a str's iterator, or the generator itself *)
+and builtin_iter fs loc args kws =
+  match simple_args fs loc "iter" args kws 1 with
+  | [ ({ ty = TIter _ | TGen _; _ } as g) ] -> g
+  | [ x ] -> { (fst (iter_source x)) with loc }
+  | _ -> assert false
+
+(* reversed(xs) of a list or a str; reversed(range(...)) only in a for loop (check_for) *)
+and builtin_reversed fs loc args kws =
+  (match args with
+   | [ { desc = A.Call ({ desc = A.Name "range"; _ }, _, _); _ } ] when builtin_name fs "range" ->
+     error loc "reversed(range(...)) is supported only in a for loop"
+   | _ -> ());
+  match List.map as_seq (simple_args fs loc "reversed" args kws 1) with
+  | [ ({ ty = TList t; _ } as x) ] -> call_builtin (IterOp "reversed") (TIter t) loc [ x ]
+  | [ ({ ty = TStr; _ } as x) ] ->
+    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+    call_builtin (IterOp "reversed") (TIter TStr) loc [ chars ]
+  | [ { ty = TIter _ | TGen _; _ } ] -> error loc "reversed() of an iterator: it has no end to start from (CPython: TypeError)"
+  | [ x ] -> error loc "reversed() of a %s is not supported yet (of a list or a str it is)" (ty_name x.ty)
+  | _ -> assert false
+
+(* The function map() or filter() calls, of the sources' element types [elts]: a function
+   value, a lambda, or a built-in of one argument (map(str, xs)) as the lambda calling it *)
+and iter_fn fs which (elts : ty list) (f : A.expr) =
+  let builtin = builtin_name fs in
+  let lambda body =
+    let x = { A.name = Hidden.key; annotation = None; aloc = f.loc } in
+    let args = { A.posonlyargs = []; args = [ x ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    A.mk (A.Lambda (args, body (A.mk (A.Name Hidden.key) f.loc))) f.loc in
+  let f' = match f.desc with
+    | A.Name n when builtin n && List.length elts = 1
+                    && List.mem n [ "len"; "abs"; "str"; "int"; "float"; "ord"; "chr"; "repr"; "bool"; "round"; "hash"; "hex"; "bin"; "oct" ] ->
+      lambda (fun x -> A.mk (A.Call (f, [ x ], [])) f.loc)
+    | A.Attribute ({ desc = A.Name "str"; _ }, m) when builtin "str" && List.length elts = 1 ->
+      lambda (fun x -> A.mk (A.Call (A.mk (A.Attribute (x, m)) f.loc, [], [])) f.loc)
+    | _ -> f in
+  let x = match f'.desc with
+    | A.Lambda _ -> check_expr fs ~expected:(TFunc (elts, TVar "R'")) f'
+    | _ -> check_expr fs f' in
+  match x.ty with
+  | TFunc (ps, r) when List.length ps = List.length elts && List.for_all2 equal_ty ps elts -> (x, r)
+  | t ->
+    error f.loc "%s() needs a function of %s here (this is %s)" which
+      (String.concat ", " (List.map ty_name elts)) (ty_name t)
+
+(* map(f, xs, ...): an iterator of f of each source's next element, until one ends *)
+and builtin_map fs loc args kws =
+  if kws <> [] then error loc "map() takes no keyword arguments";
+  match args with
+  | f :: (_ :: _ as sources) ->
+    (* CPython evaluates the function, then the sources, then takes their iterators *)
+    let sources = List.map (fun a -> iter_source (check_expr fs a)) sources in
+    let fx, r = iter_fn fs "map" (List.map snd sources) f in
+    if r = TNone then error f.loc "map() of a function that returns None is not supported";
+    let fx_first = fx :: List.map fst sources in
+    (* the function is evaluated first: argument 0 *)
+    call_builtin (IterOp "map") (TIter r) loc fx_first
+  | _ -> error loc "map() takes a function and at least one iterable"
+
+(* filter(f, xs): an iterator of the elements f finds true; filter(None, xs) of those true *)
+and builtin_filter fs loc args kws =
+  if kws <> [] then error loc "filter() takes no keyword arguments";
+  match args with
+  | [ { desc = A.Constant A.None_; _ }; src ] ->
+    let s, t = iter_source (check_expr fs src) in
+    truth_testable src.loc t;
+    call_builtin (IterOp "filter_true") (TIter t) loc [ s ]
+  | [ f; src ] ->
+    let s, t = iter_source (check_expr fs src) in
+    let fx, r = iter_fn fs "filter" [ t ] f in
+    truth_testable f.loc r;
+    call_builtin (IterOp "filter") (TIter t) loc [ fx; s ]
+  | _ -> error loc "filter() takes a function (or None) and an iterable"
+
+(* what filter() can take as true or false *)
+and truth_testable loc = function
+  | TBool | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
+  | t -> error loc "filter() testing a %s as true or false is not supported yet" (ty_name t)
+
+(* -- frozenset ------------------------------------------------------------------------- *)
+
+(* frozenset(xs) of a list, a set, a frozenset, a generator expression or an iterator *)
+and builtin_frozenset fs ?expected loc args kws =
+  if kws <> [] then error loc "frozenset() takes no keyword arguments";
+  match args with
+  | [] -> (
+    match expected with
+    | Some (TFrozenSet t) -> call_builtin FrozenSetOf (TFrozenSet t) loc [ call_builtin_ SetLit (TSet t) loc [] [] ]
+    | _ -> error loc "an empty frozenset needs a type: annotate the variable (s: frozenset[int] = frozenset())")
+  | [ a ] -> (
+    let expected_list = match expected with Some (TFrozenSet t) -> Some (TList t) | _ -> None in
+    let x = check_expr fs ?expected:expected_list (as_list_arg fs a) in
+    no_any x "passing it to frozenset()";
+    let x = as_seq x in
+    match x.ty with
+    | TFrozenSet _ -> x   (* CPython gives the frozenset itself *)
+    | TStr ->   (* its code points *)
+      let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+      call_builtin FrozenSetOf (TFrozenSet TStr) loc [ chars ]
+    | TList t | TSet t ->
+      require_hashable `Elt a.loc t;
+      call_builtin FrozenSetOf (TFrozenSet t) loc [ x ]
+    | t -> error a.loc "frozenset() of a %s is not supported yet" (ty_name t))
+  | _ -> error loc "frozenset() takes at most one argument"
+
+(* A frozenset's methods: union, intersection, difference, symmetric_difference of one
+   other, issubset, issuperset, isdisjoint *)
+and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
+  if kws <> [] then error loc "%s() takes no keyword arguments" attr;
+  let other () = match args with
+    | [ a ] -> expect_ty a.loc ~target:(TFrozenSet t) (check_expr fs ~expected:(TFrozenSet t) a)
+    | _ -> error loc "frozenset.%s() takes one frozenset here" attr in
+  let op o = let y = other () in mk (Arith (o, b, y)) b.ty loc in
+  let cmp o = let y = other () in mk (Compare (o, b, y)) TBool loc in
+  match attr with
+  | "union" -> op A.BitOr
+  | "intersection" -> op A.BitAnd
+  | "difference" -> op A.Sub
+  | "symmetric_difference" -> op A.BitXor
+  | "issubset" -> cmp A.LtE
+  | "issuperset" -> cmp A.GtE
+  | "isdisjoint" -> let y = other () in call_rt (runtime (CFunc "snakehead::frozenset_isdisjoint")) TBool loc [ b; y ]
+  | "copy" when args = [] -> b
+  | _ -> error loc "frozenset.%s() is not supported" attr
+
 and builtin_sorted fs loc args kws =
-  match List.map as_seq (simple_args fs loc "sorted" (List.map genexp_as_list args) [] 1) with
-  | [ { ty = TSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
-  | [ ({ ty = TSet t; _ } as x) ] ->
+  match List.map as_seq (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
+  | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
+  | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
     call_builtin Sorted (TList t) loc [ x ]
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
@@ -1287,7 +1574,7 @@ and builtin_sorted fs loc args kws =
 
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
-  let xs = List.map (fun a -> as_seq (check_expr fs a)) (match args with [ a ] -> [ genexp_as_list a ] | _ -> args) in
+  let xs = List.map (fun a -> as_seq (check_expr fs a)) (match args with [ a ] -> [ as_list_arg fs a ] | _ -> args) in
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
@@ -1307,7 +1594,7 @@ and builtin_sum fs loc args (kws : A.keyword list) =
     | [ a ], [ { arg = Some "start"; value; _ } ] -> [ a; value ]
     | _, [] -> args
     | _ -> error loc "sum() takes only start=... as a keyword" in
-  match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> genexp_as_list a :: rest | [] -> []) with
+  match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> as_list_arg fs a :: rest | [] -> []) with
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x) ] ->
@@ -1741,6 +2028,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       call_rt (runtime ~faults:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
     | _ -> error loc "str.translate() takes exactly one argument")
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
+  | TFrozenSet t -> frozenset_method fs loc b t attr args kws
   | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
   | TTupleOf _ -> error loc "a tuple has no method %s (it cannot be changed)" attr
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
@@ -1882,7 +2170,7 @@ and nt_replace fs loc (b : expr) (c : cls) args (kws : A.keyword list) =
 and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword list) =
   let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
   let kws = if t = TStr then [] else kws in
-  let xs = if t = TStr && attr = "join" then List.map genexp_as_list args else args in
+  let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method t attr (List.length xs) with
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
@@ -2464,7 +2752,7 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
      | A.GeneratorExp _, Some _ ->
        error a.loc "%s() of a generator expression with key= is not supported yet: CPython calls the key between the elements (pass a list comprehension)" which
      | _ -> ());
-    let xs = as_seq (check_expr fs (genexp_as_list a)) in
+    let xs = as_seq (check_expr fs (as_list_arg fs a)) in
     let t = match xs.ty with TList t -> t | t -> error a.loc "%s() of a %s is not supported yet" which (ty_name t) in
     let key_x = Option.map (fun (k : A.keyword) -> key_fn fs t k.value) !key in
     let default_x, ty = match !default with
@@ -3035,6 +3323,22 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" ->
     let start, stop, step = range_args fs iter.loc args in
     loop TInt (fun var b -> ForRange (var, start, stop, step, b))
+  | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
+    when builtin_name fs "reversed" && builtin_name fs "range" ->
+    (* the range backwards: from its last value down to start, by -step *)
+    let start, stop, step = range_args fs rloc args in
+    let pre, start = match start.e with
+      | Int _ | Const _ | Local _ -> ([], start)
+      | _ ->
+        (* start is read twice: once into a temporary *)
+        let v = declare_var fs rloc (Hidden.start rloc) TInt in
+        ([ mk_stmt (Assign (v, start)) loc ], mk (Local v) TInt rloc) in
+    let first = call_builtin RangeLast TInt rloc [ start; stop; mk (Int step) TInt rloc ] in
+    let past = mk (Arith (A.Sub, start, mk (Int step) TInt rloc)) TInt rloc in
+    pre @ loop TInt (fun var b -> ForRange (var, first, past, Int64.neg step, b))
+  | A.Call ({ desc = A.Name "iter"; _ }, [ inner ], []) when builtin_name fs "iter" ->
+    (* for x in iter(xs) is for x in xs *)
+    check_for fs loc target inner body orelse
   | _ when enum_named fs iter <> None ->
     let en = Option.get (enum_named fs iter) in
     let all = call_builtin (EnumAll en) (TList (TEnum en)) iter.loc [] in
@@ -3103,7 +3407,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
   | TStr ->   (* each code point as a str *)
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
-  | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+  | TSet _ | TFrozenSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
   | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
@@ -3940,6 +4244,34 @@ and comp_of fs ?expected loc kind elts gens =
    anything else (sum, min, max, sorted, list, str.join): the list comprehension it gives. *)
 and genexp_as_list (e : A.expr) =
   match e.desc with A.GeneratorExp (x, gens) -> { e with desc = A.ListComp (x, gens) } | _ -> e
+
+(* The argument of a builtin that takes all the elements first: a generator expression as
+   its list comprehension (genexp_as_list), an iterator (map(), a generator...) as the list
+   comprehension taking its elements, anything else as it is. *)
+and as_list_arg fs (e : A.expr) =
+  match e.desc with
+  | A.GeneratorExp _ -> genexp_as_list e
+  | _ when iterator_arg fs e ->
+    let v = A.mk (A.Name Hidden.elt) e.loc in
+    { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  | _ -> e
+
+(* An expression giving an iterator, seen without checking it: a call of iter(), reversed(),
+   map(), filter() or a generator function, or a local holding an iterator *)
+and iterator_arg fs (e : A.expr) =
+  match e.desc with
+  | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed" ]
+  | A.Call ({ desc = A.Name g; _ }, _, _) when lookup_local fs g = None -> (
+    match global_of fs g with Some (GFunc { generator = Some _; _ }) -> true | _ -> false)
+  | A.Name n -> (match lookup_local fs n with Some { vty = TIter _ | TGen _; _ } -> true | _ -> false)
+  | A.Attribute ({ desc = A.Name n; _ }, f) -> (
+    (* a field holding an iterator, of self or of a local *)
+    let cls = if n = "self" && lookup_local fs n = None then fs.self_cls
+      else match lookup_local fs n with Some { vty = TClass c; _ } -> Some c | _ -> None in
+    match Option.bind cls (fun c -> Option.map (fun fld -> member_ty c fld.fty) (find_field c f)) with
+    | Some (TIter _ | TGen _) -> true
+    | _ -> false)
+  | _ -> false
 
 (* any(it) and all(it): a loop that stops at the first true (false) element, as CPython
    stops taking elements; over a list or another iterable through a hidden variable. *)
