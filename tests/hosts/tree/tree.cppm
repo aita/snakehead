@@ -138,7 +138,7 @@ std::vector<std::pair<TreeNode*, TreeNode*>> events;
 // The handlers: Handles in the host's own memory are roots.
 std::vector<snakehead::Handle<snakehead::fn<void(TreeNode*, TreeNode*)>>> handlers;
 
-void trace_events(snakehead::Tracer& t, void*)
+void trace_events(snakehead::Tracer& t, void*) noexcept
 {
     for (const auto& e : events) {
         snakehead::trace(t, e.first);

@@ -170,8 +170,7 @@ StrObject* new_str(std::string_view text)
 {
     void* p = allocate(sizeof(StrObject) + text.size() + 1);
     Object* typed = detail::typed_cell<StrObject>(p);   // the cell is zeroed: the NUL is there
-    if (ctx().marking)
-        born_grey(typed);
+    detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);
     o->size = text.size();
     if (!text.empty())   // an empty view may have a null data(), which memcpy may not take

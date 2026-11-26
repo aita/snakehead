@@ -96,7 +96,7 @@ struct Entry {
 std::vector<Entry> entries;
 std::int64_t now = 0;
 
-void trace_entries(snakehead::Tracer& t, void*)
+void trace_entries(snakehead::Tracer& t, void*) noexcept
 {
     for (const Entry& e : entries) {
         snakehead::trace(t, e.task);
@@ -158,7 +158,7 @@ void resume(std::size_t i, bool cancelling)
         if (snakehead::is_instance(failed, &snakehead::TaskCancelled::descriptor))
             finish(i, 4, failed, nullptr);
         else
-            finish(i, 2, failed, failed->type->name);
+            finish(i, 2, failed, snakehead::type_of(failed)->name);
     } else {
         finish(i, 1, nullptr, nullptr);
     }

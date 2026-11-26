@@ -1,0 +1,51 @@
+/*
+ * Ref<T>: a reference field of a heap object, through which the write barrier
+ * goes (gc.hpp). Snakehead's `snakehead::member<T>` is this type, and the engine
+ * core's typed references (step 3) are meant to become it too, so that
+ * script and engine objects refer to each other through one type in one heap.
+ *
+ * Built from a pointer it needs no barrier: its holder is new, and so grey while
+ * a mark is under way (adopt()). Every later store shades what it stores. The
+ * holder's trace function traces it (trace()).
+ */
+#ifndef ENGINE_GC_REF_HPP
+#define ENGINE_GC_REF_HPP
+
+#include "gc.hpp"
+
+namespace snakehead::gc {
+
+template <class T>
+class Ref {
+public:
+    Ref() noexcept = default;
+    Ref(T *p) noexcept : p_(p) {}
+    Ref(const Ref &) noexcept = default;
+    ~Ref() = default;
+
+    Ref &operator=(T *p) noexcept
+    {
+        p_ = p;
+        shade(p);
+        return *this;
+    }
+    Ref &operator=(const Ref &other) noexcept { return *this = other.p_; }
+
+    T *get() const noexcept { return p_; }
+    T *operator->() const noexcept { return p_; }
+    T &operator*() const noexcept { return *p_; }
+    operator T *() const noexcept { return p_; }
+
+    /* Refer to p instead (null: nothing), through the barrier. */
+    void reset(T *p) noexcept { *this = p; }
+
+    /* Mark what it refers to (from its holder's trace function). */
+    void trace(Tracer &t) const noexcept { t.mark(p_); }
+
+private:
+    T *p_ = nullptr;
+};
+
+}  // namespace snakehead::gc
+
+#endif

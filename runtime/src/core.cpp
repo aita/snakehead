@@ -1,4 +1,4 @@
-// Snakehead runtime, core: the context, the allocator's slow path, faults.
+// Snakehead runtime, core: the context, what the collector reports as faults, faults.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"
@@ -104,151 +104,10 @@ std::string host_text;
 
 }  // namespace
 
-namespace {
-
-// The heap's own records: every page, and every large object by its address.
-struct Large {
-    std::size_t size;
-    std::size_t offset;   // of its Object part
-    bool mark;
-};
-std::vector<PageHeader*>& pages()
-{
-    static std::vector<PageHeader*> all;
-    return all;
-}
-std::unordered_set<std::uintptr_t>& page_set()
-{
-    static std::unordered_set<std::uintptr_t> all;
-    return all;
-}
-std::map<std::uintptr_t, Large>& larges()
-{
-    static std::map<std::uintptr_t, Large> all;
-    return all;
-}
-std::vector<Object*>& grey()
-{
-    static std::vector<Object*> stack;
-    return stack;
-}
-HeapStats stats;
-std::vector<Object*>& rescans()
-{
-    static std::vector<Object*> all;
-    return all;
-}
-bool test_mode = false;
-std::vector<Object*>& finalizables()
-{
-    static std::vector<Object*> all;
-    return all;
-}
-std::uint64_t allocated_at_cycle = 0;   // allocated_bytes when the last mark ended
-std::uint64_t allocated_at_step = 0;
-// the lazy sweep: its number (a page it passed records it), and the pages still to sweep
-std::uint64_t sweep_number = 0;
-std::size_t sweep_next = 0;
-std::size_t sweep_end = 0;
-std::uint64_t sweep_objects = 0;
-std::uint64_t sweep_bytes = 0;
-
-void* aligned_page()
-{
-#if defined(_WIN32)
-    return _aligned_malloc(heap_page, heap_page);
-#else
-    return std::aligned_alloc(heap_page, heap_page);
-#endif
-}
-
-}  // namespace
-
-void* allocate_slow(std::size_t bytes)
-{
-    if (bytes > heap_small) {
-        void* p = std::calloc(1, bytes);   // zeroed, as every cell (specification 5.2 A1)
-        if (p == nullptr)
-            fault(FaultKind::MemoryError, "out of memory");
-        larges()[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false};
-        return p;
-    }
-    // the class's page is full and nothing is free: a new page
-    const std::size_t k = (bytes - 1) / heap_step;
-    const std::size_t cell = (k + 1) * heap_step;
-    auto* pg = static_cast<PageHeader*>(aligned_page());
-    if (pg == nullptr)
-        fault(FaultKind::MemoryError, "out of memory");
-    std::memset(static_cast<void*>(pg), 0, heap_page_header);
-    pg->cell = static_cast<std::uint32_t>(cell);
-    pg->cells = static_cast<std::uint32_t>((heap_page - heap_page_header) / cell);
-    pg->swept = sweep_number;   // made after the mark: nothing in it to sweep
-    pages().push_back(pg);
-    page_set().insert(reinterpret_cast<std::uintptr_t>(pg));
-    HeapClass& h = ctx().heap[k];
-    h.cursor = reinterpret_cast<char*>(pg) + heap_page_header;
-    h.limit = h.cursor + pg->cells * cell;
-    Context& c = ctx();   // allocate counts it again
-    c.allocations -= 1;
-    c.allocated_bytes -= bytes;
-    return allocate(bytes);
-}
-
 void object_layout_fatal()
 {
     std::fputs("fatal: an object's Object part is not where make() wrote its type\n", stderr);
     std::abort();
-}
-
-void note_shifted(void* p, std::size_t offset)
-{
-    if (offset != sizeof(void*)) {
-        std::fputs("fatal: an object's Object part is not where the collector expects it\n", stderr);
-        std::abort();
-    }
-    const auto a = reinterpret_cast<std::uintptr_t>(p);
-    auto large = larges().find(a);
-    if (large != larges().end()) {
-        large->second.offset = offset;
-        return;
-    }
-    PageHeader* pg = page_of(p);
-    const std::size_t i = (a - reinterpret_cast<std::uintptr_t>(pg) - heap_page_header) / pg->cell;
-    pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
-}
-
-const Descriptor detail::Buffer::descriptor{"buffer", nullptr, sizeof(detail::Buffer)};
-
-void* detail::new_buffer(std::size_t bytes)
-{
-    void* p = allocate(buffer_header + bytes);   // zeroed
-    Object* b = detail::typed_cell<Buffer>(p);
-    if (ctx().marking)
-        born_grey(b);
-    detail::construct_typed<Buffer>(p);
-    return p;
-}
-
-void taken_while_sweeping(PageHeader* pg, std::size_t i)
-{
-    if (pg->swept != sweep_number)
-        pg->mark[i >> 6] |= std::uint64_t{1} << (i & 63);
-}
-
-void born_grey(Object* o)
-{
-    Tracer t;
-    t.mark(o);
-}
-
-void note_rescan(Object* o)
-{
-    rescans().push_back(o);
-}
-
-void note_finalizable(Object* o)
-{
-    finalizables().push_back(o);
 }
 
 void finalizer_misuse(const char* what)
@@ -258,315 +117,82 @@ void finalizer_misuse(const char* what)
     std::abort();
 }
 
-void Tracer::mark(const Object* o)
+void gc_failed(snakehead::gc::Status status)
 {
-    if (o == nullptr)
-        return;
-    const auto a = reinterpret_cast<std::uintptr_t>(o);
-    const std::uintptr_t base = a & ~(heap_page - 1);
-    if (page_set().count(base) != 0) {
-        auto* pg = reinterpret_cast<PageHeader*>(base);
-        if (a < base + heap_page_header)
-            return;
-        const std::size_t i = (a - base - heap_page_header) / pg->cell;
-        const std::uint64_t bit = std::uint64_t{1} << (i & 63);
-        if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
-            return;
-        pg->mark[i >> 6] |= bit;
-        grey().push_back(const_cast<Object*>(o));
-        return;
-    }
-    auto& all = larges();
-    auto it = all.upper_bound(a);
-    if (it == all.begin())
-        return;   // not on the script heap (the host's own memory)
-    --it;
-    if (a >= it->first + it->second.size || it->second.mark)
-        return;
-    it->second.mark = true;
-    grey().push_back(const_cast<Object*>(o));
-}
-
-namespace {
-
-RootNode& root_list()
-{
-    static RootNode head{&head, &head, nullptr};
-    return head;
-}
-std::vector<std::pair<void (*)(Tracer&, void*), void*>>& root_tracers()
-{
-    static std::vector<std::pair<void (*)(Tracer&, void*), void*>> all;
-    return all;
-}
-
-// One page: its unreached cells into its class's free list, its marks cleared.
-void sweep_page(PageHeader* pg)
-{
-    Context& c = ctx();
-    char* cells = reinterpret_cast<char*>(pg) + heap_page_header;
-    HeapClass& h = c.heap[pg->cell / heap_step - 1];
-    for (std::size_t w = 0; w < heap_bitmap_words; w++) {
-        std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
-        while (dead != 0) {
-            const int b = std::countr_zero(dead);
-            const std::uint64_t bit = std::uint64_t{1} << b;
-            dead &= ~bit;
-            char* cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
-            pg->alloc[w] &= ~bit;
-            pg->shifted[w] &= ~bit;
-            *reinterpret_cast<void**>(cell) = h.free;
-            h.free = cell;
-        }
-        pg->mark[w] = 0;
-        const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
-        sweep_objects += live;
-        sweep_bytes += live * pg->cell;
-    }
-    pg->swept = sweep_number;
-}
-
-// After a mark: the large objects now, the pages over the next steps.
-void start_sweep()
-{
-    sweep_number += 1;
-    sweep_next = 0;
-    sweep_end = pages().size();
-    sweep_objects = 0;
-    sweep_bytes = 0;
-    auto& all = larges();
-    for (auto it = all.begin(); it != all.end();) {
-        if (it->second.mark) {
-            it->second.mark = false;
-            sweep_objects += 1;
-            sweep_bytes += it->second.size;
-            ++it;
-            continue;
-        }
-        std::free(reinterpret_cast<void*>(it->first));
-        it = all.erase(it);
-    }
-    ctx().sweeping = sweep_end > 0;
-    if (sweep_end == 0) {
-        stats.live_objects = sweep_objects;
-        stats.live_bytes = sweep_bytes;
-    }
-}
-
-// Up to `budget` pages (-1: all that are left).
-void sweep_some(std::int64_t budget)
-{
-    while (sweep_next < sweep_end && budget != 0) {
-        sweep_page(pages()[sweep_next++]);
-        if (budget > 0)
-            budget -= 1;
-    }
-    if (sweep_next == sweep_end && ctx().sweeping) {
-        ctx().sweeping = false;
-        stats.live_objects = sweep_objects;
-        stats.live_bytes = sweep_bytes;
-        stats.pages = pages().size();
-    }
-}
-
-}  // namespace
-
-void link_root(RootNode* n)
-{
-#if defined(SNAKEHEAD_DEBUG)
-    if (ctx().in_finalizer)
-        finalizer_misuse("makes a Handle");
-#endif
-    RootNode& head = root_list();
-    n->next = head.next;
-    n->prev = &head;
-    head.next->prev = n;
-    head.next = n;
-}
-
-void unlink_root(RootNode* n)
-{
-    n->prev->next = n->next;
-    n->next->prev = n->prev;
-}
-
-void add_root_tracer(void (*fn)(Tracer&, void*), void* data)
-{
-    root_tracers().push_back({fn, data});
-}
-
-namespace {
-
-void mark_roots(Tracer& t)
-{
-    for (RootNode* n = root_list().next; n != &root_list(); n = n->next)
-        n->trace_root(n, t);
-    for (auto& [fn, data] : root_tracers())
-        fn(t, data);
-    t.mark(ctx().raised);
-}
-
-// Trace grey objects: at most `budget` of them (-1: all).
-void drain(Tracer& t, std::int64_t budget)
-{
-    while (!grey().empty() && budget != 0) {
-        Object* o = grey().back();
-        grey().pop_back();
-        if (o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
-        if (budget > 0)
-            budget -= 1;
-    }
-}
-
-bool is_marked(const Object* o)
-{
-    const auto a = reinterpret_cast<std::uintptr_t>(o);
-    const std::uintptr_t base = a & ~(heap_page - 1);
-    if (page_set().count(base) != 0) {
-        auto* pg = reinterpret_cast<PageHeader*>(base);
-        const std::size_t i = (a - base - heap_page_header) / pg->cell;
-        return (pg->mark[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0;
-    }
-    auto& all = larges();
-    auto it = all.upper_bound(a);
-    if (it == all.begin())
-        return true;   // not on the heap
-    --it;
-    return it->second.mark;
-}
-
-void start_mark()
-{
-    Context& c = ctx();
-    grey().clear();
-    c.marking = true;
-    Tracer t;
-    mark_roots(t);
-}
-
-// Test mode: every object a stop-the-world mark reaches must be marked already.
-void verify_mark()
-{
-    std::vector<std::uint64_t> saved;
-    for (PageHeader* pg : pages())
-        saved.insert(saved.end(), pg->mark, pg->mark + heap_bitmap_words);
-    std::vector<bool> saved_large;
-    for (auto& [a, l] : larges())
-        saved_large.push_back(l.mark);
-    for (PageHeader* pg : pages())
-        std::memset(pg->mark, 0, sizeof pg->mark);
-    for (auto& [a, l] : larges())
-        l.mark = false;
-    Tracer t;
-    mark_roots(t);   // from the roots only: what the incremental mark kept beyond is floating garbage
-    drain(t, -1);
-    std::size_t k = 0;
-    bool missed = false;
-    for (PageHeader* pg : pages())
-        for (std::size_t w = 0; w < heap_bitmap_words; w++, k++) {
-            if ((pg->mark[w] & ~saved[k]) != 0)
-                missed = true;
-            pg->mark[w] |= saved[k];
-        }
-    std::size_t j = 0;
-    for (auto& [a, l] : larges()) {
-        if (l.mark && !saved_large[j])
-            missed = true;
-        l.mark = l.mark || saved_large[j];
-        j++;
-    }
-    if (missed) {
+    switch (status) {
+    case snakehead::gc::Status::out_of_memory:
+        fault(FaultKind::MemoryError, "out of memory");
+    case snakehead::gc::Status::in_finalizer:
+        finalizer_misuse("allocates");
+    case snakehead::gc::Status::bad_layout:
+        std::fputs("fatal: an object's Object part is not where the collector expects it\n", stderr);
+        std::abort();
+    case snakehead::gc::Status::mark_missed:
         std::fputs("fatal: the incremental mark missed an object a stop-the-world mark reaches\n", stderr);
         std::abort();
+    case snakehead::gc::Status::ok:
+    case snakehead::gc::Status::not_idle:
+        break;
     }
+    std::fprintf(stderr, "fatal: the collector failed: %s\n", snakehead::gc::status_text(status));
+    std::abort();
 }
 
-void finish_mark()
+const Descriptor detail::Buffer::descriptor{"buffer", nullptr, sizeof(detail::Buffer)};
+
+void* detail::new_buffer(std::size_t bytes)
 {
-    Context& c = ctx();
-    Tracer t;
-    drain(t, -1);
-    // what changed without a barrier: the roots, and the generators still alive
-    mark_roots(t);
-    for (Object* o : rescans())
-        if (is_marked(o) && o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
-    drain(t, -1);
-    if (test_mode)
-        verify_mark();
-    auto& rs = rescans();
-    rs.erase(std::remove_if(rs.begin(), rs.end(), [](Object* o) { return !is_marked(o); }), rs.end());
-    c.marking = false;
-    // finalizers, once, at depth 0, before the sweep frees the memory:
-    // only the registry is scanned, so the sweep itself never visits a dead object's type
-    auto& fs = finalizables();
-    std::size_t kept = 0;
-    c.in_finalizer = true;
-    for (Object* o : fs) {
-        if (is_marked(o))
-            fs[kept++] = o;
-        else
-            o->type->finalize(o);
-    }
-    c.in_finalizer = false;
-    fs.resize(kept);
-    start_sweep();
-    stats.collections += 1;
-    allocated_at_cycle = c.allocated_bytes;
+    void* p = allocate(buffer_header + bytes);   // zeroed
+    Object* b = detail::typed_cell<Buffer>(p);
+    detail::adopt(p, b);
+    detail::construct_typed<Buffer>(p);
+    return p;
 }
 
+namespace {
+// The pending user exception is a root of the collector.
+void trace_raised(Tracer& t, void*) noexcept
+{
+    t.mark(ctx().raised);
+}
+[[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
 }  // namespace
+
+void add_root_tracer(RootTracerFn fn, void* data)
+{
+    const snakehead::gc::Status status = snakehead::gc::add_root_tracer(fn, data);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
 
 bool collect_step()
 {
-    Context& c = ctx();
-    if (c.script_depth != 0)
+    const snakehead::gc::Status status = snakehead::gc::collect_step();
+    if (status == snakehead::gc::Status::not_idle)
         return false;
-    const std::uint64_t since_step = c.allocated_bytes - allocated_at_step;
-    allocated_at_step = c.allocated_bytes;
-    if (c.sweeping) {
-        // a few pages: about one per 4 KiB allocated since the last step, at least 16
-        sweep_some(test_mode ? 1 : static_cast<std::int64_t>(since_step / 4096 > 16 ? since_step / 4096 : 16));
-        return true;
-    }
-    if (!c.marking) {
-        // a mark once as much was allocated as is live (at least 1 MiB)
-        const std::uint64_t threshold = stats.live_bytes > (1u << 20) ? stats.live_bytes : (1u << 20);
-        if (!test_mode && c.allocated_bytes - allocated_at_cycle < threshold)
-            return true;
-        start_mark();
-    }
-    Tracer t;
-    // paced by allocation: about one object traced per 16 bytes allocated, at least 256
-    const std::int64_t budget = test_mode ? 1 : static_cast<std::int64_t>(since_step / 16 > 256 ? since_step / 16 : 256);
-    drain(t, budget);
-    if (grey().empty())
-        finish_mark();
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
     return true;
 }
 
 bool collect()
 {
-    Context& c = ctx();
-    if (c.script_depth != 0)
+    const snakehead::gc::Status status = snakehead::gc::collect();
+    if (status == snakehead::gc::Status::not_idle)
         return false;
-    sweep_some(-1);   // a sweep under way first
-    if (!c.marking)
-        start_mark();
-    finish_mark();
-    sweep_some(-1);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
     return true;
 }
 
 void gc_test_mode(bool on)
 {
-    test_mode = on;
+    snakehead::gc::set_test_mode(on);
 }
 
 HeapStats heap_stats()
 {
-    return stats;
+    return snakehead::gc::stats();
 }
 
 namespace {
@@ -917,7 +543,7 @@ bool entry_uncaught()
         return false;
     c.raised = nullptr;
     c.fault.kind = FaultKind::Uncaught;
-    c.fault.message = e->type->name;
+    c.fault.message = descriptor_of(e)->name;
 #if defined(__EMSCRIPTEN__)
     c.fault.address = nullptr;
     wasm_file = e->raised_in;   // where it was first raised, for fault_report
@@ -934,7 +560,7 @@ namespace {
 [[noreturn]] void unwind()
 {
     Context& c = ctx();
-    c.constructing = nullptr;   // a constructor the fault left (make restores it only on return)
+    snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (make restores it only on return)
     Recovery* r = c.recovery;
     if (r == nullptr) {   // no recovery point at all (not under run_main): report and exit
         const std::string report = fault_report_text();
@@ -954,7 +580,7 @@ namespace {
     }
     c.recovery = r->outer;
     c.depth = r->depth;
-    c.script_depth = r->script_depth;
+    snakehead::gc::set_unrooted_frames(r->script_depth);
     c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
     std::longjmp(r->jump, 1);
 }
@@ -964,7 +590,7 @@ namespace {
 {
     Context& c = ctx();
 #if defined(SNAKEHEAD_DEBUG)
-    if (c.in_finalizer)
+    if (snakehead::gc::in_finalizer())
         finalizer_misuse("faults");
 #endif
     if (c.fault.pending) {
@@ -1171,7 +797,7 @@ void close_ignored(const char* generator, BaseException* e)
     std::fflush(stdout);
     std::fprintf(stderr,
                  "Exception ignored while closing generator <generator object %s>:\nTraceback (most recent call last):\n%s%s\n",
-                 generator, where.c_str(), e != nullptr ? e->type->name : "RuntimeError: generator ignored GeneratorExit");
+                 generator, where.c_str(), e != nullptr ? descriptor_of(e)->name : "RuntimeError: generator ignored GeneratorExit");
 }
 
 }  // namespace detail
@@ -1206,7 +832,7 @@ int run_main(void (*body)(), int argc, char** argv)
         if (e->raised_at != nullptr)
             where = location_lines(e->raised_at);
 #endif
-        std::fprintf(stderr, "Traceback (most recent call last):\n%s%s\n", where.c_str(), e->type->name);
+        std::fprintf(stderr, "Traceback (most recent call last):\n%s%s\n", where.c_str(), descriptor_of(e)->name);
         return 1;
     }
     return 0;

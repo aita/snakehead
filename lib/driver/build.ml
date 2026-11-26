@@ -117,22 +117,38 @@ let rec newest_mtime dir =
       let p = Filename.concat dir name in
       if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
+(* The collector the runtime is built on: the engine's (gc, plain C++ on the standard
+   library), found beside snakehead in the checkout. Its root (the directory holding gc)
+   is an include directory of every build: the runtime includes "gc/gc.hpp". *)
+let gc_root runtime =
+  let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
+  let root = Filename.dirname runtime in
+  if Sys.file_exists (Filename.concat root (Filename.concat "gc" "gc.hpp")) then root
+  else failwith ("the collector (gc) was not found beside the runtime " ^ runtime)
+
+let gc_dir runtime = Filename.concat (gc_root runtime) "gc"
+
+(* The newest file of the runtime and of the collector: a runtime object older than it is rebuilt. *)
+let runtime_mtime runtime = max (newest_mtime runtime) (newest_mtime (gc_dir runtime))
+
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
-   once, in them. *)
+   once, in them; and the collector's source (gc/gc.cpp), an ordinary translation unit
+   in both forms (the module's global module fragment includes its headers). *)
 let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
-  let newest = newest_mtime runtime in
+  let newest = runtime_mtime runtime in
   let units =
     if modules then [ ("modules/snakehead.cppm", true); ("modules/snakehead_impl.cpp", false) ]
     else
       List.map (fun n -> (Filename.concat "src" n, false))
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
-  List.map (fun (src, interface) ->
-      let src = Filename.concat runtime src in
-      let obj = Filename.concat dir ((if modules then "" else "snakehead_rt_") ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
+  let units = List.map (fun (src, interface) -> (Filename.concat runtime src, interface, if modules then "" else "snakehead_rt_")) units
+              @ [ (Filename.concat (gc_dir runtime) "gc.cpp", false, "snakehead_") ] in
+  List.map (fun (src, interface, prefix) ->
+      let obj = Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
       if not (Sys.file_exists obj) || (Unix.stat obj).Unix.st_mtime < newest then
-        Toolchain.compile t ~include_dir ~bmi:dir ~interface ~modules src obj;
+        Toolchain.compile t ~include_dir ~extra_includes:[ gc_root runtime ] ~bmi:dir ~interface ~modules src obj;
       obj) units
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
@@ -143,7 +159,7 @@ let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Proje
   let dir = Filename.concat build_dir t.name in
   Toolchain.mkdir_p dir;
   ignore (build_runtime t ~runtime ~dir);
-  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include" ] in
+  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ] in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
   let one ~check file text stale =
@@ -241,7 +257,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "modules " ^ string_of_bool modules;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
-               "runtime " ^ Printf.sprintf "%.0f" (newest_mtime runtime);
+               "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
                "source " ^ file ] in
   let unchanged = match previous_inputs inputs_file with
     | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
@@ -259,6 +275,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     (* the header form: the generated headers too (keyed by the summaries, not as host C++) *)
     let host_includes = extra_includes in
     let extra_includes = if modules then extra_includes else dir :: extra_includes in
+    (* the collector's headers, which the runtime's include *)
+    let extra_includes = extra_includes @ [ gc_root runtime ] in
     let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in

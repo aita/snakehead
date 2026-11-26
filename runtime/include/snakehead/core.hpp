@@ -1,10 +1,9 @@
 // Snakehead runtime, core: faults, snakehead::Int, objects, user exceptions, and the
 // guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
 //
-// Step 0 version (hand-written, see ../../../README.md): no collector yet.
-// Objects come from a counting allocator and are never freed, which is enough
-// to count allocation per frame; the collector of the specification
-// (section 5) replaces it in step 2.
+// The heap and the collector are the engine's (gc/gc.hpp): this runtime adds what
+// Snakehead needs on top of them (make<T>, Handle<T>, the descriptor's names and ancestors,
+// faults for what the collector reports as a status).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -21,6 +20,14 @@
 #include <utility>
 #include <variant>
 #include <vector>
+// The collector, plain C++ on the standard library (as the module snakehead, snakehead.cppm includes it
+// in its global module fragment: it is not attached to the module). Its debug checks are on
+// with snakehead's.
+#if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_GC_DEBUG 1
+#endif
+#include "gc/gc.hpp"
+#include "gc/ref.hpp"
 #endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
@@ -450,35 +457,6 @@ struct FaultInfo {
     void* context_address = nullptr;
 };
 
-// The script heap. Small objects come from pages of one cell size each (cell sizes in steps of
-// heap_step, up to heap_small bytes). A page is aligned to its size and starts with a header:
-// which cells hold an object, which the last mark reached, and which hold an object whose
-// Object part follows a vtable pointer. The non-moving collector sweeps a page's dead cells
-// into its class's free list. Larger objects come from malloc, recorded apart.
-inline constexpr std::size_t heap_step = 16;   // also the alignment of every object
-inline constexpr std::size_t heap_small = 256;
-inline constexpr std::size_t heap_classes = heap_small / heap_step;
-inline constexpr std::size_t heap_page = 64 * 1024;
-inline constexpr std::size_t heap_bitmap_words = heap_page / heap_step / 64;
-
-struct PageHeader {
-    std::uint32_t cell;    // bytes per cell
-    std::uint32_t cells;   // cells in the page
-    std::uint64_t swept;   // the sweep that last passed it (lazy sweeping: one not yet swept keeps its marks)
-    std::uint64_t alloc[heap_bitmap_words];
-    std::uint64_t mark[heap_bitmap_words];
-    std::uint64_t shifted[heap_bitmap_words];
-};
-inline constexpr std::size_t heap_page_header = (sizeof(PageHeader) + heap_step - 1) / heap_step * heap_step;
-
-// One size class: the unused cells at the end of its current page, and the cells the last
-// sweep freed.
-struct HeapClass {
-    char* cursor = nullptr;
-    char* limit = nullptr;
-    void* free = nullptr;
-};
-
 struct Descriptor;
 
 struct Context {
@@ -487,35 +465,19 @@ struct Context {
     FaultInfo fault;                 // the fault being unwound
     std::uint32_t depth = 0;         // calls of recursive functions under way
     std::uint32_t depth_limit = 1000;
-    std::uint64_t allocations = 0;   // objects allocated so far
-    std::uint64_t allocated_bytes = 0;
-    // Host entries under way (guarded_call, guarded_loop, run_main): 0 at an idle point, where
-    // the collector may run (specification 5).
-    std::uint32_t script_depth = 0;
+    std::uint64_t allocations = 0;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a fault must not unwind
     // past one, since the host's frames would be jumped over (4.3); unwind() checks.
     std::uint64_t host_calls = 0;
-    HeapClass heap[heap_classes] = {};
-    // An incremental mark is under way: stores of references into the heap shade what they
-    // store (snakehead::shaded), and new objects start grey.
-    bool marking = false;
-    // The sweep after a mark is under way, a few pages per step (lazy sweeping): a cell taken
-    // from a page it has not reached yet is marked, so that page's sweep keeps it.
-    bool sweeping = false;
-    // A finalizer is running: it may only free what its object owns outside the heap (in
-    // debug builds, allocating, faulting, making a Handle or running script code stops the
-    // program).
-    bool in_finalizer = false;
     // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault = false;
     FaultKind host_fault_kind = FaultKind::RuntimeError;
-    // The type of the object make() is building (specification 5.2 A1): Object's constructor
-    // takes it, so the type is there before any field or constructor body runs. make() restores
-    // the outer value afterwards (a base class's constructor argument may make another object
-    // first), and a fault's unwind() clears it.
-    const Descriptor* constructing = nullptr;
 };
+// The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
+// frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
+// finalizer runs is snakehead::gc::in_finalizer(), and the type of the object make() is building
+// (5.2 A1) is snakehead::gc::constructing().
 
 // The one runtime context (core.cpp), reached without a call: the allocator's fast path and
 // the recursion guard read it inline.
@@ -527,13 +489,13 @@ inline void push_recovery(Recovery* r)
     Context& c = ctx();
     r->outer = c.recovery;
     r->depth = c.depth;
-    r->script_depth = c.script_depth;
+    r->script_depth = snakehead::gc::unrooted_frames();
     r->host_calls = c.host_calls;
     c.recovery = r;
 }
 
 // 0 at an idle point: no script code is running under a host entry.
-inline std::uint32_t script_depth() { return ctx().script_depth; }
+inline std::uint32_t script_depth() { return snakehead::gc::unrooted_frames(); }
 
 [[noreturn]] SNAKEHEAD_COLD void fault_from_host();   // the fault a host function reported
 
@@ -641,29 +603,58 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
 
 struct MemberTable;   // reserved: a generated table of fields and methods (reflection, later)
 
-// One per heap type: what the collector (and later a VM) needs to know about it, and snakehead's
-// runtime type information (C++ RTTI is off, SPEC.md 6): the type's names, its id, and its
-// ancestors as a display, so that a subtype test is two comparisons (is_subtype).
+// Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
+// namespace snakehead, so that a call in generated code finds the runtime's functions for a heap
+// class by argument-dependent lookup.
+struct Object : snakehead::gc::Object {};
+
+// The tracer a trace function marks with, and the functions a descriptor names: a trace
+// function, which the collector calls, and a finalizer.
+using Tracer = snakehead::gc::Tracer;
+using TraceFn = snakehead::gc::TraceFn;
+using FinalizeFn = void (*)(Object*) noexcept;
+
+// One per heap type: the collector's part (snakehead::gc::Type: size, trace, finalize, rescan, id),
+// which is what an object's header points to, and snakehead's runtime type information (C++ RTTI
+// is off, SPEC.md 6), which the collector does not read: the type's names, and its ancestors as
+// a display, so that a subtype test is two comparisons (is_subtype). The finalizer takes a
+// snakehead::Object: the collector's calls it through the descriptor.
 //
-// The fields after `rescan` have defaults, so a descriptor of a root type may leave them out
-// (its module then reads as unknown and its id as 0). A type with a base must give its depth
-// and display: snakehead::describe<T, Ancestors...> does for a host class, the compiler for a
-// generated one.
-struct Descriptor {
+// Built from the fields in this order (generated code writes them positionally); those after
+// `rescan` have defaults, so a descriptor of a root type may leave them out (its module then
+// reads as unknown and its id as 0). A type with a base must give its depth and display:
+// snakehead::describe<T, Ancestors...> does for a host class, the compiler for a generated one.
+struct Descriptor : snakehead::gc::Type {
     const char* name;   // as an uncaught exception of it is reported ("inventory.StockError")
     const Descriptor* base;
-    std::size_t size;
-    void (*trace)(struct Object*, class Tracer&) = nullptr;   // marks what its fields refer to
-    void (*finalize)(struct Object*) = nullptr;               // frees what it owns outside the heap
-    bool rescan = false;   // its fields change without a barrier (a generator's): traced again at a mark's end
+    FinalizeFn finalize = nullptr;   // frees what it owns outside the heap (a host class's)
     const char* module = nullptr;   // __module__: "__main__", "inventory", "builtins"
-    std::uint64_t id = 0;           // type_id(module, __name__)
     std::uint32_t depth = 0;        // the number of its ancestors (0: a root)
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const MemberTable* members = nullptr;   // reserved for reflection (null: none yet)
     bool is_enum = false;   // an Enum class's (printed <enum 'Color'>, as CPython prints it)
+
+    // id: type_id(module, __name__), the collector's Type::id
+    constexpr Descriptor(const char* name_, const Descriptor* base_, std::size_t size_, TraceFn trace_ = nullptr,
+                         FinalizeFn finalize_ = nullptr, bool rescan_ = false, const char* module_ = nullptr,
+                         std::uint64_t id_ = 0, std::uint32_t depth_ = 0, const Descriptor* const* display_ = nullptr,
+                         const MemberTable* members_ = nullptr, bool is_enum_ = false)
+        : snakehead::gc::Type{size_, trace_, finalize_ != nullptr ? &finalize_object : nullptr, rescan_, id_}, name(name_),
+          base(base_), finalize(finalize_), module(module_), depth(depth_), display(display_), members(members_),
+          is_enum(is_enum_)
+    {
+    }
+
+    // The collector's finalizer of a type with one: the descriptor's.
+    static void finalize_object(snakehead::gc::Object* o) noexcept
+    {
+        static_cast<const Descriptor*>(o->type)->finalize(static_cast<Object*>(o));
+    }
 };
+
+// The descriptor of an object (every heap type's type is a Descriptor).
+SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o) { return static_cast<const Descriptor*>(o->type); }
 
 // The display of a type whose ancestors are A..., root first: what a descriptor's `display`
 // points to (snakehead::ancestors<Base, Mid>).
@@ -695,6 +686,8 @@ constexpr const char* type_short_name(const Descriptor* d)
             n = p + 1;
     return n;
 }
+// of an object's type, as its header holds it (`type` in a generated method)
+inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t)); }
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
 // deriving from it calls for its base (whose own constructor would run __post_init__ too early).
 struct fields_init_t {
@@ -702,80 +695,32 @@ struct fields_init_t {
 };
 inline constexpr fields_init_t fields_init{};
 
-struct Object {
-    // Set before the constructor of the derived type runs (specification 5.2 A1): make<T>
-    // writes it into the zeroed cell, and this constructor takes it again from the context, so
-    // neither the derived type's members nor a value-initialization's zeroing leave it unset.
-    // A cell whose constructor faulted has its type and a zeroed rest, so tracing it or running
-    // its finalizer is safe. Null for an Object built outside make().
-    const Descriptor* type;
-
-    Object() noexcept : type(ctx().constructing) {}
-};
-
-// A new page for a size class, or a large object (zeroed).
-void* allocate_slow(std::size_t bytes);
+// What the collector reported as a status, as the program's end or a fault: running out of
+// memory is a MemoryError fault; a finalizer's misuse, a header in the wrong place and a missed
+// mark (test mode) stop the program.
+[[noreturn]] SNAKEHEAD_COLD void gc_failed(snakehead::gc::Status status);
 // make<T> found T's Object part elsewhere than detail::object_offset<T>: stops the program.
 [[noreturn]] SNAKEHEAD_COLD void object_layout_fatal();
-// The object at p keeps its Object part `offset` bytes in (after a vtable pointer).
-void note_shifted(void* p, std::size_t offset);
-// A new object while a mark is under way: grey, so it is traced before the mark ends.
-void born_grey(Object* o);
-// A cell taken while the sweep is under way: marked if its page is not swept yet.
-void taken_while_sweeping(PageHeader* pg, std::size_t i);
-// An object whose fields change without a barrier (a generator): traced again at a mark's end.
-void note_rescan(Object* o);
-// An object whose type has a finalizer (a host class): finalized once a mark leaves it unreached.
-void note_finalizable(Object* o);
 // A finalizer did what it may not (debug builds): stops the program.
 [[noreturn]] SNAKEHEAD_COLD void finalizer_misuse(const char* what);
 
-SNAKEHEAD_INLINE PageHeader* page_of(const void* p)
-{
-    return reinterpret_cast<PageHeader*>(reinterpret_cast<std::uintptr_t>(p) & ~(heap_page - 1));
-}
-
-// Inline: for make<T> the size is a constant, so the class is chosen at compile time and an
-// allocation takes a freed cell or bumps a pointer, and marks the cell allocated. The cell
-// comes back zeroed (specification 5.2 A1).
+// A zeroed cell of the heap (specification 5.2 A1), counted (host_call compares the count).
+// Inline: for make<T> the size is a constant, so the collector's fast path chooses the class at
+// compile time.
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
 {
-    Context& c = ctx();
-#if defined(SNAKEHEAD_DEBUG)
-    if (c.in_finalizer) [[unlikely]]
-        finalizer_misuse("allocates");
-#endif
-    c.allocations += 1;
-    c.allocated_bytes += bytes;
-    if (bytes <= heap_small) {
-        const std::size_t k = (bytes - 1) / heap_step;   // bytes > 0: the size of an object
-        const std::size_t cell = (k + 1) * heap_step;
-        HeapClass& h = c.heap[k];
-        void* p;
-        if (h.free != nullptr) {
-            p = h.free;
-            h.free = *static_cast<void**>(p);
-        } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
-            p = h.cursor;
-            h.cursor += cell;
-        } else {
-            return allocate_slow(bytes);
-        }
-        PageHeader* pg = page_of(p);
-        const std::size_t i = (static_cast<char*>(p) - reinterpret_cast<char*>(pg) - heap_page_header) / cell;
-        pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
-        if (c.sweeping) [[unlikely]]
-            taken_while_sweeping(pg, i);
-        std::memset(p, 0, bytes);
-        return p;
-    }
-    return allocate_slow(bytes);
+    void* p;
+    const snakehead::gc::Status status = snakehead::gc::allocate(bytes, &p);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    ctx().allocations += 1;
+    return p;
 }
 
 namespace detail {
 
 // Where a T keeps its Object part: after the vtable pointer when T has virtual functions
-// (Object itself has none), at the start otherwise. note_shifted checks that no other layout
+// (Object itself has none), at the start otherwise. The collector checks that no other layout
 // occurs, and make<T> that the constructed object agrees.
 template <class T>
 inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(void*) : 0;
@@ -785,24 +730,32 @@ inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(v
 template <class T>
 SNAKEHEAD_INLINE Object* typed_cell(void* p)
 {
-    const Descriptor* d = &T::descriptor;
+    const snakehead::gc::Type* d = &T::descriptor;
     char* at = static_cast<char*>(p) + object_offset<T>;
     std::memcpy(at, &d, sizeof d);
     return reinterpret_cast<Object*>(at);
 }
 
 // Builds a T in the cell typed_cell prepared: Object's constructor takes the type from the
-// context; the outer value is restored after, since a base class's constructor argument may
-// have made another object before T's Object part was built.
+// collector (snakehead::gc::constructing()); the outer value is restored after, since a base class's
+// constructor argument may have made another object before T's Object part was built.
 template <class T, class... Args>
 SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
 {
-    Context& c = ctx();
-    const Descriptor* outer = c.constructing;
-    c.constructing = &T::descriptor;
+    const snakehead::gc::Type* outer = snakehead::gc::constructing();
+    snakehead::gc::set_constructing(&T::descriptor);
     T* o = ::new (p) T(std::forward<Args>(args)...);
-    c.constructing = outer;
+    snakehead::gc::set_constructing(outer);
     return o;
+}
+
+// The collector records a new object (rescans, finalizers, grey during a mark): a failure is
+// the program's end (gc_failed).
+SNAKEHEAD_INLINE void adopt(void* p, Object* o)
+{
+    const snakehead::gc::Status status = snakehead::gc::adopt(p, o);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
 }
 
 }  // namespace detail
@@ -819,14 +772,7 @@ T* make(Args&&... args)
 {
     void* p = allocate(sizeof(T));
     Object* base = detail::typed_cell<T>(p);
-    if constexpr (detail::object_offset<T> != 0)
-        note_shifted(p, detail::object_offset<T>);
-    if (T::descriptor.rescan)
-        note_rescan(base);
-    if (T::descriptor.finalize != nullptr)
-        note_finalizable(base);
-    if (ctx().marking) [[unlikely]]
-        born_grey(base);
+    detail::adopt(p, base);
     T* o = detail::construct_typed<T>(p, std::forward<Args>(args)...);
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
@@ -835,14 +781,9 @@ T* make(Args&&... args)
 
 // -- the collector -----------------------------------------------------------------------
 //
-// Incremental marking is to come (section 5); for now collect() marks and
-// sweeps in one go. It runs only at an idle point (script depth 0, no compiled frame live), so
-// the C++ stack is never scanned: what the host holds goes through a Handle or a root tracer.
-
-class Tracer {
-public:
-    void mark(const Object* o);   // reached: kept, and its fields traced
-};
+// the engine's (snakehead::gc): incremental, non-moving mark-and-sweep. It runs only at an idle point
+// (script depth 0, no compiled frame live), so the C++ stack is never scanned: what the host
+// holds goes through a Handle or a root tracer.
 
 // trace(t, value): mark the heap objects a value refers to. Numbers and enums refer to none;
 // a type with a trace_fields(Tracer&) member traces through it (handles: the object they
@@ -863,6 +804,12 @@ void trace(Tracer& t, T* const& p)
 {
     if constexpr (std::is_base_of_v<Object, T>)
         t.mark(p);
+}
+// a member<T> (the collector's Ref<T>): the object it refers to
+template <class T>
+void trace(Tracer& t, const snakehead::gc::Ref<T>& r)
+{
+    r.trace(t);
 }
 template <class R, class... A>
 void trace(Tracer&, R (*const&)(A...))
@@ -901,34 +848,28 @@ void trace(Tracer& t, const std::pair<A, B>& v)
 
 // A descriptor's trace and finalize functions.
 template <class T>
-void trace_object(Object* o, Tracer& t)
+void trace_object(snakehead::gc::Object* o, Tracer& t) noexcept
 {
     static_cast<T*>(o)->trace_fields(t);
 }
 template <class T>
-void finalize_object(Object* o)
+void finalize_object(Object* o) noexcept
 {
     static_cast<T*>(o)->~T();
 }
 
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
-// it lives, in the host's own memory (never inside a heap object: use member<T> there).
-struct RootNode {
-    RootNode* prev = nullptr;
-    RootNode* next = nullptr;
-    void (*trace_root)(const RootNode*, Tracer&) = nullptr;
-};
-void link_root(RootNode* n);
-void unlink_root(RootNode* n);
-
+// it lives, in the host's own memory (never inside a heap object: use member<T> there). It is
+// one of the collector's roots (snakehead::gc::Root).
 template <class T>
-class Handle : RootNode {
+class Handle : snakehead::gc::Root {
 public:
     Handle() : Handle(T{}) {}
     Handle(T value) : value_(value)
     {
         trace_root = &trace_this;
-        link_root(this);
+        if (snakehead::gc::link_root(this) != snakehead::gc::Status::ok) [[unlikely]]
+            finalizer_misuse("makes a Handle");
     }
     Handle(const Handle& other) : Handle(other.value_) {}
     Handle& operator=(const Handle& other)
@@ -941,17 +882,18 @@ public:
         value_ = value;
         return *this;
     }
-    ~Handle() { unlink_root(this); }
+    ~Handle() { snakehead::gc::unlink_root(this); }
     T& get() { return value_; }
     const T& get() const { return value_; }
 
 private:
-    static void trace_this(const RootNode* n, Tracer& t) { trace(t, static_cast<const Handle*>(n)->value_); }
+    static void trace_this(const snakehead::gc::Root* n, Tracer& t) noexcept { trace(t, static_cast<const Handle*>(n)->value_); }
     T value_;
 };
 
 // Many roots at once (an engine's table of nodes): fn(t, data) traces them at each collection.
-void add_root_tracer(void (*fn)(Tracer&, void*), void* data);
+using RootTracerFn = snakehead::gc::RootTracerFn;
+void add_root_tracer(RootTracerFn fn, void* data);
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
@@ -959,7 +901,7 @@ void add_root_tracer(void (*fn)(Tracer&, void*), void* data);
 template <class T>
 SNAKEHEAD_INLINE const T& shaded(const T& v)
 {
-    if (ctx().marking) [[unlikely]] {
+    if (snakehead::gc::marking()) [[unlikely]] {
         Tracer t;
         trace(t, v);
     }
@@ -967,10 +909,7 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
 }
 
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
-// nothing done, otherwise). It starts a mark once enough was allocated since the last one,
-// marks a part paced by what was allocated since the last step, and when the mark is done
-// (the roots and generator frames traced again, finalizers run for the unreached objects
-// that have one) sweeps a few pages per step until the heap is swept. Called between frames.
+// nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
 bool collect_step();
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
@@ -1139,12 +1078,8 @@ private:
 
 }  // namespace detail
 
-struct HeapStats {
-    std::uint64_t collections = 0;
-    std::uint64_t live_objects = 0;   // after the last collection
-    std::uint64_t live_bytes = 0;
-    std::uint64_t pages = 0;
-};
+// The heap after the last collection: collections, live_objects, live_bytes, pages.
+using HeapStats = snakehead::gc::Stats;
 HeapStats heap_stats();
 
 // An object in its function's frame: the compiler proved it does not
@@ -1323,7 +1258,7 @@ private:
 };
 
 // isinstance(o, d) of an object (not null).
-SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(o->type, d); }
+SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(descriptor_of(o), d); }
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
 //
@@ -1337,7 +1272,7 @@ SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return
 template <class T>
 SNAKEHEAD_INLINE bool is(const Object* o)
 {
-    return o != nullptr && is_subtype(o->type, &T::descriptor);
+    return o != nullptr && is_subtype(descriptor_of(o), &T::descriptor);
 }
 
 template <class T, class U>
@@ -1350,7 +1285,7 @@ SNAKEHEAD_INLINE T* as(U* o)
 // descriptors, for type(x) and its names. Never the type of an object.
 extern const Descriptor none_type, int_type, float_type, bool_type, list_type, dict_type, set_type, tuple_type;
 
-SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullptr ? o->type : &none_type; }
+SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullptr ? descriptor_of(o) : &none_type; }
 inline const char* type_name(const Object* o) { return type_short_name(type_of(o)); }
 
 // type(x) of a value struct or an Enum, which carry no descriptor (COMPILER.md, "Runtime type
@@ -1414,36 +1349,17 @@ inline bool conforms(const Descriptor* d, const ProtocolTable& p)
 template <class U>
 SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
 {
-    return o != nullptr && conforms(static_cast<const Object*>(o)->type, p);
+    return o != nullptr && conforms(descriptor_of(o), p);
 }
 
 // A pointer field of a heap object; its assignment is where the collector's write barrier
-// goes. Generated classes use it, and so may a host class (specification 5.2 B3): snakehead
-// stubgen generates the host class's trace function from its member<T> and member_vec<T>
-// fields. Built from a pointer, it needs no barrier: its object is new (born grey while a
-// mark is under way).
+// goes: the collector's Ref<T> (gc/ref.hpp), which the engine core's references are to
+// become too (one heap). Generated classes use it, and so may a host class (specification 5.2
+// B3): snakehead stubgen generates the host class's trace function from its member<T> and
+// member_vec<T> fields. Built from a pointer, it needs no barrier: its object is new (born grey
+// while a mark is under way).
 template <class T>
-class member {
-public:
-    member() = default;
-    member(T* p) : p_(p) {}
-    member(const member&) = default;
-    member& operator=(T* p)
-    {
-        p_ = p;
-        shaded(p);   // the write barrier (a host's stores come through here too)
-        return *this;
-    }
-    member& operator=(const member& other) { return *this = other.p_; }
-    T* operator->() const { return p_; }
-    T& operator*() const { return *p_; }
-    operator T*() const { return p_; }
-    T* get() const { return p_; }
-    void trace_fields(Tracer& t) const { t.mark(p_); }
-
-private:
-    T* p_ = nullptr;
-};
+using member = snakehead::gc::Ref<T>;
 
 // A field narrowed by `is not None`, read again where it is used: None by then (a call since
 // the test stored it) is an AttributeError fault, as CPython's attribute access of None.
@@ -1631,21 +1547,22 @@ void trace_base(const B* self, Tracer& t)
 //   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node", "game");
 //   const snakehead::Descriptor game::Sprite::descriptor = snakehead::describe<game::Sprite, game::Node>("Sprite", "game");
 template <class T, class... Ancestors>
-constexpr Descriptor describe(const char* name, const char* module = nullptr, void (*finalize)(Object*) = nullptr)
+constexpr Descriptor describe(const char* name, const char* module = nullptr, FinalizeFn finalize = nullptr)
 {
     static_assert((std::is_base_of_v<Ancestors, T> && ...), "describe<T, Ancestors...>: T must derive from each ancestor");
-    Descriptor d{name, nullptr, sizeof(T)};
+    TraceFn trace = nullptr;
     if constexpr (requires(const T& x, Tracer& t) { x.trace_fields(t); })
-        d.trace = &trace_object<T>;
-    d.finalize = finalize;
-    d.module = module;
-    d.id = type_id(module != nullptr ? module : "", name);
+        trace = &trace_object<T>;
+    const Descriptor* base = nullptr;
+    std::uint32_t depth = 0;
+    const Descriptor* const* display = nullptr;
     if constexpr (sizeof...(Ancestors) > 0) {
-        d.base = ancestors<Ancestors...>[sizeof...(Ancestors) - 1];
-        d.depth = sizeof...(Ancestors);
-        d.display = ancestors<Ancestors...>;
+        base = ancestors<Ancestors...>[sizeof...(Ancestors) - 1];
+        depth = sizeof...(Ancestors);
+        display = ancestors<Ancestors...>;
     }
-    return d;
+    return Descriptor{name, base, sizeof(T), trace, finalize, false, module, type_id(module != nullptr ? module : "", name),
+                      depth, display};
 }
 
 // -- user exceptions ---------------------------------------------------------------------
@@ -2003,9 +1920,9 @@ void close_generator(Iterator<Y>* g)
     const bool yielded = g->next(out);
     g->state = -1;
     if (yielded)
-        detail::close_ignored(g->type->name, nullptr);
+        detail::close_ignored(descriptor_of(g)->name, nullptr);
     else if (raised() && !raised_is<GeneratorExit>())
-        detail::close_ignored(g->type->name, ctx().raised);
+        detail::close_ignored(descriptor_of(g)->name, ctx().raised);
     ctx().raised = pending;
 }
 
@@ -2225,7 +2142,7 @@ SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
 {
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
-    if (ctx().in_finalizer) [[unlikely]]
+    if (snakehead::gc::in_finalizer()) [[unlikely]]
         finalizer_misuse("runs script code");
 #endif
     if (setjmp(r.jump) != 0) {
@@ -2233,9 +2150,9 @@ SNAKEHEAD_NOINLINE bool guarded_call(F&& f)
         return true;
     }
     push_recovery(&r);
-    ++ctx().script_depth;
+    snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
     f();
-    --ctx().script_depth;
+    snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
     pop_recovery(&r);
     return entry_uncaught();
 }
@@ -2253,13 +2170,13 @@ SNAKEHEAD_NOINLINE void guarded_loop(std::int64_t count, Body&& body, OnFault&& 
         i = i + 1;
     }
     push_recovery(&r);
-    ctx().script_depth = r.script_depth + 1;   // again after a fault, which restored it
+    snakehead::gc::set_unrooted_frames(r.script_depth + 1);   // again after a fault, which restored it
     for (; i < count; i = i + 1) {
         body(static_cast<std::int64_t>(i));
         if (entry_uncaught())
             on_fault(static_cast<std::int64_t>(i));
     }
-    ctx().script_depth = r.script_depth;
+    snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);
 }
 

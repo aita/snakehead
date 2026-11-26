@@ -135,7 +135,7 @@ snakehead::list<snakehead::str> argv{};
 
 namespace {
 // sys.argv is a root of the collector (a global)
-[[maybe_unused]] const bool argv_rooted = (add_root_tracer([](Tracer& t, void*) { trace(t, argv); }, nullptr), true);
+[[maybe_unused]] const bool argv_rooted = (snakehead::add_root_tracer([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
 }  // namespace
 
 }  // namespace snakehead::sys

@@ -99,7 +99,7 @@ inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str,
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
 inline Any box(const Object* o)
 {
-    return o == nullptr ? Any() : Any::of_object(o->type, const_cast<Object*>(o));
+    return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
 
 // x is obj: the box holds that very object (or both are None).
