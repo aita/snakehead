@@ -120,9 +120,9 @@ std::int64_t queued() noexcept;
 
 }  // namespace tree
 
-const snakehead::Descriptor tree::TreeNode::descriptor = snakehead::describe<tree::TreeNode>("TreeNode");
-const snakehead::Descriptor tree::Cache::descriptor = snakehead::describe<tree::Cache>("Cache");
-const snakehead::Descriptor tree::Loose::descriptor = snakehead::describe<tree::Loose>("Loose");
+const snakehead::Descriptor tree::TreeNode::descriptor = snakehead::describe<tree::TreeNode>("TreeNode", "tree");
+const snakehead::Descriptor tree::Cache::descriptor = snakehead::describe<tree::Cache>("Cache", "tree");
+const snakehead::Descriptor tree::Loose::descriptor = snakehead::describe<tree::Loose>("Loose", "tree");
 
 namespace tree {
 

@@ -96,7 +96,8 @@ struct Movie : snakehead::Object {
     }
 };
 const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, sizeof(Movie),
-                                          &snakehead::trace_object<Movie>};
+                                          &snakehead::trace_object<Movie>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Movie")};
 
 // L14: class Options(TypedDict, total=False):
 struct Options : snakehead::Object {
@@ -144,7 +145,8 @@ struct Options : snakehead::Object {
     }
 };
 const snakehead::Descriptor Options::descriptor{"Options", nullptr, sizeof(Options),
-                                            &snakehead::trace_object<Options>};
+                                            &snakehead::trace_object<Options>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Options")};
 
 // L20: class Shelf(TypedDict):
 struct Shelf : snakehead::Object {
@@ -186,7 +188,8 @@ struct Shelf : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, sizeof(Shelf),
-                                          &snakehead::trace_object<Shelf>};
+                                          &snakehead::trace_object<Shelf>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shelf")};
 
 // L25: def describe(m: Movie) -> str:
 snakehead::str describe(Movie* m)

@@ -41,7 +41,9 @@ struct Oops : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>};
+                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Oops"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L23: class Span:
 struct Span : snakehead::Object {
@@ -74,7 +76,9 @@ struct Span : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Span::descriptor{"Span", nullptr, sizeof(Span), &snakehead::trace_object<Span>};
+const snakehead::Descriptor Span::descriptor{"Span", nullptr, sizeof(Span), &snakehead::trace_object<Span>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Span")};
 
 // L35: class Counter:
 struct Counter : snakehead::Object {
@@ -89,7 +93,8 @@ struct Counter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>};
+                                            &snakehead::trace_object<Counter>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Counter")};
 
 // L46: async def nap(n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.

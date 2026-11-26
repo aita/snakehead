@@ -36,7 +36,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->next);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Node")};
 
 // L17: def sign(x: int) -> str:
 snakehead::str sign(snakehead::Int x)

@@ -12,10 +12,15 @@ namespace inventory {
 
 const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
                                                &snakehead::Exception::descriptor, sizeof(StockError),
-                                               &snakehead::trace_object<StockError>};
+                                               &snakehead::trace_object<StockError>, nullptr, false,
+                                               "inventory",
+                                               snakehead::type_id("inventory", "StockError"), 2,
+                                               snakehead::ancestors<snakehead::BaseException,
+                                               snakehead::Exception>};
 
 const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, sizeof(Stock),
-                                          &snakehead::trace_object<Stock>};
+                                          &snakehead::trace_object<Stock>, nullptr, false, "inventory",
+                                          snakehead::type_id("inventory", "Stock")};
 
 const snakehead::Descriptor counts::descriptor{"counts", nullptr, sizeof(counts),
                                            &snakehead::trace_object<counts>, nullptr, true};

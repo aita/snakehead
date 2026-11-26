@@ -56,7 +56,9 @@ struct Stop : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L13: class A:
 struct A : snakehead::Object {
@@ -67,7 +69,8 @@ struct A : snakehead::Object {
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A), &snakehead::trace_object<A>};
+const snakehead::Descriptor A::descriptor{"A", nullptr, sizeof(A), &snakehead::trace_object<A>, nullptr,
+                                      false, "__main__", snakehead::type_id("__main__", "A")};
 
 // L18: class B(A):
 struct B : A {
@@ -82,7 +85,8 @@ struct B : A {
     }
 };
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, sizeof(B), &snakehead::trace_object<B>,
-                                      A::descriptor.finalize};
+                                      A::descriptor.finalize, false, "__main__",
+                                      snakehead::type_id("__main__", "B"), 1, snakehead::ancestors<A>};
 
 // L27: class Later:
 struct Later : snakehead::Object {
@@ -100,7 +104,8 @@ struct Later : snakehead::Object {
     }
 };
 const snakehead::Descriptor Later::descriptor{"Later", nullptr, sizeof(Later),
-                                          &snakehead::trace_object<Later>};
+                                          &snakehead::trace_object<Later>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Later")};
 
 // L106: class Plain:
 // A context manager whose __enter__ returns nothing (`with p:` did not compile).
@@ -127,7 +132,8 @@ struct Plain : snakehead::Object {
     }
 };
 const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, sizeof(Plain),
-                                          &snakehead::trace_object<Plain>};
+                                          &snakehead::trace_object<Plain>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Plain")};
 
 // L124: class Link:
 struct Link : snakehead::Object {
@@ -143,7 +149,9 @@ struct Link : snakehead::Object {
         snakehead::trace(t, this->prev);
     }
 };
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>};
+const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Link")};
 
 // L173: class Bag:
 struct Bag : snakehead::Object {
@@ -160,7 +168,9 @@ struct Bag : snakehead::Object {
         snakehead::trace(t, this->n);
     }
 };
-const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>};
+const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Bag")};
 
 // L199: class Grabber:
 struct Grabber : snakehead::Object {
@@ -171,7 +181,8 @@ struct Grabber : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, sizeof(Grabber),
-                                            &snakehead::trace_object<Grabber>};
+                                            &snakehead::trace_object<Grabber>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Grabber")};
 
 // L206: class Runner:
 struct Runner : snakehead::Object {
@@ -183,7 +194,8 @@ struct Runner : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, sizeof(Runner),
-                                           &snakehead::trace_object<Runner>};
+                                           &snakehead::trace_object<Runner>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Runner")};
 
 // L211: class Relay:
 struct Relay : snakehead::Object {
@@ -213,7 +225,8 @@ struct Relay : snakehead::Object {
     }
 };
 const snakehead::Descriptor Relay::descriptor{"Relay", nullptr, sizeof(Relay),
-                                          &snakehead::trace_object<Relay>};
+                                          &snakehead::trace_object<Relay>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Relay")};
 
 // L200: def grab(self, r: "Runner") -> int:
 snakehead::Int Grabber::grab(Runner* r)

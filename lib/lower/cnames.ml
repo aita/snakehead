@@ -92,6 +92,7 @@ and cty ?(q = "") (t : ty) =
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
     "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+  | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
   | TUnion ts ->
     need "variant";
@@ -112,6 +113,44 @@ and fixed_cty k =
   | U16 -> need "cstdint"; "std::uint16_t"
   | U32 -> need "cstdint"; "std::uint32_t"
   | U64 -> need "cstdint"; "std::uint64_t"
+
+(* The C++ class whose `descriptor` a class's is: a host class's, a built-in exception's
+   (snakehead::Exception), a generated one's. *)
+let desc_owner (c : cls) =
+  match c.chost with
+  | Some q -> q
+  | None when c.cbuiltin -> "snakehead::" ^ c.cname
+  | None -> cls_cpp c
+
+(* A local of type [vty] read as [ty]: the subclass an isinstance() or `type(x) is C` narrowed
+   it to, which its C++ reads through a static_cast. *)
+let narrowed_class vty ty =
+  match (vty, ty) with
+  | (TClass b | TOptional (TClass b)), TClass d when d != b && not d.value -> Some d
+  | _ -> None
+
+(* The descriptor of a type (type(x) and a class named as a value): a heap class's own; the
+   runtime's for the built-in types; one made on first use for a value struct or an Enum, which
+   carry none (snakehead::value_type). *)
+let type_desc (t : ty) =
+  let made name md ~enum cpp =
+    Printf.sprintf "snakehead::value_type<%s>(\"%s\", \"%s\"%s)" cpp name md (if enum then ", true" else "") in
+  match t with
+  | TInt | TFixed _ -> "&snakehead::int_type"
+  | TFloat -> "&snakehead::float_type"
+  | TBool -> "&snakehead::bool_type"
+  | TStr -> "&snakehead::StrObject::descriptor"
+  | TNone -> "&snakehead::none_type"
+  | TList _ -> "&snakehead::list_type"
+  | TDict _ -> "&snakehead::dict_type"
+  | TSet _ -> "&snakehead::set_type"
+  | TTuple _ -> "&snakehead::tuple_type"
+  | TClass c when c.value -> made (exc_type_name c) (py_module_of c) ~enum:false (cls_cpp c)
+  | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
+  | TEnum en ->
+    let md = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
+    made en.ename md ~enum:true (enum_cpp en)
+  | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
   match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
@@ -139,7 +178,7 @@ let rec error_value (t : ty) : C.expr option =
   | TFloat -> Some (C.Id "0.0")
   | TBool -> Some (C.Id "false")
   | TClass c when not c.value -> Some (C.Id "nullptr")
-  | TOptional _ -> Some (C.Id "nullptr")
+  | TOptional _ | TType _ -> Some (C.Id "nullptr")
   | TLiteral (b, _) -> error_value b
   | _ -> Some (C.Braced (None, []))
 
@@ -182,7 +221,7 @@ let float_literal f text =
 
 (* A value that can refer to a heap object: storing it into the heap needs the write barrier. *)
 let rec holds_references = function
-  | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback -> false
+  | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback | TType _ -> false
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b

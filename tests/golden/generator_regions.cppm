@@ -31,7 +31,9 @@ struct Stop : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L16: class Other(Exception):
 struct Other : snakehead::Exception {
@@ -40,7 +42,9 @@ struct Other : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::descriptor, sizeof(Other),
-                                          &snakehead::trace_object<Other>};
+                                          &snakehead::trace_object<Other>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Other"), 2,
+                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L20: class Scope:
 struct Scope : snakehead::Object {
@@ -71,7 +75,8 @@ struct Scope : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>};
+                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scope")};
 
 // L41: def nested(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

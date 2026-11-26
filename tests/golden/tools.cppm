@@ -37,7 +37,8 @@ struct Counter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>};
+                                            &snakehead::trace_object<Counter>, nullptr, false, "tools",
+                                            snakehead::type_id("tools", "Counter")};
 
 // L5: def double(n: int) -> int:
 snakehead::Int double_(snakehead::Int n)

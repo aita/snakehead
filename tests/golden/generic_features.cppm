@@ -35,7 +35,8 @@ struct Shape : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L16: class Square(Shape):
 struct Square : Shape {
@@ -54,8 +55,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L25: class Circle(Shape):
 struct Circle : Shape {
@@ -74,8 +76,9 @@ struct Circle : Shape {
     }
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L95: class Labeler:
 struct Labeler : snakehead::Object {
@@ -106,7 +109,8 @@ struct Labeler : snakehead::Object {
     }
 };
 const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, sizeof(Labeler),
-                                            &snakehead::trace_object<Labeler>};
+                                            &snakehead::trace_object<Labeler>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Labeler")};
 
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
 template <class S> S largest(snakehead::list<S> shapes)

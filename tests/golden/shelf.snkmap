@@ -11,15 +11,15 @@ file tools.cppm tools.py
 28 21 def bump(self) -> int:
 30 22 self.n = helper(self.n)
 31 23 return self.n
-43 5 def double(n: int) -> int:
-45 6 return n * 2
-49 9 def triple(n: int) -> int:
-51 10 return n * 3
-59 13 def helper(n: int) -> int:
-61 14 return n + 1
-69 26 def lookup(key: str) -> int:
-71 27 table = {"one": 1, "two": 2}
-73 28 return table[key]
+44 5 def double(n: int) -> int:
+46 6 return n * 2
+50 9 def triple(n: int) -> int:
+52 10 return n * 3
+60 13 def helper(n: int) -> int:
+62 14 return n + 1
+70 26 def lookup(key: str) -> int:
+72 27 table = {"one": 1, "two": 2}
+74 28 return table[key]
 file colors.cppm colors.py
 98 15 def mix(a: int, b: int) -> int:
 100 16 return a * _BASE + b

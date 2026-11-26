@@ -4,9 +4,9 @@ file visibility.cppm visibility.py
 32 10 def __init__(self, base: int) -> None:
 35 13 def apply(self, x: int) -> int:
 35 14 return self.base + x * SCALE
-46 17 def _shifted(x: int) -> int:
-48 18 return x + _OFFSET
-56 21 def compute(x: int) -> int:
-59 22 return _Helper(_shifted(x)).apply(x)
-63 25 def main() -> None:
-65 26 print(compute(2), compute(-1))
+47 17 def _shifted(x: int) -> int:
+49 18 return x + _OFFSET
+57 21 def compute(x: int) -> int:
+60 22 return _Helper(_shifted(x)).apply(x)
+64 25 def main() -> None:
+66 26 print(compute(2), compute(-1))

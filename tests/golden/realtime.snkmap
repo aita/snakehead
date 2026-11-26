@@ -10,35 +10,35 @@ file realtime.cppm realtime.py
 50 28 def step(self, dt: float) -> None:
 52 29 self.pos = self.pos + self.vel.scaled(dt)
 53 30 self.steps += 1
-67 34 def clamp(v: float, lo: float, hi: float) -> float:
-69 35 if v < lo:
-70 36 return lo
-72 37 if v > hi:
-73 38 return hi
-75 39 return v
-80 43 def total(xs: list[int], n: int) -> int:
-82 44 s = 0
-83 45 for i in range(n):
-84 46 s += xs[i]
-86 47 return s
-91 51 def fib(n: int) -> int:
-94 52 if n < 2:
-95 53 return n
-97 54 return fib(n - 1) + fib(n - 2)
-102 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
-104 59 found = 0
-105 60 for k in keys:
-106 61 if k in d:
-107 62 found += d[k]
-110 63 return found
-114 66 def main() -> None:
-117 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-118 68 for _ in range(4):
-119 69 b.step(0.25)
-121 70 print(b.pos.x, b.pos.y, b.steps)
-122 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-123 72 print(fib(20))
-124 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-126 74 xs = [1, 2, 3]
-127 75 print(total(xs, 3))
-128 76 print(total(xs, 4))
+69 34 def clamp(v: float, lo: float, hi: float) -> float:
+71 35 if v < lo:
+72 36 return lo
+74 37 if v > hi:
+75 38 return hi
+77 39 return v
+82 43 def total(xs: list[int], n: int) -> int:
+84 44 s = 0
+85 45 for i in range(n):
+86 46 s += xs[i]
+88 47 return s
+93 51 def fib(n: int) -> int:
+96 52 if n < 2:
+97 53 return n
+99 54 return fib(n - 1) + fib(n - 2)
+104 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
+106 59 found = 0
+107 60 for k in keys:
+108 61 if k in d:
+109 62 found += d[k]
+112 63 return found
+116 66 def main() -> None:
+119 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+120 68 for _ in range(4):
+121 69 b.step(0.25)
+123 70 print(b.pos.x, b.pos.y, b.steps)
+124 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+125 72 print(fib(20))
+126 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+128 74 xs = [1, 2, 3]
+129 75 print(total(xs, 3))
+130 76 print(total(xs, 4))

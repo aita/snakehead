@@ -59,7 +59,9 @@ struct Box : snakehead::Object {
     }
 };
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, sizeof(Box<T>),
-                                                              &snakehead::trace_object<Box<T>>};
+                                                              &snakehead::trace_object<Box<T>>, nullptr,
+                                                              false, "__main__",
+                                                              snakehead::type_id("__main__", "Box")};
 
 // L31: class Stack[T]:
 template <class T>
@@ -85,7 +87,9 @@ struct Stack : snakehead::Object {
     }
 };
 template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", nullptr, sizeof(Stack<T>),
-                                                                &snakehead::trace_object<Stack<T>>};
+                                                                &snakehead::trace_object<Stack<T>>,
+                                                                nullptr, false, "__main__",
+                                                                snakehead::type_id("__main__", "Stack")};
 
 // L45: @dataclass
 // L46: class Pair[K, V]:
@@ -116,7 +120,9 @@ struct Pair : snakehead::Object {
 template <class K, class V> const snakehead::Descriptor Pair<K, V>::descriptor{"Pair", nullptr,
                                                                            sizeof(Pair<K, V>),
                                                                            &snakehead::trace_object<Pair<K,
-                                                                           V>>};
+                                                                           V>>, nullptr, false,
+                                                                           "__main__",
+                                                                           snakehead::type_id("__main__", "Pair")};
 
 // L52: @dataclass
 // L53: class Unit:
@@ -134,7 +140,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Unit")};
 
 // L97: class Tagged[T]:
 template <class T>
@@ -153,7 +161,9 @@ struct Tagged : snakehead::Object {
 };
 template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
                                                                  sizeof(Tagged<T>),
-                                                                 &snakehead::trace_object<Tagged<T>>};
+                                                                 &snakehead::trace_object<Tagged<T>>,
+                                                                 nullptr, false, "__main__",
+                                                                 snakehead::type_id("__main__", "Tagged")};
 
 // L105: class Tag:
 struct Tag : snakehead::Object {
@@ -167,7 +177,9 @@ struct Tag : snakehead::Object {
         snakehead::trace(t, this->s);
     }
 };
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>};
+const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Tag")};
 
 // L111: @dataclass(frozen=True)
 // L112: class Mark[T]:

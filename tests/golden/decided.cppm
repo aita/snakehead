@@ -72,7 +72,9 @@ struct Leaf : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
-const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, sizeof(Leaf), &snakehead::trace_object<Leaf>};
+const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, sizeof(Leaf), &snakehead::trace_object<Leaf>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Leaf")};
 
 // L11: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -81,7 +83,9 @@ struct Oops : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>};
+                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Oops"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L21: class Box:
 struct Box : snakehead::Object {
@@ -166,7 +170,9 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->leaf);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Box")};
 
 // L110: @dataclass
 // L111: class Tree:
@@ -190,7 +196,9 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->parent);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Tree")};
 
 // L116: @dataclass
 // L117: class Pair:
@@ -216,7 +224,9 @@ struct Pair : snakehead::Object {
         snakehead::trace(t, this->kids);
     }
 };
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, sizeof(Pair), &snakehead::trace_object<Pair>};
+const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, sizeof(Pair), &snakehead::trace_object<Pair>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Pair")};
 
 // L123: class Named:
 struct Named : snakehead::Object {
@@ -234,7 +244,8 @@ struct Named : snakehead::Object {
     }
 };
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named),
-                                          &snakehead::trace_object<Named>};
+                                          &snakehead::trace_object<Named>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Named")};
 
 // L131: @dataclass
 // L132: class Holder:
@@ -256,7 +267,8 @@ struct Holder : snakehead::Object {
     }
 };
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
-                                           &snakehead::trace_object<Holder>};
+                                           &snakehead::trace_object<Holder>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Holder")};
 
 // L15: def step(fail: bool) -> int:
 snakehead::Int step(bool fail)

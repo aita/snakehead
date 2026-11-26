@@ -30,7 +30,8 @@ struct Shape : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L15: class Square(Shape):
 struct Square : Shape {
@@ -44,8 +45,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L24: def count(n: int) -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

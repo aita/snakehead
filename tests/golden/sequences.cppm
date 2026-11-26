@@ -36,7 +36,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->speed);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Unit")};
 
 // L16: def score(u: Unit) -> int:
 snakehead::Int score(Unit* u)

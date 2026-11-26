@@ -35,7 +35,9 @@ struct Stop : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L15: class Scope:
 struct Scope : snakehead::Object {
@@ -64,7 +66,8 @@ struct Scope : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>};
+                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scope")};
 
 // L28: def squares(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

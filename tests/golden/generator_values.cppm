@@ -39,7 +39,9 @@ struct Stop : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L102: class Tree:
 struct Tree : snakehead::Object {
@@ -59,7 +61,9 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->kids);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Tree")};
 
 // L119: class Shape:
 struct Shape : snakehead::Object {
@@ -70,7 +74,8 @@ struct Shape : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L124: class Square(Shape):
 struct Square : Shape {
@@ -84,8 +89,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L16: def count(n: int) -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

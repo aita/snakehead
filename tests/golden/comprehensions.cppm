@@ -24,7 +24,9 @@ struct Bad : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descriptor, sizeof(Bad),
-                                        &snakehead::trace_object<Bad>};
+                                        &snakehead::trace_object<Bad>, nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Bad"), 2,
+                                        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L12: @dataclass
 // L13: class P:
@@ -39,7 +41,8 @@ struct P : snakehead::Object {
         snakehead::trace(t, this->x);
     }
 };
-const snakehead::Descriptor P::descriptor{"P", nullptr, sizeof(P), &snakehead::trace_object<P>};
+const snakehead::Descriptor P::descriptor{"P", nullptr, sizeof(P), &snakehead::trace_object<P>, nullptr,
+                                      false, "__main__", snakehead::type_id("__main__", "P")};
 
 // L34: class Box:
 struct Box : snakehead::Object {
@@ -86,7 +89,9 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->xs);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Box")};
 
 // L28: def gen(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

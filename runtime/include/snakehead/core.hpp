@@ -619,16 +619,76 @@ void fault_report(char* out, std::size_t size);
 
 // -- objects -----------------------------------------------------------------------------
 
-// One per heap type: what the collector (and later a VM) needs to know about it.
+// A type id (COMPILER.md, "Runtime type information"): FNV-1a (64 bits) of the type's fully
+// qualified Python name, `module.name` ("__main__.Shape", "builtins.int"). Stable across
+// builds and processes; the compiler checks that no two types of a program share one.
+constexpr std::uint64_t type_id_step(std::uint64_t h, const char* s)
+{
+    for (; *s != '\0'; ++s)
+        h = (h ^ static_cast<unsigned char>(*s)) * 0x100000001b3ull;
+    return h;
+}
+constexpr std::uint64_t type_id(const char* module, const char* name)
+{
+    return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
+}
+
+struct MemberTable;   // reserved: a generated table of fields and methods (reflection, later)
+
+// One per heap type: what the collector (and later a VM) needs to know about it, and snakehead's
+// runtime type information (C++ RTTI is off, SPEC.md 6): the type's names, its id, and its
+// ancestors as a display, so that a subtype test is two comparisons (is_subtype).
+//
+// The fields after `rescan` have defaults, so a descriptor of a root type may leave them out
+// (its module then reads as unknown and its id as 0). A type with a base must give its depth
+// and display: snakehead::describe<T, Ancestors...> does for a host class, the compiler for a
+// generated one.
 struct Descriptor {
-    const char* name;
+    const char* name;   // as an uncaught exception of it is reported ("inventory.StockError")
     const Descriptor* base;
     std::size_t size;
     void (*trace)(struct Object*, class Tracer&) = nullptr;   // marks what its fields refer to
     void (*finalize)(struct Object*) = nullptr;               // frees what it owns outside the heap
     bool rescan = false;   // its fields change without a barrier (a generator's): traced again at a mark's end
+    const char* module = nullptr;   // __module__: "__main__", "inventory", "builtins"
+    std::uint64_t id = 0;           // type_id(module, __name__)
+    std::uint32_t depth = 0;        // the number of its ancestors (0: a root)
+    // its ancestors, root first: display[i] is the one of depth i, for i < depth
+    const Descriptor* const* display = nullptr;
+    const MemberTable* members = nullptr;   // reserved for reflection (null: none yet)
+    bool is_enum = false;   // an Enum class's (printed <enum 'Color'>, as CPython prints it)
 };
 
+// The display of a type whose ancestors are A..., root first: what a descriptor's `display`
+// points to (snakehead::ancestors<Base, Mid>).
+template <class... A>
+inline constexpr const Descriptor* ancestors[] = {&A::descriptor...};
+
+namespace detail {
+// A descriptor names a base but has no display (written without describe<T, Ancestors...>):
+// stops the program (debug builds check it in is_subtype).
+[[noreturn]] SNAKEHEAD_COLD void descriptor_without_display(const Descriptor* d);
+}  // namespace detail
+
+// Whether type d is c or derives from it: constant time, through d's display.
+SNAKEHEAD_INLINE bool is_subtype(const Descriptor* d, const Descriptor* c)
+{
+#if defined(SNAKEHEAD_DEBUG)
+    if (d->base != nullptr && d->depth == 0) [[unlikely]]
+        detail::descriptor_without_display(d);
+#endif
+    return d == c || (c->depth < d->depth && d->display[c->depth] == c);
+}
+
+// __name__ (and __qualname__: classes do not nest) of a type: its name after the module's.
+constexpr const char* type_short_name(const Descriptor* d)
+{
+    const char* n = d->name;
+    for (const char* p = d->name; *p != '\0'; ++p)
+        if (*p == '.')
+            n = p + 1;
+    return n;
+}
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
 // deriving from it calls for its base (whose own constructor would run __post_init__ too early).
 struct fields_init_t {
@@ -1256,12 +1316,99 @@ private:
     FnObject<R, A...>* o_ = nullptr;
 };
 
-inline bool is_instance(const Object* o, const Descriptor* d)
+// isinstance(o, d) of an object (not null).
+SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(o->type, d); }
+
+// -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
+//
+// For a pointer to any heap object (a host class's, a generated class's, an exception):
+//   snakehead::is<T>(p)       p is not null and its type is T or derives from T
+//   snakehead::as<T>(p)       p as a T*, or null when it is not one (a checked static_cast)
+//   snakehead::type_of(p)     its descriptor (snakehead's type object); &none_type for null
+//   snakehead::type_name(p)   its type's __name__ ("Mover")
+// T is a class with a `static const snakehead::Descriptor descriptor`.
+
+template <class T>
+SNAKEHEAD_INLINE bool is(const Object* o)
 {
-    for (const Descriptor* t = o->type; t != nullptr; t = t->base)
-        if (t == d)
-            return true;
-    return false;
+    return o != nullptr && is_subtype(o->type, &T::descriptor);
+}
+
+template <class T, class U>
+SNAKEHEAD_INLINE T* as(U* o)
+{
+    return is<T>(o) ? static_cast<T*>(o) : nullptr;
+}
+
+// The built-in types that are not heap classes of their own (type(3), type(None)...): their
+// descriptors, for type(x) and its names. Never the type of an object.
+extern const Descriptor none_type, int_type, float_type, bool_type, list_type, dict_type, set_type, tuple_type;
+
+SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullptr ? o->type : &none_type; }
+inline const char* type_name(const Object* o) { return type_short_name(type_of(o)); }
+
+// type(x) of a value struct or an Enum, which carry no descriptor (COMPILER.md, "Runtime type
+// information"): one made when first asked for, per C++ type, with the names the compiler
+// passes (always the same for a T). `enum_` prints it as CPython prints an Enum class.
+template <class T>
+const Descriptor* value_type(const char* name, const char* module, bool enum_ = false)
+{
+    static const Descriptor d{name, nullptr, sizeof(T), nullptr, nullptr, false, module, type_id(module, name),
+                              0, nullptr, nullptr, enum_};
+    return &d;
+}
+
+namespace detail {
+[[noreturn]] SNAKEHEAD_COLD void narrowed_fault(const Object* o, const Descriptor* to, const char* attr);
+}  // namespace detail
+
+// A field narrowed by isinstance() to T, read again where it is used: a call since the test may
+// have stored another object (Python's typing does not see it): a TypeError fault.
+template <class T, class U>
+SNAKEHEAD_INLINE T* narrowed_as(U* o)
+{
+    if (!is<T>(o)) [[unlikely]]
+        detail::narrowed_fault(o, &T::descriptor, nullptr);
+    return static_cast<T*>(o);
+}
+
+// getattr(o, "attr") / setattr of an attribute only a subclass T has: o as a T, or CPython's
+// AttributeError ('Base' object has no attribute 'attr') as a fault.
+template <class T, class U>
+SNAKEHEAD_INLINE T* attr_as(U* o, const char* attr)
+{
+    if (!is<T>(o)) [[unlikely]]
+        detail::narrowed_fault(o, &T::descriptor, attr);
+    return static_cast<T*>(o);
+}
+
+// The types conforming to a runtime-checkable Protocol: their ids, sorted. The compiler makes
+// one for each protocol an isinstance() tests, from the whole program, which it sees at once
+// (closed world: a class a mod loads later is in no table).
+struct ProtocolTable {
+    const std::uint64_t* ids;
+    std::size_t count;
+};
+
+// Whether type d conforms to the protocol of table p: a binary search of d's id.
+inline bool conforms(const Descriptor* d, const ProtocolTable& p)
+{
+    std::size_t lo = 0, hi = p.count;
+    while (lo < hi) {
+        const std::size_t mid = lo + (hi - lo) / 2;
+        if (p.ids[mid] < d->id)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo < p.count && p.ids[lo] == d->id;
+}
+
+// isinstance(o, P) of a runtime-checkable Protocol P: o is not null and its type conforms.
+template <class U>
+SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
+{
+    return o != nullptr && conforms(static_cast<const Object*>(o)->type, p);
 }
 
 // A pointer field of a heap object; its assignment is where the collector's write barrier
@@ -1459,17 +1606,28 @@ void trace_base(const B* self, Tracer& t)
         self->B::trace_fields(t);
 }
 
-// A host class's descriptor: its size, and its trace function when it declares trace_fields
-// (which snakehead stubgen generates), so that neither can be forgotten.
-//   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node");
-template <class T>
-constexpr Descriptor describe(const char* name, const Descriptor* base = nullptr,
-                              void (*finalize)(Object*) = nullptr)
+// A host class's descriptor: its size, its trace function when it declares trace_fields
+// (which snakehead stubgen generates), so that neither can be forgotten, and its runtime type
+// information: its Python module (the stub's module, as scripts import it), its id, and its
+// ancestors, root first, given as C++ types, from which its base, depth and display follow at
+// compile time (a constant: no initialization order between translation units).
+//   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node", "game");
+//   const snakehead::Descriptor game::Sprite::descriptor = snakehead::describe<game::Sprite, game::Node>("Sprite", "game");
+template <class T, class... Ancestors>
+constexpr Descriptor describe(const char* name, const char* module = nullptr, void (*finalize)(Object*) = nullptr)
 {
-    Descriptor d{name, base, sizeof(T)};
+    static_assert((std::is_base_of_v<Ancestors, T> && ...), "describe<T, Ancestors...>: T must derive from each ancestor");
+    Descriptor d{name, nullptr, sizeof(T)};
     if constexpr (requires(const T& x, Tracer& t) { x.trace_fields(t); })
         d.trace = &trace_object<T>;
     d.finalize = finalize;
+    d.module = module;
+    d.id = type_id(module != nullptr ? module : "", name);
+    if constexpr (sizeof...(Ancestors) > 0) {
+        d.base = ancestors<Ancestors...>[sizeof...(Ancestors) - 1];
+        d.depth = sizeof...(Ancestors);
+        d.display = ancestors<Ancestors...>;
+    }
     return d;
 }
 

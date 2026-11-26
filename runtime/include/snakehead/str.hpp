@@ -271,6 +271,13 @@ SNAKEHEAD_INLINE str& operator*=(str& s, Int times)
 // unassigned code points), from the Unicode tables.
 str repr(const str& s);
 
+// A type object (type(x), a class named as a value) as script code reads it: __name__,
+// __qualname__ (the same: classes do not nest), __module__, and str() and repr() as CPython
+// writes them: <class 'int'>, <class '__main__.Shape'>, <enum 'Color'>.
+str type_attr_name(const Descriptor* d);
+str type_attr_module(const Descriptor* d);
+str type_repr(const Descriptor* d);
+
 // The text of a failed assert's AssertionError, for snakehead::fault. Not inlined, so that the
 // fault is reported at the assert's line; the line number, unused, keeps the C++ compiler
 // from merging the fault calls of two asserts into one.

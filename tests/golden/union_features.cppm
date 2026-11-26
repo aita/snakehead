@@ -165,7 +165,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->value);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Node")};
 
 // L103: @dataclass(frozen=True)
 // L104: class Spot:
@@ -194,7 +196,8 @@ struct Holder : snakehead::Object {
     }
 };
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
-                                           &snakehead::trace_object<Holder>};
+                                           &snakehead::trace_object<Holder>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Holder")};
 
 // L37: def show(x: int | str) -> str:
 snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)

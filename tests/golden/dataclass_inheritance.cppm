@@ -25,7 +25,8 @@ struct Named : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named),
-                                          &snakehead::trace_object<Named>};
+                                          &snakehead::trace_object<Named>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Named")};
 
 // L14: @dataclass
 // L15: class Shape(Named):
@@ -45,7 +46,8 @@ struct Shape : Named {
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
     {
-        return snakehead::format(type->name, "(name=", snakehead::repr(name), ", sides=", sides, ")");
+        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", sides=",
+                             sides, ")");
     }
 
     // (the __eq__ @dataclass generates)
@@ -72,7 +74,9 @@ struct Shape : Named {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", &Named::descriptor, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, Named::descriptor.finalize};
+                                          &snakehead::trace_object<Shape>, Named::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Shape"), 1,
+                                          snakehead::ancestors<Named>};
 
 // L26: @dataclass
 // L27: class Polygon(Shape):
@@ -97,8 +101,8 @@ struct Polygon : Shape {
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const override
     {
-        return snakehead::format(type->name, "(name=", snakehead::repr(name), ", sides=", sides, ", color=",
-                             snakehead::repr(color), ")");
+        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", sides=",
+                             sides, ", color=", snakehead::repr(color), ")");
     }
 
     // (the __eq__ @dataclass generates)
@@ -117,7 +121,9 @@ struct Polygon : Shape {
 };
 const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, sizeof(Polygon),
                                             &snakehead::trace_object<Polygon>,
-                                            Shape::descriptor.finalize};
+                                            Shape::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Polygon"), 2,
+                                            snakehead::ancestors<Named, Shape>};
 
 // L32: @dataclass
 // L33: class Square(Polygon):
@@ -136,8 +142,8 @@ struct Square : Polygon {
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const override
     {
-        return snakehead::format(type->name, "(name=", snakehead::repr(name), ", sides=", sides, ", color=",
-                             snakehead::repr(color), ", size=", size, ")");
+        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", sides=",
+                             sides, ", color=", snakehead::repr(color), ", size=", size, ")");
     }
 
     // (the __eq__ @dataclass generates)
@@ -164,7 +170,9 @@ struct Square : Polygon {
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, sizeof(Square),
                                            &snakehead::trace_object<Square>,
-                                           Polygon::descriptor.finalize};
+                                           Polygon::descriptor.finalize, false, "__main__",
+                                           snakehead::type_id("__main__", "Square"), 3,
+                                           snakehead::ancestors<Named, Shape, Polygon>};
 
 // L43: @dataclass
 // L44: class Tagged(Shape):
@@ -204,8 +212,9 @@ struct Tagged : Shape {
     }
 };
 const snakehead::Descriptor Tagged::descriptor{"Tagged", &Shape::descriptor, sizeof(Tagged),
-                                           &snakehead::trace_object<Tagged>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Tagged>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Tagged"),
+                                           2, snakehead::ancestors<Named, Shape>};
 
 // L49: @dataclass(kw_only=True)
 // L50: class Labeled(Shape):
@@ -243,7 +252,9 @@ struct Labeled : Shape {
 };
 const snakehead::Descriptor Labeled::descriptor{"Labeled", &Shape::descriptor, sizeof(Labeled),
                                             &snakehead::trace_object<Labeled>,
-                                            Shape::descriptor.finalize};
+                                            Shape::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Labeled"), 2,
+                                            snakehead::ancestors<Named, Shape>};
 
 // L54: class Plain(Square):
 // An ordinary class deriving from a dataclass: its generated __init__ and __repr__.
@@ -261,7 +272,9 @@ struct Plain : Square {
     }
 };
 const snakehead::Descriptor Plain::descriptor{"Plain", &Square::descriptor, sizeof(Plain),
-                                          &snakehead::trace_object<Plain>, Square::descriptor.finalize};
+                                          &snakehead::trace_object<Plain>, Square::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Plain"), 4,
+                                          snakehead::ancestors<Named, Shape, Polygon, Square>};
 
 // L61: class Custom(Polygon):
 struct Custom : Polygon {
@@ -281,7 +294,9 @@ struct Custom : Polygon {
 };
 const snakehead::Descriptor Custom::descriptor{"Custom", &Polygon::descriptor, sizeof(Custom),
                                            &snakehead::trace_object<Custom>,
-                                           Polygon::descriptor.finalize};
+                                           Polygon::descriptor.finalize, false, "__main__",
+                                           snakehead::type_id("__main__", "Custom"), 3,
+                                           snakehead::ancestors<Named, Shape, Polygon>};
 
 // L70: @dataclass
 // L71: class Base:
@@ -304,7 +319,9 @@ struct Base : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>};
+const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Base")};
 
 // L76: @dataclass
 // L77: class Derived(Base):
@@ -333,7 +350,9 @@ struct Derived : Base {
 };
 const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, sizeof(Derived),
                                             &snakehead::trace_object<Derived>,
-                                            Base::descriptor.finalize};
+                                            Base::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Derived"), 1,
+                                            snakehead::ancestors<Base>};
 
 // L81: @dataclass
 // L82: class Node:
@@ -347,7 +366,7 @@ struct Node : snakehead::Object {
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
     {
-        return snakehead::format(type->name, "(value=", value, ", parent=",
+        return snakehead::format(snakehead::type_short_name(type), "(value=", value, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
     }
 
@@ -357,7 +376,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->parent);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Node")};
 
 // L87: @dataclass
 // L88: class Leaf(Node):
@@ -386,7 +407,9 @@ struct Leaf : Node {
     }
 };
 const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, sizeof(Leaf),
-                                         &snakehead::trace_object<Leaf>, Node::descriptor.finalize};
+                                         &snakehead::trace_object<Leaf>, Node::descriptor.finalize,
+                                         false, "__main__", snakehead::type_id("__main__", "Leaf"), 1,
+                                         snakehead::ancestors<Node>};
 
 // L92: def show(s: Shape) -> None:
 void show(Shape* s)

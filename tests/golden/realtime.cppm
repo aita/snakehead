@@ -60,7 +60,9 @@ struct Body : snakehead::Object {
         snakehead::trace(t, this->steps);
     }
 };
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, sizeof(Body), &snakehead::trace_object<Body>};
+const snakehead::Descriptor Body::descriptor{"Body", nullptr, sizeof(Body), &snakehead::trace_object<Body>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Body")};
 
 // L33: @realtime
 // L34: def clamp(v: float, lo: float, hi: float) -> float:

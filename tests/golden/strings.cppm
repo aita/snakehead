@@ -38,7 +38,8 @@ struct Named : snakehead::Object {
     }
 };
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named),
-                                          &snakehead::trace_object<Named>};
+                                          &snakehead::trace_object<Named>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Named")};
 
 // L12: def main() -> None:
 void main()

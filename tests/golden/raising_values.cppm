@@ -27,7 +27,9 @@ struct Stop : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L14: class Retry(Exception):
 struct Retry : snakehead::Exception {
@@ -36,7 +38,9 @@ struct Retry : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor, sizeof(Retry),
-                                          &snakehead::trace_object<Retry>};
+                                          &snakehead::trace_object<Retry>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Retry"), 2,
+                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L54: class Gate:
 struct Gate : snakehead::Object {
@@ -61,7 +65,9 @@ struct Gate : snakehead::Object {
         snakehead::trace(t, this->limit);
     }
 };
-const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, sizeof(Gate), &snakehead::trace_object<Gate>};
+const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, sizeof(Gate), &snakehead::trace_object<Gate>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Gate")};
 
 // L18: def check_positive(x: int) -> int:
 snakehead::Int check_positive(snakehead::Int x)

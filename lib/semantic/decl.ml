@@ -406,6 +406,7 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
         List.iter (fun (t : A.type_param) ->
             if t.tbound <> None then error t.tloc "bounds on a generic class's type parameters are not supported yet") c.ctype_params;
         Hashtbl.replace menv.globals c.cname (GClass cls);
+        all_classes := cls :: !all_classes;
         Some (cls, c, s)
       | _ -> None) ordered
 

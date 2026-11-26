@@ -483,7 +483,9 @@ let repr_method (c : cls) : C.member =
   let parts = match fields with
     | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
     | _ -> parts @ [ C.Id (c_string ")") ] in
-  let parts = if named then C.Arrow (C.Id "type", "name") :: parts else parts in
+  (* __qualname__: the descriptor's name without the module that names a class of an imported
+     module (snakehead::type_short_name) *)
+  let parts = if named then C.Call (C.Id "snakehead::type_short_name", [ C.Id "type" ]) :: parts else parts in
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
@@ -693,11 +695,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
        else
          (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
          let finalize = match c.base with
-           | Some { chost = Some q; _ } -> ", " ^ q ^ "::descriptor.finalize"
-           | Some b when not b.cbuiltin -> ", " ^ cls_cpp b ^ "::descriptor.finalize"
-           | _ -> "" in
-         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>%s};"
-                      head cn (exc_type_name c) base_desc cn cn finalize) ])
+           | Some { chost = Some q; _ } -> q ^ "::descriptor.finalize"
+           | Some b when not b.cbuiltin -> cls_cpp b ^ "::descriptor.finalize"
+           | _ -> "nullptr" in
+         (* its runtime type information: module, type id, and its ancestors (root first) as
+            its display (COMPILER.md, "Runtime type information") *)
+         let ancestors = List.rev (List.map desc_owner (strict_ancestors c)) in
+         let display = match ancestors with
+           | [] -> ""
+           | xs -> Printf.sprintf ", %d, snakehead::ancestors<%s>" (List.length xs) (String.concat ", " xs) in
+         let md = Hir.py_module_of c in
+         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>, %s, false, \"%s\", snakehead::type_id(\"%s\", \"%s\")%s};"
+                      head cn (exc_type_name c) base_desc cn cn finalize md md c.cname display) ])
    @ hashing @ Structural.class_decls c,
    defs)
 

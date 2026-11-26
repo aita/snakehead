@@ -34,6 +34,19 @@ class Item(TreeNode):
         print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
 
 
+class Marker(TreeNode):
+    """A node of another script class, told apart from the Items by its descriptor."""
+
+    def __init__(self) -> None:
+        super().__init__()
+
+    def weight(self) -> float:
+        return 0.0
+
+    def show(self) -> None:
+        print("  marker")
+
+
 class Log:
     def __init__(self) -> None:
         self.count = 0
@@ -143,6 +156,23 @@ def report(root: TreeNode) -> None:
             n.show()
             child(n, 0).show()
     print(f"weight {total}, depth {depth_sum}, links {linked}")
+
+
+def downcasts(root: TreeNode) -> None:
+    """Host-class values narrowed to the script's subclasses (isinstance(), `type(x) is C`,
+    hasattr()), through their descriptors, as the host's snakehead::as<T> narrows them."""
+    m = Marker()
+    link(root, m)
+    items = 0
+    names = 0
+    for n in nodes(root):
+        if isinstance(n, Item):
+            items += 1
+            names += len(n.name)
+        elif type(n) is Marker:
+            print("marker under", type(parent(n)).__name__, "weight", n.weight())
+    print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
+    unlink(m)
 
 
 def boundary() -> None:

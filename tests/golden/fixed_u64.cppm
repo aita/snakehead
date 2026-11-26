@@ -65,7 +65,8 @@ struct Counter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>};
+                                            &snakehead::trace_object<Counter>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Counter")};
 
 // L17: def total(c: Counter) -> int:
 snakehead::Int total(Counter* c)

@@ -31,6 +31,9 @@ type ty =
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
+  | TType of ty
+      (** a type object: type(x) of a value of this type, or a class named as a value; a
+          snakehead::Descriptor pointer (COMPILER.md, "Runtime type information") *)
   | TLiteral of ty * lit list
       (** Literal[...]: some values of int, str, bool or an Enum (the first type), in a canonical
           order. A storage type, as a fixed-width one is: a value of it reads as the underlying
@@ -237,6 +240,14 @@ and edesc =
   | UnionCast of expr  (** a union local narrowed to some of its members, as the union of those *)
   | UnionGet of expr * int  (** a union local narrowed to the member with this index *)
   | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
+  | InstanceOf of expr * cls
+      (** isinstance(x, C) of an object (or None): x is not None and its type is C or derives from it *)
+  | NarrowedAs of expr * cls * string option
+      (** a field narrowed by isinstance() to a subclass, read again as it: a TypeError fault if it
+          holds another object by now; with an attribute's name, an object read for an attribute
+          only that subclass has (getattr): CPython's AttributeError as a fault otherwise *)
+  | TypeOf of expr  (** type(x) *)
+  | TypeRef of ty  (** a class (or a built-in type) named as a value: int, Shape *)
   | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
   | FuncRef of func  (** a module function as a value *)
   | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
@@ -444,6 +455,41 @@ let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
 let exc_type_name (c : cls) =
   match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p ^ "." ^ c.cname | None -> c.cname
 
+(* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
+   stub is read once). *)
+let host_pymods : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* A class's __module__, as its descriptor has it and its type id is made from: the
+   program's first module is __main__; built-in exceptions are builtins' (snakehead's own,
+   TaskFailed and TaskCancelled, snakehead's); a host class is its stub's module's. *)
+let py_module_of (c : cls) =
+  match c.chost with
+  | Some q -> Option.value (Hashtbl.find_opt host_pymods q) ~default:""
+  | None when c.cbuiltin -> if c.cname = "TaskFailed" || c.cname = "TaskCancelled" then "snakehead" else "builtins"
+  | None -> Option.value (Hashtbl.find_opt mod_pynames c.cmod) ~default:"__main__"
+
+(* A type id as the runtime makes it (snakehead::type_id): FNV-1a, 64 bits, of "module.name". *)
+let type_id md name =
+  let prime = 0x100000001b3L in
+  let step h ch = Int64.mul (Int64.logxor h (Int64.of_int (Char.code ch))) prime in
+  String.fold_left step 0xcbf29ce484222325L (md ^ "." ^ name)
+
+(* Every class the program declares (its modules' and its host stubs'), for what is decided
+   over the whole program (closed world): which subclasses have an attribute (hasattr).
+   Lifetime: one program (Front.load_program resets it). *)
+let all_classes : cls list ref = ref []
+
+(* The hasattr(), getattr() and setattr() calls answered from the subclasses having the
+   attribute, as the checker saw them (its module and the ones before it): the module's file,
+   the place, the class of the object, the attribute and those subclasses. Checked again once
+   the whole program is (Check.recheck_attributes). *)
+let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
+
+(* A class's ancestors, nearest first (its base, its base's base...). *)
+let strict_ancestors (c : cls) =
+  let rec go acc = function Some b -> go (b :: acc) b.base | None -> List.rev acc in
+  go [] c.base
+
 (* Enter a module: errors from here on are reported in its file. *)
 let enter_mod m =
   cur_mod := m;
@@ -476,6 +522,19 @@ let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
 
+(* Whether class [k] declares attribute [a] itself: a field, a method or a ClassVar. *)
+let own_attribute (k : cls) a =
+  List.exists (fun (f : field) -> f.fname = a) k.fields
+  || List.exists (fun (m : meth) -> m.mname = a) k.methods
+  || List.exists (fun (x : const) -> x.kname = a) k.classvars
+
+(* The classes declared so far that derive from [c] and have attribute [a] themselves ([own]),
+   and derive from no other class below [c] that has it: what hasattr(x, a) of a [c] tests. *)
+let attr_subclasses ~own (c : cls) a =
+  List.filter (fun k ->
+      k != c && subclass k c && own k
+      && not (List.exists (fun b -> b != c && subclass b c && own b) (strict_ancestors k)))
+    (List.rev !all_classes)
 (* The type parameters the compiler makes for a function's Protocol parameters (def f(s: Shape)
    is a template of Shape_s, bounded by Shape): each one's Protocol, which messages name. Lifetime:
    one program (the names hold the parameter's, so they never meet). *)
@@ -505,6 +564,7 @@ let rec ty_name = function
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
   | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
+  | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
 
@@ -551,6 +611,8 @@ let rec equal_ty a b =
   | TUnion _, _ | _, TUnion _ -> false
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys && equal_ty r s
   | TFunc _, _ | _, TFunc _ -> false
+  | TType x, TType y -> equal_ty x y
+  | TType _, _ | _, TType _ -> false
   | TLiteral (x, ls), TLiteral (y, ms) -> equal_ty x y && List.sort compare ls = List.sort compare ms
   | TLiteral _, _ | _, TLiteral _ -> false
   | _ -> a = b
@@ -693,11 +755,13 @@ let mk e ty loc = { e; ty; loc }
    constant's value is its definition's. *)
 let children (x : expr) =
   match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ -> []
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _ -> []
+
   | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
   | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | UnionCast y | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
-  | BoundMethod (y, _) | NotNone y -> [ y ]
+  | BoundMethod (y, _) | NotNone y | InstanceOf (y, _) | NarrowedAs (y, _, _) | TypeOf y -> [ y ]
+
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps

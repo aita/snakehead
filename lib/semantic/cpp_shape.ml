@@ -26,7 +26,8 @@ open Hir
 let rec stable (e : expr) =
   match e.e with
   | Local v -> not v.boxed
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self -> true
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
+  | InstanceOf (x, _) | TypeOf x -> stable x
   | Field (x, c, _) -> c.value && stable x
   | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
@@ -98,7 +99,9 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _ -> false
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
+  | TypeRef _ -> false
+  | InstanceOf (a, _) | NarrowedAs (a, _, _) | TypeOf a -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
   | Call (Builtin { bk = EnumOf _ | EnumNamed _; _ }, [ _ ], _) -> true
   | Call (Builtin { bk = StoreFixed k; _ }, [ a ], _) -> store_needs_pre k a

@@ -64,7 +64,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->weight);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L33: class Box:
 struct Box : snakehead::Object {
@@ -82,7 +84,9 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->opened);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Box")};
 
 // L40: class Shelf:
 struct Shelf : snakehead::Object {
@@ -107,7 +111,8 @@ struct Shelf : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, sizeof(Shelf),
-                                          &snakehead::trace_object<Shelf>};
+                                          &snakehead::trace_object<Shelf>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shelf")};
 
 // L48: class Base:
 struct Base : snakehead::Object {
@@ -124,7 +129,9 @@ struct Base : snakehead::Object {
         snakehead::trace(t, this->tag);
     }
 };
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>};
+const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Base")};
 
 // L56: class Derived(Base):
 struct Derived : Base {
@@ -142,7 +149,9 @@ struct Derived : Base {
 };
 const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, sizeof(Derived),
                                             &snakehead::trace_object<Derived>,
-                                            Base::descriptor.finalize};
+                                            Base::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Derived"), 1,
+                                            snakehead::ancestors<Base>};
 
 // L61: class Cursor:
 struct Cursor : snakehead::Object {
@@ -162,7 +171,8 @@ struct Cursor : snakehead::Object {
     }
 };
 const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, sizeof(Cursor),
-                                           &snakehead::trace_object<Cursor>};
+                                           &snakehead::trace_object<Cursor>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Cursor")};
 
 // L70: def main() -> None:
 void main()

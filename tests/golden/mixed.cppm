@@ -49,7 +49,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->tag);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L20: class Node:
 struct Node : snakehead::Object {
@@ -65,7 +67,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->next);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Node")};
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

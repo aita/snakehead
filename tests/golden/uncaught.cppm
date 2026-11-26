@@ -27,7 +27,8 @@ struct Shape : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L11: class Square(Shape):
 struct Square : Shape {
@@ -49,8 +50,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -65,7 +67,9 @@ struct Boom : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom),
-                                         &snakehead::trace_object<Boom>};
+                                         &snakehead::trace_object<Boom>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Boom"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def inner(n: int) -> int:
 snakehead::Int inner(snakehead::Int n)

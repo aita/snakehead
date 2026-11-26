@@ -52,12 +52,43 @@
 
 namespace snakehead {
 
-const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException)};
-const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception)};
-const Descriptor GeneratorExit::descriptor{"GeneratorExit", &BaseException::descriptor, sizeof(GeneratorExit)};
-const Descriptor StopIteration::descriptor{"StopIteration", &Exception::descriptor, sizeof(StopIteration)};
-const Descriptor TaskFailed::descriptor{"TaskFailed", &Exception::descriptor, sizeof(TaskFailed)};
-const Descriptor TaskCancelled::descriptor{"TaskCancelled", &Exception::descriptor, sizeof(TaskCancelled)};
+const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException), nullptr, nullptr, false,
+                                           "builtins", type_id("builtins", "BaseException")};
+const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception), nullptr, nullptr, false,
+                                       "builtins", type_id("builtins", "Exception"), 1, ancestors<BaseException>};
+const Descriptor GeneratorExit::descriptor{"GeneratorExit", &BaseException::descriptor, sizeof(GeneratorExit), nullptr, nullptr,
+                                           false, "builtins", type_id("builtins", "GeneratorExit"), 1, ancestors<BaseException>};
+const Descriptor StopIteration::descriptor{"StopIteration", &Exception::descriptor, sizeof(StopIteration), nullptr, nullptr,
+                                           false, "builtins", type_id("builtins", "StopIteration"), 2,
+                                           ancestors<BaseException, Exception>};
+const Descriptor TaskFailed::descriptor{"TaskFailed", &Exception::descriptor, sizeof(TaskFailed), nullptr, nullptr, false,
+                                        "snakehead", type_id("snakehead", "TaskFailed"), 2, ancestors<BaseException, Exception>};
+const Descriptor TaskCancelled::descriptor{"TaskCancelled", &Exception::descriptor, sizeof(TaskCancelled), nullptr, nullptr,
+                                           false, "snakehead", type_id("snakehead", "TaskCancelled"), 2,
+                                           ancestors<BaseException, Exception>};
+
+// the built-in types without a heap class of their own (type(3), type(None)...)
+namespace {
+constexpr Descriptor builtin_type(const char* name)
+{
+    return Descriptor{name, nullptr, 0, nullptr, nullptr, false, "builtins", type_id("builtins", name)};
+}
+}  // namespace
+const Descriptor none_type = builtin_type("NoneType");
+const Descriptor int_type = builtin_type("int");
+const Descriptor float_type = builtin_type("float");
+const Descriptor bool_type = builtin_type("bool");
+const Descriptor list_type = builtin_type("list");
+const Descriptor dict_type = builtin_type("dict");
+const Descriptor set_type = builtin_type("set");
+const Descriptor tuple_type = builtin_type("tuple");
+
+void detail::descriptor_without_display(const Descriptor* d)
+{
+    std::fprintf(stderr, "fatal: the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)\n",
+                 d->name);
+    std::abort();
+}
 
 constinit Context context;
 
@@ -1024,6 +1055,24 @@ void fault_index(std::int64_t, std::int64_t)
 void fault_store_index(std::int64_t, std::int64_t)
 {
     fault_at(FaultKind::IndexError, "list assignment index out of range", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+// located at the caller (narrowed_as and attr_as are inlined into the generated function)
+void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* attr)
+{
+    (void)to;
+    if (attr == nullptr)
+        fault_at(FaultKind::TypeError, "a field narrowed by isinstance() holds another type where it is read",
+                 SNAKEHEAD_RETURN_ADDRESS());
+    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
+        std::string message = "'";
+        message += type_name(o);
+        message += "' object has no attribute '";
+        message += attr;
+        message += "'";
+        staged_text.assign(message);
+    }
+    fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_slice_size(std::int64_t given, std::int64_t positions)

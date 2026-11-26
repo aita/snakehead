@@ -156,7 +156,11 @@ struct StockError : snakehead::Exception {
 };
 const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
                                                &snakehead::Exception::descriptor, sizeof(StockError),
-                                               &snakehead::trace_object<StockError>};
+                                               &snakehead::trace_object<StockError>, nullptr, false,
+                                               "inventory",
+                                               snakehead::type_id("inventory", "StockError"), 2,
+                                               snakehead::ancestors<snakehead::BaseException,
+                                               snakehead::Exception>};
 
 // L29: class Stock:
 struct Stock : snakehead::Object {
@@ -185,7 +189,8 @@ struct Stock : snakehead::Object {
     }
 };
 const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, sizeof(Stock),
-                                          &snakehead::trace_object<Stock>};
+                                          &snakehead::trace_object<Stock>, nullptr, false, "inventory",
+                                          snakehead::type_id("inventory", "Stock")};
 
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

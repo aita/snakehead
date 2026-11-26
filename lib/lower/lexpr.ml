@@ -282,8 +282,29 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
+  | Local v when narrowed_class v.vty e.ty <> None ->
+    (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
+    let d = Option.get (narrowed_class v.vty e.ty) in
+    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id v.cname_ in
+    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
   | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
+  | TypeRef t -> ([], C.Id (type_desc t), KNone)
+  | TypeOf x -> (
+    let pre, c = lexpr fx sx x in
+    match x.ty with
+    | TClass k when not k.value -> (pre, C.Call (C.Id "snakehead::type_of", [ c ]), KNone)
+    | TOptional (TClass _) -> (pre, C.Call (C.Id "snakehead::type_of", [ c ]), KNone)
+    | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
+  | InstanceOf (x, k) ->
+    let pre, c = lexpr fx sx x in
+    (pre, C.Call (C.Id ("snakehead::is<" ^ desc_owner k ^ ">"), [ c ]), KNone)
+  | NarrowedAs (x, k, attr) ->
+    let pre, c = lexpr fx sx x in
+    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
+    (match attr with
+     | None -> (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_as<%s, %s>" (desc_owner k) from), [ c ]), KNone)
+     | Some a -> (pre, C.Call (C.Id (Printf.sprintf "snakehead::attr_as<%s, %s>" (desc_owner k) from), [ c; C.Id (c_string a) ]), KNone))
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)

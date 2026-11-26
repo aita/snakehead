@@ -40,6 +40,7 @@ struct Tally : snakehead::Object {
     }
 };
 const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, sizeof(Tally),
-                                          &snakehead::trace_object<Tally>};
+                                          &snakehead::trace_object<Tally>, nullptr, false, "totals",
+                                          snakehead::type_id("totals", "Tally")};
 
 }  // namespace totals

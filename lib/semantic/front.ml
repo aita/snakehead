@@ -641,6 +641,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Context.overloads;
   Hashtbl.reset Context.pctx.module_globals;
   Hashtbl.reset Stubs.cache;
+  all_classes := [];
+  attr_checks := [];
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = [] } in
@@ -677,6 +679,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
       Hashtbl.replace mod_private u.cname m.private_names;
       m) st.order in
+  Check.recheck_attributes ();
+  Check.check_type_ids ();
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
   Passes.analyse p;

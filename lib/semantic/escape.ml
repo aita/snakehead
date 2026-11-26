@@ -77,7 +77,7 @@ let rec flows (e : expr) : value list =
   | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
-  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x -> flows x
+  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x | NarrowedAs (x, _, _) -> flows x
   | _ -> []
 
 let analyse (body : stmt list) : body_result =

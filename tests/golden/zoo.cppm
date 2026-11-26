@@ -43,7 +43,9 @@ struct Circle : ::geometry::shapes::Shape {
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
                                            sizeof(Circle), &snakehead::trace_object<Circle>,
-                                           ::geometry::shapes::Shape::descriptor.finalize};
+                                           ::geometry::shapes::Shape::descriptor.finalize, false,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<::geometry::shapes::Shape>};
 
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

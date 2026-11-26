@@ -50,7 +50,8 @@ struct Payload : snakehead::Object {
     }
 };
 const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, sizeof(Payload),
-                                            &snakehead::trace_object<Payload>};
+                                            &snakehead::trace_object<Payload>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Payload")};
 
 // L23: class Item(TreeNode):
 struct Item : tree::TreeNode {
@@ -91,9 +92,36 @@ struct Item : tree::TreeNode {
 };
 const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, sizeof(Item),
                                          &snakehead::trace_object<Item>,
-                                         tree::TreeNode::descriptor.finalize};
+                                         tree::TreeNode::descriptor.finalize, false, "__main__",
+                                         snakehead::type_id("__main__", "Item"), 1,
+                                         snakehead::ancestors<tree::TreeNode>};
 
-// L37: class Log:
+// L37: class Marker(TreeNode):
+// A node of another script class, told apart from the Items by its descriptor.
+struct Marker : tree::TreeNode {
+    static const snakehead::Descriptor descriptor;
+
+    // L43: def weight(self) -> float:
+    double weight() override { return 0.0; }
+
+    // L46: def show(self) -> None:
+    void show() override
+    {
+        snakehead::print("  marker");
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace_base<tree::TreeNode>(this, t);
+    }
+};
+const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor, sizeof(Marker),
+                                           &snakehead::trace_object<Marker>,
+                                           tree::TreeNode::descriptor.finalize, false, "__main__",
+                                           snakehead::type_id("__main__", "Marker"), 1,
+                                           snakehead::ancestors<tree::TreeNode>};
+
+// L50: class Log:
 struct Log : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int count = 0;
@@ -105,9 +133,11 @@ struct Log : snakehead::Object {
         snakehead::trace(t, this->weight);
     }
 };
-const snakehead::Descriptor Log::descriptor{"Log", nullptr, sizeof(Log), &snakehead::trace_object<Log>};
+const snakehead::Descriptor Log::descriptor{"Log", nullptr, sizeof(Log), &snakehead::trace_object<Log>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Log")};
 
-// L43: def check_link(p: TreeNode, c: TreeNode) -> None:
+// L56: def check_link(p: TreeNode, c: TreeNode) -> None:
 void check_link(tree::TreeNode* p, tree::TreeNode* c)
 {
     if (snakehead::host_call(tree::times_linked,
@@ -116,13 +146,13 @@ void check_link(tree::TreeNode* p, tree::TreeNode* c)
     }
 }
 
-// L54: def on_linked(p: TreeNode, c: TreeNode) -> None:
-struct on_linked_closure_54_4 {
+// L67: def on_linked(p: TreeNode, c: TreeNode) -> None:
+struct on_linked_closure_67_4 {
     Log* log;
     void operator()(tree::TreeNode* p, tree::TreeNode* c)
     {
         log->count += 1;
-        // L56: log.weight += c.weight()
+        // L69: log.weight += c.weight()
         double old_1 = log->weight;
         log->weight = old_1 + c->weight();
         if (log->count % 60 == 0) {
@@ -138,18 +168,18 @@ struct on_linked_closure_54_4 {
     }
 };
 
-// L48: def install() -> None:
+// L61: def install() -> None:
 // Handlers the host keeps: a module function, and a closure whose Log is reachable only
 // through it.
 void install()
 {
     snakehead::host_call(tree::on_link, snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)>(check_link));
     Log* log = snakehead::make<Log>();
-    snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_54_4{log};
+    snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_67_4{log};
     snakehead::host_call(tree::on_link, on_linked);
 }
 
-// L65: def nodes(root: TreeNode) -> list[TreeNode]:
+// L78: def nodes(root: TreeNode) -> list[TreeNode]:
 // Every node under root, depth first, through the host's links.
 snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
 {
@@ -166,7 +196,7 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
     return out_;
 }
 
-// L78: def build(count: int) -> TreeNode:
+// L91: def build(count: int) -> TreeNode:
 tree::TreeNode* build(snakehead::Int count)
 {
     Item* root = snakehead::make<Item>("root", 0);
@@ -179,7 +209,7 @@ tree::TreeNode* build(snakehead::Int count)
     return root;
 }
 
-// L88: def pick(root: TreeNode, seed: int) -> TreeNode:
+// L101: def pick(root: TreeNode, seed: int) -> TreeNode:
 // A node found by walking down from root through the host's links: the script holds it
 // only in locals, which the collector never scans (it runs between script calls).
 tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
@@ -193,7 +223,7 @@ tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
     return n;
 }
 
-// L99: def step(root: TreeNode, i: int) -> None:
+// L112: def step(root: TreeNode, i: int) -> None:
 void step(tree::TreeNode* root, snakehead::Int i)
 {
     std::int64_t k;
@@ -221,13 +251,13 @@ void step(tree::TreeNode* root, snakehead::Int i)
         junk.append(snakehead::format("g", i, "-", k));
     }
     if (i % 7 == 6) {
-        // L122: flush()
+        // L135: flush()
         if (snakehead::host_call_allocating(tree::flush))
             snakehead::refault();
     }
 }
 
-// L125: def report(root: TreeNode) -> None:
+// L138: def report(root: TreeNode) -> None:
 void report(tree::TreeNode* root)
 {
     double total = 0.0;
@@ -255,22 +285,47 @@ void report(tree::TreeNode* root)
     snakehead::print(snakehead::format("weight ", total, ", depth ", depth_sum, ", links ", linked));
 }
 
-// L148: def boundary() -> None:
+// L161: def downcasts(root: TreeNode) -> None:
+// Host-class values narrowed to the script's subclasses (isinstance(), `type(x) is C`,
+// hasattr()), through their descriptors, as the host's snakehead::as<T> narrows them.
+void downcasts(tree::TreeNode* root)
+{
+    Marker* m = snakehead::make<Marker>();
+    snakehead::host_call_allocating(tree::link, root, m);
+    snakehead::Int items = 0;
+    snakehead::Int names = 0;
+    for (tree::TreeNode* n : nodes(root)) {
+        if (snakehead::is<Item>(n)) {
+            items += 1;
+            names += snakehead::len(static_cast<Item*>(n)->name);
+        } else if (snakehead::type_of(n) == &Marker::descriptor) {
+            // L173: print("marker under", type(parent(n)).__name__, "weight", n.weight())
+            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(snakehead::host_call(tree::parent,
+                                                                                     static_cast<Marker*>(n))));
+            snakehead::print("marker under", tmp_1, "weight", static_cast<Marker*>(n)->weight());
+        }
+    }
+    snakehead::print("items", items, "name length", names, snakehead::type_attr_name(snakehead::type_of(root)),
+                 snakehead::is<Item>(root), false);
+    snakehead::host_call(tree::unlink, m);
+}
+
+// L178: def boundary() -> None:
 // Lists and strings both ways.
 void boundary()
 {
-    snakehead::list<snakehead::str> _comp_150_12;
-    for (std::int64_t k_150_12 = -1; k_150_12 < 4; k_150_12++) {
-        _comp_150_12.append(snakehead::str(snakehead::host_call(tree::kind_name, k_150_12)));
+    snakehead::list<snakehead::str> _comp_180_12;
+    for (std::int64_t k_180_12 = -1; k_180_12 < 4; k_180_12++) {
+        _comp_180_12.append(snakehead::str(snakehead::host_call(tree::kind_name, k_180_12)));
     }
-    snakehead::list<snakehead::str> kinds = _comp_150_12;
+    snakehead::list<snakehead::str> kinds = _comp_180_12;
     snakehead::print("kinds", kinds);
-    // L152: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
+    // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
     std::int64_t count_in_1 = snakehead::host_call(tree::count_in, "abcabcab", "ab");
     std::int64_t count_in_2 = snakehead::host_call(tree::count_in, "héllo wörld ö", "ö");
     std::int64_t count_in_3 = snakehead::host_call(tree::count_in, "aaaa", "aa");
     snakehead::print("count", count_in_1, count_in_2, count_in_3);
-    // L153: print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
+    // L183: print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
     std::int64_t c_length_1 = snakehead::host_call(tree::c_length, "plain");
     std::int64_t c_length_2 = snakehead::host_call(tree::c_length,
                                                std::string_view("nul\000inside", 10));
@@ -286,20 +341,20 @@ void boundary()
     }
     snakehead::print("sizes", sizes);
     snakehead::list<snakehead::Int> xs{5, 6, 7};
-    // L161: print("took", take_last(xs), take_last(xs), xs)
+    // L191: print("took", take_last(xs), take_last(xs), xs)
     std::int64_t take_last_1 = snakehead::host_call(tree::take_last, xs);
     std::int64_t take_last_2 = snakehead::host_call(tree::take_last, xs);
     snakehead::print("took", take_last_1, take_last_2, xs);
 }
 
-// L164: def shrinking() -> int:
+// L194: def shrinking() -> int:
 // The host shortens the list inside a loop over range(len(xs)): the index past the new
 // end faults (SPEC.md 5.2 B9: a container may change in a host call).
 snakehead::Int shrinking()
 {
     snakehead::list<snakehead::Int> xs{10, 20, 30, 40, 50, 60};
     snakehead::Int total = 0;
-    // L169: for i in range(len(xs)):
+    // L199: for i in range(len(xs)):
     //           total += xs[i]
     //           take_last(xs)
     snakehead::Int i_stop_1 = snakehead::len(xs);

@@ -10,11 +10,15 @@
 namespace geometry::shapes {
 
 const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false,
+                                          "geometry.shapes",
+                                          snakehead::type_id("geometry.shapes", "Shape")};
 
 const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
                                            sizeof(Square), &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           Shape::descriptor.finalize, false, "geometry.shapes",
+                                           snakehead::type_id("geometry.shapes", "Square"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L26: def total_area(shapes: list[Shape]) -> float:
 double total_area(snakehead::list<Shape*> shapes)

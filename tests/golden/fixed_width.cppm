@@ -73,7 +73,8 @@ struct Pixel : snakehead::Object {
     }
 };
 const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, sizeof(Pixel),
-                                          &snakehead::trace_object<Pixel>};
+                                          &snakehead::trace_object<Pixel>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Pixel")};
 
 // L23: @dataclass(frozen=True)
 // L24: class Cell:
@@ -133,7 +134,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->mass);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Unit")};
 
 // L40: def channel(v: u8, by: int) -> u8:
 std::uint8_t channel(std::uint8_t v, snakehead::Int by)

@@ -53,6 +53,16 @@ void run()
     snakehead::collect();
     if (snakehead::guarded_call([&] { forest::report(root.get()); }))
         snakehead::print("report faulted", snakehead::str(snakehead::fault_name()));
+    if (snakehead::guarded_call([&] { forest::downcasts(root.get()); }))
+        snakehead::print("downcasts faulted", snakehead::str(snakehead::fault_name()));
+    // a host-class pointer narrowed to the script's subclass by the host: its descriptor
+    // (snakehead::is<T>, snakehead::as<T>: a checked static_cast; snakehead::type_name)
+    {
+        tree::TreeNode* r = root.get();
+        forest::Item* item = snakehead::as<forest::Item>(r);
+        snakehead::print(snakehead::format("host: ", snakehead::str(snakehead::type_name(r)), " is Item ", snakehead::is<forest::Item>(r),
+                                   ", name ", item != nullptr ? item->name : snakehead::str("?")));
+    }
     if (snakehead::guarded_call([] { forest::boundary(); }))
         snakehead::print("boundary faulted", snakehead::str(snakehead::fault_name()));
     if (snakehead::guarded_call([] { forest::shrinking(); }))

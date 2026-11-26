@@ -17,7 +17,9 @@ namespace zoo {
 
 const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
                                            sizeof(Circle), &snakehead::trace_object<Circle>,
-                                           ::geometry::shapes::Shape::descriptor.finalize};
+                                           ::geometry::shapes::Shape::descriptor.finalize, false,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<::geometry::shapes::Shape>};
 
 const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
                                             &snakehead::trace_object<guarded>, nullptr, true};

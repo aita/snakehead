@@ -240,7 +240,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L100: class Perms:
 struct Perms : snakehead::Object {
@@ -257,7 +259,8 @@ struct Perms : snakehead::Object {
     }
 };
 const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, sizeof(Perms),
-                                          &snakehead::trace_object<Perms>};
+                                          &snakehead::trace_object<Perms>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Perms")};
 
 // L122: @dataclass
 // L123: class Link:
@@ -274,7 +277,9 @@ struct Link : snakehead::Object {
         snakehead::trace(t, this->nxt);
     }
 };
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>};
+const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Link")};
 
 // L140: class Shade:
 struct Shade : snakehead::Object {
@@ -286,7 +291,8 @@ struct Shade : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, sizeof(Shade),
-                                          &snakehead::trace_object<Shade>};
+                                          &snakehead::trace_object<Shade>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shade")};
 
 // L145: class Light(Shade):
 struct Light : Shade {
@@ -301,7 +307,9 @@ struct Light : Shade {
     }
 };
 const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, sizeof(Light),
-                                          &snakehead::trace_object<Light>, Shade::descriptor.finalize};
+                                          &snakehead::trace_object<Light>, Shade::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Light"), 1,
+                                          snakehead::ancestors<Shade>};
 
 // L150: class Dark(Shade):
 struct Dark : Shade {
@@ -313,7 +321,9 @@ struct Dark : Shade {
     }
 };
 const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, sizeof(Dark),
-                                         &snakehead::trace_object<Dark>, Shade::descriptor.finalize};
+                                         &snakehead::trace_object<Dark>, Shade::descriptor.finalize,
+                                         false, "__main__", snakehead::type_id("__main__", "Dark"), 1,
+                                         snakehead::ancestors<Shade>};
 
 // L187: class Tree:
 struct Tree : snakehead::Object {
@@ -346,7 +356,9 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->tags);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Tree")};
 
 // L226: @dataclass
 // L227: class Twig:
@@ -372,7 +384,9 @@ struct Twig : snakehead::Object {
         snakehead::trace(t, this->kids);
     }
 };
-const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, sizeof(Twig), &snakehead::trace_object<Twig>};
+const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, sizeof(Twig), &snakehead::trace_object<Twig>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Twig")};
 
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

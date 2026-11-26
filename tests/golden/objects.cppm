@@ -37,7 +37,8 @@ struct Shape : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L18: class Square(Shape):
 struct Square : Shape {
@@ -56,8 +57,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L27: class Labelled(Square):
 struct Labelled : Square {
@@ -80,7 +82,9 @@ struct Labelled : Square {
 };
 const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor, sizeof(Labelled),
                                              &snakehead::trace_object<Labelled>,
-                                             Square::descriptor.finalize};
+                                             Square::descriptor.finalize, false, "__main__",
+                                             snakehead::type_id("__main__", "Labelled"), 2,
+                                             snakehead::ancestors<Shape, Square>};
 
 // L39: @dataclass
 // L40: class Point:
@@ -104,7 +108,8 @@ struct Point : snakehead::Object {
     }
 };
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>};
+                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Point")};
 
 // L45: @dataclass
 // L46: class Segment:
@@ -140,7 +145,8 @@ struct Segment : snakehead::Object {
     }
 };
 const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, sizeof(Segment),
-                                            &snakehead::trace_object<Segment>};
+                                            &snakehead::trace_object<Segment>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Segment")};
 
 // L55: @dataclass
 // L56: class Team:
@@ -167,7 +173,9 @@ struct Team : snakehead::Object {
         snakehead::trace(t, this->tag);
     }
 };
-const snakehead::Descriptor Team::descriptor{"Team", nullptr, sizeof(Team), &snakehead::trace_object<Team>};
+const snakehead::Descriptor Team::descriptor{"Team", nullptr, sizeof(Team), &snakehead::trace_object<Team>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Team")};
 
 // L61: @dataclass(frozen=True)
 // L62: class Vec:

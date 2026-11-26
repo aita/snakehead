@@ -461,6 +461,9 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule MMath) when attr = "pi" -> builtin_const MathPi TFloat loc (mk (Float (Float.pi, "")) TFloat loc)
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
+    | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
+      (* a class's names, known when compiling *)
+      mk (Str (if attr = "__module__" then py_module_of c else c.cname)) TStr loc
     | Some (GClass c) when find_classvar c attr <> None ->
       let k = Option.get (find_classvar c attr) in
       mk (Const k) k.kty loc
@@ -503,6 +506,12 @@ and field_access fs loc (b : expr) attr =
         mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
       | None -> error loc "%s has no attribute %s" c.cname attr))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
+  | TType _ -> (
+    match attr with
+    | "__name__" | "__qualname__" ->
+      call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_name")) TStr loc [ b ]
+    | "__module__" -> call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_module")) TStr loc [ b ]
+    | _ -> error loc "a type object's %s is not supported (__name__, __qualname__ and __module__ are)" attr)
   | TEnum en -> (
     match attr with
     | _ when List.mem attr en.eprops ->
@@ -579,6 +588,7 @@ and check_compare_ fs loc (a : A.expr) ops cs =
        as mypy does *)
     let x = match x.e with
       | NotNone ({ e = Field _; _ } as y) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | NarrowedAs (({ e = Field _; _ } as y), _, None) -> y
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
       | _ -> x in
@@ -588,6 +598,10 @@ and check_compare_ fs loc (a : A.expr) ops cs =
      | _ -> error loc "this value is never None");
     mk (IsNone (x, op = A.Is)) TBool loc
   | [ ((A.In | A.NotIn) as op) ], [ c ] -> check_in fs loc op a c
+  | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ c ] when is_type_operand fs a || is_type_operand fs c ->
+    (* type(x) is C: descriptors compared (a class has no metaclass: == is `is`) *)
+    let x = type_value fs a and y = type_value fs c in
+    mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
   | _ -> check_chain fs loc a ops cs
 
 (* x in c, x not in c *)
@@ -963,6 +977,7 @@ and call_builtin_fn fs loc n args kws =
   | "min" | "max" -> builtin_min_max fs loc n args
   | "sum" -> builtin_sum fs loc args kws
   | "isinstance" -> builtin_isinstance fs loc args kws
+  | "type" when List.length args = 1 && kws = [] -> type_of fs loc (List.hd args)
   | "any" | "all" -> any_all fs loc n args kws
   | "list" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) ->
     check_expr fs (genexp_as_list (List.hd args))
@@ -976,7 +991,10 @@ and call_builtin_fn fs loc n args kws =
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "range" -> error loc "range() is supported only in a for loop"
   | "super" -> error loc "super() is supported only as super().__init__() in __init__"
-  | "type" | "getattr" | "setattr" | "eval" | "exec"
+  | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"
+  | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
+  | "setattr" -> error loc "setattr() is supported only as a statement of its own"
+  | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
     error loc "%s() is not supported yet" n
   | _ ->
@@ -1091,7 +1109,10 @@ and builtin_isinstance fs loc args kws =
     if types = [] then error tloc "isinstance() with an empty tuple is not supported";
     let tests = List.map (fun t -> check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ a; t ], [])) loc)) types in
     mk (Or tests) TBool loc
-  | [ a; t ], [] ->
+  | [ a; t ], [] -> isinstance_one fs loc a t
+  | _ -> error loc "isinstance() takes a value and a type"
+
+and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let x = check_expr fs a in
     let same_class = match (x.ty, t.A.desc) with
       | TClass c, A.Name n -> (
@@ -1102,12 +1123,23 @@ and builtin_isinstance fs loc args kws =
     (match t.A.desc with
      | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p | _ -> false) ->
        error t.A.loc "isinstance() with a Protocol is not supported: it would need the members at run time (Protocols are checked when compiling)"
+     | A.Name n when (match global_of fs n with Some (GClass p) -> is_typeddict p | _ -> false) ->
+       error t.A.loc "isinstance() with a TypedDict is not allowed (CPython raises TypeError): it is a dict at run time"
+     | _ -> ());
+    (match x.ty with
+     | TClass c | TOptional (TClass c) when is_typeddict c ->
+       error a.loc "isinstance() of a TypedDict is not supported: it is a dict at run time, of a type known when compiling"
+     | TClass c | TOptional (TClass c) when is_protocol c ->
+       error a.loc "isinstance() of a %s value is not supported yet: the class of the object stored as one is not known when compiling" c.cname
      | _ -> ());
     (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
     if same_class then mk (Bool true) TBool loc else
+    match x.ty with
+    | TClass c | TOptional (TClass c) when not c.value -> instance_of fs loc x c t
+    | _ ->
     let ts = match x.ty with
       | TUnion ts -> ts
-      | ty -> error a.loc "isinstance() is supported only on a union yet (this is %s)" (ty_name ty) in
+      | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     let matches (m : ty) =
       match (t.A.desc, m) with
       | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
@@ -1121,7 +1153,190 @@ and builtin_isinstance fs loc args kws =
     (match find 0 ts with
      | Some k -> mk (IsInstance (x, k)) TBool loc
      | None -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
-  | _ -> error loc "isinstance() takes a value and a type"
+
+(* type(x): an object's type from its descriptor (TypeOf); a value's of another type known
+   when compiling, which reads it only if it has no effect. *)
+and type_of fs loc (a : A.expr) =
+  let x = as_bound (check_expr fs a) in
+  match x.ty with
+  | TClass c when is_typeddict c ->
+    (* a dict at run time, as CPython's type() says *)
+    if not (plain_read x) then error a.loc "type() of a TypedDict is supported on a name or a field yet";
+    let t = TDict (TStr, TStr) in
+    mk (TypeRef t) (TType t) loc
+  | (TClass c | TOptional (TClass c)) when is_protocol c ->
+    error a.loc "type() of a %s value is not supported yet: the class of the object stored as one is not known when compiling" c.cname
+  | TClass c when not c.value -> mk (TypeOf x) (TType x.ty) loc
+  | TOptional (TClass _) -> mk (TypeOf x) (TType x.ty) loc
+  | TClass _ | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TTuple _ | TEnum _ ->
+    if not (plain_read x) then error a.loc "type() of a %s is supported on a name, a field or a literal yet" (ty_name x.ty);
+    mk (TypeOf x) (TType x.ty) loc
+  | t -> error a.loc "type() of a %s is not supported yet" (ty_name t)
+
+(* hasattr(x, "a") and getattr(x, "a"[, default]) with a constant name (a computed one is
+   not supported, SPEC.md 3.4). An attribute x's class has is answered when compiling (x.a);
+   one only some of its subclasses have, from x's descriptor: isinstance(x, (S1, S2...)) of
+   those subclasses, which narrows x where it holds, and x read as the one subclass for
+   getattr (CPython's AttributeError as a fault when it is none, without a default). *)
+and attr_builtin fs loc n (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "%s() takes no keyword arguments" n;
+  let o, attr, default = match (n, args) with
+    | _, [ o; { desc = A.Constant (A.Str a); _ } ] -> (o, a, None)
+    | "getattr", [ o; { desc = A.Constant (A.Str a); _ }; d ] -> (o, a, Some d)
+    | _, [ _; _ ] | "getattr", [ _; _; _ ] -> error loc "%s() with a computed attribute name is not supported (write the name as a string literal)" n
+    | _ -> error loc "%s() takes an object and an attribute name%s" n (if n = "getattr" then ", and maybe a default" else "") in
+  let x = as_bound (check_expr fs o) in
+  let c = match x.ty with
+    | TClass c | TOptional (TClass c) -> c
+    | t -> error o.loc "%s() of a %s is not supported yet (of an object it is)" n (ty_name t) in
+  structural_attr_check o.loc n c attr;
+  let plain_obj () = if not (plain_read x) then error o.loc "%s() is supported on a name or a field yet" n in
+  let optional = match x.ty with TOptional _ -> true | _ -> false in
+  ensure_fields fs.menv c ~reader:fs;
+  if has_attribute c attr then begin
+    match (n, default) with
+    | "hasattr", _ -> plain_obj (); if optional then mk (IsNone (x, false)) TBool loc else mk (Bool true) TBool loc
+    | _, Some d when optional ->
+      plain_obj ();
+      let v = field_access fs loc (mk (NotNone x) (TClass c) loc) attr in
+      let d = expect_ty d.loc ~target:v.ty (check_expr fs ~expected:v.ty d) in
+      if not (plain_read d) then error d.loc "getattr()'s default is supported as a name, a field or a literal yet";
+      mk (IfExp (mk (IsNone (x, false)) TBool loc, v, d)) v.ty loc
+    | _, Some d ->
+      let d' = check_expr fs d in
+      if not (plain_read d') then error d.loc "getattr()'s default is supported as a name, a field or a literal yet";
+      field_access fs loc x attr
+    | _ -> field_access fs loc x attr
+  end else begin
+    let ds = subclasses_with fs loc c attr in
+    plain_obj ();
+    attr_checks := (!Syntax.Diag.file, loc, c, attr, ds) :: !attr_checks;
+    match (n, ds, default) with
+    | "hasattr", [ d ], _ -> mk (InstanceOf (x, d)) TBool loc
+    | "hasattr", _, _ -> mk (Or (List.map (fun d -> mk (InstanceOf (x, d)) TBool loc) ds)) TBool loc
+    | _, [ d ], None -> field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr
+    | _, [ d ], Some dflt ->
+      let v = field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr in
+      let dv = expect_ty dflt.loc ~target:v.ty (check_expr fs ~expected:v.ty dflt) in
+      if not (plain_read dv) then error dflt.loc "getattr()'s default is supported as a name, a field or a literal yet";
+      mk (IfExp (mk (InstanceOf (x, d)) TBool loc, v, dv)) v.ty loc
+    | _ ->
+      error loc "getattr(x, %S) where %s classes derive from %s with it (%s) is not supported yet: test isinstance() first" attr
+        (string_of_int (List.length ds)) c.cname (String.concat ", " (List.map (fun (d : cls) -> d.cname) ds))
+  end
+
+(* setattr(x, "a", v), a statement: x.a = v, through x read as the one subclass with the
+   attribute when x's class has none (an AttributeError fault when x is not one). *)
+and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
+  let x = as_bound (check_expr fs o) in
+  if not (plain_read x) then error o.loc "setattr() is supported on a name or a field yet";
+  let c = match x.ty with
+    | TClass c -> c
+    | TOptional (TClass _) -> error o.loc "this value may be None: test `is not None` first"
+    | t -> error o.loc "setattr() of a %s is not supported yet (of an object it is)" (ty_name t) in
+  structural_attr_check o.loc "setattr" c attr;
+  ensure_fields fs.menv c ~reader:fs;
+  if has_attribute c attr then assign_field fs loc (A.mk (A.Attribute (o, attr)) o.loc) attr v
+  else begin
+    let ds = subclasses_with fs loc c attr in
+    attr_checks := (!Syntax.Diag.file, loc, c, attr, ds) :: !attr_checks;
+    match ds with
+    | [ d ] -> (
+      match find_field d attr with
+      | Some fld ->
+        if d.frozen then error loc "%s is frozen" d.cname;
+        fs.narrowed <- drop_field attr fs.narrowed;
+        let obj = mk (NarrowedAs (x, d, Some attr)) (TClass d) loc in
+        let fty = member_ty d fld.fty in
+        let value = expect_ty v.loc ~target:fty (check_expr fs ~expected:fty v) in
+        [ mk_stmt (SetField (obj, d, fld, value)) loc ]
+      | None -> error loc "setattr(x, %S) of a method is not supported" attr)
+    | _ ->
+      error loc "setattr(x, %S) where %d classes derive from %s with it is not supported yet: test isinstance() first" attr
+        (List.length ds) c.cname
+  end
+
+(* hasattr(), getattr() and setattr() [n] of a value of a structural type: a TypedDict is a
+   dict at run time, whose keys are no attributes; a Protocol value's class is not known when
+   compiling, so only the Protocol's own members are answered. *)
+and structural_attr_check loc n (c : cls) attr =
+  if is_typeddict c then
+    error loc "%s() of a TypedDict: it is a dict at run time, and its keys are not attributes (test `\"%s\" in d`)" n attr;
+  if is_protocol c && not (has_attribute c attr) then
+    error loc "%s(x, %S) of a %s value: %s has no member %s, and the class of the object stored as one is not known when compiling" n attr c.cname
+      c.cname attr
+
+(* Whether class [c] has attribute [a] (a field, a method or a ClassVar, its own or inherited). *)
+and has_attribute (c : cls) a = find_field c a <> None || find_method c a <> None || find_classvar c a <> None
+
+(* The subclasses of [c] that have attribute [a] and derive from no other that has it, among
+   the classes declared so far: an error when there are none (CPython's AttributeError, always). *)
+and subclasses_with fs loc (c : cls) a =
+  let own (k : cls) =
+    ensure_fields fs.menv k ~reader:fs;
+    own_attribute k a in
+  let ds = attr_subclasses ~own c a in
+  if ds = [] then error loc "%s has no attribute %s, nor does any class derived from it" c.cname a;
+  List.iter (fun (d : cls) -> if d.tparams <> [] then error loc "the generic class %s has %s: not supported yet" d.cname a) ds;
+  ds
+
+(* A read with no effect, which may be repeated or left out: a local, a field of one, self, a
+   literal. *)
+and plain_read (y : expr) =
+  match y.e with
+  | Local _ | Self | Const _ | Int _ | Float _ | Bool _ | Str _ | None_ | EnumMember _ -> true
+  | Field (o, _, _) -> plain_read o
+  | Widen z | UnionGet (z, _) | NotNone z | NarrowedAs (z, _, None) -> plain_read z
+  | Neg { e = Int _ | Float _; _ } -> true
+  | _ -> false
+
+(* A type named as a value, where one is compared with type(x): a class, an Enum, a built-in
+   type; or a value of a type object (a local holding type(y)). *)
+and type_value fs (e : A.expr) =
+  let loc = e.A.loc in
+  match e.A.desc with
+  | A.Name n when lookup_local fs n = None -> (
+    match global_of fs n with
+    | Some (GClass c) ->
+      if c.tparams <> [] then error loc "the generic class %s as a type object is not supported yet" n;
+      mk (TypeRef (TClass c)) (TType (TClass c)) loc
+    | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc
+    | Some _ -> error loc "%s is not a type" n
+    | None -> (
+      let t = match n with
+        | "int" -> TInt | "float" -> TFloat | "bool" -> TBool | "str" -> TStr
+        | "list" -> TList TInt | "dict" -> TDict (TInt, TInt) | "set" -> TSet TInt | "tuple" -> TTuple []
+        | _ -> error loc "unknown type %s" n in
+      if not (builtin_name fs n) then error loc "unknown type %s" n;
+      mk (TypeRef t) (TType t) loc))
+  | _ ->
+    let x = check_expr fs e in
+    (match x.ty with TType _ -> () | t -> error loc "a %s compared with a type object" (ty_name t));
+    x
+
+(* Whether an operand of a comparison is a type object: type(x), or a local holding one. *)
+and is_type_operand fs (e : A.expr) =
+  match e.A.desc with
+  | A.Call ({ desc = A.Name "type"; _ }, [ _ ], []) -> builtin_name fs "type"
+  | A.Name n -> (match lookup_local fs n with Some { vty = TType _; _ } -> true | _ -> false)
+  | _ -> false
+
+(* isinstance(x, D) of an object x of static class [c] (or None): D a subclass of c, tested
+   on x's descriptor (InstanceOf), which narrows x to D where it holds; D = c (or a base) of an
+   optional x, `x is not None`. *)
+and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
+  let d = match t.A.desc with
+    | A.Name n -> (
+      match global_of fs n with
+      | Some (GClass d) when lookup_local fs n = None -> d
+      | _ -> error t.A.loc "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
+    | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
+  if d.tparams <> [] then error t.A.loc "isinstance() with the generic class %s is not supported yet" d.cname;
+  if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
+  if subclass c d then mk (IsNone (x, false)) TBool loc   (* an optional x: anything but None is one *)
+  else if subclass d c then mk (InstanceOf (x, d)) TBool loc
+  else if plain_read x then mk (Bool false) TBool loc   (* unrelated classes: single inheritance, no object is both *)
+  else error t.A.loc "isinstance() of a %s with %s, which does not derive from it: always false" (ty_name x.ty) d.cname
 
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
@@ -2036,6 +2251,11 @@ and check_stmt fs (st : A.stmt) : stmt list =
   match st.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr _ when W.is_super_init st -> super_init fs loc st
+  | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, args, kws); _ } when builtin_name fs "setattr" -> (
+    match (args, kws) with
+    | [ o; { desc = A.Constant (A.Str a); _ }; v ], [] -> setattr_stmt fs loc o a v
+    | [ _; _; _ ], [] -> error loc "setattr() with a computed attribute name is not supported (write the name as a string literal)"
+    | _ -> error loc "setattr() takes an object, an attribute name and a value")
   | A.Expr ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v) -> check_suspend fs loc v None
   | A.Assign ([ { desc = A.Name n; loc = tloc } ], ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v)) ->
     check_suspend fs loc v (Some (tloc, n, None))
@@ -2241,7 +2461,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
      | _ -> one (AugLocal (var, op, v')))
   | A.Attribute (_, f) -> (
     let t = check_expr_ fs target in
-    (match t.e with NotNone _ | UnionGet _ -> error loc "an augmented assignment to a narrowed field is not supported yet" | _ -> ());
+    (match t.e with NotNone _ | UnionGet _ | NarrowedAs _ -> error loc "an augmented assignment to a narrowed field is not supported yet" | _ -> ());
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
     | Field (obj, c, fld) ->
@@ -2742,7 +2962,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let t = check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
-  let t = match t.e with NotNone x | UnionGet (({ e = Field _; _ } as x), _) -> x | _ -> t in
+  let t = match t.e with NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None) -> x | _ -> t in
   fs.narrowed <- drop_field f fs.narrowed;
   match t.e with
   | Field (obj, c, fld) ->
@@ -3014,6 +3234,37 @@ let check_bodies menv classes funcs ~class_methods =
       closures := !closures @ List.map (fun c -> (c, fn)) mctx.closures;
       mctx.closures <- []) funcs;
   (!closures, method_closures)
+
+(* The hasattr(), getattr() and setattr() calls answered from subclasses, checked again over
+   the whole program: a subclass with the attribute in a module checked later (one importing
+   this one) would make the answer wrong, so it is an error. *)
+let recheck_attributes () =
+  List.iter (fun (file, loc, (c : cls), a, ds) ->
+      let now = attr_subclasses ~own:(fun k -> own_attribute k a) c a in
+      match List.filter (fun k -> not (List.memq k ds)) now with
+      | [] -> ()
+      | (k : cls) :: _ ->
+        Syntax.Diag.file := file;
+        error loc "%s of module %s also has %s, but this module is checked before it: test isinstance() with the classes instead"
+          k.cname (py_module_of k) a) (List.rev !attr_checks)
+
+(* The type ids of the whole program's types (its classes, its host classes, the runtime's
+   types) are distinct: a collision of two fully qualified names under FNV-1a would make two
+   types one for whatever compares ids (Any's narrowing, protocol tables). Checked once every
+   module is, so a type id is unique in the program. *)
+let check_type_ids () =
+  let seen = Hashtbl.create 64 in
+  let note md n =
+    let id = type_id md n in
+    match Hashtbl.find_opt seen id with
+    | Some q when q <> md ^ "." ^ n ->
+      error Syntax.Ast.no_loc "the types %s and %s.%s have the same type id (0x%Lx): rename one" q md n id
+    | _ -> Hashtbl.replace seen id (md ^ "." ^ n) in
+  List.iter (note "builtins")
+    [ "int"; "float"; "bool"; "str"; "NoneType"; "list"; "dict"; "set"; "tuple"; "BaseException"; "Exception";
+      "GeneratorExit"; "StopIteration" ];
+  List.iter (note "snakehead") [ "TaskFailed"; "TaskCancelled" ];
+  List.iter (fun (c : cls) -> note (py_module_of c) c.cname) !all_classes
 
 (* The function the main guard calls: `def main() -> None`. *)
 let main_function menv main =

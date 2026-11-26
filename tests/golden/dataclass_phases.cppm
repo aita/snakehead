@@ -28,7 +28,11 @@ struct BadValue : snakehead::Exception {
     }
 };
 const snakehead::Descriptor BadValue::descriptor{"BadValue", &snakehead::Exception::descriptor,
-                                             sizeof(BadValue), &snakehead::trace_object<BadValue>};
+                                             sizeof(BadValue), &snakehead::trace_object<BadValue>,
+                                             nullptr, false, "__main__",
+                                             snakehead::type_id("__main__", "BadValue"), 2,
+                                             snakehead::ancestors<snakehead::BaseException,
+                                             snakehead::Exception>};
 
 // L15: @dataclass
 // L16: class Meter:
@@ -66,7 +70,8 @@ struct Meter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Meter::descriptor{"Meter", nullptr, sizeof(Meter),
-                                          &snakehead::trace_object<Meter>};
+                                          &snakehead::trace_object<Meter>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Meter")};
 
 // L27: @dataclass
 // L28: class Gauge(Meter):
@@ -87,8 +92,8 @@ struct Gauge : Meter {
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
     {
-        return snakehead::format(type->name, "(name=", snakehead::repr(name), ", value=", value,
-                             ", history=", history, ", unit=", snakehead::repr(unit), ")");
+        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", value=",
+                             value, ", history=", history, ", unit=", snakehead::repr(unit), ")");
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -98,7 +103,9 @@ struct Gauge : Meter {
     }
 };
 const snakehead::Descriptor Gauge::descriptor{"Gauge", &Meter::descriptor, sizeof(Gauge),
-                                          &snakehead::trace_object<Gauge>, Meter::descriptor.finalize};
+                                          &snakehead::trace_object<Gauge>, Meter::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Gauge"), 1,
+                                          snakehead::ancestors<Meter>};
 
 // L32: @dataclass
 // L33: class Dial(Meter):
@@ -136,7 +143,9 @@ struct Dial : Meter {
     }
 };
 const snakehead::Descriptor Dial::descriptor{"Dial", &Meter::descriptor, sizeof(Dial),
-                                         &snakehead::trace_object<Dial>, Meter::descriptor.finalize};
+                                         &snakehead::trace_object<Dial>, Meter::descriptor.finalize,
+                                         false, "__main__", snakehead::type_id("__main__", "Dial"), 1,
+                                         snakehead::ancestors<Meter>};
 
 // L40: class Panel(Gauge):
 struct Panel : Gauge {
@@ -157,7 +166,9 @@ struct Panel : Gauge {
     }
 };
 const snakehead::Descriptor Panel::descriptor{"Panel", &Gauge::descriptor, sizeof(Panel),
-                                          &snakehead::trace_object<Panel>, Gauge::descriptor.finalize};
+                                          &snakehead::trace_object<Panel>, Gauge::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Panel"), 2,
+                                          snakehead::ancestors<Meter, Gauge>};
 
 // L46: @dataclass(frozen=True)
 // L47: class Box:

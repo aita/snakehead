@@ -29,7 +29,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->price);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L59: class Button:
 struct Button : snakehead::Object {
@@ -53,7 +55,8 @@ struct Button : snakehead::Object {
     }
 };
 const snakehead::Descriptor Button::descriptor{"Button", nullptr, sizeof(Button),
-                                           &snakehead::trace_object<Button>};
+                                           &snakehead::trace_object<Button>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Button")};
 
 struct Counter;
 
@@ -138,7 +141,8 @@ struct Counter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>};
+                                            &snakehead::trace_object<Counter>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Counter")};
 // L76: lambda x:
 snakehead::Int lambda_closure_76_15::operator()(snakehead::Int x)
 {

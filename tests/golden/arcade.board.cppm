@@ -48,6 +48,7 @@ struct Board : snakehead::Object {
     }
 };
 const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, sizeof(Board),
-                                          &snakehead::trace_object<Board>};
+                                          &snakehead::trace_object<Board>, nullptr, false,
+                                          "arcade.board", snakehead::type_id("arcade.board", "Board")};
 
 }  // namespace arcade::board

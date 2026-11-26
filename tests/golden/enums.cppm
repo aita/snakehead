@@ -372,7 +372,8 @@ struct Order : snakehead::Object {
     }
 };
 const snakehead::Descriptor Order::descriptor{"Order", nullptr, sizeof(Order),
-                                          &snakehead::trace_object<Order>};
+                                          &snakehead::trace_object<Order>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Order")};
 
 // L77: @dataclass(frozen=True)
 // L78: class Tile:
@@ -413,7 +414,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->hp);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Unit")};
 
 // L60: def weight(n: int) -> int:
 snakehead::Int weight(snakehead::Int n)

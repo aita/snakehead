@@ -120,7 +120,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->weight);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L26: @dataclass
 // L27: class Inventory:
@@ -191,7 +193,8 @@ struct Inventory : snakehead::Object {
     }
 };
 const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, sizeof(Inventory),
-                                              &snakehead::trace_object<Inventory>};
+                                              &snakehead::trace_object<Inventory>, nullptr, false,
+                                              "__main__", snakehead::type_id("__main__", "Inventory")};
 
 // L50: @dataclass(kw_only=True)
 // L51: class Options:
@@ -223,7 +226,8 @@ struct Options : snakehead::Object {
     }
 };
 const snakehead::Descriptor Options::descriptor{"Options", nullptr, sizeof(Options),
-                                            &snakehead::trace_object<Options>};
+                                            &snakehead::trace_object<Options>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Options")};
 
 // L57: @dataclass
 // L58: class Window:
@@ -258,7 +262,8 @@ struct Window : snakehead::Object {
     }
 };
 const snakehead::Descriptor Window::descriptor{"Window", nullptr, sizeof(Window),
-                                           &snakehead::trace_object<Window>};
+                                           &snakehead::trace_object<Window>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Window")};
 
 // L66: @dataclass
 // L67: class Account:
@@ -303,7 +308,8 @@ struct Account : snakehead::Object {
     }
 };
 const snakehead::Descriptor Account::descriptor{"Account", nullptr, sizeof(Account),
-                                            &snakehead::trace_object<Account>};
+                                            &snakehead::trace_object<Account>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Account")};
 
 // L78: @dataclass
 // L79: class Size:
@@ -332,7 +338,9 @@ struct Size : snakehead::Object {
         snakehead::trace(t, this->unit);
     }
 };
-const snakehead::Descriptor Size::descriptor{"Size", nullptr, sizeof(Size), &snakehead::trace_object<Size>};
+const snakehead::Descriptor Size::descriptor{"Size", nullptr, sizeof(Size), &snakehead::trace_object<Size>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Size")};
 
 // L89: @dataclass(frozen=True)
 // L90: class Point:
@@ -378,7 +386,9 @@ struct Rgb : snakehead::Object {
         snakehead::trace(t, this->b);
     }
 };
-const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, sizeof(Rgb), &snakehead::trace_object<Rgb>};
+const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, sizeof(Rgb), &snakehead::trace_object<Rgb>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Rgb")};
 
 // L103: @dataclass(frozen=True)
 // L104: class Seg:

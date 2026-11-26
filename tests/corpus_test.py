@@ -67,6 +67,8 @@ PROGRAMS += [
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
     # a first module named main.py (its C++ module is main_)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
+    # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
+    ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build

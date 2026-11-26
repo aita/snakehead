@@ -106,7 +106,9 @@ struct Job : snakehead::Object {
         snakehead::trace(t, this->mode);
     }
 };
-const snakehead::Descriptor Job::descriptor{"Job", nullptr, sizeof(Job), &snakehead::trace_object<Job>};
+const snakehead::Descriptor Job::descriptor{"Job", nullptr, sizeof(Job), &snakehead::trace_object<Job>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Job")};
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
 snakehead::Int speed(snakehead::str m)

@@ -11,26 +11,26 @@ file recursion.cppm recursion.py
 37 17 if right is not None:
 38 18 n += right.size()
 40 19 return n
-53 22 def build(depth: int) -> Tree:
-56 23 t = Tree(depth)
-57 24 if depth > 0:
-58 25 t.left = build(depth - 1)
-59 26 t.right = build(depth - 1)
-61 27 return t
-65 30 def fib(n: int) -> int:
-68 31 if n < 2:
-69 32 return n
-71 33 return fib(n - 1) + fib(n - 2)
-75 36 def is_even(n: int) -> bool:
-78 37 if n == 0:
-79 38 return True
-81 39 return is_odd(n - 1)
-85 42 def is_odd(n: int) -> bool:
-88 43 if n == 0:
-89 44 return False
-91 45 return is_even(n - 1)
-95 48 def square(n: int) -> int:
-97 49 return n * n
-101 52 def main() -> None:
-103 53 print(fib(20), is_even(10), is_odd(7), square(9))
-104 54 print(build(6).size())
+55 22 def build(depth: int) -> Tree:
+58 23 t = Tree(depth)
+59 24 if depth > 0:
+60 25 t.left = build(depth - 1)
+61 26 t.right = build(depth - 1)
+63 27 return t
+67 30 def fib(n: int) -> int:
+70 31 if n < 2:
+71 32 return n
+73 33 return fib(n - 1) + fib(n - 2)
+77 36 def is_even(n: int) -> bool:
+80 37 if n == 0:
+81 38 return True
+83 39 return is_odd(n - 1)
+87 42 def is_odd(n: int) -> bool:
+90 43 if n == 0:
+91 44 return False
+93 45 return is_even(n - 1)
+97 48 def square(n: int) -> int:
+99 49 return n * n
+103 52 def main() -> None:
+105 53 print(fib(20), is_even(10), is_odd(7), square(9))
+106 54 print(build(6).size())

@@ -64,6 +64,7 @@ let printable_check (loc : A.loc) (t : ty) =
   let ok_top = function
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
     | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    | TType _ -> true   (* <class 'mod.C'> *)
     | TOptional (TClass c) when find_method c "__str__" <> None -> false   (* str() of the one it may be *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
@@ -104,9 +105,14 @@ let key_comparable = function
    numbers. *)
 let sortable = function TFixed _ -> true | t -> key_comparable t
 
+(* str() and repr() of a type object (type(x)): <class 'mod.C'>, as CPython writes it. *)
+let type_repr loc (x : expr) =
+  call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_repr")) TStr loc [ x ]
+
 (* A value as print and str() show it: through its class's __str__ where it has one. *)
 let via_str (x : expr) =
   match x.ty with
+  | TType _ -> type_repr x.loc x
   | TEnum { estr = Some f; _ } -> mk (Call (Func f, [ x ], [ 0 ])) TStr x.loc   (* its own __str__ *)
   | TClass c -> (
     match find_method c "__str__" with
@@ -125,6 +131,7 @@ let none_text loc (x : expr) =
 let str_of loc (x : expr) =
   match x.ty with
   | TStr -> x
+  | TType _ -> type_repr loc x
   | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass c when find_method c "__str__" <> None -> via_str x
@@ -135,6 +142,7 @@ let str_of loc (x : expr) =
 let repr_of loc (x : expr) =
   match x.ty with
   | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x

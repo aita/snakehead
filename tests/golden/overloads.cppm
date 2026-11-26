@@ -65,7 +65,9 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->label);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Box")};
 
 // L19: def double(x: int | str) -> int | str:
 std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)

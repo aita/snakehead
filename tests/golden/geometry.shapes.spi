@@ -13,4 +13,4 @@ class Square(Shape): heap
   def area() -> float: realtime
 def total_area(shapes: list[Shape]) -> float: realtime
 def spread(shapes: list[Shape]) -> float: realtime
-cpp-interface 9a75035773c8ded13de3b8defc213f74
+cpp-interface 766635d73f526ad7e6468887686c76b9

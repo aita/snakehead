@@ -20,7 +20,9 @@ struct Oops : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>};
+                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Oops"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L11: class Stop(Exception):
 struct Stop : snakehead::Exception {
@@ -29,7 +31,9 @@ struct Stop : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L15: def fragile() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

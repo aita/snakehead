@@ -4,25 +4,25 @@ file order.cppm order.py
 27 16 def bump(self, by: int) -> int:
 29 17 self.n += by
 30 18 return self.n
-42 21 class Empty(Exception):
-51 25 def trace(label: str, v: int) -> int:
-53 26 print("eval", label)
-54 27 return v
-58 30 def pair(first: int, second: int) -> int:
-60 31 return first * 10 + second
-64 34 def must(v: int) -> int:
-66 35 if v == 0:
-68 36 raise Empty()
-71 37 return v
-75 40 def main() -> None:
-79 41 print(pair(trace("a", 1), trace("b", 2)))
-83 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
-87 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-91 44 c = Counter()
-93 45 c.n += c.bump(5)
-95 46 print("counter", c.n)
-97 47 print(0 < c.bump(1) < 20, c.n)
-99 48 try:
-102 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-110 50 print("ok", ok)
-113 52 print("empty")
+43 21 class Empty(Exception):
+54 25 def trace(label: str, v: int) -> int:
+56 26 print("eval", label)
+57 27 return v
+61 30 def pair(first: int, second: int) -> int:
+63 31 return first * 10 + second
+67 34 def must(v: int) -> int:
+69 35 if v == 0:
+71 36 raise Empty()
+74 37 return v
+78 40 def main() -> None:
+82 41 print(pair(trace("a", 1), trace("b", 2)))
+86 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
+90 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
+94 44 c = Counter()
+96 45 c.n += c.bump(5)
+98 46 print("counter", c.n)
+100 47 print(0 < c.bump(1) < 20, c.n)
+102 48 try:
+105 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+113 50 print("ok", ok)
+116 52 print("empty")

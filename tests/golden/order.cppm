@@ -36,7 +36,8 @@ struct Counter : snakehead::Object {
     }
 };
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>};
+                                            &snakehead::trace_object<Counter>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Counter")};
 
 // L21: class Empty(Exception):
 struct Empty : snakehead::Exception {
@@ -45,7 +46,9 @@ struct Empty : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, sizeof(Empty),
-                                          &snakehead::trace_object<Empty>};
+                                          &snakehead::trace_object<Empty>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Empty"), 2,
+                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def trace(label: str, v: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int v)

@@ -27,7 +27,11 @@ struct BadSize : snakehead::Exception {
     }
 };
 const snakehead::Descriptor BadSize::descriptor{"BadSize", &snakehead::Exception::descriptor,
-                                            sizeof(BadSize), &snakehead::trace_object<BadSize>};
+                                            sizeof(BadSize), &snakehead::trace_object<BadSize>, nullptr,
+                                            false, "__main__",
+                                            snakehead::type_id("__main__", "BadSize"), 2,
+                                            snakehead::ancestors<snakehead::BaseException,
+                                            snakehead::Exception>};
 
 // L14: class Grid:
 struct Grid : snakehead::Object {
@@ -59,7 +63,9 @@ struct Grid : snakehead::Object {
         snakehead::trace(t, this->cells);
     }
 };
-const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, sizeof(Grid), &snakehead::trace_object<Grid>};
+const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, sizeof(Grid), &snakehead::trace_object<Grid>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Grid")};
 
 // L26: class LabelledGrid(Grid):
 struct LabelledGrid : Grid {
@@ -87,7 +93,9 @@ struct LabelledGrid : Grid {
 const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::descriptor,
                                                  sizeof(LabelledGrid),
                                                  &snakehead::trace_object<LabelledGrid>,
-                                                 Grid::descriptor.finalize};
+                                                 Grid::descriptor.finalize, false, "__main__",
+                                                 snakehead::type_id("__main__", "LabelledGrid"), 1,
+                                                 snakehead::ancestors<Grid>};
 
 // L33: class Shape:
 struct Shape : snakehead::Object {
@@ -109,7 +117,8 @@ struct Shape : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L39: class Square(Shape):
 struct Square : Shape {
@@ -130,8 +139,9 @@ struct Square : Shape {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Square"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L45: class Polygon(Shape):
 struct Polygon : Shape {
@@ -153,7 +163,9 @@ struct Polygon : Shape {
 };
 const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, sizeof(Polygon),
                                             &snakehead::trace_object<Polygon>,
-                                            Shape::descriptor.finalize};
+                                            Shape::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Polygon"), 1,
+                                            snakehead::ancestors<Shape>};
 
 // L51: @dataclass
 // L52: class Range:
@@ -190,7 +202,8 @@ struct Range : snakehead::Object {
     }
 };
 const snakehead::Descriptor Range::descriptor{"Range", nullptr, sizeof(Range),
-                                          &snakehead::trace_object<Range>};
+                                          &snakehead::trace_object<Range>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Range")};
 
 // L61: def make_grid(n: int) -> int:
 snakehead::Int make_grid(snakehead::Int n)

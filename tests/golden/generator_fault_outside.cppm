@@ -40,7 +40,8 @@ struct Scope : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>};
+                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scope")};
 
 // L21: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

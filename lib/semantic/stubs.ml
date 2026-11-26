@@ -51,6 +51,8 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
       | A.ClassDef c ->
         let cls = { (builtin_class c.cname None) with cbuiltin = false; chost = Some (cpp_name s.sloc c.cdecorators);
                                                       cloc = s.sloc } in
+        Hashtbl.replace host_pymods (Option.get cls.chost) spec.module_name;
+        all_classes := cls :: !all_classes;
         Hashtbl.replace globals c.cname (GClass cls)
       | _ -> ()) m.body;
   List.iter (fun (s : A.stmt) ->

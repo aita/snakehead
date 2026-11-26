@@ -130,7 +130,8 @@ struct Person : snakehead::Object {
     }
 };
 const snakehead::Descriptor Person::descriptor{"Person", nullptr, sizeof(Person),
-                                           &snakehead::trace_object<Person>};
+                                           &snakehead::trace_object<Person>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Person")};
 inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
                                                                                                         o->age,
                                                                                                         o->tags}; }
@@ -180,7 +181,8 @@ struct Grade : snakehead::Object {
     }
 };
 const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, sizeof(Grade),
-                                          &snakehead::trace_object<Grade>};
+                                          &snakehead::trace_object<Grade>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Grade")};
 inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
                                                                              o->score}; }
 inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tuple_(o)); }

@@ -24,11 +24,12 @@ let path_id base f =
     id
 
 (* The narrowing key of a local or of a field of a local or self. *)
-let narrow_key (x : expr) =
+let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
   | Field ({ e = Local v; _ }, _, f) -> Some (path_id v.vid f.fname)
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
+  | NarrowedAs (y, _, None) | NotNone y -> narrow_key y   (* a narrowed field, tested again *)
   | _ -> None
 
 (* Narrowings without those of a local [vid] and of its fields. *)
@@ -65,6 +66,9 @@ let narrowed_field fs (x : expr) =
   match narrow_key x with
   | Some id when id < 0 -> (
     match (List.assoc_opt id fs.narrowed, x.ty) with
+    | Some (TClass d), (TClass b | TOptional (TClass b)) when d != b && not d.value ->
+      (* narrowed to a subclass by isinstance() or `type(x) is C`: checked again where it is read *)
+      mk (NarrowedAs (x, d, None)) (TClass d) x.loc
     | Some t, TOptional _ -> mk (NotNone x) t x.loc
     | Some (TUnion _ as t), TUnion _ -> fctx.narrowed_reads <- (x, t) :: fctx.narrowed_reads; x
     | Some t, TUnion ts ->
@@ -128,6 +132,21 @@ let rec narrowings fs (c : expr) =
     (* isinstance(x, (A, B)) *)
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
+  | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
+  | Or (({ e = InstanceOf (x, _); _ } :: _) as xs)
+    when narrow_key x <> None
+         && List.for_all (fun (y : expr) -> match y.e with InstanceOf (z, _) -> narrow_key z = narrow_key x | _ -> false) xs -> (
+    (* isinstance(x, (C, D)): to the nearest class both derive from, when it is below x's own *)
+    let ds = List.map (fun (y : expr) -> match y.e with InstanceOf (_, d) -> d | _ -> assert false) xs in
+    let common a b = match List.find_opt (fun k -> subclass b k) (a :: strict_ancestors a) with Some k -> k | None -> a in
+    let j = List.fold_left common (List.hd ds) (List.tl ds) in
+    match x.ty with
+    | TClass c | TOptional (TClass c) when j != c && subclass j c -> ([ (Option.get (narrow_key x), TClass j) ], [])
+    | _ -> ([], []))
+  | Compare (((Syntax.Ast.Eq | NotEq) as op), a, b) when type_test a b <> None ->
+    (* type(x) is C: x is a C, exactly *)
+    let id, d = Option.get (type_test a b) in
+    if op = Syntax.Ast.Eq then ([ (id, TClass d) ], []) else ([], [ (id, TClass d) ])
   | Compare ((A.Eq | A.NotEq) as op, a, b) when lit_test a b <> None ->
     (* a Literal's (an Enum's) value compared with one of them *)
     let id, base, ps, l = Option.get (lit_test a b) in
@@ -142,6 +161,19 @@ let rec narrowings fs (c : expr) =
   | And xs -> (in_turn fs fst xs, [])
   | Or xs -> ([], in_turn fs snd xs)
   | _ -> ([], [])
+
+(* `type(x) is C` (either way round) of an object x a narrowing key names, C a class below x's
+   own (or x's own, of an optional x): x's key and C. *)
+and type_test (a : expr) (b : expr) =
+  let one (t : expr) (r : expr) =
+    match (t.e, r.e) with
+    | TypeOf x, TypeRef (TClass d) when narrow_key x <> None && not d.value -> (
+      match x.ty with
+      | TClass c when d != c && subclass d c -> Some (Option.get (narrow_key x), d)
+      | TOptional (TClass c) when subclass d c -> Some (Option.get (narrow_key x), d)
+      | _ -> None)
+    | _ -> None in
+  match one a b with Some r -> Some r | None -> one b a
 
 and in_turn fs side xs =
   let saved = fs.narrowed in

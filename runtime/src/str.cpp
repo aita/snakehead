@@ -19,7 +19,24 @@
 
 namespace snakehead {
 
-const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject)};
+const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject), nullptr, nullptr, false,
+                                       "builtins", type_id("builtins", "str")};
+
+str type_attr_name(const Descriptor* d) { return str(type_short_name(d)); }
+
+str type_attr_module(const Descriptor* d) { return str(d->module != nullptr ? d->module : "builtins"); }
+
+str type_repr(const Descriptor* d)
+{
+    std::string out = d->is_enum ? "<enum '" : "<class '";
+    if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !d->is_enum) {
+        out += d->module;
+        out += '.';
+    }
+    out += type_short_name(d);
+    out += "'>";
+    return str(std::move(out));
+}
 
 namespace {
 

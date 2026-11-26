@@ -134,7 +134,8 @@ struct Point : snakehead::Object {
     }
 };
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>};
+                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Point")};
 
 // L21: class Circle:
 struct Circle : snakehead::Object {
@@ -152,7 +153,8 @@ struct Circle : snakehead::Object {
     }
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>};
+                                           &snakehead::trace_object<Circle>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Circle")};
 
 // L56: class Slot:
 struct Slot : snakehead::Object {
@@ -173,7 +175,9 @@ struct Slot : snakehead::Object {
         snakehead::trace(t, this->held);
     }
 };
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot), &snakehead::trace_object<Slot>};
+const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot), &snakehead::trace_object<Slot>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Slot")};
 
 // L29: def describe(v: int | str | None) -> str:
 snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)

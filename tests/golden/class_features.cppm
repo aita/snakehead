@@ -63,7 +63,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->qty);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
 // L20: @dataclass
 // L21: class Bag:
@@ -94,7 +96,9 @@ struct Bag : snakehead::Object {
         snakehead::trace(t, this->owner);
     }
 };
-const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>};
+const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Bag")};
 
 // L27: class Key:
 struct Key : snakehead::Object {
@@ -122,7 +126,9 @@ struct Key : snakehead::Object {
         snakehead::trace(t, this->b);
     }
 };
-const snakehead::Descriptor Key::descriptor{"Key", nullptr, sizeof(Key), &snakehead::trace_object<Key>};
+const snakehead::Descriptor Key::descriptor{"Key", nullptr, sizeof(Key), &snakehead::trace_object<Key>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Key")};
 inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
@@ -154,7 +160,8 @@ struct Point : snakehead::Object {
     }
 };
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>};
+                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Point")};
 inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
 

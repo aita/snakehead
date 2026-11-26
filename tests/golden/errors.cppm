@@ -29,7 +29,9 @@ struct Oops : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>};
+                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Oops"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L12: class Worse(Oops):
 struct Worse : Oops {
@@ -43,7 +45,10 @@ struct Worse : Oops {
     }
 };
 const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, sizeof(Worse),
-                                          &snakehead::trace_object<Worse>, Oops::descriptor.finalize};
+                                          &snakehead::trace_object<Worse>, Oops::descriptor.finalize,
+                                          false, "__main__", snakehead::type_id("__main__", "Worse"), 3,
+                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
+                                          Oops>};
 
 // L16: class Scope:
 struct Scope : snakehead::Object {
@@ -75,7 +80,8 @@ struct Scope : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>};
+                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scope")};
 
 // L31: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)

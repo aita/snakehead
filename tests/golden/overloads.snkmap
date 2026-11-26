@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file overloads.cppm overloads.py
 54 11 class Box:
-71 19 def double(x: int | str) -> int | str:
-73 20 if isinstance(x, int):
-74 21 return x * 2
-77 22 return x + x
-82 29 def find(name: str, missing_ok: bool = False) -> Box | None:
-84 30 if name == "" and missing_ok:
-85 31 return None
-87 32 return Box(name.upper())
-91 39 def scale(x: int | float, by: int = 3) -> int | float:
-93 40 if isinstance(x, int):
-94 41 return x * by
-96 42 return x * by
-101 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
-104 50 if isinstance(text, int):
-105 51 return text
-108 52 if as_int:
-109 53 return int(text)
-112 54 return text
-117 57 def main() -> None:
-119 58 n = double(21)
-121 59 s = double("ab")
-123 60 print(n + 1, s.upper())
-124 61 b = find("key")
-125 62 print(b.label)
-126 63 maybe = find("", True)
-127 64 print(maybe is None, find("x", missing_ok=False))
-128 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-132 66 v = parse("12", True)
-135 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+73 19 def double(x: int | str) -> int | str:
+75 20 if isinstance(x, int):
+76 21 return x * 2
+79 22 return x + x
+84 29 def find(name: str, missing_ok: bool = False) -> Box | None:
+86 30 if name == "" and missing_ok:
+87 31 return None
+89 32 return Box(name.upper())
+93 39 def scale(x: int | float, by: int = 3) -> int | float:
+95 40 if isinstance(x, int):
+96 41 return x * by
+98 42 return x * by
+103 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
+106 50 if isinstance(text, int):
+107 51 return text
+110 52 if as_int:
+111 53 return int(text)
+114 54 return text
+119 57 def main() -> None:
+121 58 n = double(21)
+123 59 s = double("ab")
+125 60 print(n + 1, s.upper())
+126 61 b = find("key")
+127 62 print(b.label)
+128 63 maybe = find("", True)
+129 64 print(maybe is None, find("x", missing_ok=False))
+130 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+134 66 v = parse("12", True)
+137 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))

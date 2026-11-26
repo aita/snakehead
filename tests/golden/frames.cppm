@@ -35,7 +35,9 @@ struct Vec : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, sizeof(Vec), &snakehead::trace_object<Vec>};
+const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, sizeof(Vec), &snakehead::trace_object<Vec>,
+                                        nullptr, false, "__main__",
+                                        snakehead::type_id("__main__", "Vec")};
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -53,7 +55,8 @@ struct Shape : snakehead::Object {
     }
 };
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>};
+                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Shape")};
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
@@ -70,8 +73,9 @@ struct Circle : Shape {
     }
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>,
-                                           Shape::descriptor.finalize};
+                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
+                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
+                                           1, snakehead::ancestors<Shape>};
 
 // L31: def scale(v: Vec, k: float) -> None:
 void scale(Vec* v, double k)

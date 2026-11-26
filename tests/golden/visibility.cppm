@@ -40,7 +40,8 @@ struct Helper_ : snakehead::Object {
     }
 };
 const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, sizeof(Helper_),
-                                            &snakehead::trace_object<Helper_>};
+                                            &snakehead::trace_object<Helper_>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "_Helper")};
 
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x)

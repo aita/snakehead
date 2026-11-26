@@ -1,0 +1,15 @@
+Shape.__init__: realtime
+Shape.area: realtime
+Circle.__init__: realtime
+Circle.area: realtime
+Square.__init__: realtime
+Square.area: realtime
+Cube.__init__: realtime
+Holder.__init__: realtime
+structural: may fault; not realtime: line 77 allocates a str
+describe: not realtime: line 88 allocates a str
+exact: not realtime: line 99 allocates a str
+either: not realtime: line 110 allocates a str
+held: may fault; realtime
+attributes: may fault; not realtime: line 129 makes a function value, which allocates
+main: may fault; not realtime: line 136 allocates a Circle object (it escapes: stored in a literal at line 136)

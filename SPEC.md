@@ -78,7 +78,7 @@ experimental/snakehead/
 | **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs; `field()` options and factories, `InitVar`, `ClassVar` constants, `KW_ONLY`, `eq`/`order`/`unsafe_hash`/`kw_only`/`slots` on the decorator, dataclass inheritance, hashing by fields, `replace()` and `astuple()`; `asdict()` only of fields of one type, `fields()` out: COMPILER.md, Classes); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
 | Next | `dict`, `set`, `str` methods; `enum`; `Protocol`, `NamedTuple`, `TypedDict`, `Literal`, `@overload` (3.2) |
 | Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match`; fixed-width storage types; `*args` |
-| Out | `eval`, `exec`, `getattr`/`setattr` with computed names, metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
+| Out | `eval`, `exec`, `getattr`/`setattr`/`hasattr` with computed names (constant names are supported: 6), metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
 - Standard library allowlist: `math`, `random` (CPython's MT19937 and its algorithms, so seeded output matches), `dataclasses`, `enum`, `typing`, `abc`, `time.perf_counter`, `sys.argv`, `sys.exit`.
 - Module constants are folded from literals and constant expressions; user modules are never imported at build time.
@@ -257,7 +257,14 @@ flowchart LR
 - **[Decided]** C++20 headers for templates (`snakehead::list<T>`, `snakehead::dict<K, V>`, `snakehead::member<T>`) and operations that must inline (`snakehead::Int`, indexing, the barrier, fault checks), plus a static library `libsnakehead` for the collector, strings, formatting (Python's float `repr` and format specs), MT19937, fault reporting. Built once per target and cached.
 - **[Decided]** The runtime is used as the C++ module `snakehead` (`runtime/modules/snakehead.cppm` includes the headers with `SNAKEHEAD_EXPORT` set to `export`; `snakehead_impl.cpp` is the implementation unit). The headers stay the one source: the header form (7.3) includes them directly and compiles `runtime/src` as ordinary sources.
 - All runtime state is one context owned by one module, so several compiled modules share one heap, one pending exception and one recovery stack.
-- No C++ exceptions, no RTTI (`isinstance` uses the descriptors' type ids); C only at the host boundary (`bc_*` table).
+- No C++ exceptions; C only at the host boundary (`bc_*` table).
+- **[Decided]** No C++ RTTI: the runtime and generated code build with `-fno-rtti` / `/GR-`, and nothing uses `dynamic_cast` or `typeid`. **snakehead's runtime type information is the descriptor** (`snakehead::Descriptor`) that every heap object starts with:
+  - its names (`__name__`, `__qualname__`, `__module__`), a **type id** (FNV-1a, 64 bits, of the fully qualified name `module.name`; the compiler checks the whole program's for collisions), and its ancestors as a **display** (depth plus an array, root first), so "is D a subtype of C" is `d == c || (c.depth < d.depth && d.display[c.depth] == c)`, constant time, across modules and for host classes;
+  - `isinstance(x, C)`, `isinstance(x, (C, D))` and `type(x) is C` on an object test its descriptor and narrow `x` to the subclass, which the C++ then reads through a `static_cast`; `type(x)` is a type object (a descriptor pointer) with its names and CPython's text (`<class 'mod.C'>`);
+  - host code has `snakehead::is<T>`, `snakehead::as<T>` (null when it is not one), `snakehead::type_of` and `snakehead::type_name`; a host class's descriptor is made by `snakehead::describe<T, Ancestors...>`, which gives its display at compile time;
+  - value structs and Enums carry no descriptor (they are never behind a base-class type, so `isinstance` on them is decided when compiling); `type()` of one is a descriptor made on first use, for its names and identity;
+  - `hasattr`, `getattr` and `setattr` with constant names are answered statically where the class has the attribute and from the descriptor where only subclasses do: the compiler knows every class of the program (closed world). So will runtime-checkable Protocols: a table of the conforming types' ids per protocol tested. A mod (9.1), whose classes load later, breaks that assumption: the VM must extend those answers (or refuse them) for the classes it loads.
+  - The descriptor keeps room for a table of members (fields and methods by name), for reflection later.
 
 ## 7. The compiler
 

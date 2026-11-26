@@ -146,6 +146,7 @@ let rec expr_faults (e : expr) =
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fault *)
   | NotNone _ -> true   (* None again: AttributeError *)
+  | NarrowedAs _ -> true   (* another object again: TypeError; no such attribute: AttributeError *)
   | Comp (b, _) -> block_faults b
   | _ -> any (children e)
 

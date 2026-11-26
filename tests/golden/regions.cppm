@@ -49,7 +49,8 @@ struct Payload : snakehead::Object {
     }
 };
 const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, sizeof(Payload),
-                                            &snakehead::trace_object<Payload>};
+                                            &snakehead::trace_object<Payload>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Payload")};
 
 // L23: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -64,7 +65,9 @@ struct Boom : snakehead::Exception {
     }
 };
 const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom),
-                                         &snakehead::trace_object<Boom>};
+                                         &snakehead::trace_object<Boom>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Boom"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L29: class Scope:
 struct Scope : snakehead::Object {
@@ -92,7 +95,8 @@ struct Scope : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>};
+                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scope")};
 
 // L42: def held(seed: int) -> Iterator[int]:
 // Suspended in a finally while a Boom is pending: the Boom, and its payload, are held only

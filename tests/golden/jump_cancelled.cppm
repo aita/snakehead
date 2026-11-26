@@ -28,7 +28,9 @@ struct Stop : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>};
+                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Stop"), 2,
+                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L72: class Swallow:
 struct Swallow : snakehead::Object {
@@ -47,7 +49,8 @@ struct Swallow : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, sizeof(Swallow),
-                                            &snakehead::trace_object<Swallow>};
+                                            &snakehead::trace_object<Swallow>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Swallow")};
 
 // L17: def gen() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

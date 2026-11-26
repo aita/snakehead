@@ -13,54 +13,54 @@ file generic_classes.cppm generic_classes.py
 50 25 return (self.item, other)
 53 27 def copy(self) -> Box[T]:
 53 28 return Box(self.item)
-65 31 class Stack[T]:
-71 35 def push(self, x: T) -> None:
-73 36 self.items.append(x)
-77 38 def pop(self) -> T:
-77 39 return self.items.pop()
-80 41 def size(self) -> int:
-80 42 return len(self.items)
-92 46 class Pair[K, V]:
-123 53 class Unit:
-140 97 class Tagged[T]:
-146 100 def __init__(self, v: T) -> None:
-159 105 class Tag:
-163 106 def __init__(self, s: str) -> None:
-174 112 class Mark[T]:
-182 115 def same(self, x: T) -> T:
-182 116 return x
-191 57 def unbox[T](b: Box[T]) -> T:
-193 58 return b.get()
-197 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
-199 62 for x in xs:
-200 63 s.push(x)
-202 64 return s
-206 70 b.apply(lambda x: x * 10)
-213 67 def main() -> None:
-223 68 b = Box(3)
-224 69 b.put(4)
-225 70 b.apply(lambda x: x * 10)
-226 71 print(b.get(), b.history, unbox(b))
-227 72 s: Box[str] = Box("hi")
-228 73 s.put(s.get() + "!")
-229 74 print(s.get(), s.history, s.pair_with(2.5), b.pair_with("z"))
-230 75 c = b.copy()
-231 76 c.put(1)
-232 77 print(b.get(), c.get())
-233 78 u = Box(Unit("orc"))
-234 79 print(u.get().name, u.get())
-235 80 st: Stack[float] = Stack()
-236 81 st.push(1.5)
-237 82 st.push(2.5)
-239 83 print(st.size(), st.pop(), st.size())
-242 84 ints = fill(Stack[int](), [1, 2, 3])
-245 85 print(ints.pop(), ints.items)
-247 86 p = Pair("a", 1)
-248 87 q: Pair[str, list[int]] = Pair("xs", [1, 2], 5)
-251 88 q.value.append(3)
-252 89 print(p, q, p.key, q.value, q.count)
-253 90 print(Tagged[int](3).tag.s)
-254 91 mark = Mark[str](3)
-255 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
-256 93 empty: Stack[str] = Stack()
-257 94 print(empty.pop())
+67 31 class Stack[T]:
+73 35 def push(self, x: T) -> None:
+75 36 self.items.append(x)
+79 38 def pop(self) -> T:
+79 39 return self.items.pop()
+82 41 def size(self) -> int:
+82 42 return len(self.items)
+96 46 class Pair[K, V]:
+129 53 class Unit:
+148 97 class Tagged[T]:
+154 100 def __init__(self, v: T) -> None:
+169 105 class Tag:
+173 106 def __init__(self, s: str) -> None:
+186 112 class Mark[T]:
+194 115 def same(self, x: T) -> T:
+194 116 return x
+203 57 def unbox[T](b: Box[T]) -> T:
+205 58 return b.get()
+209 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
+211 62 for x in xs:
+212 63 s.push(x)
+214 64 return s
+218 70 b.apply(lambda x: x * 10)
+225 67 def main() -> None:
+235 68 b = Box(3)
+236 69 b.put(4)
+237 70 b.apply(lambda x: x * 10)
+238 71 print(b.get(), b.history, unbox(b))
+239 72 s: Box[str] = Box("hi")
+240 73 s.put(s.get() + "!")
+241 74 print(s.get(), s.history, s.pair_with(2.5), b.pair_with("z"))
+242 75 c = b.copy()
+243 76 c.put(1)
+244 77 print(b.get(), c.get())
+245 78 u = Box(Unit("orc"))
+246 79 print(u.get().name, u.get())
+247 80 st: Stack[float] = Stack()
+248 81 st.push(1.5)
+249 82 st.push(2.5)
+251 83 print(st.size(), st.pop(), st.size())
+254 84 ints = fill(Stack[int](), [1, 2, 3])
+257 85 print(ints.pop(), ints.items)
+259 86 p = Pair("a", 1)
+260 87 q: Pair[str, list[int]] = Pair("xs", [1, 2], 5)
+263 88 q.value.append(3)
+264 89 print(p, q, p.key, q.value, q.count)
+265 90 print(Tagged[int](3).tag.s)
+266 91 mark = Mark[str](3)
+267 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
+268 93 empty: Stack[str] = Stack()
+269 94 print(empty.pop())

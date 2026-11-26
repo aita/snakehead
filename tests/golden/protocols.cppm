@@ -111,7 +111,8 @@ struct Square : snakehead::Object {
     }
 };
 const snakehead::Descriptor Square::descriptor{"Square", nullptr, sizeof(Square),
-                                           &snakehead::trace_object<Square>};
+                                           &snakehead::trace_object<Square>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Square")};
 
 // L35: @dataclass
 // L36: class Circle:
@@ -138,7 +139,8 @@ struct Circle : snakehead::Object {
     }
 };
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>};
+                                           &snakehead::trace_object<Circle>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Circle")};
 
 // L47: class Ring(Square):
 struct Ring : Square {
@@ -155,7 +157,9 @@ struct Ring : Square {
     }
 };
 const snakehead::Descriptor Ring::descriptor{"Ring", &Square::descriptor, sizeof(Ring),
-                                         &snakehead::trace_object<Ring>, Square::descriptor.finalize};
+                                         &snakehead::trace_object<Ring>, Square::descriptor.finalize,
+                                         false, "__main__", snakehead::type_id("__main__", "Ring"), 1,
+                                         snakehead::ancestors<Square>};
 
 // L52: class TooBig(Exception):
 struct TooBig : snakehead::Exception {
@@ -164,7 +168,10 @@ struct TooBig : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const {}
 };
 const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::descriptor, sizeof(TooBig),
-                                           &snakehead::trace_object<TooBig>};
+                                           &snakehead::trace_object<TooBig>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "TooBig"), 2,
+                                           snakehead::ancestors<snakehead::BaseException,
+                                           snakehead::Exception>};
 
 // L56: class Fragile:
 struct Fragile : snakehead::Object {
@@ -188,7 +195,8 @@ struct Fragile : snakehead::Object {
     }
 };
 const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, sizeof(Fragile),
-                                            &snakehead::trace_object<Fragile>};
+                                            &snakehead::trace_object<Fragile>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Fragile")};
 
 // L67: class Scene:
 struct Scene : snakehead::Object {
@@ -211,7 +219,8 @@ struct Scene : snakehead::Object {
     }
 };
 const snakehead::Descriptor Scene::descriptor{"Scene", nullptr, sizeof(Scene),
-                                          &snakehead::trace_object<Scene>};
+                                          &snakehead::trace_object<Scene>, nullptr, false, "__main__",
+                                          snakehead::type_id("__main__", "Scene")};
 
 // L76: def describe(s: Shape) -> str:
 template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)

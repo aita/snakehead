@@ -59,7 +59,8 @@ struct Button : snakehead::Object {
     }
 };
 const snakehead::Descriptor Button::descriptor{"Button", nullptr, sizeof(Button),
-                                           &snakehead::trace_object<Button>};
+                                           &snakehead::trace_object<Button>, nullptr, false, "__main__",
+                                           snakehead::type_id("__main__", "Button")};
 
 // L89: @dataclass(frozen=True)
 // L90: class Vec:
@@ -114,7 +115,8 @@ struct Account : snakehead::Object {
     }
 };
 const snakehead::Descriptor Account::descriptor{"Account", nullptr, sizeof(Account),
-                                            &snakehead::trace_object<Account>};
+                                            &snakehead::trace_object<Account>, nullptr, false,
+                                            "__main__", snakehead::type_id("__main__", "Account")};
 
 // L111: class Savings(Account):
 struct Savings : Account {
@@ -136,7 +138,9 @@ struct Savings : Account {
 };
 const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor, sizeof(Savings),
                                             &snakehead::trace_object<Savings>,
-                                            Account::descriptor.finalize};
+                                            Account::descriptor.finalize, false, "__main__",
+                                            snakehead::type_id("__main__", "Savings"), 1,
+                                            snakehead::ancestors<Account>};
 // L82: lambda:
 snakehead::str lambda_closure_82_43::operator()()
 {

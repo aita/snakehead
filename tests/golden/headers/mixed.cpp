@@ -11,9 +11,13 @@
 
 namespace mixed {
 
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Item")};
 
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
+                                         nullptr, false, "__main__",
+                                         snakehead::type_id("__main__", "Node")};
 
 const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),
                                           &snakehead::trace_object<evens>, nullptr, true};
