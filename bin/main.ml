@@ -11,6 +11,9 @@ let usage =
                      a fault report of a WebAssembly build (REPORT, default stdin) with each
                      wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
   parse --dump FILE  print the normalised syntax tree (the parser's differential test)
+  fmt FILE...        format each file in place as ruff format does; --check lists the files
+                     that would change (exit 1), --diff prints the change; --no-infer only
+                     formats (the one mode for now)
   stubgen [FILE.snkstub ...] [--check]
                      generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
 
@@ -90,6 +93,44 @@ let () =
       try print_endline (Syntax.Dump.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file file))); exit 0
       with Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1)
     | _ -> prerr_string usage; exit 2
+  end;
+  if cmd = "fmt" then begin
+    (* snakehead fmt FILE... [--check] [--diff] [--no-infer]: each file formatted in place (as ruff
+       format formats); --check lists the files that would change, --diff prints the change.
+       --no-infer only formats, the one mode for now: type inference will write the hints it
+       finds through the same printer. *)
+    let check = List.mem "--check" rest and diff = List.mem "--diff" rest in
+    let files = List.filter (fun a -> not (List.mem a [ "--check"; "--diff"; "--no-infer" ])) rest in
+    (match List.find_opt (fun a -> String.length a > 0 && a.[0] = '-') files with
+     | Some x -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+     | None -> ());
+    if files = [] then (prerr_string usage; exit 2);
+    let failed = ref false and changed = ref 0 in
+    List.iter (fun file ->
+        try
+          let text = Syntax.Parse.read_file file in
+          let out = Formatter.Pyfmt.format_source text in
+          if out <> text then begin
+            incr changed;
+            if diff then print_string (Formatter.Udiff.diff ~name:file text out);
+            if check then print_endline ("would reformat " ^ file)
+            else if not diff then begin
+              let oc = open_out_bin file in
+              output_string oc out;
+              close_out oc
+            end
+          end
+        with
+        | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); failed := true
+        | Formatter.Pyfmt.Lost_comment line ->
+          prerr_endline (Syntax.Diag.format ~file { Syntax.Ast.no_loc with line; end_line = line }
+                           "snakehead fmt found no place for this comment; the file is left as it is");
+          failed := true
+        | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); failed := true)
+      files;
+    if (check || diff) && !changed > 0 then
+      prerr_endline (Printf.sprintf "%d file%s would be reformatted" !changed (if !changed = 1 then "" else "s"));
+    exit (if !failed || ((check || diff) && !changed > 0) then 1 else 0)
   end;
   if cmd = "symbolize" then begin
     (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the

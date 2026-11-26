@@ -9,6 +9,10 @@ type pos = { pline : int; pcol : int }
 
 type tok = { t : token; s : pos; e : pos }
 
+(* A comment, kept as trivia for the formatter (snakehead fmt): the parser never sees it. [ctext]
+   is the comment from its # to the end of the line. *)
+type comment = { cs : pos; ce : pos; ctext : string }
+
 type st = {
   src : string;
   stop : int;
@@ -24,6 +28,7 @@ type st = {
   mutable toks : tok list;
   mutable last_end : pos;
   mutable line_has_tokens : bool;
+  mutable comments : comment list;  (** the comments seen, last first *)
 }
 
 let pos st = { pline = st.line; pcol = st.i - st.bol }
@@ -430,7 +435,9 @@ let rec scan st =
      | '#' ->
        let start = pos st and i0 = st.i in
        while st.i < st.stop && newline_at st = None do st.i <- st.i + 1 done;
-       type_comment st start (String.sub st.src i0 (st.i - i0))
+       let text = String.sub st.src i0 (st.i - i0) in
+       type_comment st start text;
+       st.comments <- { cs = start; ce = pos st; ctext = text } :: st.comments
      | '\\' when newline_at { st with i = st.i + 1 } <> None ->
        st.i <- st.i + 1;
        (match newline_at st with Some n -> consume_newline st n | None -> ())
@@ -470,7 +477,7 @@ let rec scan st =
 let make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode =
   { src; stop; expr_mode; parse_expr; i = start; line; bol; depth = (if expr_mode then 1 else 0);
     indents = [ 0 ]; at_bol = not expr_mode; toks = [];
-    last_end = { pline = line; pcol = start - bol }; line_has_tokens = false }
+    last_end = { pline = line; pcol = start - bol }; line_has_tokens = false; comments = [] }
 
 let rec finish st =
   if not st.expr_mode then begin
@@ -535,12 +542,16 @@ let check_coding src =
                                "source encodings other than UTF-8 are not supported")))
     first
 
-let tokenize ~parse_expr src =
+(* The tokens and the comments (the trivia snakehead fmt keeps; the parser never sees them). *)
+let tokenize_with_trivia ~parse_expr src =
   check_coding src;
   let start = if String.length src >= 3 && String.sub src 0 3 = "\xEF\xBB\xBF" then 3 else 0 in
   let st = make ~parse_expr src ~start ~stop:(String.length src) ~line:1 ~bol:start ~expr_mode:false in
   scan st;
-  finish st
+  let toks = finish st in
+  (toks, List.rev st.comments)
+
+let tokenize ~parse_expr src = fst (tokenize_with_trivia ~parse_expr src)
 
 let tokenize_expr ~parse_expr src ~start ~stop ~line ~bol =
   let st = make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode:true in

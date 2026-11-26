@@ -349,6 +349,7 @@ IndexError: list index out of range
 
 - Release builds use link-time optimisation (MSVC was 3.5 times slower than Clang without `/GL /LTCG`, close to it with them). The build cache is keyed by the generated file's hash and the interface summaries it depends on (directly or not, changed, a body edit recompiles one module, an override that makes an imported method virtual recompiles the base's module and its dependents, COMPILER.md, "The build cache"). In the header form the key is the module's header and source with the same summaries, whose C++ interface is then the header.
 - Modules are found in the program's directory, then in the directories of `build(paths=[...])` in snakehead.build, then in those of `SNAKEHEADPATH` (as PYTHONPATH).
+- `snakehead fmt FILE...` formats files in place as `ruff format` does (line length 88), keeping comments, blank lines and docstrings; `--check` reports without writing, `--diff` prints the change; a file that does not parse is reported and left unchanged. `--no-infer` only formats, the one mode for now; with type inference it will also write the hints mypy `--strict` needs. Tested against `ruff format` on the corpus and the test cases (COMPILER.md, "The formatter").
 
 ## 8. Testing
 
