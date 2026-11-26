@@ -93,6 +93,23 @@ inline Perm enum_invert_(Perm a) { return static_cast<Perm>(static_cast<std::int
 inline bool enum_contains_(Perm whole,
                            Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
 
+// a value's members of one bit in definition order, and its bits (iterating and len() of a value)
+inline snakehead::list<Perm> enum_value_members_(Perm v)
+{
+    snakehead::list<Perm> out;
+    for (Perm c : enum_members_(Perm{}))
+        if (enum_contains_(v, c))
+            out.append(c);
+    return out;
+}
+inline snakehead::Int enum_bit_count_(Perm v)
+{
+    std::int64_t n = 0;
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+        ++n;
+    return n;
+}
+
 inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Perm.") + name; }
 
 inline std::string repr_text(Perm c)
@@ -176,6 +193,23 @@ inline Bits enum_invert_(Bits a) { return static_cast<Bits>(snakehead::flag_inve
                                                                                3)); }
 inline bool enum_contains_(Bits whole,
                            Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+
+// a value's members of one bit in definition order, and its bits (iterating and len() of a value)
+inline snakehead::list<Bits> enum_value_members_(Bits v)
+{
+    snakehead::list<Bits> out;
+    for (Bits c : enum_members_(Bits{}))
+        if (enum_contains_(v, c))
+            out.append(c);
+    return out;
+}
+inline snakehead::Int enum_bit_count_(Bits v)
+{
+    std::int64_t n = 0;
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+        ++n;
+    return n;
+}
 
 inline std::string to_text(Bits c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value
 

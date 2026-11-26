@@ -91,6 +91,12 @@ struct Card {
     snakehead::Int rank;
     Suit suit;
 
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const
+    {
+        return snakehead::format("Card(rank=", rank, ", suit=", repr_text(suit), ")");
+    }
+
     // (the __eq__ @dataclass generates)
     bool eq_(const Card& other) const { return rank == other.rank && suit == other.suit; }
 

@@ -64,9 +64,6 @@ let rec expr ~top (x : expr) =
        error x.loc "a call that can raise and returns nothing must be a statement"
    | CallValue (c, _, _) when (not top) && Effects.value_raises c.ty <> [] && x.ty = TNone ->
      error x.loc "a call that can raise and returns nothing must be a statement"
-   | Chain (xs, _) ->
-     (* a < f() < c: the later operands are evaluated only if the comparisons before hold *)
-     List.iter (fun (y : expr) -> if Cpp_shape.needs_pre y then error y.loc "a later operand of a comparison chain that needs statements before it (a raising call, a comprehension) is not supported yet: compute it into a variable first") (List.tl xs)
    | _ -> ());
   List.iter (expr ~top:false) (children x)
 

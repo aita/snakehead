@@ -24,6 +24,7 @@ std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
 std::string to_text(Int v) { return to_text(v.value()); }
+std::string to_text(std::uint64_t v) { return std::to_string(v); }
 
 std::string to_text(std::int64_t v)
 {

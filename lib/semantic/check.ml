@@ -804,6 +804,12 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     mark_compared x.ty;
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as x); y ] ->
+    (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: an item's type cannot be compared as CPython does" (ty_name x.ty);
+    mark_compared x.ty;
+    mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TUnion _, _ | _, TUnion _ -> true | _ -> false) ->
     (* a union of members no value of one equals a value of another (those of a dict key): the
        member, then its value, as CPython finds them equal; the other operand as the union *)
@@ -1022,7 +1028,9 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   let xs = List.map (fun a -> as_bound (check_expr fs a)) args in
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" name)) xs;
   (* an IntEnum or StrEnum member as an int or a str where these builtins take one *)
-  if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map enum_as_value xs else xs
+  (* (not a Flag value's len(): its bits) *)
+  let as_value (x : expr) = match x.ty with TEnum en when name = "len" && is_flag en -> x | _ -> enum_as_value x in
+  if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map as_value xs else xs
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
@@ -1175,7 +1183,16 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
+  let empty_literal = match args with
+    | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
+    | [ { desc = A.Call ({ desc = A.Name (("list" | "set" | "dict" | "tuple") as c); _ }, [], []); _ } ] -> kws = [] && builtin_name fs c
+    | _ -> false in
   match n with
+  (* of an empty literal, whose element type nothing gives: CPython's answer *)
+  | "any" when empty_literal -> mk (Bool false) TBool loc
+  | "all" when empty_literal -> mk (Bool true) TBool loc
+  | "len" when empty_literal -> mk (Int 0L) TInt loc
+  | "sum" when empty_literal -> mk (Int 0L) TInt loc
   | "print" -> builtin_print fs loc args kws
   | "next" -> builtin_next fs loc args kws
   | "len" -> builtin_len fs loc args kws
@@ -1187,8 +1204,8 @@ and call_builtin_fn fs loc n args kws =
   | "bool" -> bool_of loc (one ())
   | "ord" -> ord_of loc (one ())
   | "chr" -> chr_of loc (one ())
-  | "sorted" -> builtin_sorted fs loc args kws
-  | ("min" | "max") as which when kws <> [] -> min_max_kws fs loc which args kws
+  | "sorted" -> builtin_sorted fs loc args (no_none_key kws)
+  | ("min" | "max") as which when no_none_key kws <> [] -> min_max_kws fs loc which args (no_none_key kws)
   | "min" | "max" -> builtin_min_max fs loc n args
   | "sum" -> builtin_sum fs loc args kws
   | "isinstance" -> builtin_isinstance fs loc args kws
@@ -1286,6 +1303,9 @@ and builtin_len fs loc args kws =
   | _ -> (
     match List.map as_seq (simple_args fs loc "len" args kws 1) with
     | [ ({ ty = TList _ | TStr | TDict _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    | [ ({ ty = TEnum en; _ } as x) ] when is_flag en ->
+      (* a Flag value: its bits, as CPython counts them (an IntFlag's bits no member has too) *)
+      call_rt (runtime ~escape:ArgsPrinted (CFunc "enum_bit_count_")) TInt loc [ x ]
     | [ ({ ty = TClass c; _ } as x) ] when is_typeddict c -> call_rt (td_fact ~level:Pure "snakehead::key_count") TInt loc [ x ]
     | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
       mk (Int (Int64.of_int (List.length (generic_of c).fields))) TInt loc   (* its number of fields *)
@@ -1961,6 +1981,7 @@ and call_module_fn fs loc m attr args kws =
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   let b = as_bound b in
+  let kws = match b.ty with TList _ when attr = "sort" -> no_none_key kws | _ -> kws in
   (* an IntEnum or StrEnum member has its value's methods too *)
   let b = match b.ty with
     | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
@@ -2429,6 +2450,10 @@ and generic_ref fs loc (fn : func) pts r =
   let ret = subst fn.fsig.ret in
   if not (equal_ty ret r) then mismatch ();
   mk (GenericRef (fn, tys)) (TFunc (pts, ret)) loc
+
+(* key=None of sort(), sorted(), min() and max(): no key, as CPython takes it *)
+and no_none_key (kws : A.keyword list) =
+  List.filter (fun (k : A.keyword) -> not (k.arg = Some "key" && (match k.value.desc with A.Constant A.None_ -> true | _ -> false))) kws
 
 (* reverse=True of sort() and sorted(): a constant *)
 and sort_reverse fs loc (kws : A.keyword list) =
@@ -3408,6 +3433,10 @@ and for_iterate (iter : A.expr) loop (it : expr) =
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
   | TSet _ | TFrozenSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+  | TEnum en when is_flag en ->
+    (* a Flag value: its members of one bit, in definition order, as CPython iterates it *)
+    let ms = call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "enum_value_members_")) (TList it.ty) iter.loc [ it ] in
+    loop it.ty (fun var b -> ForList (var, ms, b))
   | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)

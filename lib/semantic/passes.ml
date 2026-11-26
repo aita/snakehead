@@ -78,7 +78,9 @@ let check_hashed (p : program) =
           if not ok then
             Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
               cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
-      Builtins.mark_compared (TClass cls)
+      Builtins.mark_compared (TClass cls);
+      (* a missing key's KeyError shows its repr: generated where it can be *)
+      (try Builtins.printable_check cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
     end in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 

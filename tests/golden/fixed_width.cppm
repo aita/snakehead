@@ -11,7 +11,6 @@
 // (OverflowError).
 module;
 
-#include <cmath>
 #include <cstdint>
 #include <string>
 
@@ -234,21 +233,14 @@ void main()
     snakehead::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
                  static_cast<double>(static_cast<float>(3.4e38)) * 10.0,
                  static_cast<double>(static_cast<float>(0.1)) == 0.1);
-    // L81: floats = [f32(0.5), f32(1.0 / 3.0)]
-    float tmp_1 = static_cast<float>(0.5);
-    double value_4 = 1.0 / 3.0;
-    float rounded_1 = static_cast<float>(value_4);
-    if (std::isinf(rounded_1) && !std::isinf(value_4)) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_4, "f32", 81));
-    }
-    snakehead::list<float> floats{tmp_1, rounded_1};
+    snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
     snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
     // L83: print(i32(2147483647 + len(sys.argv)))
-    std::int64_t value_5 = (2147483647 + snakehead::len(snakehead::sys::argv)).value();
-    if (value_5 < (-2147483648) || value_5 > 2147483647) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_5, "i32", 83));
+    std::int64_t value_4 = (2147483647 + snakehead::len(snakehead::sys::argv)).value();
+    if (value_4 < (-2147483648) || value_4 > 2147483647) {
+        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_4, "i32", 83));
     }
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(value_5)));
+    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(value_4)));
 }
 
 }  // namespace fixed_width

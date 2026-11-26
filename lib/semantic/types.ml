@@ -173,13 +173,13 @@ let union_eq_ok ts =
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, faults); a
-   tuple of them too, not nested; an object by its own __hash__ (and __eq__); a union of
+   tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
 let rec hashable = function
-  | TInt | TFloat | TStr | TBool | TEnum _ -> true
+  | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
   | TLiteral (b, _) -> hashable b
-  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) ts
+  | TTuple ts -> List.for_all (function TTuple _ as t -> hashable t | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true | _ -> false) ts
   | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
@@ -190,7 +190,7 @@ let rec hashable = function
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)

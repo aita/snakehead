@@ -199,6 +199,23 @@ and lower_flag src (en : enum_) : C.decl list =
        Printf.sprintf "inline %s enum_invert_(%s a) { return static_cast<%s>(snakehead::flag_invert(%s, %Ld)); }" n n n (v64 "a") mask
      else Printf.sprintf "inline %s enum_invert_(%s a) { return static_cast<%s>(%s ^ %Ld); }" n n n (v64 "a") mask);
     Printf.sprintf "inline bool enum_contains_(%s whole, %s part) { return (%s & %s) == %s; }" n n (v64 "whole") (v64 "part") (v64 "part");
+    "";
+    "// a value's members of one bit in definition order, and its bits (iterating and len() of a value)";
+    Printf.sprintf "inline snakehead::list<%s> enum_value_members_(%s v)" n n;
+    "{";
+    Printf.sprintf "    snakehead::list<%s> out;" n;
+    Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
+    "        if (enum_contains_(v, c))";
+    "            out.append(c);";
+    "    return out;";
+    "}";
+    Printf.sprintf "inline snakehead::Int enum_bit_count_(%s v)" n;
+    "{";
+    "    std::int64_t n = 0;";
+    Printf.sprintf "    for (auto bits = static_cast<std::uint64_t>(%s); bits != 0; bits &= bits - 1)" (v64 "v");
+    "        ++n;";
+    "    return n;";
+    "}";
     "" ]
     @ dunder_protos en
     @ [

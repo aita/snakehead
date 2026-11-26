@@ -25,7 +25,7 @@ let printable_check (loc : A.loc) (t : ty) =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TEnum _ -> true
     | TLiteral (b, _) -> ok b
-    | TFixed k -> k <> U32 && k <> U64   (* the runtime has no text for an unsigned element yet *)
+    | TFixed _ -> true
     | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
     | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
       (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
@@ -179,8 +179,8 @@ let eq_comparable t =
     | TClass c -> not c.value   (* identity *)
     | TList t | TTupleOf t | TOptional t -> ok seen t
     | TDict (_, v) -> ok seen v
-    | TSet _ -> true   (* by their keys, which compare as CPython's *)
-    | TTuple [ a; b ] -> ok seen a && ok seen b
+    | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
+    | TTuple ts -> List.for_all (ok seen) ts
     | TUnion ts -> union_eq_ok ts && List.for_all (ok seen) (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
@@ -324,6 +324,21 @@ let chr_of loc (x : expr) =
 
 (* i32(x), f32(x), wrap_u8(x) and the like ([n]): a store into a fixed-width type, its range
    checked (a constant's here, as CPython would raise OverflowError), or a wrap into it. *)
+(* A constant float expression folded (+ - * / of float literals and ints): what double
+   arithmetic gives, as in CPython. None for anything else, or a result that is not finite. *)
+let rec const_float (e : expr) : float option =
+  let r = match e.e with
+    | Float (v, _) -> Some v
+    | ToFloat x -> Option.map Int64.to_float (const_value x)
+    | Neg x -> Option.map Float.neg (const_float x)
+    | Arith (((A.Add | A.Sub | A.Mult | A.Div) as op), a, b) when e.ty = TFloat -> (
+      match (const_float a, const_float b) with
+      | Some _, Some 0.0 when op = A.Div -> None
+      | Some x, Some y -> Some (match op with A.Add -> x +. y | A.Sub -> x -. y | A.Mult -> x *. y | _ -> x /. y)
+      | _ -> None)
+    | _ -> None in
+  match r with Some v when Float.is_finite v -> Some v | _ -> None
+
 let fixed_cast loc n (x : expr) =
   match (fixed_of_name n, wrap_of_name n) with
   | Some k, _ when fixed_is_float k ->
@@ -331,6 +346,15 @@ let fixed_cast loc n (x : expr) =
       | TFloat -> x
       | TInt -> to_float x
       | t -> error loc "%s() of a %s is not supported" n (ty_name t) in
+    (* f32(1.0 / 3.0): the constant folded, so that a module constant needs no check when it
+       is made *)
+    let x = match (x.e, const_float x) with
+      | (Float _ | Neg { e = Float _; _ }), _ | _, None -> x
+      | _, Some v ->
+        let lit a =
+          let t = Printf.sprintf "%.17g" a in
+          mk (Float (a, if String.exists (fun c -> c = '.' || c = 'e') t then t else t ^ ".0")) TFloat x.loc in
+        if v < 0.0 || (v = 0.0 && 1.0 /. v < 0.0) then mk (Neg (lit (Float.neg v))) TFloat x.loc else lit v in
     (* a literal beyond float's range: CPython would raise OverflowError *)
     (match x.e with
      | Float (v, _) | Neg { e = Float (v, _); _ } when k = F32 ->

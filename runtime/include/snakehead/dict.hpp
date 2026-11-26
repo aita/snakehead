@@ -432,6 +432,15 @@ public:
         return out;
     }
 
+    // each element in other too (== of two sets, with their sizes)
+    bool within(const set& other) const
+    {
+        for (const auto& e : o_->table.entries)
+            if (e.live && !other.contains(e.key))
+                return false;
+        return true;
+    }
+
 private:
     template <class F>
     void each(F&& f) const
@@ -594,6 +603,10 @@ bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
 template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class... Ts>
+bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
+template <class T>
+bool py_eq(const set<T>& a, const set<T>& b);
+template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
 
 template <class T>
@@ -644,6 +657,23 @@ template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b)
 {
     return py_eq(a.first, b.first) && py_eq(a.second, b.second);
+}
+
+template <class... Ts>
+bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
+{
+    return [&]<std::size_t... I>(std::index_sequence<I...>) {
+        return (py_eq(std::get<I>(a), std::get<I>(b)) && ...);
+    }(std::index_sequence_for<Ts...>{});
+}
+
+// sets: the same size, and each element of one in the other (by its hash and equality)
+template <class T>
+bool py_eq(const set<T>& a, const set<T>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    return a.within(b);
 }
 
 // a union (a dataclass's field): the same member, holding equal values (the checker takes only

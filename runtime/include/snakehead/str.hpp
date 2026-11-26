@@ -428,6 +428,32 @@ inline std::uint64_t hash_key(double v)
 }
 inline bool key_equal(double a, double b) { return a == b; }
 
+// A fixed-width number (snakehead.i8 ... u64, f32): as the int or float it reads as.
+template <class T>
+    requires(std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, std::int64_t>)
+std::uint64_t hash_key(T v)
+{
+    return hash_key(Int(static_cast<std::int64_t>(v)));
+}
+inline std::uint64_t hash_key(std::int64_t v) { return hash_key(Int(v)); }
+inline std::uint64_t hash_key(float v) { return hash_key(static_cast<double>(v)); }
+template <class T>
+    requires(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, double>)
+bool key_equal(T a, T b)
+{
+    return a == b;
+}
+
+// Tuples, nested too: declared before any is defined, so that each finds the others.
+template <class A, class B>
+std::uint64_t hash_key(const std::pair<A, B>& p);
+template <class... Ts>
+std::uint64_t hash_key(const std::tuple<Ts...>& t);
+template <class A, class B>
+bool key_equal(const std::pair<A, B>& a, const std::pair<A, B>& b);
+template <class... Ts>
+bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
+
 // A tuple: its elements' hashes combined, its elements compared in turn.
 inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return hash_key(Int(static_cast<std::int64_t>(h * 31 + x))); }
 template <class A, class B>
@@ -475,6 +501,15 @@ SNAKEHEAD_INLINE void check_key(double v)
     if (v != v) [[unlikely]]
         fault(FaultKind::ValueError, "a nan as a dict key or set element (CPython finds one only as the same float object)");
 }
+SNAKEHEAD_INLINE void check_key(float v)
+{
+    if (v != v) [[unlikely]]
+        fault(FaultKind::ValueError, "a nan as a dict key or set element (CPython finds one only as the same float object)");
+}
+template <class A, class B>
+SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p);
+template <class... Ts>
+SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t);
 template <class A, class B>
 SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p)
 {
@@ -494,6 +529,9 @@ std::string to_text(Int v);
 std::string to_text(int v);
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);
+// a fixed-width unsigned number (u32, u64; the narrower ones are promoted to int)
+std::string to_text(std::uint64_t v);
+inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::int64_t>(v)); }
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)

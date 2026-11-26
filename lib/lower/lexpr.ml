@@ -502,11 +502,50 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let eq = C.Call ((if c.value then C.Dot (ca, "eq_") else C.Arrow (ca, "eq_")), [ cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
+  | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as a), b) ->
+    (* containers: as Python compares them (snakehead::py_eq) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+    (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
   | Compare (op, a, b) ->
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
     (pre, C.Bin (cmp_text op, exact_cmp a ka b ca, exact_cmp b kb a cb), KNone)
+  | Chain (xs, ops)
+    when List.exists Semantic.Cpp_shape.needs_pre (List.tl xs)
+         || (match List.tl xs with
+             | _ :: later -> List.exists (fun x -> not (An.stable x)) (List.filteri (fun i _ -> i < List.length later - 1) later)
+             | [] -> false) ->
+    (* a < f() <= c with statements before a later operand (a raising call, a comprehension),
+       or a < f() < g() < c, whose g() is read twice and must be evaluated only if f() < g()
+       is reached: a bool set step by step, each later step under an if on the steps before *)
+    let h = List.hd xs in
+    let h_pre, hc, hk = lexpr_k fx sx h in
+    let h_pre, hc =
+      if An.stable h then (h_pre, hc)
+      else begin
+        let t = fresh_temp fx "tmp" in
+        (h_pre @ [ C.s (C.Decl (temp_ty h hk, t, C.Eq hc)) ], C.Id t)
+      end in
+    let r = fresh_temp fx "chain" in
+    let rec steps prev_h prev_k prev_c rest ops =
+      match (rest, ops) with
+      | [], _ | _, [] -> []
+      | x :: rest', op :: ops' ->
+        let pre, cx, kx = lexpr_k fx sx x in
+        let cx, pre =
+          if rest' <> [] && not (An.stable x) then begin
+            let t = fresh_temp fx "tmp" in
+            (C.Id t, pre @ [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
+          end else (cx, pre) in
+        let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
+        let cmp = C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) in
+        let tail = steps x kx cx rest' ops' in
+        pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id r, cmp))) ] @ (if tail = [] then [] else [ C.s (C.If (C.Id r, tail, [])) ])
+    in
+    (h_pre @ [ C.s (C.Decl ("bool", r, C.Eq (C.Id "false"))) ] @ steps h hk hc (List.tl xs) ops, C.Id r, KNone)
   | Chain (xs, ops) ->
     (* a < b < c: b is evaluated once, c only if a < b *)
     let h = List.hd xs in
