@@ -11,16 +11,19 @@
 
 namespace mixed {
 
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
-const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),
-                                          &snakehead::trace_object<evens>, nullptr, true};
+const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr, true, 0,
+                                   &evens::descriptor};
+const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type};
 
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)

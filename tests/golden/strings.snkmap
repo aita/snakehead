@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file strings.cppm strings.py
 21 7 class Named:
-45 12 def main() -> None:
-48 13 s = "héllo, world"
-49 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-51 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
-53 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
-54 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
-56 18 parts = "a,b,,c".split(",")
-57 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-59 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-62 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-63 22 t = ""
-64 23 if not t:
-65 24 print("empty")
-67 25 acc = ""
-68 26 for part in ["a", "b", "c"]:
-69 27 acc += part
-71 28 acc *= 2
-72 29 tags = {"k": "x"}
-73 30 tags["k"] += "y"
-74 31 print(acc, tags)
-75 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-80 33 print("x".split(""))
+47 12 def main() -> None:
+50 13 s = "héllo, world"
+51 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+53 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+55 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+56 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+58 18 parts = "a,b,,c".split(",")
+59 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+61 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+64 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+65 22 t = ""
+66 23 if not t:
+67 24 print("empty")
+69 25 acc = ""
+70 26 for part in ["a", "b", "c"]:
+71 27 acc += part
+73 28 acc *= 2
+74 29 tags = {"k": "x"}
+75 30 tags["k"] += "y"
+76 31 print(acc, tags)
+77 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+82 33 print("x".split(""))

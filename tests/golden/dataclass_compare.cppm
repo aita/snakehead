@@ -165,6 +165,7 @@ inline bool key_equal(const Move& a, const Move& b) { return snakehead::py_eq(a,
 // L33: @dataclass(unsafe_hash=True)
 // L34: class Tag:
 struct Tag : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::str color;
@@ -197,8 +198,9 @@ struct Tag : snakehead::Object {
         snakehead::trace(t, this->uses);
     }
 };
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
+                                 &Tag::descriptor};
+const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Tag")};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(Tag* o) { return snakehead::hash_fields(o->name); }
@@ -207,6 +209,7 @@ inline bool key_equal(Tag* a, Tag* b) { return snakehead::py_eq(a, b); }
 // L40: @dataclass(order=True)
 // L41: class Version:
 struct Version : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int major;
     snakehead::Int minor;
@@ -292,13 +295,15 @@ struct Version : snakehead::Object {
         snakehead::trace(t, this->label);
     }
 };
-const snakehead::Descriptor Version::descriptor{"Version", nullptr, sizeof(Version),
-                                            &snakehead::trace_object<Version>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Version")};
+const snakehead::GcType Version::gc_type{sizeof(Version), &snakehead::trace_object<Version>, nullptr, false,
+                                     0, &Version::descriptor};
+const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Version")};
 
 // L47: @dataclass(order=True)
 // L48: class Release:
 struct Release : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Version> version;
     double when;
@@ -377,9 +382,10 @@ struct Release : snakehead::Object {
         snakehead::trace(t, this->when);
     }
 };
-const snakehead::Descriptor Release::descriptor{"Release", nullptr, sizeof(Release),
-                                            &snakehead::trace_object<Release>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Release")};
+const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>, nullptr, false,
+                                     0, &Release::descriptor};
+const snakehead::Descriptor Release::descriptor{"Release", nullptr, &Release::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Release")};
 
 // L53: @dataclass(order=True, frozen=True)
 // L54: class Stamp:
@@ -448,6 +454,7 @@ struct Stamp {
 // L59: @dataclass(eq=False)
 // L60: class Handle:
 struct Handle : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
@@ -458,13 +465,15 @@ struct Handle : snakehead::Object {
         snakehead::trace(t, this->n);
     }
 };
-const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, sizeof(Handle),
-                                           &snakehead::trace_object<Handle>, nullptr, false, "__main__",
+const snakehead::GcType Handle::gc_type{sizeof(Handle), &snakehead::trace_object<Handle>, nullptr, false, 0,
+                                    &Handle::descriptor};
+const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Handle")};
 
 // L64: @dataclass
 // L65: class Group:
 struct Group : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::set<snakehead::str> members;
     std::variant<snakehead::Int, snakehead::str> owner;
@@ -492,8 +501,9 @@ struct Group : snakehead::Object {
         snakehead::trace(t, this->parent);
     }
 };
-const snakehead::Descriptor Group::descriptor{"Group", nullptr, sizeof(Group),
-                                          &snakehead::trace_object<Group>, nullptr, false, "__main__",
+const snakehead::GcType Group::gc_type{sizeof(Group), &snakehead::trace_object<Group>, nullptr, false, 0,
+                                   &Group::descriptor};
+const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Group")};
 
 // L71: def main() -> None:

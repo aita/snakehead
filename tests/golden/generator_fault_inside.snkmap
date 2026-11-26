@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file generator_fault_inside.cppm generator_fault_inside.py
 21 8 class Scope:
-25 9 def __init__(self, name: str) -> None:
-28 12 def __enter__(self) -> "Scope":
-30 13 print("enter", self.name)
-31 14 return self
-35 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-37 18 print("exit", self.name)
-52 21 def inner(xs: list[int]) -> Iterator[int]:
-71 23 with Scope("inner"):
-91 30 print("inner finally")
-99 24 for i in range(4):
-102 25 try:
-124 26 yield xs[i]
-140 28 print("inner step", i)
-153 22 try:
-186 33 def middle(xs: list[int]) -> Iterator[int]:
-205 35 for v in inner(xs):
-221 39 print("middle finally")
-231 36 with Scope("middle"):
-255 37 yield v * 10
-278 34 try:
-310 42 def main() -> None:
-312 43 try:
-315 44 for m in middle([1, 2]):
-319 45 print("got", m)
-327 47 print("main finally")
+26 9 def __init__(self, name: str) -> None:
+29 12 def __enter__(self) -> "Scope":
+31 13 print("enter", self.name)
+32 14 return self
+36 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+38 18 print("exit", self.name)
+54 21 def inner(xs: list[int]) -> Iterator[int]:
+74 23 with Scope("inner"):
+94 30 print("inner finally")
+102 24 for i in range(4):
+105 25 try:
+127 26 yield xs[i]
+143 28 print("inner step", i)
+156 22 try:
+190 33 def middle(xs: list[int]) -> Iterator[int]:
+210 35 for v in inner(xs):
+226 39 print("middle finally")
+236 36 with Scope("middle"):
+260 37 yield v * 10
+283 34 try:
+316 42 def main() -> None:
+318 43 try:
+321 44 for m in middle([1, 2]):
+325 45 print("got", m)
+333 47 print("main finally")

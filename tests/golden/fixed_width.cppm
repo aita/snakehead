@@ -43,6 +43,7 @@ constexpr std::int32_t LIMIT = static_cast<std::int32_t>(1000);
 // L15: @dataclass
 // L16: class Pixel:
 struct Pixel : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::uint8_t r;
     std::uint8_t g;
@@ -71,8 +72,9 @@ struct Pixel : snakehead::Object {
         snakehead::trace(t, this->alpha);
     }
 };
-const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, sizeof(Pixel),
-                                          &snakehead::trace_object<Pixel>, nullptr, false, "__main__",
+const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>, nullptr, false, 0,
+                                   &Pixel::descriptor};
+const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Pixel")};
 
 // L23: @dataclass(frozen=True)
@@ -90,6 +92,7 @@ struct Cell {
 
 // L29: class Unit:
 struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int32_t hp;
     float speed;
@@ -133,8 +136,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->mass);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
+                                  &Unit::descriptor};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Unit")};
 
 // L40: def channel(v: u8, by: int) -> u8:

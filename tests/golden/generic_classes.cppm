@@ -24,6 +24,7 @@ struct Tag;
 // L9: class Box[T]:
 template <class T>
 struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     T item;
     snakehead::list<T> history;
@@ -58,14 +59,16 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->history);
     }
 };
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, sizeof(Box<T>),
-                                                              &snakehead::trace_object<Box<T>>, nullptr,
-                                                              false, "__main__",
+template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>), &snakehead::trace_object<Box<T>>,
+                                                       nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+                                                              "__main__",
                                                               snakehead::type_id("__main__", "Box")};
 
 // L31: class Stack[T]:
 template <class T>
 struct Stack : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<T> items;
 
@@ -86,15 +89,18 @@ struct Stack : snakehead::Object {
         snakehead::trace(t, this->items);
     }
 };
-template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", nullptr, sizeof(Stack<T>),
-                                                                &snakehead::trace_object<Stack<T>>,
-                                                                nullptr, false, "__main__",
+template <class T> const snakehead::GcType Stack<T>::gc_type{sizeof(Stack<T>),
+                                                         &snakehead::trace_object<Stack<T>>, nullptr,
+                                                         false, 0, &Stack<T>::descriptor};
+template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", nullptr,
+                                                                &Stack<T>::gc_type, "__main__",
                                                                 snakehead::type_id("__main__", "Stack")};
 
 // L45: @dataclass
 // L46: class Pair[K, V]:
 template <class K, class V>
 struct Pair : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     K key;
     V value;
@@ -117,16 +123,18 @@ struct Pair : snakehead::Object {
         snakehead::trace(t, this->count);
     }
 };
-template <class K, class V> const snakehead::Descriptor Pair<K, V>::descriptor{"Pair", nullptr,
-                                                                           sizeof(Pair<K, V>),
-                                                                           &snakehead::trace_object<Pair<K,
-                                                                           V>>, nullptr, false,
-                                                                           "__main__",
+template <class K, class V> const snakehead::GcType Pair<K, V>::gc_type{sizeof(Pair<K, V>),
+                                                                    &snakehead::trace_object<Pair<K,
+                                                                    V>>, nullptr, false, 0, &Pair<K,
+                                                                    V>::descriptor};
+template <class K, class V> const snakehead::Descriptor Pair<K, V>::descriptor{"Pair", nullptr, &Pair<K,
+                                                                           V>::gc_type, "__main__",
                                                                            snakehead::type_id("__main__", "Pair")};
 
 // L52: @dataclass
 // L53: class Unit:
 struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -140,13 +148,15 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
+                                  &Unit::descriptor};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Unit")};
 
 // L97: class Tagged[T]:
 template <class T>
 struct Tagged : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Tag> tag;
     T v;
@@ -159,14 +169,16 @@ struct Tagged : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
+template <class T> const snakehead::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
+                                                          &snakehead::trace_object<Tagged<T>>, nullptr,
+                                                          false, 0, &Tagged<T>::descriptor};
 template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
-                                                                 sizeof(Tagged<T>),
-                                                                 &snakehead::trace_object<Tagged<T>>,
-                                                                 nullptr, false, "__main__",
+                                                                 &Tagged<T>::gc_type, "__main__",
                                                                  snakehead::type_id("__main__", "Tagged")};
 
 // L105: class Tag:
 struct Tag : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str s;
 
@@ -177,8 +189,9 @@ struct Tag : snakehead::Object {
         snakehead::trace(t, this->s);
     }
 };
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, sizeof(Tag), &snakehead::trace_object<Tag>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
+                                 &Tag::descriptor};
+const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Tag")};
 
 // L111: @dataclass(frozen=True)

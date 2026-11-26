@@ -22,6 +22,7 @@ export namespace mockcore {
 
 // Wakes at a frame: ready once the scheduler reaches it; its result is that frame.
 struct Sleep : snakehead::Awaitable {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int64_t due = 0;
 
@@ -32,6 +33,7 @@ struct Sleep : snakehead::Awaitable {
 // A load that completes some frames later (one per character of its name) with a text; an
 // empty name fails at once, with the TaskFailed the host makes for it.
 struct Fetch : snakehead::Awaitable {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int64_t due = 0;
     char text[40] = {};
@@ -44,6 +46,7 @@ struct Fetch : snakehead::Awaitable {
 // A task: ready (awaitable) once its coroutine has ended; awaiting it gives nothing, or what
 // it failed with.
 struct Task : snakehead::Awaitable {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int64_t id = 0;
     std::int64_t state = 0;   // 0 waiting, 1 done, 2 failed, 3 faulted, 4 cancelled
@@ -166,8 +169,11 @@ void resume(std::size_t i, bool cancelling)
 
 }  // namespace
 
+const snakehead::GcType mockcore::Sleep::gc_type = snakehead::heap_type<mockcore::Sleep>();
 const snakehead::Descriptor mockcore::Sleep::descriptor = snakehead::describe<mockcore::Sleep>("Sleep");
+const snakehead::GcType mockcore::Fetch::gc_type = snakehead::heap_type<mockcore::Fetch>();
 const snakehead::Descriptor mockcore::Fetch::descriptor = snakehead::describe<mockcore::Fetch>("Fetch");
+const snakehead::GcType mockcore::Task::gc_type = snakehead::heap_type<mockcore::Task>();
 const snakehead::Descriptor mockcore::Task::descriptor = snakehead::describe<mockcore::Task>("Task");
 
 bool mockcore::Sleep::ready() const noexcept { return now >= due; }

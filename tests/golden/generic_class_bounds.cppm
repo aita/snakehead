@@ -14,6 +14,7 @@ export namespace generic_class_bounds {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -27,12 +28,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L13: class Rect(Shape):
 struct Rect : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double w;
     double h;
@@ -49,14 +52,16 @@ struct Rect : Shape {
         snakehead::trace(t, this->h);
     }
 };
-const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, sizeof(Rect),
-                                         &snakehead::trace_object<Rect>, Shape::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Rect"), 1,
+const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>, Shape::gc_type.finalize,
+                                  false, 0, &Rect::descriptor};
+const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Rect"), 1,
                                          snakehead::ancestors<Shape>};
 
 // L23: class Gallery[S: Shape]:
 template <class S>
 struct Gallery : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<S> items;
 
@@ -110,15 +115,18 @@ struct Gallery : snakehead::Object {
         snakehead::trace(t, this->items);
     }
 };
+template <class S> const snakehead::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
+                                                           &snakehead::trace_object<Gallery<S>>,
+                                                           nullptr, false, 0,
+                                                           &Gallery<S>::descriptor};
 template <class S> const snakehead::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
-                                                                  sizeof(Gallery<S>),
-                                                                  &snakehead::trace_object<Gallery<S>>,
-                                                                  nullptr, false, "__main__",
+                                                                  &Gallery<S>::gc_type, "__main__",
                                                                   snakehead::type_id("__main__", "Gallery")};
 
 // L47: class Tally[N: (int, float)]:
 template <class N>
 struct Tally : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     N total;
 
@@ -138,9 +146,11 @@ struct Tally : snakehead::Object {
         snakehead::trace(t, this->total);
     }
 };
-template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nullptr, sizeof(Tally<N>),
-                                                                &snakehead::trace_object<Tally<N>>,
-                                                                nullptr, false, "__main__",
+template <class N> const snakehead::GcType Tally<N>::gc_type{sizeof(Tally<N>),
+                                                         &snakehead::trace_object<Tally<N>>, nullptr,
+                                                         false, 0, &Tally<N>::descriptor};
+template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nullptr,
+                                                                &Tally<N>::gc_type, "__main__",
                                                                 snakehead::type_id("__main__", "Tally")};
 
 // L58: def main() -> None:

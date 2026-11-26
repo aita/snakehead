@@ -119,6 +119,7 @@ export namespace union_operations {
 // L13: @dataclass
 // L14: class Tagged:
 struct Tagged : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::Int, snakehead::str, std::monostate> tag;
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> items;
@@ -142,12 +143,14 @@ struct Tagged : snakehead::Object {
         snakehead::trace(t, this->items);
     }
 };
-const snakehead::Descriptor Tagged::descriptor{"Tagged", nullptr, sizeof(Tagged),
-                                           &snakehead::trace_object<Tagged>, nullptr, false, "__main__",
+const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>, nullptr, false, 0,
+                                    &Tagged::descriptor};
+const snakehead::Descriptor Tagged::descriptor{"Tagged", nullptr, &Tagged::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Tagged")};
 
 // L19: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::member<Node> next;
@@ -160,12 +163,14 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->next);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
 // L25: class Counter:
 struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::Int, std::monostate> count;
     std::variant<snakehead::Int, snakehead::str> label;
@@ -219,9 +224,10 @@ struct Counter : snakehead::Object {
         snakehead::trace(t, this->head);
     }
 };
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Counter")};
+const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
+                                     0, &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Counter")};
 
 // L51: def same(a: int | str, b: int | str) -> bool:
 bool same(std::variant<snakehead::Int, snakehead::str> a, std::variant<snakehead::Int, snakehead::str> b)

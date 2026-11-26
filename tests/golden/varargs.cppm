@@ -28,6 +28,7 @@ struct Logger;
 
 // L63: class Part:
 struct Part : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
 
@@ -38,12 +39,14 @@ struct Part : snakehead::Object {
         snakehead::trace(t, this->text);
     }
 };
-const snakehead::Descriptor Part::descriptor{"Part", nullptr, sizeof(Part), &snakehead::trace_object<Part>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Part::gc_type{sizeof(Part), &snakehead::trace_object<Part>, nullptr, false, 0,
+                                  &Part::descriptor};
+const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Part")};
 
 // L68: class Logger:
 struct Logger : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str prefix;
     snakehead::tuple_of<snakehead::str> tags;
@@ -60,12 +63,14 @@ struct Logger : snakehead::Object {
         snakehead::trace(t, this->tags);
     }
 };
-const snakehead::Descriptor Logger::descriptor{"Logger", nullptr, sizeof(Logger),
-                                           &snakehead::trace_object<Logger>, nullptr, false, "__main__",
+const snakehead::GcType Logger::gc_type{sizeof(Logger), &snakehead::trace_object<Logger>, nullptr, false, 0,
+                                    &Logger::descriptor};
+const snakehead::Descriptor Logger::descriptor{"Logger", nullptr, &Logger::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Logger")};
 
 // L106: class Base:
 struct Base : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L107: def area(self, *, scale: int = 1) -> int:
@@ -73,12 +78,14 @@ struct Base : snakehead::Object {
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, sizeof(Base), &snakehead::trace_object<Base>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false, 0,
+                                  &Base::descriptor};
+const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Base")};
 
 // L111: class Child(Base):
 struct Child : Base {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L112: def area(self, *, scale: int = 1) -> int:
@@ -89,14 +96,16 @@ struct Child : Base {
         Base::trace_fields(t);
     }
 };
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, sizeof(Child),
-                                          &snakehead::trace_object<Child>, Base::descriptor.finalize,
-                                          false, "__main__", snakehead::type_id("__main__", "Child"), 1,
+const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
+                                   Base::gc_type.finalize, false, 0, &Child::descriptor};
+const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "Child"), 1,
                                           snakehead::ancestors<Base>};
 
 // L81: def squares(*ns: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::tuple_of<snakehead::Int> ns;
     snakehead::Int n;
@@ -142,12 +151,14 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->n_it_1);
     }
 };
-const snakehead::Descriptor squares::descriptor{"squares", nullptr, sizeof(squares),
-                                            &snakehead::trace_object<squares>, nullptr, true};
+const snakehead::GcType squares::gc_type{sizeof(squares), &snakehead::trace_object<squares>, nullptr, true,
+                                     0, &squares::descriptor};
+const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc_type};
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Logger* self = nullptr;
     snakehead::tuple_of<snakehead::Int> ns;
@@ -195,10 +206,11 @@ struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::No
         snakehead::trace(t, this->n_it_1);
     }
 };
+const snakehead::GcType Logger_numbers::gc_type{sizeof(Logger_numbers),
+                                            &snakehead::trace_object<Logger_numbers>, nullptr, true, 0,
+                                            &Logger_numbers::descriptor};
 const snakehead::Descriptor Logger_numbers::descriptor{"Logger_numbers", nullptr,
-                                                   sizeof(Logger_numbers),
-                                                   &snakehead::trace_object<Logger_numbers>, nullptr,
-                                                   true};
+                                                   &Logger_numbers::gc_type};
 
 // L73: def log(self, *parts: Part, level: int = 0) -> None:
 void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)

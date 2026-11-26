@@ -19,6 +19,7 @@ export namespace closure_shared_targets {
 
 // L59: class Box:
 struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
@@ -43,12 +44,14 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->label);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+                                 &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Box")};
 
 // L80: class Oops(Exception):
 struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
@@ -59,9 +62,10 @@ struct Oops : snakehead::Exception {
         snakehead::trace(t, this->code);
     }
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Oops"), 2,
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
+                                  &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L11: lambda:

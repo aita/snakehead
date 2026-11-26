@@ -18,11 +18,11 @@
  *   objects start grey. The sweep is lazy, a few pages per step.
  * - **Objects.** Every object starts with a header (Object) naming its Type:
  *   its size, its trace function (what it refers to), its finalizer (what it
- *   owns outside the heap) and an id. The type is in the header before the
- *   object's constructor runs (snakehead SPEC.md 5.2 A1): see set_constructing().
- *   A language binding extends Type with its own information (snakehead's
- *   Descriptor adds the type's names and ancestors); the collector reads only
- *   this part.
+ *   owns outside the heap), an id and an extension pointer. The type is in
+ *   the header before the object's constructor runs (snakehead SPEC.md 5.2 A1):
+ *   see set_constructing(). A language binding keeps its own information
+ *   about the type (snakehead's Descriptor: the type's names and ancestors)
+ *   behind the extension pointer, which the collector never reads.
  * - **Roots.** What holds objects from outside the heap: a Root (one holder,
  *   linked in while it lives) or a root tracer (a function that traces many).
  *
@@ -65,8 +65,11 @@ using FinalizeFn = void (*)(Object *) noexcept;
 using RootTracerFn = void (*)(Tracer &, void *) noexcept;
 
 /* What the collector knows of a type: one per type, never freed while an object
- * of it lives. A binding extends it (snakehead::Descriptor derives from it) with
- * what the collector does not read; so may the engine core (a node class). */
+ * of it lives. Whoever defines the type (the engine core, or a binding for its
+ * own types) defines its Type, and nothing derives from it. A language binding
+ * whose code may see objects of the type fills in `extension` with its own
+ * information about it (snakehead: its snakehead::Descriptor, the type's names and
+ * ancestors); the collector never reads it. */
 struct Type {
     std::size_t size = 0;           /* of an object of it, in bytes */
     TraceFn trace = nullptr;        /* null: it refers to no heap object */
@@ -75,6 +78,9 @@ struct Type {
      * again at each mark's end. */
     bool rescan = false;
     std::uint64_t id = 0;           /* the binding's id of the type (0: none) */
+    /* The binding's information about the type; null: none, and no binding's
+     * code sees objects of it. */
+    const void *extension = nullptr;
 };
 
 /* The heap's layout. */

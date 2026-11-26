@@ -15,6 +15,7 @@ export namespace generator_fault_outside {
 
 // L8: class Scope:
 struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -39,13 +40,15 @@ struct Scope : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
+                                   &Scope::descriptor};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Scope")};
 
 // L21: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
@@ -118,12 +121,14 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, sizeof(leaf), &snakehead::trace_object<leaf>,
-                                         nullptr, true};
+const snakehead::GcType leaf::gc_type{sizeof(leaf), &snakehead::trace_object<leaf>, nullptr, true, 0,
+                                  &leaf::descriptor};
+const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, &leaf::gc_type};
 
 // L29: def stack() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::BaseException* e = nullptr;
@@ -273,8 +278,9 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->tstate_4);
     }
 };
-const snakehead::Descriptor stack::descriptor{"stack", nullptr, sizeof(stack),
-                                          &snakehead::trace_object<stack>, nullptr, true};
+const snakehead::GcType stack::gc_type{sizeof(stack), &snakehead::trace_object<stack>, nullptr, true, 0,
+                                   &stack::descriptor};
+const snakehead::Descriptor stack::descriptor{"stack", nullptr, &stack::gc_type};
 
 // L42: def main() -> None:
 void main()

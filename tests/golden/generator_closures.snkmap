@@ -3,25 +3,25 @@ file generator_closures.cppm generator_closures.py
 21 10 def add(k: int) -> None:
 25 12 total += k
 36 7 def counter(n: int) -> Iterator[int]:
-54 8 total = 0
-55 10 def add(k: int) -> None:
-56 14 for i in range(n):
-57 15 add(i)
-59 16 yield total
-86 21 peek: Callable[[], int] = lambda: seen * 10
-98 19 def watcher() -> Iterator[Callable[[], int]]:
-114 20 seen = 1
-115 21 peek: Callable[[], int] = lambda: seen * 10
-117 22 yield peek
-125 23 seen = 2
-127 24 yield peek
-135 25 seen = 3
-152 28 def main() -> None:
-155 29 for t in counter(4):
-157 30 print("total", t)
-159 31 peeks: list[Callable[[], int]] = []
-161 32 for p in watcher():
-163 33 print("peek now", p())
-164 34 peeks.append(p)
-166 35 for p in peeks:
-168 36 print("peek after", p())
+55 8 total = 0
+56 10 def add(k: int) -> None:
+57 14 for i in range(n):
+58 15 add(i)
+60 16 yield total
+88 21 peek: Callable[[], int] = lambda: seen * 10
+100 19 def watcher() -> Iterator[Callable[[], int]]:
+117 20 seen = 1
+118 21 peek: Callable[[], int] = lambda: seen * 10
+120 22 yield peek
+128 23 seen = 2
+130 24 yield peek
+138 25 seen = 3
+156 28 def main() -> None:
+159 29 for t in counter(4):
+161 30 print("total", t)
+163 31 peeks: list[Callable[[], int]] = []
+165 32 for p in watcher():
+167 33 print("peek now", p())
+168 34 peeks.append(p)
+170 35 for p in peeks:
+172 36 print("peek after", p())

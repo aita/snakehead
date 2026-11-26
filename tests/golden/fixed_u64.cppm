@@ -41,6 +41,7 @@ export namespace fixed_u64 {
 // L11: @dataclass
 // L12: class Counter:
 struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::uint64_t hits;
     std::uint64_t misses;
@@ -64,9 +65,10 @@ struct Counter : snakehead::Object {
         snakehead::trace(t, this->misses);
     }
 };
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Counter")};
+const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
+                                     0, &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Counter")};
 
 // L17: def total(c: Counter) -> int:
 snakehead::Int total(Counter* c)

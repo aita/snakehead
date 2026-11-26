@@ -20,6 +20,7 @@ export namespace any_structural {
 
 // L9: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -30,12 +31,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L14: class Polygon(Shape):
 struct Polygon : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int sides;
 
@@ -47,14 +50,15 @@ struct Polygon : Shape {
         snakehead::trace(t, this->sides);
     }
 };
-const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, sizeof(Polygon),
-                                            &snakehead::trace_object<Polygon>,
-                                            Shape::descriptor.finalize, false, "__main__",
-                                            snakehead::type_id("__main__", "Polygon"), 1,
+const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
+                                     Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
+const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
+                                            "__main__", snakehead::type_id("__main__", "Polygon"), 1,
                                             snakehead::ancestors<Shape>};
 
 // L20: class Square(Polygon):
 struct Square : Polygon {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     Square() : Polygon("square", 4) {}
@@ -64,15 +68,16 @@ struct Square : Polygon {
         Polygon::trace_fields(t);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>,
-                                           Polygon::descriptor.finalize, false, "__main__",
-                                           snakehead::type_id("__main__", "Square"), 2,
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Polygon::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 2,
                                            snakehead::ancestors<Shape, Polygon>};
 
 // L25: @dataclass(order=True)
 // L26: class Version:
 struct Version : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int major;
     snakehead::Int minor;
@@ -99,13 +104,15 @@ struct Version : snakehead::Object {
         snakehead::trace(t, this->tags);
     }
 };
-const snakehead::Descriptor Version::descriptor{"Version", nullptr, sizeof(Version),
-                                            &snakehead::trace_object<Version>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Version")};
+const snakehead::GcType Version::gc_type{sizeof(Version), &snakehead::trace_object<Version>, nullptr, false,
+                                     0, &Version::descriptor};
+const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Version")};
 
 // L32: @dataclass
 // L33: class Release(Version):
 struct Release : Version {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str title;
 
@@ -129,14 +136,15 @@ struct Release : Version {
         snakehead::trace(t, this->title);
     }
 };
-const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor, sizeof(Release),
-                                            &snakehead::trace_object<Release>,
-                                            Version::descriptor.finalize, false, "__main__",
-                                            snakehead::type_id("__main__", "Release"), 1,
+const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>,
+                                     Version::gc_type.finalize, false, 0, &Release::descriptor};
+const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor, &Release::gc_type,
+                                            "__main__", snakehead::type_id("__main__", "Release"), 1,
                                             snakehead::ancestors<Version>};
 
 // L37: class Span(NamedTuple):
 struct Span : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
     snakehead::list<snakehead::Int> parts;
@@ -149,21 +157,24 @@ struct Span : snakehead::Object {
         snakehead::trace(t, this->parts);
     }
 };
-const snakehead::Descriptor Span::descriptor{"Span", nullptr, sizeof(Span), &snakehead::trace_object<Span>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false, 0,
+                                  &Span::descriptor};
+const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Span")};
 inline std::pair<snakehead::str, snakehead::list<snakehead::Int>> as_tuple_(const Span* o) { return {o->label,
                                                                                          o->parts}; }
 
 // L42: class Oops(Exception):
 struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Oops"), 2,
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
+                                  &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L49: def classify(v: Any) -> str:

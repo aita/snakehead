@@ -14,6 +14,7 @@ export namespace any_values {
 
 // L6: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -27,12 +28,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L14: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double side;
 
@@ -47,13 +50,15 @@ struct Square : Shape {
         snakehead::trace(t, this->side);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Square"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L23: class Slot:
 struct Slot : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Any value;
 
@@ -64,8 +69,9 @@ struct Slot : snakehead::Object {
         snakehead::trace(t, this->value);
     }
 };
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot), &snakehead::trace_object<Slot>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false, 0,
+                                  &Slot::descriptor};
+const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Slot")};
 
 // L28: def describe(v: Any) -> str:

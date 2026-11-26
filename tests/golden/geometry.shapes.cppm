@@ -14,6 +14,7 @@ export namespace geometry::shapes {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     ::geometry::vec::Vec at;
@@ -41,13 +42,15 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->at);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false,
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
                                           "geometry.shapes",
                                           snakehead::type_id("geometry.shapes", "Shape")};
 
 // L17: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double side;
 
@@ -62,9 +65,10 @@ struct Square : Shape {
         snakehead::trace(t, this->side);
     }
 };
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Shape::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
-                                           sizeof(Square), &snakehead::trace_object<Square>,
-                                           Shape::descriptor.finalize, false, "geometry.shapes",
+                                           &Square::gc_type, "geometry.shapes",
                                            snakehead::type_id("geometry.shapes", "Square"), 1,
                                            snakehead::ancestors<Shape>};
 

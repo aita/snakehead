@@ -131,6 +131,7 @@ template <class K>
 
 template <class K, class V>
 struct DictObject : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Table<K, V> table;
     void trace_fields(Tracer& t) const
@@ -146,7 +147,9 @@ struct DictObject : Object {
 };
 
 template <class K, class V>
-const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, sizeof(DictObject<K, V>), &trace_object<DictObject<K, V>>};
+const GcType DictObject<K, V>::gc_type = heap_type<DictObject<K, V>>();
+template <class K, class V>
+const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, &DictObject<K, V>::gc_type};
 
 template <class K, class V>
 class dict {
@@ -334,6 +337,7 @@ std::string to_text(const dict<K, V>& d)
 
 template <class T>
 struct SetObject : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Table<T, detail::NoValue> table;
     void trace_fields(Tracer& t) const
@@ -347,7 +351,9 @@ struct SetObject : Object {
 };
 
 template <class T>
-const Descriptor SetObject<T>::descriptor{"set", nullptr, sizeof(SetObject<T>), &trace_object<SetObject<T>>};
+const GcType SetObject<T>::gc_type = heap_type<SetObject<T>>();
+template <class T>
+const Descriptor SetObject<T>::descriptor{"set", nullptr, &SetObject<T>::gc_type};
 
 template <class T>
 class set {

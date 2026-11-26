@@ -121,6 +121,7 @@ export namespace unions {
 // L15: @dataclass
 // L16: class Point:
 struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
@@ -133,12 +134,14 @@ struct Point : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
+                                   &Point::descriptor};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Point")};
 
 // L21: class Circle:
 struct Circle : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double r;
 
@@ -152,12 +155,14 @@ struct Circle : snakehead::Object {
         snakehead::trace(t, this->r);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, nullptr, false, "__main__",
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr, false, 0,
+                                    &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Circle")};
 
 // L56: class Slot:
 struct Slot : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<double, snakehead::Int, std::monostate> held;
 
@@ -175,8 +180,9 @@ struct Slot : snakehead::Object {
         snakehead::trace(t, this->held);
     }
 };
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, sizeof(Slot), &snakehead::trace_object<Slot>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false, 0,
+                                  &Slot::descriptor};
+const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Slot")};
 
 // L29: def describe(v: int | str | None) -> str:

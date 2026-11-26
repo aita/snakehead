@@ -38,6 +38,7 @@ struct Vec {
 
 // L21: class Body:
 struct Body : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Vec pos;
     Vec vel;
@@ -60,8 +61,9 @@ struct Body : snakehead::Object {
         snakehead::trace(t, this->steps);
     }
 };
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, sizeof(Body), &snakehead::trace_object<Body>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false, 0,
+                                  &Body::descriptor};
+const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Body")};
 
 // L33: @realtime

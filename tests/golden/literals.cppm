@@ -88,6 +88,7 @@ constexpr std::int64_t LIMIT = 3;
 // L67: @dataclass
 // L68: class Job:
 struct Job : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::str mode;
@@ -106,8 +107,9 @@ struct Job : snakehead::Object {
         snakehead::trace(t, this->mode);
     }
 };
-const snakehead::Descriptor Job::descriptor{"Job", nullptr, sizeof(Job), &snakehead::trace_object<Job>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Job::gc_type{sizeof(Job), &snakehead::trace_object<Job>, nullptr, false, 0,
+                                 &Job::descriptor};
+const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Job")};
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:

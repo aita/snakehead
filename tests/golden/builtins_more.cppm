@@ -155,16 +155,19 @@ inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L12: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L16: class Circle(Shape):
 struct Circle : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer& t) const
@@ -172,13 +175,15 @@ struct Circle : Shape {
         Shape::trace_fields(t);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L51: class Feed:
 struct Feed : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Iterator<snakehead::Int>* items;
 
@@ -205,13 +210,15 @@ struct Feed : snakehead::Object {
         snakehead::trace(t, this->items);
     }
 };
-const snakehead::Descriptor Feed::descriptor{"Feed", nullptr, sizeof(Feed), &snakehead::trace_object<Feed>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Feed::gc_type{sizeof(Feed), &snakehead::trace_object<Feed>, nullptr, false, 0,
+                                  &Feed::descriptor};
+const snakehead::Descriptor Feed::descriptor{"Feed", nullptr, &Feed::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Feed")};
 
 // L43: def numbers(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     std::int64_t i = 0;
@@ -281,8 +288,9 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, sizeof(numbers),
-                                            &snakehead::trace_object<numbers>, nullptr, true};
+const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>, nullptr, true,
+                                     0, &numbers::descriptor};
+const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type};
 
 // L30: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x)

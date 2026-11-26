@@ -22,6 +22,7 @@ export namespace str_tables {
 // L6: @dataclass
 // L7: class Point:
 struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     double y;
@@ -36,8 +37,9 @@ struct Point : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
+                                   &Point::descriptor};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Point")};
 
 // L13: def label(n: int) -> str:

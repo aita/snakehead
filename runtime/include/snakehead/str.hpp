@@ -23,6 +23,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // One heap object, immutable: the header, then the UTF-8 bytes and a NUL (a host may pass
 // them to a C API). No destructor and no finalizer.
 struct StrObject : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     std::int64_t length = 0;   // in code points; size when all ASCII
     std::size_t size = 0;      // in bytes

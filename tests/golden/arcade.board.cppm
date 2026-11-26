@@ -18,6 +18,7 @@ export namespace arcade::board {
 
 // L5: class Board:
 struct Board : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> cells;
 
@@ -47,8 +48,9 @@ struct Board : snakehead::Object {
         snakehead::trace(t, this->cells);
     }
 };
-const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, sizeof(Board),
-                                          &snakehead::trace_object<Board>, nullptr, false,
+const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr, false, 0,
+                                   &Board::descriptor};
+const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, &Board::gc_type,
                                           "arcade.board", snakehead::type_id("arcade.board", "Board")};
 
 }  // namespace arcade::board

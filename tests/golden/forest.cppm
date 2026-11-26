@@ -28,6 +28,7 @@ export namespace forest {
 
 // L17: class Payload:
 struct Payload : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> values;
     snakehead::str label;
@@ -49,12 +50,14 @@ struct Payload : snakehead::Object {
         snakehead::trace(t, this->label);
     }
 };
-const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, sizeof(Payload),
-                                            &snakehead::trace_object<Payload>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Payload")};
+const snakehead::GcType Payload::gc_type{sizeof(Payload), &snakehead::trace_object<Payload>, nullptr, false,
+                                     0, &Payload::descriptor};
+const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Payload")};
 
 // L23: class Item(TreeNode):
 struct Item : tree::TreeNode {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::list<snakehead::str> tags;
@@ -90,15 +93,16 @@ struct Item : tree::TreeNode {
         snakehead::trace(t, this->payload);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, sizeof(Item),
-                                         &snakehead::trace_object<Item>,
-                                         tree::TreeNode::descriptor.finalize, false, "__main__",
-                                         snakehead::type_id("__main__", "Item"), 1,
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>,
+                                  tree::TreeNode::gc_type.finalize, false, 0, &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, &Item::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Item"), 1,
                                          snakehead::ancestors<tree::TreeNode>};
 
 // L37: class Marker(TreeNode):
 // A node of another script class, told apart from the Items by its descriptor.
 struct Marker : tree::TreeNode {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L43: def weight(self) -> float:
@@ -115,14 +119,16 @@ struct Marker : tree::TreeNode {
         snakehead::trace_base<tree::TreeNode>(this, t);
     }
 };
-const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor, sizeof(Marker),
-                                           &snakehead::trace_object<Marker>,
-                                           tree::TreeNode::descriptor.finalize, false, "__main__",
-                                           snakehead::type_id("__main__", "Marker"), 1,
+const snakehead::GcType Marker::gc_type{sizeof(Marker), &snakehead::trace_object<Marker>,
+                                    tree::TreeNode::gc_type.finalize, false, 0,
+                                    &Marker::descriptor};
+const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor, &Marker::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Marker"), 1,
                                            snakehead::ancestors<tree::TreeNode>};
 
 // L50: class Log:
 struct Log : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int count = 0;
     double weight = 0.0;
@@ -133,8 +139,9 @@ struct Log : snakehead::Object {
         snakehead::trace(t, this->weight);
     }
 };
-const snakehead::Descriptor Log::descriptor{"Log", nullptr, sizeof(Log), &snakehead::trace_object<Log>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Log::gc_type{sizeof(Log), &snakehead::trace_object<Log>, nullptr, false, 0,
+                                 &Log::descriptor};
+const snakehead::Descriptor Log::descriptor{"Log", nullptr, &Log::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Log")};
 
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:

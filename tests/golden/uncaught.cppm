@@ -14,6 +14,7 @@ export namespace uncaught {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int sides = 0;
@@ -26,12 +27,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->sides);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L11: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int size;
 
@@ -49,13 +52,15 @@ struct Square : Shape {
         snakehead::trace(t, this->size);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Square"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
@@ -66,9 +71,10 @@ struct Boom : snakehead::Exception {
         snakehead::trace(t, this->code);
     }
 };
-const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom),
-                                         &snakehead::trace_object<Boom>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Boom"), 2,
+const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false, 0,
+                                  &Boom::descriptor};
+const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, &Boom::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Boom"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def inner(n: int) -> int:

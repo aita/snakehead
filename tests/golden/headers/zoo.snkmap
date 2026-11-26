@@ -12,93 +12,93 @@ file geometry.vec.cpp geometry/vec.py
 21 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
 file geometry.shapes.hpp geometry/shapes.py
 16 5 class Shape:
-21 6 def __init__(self, name: str, at: Vec) -> None:
-24 10 def area(self) -> float:
-24 11 return 0.0
-27 13 def describe(self) -> str:
-30 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-46 17 class Square(Shape):
-50 18 def __init__(self, at: Vec, side: float) -> None:
-53 22 def area(self) -> float:
-53 23 return self.side * self.side
+22 6 def __init__(self, name: str, at: Vec) -> None:
+25 10 def area(self) -> float:
+25 11 return 0.0
+28 13 def describe(self) -> str:
+31 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
+47 17 class Square(Shape):
+52 18 def __init__(self, at: Vec, side: float) -> None:
+55 22 def area(self) -> float:
+55 23 return self.side * self.side
 file geometry.shapes.cpp geometry/shapes.py
-24 26 def total_area(shapes: list[Shape]) -> float:
-26 27 total = 0.0
-27 28 for s in shapes:
-28 29 total += s.area()
-30 30 return total
-35 33 def spread(shapes: list[Shape]) -> float:
-37 35 best = 0.0
-38 36 for a in shapes:
-39 37 for b in shapes:
-40 38 best = max(best, dot(a.at, b.at))
-43 39 return best
+26 26 def total_area(shapes: list[Shape]) -> float:
+28 27 total = 0.0
+29 28 for s in shapes:
+30 29 total += s.area()
+32 30 return total
+37 33 def spread(shapes: list[Shape]) -> float:
+39 35 best = 0.0
+40 36 for a in shapes:
+41 37 for b in shapes:
+42 38 best = max(best, dot(a.at, b.at))
+45 39 return best
 file inventory.hpp inventory.py
 150 25 class StockError(Exception):
-157 29 class Stock:
-162 30 def __init__(self, kind: Kind, count: int) -> None:
-165 34 def take(self, n: int) -> int:
-167 35 if n > self.count:
-169 36 raise StockError()
-172 37 self.count -= n
-173 38 return self.count
-185 41 def counts(stocks: list[Stock]) -> Iterator[int]:
-202 42 for s in stocks:
-208 43 yield s.count
-235 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-251 49 for s in stocks:
-257 50 yield s.count
-274 52 print("guarded done")
-287 48 try:
-315 55 def pick[T](xs: list[T], i: int) -> T:
-317 56 return xs[i % len(xs)]
+158 29 class Stock:
+164 30 def __init__(self, kind: Kind, count: int) -> None:
+167 34 def take(self, n: int) -> int:
+169 35 if n > self.count:
+171 36 raise StockError()
+174 37 self.count -= n
+175 38 return self.count
+187 41 def counts(stocks: list[Stock]) -> Iterator[int]:
+205 42 for s in stocks:
+211 43 yield s.count
+238 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
+255 49 for s in stocks:
+261 50 yield s.count
+278 52 print("guarded done")
+291 48 try:
+319 55 def pick[T](xs: list[T], i: int) -> T:
+321 56 return xs[i % len(xs)]
 file inventory.cpp inventory.py
-33 60 def clamp(n: int) -> int:
-35 61 return min(n, LIMIT)
-39 16 def label(self) -> str:
-41 17 return self.name.lower()
+37 60 def clamp(n: int) -> int:
+39 61 return min(n, LIMIT)
+43 16 def label(self) -> str:
+45 17 return self.name.lower()
 file geometry.hpp geometry/__init__.py
 file geometry.cpp geometry/__init__.py
 13 7 def unit_x() -> Vec:
 15 8 return Vec(1.0, 0.0)
 file zoo.hpp zoo.py
 25 20 class Circle(Shape):
-29 21 def __init__(self, at: Vec, radius: float) -> None:
-36 25 def area(self) -> float:
-36 26 return 3.0 * self.radius * self.radius
-47 69 def guarded(stocks: list[Stock]) -> Iterator[int]:
-63 73 yield c * 10
-86 72 for c in inventory.guarded(stocks):
+30 21 def __init__(self, at: Vec, radius: float) -> None:
+37 25 def area(self) -> float:
+37 26 return 3.0 * self.radius * self.radius
+48 69 def guarded(stocks: list[Stock]) -> Iterator[int]:
+65 73 yield c * 10
+88 72 for c in inventory.guarded(stocks):
 file zoo.cpp zoo.py
-29 30 def capped(n: int) -> int:
-31 31 return clamp(n) + inventory.clamp(n - 1)
-35 34 def take_all(stocks: list[Stock], n: int) -> int:
-37 35 failures = 0
-38 36 for s in stocks:
-39 37 try:
-41 38 s.take(n)
-46 40 failures += 1
-49 41 return failures
-53 44 def main() -> None:
-56 45 a = Vec(1.0, 2.0)
-57 46 b = unit_x() + a.scaled(2.0)
-58 47 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
-61 48 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-64 49 for s in shapes:
-65 50 print(s.describe())
-68 51 print(total_area(shapes), geometry.shapes.spread(shapes))
-70 52 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
-72 53 left = [c for c in inventory.counts(stocks)]
-79 54 print(take_all(stocks, 2), left)
-81 55 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-89 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-92 57 print(capped(9), capped(2))
-94 58 for c in inventory.guarded(stocks):
-98 59 print("first", c)
-99 60 break
-105 61 seen = [c for c in inventory.guarded(stocks)]
-118 62 print(sum(seen))
-119 63 for c in guarded(stocks):
-123 64 print("wrapped", c)
-124 65 break
-130 66 inventory.Stock(Kind.TOY, 0).take(1)
+32 30 def capped(n: int) -> int:
+34 31 return clamp(n) + inventory.clamp(n - 1)
+38 34 def take_all(stocks: list[Stock], n: int) -> int:
+40 35 failures = 0
+41 36 for s in stocks:
+42 37 try:
+44 38 s.take(n)
+49 40 failures += 1
+52 41 return failures
+56 44 def main() -> None:
+59 45 a = Vec(1.0, 2.0)
+60 46 b = unit_x() + a.scaled(2.0)
+61 47 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+64 48 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
+67 49 for s in shapes:
+68 50 print(s.describe())
+71 51 print(total_area(shapes), geometry.shapes.spread(shapes))
+73 52 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
+75 53 left = [c for c in inventory.counts(stocks)]
+82 54 print(take_all(stocks, 2), left)
+84 55 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
+92 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+95 57 print(capped(9), capped(2))
+97 58 for c in inventory.guarded(stocks):
+101 59 print("first", c)
+102 60 break
+108 61 seen = [c for c in inventory.guarded(stocks)]
+121 62 print(sum(seen))
+122 63 for c in guarded(stocks):
+126 64 print("wrapped", c)
+127 65 break
+133 66 inventory.Stock(Kind.TOY, 0).take(1)

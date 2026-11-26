@@ -332,7 +332,8 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
           | C.MBlank -> (ms, ds)
           | mem -> (mem :: ms, ds)) funcs ([], []) in
   ([ C.DStruct (comment, head ^ gname ^ " final", Some base,
-               (C.MText "static const snakehead::Descriptor descriptor;"
+               (C.MText "static const snakehead::GcType gc_type;"
+                :: C.MText "static const snakehead::Descriptor descriptor;"
                 :: (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])
@@ -342,8 +343,10 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                Some (def_id m f.floc_));
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
-    C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>, nullptr, true};"
-               head gtype f.name gtype gtype) ], defs)
+    C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor};"
+               head gtype gtype gtype gtype);
+    C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type};"
+               head gtype f.name gtype) ], defs)
 
 (* -- classes ---------------------------------------------------------------------- *)
 
@@ -708,7 +711,7 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
          C.DFunc { k with name = cls_cpp c ^ "::" ^ k.name; params = !ctor_params_def; prefix = template_head c.tparams } ])
     | k -> (k, []) in
   let members =
-    (if c.value then [] else [ C.MText "static const snakehead::Descriptor descriptor;" ])
+    (if c.value then [] else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
     @ classvars
     @ fields
     @ (if needs_fields_ctor c then [ C.MBlank; C.MFunc (dc_fields_ctor c) ] else [])
@@ -773,8 +776,8 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
        else
          (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
          let finalize = match c.base with
-           | Some { chost = Some q; _ } -> q ^ "::descriptor.finalize"
-           | Some b when not b.cbuiltin -> cls_cpp b ^ "::descriptor.finalize"
+           | Some { chost = Some q; _ } -> q ^ "::gc_type.finalize"
+           | Some b when not b.cbuiltin -> cls_cpp b ^ "::gc_type.finalize"
            | _ -> "nullptr" in
          (* its runtime type information: module, type id, and its ancestors (root first) as
             its display (COMPILER.md, "Runtime type information") *)
@@ -783,8 +786,12 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
            | [] -> ""
            | xs -> Printf.sprintf ", %d, snakehead::ancestors<%s>" (List.length xs) (String.concat ", " xs) in
          let md = Hir.py_module_of c in
-         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, sizeof(%s), &snakehead::trace_object<%s>, %s, false, \"%s\", snakehead::type_id(\"%s\", \"%s\")%s};"
-                      head cn (exc_type_name c) base_desc cn cn finalize md md c.cname display) ])
+         (* the collector's type, whose extension pointer is the descriptor (what makes the
+            class visible to script code), and the descriptor, which points back to it *)
+         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, %s, false, 0, &%s::descriptor};"
+                      head cn cn cn finalize cn);
+           C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\")%s};"
+                      head cn (exc_type_name c) base_desc cn md md c.cname display) ])
    @ hashing @ Structural.class_decls c,
    defs)
 

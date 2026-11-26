@@ -10,6 +10,7 @@ import snakehead;
 export namespace tasks {
 
 struct Task : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     virtual void run() {}
@@ -19,6 +20,7 @@ struct Task : snakehead::Object {
 // snakehead::member_vec<T> fields are traced, by the trace function stubgen generates; SPEC.md 5.2
 // B3, tests/hosts/tree).
 struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Task*> tasks;
 };
@@ -36,5 +38,7 @@ Task* sneaky_task() noexcept { return snakehead::make<Task>(); }
 
 }  // namespace tasks
 
-const snakehead::Descriptor tasks::Task::descriptor{"Task", nullptr, sizeof(tasks::Task)};
-const snakehead::Descriptor tasks::Holder::descriptor{"Holder", nullptr, sizeof(tasks::Holder)};
+const snakehead::GcType tasks::Task::gc_type = snakehead::heap_type<tasks::Task>();
+const snakehead::Descriptor tasks::Task::descriptor{"Task", nullptr, &tasks::Task::gc_type};
+const snakehead::GcType tasks::Holder::gc_type = snakehead::heap_type<tasks::Holder>();
+const snakehead::Descriptor tasks::Holder::descriptor{"Holder", nullptr, &tasks::Holder::gc_type};

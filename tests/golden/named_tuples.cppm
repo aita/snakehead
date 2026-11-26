@@ -96,6 +96,7 @@ inline bool key_equal(const Point& a,
 
 // L18: class Person(NamedTuple):
 struct Person : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int age;
@@ -129,8 +130,9 @@ struct Person : snakehead::Object {
         snakehead::trace(t, this->tags);
     }
 };
-const snakehead::Descriptor Person::descriptor{"Person", nullptr, sizeof(Person),
-                                           &snakehead::trace_object<Person>, nullptr, false, "__main__",
+const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr, false, 0,
+                                    &Person::descriptor};
+const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Person")};
 inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
                                                                                                         o->age,
@@ -138,6 +140,7 @@ inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str
 
 // L24: class Grade(NamedTuple):
 struct Grade : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str subject;
     snakehead::Int score;
@@ -180,8 +183,9 @@ struct Grade : snakehead::Object {
         snakehead::trace(t, this->score);
     }
 };
-const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, sizeof(Grade),
-                                          &snakehead::trace_object<Grade>, nullptr, false, "__main__",
+const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr, false, 0,
+                                   &Grade::descriptor};
+const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Grade")};
 inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
                                                                              o->score}; }

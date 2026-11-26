@@ -52,26 +52,24 @@
 
 namespace snakehead {
 
-const Descriptor BaseException::descriptor{"BaseException", nullptr, sizeof(BaseException), nullptr, nullptr, false,
-                                           "builtins", type_id("builtins", "BaseException")};
-const Descriptor Exception::descriptor{"Exception", &BaseException::descriptor, sizeof(Exception), nullptr, nullptr, false,
-                                       "builtins", type_id("builtins", "Exception"), 1, ancestors<BaseException>};
-const Descriptor GeneratorExit::descriptor{"GeneratorExit", &BaseException::descriptor, sizeof(GeneratorExit), nullptr, nullptr,
-                                           false, "builtins", type_id("builtins", "GeneratorExit"), 1, ancestors<BaseException>};
-const Descriptor StopIteration::descriptor{"StopIteration", &Exception::descriptor, sizeof(StopIteration), nullptr, nullptr,
-                                           false, "builtins", type_id("builtins", "StopIteration"), 2,
-                                           ancestors<BaseException, Exception>};
-const Descriptor TaskFailed::descriptor{"TaskFailed", &Exception::descriptor, sizeof(TaskFailed), nullptr, nullptr, false,
-                                        "snakehead", type_id("snakehead", "TaskFailed"), 2, ancestors<BaseException, Exception>};
-const Descriptor TaskCancelled::descriptor{"TaskCancelled", &Exception::descriptor, sizeof(TaskCancelled), nullptr, nullptr,
-                                           false, "snakehead", type_id("snakehead", "TaskCancelled"), 2,
-                                           ancestors<BaseException, Exception>};
+const GcType BaseException::gc_type = heap_type<BaseException>();
+const Descriptor BaseException::descriptor = describe<BaseException>("BaseException", "builtins");
+const GcType Exception::gc_type = heap_type<Exception>();
+const Descriptor Exception::descriptor = describe<Exception, BaseException>("Exception", "builtins");
+const GcType GeneratorExit::gc_type = heap_type<GeneratorExit>();
+const Descriptor GeneratorExit::descriptor = describe<GeneratorExit, BaseException>("GeneratorExit", "builtins");
+const GcType StopIteration::gc_type = heap_type<StopIteration>();
+const Descriptor StopIteration::descriptor = describe<StopIteration, BaseException, Exception>("StopIteration", "builtins");
+const GcType TaskFailed::gc_type = heap_type<TaskFailed>();
+const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "snakehead");
+const GcType TaskCancelled::gc_type = heap_type<TaskCancelled>();
+const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "snakehead");
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
 namespace {
 constexpr Descriptor builtin_type(const char* name)
 {
-    return Descriptor{name, nullptr, 0, nullptr, nullptr, false, "builtins", type_id("builtins", name)};
+    return Descriptor{name, nullptr, nullptr, "builtins", type_id("builtins", name)};
 }
 }  // namespace
 const Descriptor none_type = builtin_type("NoneType");
@@ -87,6 +85,17 @@ void detail::descriptor_without_display(const Descriptor* d)
 {
     std::fprintf(stderr, "fatal: the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)\n",
                  d->name);
+    std::abort();
+}
+
+void detail::unseen_type(const snakehead::gc::Type* t)
+{
+    if (t->extension == nullptr)
+        std::fprintf(stderr, "fatal: script code received an object of a type it cannot see (its snakehead::gc::Type has no "
+                             "extension pointer)\n");
+    else
+        std::fprintf(stderr, "fatal: the descriptor of %s names another snakehead::gc::Type than its objects have\n",
+                     static_cast<const Descriptor*>(t->extension)->name);
     std::abort();
 }
 
@@ -138,7 +147,8 @@ void gc_failed(snakehead::gc::Status status)
     std::abort();
 }
 
-const Descriptor detail::Buffer::descriptor{"buffer", nullptr, sizeof(detail::Buffer)};
+const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
+const Descriptor detail::Buffer::descriptor{"buffer", nullptr, &detail::Buffer::gc_type};
 
 void* detail::new_buffer(std::size_t bytes)
 {

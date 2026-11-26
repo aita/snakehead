@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file reentry.cppm reentry.py
 21 11 class Mover(Node):
-30 12 def __init__(self, i: int) -> None:
-39 21 def update(self, dt: float) -> None:
-41 22 self.x += self.vx * dt
-42 23 self.y += self.vy * dt
-43 24 if self.x < 0.0 or self.x > 100.0:
-44 25 self.vx = -self.vx
-46 26 emit(self)
-49 27 if self.y < 0.0 or self.y > 100.0:
-50 28 self.vy = -self.vy
-55 30 def on_bounce(self) -> None:
-57 31 self.hits += 1
-58 32 self.slots[self.hits] += 1
+31 12 def __init__(self, i: int) -> None:
+40 21 def update(self, dt: float) -> None:
+42 22 self.x += self.vx * dt
+43 23 self.y += self.vy * dt
+44 24 if self.x < 0.0 or self.x > 100.0:
+45 25 self.vx = -self.vx
+47 26 emit(self)
+50 27 if self.y < 0.0 or self.y > 100.0:
+51 28 self.vy = -self.vy
+56 30 def on_bounce(self) -> None:
+58 31 self.hits += 1
+59 32 self.slots[self.hits] += 1

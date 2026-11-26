@@ -62,6 +62,7 @@ export namespace decided {
 // L6: @dataclass
 // L7: class Leaf:
 struct Leaf : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
@@ -72,23 +73,27 @@ struct Leaf : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
-const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>, nullptr, false, 0,
+                                  &Leaf::descriptor};
+const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Leaf")};
 
 // L11: class Oops(Exception):
 struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Oops"), 2,
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
+                                  &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L21: class Box:
 struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::list<snakehead::Int>, std::monostate> kids;
     std::variant<snakehead::Int, snakehead::str, std::monostate> val;
@@ -170,13 +175,15 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->leaf);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+                                 &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Box")};
 
 // L110: @dataclass
 // L111: class Tree:
 struct Tree : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::member<Tree> parent;
@@ -196,13 +203,15 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->parent);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false, 0,
+                                  &Tree::descriptor};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Tree")};
 
 // L116: @dataclass
 // L117: class Pair:
 struct Pair : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Tree> left;
     snakehead::member<Pair> right;
@@ -224,12 +233,14 @@ struct Pair : snakehead::Object {
         snakehead::trace(t, this->kids);
     }
 };
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, sizeof(Pair), &snakehead::trace_object<Pair>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pair>, nullptr, false, 0,
+                                  &Pair::descriptor};
+const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Pair")};
 
 // L123: class Named:
 struct Named : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str n;
 
@@ -243,13 +254,15 @@ struct Named : snakehead::Object {
         snakehead::trace(t, this->n);
     }
 };
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, sizeof(Named),
-                                          &snakehead::trace_object<Named>, nullptr, false, "__main__",
+const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr, false, 0,
+                                   &Named::descriptor};
+const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Named")};
 
 // L131: @dataclass
 // L132: class Holder:
 struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Named> named;
 
@@ -266,8 +279,9 @@ struct Holder : snakehead::Object {
         snakehead::trace(t, this->named);
     }
 };
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
-                                           &snakehead::trace_object<Holder>, nullptr, false, "__main__",
+const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr, false, 0,
+                                    &Holder::descriptor};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Holder")};
 
 // L15: def step(fail: bool) -> int:

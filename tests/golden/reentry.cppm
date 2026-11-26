@@ -19,6 +19,7 @@ export namespace reentry {
 
 // L11: class Mover(Node):
 struct Mover : host::Node {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double x;
     double y;
@@ -69,10 +70,10 @@ struct Mover : host::Node {
         snakehead::trace(t, this->slots);
     }
 };
-const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, sizeof(Mover),
-                                          &snakehead::trace_object<Mover>,
-                                          host::Node::descriptor.finalize, false, "__main__",
-                                          snakehead::type_id("__main__", "Mover"), 1,
+const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
+                                   host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
+const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
+                                          "__main__", snakehead::type_id("__main__", "Mover"), 1,
                                           snakehead::ancestors<host::Node>};
 
 }  // namespace reentry

@@ -16,6 +16,7 @@ export namespace raising_values {
 
 // L8: class Stop(Exception):
 struct Stop : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str why;
 
@@ -26,24 +27,28 @@ struct Stop : snakehead::Exception {
         snakehead::trace(t, this->why);
     }
 };
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Stop"), 2,
+const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
+                                  &Stop::descriptor};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L14: class Retry(Exception):
 struct Retry : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor, sizeof(Retry),
-                                          &snakehead::trace_object<Retry>, nullptr, false, "__main__",
-                                          snakehead::type_id("__main__", "Retry"), 2,
+const snakehead::GcType Retry::gc_type{sizeof(Retry), &snakehead::trace_object<Retry>, nullptr, false, 0,
+                                   &Retry::descriptor};
+const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor, &Retry::gc_type,
+                                          "__main__", snakehead::type_id("__main__", "Retry"), 2,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L54: class Gate:
 struct Gate : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int limit;
 
@@ -65,8 +70,9 @@ struct Gate : snakehead::Object {
         snakehead::trace(t, this->limit);
     }
 };
-const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, sizeof(Gate), &snakehead::trace_object<Gate>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Gate::gc_type{sizeof(Gate), &snakehead::trace_object<Gate>, nullptr, false, 0,
+                                  &Gate::descriptor};
+const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Gate")};
 
 // L18: def check_positive(x: int) -> int:

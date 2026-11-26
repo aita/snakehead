@@ -148,6 +148,7 @@ inline constexpr std::int64_t LIMIT = 5;
 
 // L25: class StockError(Exception):
 struct StockError : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
@@ -155,6 +156,7 @@ struct StockError : snakehead::Exception {
 
 // L29: class Stock:
 struct Stock : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Kind kind;
     snakehead::Int count;
@@ -183,6 +185,7 @@ struct Stock : snakehead::Object {
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
@@ -233,6 +236,7 @@ struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 // A yield inside try/finally: the finally runs when a loop in another module leaves early.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;

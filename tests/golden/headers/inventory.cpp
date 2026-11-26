@@ -10,23 +10,27 @@
 
 namespace inventory {
 
+const snakehead::GcType StockError::gc_type{sizeof(StockError), &snakehead::trace_object<StockError>,
+                                        nullptr, false, 0, &StockError::descriptor};
 const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
-                                               &snakehead::Exception::descriptor, sizeof(StockError),
-                                               &snakehead::trace_object<StockError>, nullptr, false,
+                                               &snakehead::Exception::descriptor, &StockError::gc_type,
                                                "inventory",
                                                snakehead::type_id("inventory", "StockError"), 2,
                                                snakehead::ancestors<snakehead::BaseException,
                                                snakehead::Exception>};
 
-const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, sizeof(Stock),
-                                          &snakehead::trace_object<Stock>, nullptr, false, "inventory",
+const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr, false, 0,
+                                   &Stock::descriptor};
+const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type, "inventory",
                                           snakehead::type_id("inventory", "Stock")};
 
-const snakehead::Descriptor counts::descriptor{"counts", nullptr, sizeof(counts),
-                                           &snakehead::trace_object<counts>, nullptr, true};
+const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr, true, 0,
+                                    &counts::descriptor};
+const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type};
 
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
-                                            &snakehead::trace_object<guarded>, nullptr, true};
+const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>, nullptr, true,
+                                     0, &guarded::descriptor};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type};
 
 // L59: @realtime
 // L60: def clamp(n: int) -> int:

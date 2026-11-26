@@ -23,6 +23,7 @@ namespace zoo {
 
 // L20: class Circle(Shape):
 struct Circle : ::geometry::shapes::Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double radius;
 
@@ -45,6 +46,7 @@ struct Circle : ::geometry::shapes::Shape {
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<::inventory::Stock*> stocks;
     snakehead::Int c;

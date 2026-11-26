@@ -7,9 +7,9 @@
    constexpr`), inline functions, templates, and a declaration of each other function. The
    source (`m.cpp`) includes the header and holds what must be defined once: the bodies of the
    functions that are not inline, constexpr or templates (namespace-scope functions, and the
-   member functions defined after the classes), and the descriptors of the heap classes. The
-   generated code has no entity with internal linkage, so nothing of the kind lands in a
-   header. *)
+   member functions defined after the classes), and the descriptors and collector types of the
+   heap classes. The generated code has no entity with internal linkage, so nothing of the kind
+   lands in a header. *)
 
 open Cpp
 
@@ -42,8 +42,10 @@ let contains s sub =
 (* A member function defined after its class (`Cls::f`): declared in the class already. *)
 let is_member_definition (f : func) = contains f.name "::"
 
-(* The definition of a heap class's descriptor (`const snakehead::Descriptor C::descriptor{...}`):
-   one, in the source, unless the class is a template. *)
+(* The definition of a heap class's collector type (`const snakehead::GcType C::gc_type{...}`) and
+   of its descriptor (`const snakehead::Descriptor C::descriptor{...}`), which follows it: one, in
+   the source, unless the class is a template. *)
+let is_gc_type_definition t = String.starts_with ~prefix:"const snakehead::GcType " t
 let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::Descriptor " t
 
 let rec collapse_blanks = function
@@ -64,7 +66,8 @@ let rec split_decl d : decl list * decl list =
     (* the declaration keeps the comment (the Python line and signature) and the defaults *)
     ([ DComment f.comment; DText (f.prefix ^ Emit.signature f ^ ";") ],
      [ DBlank; DFunc { f with params = List.map strip_default f.params } ])
-  | DText t when is_descriptor_definition t -> ([], [ DBlank; d ])
+  | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
+  | DText t when is_descriptor_definition t -> ([], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
   | DNamespace (n, _, ds) ->
     let hs, ss = List.split (List.map split_decl ds) in

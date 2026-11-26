@@ -24,6 +24,7 @@ constexpr double SCALE = 0.5;
 // L13: @dataclass
 // L14: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int name_len;
     double weight;
@@ -49,12 +50,14 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->tag);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
 // L20: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
     snakehead::member<Node> next = nullptr;
@@ -67,13 +70,15 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->next);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int k;
@@ -115,8 +120,9 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->k);
     }
 };
-const snakehead::Descriptor evens::descriptor{"evens", nullptr, sizeof(evens),
-                                          &snakehead::trace_object<evens>, nullptr, true};
+const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr, true, 0,
+                                   &evens::descriptor};
+const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type};
 
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)

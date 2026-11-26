@@ -23,6 +23,7 @@ export namespace tree {
 // A node of the host's tree. Script classes derive from it and keep their own fields; a script
 // object linked into the tree is kept alive by its links alone.
 struct TreeNode : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<TreeNode> parent;
     snakehead::member_vec<TreeNode> children;
@@ -37,12 +38,14 @@ struct TreeNode : snakehead::Object {
 
 // A host class with a script-heap field of another kind (a script list): stubgen leaves it out.
 struct Cache : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<TreeNode*> items;
 };
 
 // A raw pointer to a host class is not traced either: stubgen leaves this one out too.
 struct Loose : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     TreeNode* node = nullptr;
 };
@@ -120,8 +123,11 @@ std::int64_t queued() noexcept;
 
 }  // namespace tree
 
+const snakehead::GcType tree::TreeNode::gc_type = snakehead::heap_type<tree::TreeNode>();
 const snakehead::Descriptor tree::TreeNode::descriptor = snakehead::describe<tree::TreeNode>("TreeNode", "tree");
+const snakehead::GcType tree::Cache::gc_type = snakehead::heap_type<tree::Cache>();
 const snakehead::Descriptor tree::Cache::descriptor = snakehead::describe<tree::Cache>("Cache", "tree");
+const snakehead::GcType tree::Loose::gc_type = snakehead::heap_type<tree::Loose>();
 const snakehead::Descriptor tree::Loose::descriptor = snakehead::describe<tree::Loose>("Loose", "tree");
 
 namespace tree {

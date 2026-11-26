@@ -19,6 +19,7 @@ export namespace creatures {
 
 // L7: class Animal:
 struct Animal : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -32,12 +33,14 @@ struct Animal : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, sizeof(Animal),
-                                           &snakehead::trace_object<Animal>, nullptr, false,
+const snakehead::GcType Animal::gc_type{sizeof(Animal), &snakehead::trace_object<Animal>, nullptr, false, 0,
+                                    &Animal::descriptor};
+const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type,
                                            "creatures", snakehead::type_id("creatures", "Animal")};
 
 // L15: class Dog(Animal):
 struct Dog : Animal {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int tricks;
 
@@ -52,13 +55,15 @@ struct Dog : Animal {
         snakehead::trace(t, this->tricks);
     }
 };
-const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, sizeof(Dog),
-                                        &snakehead::trace_object<Dog>, Animal::descriptor.finalize,
-                                        false, "creatures", snakehead::type_id("creatures", "Dog"), 1,
+const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>, Animal::gc_type.finalize,
+                                 false, 0, &Dog::descriptor};
+const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
+                                        "creatures", snakehead::type_id("creatures", "Dog"), 1,
                                         snakehead::ancestors<Animal>};
 
 // L24: class Puppy(Dog):
 struct Puppy : Dog {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int age_weeks = 8;
 
@@ -70,14 +75,16 @@ struct Puppy : Dog {
         snakehead::trace(t, this->age_weeks);
     }
 };
-const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, sizeof(Puppy),
-                                          &snakehead::trace_object<Puppy>, Dog::descriptor.finalize,
-                                          false, "creatures", snakehead::type_id("creatures", "Puppy"),
-                                          2, snakehead::ancestors<Animal, Dog>};
+const snakehead::GcType Puppy::gc_type{sizeof(Puppy), &snakehead::trace_object<Puppy>,
+                                   Dog::gc_type.finalize, false, 0, &Puppy::descriptor};
+const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
+                                          "creatures", snakehead::type_id("creatures", "Puppy"), 2,
+                                          snakehead::ancestors<Animal, Dog>};
 
 // L30: @dataclass
 // L31: class Tag:
 struct Tag : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t KIND = 4;
     snakehead::str label;
@@ -101,13 +108,15 @@ struct Tag : snakehead::Object {
         snakehead::trace(t, this->label);
     }
 };
-const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, sizeof(Tag),
-                                        &snakehead::trace_object<Tag>, nullptr, false, "creatures",
+const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
+                                 &Tag::descriptor};
+const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_type, "creatures",
                                         snakehead::type_id("creatures", "Tag")};
 
 // L36: @dataclass
 // L37: class Badge(Tag):
 struct Badge : Tag {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int level;
 
@@ -134,10 +143,11 @@ struct Badge : Tag {
         snakehead::trace(t, this->level);
     }
 };
-const snakehead::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, sizeof(Badge),
-                                          &snakehead::trace_object<Badge>, Tag::descriptor.finalize,
-                                          false, "creatures", snakehead::type_id("creatures", "Badge"),
-                                          1, snakehead::ancestors<Tag>};
+const snakehead::GcType Badge::gc_type{sizeof(Badge), &snakehead::trace_object<Badge>,
+                                   Tag::gc_type.finalize, false, 0, &Badge::descriptor};
+const snakehead::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, &Badge::gc_type,
+                                          "creatures", snakehead::type_id("creatures", "Badge"), 1,
+                                          snakehead::ancestors<Tag>};
 
 // L41: class Spot(NamedTuple):
 struct Spot {

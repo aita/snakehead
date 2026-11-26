@@ -19,6 +19,7 @@ export namespace tools {
 
 // L17: class Counter:
 struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
@@ -36,8 +37,9 @@ struct Counter : snakehead::Object {
         snakehead::trace(t, this->n);
     }
 };
-const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>, nullptr, false, "tools",
+const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
+                                     0, &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type, "tools",
                                             snakehead::type_id("tools", "Counter")};
 
 // L5: def double(n: int) -> int:

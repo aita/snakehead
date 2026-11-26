@@ -153,6 +153,7 @@ inline bool key_equal(State a, State b) { return a == b; }
 // L21: @dataclass
 // L22: class Move:
 struct Move : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int dx;
     snakehead::Int dy;
@@ -165,13 +166,15 @@ struct Move : snakehead::Object {
         snakehead::trace(t, this->dy);
     }
 };
-const snakehead::Descriptor Move::descriptor{"Move", nullptr, sizeof(Move), &snakehead::trace_object<Move>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Move::gc_type{sizeof(Move), &snakehead::trace_object<Move>, nullptr, false, 0,
+                                  &Move::descriptor};
+const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Move")};
 
 // L27: @dataclass
 // L28: class Say:
 struct Say : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
 
@@ -182,13 +185,15 @@ struct Say : snakehead::Object {
         snakehead::trace(t, this->text);
     }
 };
-const snakehead::Descriptor Say::descriptor{"Say", nullptr, sizeof(Say), &snakehead::trace_object<Say>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Say::gc_type{sizeof(Say), &snakehead::trace_object<Say>, nullptr, false, 0,
+                                 &Say::descriptor};
+const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Say")};
 
 // L32: @dataclass
 // L33: class Quit:
 struct Quit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
@@ -199,12 +204,14 @@ struct Quit : snakehead::Object {
         snakehead::trace(t, this->code);
     }
 };
-const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, sizeof(Quit), &snakehead::trace_object<Quit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Quit::gc_type{sizeof(Quit), &snakehead::trace_object<Quit>, nullptr, false, 0,
+                                  &Quit::descriptor};
+const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Quit")};
 
 // L42: class Machine:
 struct Machine : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     State state_;
     snakehead::Int steps = 0;
@@ -235,13 +242,15 @@ struct Machine : snakehead::Object {
         snakehead::trace(t, this->steps);
     }
 };
-const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, sizeof(Machine),
-                                            &snakehead::trace_object<Machine>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Machine")};
+const snakehead::GcType Machine::gc_type{sizeof(Machine), &snakehead::trace_object<Machine>, nullptr, false,
+                                     0, &Machine::descriptor};
+const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, &Machine::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Machine")};
 
 // L102: def tokens(words: list[str]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::str> words;
     snakehead::str w;
@@ -319,8 +328,9 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
         snakehead::trace(t, this->w_it_1);
     }
 };
-const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, sizeof(tokens),
-                                           &snakehead::trace_object<tokens>, nullptr, true};
+const snakehead::GcType tokens::gc_type{sizeof(tokens), &snakehead::trace_object<tokens>, nullptr, true, 0,
+                                    &tokens::descriptor};
+const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, &tokens::gc_type};
 
 // L37: def next_value(n: int) -> int:
 snakehead::Int next_value(snakehead::Int n)

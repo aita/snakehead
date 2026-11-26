@@ -21,6 +21,7 @@ export namespace generic_features {
 
 // L8: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -34,12 +35,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L16: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double side;
 
@@ -54,13 +57,15 @@ struct Square : Shape {
         snakehead::trace(t, this->side);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Square"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L25: class Circle(Shape):
 struct Circle : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double r;
 
@@ -75,13 +80,15 @@ struct Circle : Shape {
         snakehead::trace(t, this->r);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L95: class Labeler:
 struct Labeler : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str prefix;
     snakehead::Int count = 0;
@@ -108,9 +115,10 @@ struct Labeler : snakehead::Object {
         snakehead::trace(t, this->count);
     }
 };
-const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, sizeof(Labeler),
-                                            &snakehead::trace_object<Labeler>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Labeler")};
+const snakehead::GcType Labeler::gc_type{sizeof(Labeler), &snakehead::trace_object<Labeler>, nullptr, false,
+                                     0, &Labeler::descriptor};
+const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, &Labeler::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Labeler")};
 
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
 template <class S> S largest(snakehead::list<S> shapes)

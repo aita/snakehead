@@ -24,6 +24,7 @@ export namespace regions {
 
 // L14: class Payload:
 struct Payload : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> values;
     snakehead::str name;
@@ -48,12 +49,14 @@ struct Payload : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, sizeof(Payload),
-                                            &snakehead::trace_object<Payload>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Payload")};
+const snakehead::GcType Payload::gc_type{sizeof(Payload), &snakehead::trace_object<Payload>, nullptr, false,
+                                     0, &Payload::descriptor};
+const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Payload")};
 
 // L23: class Boom(Exception):
 struct Boom : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Payload> payload;
 
@@ -64,13 +67,15 @@ struct Boom : snakehead::Exception {
         snakehead::trace(t, this->payload);
     }
 };
-const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, sizeof(Boom),
-                                         &snakehead::trace_object<Boom>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Boom"), 2,
+const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false, 0,
+                                  &Boom::descriptor};
+const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, &Boom::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Boom"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L29: class Scope:
 struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Payload> payload;
 
@@ -94,8 +99,9 @@ struct Scope : snakehead::Object {
         snakehead::trace(t, this->payload);
     }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
+                                   &Scope::descriptor};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Scope")};
 
 // L42: def held(seed: int) -> Iterator[int]:
@@ -103,6 +109,7 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
 // by the generator's held field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Boom* e = nullptr;
@@ -221,13 +228,15 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
         snakehead::trace(t, this->held_2);
     }
 };
-const snakehead::Descriptor held::descriptor{"held", nullptr, sizeof(held), &snakehead::trace_object<held>,
-                                         nullptr, true};
+const snakehead::GcType held::gc_type{sizeof(held), &snakehead::trace_object<held>, nullptr, true, 0,
+                                  &held::descriptor};
+const snakehead::Descriptor held::descriptor{"held", nullptr, &held::gc_type};
 
 // L56: def scoped(seed: int) -> Iterator[int]:
 // Suspended inside a with block whose manager is held only by the with field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     std::int64_t k = 0;
@@ -301,12 +310,14 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped),
-                                           &snakehead::trace_object<scoped>, nullptr, true};
+const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr, true, 0,
+                                    &scoped::descriptor};
+const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type};
 
 // L64: def inner(seed: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Payload* p = nullptr;
@@ -387,14 +398,16 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, sizeof(inner),
-                                          &snakehead::trace_object<inner>, nullptr, true};
+const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr, true, 0,
+                                   &inner::descriptor};
+const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type};
 
 // L73: def outer(seed: int) -> Iterator[int]:
 // Iterating a closing generator: the inner generator (and the Payload in its locals) is
 // held only by the outer one's loop field.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     snakehead::Int v;
@@ -499,8 +512,9 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->tstate_2);
     }
 };
-const snakehead::Descriptor outer::descriptor{"outer", nullptr, sizeof(outer),
-                                          &snakehead::trace_object<outer>, nullptr, true};
+const snakehead::GcType outer::gc_type{sizeof(outer), &snakehead::trace_object<outer>, nullptr, true, 0,
+                                   &outer::descriptor};
+const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type};
 
 // L86: def churn(r: int) -> int:
 // Garbage for the collector.

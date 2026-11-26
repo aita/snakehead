@@ -51,6 +51,7 @@ export namespace typed_dicts {
 
 // L9: class Movie(TypedDict):
 struct Movie : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str title;
     snakehead::Int year;
@@ -95,12 +96,14 @@ struct Movie : snakehead::Object {
         snakehead::trace(t, this->year);
     }
 };
-const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, sizeof(Movie),
-                                          &snakehead::trace_object<Movie>, nullptr, false, "__main__",
+const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr, false, 0,
+                                   &Movie::descriptor};
+const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Movie")};
 
 // L14: class Options(TypedDict, total=False):
 struct Options : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     bool verbose;
     snakehead::str name;
@@ -144,12 +147,14 @@ struct Options : snakehead::Object {
         snakehead::trace(t, this->level);
     }
 };
-const snakehead::Descriptor Options::descriptor{"Options", nullptr, sizeof(Options),
-                                            &snakehead::trace_object<Options>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Options")};
+const snakehead::GcType Options::gc_type{sizeof(Options), &snakehead::trace_object<Options>, nullptr, false,
+                                     0, &Options::descriptor};
+const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Options")};
 
 // L20: class Shelf(TypedDict):
 struct Shelf : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
     snakehead::list<Movie*> movies;
@@ -187,8 +192,9 @@ struct Shelf : snakehead::Object {
         snakehead::trace(t, this->movies);
     }
 };
-const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, sizeof(Shelf),
-                                          &snakehead::trace_object<Shelf>, nullptr, false, "__main__",
+const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr, false, 0,
+                                   &Shelf::descriptor};
+const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shelf")};
 
 // L25: def describe(m: Movie) -> str:

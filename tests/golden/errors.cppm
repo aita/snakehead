@@ -18,6 +18,7 @@ export namespace errors {
 
 // L6: class Oops(Exception):
 struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
@@ -28,13 +29,15 @@ struct Oops : snakehead::Exception {
         snakehead::trace(t, this->code);
     }
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Oops"), 2,
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
+                                  &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L12: class Worse(Oops):
 struct Worse : Oops {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     using Oops::Oops;
@@ -44,14 +47,16 @@ struct Worse : Oops {
         Oops::trace_fields(t);
     }
 };
-const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, sizeof(Worse),
-                                          &snakehead::trace_object<Worse>, Oops::descriptor.finalize,
-                                          false, "__main__", snakehead::type_id("__main__", "Worse"), 3,
+const snakehead::GcType Worse::gc_type{sizeof(Worse), &snakehead::trace_object<Worse>,
+                                   Oops::gc_type.finalize, false, 0, &Worse::descriptor};
+const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "Worse"), 3,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
                                           Oops>};
 
 // L16: class Scope:
 struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int depth = 0;
@@ -79,8 +84,9 @@ struct Scope : snakehead::Object {
         snakehead::trace(t, this->depth);
     }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
+                                   &Scope::descriptor};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Scope")};
 
 // L31: def check(n: int) -> int:

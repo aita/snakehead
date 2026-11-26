@@ -6,35 +6,35 @@ file classes.cppm classes.py
 37 23 def norm1(self) -> float:
 37 24 return abs(self.x) + abs(self.y)
 48 28 class Item:
-72 33 class Box:
-78 34 def __init__(self, size: int) -> None:
-92 40 class Shelf:
-98 41 def __init__(self, n: int) -> None:
-100 42 self.boxes: list[Box] = []
-101 43 for i in range(n):
-102 44 self.boxes.append(Box(i + 1))
-104 45 self.total = n
-118 48 class Base:
-122 49 def __init__(self, tag: int) -> None:
-125 52 def describe(self) -> int:
-125 53 return self.tag * 10
-137 56 class Derived(Base):
-143 57 def twice(self) -> int:
-143 58 return self.describe() * 2
-157 61 class Cursor:
-162 65 def move(self, x: int) -> int:
-164 66 self.x += x
-165 67 return self.x
-178 70 def main() -> None:
-184 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-185 72 print(p.x, p.y, p.norm1())
-186 73 b = Box(3)
-187 74 b.items.append(Item(2))
-188 75 b.items.append(Item(5, 0.25))
-189 76 print(b.size, len(b.items), b.items[1], b.opened)
-190 77 s = Shelf(3)
-191 78 print(s.total, s.boxes[2].size)
-192 79 print(Derived(4).twice())
-193 80 c = Cursor()
-194 81 c.move(3)
-195 82 print(c.move(4))
+74 33 class Box:
+81 34 def __init__(self, size: int) -> None:
+96 40 class Shelf:
+103 41 def __init__(self, n: int) -> None:
+105 42 self.boxes: list[Box] = []
+106 43 for i in range(n):
+107 44 self.boxes.append(Box(i + 1))
+109 45 self.total = n
+124 48 class Base:
+129 49 def __init__(self, tag: int) -> None:
+132 52 def describe(self) -> int:
+132 53 return self.tag * 10
+145 56 class Derived(Base):
+152 57 def twice(self) -> int:
+152 58 return self.describe() * 2
+166 61 class Cursor:
+172 65 def move(self, x: int) -> int:
+174 66 self.x += x
+175 67 return self.x
+189 70 def main() -> None:
+195 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+196 72 print(p.x, p.y, p.norm1())
+197 73 b = Box(3)
+198 74 b.items.append(Item(2))
+199 75 b.items.append(Item(5, 0.25))
+200 76 print(b.size, len(b.items), b.items[1], b.opened)
+201 77 s = Shelf(3)
+202 78 print(s.total, s.boxes[2].size)
+203 79 print(Derived(4).twice())
+204 80 c = Cursor()
+205 81 c.move(3)
+206 82 print(c.move(4))

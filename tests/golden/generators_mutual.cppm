@@ -20,6 +20,7 @@ struct Item;
 
 // L18: class Group:
 struct Group : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::list<Item*> items;
@@ -32,12 +33,14 @@ struct Group : snakehead::Object {
         snakehead::trace(t, this->items);
     }
 };
-const snakehead::Descriptor Group::descriptor{"Group", nullptr, sizeof(Group),
-                                          &snakehead::trace_object<Group>, nullptr, false, "__main__",
+const snakehead::GcType Group::gc_type{sizeof(Group), &snakehead::trace_object<Group>, nullptr, false, 0,
+                                   &Group::descriptor};
+const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Group")};
 
 // L24: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::list<Group*> groups;
@@ -50,8 +53,9 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->groups);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
 Group::Group(snakehead::str name, snakehead::list<Item*> items) : name(name), items(items) {}
@@ -62,6 +66,7 @@ struct walk_group;
 // L13: def pong(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     ping* inner_1 = nullptr;
@@ -71,12 +76,14 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     bool next(snakehead::Int& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor pong::descriptor{"pong", nullptr, sizeof(pong), &snakehead::trace_object<pong>,
-                                         nullptr, true};
+const snakehead::GcType pong::gc_type{sizeof(pong), &snakehead::trace_object<pong>, nullptr, true, 0,
+                                  &pong::descriptor};
+const snakehead::Descriptor pong::descriptor{"pong", nullptr, &pong::gc_type};
 
 // L8: def ping(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     pong* inner_1 = nullptr;
@@ -117,12 +124,14 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
         snakehead::trace(t, this->inner_1);
     }
 };
-const snakehead::Descriptor ping::descriptor{"ping", nullptr, sizeof(ping), &snakehead::trace_object<ping>,
-                                         nullptr, true};
+const snakehead::GcType ping::gc_type{sizeof(ping), &snakehead::trace_object<ping>, nullptr, true, 0,
+                                  &ping::descriptor};
+const snakehead::Descriptor ping::descriptor{"ping", nullptr, &ping::gc_type};
 
 // L40: def walk_item(it: Item, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Item* it = nullptr;
     snakehead::Int depth;
@@ -136,12 +145,14 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     bool next(snakehead::str& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, sizeof(walk_item),
-                                              &snakehead::trace_object<walk_item>, nullptr, true};
+const snakehead::GcType walk_item::gc_type{sizeof(walk_item), &snakehead::trace_object<walk_item>, nullptr,
+                                       true, 0, &walk_item::descriptor};
+const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, &walk_item::gc_type};
 
 // L30: def walk_group(g: Group, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Group* g = nullptr;
     snakehead::Int depth;
@@ -258,8 +269,9 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
         snakehead::trace(t, this->tstate_2);
     }
 };
-const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, sizeof(walk_group),
-                                               &snakehead::trace_object<walk_group>, nullptr, true};
+const snakehead::GcType walk_group::gc_type{sizeof(walk_group), &snakehead::trace_object<walk_group>,
+                                        nullptr, true, 0, &walk_group::descriptor};
+const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_group::gc_type};
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: a fault leaves it so.

@@ -17,6 +17,7 @@ export namespace totals {
 
 // L5: class Tally:
 struct Tally : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int added = 0;
@@ -39,8 +40,9 @@ struct Tally : snakehead::Object {
         snakehead::trace(t, this->added);
     }
 };
-const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, sizeof(Tally),
-                                          &snakehead::trace_object<Tally>, nullptr, false, "totals",
+const snakehead::GcType Tally::gc_type{sizeof(Tally), &snakehead::trace_object<Tally>, nullptr, false, 0,
+                                   &Tally::descriptor};
+const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
                                           snakehead::type_id("totals", "Tally")};
 
 }  // namespace totals

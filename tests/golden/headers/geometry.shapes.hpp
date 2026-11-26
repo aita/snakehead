@@ -14,6 +14,7 @@ namespace geometry::shapes {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     ::geometry::vec::Vec at;
@@ -44,6 +45,7 @@ struct Shape : snakehead::Object {
 
 // L17: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double side;
 

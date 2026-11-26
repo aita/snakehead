@@ -23,6 +23,7 @@ export namespace zoo {
 
 // L20: class Circle(Shape):
 struct Circle : ::geometry::shapes::Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double radius;
 
@@ -41,15 +42,18 @@ struct Circle : ::geometry::shapes::Shape {
         snakehead::trace(t, this->radius);
     }
 };
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    ::geometry::shapes::Shape::gc_type.finalize, false, 0,
+                                    &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
-                                           sizeof(Circle), &snakehead::trace_object<Circle>,
-                                           ::geometry::shapes::Shape::descriptor.finalize, false,
-                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           &Circle::gc_type, "__main__",
+                                           snakehead::type_id("__main__", "Circle"), 1,
                                            snakehead::ancestors<::geometry::shapes::Shape>};
 
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<::inventory::Stock*> stocks;
     snakehead::Int c;
@@ -110,8 +114,9 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
-                                            &snakehead::trace_object<guarded>, nullptr, true};
+const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>, nullptr, true,
+                                     0, &guarded::descriptor};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type};
 
 // L29: @realtime
 // L30: def capped(n: int) -> int:

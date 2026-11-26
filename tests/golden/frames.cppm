@@ -20,6 +20,7 @@ export namespace frames {
 // L9: @dataclass
 // L10: class Vec:
 struct Vec : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double x;
     double y;
@@ -35,12 +36,14 @@ struct Vec : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, sizeof(Vec), &snakehead::trace_object<Vec>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Vec::gc_type{sizeof(Vec), &snakehead::trace_object<Vec>, nullptr, false, 0,
+                                 &Vec::descriptor};
+const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Vec")};
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double w;
 
@@ -54,12 +57,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->w);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     using Shape::Shape;
@@ -72,10 +77,11 @@ struct Circle : Shape {
         Shape::trace_fields(t);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L31: def scale(v: Vec, k: float) -> None:
 void scale(Vec* v, double k)

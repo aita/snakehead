@@ -19,18 +19,21 @@ export namespace comprehensions {
 
 // L8: class Bad(Exception):
 struct Bad : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descriptor, sizeof(Bad),
-                                        &snakehead::trace_object<Bad>, nullptr, false, "__main__",
-                                        snakehead::type_id("__main__", "Bad"), 2,
+const snakehead::GcType Bad::gc_type{sizeof(Bad), &snakehead::trace_object<Bad>, nullptr, false, 0,
+                                 &Bad::descriptor};
+const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descriptor, &Bad::gc_type,
+                                        "__main__", snakehead::type_id("__main__", "Bad"), 2,
                                         snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L12: @dataclass
 // L13: class P:
 struct P : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
 
@@ -41,11 +44,14 @@ struct P : snakehead::Object {
         snakehead::trace(t, this->x);
     }
 };
-const snakehead::Descriptor P::descriptor{"P", nullptr, sizeof(P), &snakehead::trace_object<P>, nullptr,
-                                      false, "__main__", snakehead::type_id("__main__", "P")};
+const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
+                               &P::descriptor};
+const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+                                      snakehead::type_id("__main__", "P")};
 
 // L34: class Box:
 struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
 
@@ -89,13 +95,15 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->xs);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+                                 &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Box")};
 
 // L28: def gen(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -184,8 +192,9 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
         snakehead::trace(t, this->y_31_18_it_1);
     }
 };
-const snakehead::Descriptor gen::descriptor{"gen", nullptr, sizeof(gen), &snakehead::trace_object<gen>,
-                                        nullptr, true};
+const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
+                                 &gen::descriptor};
+const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type};
 
 // L17: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x)

@@ -87,6 +87,7 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L11: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -100,12 +101,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L19: class Circle(Shape):
 struct Circle : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double r;
 
@@ -120,13 +123,15 @@ struct Circle : Shape {
         snakehead::trace(t, this->r);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L28: class Square(Shape):
 struct Square : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double side;
 
@@ -141,13 +146,15 @@ struct Square : Shape {
         snakehead::trace(t, this->side);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Square"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L37: class Cube(Square):
 struct Cube : Square {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth;
 
@@ -159,13 +166,15 @@ struct Cube : Square {
         snakehead::trace(t, this->depth);
     }
 };
-const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, sizeof(Cube),
-                                         &snakehead::trace_object<Cube>, Square::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Cube"), 2,
+const snakehead::GcType Cube::gc_type{sizeof(Cube), &snakehead::trace_object<Cube>,
+                                  Square::gc_type.finalize, false, 0, &Cube::descriptor};
+const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Cube"), 2,
                                          snakehead::ancestors<Shape, Square>};
 
 // L43: class Holder:
 struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Shape> item;
 
@@ -176,8 +185,9 @@ struct Holder : snakehead::Object {
         snakehead::trace(t, this->item);
     }
 };
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
-                                           &snakehead::trace_object<Holder>, nullptr, false, "__main__",
+const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr, false, 0,
+                                    &Holder::descriptor};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Holder")};
 
 // L48: @dataclass(frozen=True)
@@ -195,6 +205,7 @@ struct Point {
 
 // L59: class Movie(TypedDict):
 struct Movie : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str title;
     snakehead::KeyOrder<1> keys_;
@@ -207,13 +218,15 @@ struct Movie : snakehead::Object {
         snakehead::trace(t, this->title);
     }
 };
-const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, sizeof(Movie),
-                                          &snakehead::trace_object<Movie>, nullptr, false, "__main__",
+const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr, false, 0,
+                                   &Movie::descriptor};
+const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Movie")};
 
 // L63: @dataclass
 // L64: class Unit:
 struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
     snakehead::str name;
@@ -237,13 +250,15 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
+                                  &Unit::descriptor};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Unit")};
 
 // L69: @dataclass
 // L70: class Tank(Unit):
 struct Tank : Unit {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int armor;
 
@@ -269,9 +284,10 @@ struct Tank : Unit {
         snakehead::trace(t, this->armor);
     }
 };
-const snakehead::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, sizeof(Tank),
-                                         &snakehead::trace_object<Tank>, Unit::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Tank"), 1,
+const snakehead::GcType Tank::gc_type{sizeof(Tank), &snakehead::trace_object<Tank>, Unit::gc_type.finalize,
+                                  false, 0, &Tank::descriptor};
+const snakehead::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, &Tank::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Tank"), 1,
                                          snakehead::ancestors<Unit>};
 
 // L74: def structural() -> None:

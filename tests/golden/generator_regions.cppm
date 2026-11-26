@@ -20,6 +20,7 @@ snakehead::Int check(snakehead::Int x);
 
 // L10: class Stop(Exception):
 struct Stop : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
@@ -30,24 +31,28 @@ struct Stop : snakehead::Exception {
         snakehead::trace(t, this->code);
     }
 };
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Stop"), 2,
+const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
+                                  &Stop::descriptor};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L16: class Other(Exception):
 struct Other : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::descriptor, sizeof(Other),
-                                          &snakehead::trace_object<Other>, nullptr, false, "__main__",
-                                          snakehead::type_id("__main__", "Other"), 2,
+const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>, nullptr, false, 0,
+                                   &Other::descriptor};
+const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::descriptor, &Other::gc_type,
+                                          "__main__", snakehead::type_id("__main__", "Other"), 2,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L20: class Scope:
 struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     bool swallow;
@@ -74,13 +79,15 @@ struct Scope : snakehead::Object {
         snakehead::trace(t, this->swallow);
     }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
+                                   &Scope::descriptor};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Scope")};
 
 // L41: def nested(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -215,12 +222,14 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         snakehead::trace(t, this->held_2);
     }
 };
-const snakehead::Descriptor nested::descriptor{"nested", nullptr, sizeof(nested),
-                                           &snakehead::trace_object<nested>, nullptr, true};
+const snakehead::GcType nested::gc_type{sizeof(nested), &snakehead::trace_object<nested>, nullptr, true, 0,
+                                    &nested::descriptor};
+const snakehead::Descriptor nested::descriptor{"nested", nullptr, &nested::gc_type};
 
 // L54: def nested_except(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct nested_except final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -373,13 +382,16 @@ struct nested_except final : snakehead::Generator<snakehead::Int, snakehead::Non
         snakehead::trace(t, this->tstate_3);
     }
 };
-const snakehead::Descriptor nested_except::descriptor{"nested_except", nullptr, sizeof(nested_except),
-                                                  &snakehead::trace_object<nested_except>, nullptr,
-                                                  true};
+const snakehead::GcType nested_except::gc_type{sizeof(nested_except),
+                                           &snakehead::trace_object<nested_except>, nullptr, true, 0,
+                                           &nested_except::descriptor};
+const snakehead::Descriptor nested_except::descriptor{"nested_except", nullptr,
+                                                  &nested_except::gc_type};
 
 // L70: def scoped(xs: list[int], swallow: bool) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     bool swallow;
@@ -501,12 +513,14 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         snakehead::trace(t, this->tstate_2);
     }
 };
-const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, sizeof(scoped),
-                                           &snakehead::trace_object<scoped>, nullptr, true};
+const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr, true, 0,
+                                    &scoped::descriptor};
+const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type};
 
 // L80: def in_clauses(x: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct in_clauses final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     Stop* e = nullptr;
@@ -644,12 +658,14 @@ struct in_clauses final : snakehead::Generator<snakehead::str, snakehead::NoneTy
         snakehead::trace(t, this->tstate_2);
     }
 };
-const snakehead::Descriptor in_clauses::descriptor{"in_clauses", nullptr, sizeof(in_clauses),
-                                               &snakehead::trace_object<in_clauses>, nullptr, true};
+const snakehead::GcType in_clauses::gc_type{sizeof(in_clauses), &snakehead::trace_object<in_clauses>,
+                                        nullptr, true, 0, &in_clauses::descriptor};
+const snakehead::Descriptor in_clauses::descriptor{"in_clauses", nullptr, &in_clauses::gc_type};
 
 // L94: def raising_finally(x: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct raising_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int check_1;
@@ -734,14 +750,16 @@ struct raising_finally final : snakehead::Generator<snakehead::Int, snakehead::N
         snakehead::trace(t, this->held_1);
     }
 };
+const snakehead::GcType raising_finally::gc_type{sizeof(raising_finally),
+                                             &snakehead::trace_object<raising_finally>, nullptr, true,
+                                             0, &raising_finally::descriptor};
 const snakehead::Descriptor raising_finally::descriptor{"raising_finally", nullptr,
-                                                    sizeof(raising_finally),
-                                                    &snakehead::trace_object<raising_finally>, nullptr,
-                                                    true};
+                                                    &raising_finally::gc_type};
 
 // L102: def broad() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct broad final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::BaseException* e = nullptr;
     int tstate_1 = 0;
@@ -815,12 +833,14 @@ struct broad final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor broad::descriptor{"broad", nullptr, sizeof(broad),
-                                          &snakehead::trace_object<broad>, nullptr, true};
+const snakehead::GcType broad::gc_type{sizeof(broad), &snakehead::trace_object<broad>, nullptr, true, 0,
+                                   &broad::descriptor};
+const snakehead::Descriptor broad::descriptor{"broad", nullptr, &broad::gc_type};
 
 // L112: def jumps(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -938,12 +958,14 @@ struct jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor jumps::descriptor{"jumps", nullptr, sizeof(jumps),
-                                          &snakehead::trace_object<jumps>, nullptr, true};
+const snakehead::GcType jumps::gc_type{sizeof(jumps), &snakehead::trace_object<jumps>, nullptr, true, 0,
+                                   &jumps::descriptor};
+const snakehead::Descriptor jumps::descriptor{"jumps", nullptr, &jumps::gc_type};
 
 // L127: def clause_jumps(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct clause_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -1056,12 +1078,14 @@ struct clause_jumps final : snakehead::Generator<snakehead::Int, snakehead::None
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor clause_jumps::descriptor{"clause_jumps", nullptr, sizeof(clause_jumps),
-                                                 &snakehead::trace_object<clause_jumps>, nullptr, true};
+const snakehead::GcType clause_jumps::gc_type{sizeof(clause_jumps), &snakehead::trace_object<clause_jumps>,
+                                          nullptr, true, 0, &clause_jumps::descriptor};
+const snakehead::Descriptor clause_jumps::descriptor{"clause_jumps", nullptr, &clause_jumps::gc_type};
 
 // L145: def with_jumps(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct with_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
@@ -1158,12 +1182,14 @@ struct with_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor with_jumps::descriptor{"with_jumps", nullptr, sizeof(with_jumps),
-                                               &snakehead::trace_object<with_jumps>, nullptr, true};
+const snakehead::GcType with_jumps::gc_type{sizeof(with_jumps), &snakehead::trace_object<with_jumps>,
+                                        nullptr, true, 0, &with_jumps::descriptor};
+const snakehead::Descriptor with_jumps::descriptor{"with_jumps", nullptr, &with_jumps::gc_type};
 
 // L154: def inner(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     int tstate_1 = 0;
@@ -1247,12 +1273,14 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, sizeof(inner),
-                                          &snakehead::trace_object<inner>, nullptr, true};
+const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr, true, 0,
+                                   &inner::descriptor};
+const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type};
 
 // L163: def outer() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int a;
     snakehead::Int b;
@@ -1382,12 +1410,14 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->tstate_3);
     }
 };
-const snakehead::Descriptor outer::descriptor{"outer", nullptr, sizeof(outer),
-                                          &snakehead::trace_object<outer>, nullptr, true};
+const snakehead::GcType outer::gc_type{sizeof(outer), &snakehead::trace_object<outer>, nullptr, true, 0,
+                                   &outer::descriptor};
+const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type};
 
 // L175: def drain() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct drain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int total;
     snakehead::Int v;
@@ -1469,12 +1499,14 @@ struct drain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->returning);
     }
 };
-const snakehead::Descriptor drain::descriptor{"drain", nullptr, sizeof(drain),
-                                          &snakehead::trace_object<drain>, nullptr, true};
+const snakehead::GcType drain::gc_type{sizeof(drain), &snakehead::trace_object<drain>, nullptr, true, 0,
+                                   &drain::descriptor};
+const snakehead::Descriptor drain::descriptor{"drain", nullptr, &drain::gc_type};
 
 // L188: def deep() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct deep final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int c;
     outer* outer_1 = nullptr;
@@ -1533,8 +1565,9 @@ struct deep final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
         snakehead::trace(t, this->tstate_1);
     }
 };
-const snakehead::Descriptor deep::descriptor{"deep", nullptr, sizeof(deep), &snakehead::trace_object<deep>,
-                                         nullptr, true};
+const snakehead::GcType deep::gc_type{sizeof(deep), &snakehead::trace_object<deep>, nullptr, true, 0,
+                                  &deep::descriptor};
+const snakehead::Descriptor deep::descriptor{"deep", nullptr, &deep::gc_type};
 
 // L35: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x)

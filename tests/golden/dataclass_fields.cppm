@@ -88,6 +88,7 @@ inline bool key_equal(Kind a, Kind b) { return a == b; }
 // L14: @dataclass
 // L15: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     Kind kind;
@@ -120,13 +121,15 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->weight);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
 // L26: @dataclass
 // L27: class Inventory:
 struct Inventory : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
     snakehead::str owner;
@@ -192,13 +195,15 @@ struct Inventory : snakehead::Object {
         snakehead::trace(t, this->version);
     }
 };
-const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, sizeof(Inventory),
-                                              &snakehead::trace_object<Inventory>, nullptr, false,
-                                              "__main__", snakehead::type_id("__main__", "Inventory")};
+const snakehead::GcType Inventory::gc_type{sizeof(Inventory), &snakehead::trace_object<Inventory>, nullptr,
+                                       false, 0, &Inventory::descriptor};
+const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, &Inventory::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Inventory")};
 
 // L50: @dataclass(kw_only=True)
 // L51: class Options:
 struct Options : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int width;
     snakehead::Int height;
@@ -225,13 +230,15 @@ struct Options : snakehead::Object {
         snakehead::trace(t, this->title);
     }
 };
-const snakehead::Descriptor Options::descriptor{"Options", nullptr, sizeof(Options),
-                                            &snakehead::trace_object<Options>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Options")};
+const snakehead::GcType Options::gc_type{sizeof(Options), &snakehead::trace_object<Options>, nullptr, false,
+                                     0, &Options::descriptor};
+const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Options")};
 
 // L57: @dataclass
 // L58: class Window:
 struct Window : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int x;
@@ -261,13 +268,15 @@ struct Window : snakehead::Object {
         snakehead::trace(t, this->visible);
     }
 };
-const snakehead::Descriptor Window::descriptor{"Window", nullptr, sizeof(Window),
-                                           &snakehead::trace_object<Window>, nullptr, false, "__main__",
+const snakehead::GcType Window::gc_type{sizeof(Window), &snakehead::trace_object<Window>, nullptr, false, 0,
+                                    &Window::descriptor};
+const snakehead::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Window")};
 
 // L66: @dataclass
 // L67: class Account:
 struct Account : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str owner;
     snakehead::Int cents;
@@ -307,13 +316,15 @@ struct Account : snakehead::Object {
         snakehead::trace(t, this->secret);
     }
 };
-const snakehead::Descriptor Account::descriptor{"Account", nullptr, sizeof(Account),
-                                            &snakehead::trace_object<Account>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Account")};
+const snakehead::GcType Account::gc_type{sizeof(Account), &snakehead::trace_object<Account>, nullptr, false,
+                                     0, &Account::descriptor};
+const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Account")};
 
 // L78: @dataclass
 // L79: class Size:
 struct Size : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr double SCALE = 2.0;
     snakehead::Int w;
@@ -338,8 +349,9 @@ struct Size : snakehead::Object {
         snakehead::trace(t, this->unit);
     }
 };
-const snakehead::Descriptor Size::descriptor{"Size", nullptr, sizeof(Size), &snakehead::trace_object<Size>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Size::gc_type{sizeof(Size), &snakehead::trace_object<Size>, nullptr, false, 0,
+                                  &Size::descriptor};
+const snakehead::Descriptor Size::descriptor{"Size", nullptr, &Size::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Size")};
 
 // L89: @dataclass(frozen=True)
@@ -369,6 +381,7 @@ struct Point {
 // L96: @dataclass
 // L97: class Rgb:
 struct Rgb : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int r;
     snakehead::Int g;
@@ -386,8 +399,9 @@ struct Rgb : snakehead::Object {
         snakehead::trace(t, this->b);
     }
 };
-const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, sizeof(Rgb), &snakehead::trace_object<Rgb>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Rgb::gc_type{sizeof(Rgb), &snakehead::trace_object<Rgb>, nullptr, false, 0,
+                                 &Rgb::descriptor};
+const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, &Rgb::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Rgb")};
 
 // L103: @dataclass(frozen=True)

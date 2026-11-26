@@ -16,6 +16,7 @@ export namespace host {
 
 // A node the engine updates every frame.
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     virtual void update(double dt) { (void)dt; }
@@ -35,7 +36,8 @@ std::string first_fault() noexcept;
 
 }  // namespace host
 
-const snakehead::Descriptor host::Node::descriptor{"Node", nullptr, sizeof(host::Node)};
+const snakehead::GcType host::Node::gc_type = snakehead::heap_type<host::Node>();
+const snakehead::Descriptor host::Node::descriptor{"Node", nullptr, &host::Node::gc_type};
 
 namespace host {
 

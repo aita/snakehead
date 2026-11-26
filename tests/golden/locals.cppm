@@ -24,6 +24,7 @@ export namespace locals {
 
 // L11: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
     snakehead::member<Node> next = nullptr;
@@ -36,8 +37,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->next);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
 // L17: def sign(x: int) -> str:

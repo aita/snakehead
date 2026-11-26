@@ -1,67 +1,67 @@
 snakehead-sourcemap 1
 file raising_values.cppm raising_values.py
 18 8 class Stop(Exception):
-22 9 def __init__(self, why: str) -> None:
-35 14 class Retry(Exception):
-46 54 class Gate:
-50 55 def __init__(self, limit: int) -> None:
-53 58 def pass_(self, x: int) -> int:
-55 59 if x > self.limit:
-57 60 raise Stop("over the limit")
-60 61 return x
-73 18 def check_positive(x: int) -> int:
-75 19 if x <= 0:
-77 20 raise Stop("not positive: " + str(x))
-80 21 return x * 2
-84 24 def apply(f: Callable[[int], int], x: int) -> int:
-87 25 return f(x) + 1
-94 28 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-96 29 out: list[int] = []
-97 30 for f in fs:
-98 31 try:
-101 32 out.append(f(x))
-107 34 print("stopped:", e.why)
-108 35 out.append(-1)
-111 36 return out
-115 39 def run(action: Callable[[], None]) -> str:
-118 40 try:
-120 41 action()
-123 42 return "ok"
-126 44 return "retry"
-128 40 try:
-132 47 def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
-134 48 for x in xs:
-135 49 if test(x):
-136 50 return x
-140 51 raise Stop("none matched")
-145 72 def capped(x: int) -> int:
-149 73 if x > limit:
-151 74 raise Stop("too big")
-154 75 return x
-164 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-171 80 def flaky() -> None:
-175 82 attempts += 1
-176 83 if attempts < 2:
-178 84 raise Retry()
-190 93 print(first_of([1, 5, 9], lambda x: x > 4))
-197 94 print(first_of(["a", "b"], lambda s: s == "z"))
-204 64 def main() -> None:
-208 65 print(apply(check_positive, 3))
-212 66 try:
-215 67 print(apply(check_positive, -1))
-221 69 print("caught", e.why)
-223 70 limit = 10
-224 72 def capped(x: int) -> int:
-226 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-230 77 print(apply_all([check_positive, capped], -5))
-232 78 attempts = 0
-233 80 def flaky() -> None:
-235 85 print(run(flaky), run(flaky), attempts)
-238 86 g = Gate(5)
-239 87 check = g.pass_
-241 88 print(check(4), apply(g.pass_, 5))
-248 89 try:
-250 90 check(6)
-255 92 print("gate:", e.why)
-258 93 print(first_of([1, 5, 9], lambda x: x > 4))
-265 94 print(first_of(["a", "b"], lambda s: s == "z"))
+23 9 def __init__(self, why: str) -> None:
+37 14 class Retry(Exception):
+50 54 class Gate:
+55 55 def __init__(self, limit: int) -> None:
+58 58 def pass_(self, x: int) -> int:
+60 59 if x > self.limit:
+62 60 raise Stop("over the limit")
+65 61 return x
+79 18 def check_positive(x: int) -> int:
+81 19 if x <= 0:
+83 20 raise Stop("not positive: " + str(x))
+86 21 return x * 2
+90 24 def apply(f: Callable[[int], int], x: int) -> int:
+93 25 return f(x) + 1
+100 28 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
+102 29 out: list[int] = []
+103 30 for f in fs:
+104 31 try:
+107 32 out.append(f(x))
+113 34 print("stopped:", e.why)
+114 35 out.append(-1)
+117 36 return out
+121 39 def run(action: Callable[[], None]) -> str:
+124 40 try:
+126 41 action()
+129 42 return "ok"
+132 44 return "retry"
+134 40 try:
+138 47 def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
+140 48 for x in xs:
+141 49 if test(x):
+142 50 return x
+146 51 raise Stop("none matched")
+151 72 def capped(x: int) -> int:
+155 73 if x > limit:
+157 74 raise Stop("too big")
+160 75 return x
+170 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+177 80 def flaky() -> None:
+181 82 attempts += 1
+182 83 if attempts < 2:
+184 84 raise Retry()
+196 93 print(first_of([1, 5, 9], lambda x: x > 4))
+203 94 print(first_of(["a", "b"], lambda s: s == "z"))
+210 64 def main() -> None:
+214 65 print(apply(check_positive, 3))
+218 66 try:
+221 67 print(apply(check_positive, -1))
+227 69 print("caught", e.why)
+229 70 limit = 10
+230 72 def capped(x: int) -> int:
+232 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+236 77 print(apply_all([check_positive, capped], -5))
+238 78 attempts = 0
+239 80 def flaky() -> None:
+241 85 print(run(flaky), run(flaky), attempts)
+244 86 g = Gate(5)
+245 87 check = g.pass_
+247 88 print(check(4), apply(g.pass_, 5))
+254 89 try:
+256 90 check(6)
+261 92 print("gate:", e.why)
+264 93 print(first_of([1, 5, 9], lambda x: x > 4))
+271 94 print(first_of(["a", "b"], lambda s: s == "z"))

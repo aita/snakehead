@@ -21,6 +21,7 @@ export namespace any_features {
 // L11: @dataclass
 // L12: class Event:
 struct Event : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str kind;
     snakehead::Any payload;
@@ -33,12 +34,14 @@ struct Event : snakehead::Object {
         snakehead::trace(t, this->payload);
     }
 };
-const snakehead::Descriptor Event::descriptor{"Event", nullptr, sizeof(Event),
-                                          &snakehead::trace_object<Event>, nullptr, false, "__main__",
+const snakehead::GcType Event::gc_type{sizeof(Event), &snakehead::trace_object<Event>, nullptr, false, 0,
+                                   &Event::descriptor};
+const snakehead::Descriptor Event::descriptor{"Event", nullptr, &Event::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Event")};
 
 // L17: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
     snakehead::Any data;
@@ -66,13 +69,15 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->data);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
 // L61: class Holder[T]:
 template <class T>
 struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     T v;
 
@@ -86,15 +91,17 @@ struct Holder : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
+template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
+                                                          &snakehead::trace_object<Holder<T>>, nullptr,
+                                                          false, 0, &Holder<T>::descriptor};
 template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-                                                                 sizeof(Holder<T>),
-                                                                 &snakehead::trace_object<Holder<T>>,
-                                                                 nullptr, false, "__main__",
+                                                                 &Holder<T>::gc_type, "__main__",
                                                                  snakehead::type_id("__main__", "Holder")};
 
 // L51: def values() -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     values() {}
@@ -144,8 +151,9 @@ struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
         snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     }
 };
-const snakehead::Descriptor values::descriptor{"values", nullptr, sizeof(values),
-                                           &snakehead::trace_object<values>, nullptr, true};
+const snakehead::GcType values::gc_type{sizeof(values), &snakehead::trace_object<values>, nullptr, true, 0,
+                                    &values::descriptor};
+const snakehead::Descriptor values::descriptor{"values", nullptr, &values::gc_type};
 
 // L31: def kind_of(v: Any = None) -> str:
 snakehead::str kind_of(snakehead::Any v = snakehead::Any())

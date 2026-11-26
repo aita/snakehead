@@ -19,6 +19,7 @@ export namespace generator_fault_inside {
 
 // L8: class Scope:
 struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -43,13 +44,15 @@ struct Scope : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, sizeof(Scope),
-                                          &snakehead::trace_object<Scope>, nullptr, false, "__main__",
+const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
+                                   &Scope::descriptor};
+const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Scope")};
 
 // L21: def inner(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
@@ -178,12 +181,14 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         snakehead::trace(t, this->held_3);
     }
 };
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, sizeof(inner),
-                                          &snakehead::trace_object<inner>, nullptr, true};
+const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr, true, 0,
+                                   &inner::descriptor};
+const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type};
 
 // L33: def middle(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
@@ -303,8 +308,9 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         snakehead::trace(t, this->tstate_3);
     }
 };
-const snakehead::Descriptor middle::descriptor{"middle", nullptr, sizeof(middle),
-                                           &snakehead::trace_object<middle>, nullptr, true};
+const snakehead::GcType middle::gc_type{sizeof(middle), &snakehead::trace_object<middle>, nullptr, true, 0,
+                                    &middle::descriptor};
+const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_type};
 
 // L42: def main() -> None:
 void main()

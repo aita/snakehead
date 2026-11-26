@@ -1,70 +1,70 @@
 snakehead-sourcemap 1
 file generator_nested.cppm generator_nested.py
 23 11 def each(extra: int) -> Iterator[int]:
-49 12 for x in xs:
-55 13 yield x * k + offset + extra
-86 21 def walk() -> Iterator[str]:
-103 23 for x in xs:
-109 24 yield f"{label} {x}"
-126 26 print("walk closed")
-139 22 try:
-171 37 def count(n: int) -> Iterator[int]:
-187 38 for i in range(n):
-189 39 yield start + i
-216 48 def inner() -> Iterator[str]:
-234 49 for n in names:
-240 50 yield prefix + n
-269 61 def avg() -> Generator[float, float, None]:
-286 62 total = 0.0
-287 63 n = 0
-288 64 while True:
-290 65 x = yield total / n * scale if n > 0 else 0.0
-300 66 total += x
-301 67 n += 1
-325 11 def each(extra: int) -> Iterator[int]:
-343 8 def scaled(xs: list[int], k: int) -> list[int]:
-345 9 offset = k * 100
-346 11 def each(extra: int) -> Iterator[int]:
-347 15 return [y for y in each(1)]
-366 21 def walk() -> Iterator[str]:
-379 18 def first_two(xs: list[str]) -> None:
-381 19 label = "item"
-382 21 def walk() -> Iterator[str]:
-383 28 n = 0
-390 29 for s in walk():
-394 30 print(s)
-395 31 n += 1
-396 32 if n == 2:
-397 33 break
-404 29 for s in walk():
-409 37 def count(n: int) -> Iterator[int]:
-423 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-425 37 def count(n: int) -> Iterator[int]:
-426 41 return count
-430 48 def inner() -> Iterator[str]:
-443 47 def middle() -> None:
-448 48 def inner() -> Iterator[str]:
-452 52 for s in inner():
-456 53 print(s)
+50 12 for x in xs:
+56 13 yield x * k + offset + extra
+88 21 def walk() -> Iterator[str]:
+106 23 for x in xs:
+112 24 yield f"{label} {x}"
+129 26 print("walk closed")
+142 22 try:
+175 37 def count(n: int) -> Iterator[int]:
+192 38 for i in range(n):
+194 39 yield start + i
+222 48 def inner() -> Iterator[str]:
+241 49 for n in names:
+247 50 yield prefix + n
+277 61 def avg() -> Generator[float, float, None]:
+295 62 total = 0.0
+296 63 n = 0
+297 64 while True:
+299 65 x = yield total / n * scale if n > 0 else 0.0
+309 66 total += x
+310 67 n += 1
+335 11 def each(extra: int) -> Iterator[int]:
+353 8 def scaled(xs: list[int], k: int) -> list[int]:
+355 9 offset = k * 100
+356 11 def each(extra: int) -> Iterator[int]:
+357 15 return [y for y in each(1)]
+376 21 def walk() -> Iterator[str]:
+389 18 def first_two(xs: list[str]) -> None:
+391 19 label = "item"
+392 21 def walk() -> Iterator[str]:
+393 28 n = 0
+400 29 for s in walk():
+404 30 print(s)
+405 31 n += 1
+406 32 if n == 2:
+407 33 break
+414 29 for s in walk():
+419 37 def count(n: int) -> Iterator[int]:
+433 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
+435 37 def count(n: int) -> Iterator[int]:
+436 41 return count
+440 48 def inner() -> Iterator[str]:
+453 47 def middle() -> None:
+458 48 def inner() -> Iterator[str]:
 462 52 for s in inner():
-474 44 def outer(names: list[str]) -> None:
-476 45 prefix = ">"
-477 47 def middle() -> None:
-478 55 middle()
-482 61 def avg() -> Generator[float, float, None]:
-496 58 def averages() -> None:
-498 59 scale = 2.0
-499 61 def avg() -> Generator[float, float, None]:
-500 69 g = avg()
-502 70 print(next(g))
-507 71 print(g.send(1.0))
-512 72 print(g.send(3.0))
-519 75 def main() -> None:
-521 76 print(scaled([1, 2, 3], 2))
-522 77 first_two(["a", "b", "c"])
-523 78 c = make_counter(10)
-527 79 for v in c(3):
-531 80 print("count", v)
+466 53 print(s)
+472 52 for s in inner():
+484 44 def outer(names: list[str]) -> None:
+486 45 prefix = ">"
+487 47 def middle() -> None:
+488 55 middle()
+492 61 def avg() -> Generator[float, float, None]:
+506 58 def averages() -> None:
+508 59 scale = 2.0
+509 61 def avg() -> Generator[float, float, None]:
+510 69 g = avg()
+512 70 print(next(g))
+517 71 print(g.send(1.0))
+522 72 print(g.send(3.0))
+529 75 def main() -> None:
+531 76 print(scaled([1, 2, 3], 2))
+532 77 first_two(["a", "b", "c"])
+533 78 c = make_counter(10)
 537 79 for v in c(3):
-539 81 outer(["x", "y"])
-540 82 averages()
+541 80 print("count", v)
+547 79 for v in c(3):
+549 81 outer(["x", "y"])
+550 82 averages()

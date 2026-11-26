@@ -2,16 +2,16 @@ snakehead-sourcemap 1
 file arcade.cppm arcade/__init__.py
 file arcade.board.cppm arcade/board.py
 20 5 class Board:
-25 6 def __init__(self) -> None:
-27 7 self.cells: list[int] = []
-28 8 for _ in range(SIZE * SIZE):
-29 9 self.cells.append(0)
-34 11 def put(self, row: int, col: int, value: int) -> None:
-36 12 self.cells[row * SIZE + col] = value
-40 14 def get(self, row: int, col: int) -> int:
-40 15 return self.cells[row * SIZE + col]
-43 17 def score(self) -> int:
-43 18 return sum(self.cells)
+26 6 def __init__(self) -> None:
+28 7 self.cells: list[int] = []
+29 8 for _ in range(SIZE * SIZE):
+30 9 self.cells.append(0)
+35 11 def put(self, row: int, col: int, value: int) -> None:
+37 12 self.cells[row * SIZE + col] = value
+41 14 def get(self, row: int, col: int) -> int:
+41 15 return self.cells[row * SIZE + col]
+44 17 def score(self) -> int:
+44 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
 87 14 def walk(b: Board, moves: list[Move]) -> int:
 89 15 row = 0

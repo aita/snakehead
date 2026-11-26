@@ -1,103 +1,103 @@
 snakehead-sourcemap 1
 file varargs.cppm varargs.py
 30 63 class Part:
-34 64 def __init__(self, text: str) -> None:
-46 68 class Logger:
-51 69 def __init__(self, prefix: str, *tags: str) -> None:
-68 106 class Base:
-72 107 def area(self, *, scale: int = 1) -> int:
-72 108 return scale
-81 111 class Child(Base):
-85 112 def area(self, *, scale: int = 1) -> int:
-85 113 return 10 * scale
-99 81 def squares(*ns: int) -> Iterator[int]:
-116 82 for n in ns:
-122 83 yield n * n
-150 76 def numbers(self, *ns: int) -> Iterator[str]:
-168 77 for n in ns:
-174 78 yield f"{self.prefix}{n}"
-204 73 def log(self, *parts: Part, level: int = 0) -> None:
-207 74 print(self.prefix, self.tags, level, [p.text for p in parts])
-217 76 def numbers(self, *ns: int) -> Iterator[str]:
-223 11 def total(*xs: int) -> int:
-225 12 t = 0
-226 13 for x in xs:
-227 14 t += x
-229 15 return t
-233 18 def describe(label: str, *values: float, sep: str = ", ", scale: float = 1.0) -> str:
-237 19 return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
-245 22 def show(*args: str) -> None:
-247 23 print(len(args), args, repr(args), f"{args}", str(args))
-249 24 if args:
-250 25 print("first", args[0], "last", args[-1], "has b", "b" in args, "not z", "z" not in args)
-253 27 print("no args")
-258 30 def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
-260 31 return max(lo, min(x, hi))
-264 34 def window(*, width: int, height: int = 2) -> int:
-266 35 return width * height
-270 38 def stats(*xs: int) -> tuple[int, int, int]:
-272 39 return (sum(xs), min(xs), max(xs))
-276 42 def rest(*xs: int) -> tuple[int, ...]:
-278 43 return xs[1:]
-282 46 def every_other(*xs: str) -> tuple[str, ...]:
-284 47 return xs[::2]
-288 50 def forward(*xs: int) -> int:
-290 52 return total(*xs) + total(0, *xs, 100)
-294 55 def counts(*words: str) -> list[str]:
-296 56 return [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
-305 59 def pick(xs: tuple[int, ...], i: int) -> int:
-307 60 return xs[i]
-311 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
-313 87 best = first
-314 88 for m in more:
-315 89 if m > best:
-316 90 best = m
-319 91 return best
-323 94 def count_all[T](*items: T) -> int:
-325 95 return len(items)
-329 98 def point(x: int, y: int, z: int = 0) -> str:
-331 99 return f"({x}, {y}, {z})"
-335 102 def head_tail(first: int, *others: int) -> str:
-337 103 return f"{first} then {others}"
-341 116 def order(tag: str) -> int:
-343 117 print("  evaluated", tag)
-344 118 return len(tag)
-348 124 def add(*xs: int, extra: int = 0) -> int:
-352 125 return base + sum(xs) + extra
-362 121 def nested() -> None:
-364 122 base = 100
-365 124 def add(*xs: int, extra: int = 0) -> int:
-367 127 print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
-375 130 def main() -> None:
-378 131 print(total(), total(1), total(1, 2, 3))
-380 132 nums = [4, 5, 6]
-381 133 print(total(*nums), total(1, *nums), total(*nums, 1), total(*nums, *nums))
-385 134 pair = (7, 8)
-386 135 print(total(*pair), total(*(1, 2, 3)))
-389 136 print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
-393 137 show()
-394 138 show("a")
-395 139 show("a", "b", "c")
-396 140 print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
-398 141 print(window(width=3), window(height=5, width=2))
-399 142 print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
-403 143 print(forward(1, 2), forward())
-405 144 print(counts("b", "a", "b", "c", "b"))
-406 145 print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
-408 146 t: tuple[int, ...] = (10, 20, 30)
-410 147 print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
-419 148 lg = Logger("[x]", "net", "io")
-420 149 lg.log(Part("hello"), Part("world"), level=2)
-421 150 lg.log()
-423 151 print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
-444 152 print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
-447 153 print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
-449 154 nested()
-450 155 xy = (3, 4)
-451 156 xyz = (1, 2, 3)
-454 157 print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
-457 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
-462 159 shapes: list[Base] = [Base(), Child()]
-464 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-474 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
-479 163 print(pick((1, 2), 2))
+35 64 def __init__(self, text: str) -> None:
+48 68 class Logger:
+54 69 def __init__(self, prefix: str, *tags: str) -> None:
+72 106 class Base:
+77 107 def area(self, *, scale: int = 1) -> int:
+77 108 return scale
+87 111 class Child(Base):
+92 112 def area(self, *, scale: int = 1) -> int:
+92 113 return 10 * scale
+107 81 def squares(*ns: int) -> Iterator[int]:
+125 82 for n in ns:
+131 83 yield n * n
+160 76 def numbers(self, *ns: int) -> Iterator[str]:
+179 77 for n in ns:
+185 78 yield f"{self.prefix}{n}"
+216 73 def log(self, *parts: Part, level: int = 0) -> None:
+219 74 print(self.prefix, self.tags, level, [p.text for p in parts])
+229 76 def numbers(self, *ns: int) -> Iterator[str]:
+235 11 def total(*xs: int) -> int:
+237 12 t = 0
+238 13 for x in xs:
+239 14 t += x
+241 15 return t
+245 18 def describe(label: str, *values: float, sep: str = ", ", scale: float = 1.0) -> str:
+249 19 return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
+257 22 def show(*args: str) -> None:
+259 23 print(len(args), args, repr(args), f"{args}", str(args))
+261 24 if args:
+262 25 print("first", args[0], "last", args[-1], "has b", "b" in args, "not z", "z" not in args)
+265 27 print("no args")
+270 30 def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
+272 31 return max(lo, min(x, hi))
+276 34 def window(*, width: int, height: int = 2) -> int:
+278 35 return width * height
+282 38 def stats(*xs: int) -> tuple[int, int, int]:
+284 39 return (sum(xs), min(xs), max(xs))
+288 42 def rest(*xs: int) -> tuple[int, ...]:
+290 43 return xs[1:]
+294 46 def every_other(*xs: str) -> tuple[str, ...]:
+296 47 return xs[::2]
+300 50 def forward(*xs: int) -> int:
+302 52 return total(*xs) + total(0, *xs, 100)
+306 55 def counts(*words: str) -> list[str]:
+308 56 return [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
+317 59 def pick(xs: tuple[int, ...], i: int) -> int:
+319 60 return xs[i]
+323 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
+325 87 best = first
+326 88 for m in more:
+327 89 if m > best:
+328 90 best = m
+331 91 return best
+335 94 def count_all[T](*items: T) -> int:
+337 95 return len(items)
+341 98 def point(x: int, y: int, z: int = 0) -> str:
+343 99 return f"({x}, {y}, {z})"
+347 102 def head_tail(first: int, *others: int) -> str:
+349 103 return f"{first} then {others}"
+353 116 def order(tag: str) -> int:
+355 117 print("  evaluated", tag)
+356 118 return len(tag)
+360 124 def add(*xs: int, extra: int = 0) -> int:
+364 125 return base + sum(xs) + extra
+374 121 def nested() -> None:
+376 122 base = 100
+377 124 def add(*xs: int, extra: int = 0) -> int:
+379 127 print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
+387 130 def main() -> None:
+390 131 print(total(), total(1), total(1, 2, 3))
+392 132 nums = [4, 5, 6]
+393 133 print(total(*nums), total(1, *nums), total(*nums, 1), total(*nums, *nums))
+397 134 pair = (7, 8)
+398 135 print(total(*pair), total(*(1, 2, 3)))
+401 136 print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
+405 137 show()
+406 138 show("a")
+407 139 show("a", "b", "c")
+408 140 print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
+410 141 print(window(width=3), window(height=5, width=2))
+411 142 print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
+415 143 print(forward(1, 2), forward())
+417 144 print(counts("b", "a", "b", "c", "b"))
+418 145 print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
+420 146 t: tuple[int, ...] = (10, 20, 30)
+422 147 print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
+431 148 lg = Logger("[x]", "net", "io")
+432 149 lg.log(Part("hello"), Part("world"), level=2)
+433 150 lg.log()
+435 151 print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
+456 152 print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
+459 153 print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
+461 154 nested()
+462 155 xy = (3, 4)
+463 156 xyz = (1, 2, 3)
+466 157 print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
+469 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
+474 159 shapes: list[Base] = [Base(), Child()]
+476 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
+486 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
+491 163 print(pick((1, 2), 2))

@@ -82,6 +82,7 @@ struct Adopt {};
 
 template <class T>
 struct ListObject : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type> items;
     void trace_fields(Tracer& t) const
@@ -93,7 +94,9 @@ struct ListObject : Object {
 };
 
 template <class T>
-const Descriptor ListObject<T>::descriptor{"list", nullptr, sizeof(ListObject<T>), &trace_object<ListObject<T>>};
+const GcType ListObject<T>::gc_type = heap_type<ListObject<T>>();
+template <class T>
+const Descriptor ListObject<T>::descriptor{"list", nullptr, &ListObject<T>::gc_type};
 
 template <class T>
 class list {

@@ -150,13 +150,15 @@ constexpr std::int64_t LIMIT = 5;
 
 // L25: class StockError(Exception):
 struct StockError : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
+const snakehead::GcType StockError::gc_type{sizeof(StockError), &snakehead::trace_object<StockError>,
+                                        nullptr, false, 0, &StockError::descriptor};
 const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
-                                               &snakehead::Exception::descriptor, sizeof(StockError),
-                                               &snakehead::trace_object<StockError>, nullptr, false,
+                                               &snakehead::Exception::descriptor, &StockError::gc_type,
                                                "inventory",
                                                snakehead::type_id("inventory", "StockError"), 2,
                                                snakehead::ancestors<snakehead::BaseException,
@@ -164,6 +166,7 @@ const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
 
 // L29: class Stock:
 struct Stock : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Kind kind;
     snakehead::Int count;
@@ -188,13 +191,15 @@ struct Stock : snakehead::Object {
         snakehead::trace(t, this->count);
     }
 };
-const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, sizeof(Stock),
-                                          &snakehead::trace_object<Stock>, nullptr, false, "inventory",
+const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr, false, 0,
+                                   &Stock::descriptor};
+const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type, "inventory",
                                           snakehead::type_id("inventory", "Stock")};
 
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
@@ -240,13 +245,15 @@ struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         snakehead::trace(t, this->s_it_1);
     }
 };
-const snakehead::Descriptor counts::descriptor{"counts", nullptr, sizeof(counts),
-                                           &snakehead::trace_object<counts>, nullptr, true};
+const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr, true, 0,
+                                    &counts::descriptor};
+const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type};
 
 // L46: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A yield inside try/finally: the finally runs when a loop in another module leaves early.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
@@ -324,8 +331,9 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, sizeof(guarded),
-                                            &snakehead::trace_object<guarded>, nullptr, true};
+const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>, nullptr, true,
+                                     0, &guarded::descriptor};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type};
 
 // L55: def pick[T](xs: list[T], i: int) -> T:
 template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)

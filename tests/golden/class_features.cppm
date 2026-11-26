@@ -21,6 +21,7 @@ export namespace class_features {
 // L8: @dataclass
 // L9: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::list<snakehead::str> tags;
@@ -63,13 +64,15 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->qty);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
 // L20: @dataclass
 // L21: class Bag:
 struct Bag : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Item*> items;
     snakehead::dict<snakehead::str, snakehead::Int> counts;
@@ -96,12 +99,14 @@ struct Bag : snakehead::Object {
         snakehead::trace(t, this->owner);
     }
 };
-const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, sizeof(Bag), &snakehead::trace_object<Bag>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
+                                 &Bag::descriptor};
+const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Bag")};
 
 // L27: class Key:
 struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int a;
     snakehead::str b;
@@ -126,8 +131,9 @@ struct Key : snakehead::Object {
         snakehead::trace(t, this->b);
     }
 };
-const snakehead::Descriptor Key::descriptor{"Key", nullptr, sizeof(Key), &snakehead::trace_object<Key>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Key::gc_type{sizeof(Key), &snakehead::trace_object<Key>, nullptr, false, 0,
+                                 &Key::descriptor};
+const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Key")};
 inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
@@ -135,6 +141,7 @@ inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 // L41: @dataclass
 // L42: class Point:
 struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
@@ -159,8 +166,9 @@ struct Point : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
+                                   &Point::descriptor};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Point")};
 inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }

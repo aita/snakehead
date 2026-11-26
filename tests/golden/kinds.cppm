@@ -19,6 +19,7 @@ export namespace kinds {
 
 // L13: class Cat(Animal):
 struct Cat : ::creatures::Animal {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int lives;
 
@@ -33,14 +34,15 @@ struct Cat : ::creatures::Animal {
         snakehead::trace(t, this->lives);
     }
 };
-const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descriptor, sizeof(Cat),
-                                        &snakehead::trace_object<Cat>,
-                                        ::creatures::Animal::descriptor.finalize, false, "__main__",
-                                        snakehead::type_id("__main__", "Cat"), 1,
+const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
+                                 ::creatures::Animal::gc_type.finalize, false, 0, &Cat::descriptor};
+const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descriptor, &Cat::gc_type,
+                                        "__main__", snakehead::type_id("__main__", "Cat"), 1,
                                         snakehead::ancestors<::creatures::Animal>};
 
 // L22: class Lion(Cat):
 struct Lion : Cat {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     bool mane = true;
 
@@ -52,14 +54,16 @@ struct Lion : Cat {
         snakehead::trace(t, this->mane);
     }
 };
-const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, sizeof(Lion),
-                                         &snakehead::trace_object<Lion>, Cat::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Lion"), 2,
+const snakehead::GcType Lion::gc_type{sizeof(Lion), &snakehead::trace_object<Lion>, Cat::gc_type.finalize,
+                                  false, 0, &Lion::descriptor};
+const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Lion"), 2,
                                          snakehead::ancestors<::creatures::Animal, Cat>};
 
 // L53: @dataclass
 // L54: class Medal(Badge):
 struct Medal : ::creatures::Badge {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str metal;
 
@@ -90,9 +94,10 @@ struct Medal : ::creatures::Badge {
         snakehead::trace(t, this->metal);
     }
 };
-const snakehead::Descriptor Medal::descriptor{"Medal", &::creatures::Badge::descriptor, sizeof(Medal),
-                                          &snakehead::trace_object<Medal>,
-                                          ::creatures::Badge::descriptor.finalize, false,
+const snakehead::GcType Medal::gc_type{sizeof(Medal), &snakehead::trace_object<Medal>,
+                                   ::creatures::Badge::gc_type.finalize, false, 0,
+                                   &Medal::descriptor};
+const snakehead::Descriptor Medal::descriptor{"Medal", &::creatures::Badge::descriptor, &Medal::gc_type,
                                           "__main__", snakehead::type_id("__main__", "Medal"), 2,
                                           snakehead::ancestors<::creatures::Tag, ::creatures::Badge>};
 

@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file fixed_u64.cppm fixed_u64.py
 43 12 class Counter:
-72 17 def total(c: Counter) -> int:
-74 18 return c.hits + c.misses
-78 21 def bump(c: Counter, n: int) -> None:
-81 22 c.hits = u64(c.hits + n)
-89 25 def main() -> None:
-92 26 c = Counter(u64(5))
-93 27 bump(c, 10)
-95 28 c.misses = u64(2**40)
-100 29 print(c.hits, c.misses, total(c), c)
-101 30 big = u64(9223372036854775807)
-102 31 print(big, big - 1)
-103 32 w = wrap_u64(12345)
-104 33 print(w, w * 2)
-105 34 xs: list[u64] = [u64(1), u64(2)]
-106 35 xs.append(u64(3))
-107 36 print(xs[0] + xs[2], len(xs))
-108 37 n = -3
-110 38 print(u64(n))
+74 17 def total(c: Counter) -> int:
+76 18 return c.hits + c.misses
+80 21 def bump(c: Counter, n: int) -> None:
+83 22 c.hits = u64(c.hits + n)
+91 25 def main() -> None:
+94 26 c = Counter(u64(5))
+95 27 bump(c, 10)
+97 28 c.misses = u64(2**40)
+102 29 print(c.hits, c.misses, total(c), c)
+103 30 big = u64(9223372036854775807)
+104 31 print(big, big - 1)
+105 32 w = wrap_u64(12345)
+106 33 print(w, w * 2)
+107 34 xs: list[u64] = [u64(1), u64(2)]
+108 35 xs.append(u64(3))
+109 36 print(xs[0] + xs[2], len(xs))
+110 37 n = -3
+112 38 print(u64(n))

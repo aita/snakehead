@@ -22,6 +22,7 @@ export namespace sequences {
 // L9: @dataclass
 // L10: class Unit:
 struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::Int hp;
@@ -36,8 +37,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->speed);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
+                                  &Unit::descriptor};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Unit")};
 
 // L16: def score(u: Unit) -> int:

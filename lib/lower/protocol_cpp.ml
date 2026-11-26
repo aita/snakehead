@@ -46,7 +46,7 @@ let lower_protocol src (p : cls) : C.decl list =
               body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fsrc = None; prefix = "" } in
   let base_init = if p.fields = [] then [] else [ (name, C.Id (String.concat ", " (List.map (fun f -> "obj->" ^ fname f) p.fields))) ] in
   let wmembers =
-    [ C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
+    [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
                 body = []; fsrc = None; prefix = "explicit " } ]
     @ List.concat_map (fun me -> [ C.MBlank; forward me ]) p.methods
@@ -55,8 +55,10 @@ let lower_protocol src (p : cls) : C.decl list =
                   body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fsrc = None; prefix = "" } ] in
   let wrap = C.DStruct ([ Printf.sprintf "a T that conforms to %s, stored as a %s (type erasure): its functions call the object's" p.cname p.cname ],
                         "template <class T> " ^ wrapper ^ " final", Some name, wmembers, None) in
-  let desc = C.DText (Printf.sprintf "template <class T> const snakehead::Descriptor %s<T>::descriptor{\"%s\", nullptr, sizeof(%s<T>), &snakehead::trace_object<%s<T>>};"
-                        wrapper p.cname wrapper wrapper) in
+  let gc_type = C.DText (Printf.sprintf "template <class T> const snakehead::GcType %s<T>::gc_type{sizeof(%s<T>), &snakehead::trace_object<%s<T>>, nullptr, false, 0, &%s<T>::descriptor};"
+                           wrapper wrapper wrapper wrapper) in
+  let desc = C.DText (Printf.sprintf "template <class T> const snakehead::Descriptor %s<T>::descriptor{\"%s\", nullptr, &%s<T>::gc_type};"
+                        wrapper p.cname wrapper) in
   (* the concept *)
   let k = ref 0 in
   let req_params = ref [] in
@@ -71,4 +73,4 @@ let lower_protocol src (p : cls) : C.decl list =
   let concept =
     C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = requires(%s) { %s };"
                p.cname (concept_name p) (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses)) in
-  [ iface; C.DBlank; wrap; desc; C.DBlank; concept ]
+  [ iface; C.DBlank; wrap; gc_type; desc; C.DBlank; concept ]

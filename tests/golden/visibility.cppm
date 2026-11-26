@@ -26,6 +26,7 @@ constexpr std::int64_t OFFSET_ = 7;
 
 // L9: class _Helper:
 struct Helper_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int base;
 
@@ -39,9 +40,10 @@ struct Helper_ : snakehead::Object {
         snakehead::trace(t, this->base);
     }
 };
-const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, sizeof(Helper_),
-                                            &snakehead::trace_object<Helper_>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "_Helper")};
+const snakehead::GcType Helper_::gc_type{sizeof(Helper_), &snakehead::trace_object<Helper_>, nullptr, false,
+                                     0, &Helper_::descriptor};
+const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "_Helper")};
 
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x)

@@ -611,50 +611,67 @@ struct Object : snakehead::gc::Object {};
 // The tracer a trace function marks with, and the functions a descriptor names: a trace
 // function, which the collector calls, and a finalizer.
 using Tracer = snakehead::gc::Tracer;
+using GcType = snakehead::gc::Type;   // what the collector knows of a type (a heap class's gc_type)
 using TraceFn = snakehead::gc::TraceFn;
 using FinalizeFn = void (*)(Object*) noexcept;
 
-// One per heap type: the collector's part (snakehead::gc::Type: size, trace, finalize, rescan, id),
-// which is what an object's header points to, and snakehead's runtime type information (C++ RTTI
-// is off, SPEC.md 6), which the collector does not read: the type's names, and its ancestors as
-// a display, so that a subtype test is two comparisons (is_subtype). The finalizer takes a
-// snakehead::Object: the collector's calls it through the descriptor.
+// snakehead's runtime type information about a type (C++ RTTI is off, SPEC.md 6): its names, its
+// id, and its ancestors as a display, so that a subtype test is two comparisons (is_subtype).
+// The collector does not read it: a heap type's descriptor sits behind its snakehead::gc::Type's
+// extension pointer, which is what makes the type visible to script code (an object of a type
+// whose extension pointer is null is one script code never receives). The two are linked both
+// ways: a heap class has `static const snakehead::GcType gc_type` (size, trace, finalizer, rescan;
+// extension: &descriptor), which an object's header points to, and `static const
+// snakehead::Descriptor descriptor` (type: &gc_type), which isinstance(), type(x) and an Any's tag
+// use. The descriptors of what is no heap object (int, None, a value struct) have no type. The
+// type id is the descriptor's: snakehead leaves the GcType's own id at 0.
 //
-// Built from the fields in this order (generated code writes them positionally); those after
-// `rescan` have defaults, so a descriptor of a root type may leave them out (its module then
-// reads as unknown and its id as 0). A type with a base must give its depth and display:
-// snakehead::describe<T, Ancestors...> does for a host class, the compiler for a generated one.
-struct Descriptor : snakehead::gc::Type {
+// An aggregate, built from the fields in this order (generated code writes them positionally);
+// those after `base` have defaults, so a descriptor of a root type may leave them out (its
+// module then reads as unknown and its id as 0). A type with a base must give its depth and
+// display: snakehead::describe<T, Ancestors...> does for a host class, the compiler for a generated
+// one.
+struct Descriptor {
     const char* name;   // as an uncaught exception of it is reported ("inventory.StockError")
     const Descriptor* base;
-    FinalizeFn finalize = nullptr;   // frees what it owns outside the heap (a host class's)
+    const snakehead::gc::Type* type = nullptr;   // the collector's type of its objects (null: no heap type)
     const char* module = nullptr;   // __module__: "__main__", "inventory", "builtins"
+    std::uint64_t id = 0;           // type_id(module, __name__): a protocol table's key
     std::uint32_t depth = 0;        // the number of its ancestors (0: a root)
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const MemberTable* members = nullptr;   // reserved for reflection (null: none yet)
     bool is_enum = false;   // an Enum class's (printed <enum 'Color'>, as CPython prints it)
-
-    // id: type_id(module, __name__), the collector's Type::id
-    constexpr Descriptor(const char* name_, const Descriptor* base_, std::size_t size_, TraceFn trace_ = nullptr,
-                         FinalizeFn finalize_ = nullptr, bool rescan_ = false, const char* module_ = nullptr,
-                         std::uint64_t id_ = 0, std::uint32_t depth_ = 0, const Descriptor* const* display_ = nullptr,
-                         const MemberTable* members_ = nullptr, bool is_enum_ = false)
-        : snakehead::gc::Type{size_, trace_, finalize_ != nullptr ? &finalize_object : nullptr, rescan_, id_}, name(name_),
-          base(base_), finalize(finalize_), module(module_), depth(depth_), display(display_), members(members_),
-          is_enum(is_enum_)
-    {
-    }
-
-    // The collector's finalizer of a type with one: the descriptor's.
-    static void finalize_object(snakehead::gc::Object* o) noexcept
-    {
-        static_cast<const Descriptor*>(o->type)->finalize(static_cast<Object*>(o));
-    }
 };
 
-// The descriptor of an object (every heap type's type is a Descriptor).
-SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o) { return static_cast<const Descriptor*>(o->type); }
+namespace detail {
+// An object reached script code whose type script code cannot see (its snakehead::gc::Type's
+// extension pointer is null: an engine type no binding exposes), or whose descriptor names
+// another type: stops the program (debug builds check it in descriptor_of).
+[[noreturn]] SNAKEHEAD_COLD void unseen_type(const snakehead::gc::Type* t);
+}  // namespace detail
+
+// The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
+// object (isinstance(), type(x), boxing into Any, a fault's message) goes through it, so it is
+// where debug builds check that script code may see the object.
+SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
+{
+    const snakehead::gc::Type* t = o->type;
+    const auto* d = static_cast<const Descriptor*>(t->extension);
+#if defined(SNAKEHEAD_DEBUG)
+    if (d == nullptr || d->type != t) [[unlikely]]
+        detail::unseen_type(t);
+#endif
+    return d;
+}
+
+// The collector's finalizer of a type whose objects own something outside the heap: F, which
+// takes a snakehead::Object (a host class's finalize). snakehead::heap_type<T, F> names it.
+template <FinalizeFn F>
+void finalize_with(snakehead::gc::Object* o) noexcept
+{
+    F(static_cast<Object*>(o));
+}
 
 // The display of a type whose ancestors are A..., root first: what a descriptor's `display`
 // points to (snakehead::ancestors<Base, Mid>).
@@ -686,8 +703,8 @@ constexpr const char* type_short_name(const Descriptor* d)
             n = p + 1;
     return n;
 }
-// of an object's type, as its header holds it (`type` in a generated method)
-inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t)); }
+// of an object's type, as its header holds it (`type` in a generated method): its descriptor's
+inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t->extension)); }
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
 // deriving from it calls for its base (whose own constructor would run __post_init__ too early).
 struct fields_init_t {
@@ -730,7 +747,7 @@ inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(v
 template <class T>
 SNAKEHEAD_INLINE Object* typed_cell(void* p)
 {
-    const snakehead::gc::Type* d = &T::descriptor;
+    const snakehead::gc::Type* d = &T::gc_type;
     char* at = static_cast<char*>(p) + object_offset<T>;
     std::memcpy(at, &d, sizeof d);
     return reinterpret_cast<Object*>(at);
@@ -743,7 +760,7 @@ template <class T, class... Args>
 SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
 {
     const snakehead::gc::Type* outer = snakehead::gc::constructing();
-    snakehead::gc::set_constructing(&T::descriptor);
+    snakehead::gc::set_constructing(&T::gc_type);
     T* o = ::new (p) T(std::forward<Args>(args)...);
     snakehead::gc::set_constructing(outer);
     return o;
@@ -858,6 +875,27 @@ void finalize_object(Object* o) noexcept
     static_cast<T*>(o)->~T();
 }
 
+// A heap class's type for the collector (its `gc_type`): its size, its trace function when it
+// declares trace_fields (which snakehead stubgen generates), so that neither can be forgotten, its
+// finalizer F (null: none), whether it is rescanned, and its descriptor as the extension
+// pointer, which makes it visible to script code. A constant: no initialization order between
+// translation units. With describe(), which makes the descriptor:
+//   const snakehead::GcType game::Node::gc_type = snakehead::heap_type<game::Node>();
+//   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node", "game");
+//   const snakehead::GcType game::Sprite::gc_type = snakehead::heap_type<game::Sprite, &game::Sprite::finalize>();
+//   const snakehead::Descriptor game::Sprite::descriptor = snakehead::describe<game::Sprite, game::Node>("Sprite", "game");
+template <class T, FinalizeFn F = nullptr>
+constexpr GcType heap_type(bool rescan = false)
+{
+    TraceFn trace = nullptr;
+    if constexpr (requires(const T& x, Tracer& t) { x.trace_fields(t); })
+        trace = &trace_object<T>;
+    snakehead::gc::FinalizeFn finalize = nullptr;
+    if constexpr (F != nullptr)
+        finalize = &finalize_with<F>;
+    return GcType{sizeof(T), trace, finalize, rescan, 0, &T::descriptor};
+}
+
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
 // it lives, in the host's own memory (never inside a heap object: use member<T> there). It is
 // one of the collector's roots (snakehead::gc::Root).
@@ -927,6 +965,7 @@ namespace detail {
 // marks it and traces the elements, so it needs no trace function, and the collector frees it
 // when its owner grew out of it or died. Its bytes follow this header.
 struct Buffer : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 inline constexpr std::size_t buffer_header = 16;
@@ -1135,6 +1174,7 @@ struct FnObject : Object {
 
 template <class F, class R, class... A>
 struct FnImpl final : FnObject<R, A...> {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
     explicit FnImpl(F callable) : f(callable) {}
@@ -1144,20 +1184,24 @@ struct FnImpl final : FnObject<R, A...> {
 
 // outside the class: FnImpl is complete only after its definition (MSVC insists)
 template <class F, class R, class... A>
-const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, sizeof(FnImpl<F, R, A...>),
-                                                &trace_object<FnImpl<F, R, A...>>};
+const GcType FnImpl<F, R, A...>::gc_type = heap_type<FnImpl<F, R, A...>>();
+template <class F, class R, class... A>
+const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, &FnImpl<F, R, A...>::gc_type};
 
 // A local variable a closure shares with its function (one that a closure assigns, by
 // `nonlocal`, or reads after it changes): a heap cell, made once per call, that both refer to.
 template <class T>
 struct Cell final : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     T value{};
     void trace_fields(Tracer& t) const { trace(t, value); }
 };
 
 template <class T>
-const Descriptor Cell<T>::descriptor{"cell", nullptr, sizeof(Cell<T>), &trace_object<Cell<T>>};
+const GcType Cell<T>::gc_type = heap_type<Cell<T>>();
+template <class T>
+const Descriptor Cell<T>::descriptor{"cell", nullptr, &Cell<T>::gc_type};
 
 // obj.method as a value: the object, read when the value is made, and the method, called
 // through its pointer (virtually, as Python looks it up on the object). A frozen value
@@ -1294,8 +1338,7 @@ inline const char* type_name(const Object* o) { return type_short_name(type_of(o
 template <class T>
 const Descriptor* value_type(const char* name, const char* module, bool enum_ = false)
 {
-    static const Descriptor d{name, nullptr, sizeof(T), nullptr, nullptr, false, module, type_id(module, name),
-                              0, nullptr, nullptr, enum_};
+    static const Descriptor d{name, nullptr, nullptr, module, type_id(module, name), 0, nullptr, nullptr, enum_};
     return &d;
 }
 
@@ -1539,20 +1582,14 @@ void trace_base(const B* self, Tracer& t)
         self->B::trace_fields(t);
 }
 
-// A host class's descriptor: its size, its trace function when it declares trace_fields
-// (which snakehead stubgen generates), so that neither can be forgotten, and its runtime type
-// information: its Python module (the stub's module, as scripts import it), its id, and its
-// ancestors, root first, given as C++ types, from which its base, depth and display follow at
-// compile time (a constant: no initialization order between translation units).
-//   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node", "game");
-//   const snakehead::Descriptor game::Sprite::descriptor = snakehead::describe<game::Sprite, game::Node>("Sprite", "game");
+// A host class's descriptor: its collector's type (T::gc_type, snakehead::heap_type<T>) and its
+// runtime type information: its Python module (the stub's module, as scripts import it), its
+// id, and its ancestors, root first, given as C++ types, from which its base, depth and display
+// follow at compile time (a constant: no initialization order between translation units).
 template <class T, class... Ancestors>
-constexpr Descriptor describe(const char* name, const char* module = nullptr, FinalizeFn finalize = nullptr)
+constexpr Descriptor describe(const char* name, const char* module = nullptr)
 {
     static_assert((std::is_base_of_v<Ancestors, T> && ...), "describe<T, Ancestors...>: T must derive from each ancestor");
-    TraceFn trace = nullptr;
-    if constexpr (requires(const T& x, Tracer& t) { x.trace_fields(t); })
-        trace = &trace_object<T>;
     const Descriptor* base = nullptr;
     std::uint32_t depth = 0;
     const Descriptor* const* display = nullptr;
@@ -1561,13 +1598,13 @@ constexpr Descriptor describe(const char* name, const char* module = nullptr, Fi
         depth = sizeof...(Ancestors);
         display = ancestors<Ancestors...>;
     }
-    return Descriptor{name, base, sizeof(T), trace, finalize, false, module, type_id(module != nullptr ? module : "", name),
-                      depth, display};
+    return Descriptor{name, base, &T::gc_type, module, type_id(module != nullptr ? module : "", name), depth, display};
 }
 
 // -- user exceptions ---------------------------------------------------------------------
 
 struct BaseException : Object {
+    static const GcType gc_type;
     static const Descriptor descriptor;
     // where it was first raised, for the report if it is never caught: the return address
     // of raise() (on WebAssembly, the generated function and wasm offset instead)
@@ -1579,6 +1616,7 @@ struct BaseException : Object {
 };
 
 struct Exception : BaseException {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 
@@ -1586,11 +1624,13 @@ struct Exception : BaseException {
 // runs the generator's finally clauses and __exit__ calls, and only `except BaseException`
 // catches it.
 struct GeneratorExit : BaseException {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 
 // next(g) and g.send(v) of a generator that has finished.
 struct StopIteration : Exception {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 
@@ -1598,9 +1638,11 @@ struct StopIteration : Exception {
 // decision D6), and when it was cancelled. Offered to scripts by the support package
 // (`from snakehead import TaskFailed`); the host raises them through Awaitable::error.
 struct TaskFailed : Exception {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 struct TaskCancelled : Exception {
+    static const GcType gc_type;
     static const Descriptor descriptor;
 };
 

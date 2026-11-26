@@ -34,6 +34,7 @@ struct add_closure_10_4 {
 // L7: def counter(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Cell<snakehead::Int>* total = nullptr;
@@ -79,8 +80,9 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->i);
     }
 };
-const snakehead::Descriptor counter::descriptor{"counter", nullptr, sizeof(counter),
-                                            &snakehead::trace_object<counter>, nullptr, true};
+const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>, nullptr, true,
+                                     0, &counter::descriptor};
+const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc_type};
 
 // L21: lambda:
 struct lambda_closure_21_30 {
@@ -96,6 +98,7 @@ struct lambda_closure_21_30 {
 // L19: def watcher() -> Iterator[Callable[[], int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct watcher final : snakehead::Generator<snakehead::fn<snakehead::Int()>, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Cell<snakehead::Int>* seen = nullptr;
     snakehead::fn<snakehead::Int()> peek;
@@ -145,8 +148,9 @@ struct watcher final : snakehead::Generator<snakehead::fn<snakehead::Int()>, sna
         snakehead::trace(t, this->peek);
     }
 };
-const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, sizeof(watcher),
-                                            &snakehead::trace_object<watcher>, nullptr, true};
+const snakehead::GcType watcher::gc_type{sizeof(watcher), &snakehead::trace_object<watcher>, nullptr, true,
+                                     0, &watcher::descriptor};
+const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc_type};
 
 // L28: def main() -> None:
 void main()

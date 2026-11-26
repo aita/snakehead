@@ -353,6 +353,7 @@ constexpr State START = State::IDLE;
 // L71: @dataclass
 // L72: class Order:
 struct Order : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int target;
     Mode mode;
@@ -371,8 +372,9 @@ struct Order : snakehead::Object {
         snakehead::trace(t, this->mode);
     }
 };
-const snakehead::Descriptor Order::descriptor{"Order", nullptr, sizeof(Order),
-                                          &snakehead::trace_object<Order>, nullptr, false, "__main__",
+const snakehead::GcType Order::gc_type{sizeof(Order), &snakehead::trace_object<Order>, nullptr, false, 0,
+                                   &Order::descriptor};
+const snakehead::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Order")};
 
 // L77: @dataclass(frozen=True)
@@ -390,6 +392,7 @@ struct Tile {
 
 // L83: class Unit:
 struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     State state_ = START;
@@ -414,8 +417,9 @@ struct Unit : snakehead::Object {
         snakehead::trace(t, this->hp);
     }
 };
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, sizeof(Unit), &snakehead::trace_object<Unit>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
+                                  &Unit::descriptor};
+const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Unit")};
 
 // L60: def weight(n: int) -> int:

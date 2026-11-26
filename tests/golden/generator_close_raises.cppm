@@ -15,29 +15,34 @@ export namespace generator_close_raises {
 
 // L7: class Oops(Exception):
 struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, sizeof(Oops),
-                                         &snakehead::trace_object<Oops>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Oops"), 2,
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
+                                  &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L11: class Stop(Exception):
 struct Stop : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, sizeof(Stop),
-                                         &snakehead::trace_object<Stop>, nullptr, false, "__main__",
-                                         snakehead::type_id("__main__", "Stop"), 2,
+const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
+                                  &Stop::descriptor};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
+                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L15: def fragile() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
@@ -113,8 +118,9 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
         snakehead::trace(t, this->held_1);
     }
 };
-const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, sizeof(fragile),
-                                            &snakehead::trace_object<fragile>, nullptr, true};
+const snakehead::GcType fragile::gc_type{sizeof(fragile), &snakehead::trace_object<fragile>, nullptr, true,
+                                     0, &fragile::descriptor};
+const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type};
 
 // L24: def main() -> None:
 void main()

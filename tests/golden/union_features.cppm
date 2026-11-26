@@ -121,6 +121,7 @@ export namespace union_features {
 
 // L15: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     snakehead::member<Node> next = nullptr;
@@ -165,8 +166,9 @@ struct Node : snakehead::Object {
         snakehead::trace(t, this->value);
     }
 };
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, sizeof(Node), &snakehead::trace_object<Node>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
+                                  &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Node")};
 
 // L103: @dataclass(frozen=True)
@@ -185,6 +187,7 @@ struct Spot {
 
 // L97: class Holder:
 struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<Spot, snakehead::Int> p;
 
@@ -195,8 +198,9 @@ struct Holder : snakehead::Object {
         snakehead::trace(t, this->p);
     }
 };
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, sizeof(Holder),
-                                           &snakehead::trace_object<Holder>, nullptr, false, "__main__",
+const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr, false, 0,
+                                    &Holder::descriptor};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Holder")};
 
 // L37: def show(x: int | str) -> str:

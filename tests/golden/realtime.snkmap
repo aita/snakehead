@@ -6,39 +6,39 @@ file realtime.cppm realtime.py
 30 17 def scaled(self, k: float) -> "Vec":
 30 18 return Vec(self.x * k, self.y * k)
 40 21 class Body:
-46 22 def __init__(self, pos: Vec, vel: Vec) -> None:
-50 28 def step(self, dt: float) -> None:
-52 29 self.pos = self.pos + self.vel.scaled(dt)
-53 30 self.steps += 1
-69 34 def clamp(v: float, lo: float, hi: float) -> float:
-71 35 if v < lo:
-72 36 return lo
-74 37 if v > hi:
-75 38 return hi
-77 39 return v
-82 43 def total(xs: list[int], n: int) -> int:
-84 44 s = 0
-85 45 for i in range(n):
-86 46 s += xs[i]
-88 47 return s
-93 51 def fib(n: int) -> int:
-96 52 if n < 2:
-97 53 return n
-99 54 return fib(n - 1) + fib(n - 2)
-104 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
-106 59 found = 0
-107 60 for k in keys:
-108 61 if k in d:
-109 62 found += d[k]
-112 63 return found
-116 66 def main() -> None:
-119 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-120 68 for _ in range(4):
-121 69 b.step(0.25)
-123 70 print(b.pos.x, b.pos.y, b.steps)
-124 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-125 72 print(fib(20))
-126 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-128 74 xs = [1, 2, 3]
-129 75 print(total(xs, 3))
-130 76 print(total(xs, 4))
+47 22 def __init__(self, pos: Vec, vel: Vec) -> None:
+51 28 def step(self, dt: float) -> None:
+53 29 self.pos = self.pos + self.vel.scaled(dt)
+54 30 self.steps += 1
+71 34 def clamp(v: float, lo: float, hi: float) -> float:
+73 35 if v < lo:
+74 36 return lo
+76 37 if v > hi:
+77 38 return hi
+79 39 return v
+84 43 def total(xs: list[int], n: int) -> int:
+86 44 s = 0
+87 45 for i in range(n):
+88 46 s += xs[i]
+90 47 return s
+95 51 def fib(n: int) -> int:
+98 52 if n < 2:
+99 53 return n
+101 54 return fib(n - 1) + fib(n - 2)
+106 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
+108 59 found = 0
+109 60 for k in keys:
+110 61 if k in d:
+111 62 found += d[k]
+114 63 return found
+118 66 def main() -> None:
+121 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+122 68 for _ in range(4):
+123 69 b.step(0.25)
+125 70 print(b.pos.x, b.pos.y, b.steps)
+126 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+127 72 print(fib(20))
+128 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+130 74 xs = [1, 2, 3]
+131 75 print(total(xs, 3))
+132 76 print(total(xs, 4))

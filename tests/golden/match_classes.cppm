@@ -21,6 +21,7 @@ export namespace match_classes {
 // L8: @dataclass
 // L9: class Shape:
 struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
@@ -31,12 +32,14 @@ struct Shape : snakehead::Object {
         snakehead::trace(t, this->name);
     }
 };
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, sizeof(Shape),
-                                          &snakehead::trace_object<Shape>, nullptr, false, "__main__",
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
+                                   &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shape")};
 
 // L13: class Circle(Shape):
 struct Circle : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double r;
 
@@ -48,14 +51,16 @@ struct Circle : Shape {
         snakehead::trace(t, this->r);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, Shape::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Circle"),
-                                           1, snakehead::ancestors<Shape>};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
+                                    Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::ancestors<Shape>};
 
 // L19: @dataclass
 // L20: class Rect(Shape):
 struct Rect : Shape {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double w;
     double h;
@@ -69,13 +74,15 @@ struct Rect : Shape {
         snakehead::trace(t, this->h);
     }
 };
-const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, sizeof(Rect),
-                                         &snakehead::trace_object<Rect>, Shape::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Rect"), 1,
+const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>, Shape::gc_type.finalize,
+                                  false, 0, &Rect::descriptor};
+const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Rect"), 1,
                                          snakehead::ancestors<Shape>};
 
 // L25: class Square(Rect):
 struct Square : Rect {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     explicit Square(double side) : Rect("square", side, side) {}
@@ -85,13 +92,15 @@ struct Square : Rect {
         Rect::trace_fields(t);
     }
 };
-const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, sizeof(Square),
-                                           &snakehead::trace_object<Square>, Rect::descriptor.finalize,
-                                           false, "__main__", snakehead::type_id("__main__", "Square"),
-                                           2, snakehead::ancestors<Shape, Rect>};
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                    Rect::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
+                                           "__main__", snakehead::type_id("__main__", "Square"), 2,
+                                           snakehead::ancestors<Shape, Rect>};
 
 // L30: class Pair(NamedTuple):
 struct Pair : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int left;
     snakehead::str right;
@@ -104,8 +113,9 @@ struct Pair : snakehead::Object {
         snakehead::trace(t, this->right);
     }
 };
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, sizeof(Pair), &snakehead::trace_object<Pair>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pair>, nullptr, false, 0,
+                                  &Pair::descriptor};
+const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Pair")};
 inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Pair* o) { return {o->left, o->right}; }
 inline std::uint64_t hash_key(const Pair* o) { return snakehead::hash_key(as_tuple_(o)); }

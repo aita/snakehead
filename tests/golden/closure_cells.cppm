@@ -37,6 +37,7 @@ struct lambda_closure_82_43 {
 
 // L78: class Button:
 struct Button : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
     snakehead::Int clicks = 0;
@@ -58,8 +59,9 @@ struct Button : snakehead::Object {
         snakehead::trace(t, this->on_click);
     }
 };
-const snakehead::Descriptor Button::descriptor{"Button", nullptr, sizeof(Button),
-                                           &snakehead::trace_object<Button>, nullptr, false, "__main__",
+const snakehead::GcType Button::gc_type{sizeof(Button), &snakehead::trace_object<Button>, nullptr, false, 0,
+                                    &Button::descriptor};
+const snakehead::Descriptor Button::descriptor{"Button", nullptr, &Button::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Button")};
 
 // L89: @dataclass(frozen=True)
@@ -95,6 +97,7 @@ struct lambda_closure_95_15 {
 
 // L101: class Account:
 struct Account : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str owner;
     snakehead::Int balance = 0;
@@ -114,12 +117,14 @@ struct Account : snakehead::Object {
         snakehead::trace(t, this->balance);
     }
 };
-const snakehead::Descriptor Account::descriptor{"Account", nullptr, sizeof(Account),
-                                            &snakehead::trace_object<Account>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Account")};
+const snakehead::GcType Account::gc_type{sizeof(Account), &snakehead::trace_object<Account>, nullptr, false,
+                                     0, &Account::descriptor};
+const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Account")};
 
 // L111: class Savings(Account):
 struct Savings : Account {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     using Account::Account;
@@ -136,10 +141,10 @@ struct Savings : Account {
         Account::trace_fields(t);
     }
 };
-const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor, sizeof(Savings),
-                                            &snakehead::trace_object<Savings>,
-                                            Account::descriptor.finalize, false, "__main__",
-                                            snakehead::type_id("__main__", "Savings"), 1,
+const snakehead::GcType Savings::gc_type{sizeof(Savings), &snakehead::trace_object<Savings>,
+                                     Account::gc_type.finalize, false, 0, &Savings::descriptor};
+const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
+                                            "__main__", snakehead::type_id("__main__", "Savings"), 1,
                                             snakehead::ancestors<Account>};
 // L82: lambda:
 snakehead::str lambda_closure_82_43::operator()()

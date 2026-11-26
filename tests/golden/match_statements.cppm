@@ -90,6 +90,7 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 // L16: @dataclass
 // L17: class Point:
 struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
@@ -102,13 +103,15 @@ struct Point : snakehead::Object {
         snakehead::trace(t, this->y);
     }
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, sizeof(Point),
-                                          &snakehead::trace_object<Point>, nullptr, false, "__main__",
+const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
+                                   &Point::descriptor};
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Point")};
 
 // L22: @dataclass
 // L23: class Line:
 struct Line : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Point> start;
     snakehead::member<Point> end;
@@ -121,13 +124,15 @@ struct Line : snakehead::Object {
         snakehead::trace(t, this->end);
     }
 };
-const snakehead::Descriptor Line::descriptor{"Line", nullptr, sizeof(Line), &snakehead::trace_object<Line>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Line::gc_type{sizeof(Line), &snakehead::trace_object<Line>, nullptr, false, 0,
+                                  &Line::descriptor};
+const snakehead::Descriptor Line::descriptor{"Line", nullptr, &Line::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Line")};
 
 // L28: @dataclass
 // L29: class Circle:
 struct Circle : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Point> center;
     double r;
@@ -140,12 +145,14 @@ struct Circle : snakehead::Object {
         snakehead::trace(t, this->r);
     }
 };
-const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, sizeof(Circle),
-                                           &snakehead::trace_object<Circle>, nullptr, false, "__main__",
+const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr, false, 0,
+                                    &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Circle")};
 
 // L34: class Box:
 struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int w;
     snakehead::Int h;
@@ -158,8 +165,9 @@ struct Box : snakehead::Object {
         snakehead::trace(t, this->h);
     }
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, sizeof(Box), &snakehead::trace_object<Box>,
-                                        nullptr, false, "__main__",
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+                                 &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Box")};
 
 // L40: def http(status: int) -> str:

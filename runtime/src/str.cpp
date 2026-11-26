@@ -19,8 +19,8 @@
 
 namespace snakehead {
 
-const Descriptor StrObject::descriptor{"str", nullptr, sizeof(StrObject), nullptr, nullptr, false,
-                                       "builtins", type_id("builtins", "str")};
+const GcType StrObject::gc_type = heap_type<StrObject>();
+const Descriptor StrObject::descriptor = describe<StrObject>("str", "builtins");
 
 str type_attr_name(const Descriptor* d) { return str(type_short_name(d)); }
 

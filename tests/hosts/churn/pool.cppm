@@ -13,6 +13,7 @@ export namespace pool {
 // Holds no script-heap fields (so its descriptor has no trace function); its finalizer counts
 // releases.
 struct Resource : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int64_t handle = 0;
     static void finalize(snakehead::Object* o) noexcept;
@@ -38,5 +39,5 @@ std::int64_t released() noexcept { return released_count; }
 
 }  // namespace pool
 
-const snakehead::Descriptor pool::Resource::descriptor{"Resource", nullptr, sizeof(pool::Resource), nullptr,
-                                                   &pool::Resource::finalize};
+const snakehead::GcType pool::Resource::gc_type = snakehead::heap_type<pool::Resource, &pool::Resource::finalize>();
+const snakehead::Descriptor pool::Resource::descriptor{"Resource", nullptr, &pool::Resource::gc_type};

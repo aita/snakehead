@@ -20,6 +20,7 @@ export namespace order {
 
 // L12: class Counter:
 struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n = 0;
 
@@ -35,19 +36,22 @@ struct Counter : snakehead::Object {
         snakehead::trace(t, this->n);
     }
 };
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, sizeof(Counter),
-                                            &snakehead::trace_object<Counter>, nullptr, false,
-                                            "__main__", snakehead::type_id("__main__", "Counter")};
+const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
+                                     0, &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Counter")};
 
 // L21: class Empty(Exception):
 struct Empty : snakehead::Exception {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, sizeof(Empty),
-                                          &snakehead::trace_object<Empty>, nullptr, false, "__main__",
-                                          snakehead::type_id("__main__", "Empty"), 2,
+const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr, false, 0,
+                                   &Empty::descriptor};
+const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, &Empty::gc_type,
+                                          "__main__", snakehead::type_id("__main__", "Empty"), 2,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def trace(label: str, v: int) -> int:

@@ -1,71 +1,71 @@
 snakehead-sourcemap 1
 file mixed.cppm mixed.py
 26 14 class Item:
-57 20 class Node:
-62 21 def __init__(self, value: int) -> None:
-76 64 def evens(n: int) -> Iterator[int]:
-91 65 k = 0
-92 66 while k < n:
-93 67 if k % 2 == 0:
-95 68 yield k * 10
-104 69 k += 1
-122 26 def tick(label: str, n: int) -> int:
-124 27 print("tick", label)
-125 28 return n
-129 31 def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-131 32 return Item(n, weight, tag)
-135 35 def chain(n: int) -> Node:
-137 36 head = Node(0)
-138 37 cur = head
-139 38 for i in range(1, n):
-140 39 nxt = Node(i * i)
-141 40 cur.next = nxt
-142 41 cur = nxt
-144 42 return head
-148 45 def length(node: Node | None) -> int:
-150 46 k = 0
-151 47 while node is not None:
-152 48 k += 1
-153 49 node = node.next
-155 50 return k
-159 53 def minmax(xs: list[int]) -> tuple[int, int]:
-161 54 lo = xs[0]
-162 55 hi = xs[0]
-163 56 for x in xs:
-164 57 if x < lo:
-165 58 lo = x
-167 59 if x > hi:
-168 60 hi = x
-171 61 return lo, hi
-175 72 def main() -> None:
-177 73 a = make(3)
-178 74 b = make(4, tag=9)
-179 75 c = make(5, weight=0.25)
-180 76 print(a, b, c)
-182 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-187 78 print(length(chain(5)), length(None))
-189 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-190 80 print("minmax", lo, hi)
-191 81 for x in [-7, -1, 0, 1, 7]:
-192 82 print(x // 2, x % 3, -x // 3, x % -4)
-196 83 for v in evens(7):
-198 84 print("even", v)
-200 85 y = 2.0
-201 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-202 87 random.seed(7)
-203 88 first = random.random()
-204 89 second = random.random()
-205 90 print(first < 1.0, second < 1.0, first != second)
-206 91 items: list[Item] = []
-207 92 for i in range(LIMIT):
-208 93 if i % 4 == 1:
-209 94 continue
-211 95 items.append(Item(i, float(i) * SCALE))
-212 96 if len(items) > 6:
-213 97 break
-216 98 s = 0.0
-217 99 for it in items:
-218 100 s += it.weight
-220 101 print("items", len(items), s, items[-1])
-221 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-222 103 print("flag", flag, not flag)
+59 20 class Node:
+65 21 def __init__(self, value: int) -> None:
+80 64 def evens(n: int) -> Iterator[int]:
+96 65 k = 0
+97 66 while k < n:
+98 67 if k % 2 == 0:
+100 68 yield k * 10
+109 69 k += 1
+128 26 def tick(label: str, n: int) -> int:
+130 27 print("tick", label)
+131 28 return n
+135 31 def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
+137 32 return Item(n, weight, tag)
+141 35 def chain(n: int) -> Node:
+143 36 head = Node(0)
+144 37 cur = head
+145 38 for i in range(1, n):
+146 39 nxt = Node(i * i)
+147 40 cur.next = nxt
+148 41 cur = nxt
+150 42 return head
+154 45 def length(node: Node | None) -> int:
+156 46 k = 0
+157 47 while node is not None:
+158 48 k += 1
+159 49 node = node.next
+161 50 return k
+165 53 def minmax(xs: list[int]) -> tuple[int, int]:
+167 54 lo = xs[0]
+168 55 hi = xs[0]
+169 56 for x in xs:
+170 57 if x < lo:
+171 58 lo = x
+173 59 if x > hi:
+174 60 hi = x
+177 61 return lo, hi
+181 72 def main() -> None:
+183 73 a = make(3)
+184 74 b = make(4, tag=9)
+185 75 c = make(5, weight=0.25)
+186 76 print(a, b, c)
+188 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+193 78 print(length(chain(5)), length(None))
+195 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+196 80 print("minmax", lo, hi)
+197 81 for x in [-7, -1, 0, 1, 7]:
+198 82 print(x // 2, x % 3, -x // 3, x % -4)
+202 83 for v in evens(7):
+204 84 print("even", v)
+206 85 y = 2.0
+207 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+208 87 random.seed(7)
+209 88 first = random.random()
+210 89 second = random.random()
+211 90 print(first < 1.0, second < 1.0, first != second)
+212 91 items: list[Item] = []
+213 92 for i in range(LIMIT):
+214 93 if i % 4 == 1:
+215 94 continue
+217 95 items.append(Item(i, float(i) * SCALE))
+218 96 if len(items) > 6:
+219 97 break
+222 98 s = 0.0
+223 99 for it in items:
+224 100 s += it.weight
+226 101 print("items", len(items), s, items[-1])
+227 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+228 103 print("flag", flag, not flag)

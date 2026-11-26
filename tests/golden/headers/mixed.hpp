@@ -22,6 +22,7 @@ inline constexpr double SCALE = 0.5;
 // L13: @dataclass
 // L14: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int name_len;
     double weight;
@@ -50,6 +51,7 @@ struct Item : snakehead::Object {
 
 // L20: class Node:
 struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
     snakehead::member<Node> next = nullptr;
@@ -66,6 +68,7 @@ struct Node : snakehead::Object {
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int k;

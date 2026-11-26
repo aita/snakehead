@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file dataclass_inheritance.cppm dataclass_inheritance.py
 19 9 class Named:
-23 10 def describe(self) -> str:
-23 11 return "a thing"
-33 15 class Shape(Named):
-61 19 def __post_init__(self) -> None:
-63 20 print("Shape.__post_init__", self.name)
-67 22 def describe(self) -> str:
-67 23 return self.name + " with " + str(self.sides) + " sides"
-83 27 class Polygon(Shape):
-130 33 class Square(Polygon):
-158 37 def __post_init__(self, scale: float) -> None:
-160 38 print("Square.__post_init__", self.name, scale)
-161 39 self.size = self.size * scale
-162 40 self.sides = 4
-179 44 class Tagged(Shape):
-221 50 class Labeled(Shape):
-261 54 class Plain(Square):
-267 57 def area(self) -> float:
-267 58 return self.size * self.size
-280 61 class Custom(Polygon):
-284 62 def __init__(self, name: str, depth: int) -> None:
-287 66 def describe(self) -> str:
-287 67 return "custom " + self.name
-303 71 class Base:
-328 77 class Derived(Base):
-359 82 class Node:
-385 88 class Leaf(Node):
-415 92 def show(s: Shape) -> None:
-417 93 print(s, s.describe())
-421 96 def main() -> None:
-433 97 s = Shape("blob")
-434 98 p = Polygon("tri")
-435 99 q = Square("sq", 4, "green", 2.0, 3.0)
-436 100 t = Tagged("tag", 1, ["a"], hidden=5)
-437 101 lab = Labeled("lab", label="L")
-438 102 for x in [s, p, q, t, lab]:
-439 103 show(x)
-441 104 pl = Plain("plain", size=2.0)
-443 105 print(pl, pl.area(), pl.describe())
-446 106 c = Custom("cu", 7)
-447 107 print(c, c.depth, c.describe())
-448 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-452 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-456 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-464 111 print(Shape("a", 3) in shapes)
-465 112 root = Node(1)
-466 113 leaf = Leaf(2, root, 0.5)
-467 114 print(leaf, leaf.parent, Leaf(3, leaf))
+24 10 def describe(self) -> str:
+24 11 return "a thing"
+35 15 class Shape(Named):
+64 19 def __post_init__(self) -> None:
+66 20 print("Shape.__post_init__", self.name)
+70 22 def describe(self) -> str:
+70 23 return self.name + " with " + str(self.sides) + " sides"
+87 27 class Polygon(Shape):
+135 33 class Square(Polygon):
+164 37 def __post_init__(self, scale: float) -> None:
+166 38 print("Square.__post_init__", self.name, scale)
+167 39 self.size = self.size * scale
+168 40 self.sides = 4
+185 44 class Tagged(Shape):
+229 50 class Labeled(Shape):
+270 54 class Plain(Square):
+277 57 def area(self) -> float:
+277 58 return self.size * self.size
+291 61 class Custom(Polygon):
+296 62 def __init__(self, name: str, depth: int) -> None:
+299 66 def describe(self) -> str:
+299 67 return "custom " + self.name
+315 71 class Base:
+342 77 class Derived(Base):
+374 82 class Node:
+402 88 class Leaf(Node):
+434 92 def show(s: Shape) -> None:
+436 93 print(s, s.describe())
+440 96 def main() -> None:
+452 97 s = Shape("blob")
+453 98 p = Polygon("tri")
+454 99 q = Square("sq", 4, "green", 2.0, 3.0)
+455 100 t = Tagged("tag", 1, ["a"], hidden=5)
+456 101 lab = Labeled("lab", label="L")
+457 102 for x in [s, p, q, t, lab]:
+458 103 show(x)
+460 104 pl = Plain("plain", size=2.0)
+462 105 print(pl, pl.area(), pl.describe())
+465 106 c = Custom("cu", 7)
+466 107 print(c, c.depth, c.describe())
+467 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+471 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+475 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+483 111 print(Shape("a", 3) in shapes)
+484 112 root = Node(1)
+485 113 leaf = Leaf(2, root, 0.5)
+486 114 print(leaf, leaf.parent, Leaf(3, leaf))

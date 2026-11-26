@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file uncaught.cppm uncaught.py
 16 5 class Shape:
-21 6 def __init__(self, name: str) -> None:
-34 11 class Square(Shape):
-39 12 def __init__(self, size: int) -> None:
-41 14 self.name = "square"
-42 15 self.sides = 4
-43 16 self.size = size
-58 19 class Boom(Exception):
-62 20 def __init__(self, code: int) -> None:
-75 25 def inner(n: int) -> int:
-77 26 if n > 2:
-79 27 raise Boom(n)
-82 28 return n
-86 31 def middle(n: int) -> int:
-89 32 try:
-92 33 return inner(n)
-98 35 print("seen", b.code)
-100 36 raise
-102 32 try:
-108 39 def main() -> None:
-111 40 s = Square(3)
-112 41 print(s.name, s.sides, s.size)
-113 42 try:
-116 43 print(middle(1))
-121 44 print(middle(5))
-127 46 print("cleanup")
-129 42 try:
+22 6 def __init__(self, name: str) -> None:
+36 11 class Square(Shape):
+42 12 def __init__(self, size: int) -> None:
+44 14 self.name = "square"
+45 15 self.sides = 4
+46 16 self.size = size
+62 19 class Boom(Exception):
+67 20 def __init__(self, code: int) -> None:
+81 25 def inner(n: int) -> int:
+83 26 if n > 2:
+85 27 raise Boom(n)
+88 28 return n
+92 31 def middle(n: int) -> int:
+95 32 try:
+98 33 return inner(n)
+104 35 print("seen", b.code)
+106 36 raise
+108 32 try:
+114 39 def main() -> None:
+117 40 s = Square(3)
+118 41 print(s.name, s.sides, s.size)
+119 42 try:
+122 43 print(middle(1))
+127 44 print(middle(5))
+133 46 print("cleanup")
+135 42 try:

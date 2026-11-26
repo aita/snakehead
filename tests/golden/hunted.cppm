@@ -261,6 +261,7 @@ constexpr std::int64_t LOWEST = (-std::int64_t{9223372036854775807} - 1);
 // L23: @dataclass
 // L24: class Item:
 struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
@@ -274,12 +275,14 @@ struct Item : snakehead::Object {
         snakehead::trace(t, this->v);
     }
 };
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, sizeof(Item), &snakehead::trace_object<Item>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
+                                  &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Item")};
 
 // L100: class Perms:
 struct Perms : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Perm p;
     snakehead::list<Perm> all;
@@ -292,13 +295,15 @@ struct Perms : snakehead::Object {
         snakehead::trace(t, this->all);
     }
 };
-const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, sizeof(Perms),
-                                          &snakehead::trace_object<Perms>, nullptr, false, "__main__",
+const snakehead::GcType Perms::gc_type{sizeof(Perms), &snakehead::trace_object<Perms>, nullptr, false, 0,
+                                   &Perms::descriptor};
+const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Perms")};
 
 // L122: @dataclass
 // L123: class Link:
 struct Link : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::member<Link> nxt;
@@ -311,12 +316,14 @@ struct Link : snakehead::Object {
         snakehead::trace(t, this->nxt);
     }
 };
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, sizeof(Link), &snakehead::trace_object<Link>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Link::gc_type{sizeof(Link), &snakehead::trace_object<Link>, nullptr, false, 0,
+                                  &Link::descriptor};
+const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Link")};
 
 // L140: class Shade:
 struct Shade : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L141: def name(self) -> str:
@@ -324,12 +331,14 @@ struct Shade : snakehead::Object {
 
     void trace_fields(snakehead::Tracer&) const {}
 };
-const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, sizeof(Shade),
-                                          &snakehead::trace_object<Shade>, nullptr, false, "__main__",
+const snakehead::GcType Shade::gc_type{sizeof(Shade), &snakehead::trace_object<Shade>, nullptr, false, 0,
+                                   &Shade::descriptor};
+const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Shade")};
 
 // L145: class Light(Shade):
 struct Light : Shade {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L146: def name(self) -> str:
@@ -340,13 +349,15 @@ struct Light : Shade {
         Shade::trace_fields(t);
     }
 };
-const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, sizeof(Light),
-                                          &snakehead::trace_object<Light>, Shade::descriptor.finalize,
-                                          false, "__main__", snakehead::type_id("__main__", "Light"), 1,
+const snakehead::GcType Light::gc_type{sizeof(Light), &snakehead::trace_object<Light>,
+                                   Shade::gc_type.finalize, false, 0, &Light::descriptor};
+const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, &Light::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "Light"), 1,
                                           snakehead::ancestors<Shade>};
 
 // L150: class Dark(Shade):
 struct Dark : Shade {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer& t) const
@@ -354,13 +365,15 @@ struct Dark : Shade {
         Shade::trace_fields(t);
     }
 };
-const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, sizeof(Dark),
-                                         &snakehead::trace_object<Dark>, Shade::descriptor.finalize,
-                                         false, "__main__", snakehead::type_id("__main__", "Dark"), 1,
+const snakehead::GcType Dark::gc_type{sizeof(Dark), &snakehead::trace_object<Dark>, Shade::gc_type.finalize,
+                                  false, 0, &Dark::descriptor};
+const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::gc_type, "__main__",
+                                         snakehead::type_id("__main__", "Dark"), 1,
                                          snakehead::ancestors<Shade>};
 
 // L187: class Tree:
 struct Tree : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
     std::variant<snakehead::list<Tree*>, std::monostate> kids;
@@ -390,13 +403,15 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->tags);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false, 0,
+                                  &Tree::descriptor};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Tree")};
 
 // L226: @dataclass
 // L227: class Twig:
 struct Twig : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::list<Twig*> kids;
@@ -418,13 +433,15 @@ struct Twig : snakehead::Object {
         snakehead::trace(t, this->kids);
     }
 };
-const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, sizeof(Twig), &snakehead::trace_object<Twig>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Twig::gc_type{sizeof(Twig), &snakehead::trace_object<Twig>, nullptr, false, 0,
+                                  &Twig::descriptor};
+const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Twig")};
 
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int total;
     std::variant<snakehead::Int, std::monostate> x;
@@ -470,12 +487,14 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
         snakehead::trace(t, this->x);
     }
 };
-const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, sizeof(accumulate),
-                                               &snakehead::trace_object<accumulate>, nullptr, true};
+const snakehead::GcType accumulate::gc_type{sizeof(accumulate), &snakehead::trace_object<accumulate>,
+                                        nullptr, true, 0, &accumulate::descriptor};
+const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accumulate::gc_type};
 
 // L252: def accumulate_twice() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     accumulate* inner_1 = nullptr;
 
@@ -513,10 +532,11 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
         snakehead::trace(t, this->inner_1);
     }
 };
+const snakehead::GcType accumulate_twice::gc_type{sizeof(accumulate_twice),
+                                              &snakehead::trace_object<accumulate_twice>, nullptr, true,
+                                              0, &accumulate_twice::descriptor};
 const snakehead::Descriptor accumulate_twice::descriptor{"accumulate_twice", nullptr,
-                                                     sizeof(accumulate_twice),
-                                                     &snakehead::trace_object<accumulate_twice>,
-                                                     nullptr, true};
+                                                     &accumulate_twice::gc_type};
 
 // L28: def narrowed_updates() -> None:
 void narrowed_updates()

@@ -17,6 +17,7 @@ bool is_odd(snakehead::Int n);
 
 // L5: class Tree:
 struct Tree : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth;
     snakehead::member<Tree> left = nullptr;
@@ -47,8 +48,9 @@ struct Tree : snakehead::Object {
         snakehead::trace(t, this->right);
     }
 };
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, sizeof(Tree), &snakehead::trace_object<Tree>,
-                                         nullptr, false, "__main__",
+const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false, 0,
+                                  &Tree::descriptor};
+const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Tree")};
 
 // L22: def build(depth: int) -> Tree:
