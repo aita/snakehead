@@ -144,13 +144,15 @@ type module_ctx = {
   mutable closures : func list;  (** the closures of the module function being checked, inner ones first *)
   mutable method_closures : (func * cls) list;  (** the closures in its methods (__init__ too), with their class *)
   in_progress : (string, unit) Hashtbl.t;  (** the classes whose __init__ is being checked (their fields) *)
+  mutable lifted : func list;  (** generators nested in functions, made module generators (their captures first) *)
 }
 
-let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8 }
+let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8; lifted = [] }
 
 let reset_module () =
   mctx.closures <- [];
   mctx.method_closures <- [];
+  mctx.lifted <- [];
   Hashtbl.reset mctx.in_progress
 
 (* The program: lives for one compilation. Ids stay unique across its modules. *)

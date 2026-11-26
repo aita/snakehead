@@ -1,0 +1,13 @@
+Point.__init__: realtime
+Point.__repr__: not realtime: line 14 allocates a str
+each: not realtime: line 17 is a generator, whose call allocates its frame
+last_of: may fault; not realtime: line 22 is a generator, whose call allocates its frame
+tagged: not realtime: line 28 is a generator, whose call allocates its frame
+pairs: may fault; not realtime: line 36 is a generator, whose call allocates its frame
+Bag.__init__: realtime
+Bag.each: realtime
+Bag.twice: may fault; realtime
+again: may fault; not realtime: line 54 is a generator, whose call allocates its frame
+main: may raise StopIteration; may fault; not realtime: line 61 allocates a list
+Bag_each: not realtime: line 45 is a generator, whose call allocates its frame
+Bag_twice: may fault; not realtime: line 49 is a generator, whose call allocates its frame

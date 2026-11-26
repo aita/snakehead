@@ -1,4 +1,4 @@
-# error: 10:16: yield from a generator of int in a generator of str is not supported yet
+# error: 10:16: yield from a generator of int in a generator of str is not supported (its values are not str)
 from collections.abc import Generator, Iterator
 
 

@@ -1,0 +1,101 @@
+snakehead-sourcemap 1
+file generator_expressions.cppm generator_expressions.py
+26 10 class Box:
+44 17 class Shout(Exception):
+48 18 def __init__(self, text: str) -> None:
+61 23 class Manager:
+65 24 def __init__(self, name: str) -> None:
+68 27 def __enter__(self) -> str:
+70 28 print("enter", self.name)
+71 29 return self.name
+75 31 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+77 33 print("exit", self.name)
+92 40 def summer(box: Box) -> Generator[int, int, int]:
+128 41 total = 0
+130 43 total += (yield 1) * 2
+141 44 print("total", total)
+142 46 s = show(box.n, (yield 2), box.n)
+155 47 print(s)
+156 49 xs = [box.n, (yield 3), 10]
+170 50 d = {"a": (yield 4), "b": box.n}
+182 51 print(xs, d, f"got {(yield 5)} with {box.label}")
+193 53 box.n += yield 6
+207 54 box.items[0] += yield 7
+222 55 print("box", box.n, box.items)
+224 57 box.label = f"label{(yield 8)}"
+235 58 print(box.label)
+237 60 if (yield 9) > 5:
+248 61 print("big")
+250 63 print("small")
+252 65 while (yield 10) != 0:
+268 66 print("again")
+271 68 for v in range((yield 11)):
+282 69 print("v", v)
+285 70 return total + (yield 12)
+337 73 def inner(n: int) -> Generator[int, int, int]:
+353 74 got = yield n
+364 75 return got * 10
+384 78 def outer() -> Generator[int, int, str]:
+404 80 a = 1 + (yield from inner(7))
+419 81 b = str((yield from inner(8)))
+433 82 print("outer", a, b)
+435 83 return f"{a}:{b}"
+459 86 def with_raise() -> Generator[str, str, None]:
+475 90 raise Shout((yield "text"))
+503 87 with Manager((yield "name")) as m:
+514 88 print("in", m)
+518 89 try:
+525 92 print("caught", e.text)
+526 89 try:
+550 95 def calls(box: Box) -> Generator[int, int, None]:
+568 97 box.items.append((yield 1))
+581 98 print(box.items)
+583 99 print(len([(yield 2), (yield 3)]))
+624 36 def show(a: int, b: int, c: int) -> str:
+626 37 return f"show({a}, {b}, {c})"
+630 102 def main() -> None:
+632 103 box = Box()
+633 104 box.items.append(100)
+634 105 g = summer(box)
+636 106 print(next(g))
+641 107 print(g.send(4))
+645 108 box.n = 1
+647 109 print(g.send(50))
+651 110 box.n = 2
+653 111 print(g.send(60))
+657 112 box.n = 3
+659 113 print(g.send(70))
+664 114 print(g.send(80))
+668 115 box.n = 40
+670 116 print(g.send(5))
+674 117 box.n = 1000
+676 118 print(g.send(3))
+680 119 box.items[0] = 500
+682 120 print(g.send(9))
+687 121 print(g.send(7))
+692 122 print(g.send(2))
+697 123 print(g.send(1))
+702 124 print(g.send(0))
+707 125 print(g.send(3))
+711 126 try:
+713 127 g.send(1)
+718 129 print("done")
+720 131 o = outer()
+722 132 print(next(o))
+727 133 print(o.send(3))
+731 134 try:
+733 135 o.send(4)
+738 137 print("outer done")
+740 139 w = with_raise()
+742 140 print(next(w))
+747 141 print(w.send("cm"))
+751 142 try:
+753 143 w.send("loud")
+758 145 print("with done")
+760 147 c = calls(Box())
+762 148 print(next(c))
+767 149 print(c.send(5))
+772 150 print(c.send(6))
+776 151 try:
+778 152 c.send(7)
+783 154 print("calls done")

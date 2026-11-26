@@ -1098,10 +1098,20 @@ and builtin_next fs loc args kws =
   | None -> call_builtin (GenOp "next") y loc [ g' ]
   | Some d ->
     let d' = check_expr fs ~expected:y d in
-    let r = if equal_ty d'.ty y then y
-      else if d'.ty = TNone && is_reference y then TOptional y
-      else error d.loc "a default of type %s for a generator of %s is not supported yet (give one of type %s)" (ty_name d'.ty) (ty_name y) (ty_name y) in
-    call_builtin (GenOp "next_or") r loc [ g'; d' ]
+    if equal_ty d'.ty y || (d'.ty = TNone && is_reference y) then
+      call_builtin (GenOp "next_or") (if equal_ty d'.ty y then y else TOptional y) loc [ g'; d' ]
+    else begin
+      (* a default of another type: the union of the two, as mypy gives (`int | None`); the
+         runtime returns the default's type, the union *)
+      let r = union_ty d.loc [ (g.loc, y); (d.loc, d'.ty) ] in
+      if equal_ty r y then call_builtin (GenOp "next_or") y loc [ g'; expect_ty d.loc ~target:y d' ]
+      else begin
+        (match r with
+         | TUnion _ -> ()
+         | _ -> error d.loc "a default of type %s for a generator of %s is not supported (give one of type %s)" (ty_name d'.ty) (ty_name y) (ty_name y));
+        call_builtin (GenOp "next_or") r loc [ g'; expect_ty d.loc ~target:r d' ]
+      end
+    end
 
 and builtin_len fs loc args kws =
   match args with
@@ -2372,9 +2382,10 @@ and box fs loc (v : var) =
     match owner fs with
     | None -> error loc "%s cannot be shared with a closure" v.vname
     | Some s ->
-      if s.gen_elt <> None then error loc "%s: a variable a closure shares in a generator is not supported yet" v.vname;
       (* a parameter gets its cell when the function starts (Decls); a loop, with, except or
          unpacking target takes its value through a hidden local (share_targets) *)
+      if s.gen_elt <> None && List.mem v.vname s.param_names then
+        error loc "a closure in a generator sharing the parameter %s, which changes, is not supported yet: copy it into a local first" v.vname;
       v.boxed <- true
   end
 
@@ -2837,7 +2848,7 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
     let all = call_builtin (EnumAll en) (TList (TEnum en)) iter.loc [] in
     loop (TEnum en) (fun var b -> ForList (var, all, b))
   | A.Call ({ desc = A.Name g; _ }, args, kws) when (match global_of fs g with
-      | Some (GFunc { generator = Some _; _ }) -> true | _ -> false) ->
+      | Some (GFunc { generator = Some _; fast = { type_params = []; _ }; _ }) -> true | _ -> false) ->
     let fn = match Hashtbl.find fs.menv.globals g with GFunc f -> f | _ -> assert false in
     let xs, order = bind_args fs iter.loc fn.fsig.params args kws in
     let call = mk (Call (Func fn, xs, order)) fn.fsig.ret iter.loc in
@@ -3070,8 +3081,7 @@ and nested_def fs loc (f : A.funcdef) =
   let one s = [ mk_stmt s loc ] in
   let defaults_first = ref [] in
   if f.decorators <> [] then error loc "decorators on a nested function are not supported";
-  if f.is_async || W.contains_yield f.body then
-    error loc "a generator or async function nested in a function is not supported yet: define it at the module's top";
+  if f.is_async || W.contains_yield f.body then nested_generator fs loc f else
   let a = f.fargs in
   if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
     error loc "a nested function with only plain parameters (no /, *, *args, **kwargs) is supported yet";
@@ -3126,6 +3136,54 @@ and nested_def fs loc (f : A.funcdef) =
   end;
   List.rev !defaults_first @ one (Assign (var, mk (Closure fn) var.vty loc))
 
+(* A generator (or async function) nested in a function: a module generator taking what it
+   captures as its first parameters (named after the function it is in and itself), and a
+   closure of the nested function's name that makes it. What it captures is read when it is
+   made, as a closure reads it: a variable assigned again, or nonlocal in it, is not
+   supported. *)
+and nested_generator fs loc (f : A.funcdef) =
+  let a = f.fargs in
+  if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
+    error loc "a nested generator with only plain parameters (no defaults, /, *, *args, **kwargs) is supported yet";
+  if fs.self_cls <> None then error loc "a generator or async function nested in a method is not supported yet: define it at the module's top";
+  if fctx.type_params <> [] then error loc "a generator or async function nested in a generic function is not supported yet";
+  if W.nonlocal_names f.body <> [] then error loc "nonlocal in a nested generator is not supported yet";
+  let params = List.map (fun (x : A.arg) ->
+      let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
+      { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args in
+  let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
+  let fsig, generator = generator_of loc f { params; ret } in
+  let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
+  let inner = { (closure_scope fs ~ret:fsig.ret params f.body) with gen_elt = generator } in
+  let body = check_block inner f.body in
+  if List.memq var inner.captures then error loc "a nested generator making itself is not supported yet";
+  (* what it captures: read when it is made *)
+  List.iter (fun (v : var) ->
+      let rec owner s =
+        if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false) then Some s
+        else match s.outer with Some o -> owner o | None -> None in
+      match owner fs with
+      | None -> error loc "%s is a comprehension's variable: a nested generator sharing it is not supported yet" v.vname
+      | Some s ->
+        let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
+        if n > 1 || v.boxed then
+          error loc "%s is assigned again: a nested generator sharing it is not supported yet (copy it into a local first)" v.vname)
+    inner.captures;
+  let rec fresh_name k =
+    let n = if k = 1 then f.fname ^ "_gen" else Printf.sprintf "%s_gen%d" f.fname k in
+    if Hashtbl.mem fs.menv.globals n || List.exists (fun (g : func) -> g.name = n) mctx.lifted then fresh_name (k + 1) else n in
+  let name = fresh_name 1 in
+  let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) inner.captures in
+  let lifted = make_func ~body ?generator ~fmod:!cur_mod ~name ~fsig:{ fsig with params = cap_params @ params } ~floc:loc
+      { f with fname = name } in
+  mctx.lifted <- mctx.lifted @ [ lifted ];
+  (* the closure: it makes the generator *)
+  let args = List.map (fun (v : var) -> mk (Local v) v.vty loc) inner.captures
+             @ List.map (fun p -> mk (Local p.pvar) p.pty loc) params in
+  let call = mk (Call (Func lifted, args, List.init (List.length args) Fun.id)) fsig.ret loc in
+  let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
+  [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
+
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),
    which takes what the generator was sent, the return value of the generator delegated to,
@@ -3170,11 +3228,23 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
         | TIter y -> (y, TNone)
         | TGen (y, _, r) -> (y, r)
         | ty -> error g.loc "yield from a %s is not supported (only from a generator)" (ty_name ty) in
-      if not (equal_ty y t) then
-        error g.loc "yield from a generator of %s in a generator of %s is not supported yet" (ty_name y) (ty_name t);
+      (* a generator of a subclass, or of a member (or some members) of this one's union: its
+         values are converted as they are handed on (snakehead::as_element) *)
+      let converts t y = match (t, y) with
+        | TUnion ts, TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us
+        | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m y && (match m with TUnion _ -> false | _ -> true)) ts
+        | (TClass _ | TOptional _), (TClass _ | TOptional _) -> assignable ~target:t y
+        | _ -> false in
+      if not (equal_ty y t || converts t y) then
+        error g.loc "yield from a generator of %s in a generator of %s is not supported (its values are not %s)" (ty_name y) (ty_name t) (ty_name t);
       (match (fs.ret, g'.ty) with
        | TGen (_, s, _), TGen (_, s', _) when s <> TNone && not (equal_ty s s') ->
-         error g.loc "yield from a generator sent %s in one sent %s is not supported yet" (ty_name s') (ty_name s)
+         (* what this one is sent, converted for the inner one (snakehead::as_element); not when
+            the inner one may be sent None, which a next() of this one sends it in CPython
+            but which this one's type has no nothing for *)
+         let has_none = match s' with TUnion ts -> List.mem TNone ts | TOptional _ -> true | _ -> false in
+         if not (converts s' s) || has_none then
+           error g.loc "yield from a generator sent %s in one sent %s is not supported yet" (ty_name s') (ty_name s)
        | TGen (_, s, _), TIter _ when s <> TNone ->
          error g.loc "yield from an Iterator in a generator sent %s: annotate the inner one Generator[Y, S, R]" (ty_name s)
        | _ -> ());
@@ -3677,8 +3747,9 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   let closures, method_closures = check_bodies menv classes (funcs @ enum_funcs @ gen_method_funcs) ~class_methods in
   List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
   let main = main_function menv main in
-  let items = module_items menv ordered enum_methods gen_method_funcs in
-  let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name ordered) in
+  let items = module_items menv ordered enum_methods gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted in
+  let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name ordered)
+                      @ List.map (fun (f : func) -> f.name) mctx.lifted in
   let m = { mod_name; file; source; doc; items; main; host_imports; private_names;
     stmt_locs = pctx.stmt_ids; closures; method_closures; imports } in
   Restrictions.check m;

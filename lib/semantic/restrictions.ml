@@ -114,11 +114,15 @@ and stmt ctx (s : stmt) =
   | Raise (x, _) -> Option.iter v x
   | Yield (x, _) -> if x.ty <> TNone then v x
   | YieldFrom (x, _) | Await (({ ty = TCoro _; _ } as x), _) ->
-    if not ctx.gen then error s.sloc "yield from or await inside a finally clause is not supported yet";
+    (* in a finally a fault's cleanup runs (finally_k), it stops there: inside a guard's
+       lambda (a try or a with in the finally) it cannot *)
+    if (not ctx.gen) && ctx.in_lambda then
+      error s.sloc "yield from or await inside a try or a with in a finally clause is not supported yet";
     let x = match Cpp_shape.direct_gen x with Some (_, x') -> x' | None -> x in
     v ~top:(is_call x) x
   | Await (x, _) ->
-    if not ctx.gen then error s.sloc "await inside a finally clause is not supported yet";
+    if (not ctx.gen) && ctx.in_lambda then
+      error s.sloc "await inside a try or a with in a finally clause is not supported yet";
     v x
   | Try (b, hs, o, f) when ctx.gen && List.exists Cpp_shape.has_yield (b :: o :: f :: List.map (fun h -> h.hbody) hs) ->
     (* a region of the generator's: the clauses are code of the enclosing machine *)

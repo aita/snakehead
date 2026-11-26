@@ -1,0 +1,14 @@
+count: not realtime: line 8 is a generator, whose call allocates its frame
+words: not realtime: line 13 is a generator, whose call allocates its frame
+Animal.__init__: realtime
+Animal.sound: realtime
+Dog.sound: realtime
+dogs: not realtime: line 30 is a generator, whose call allocates its frame
+animals: not realtime: line 36 is a generator, whose call allocates its frame
+mixed: not realtime: line 42 is a generator, whose call allocates its frame
+maybe: not realtime: line 48 is a generator, whose call allocates its frame
+stubborn: not realtime: line 53 is a generator, whose call allocates its frame
+wrapper: not realtime: line 61 is a generator, whose call allocates its frame
+greeter: not realtime: line 65 is a generator, whose call allocates its frame
+dog_greeter: not realtime: line 71 is a generator, whose call allocates its frame
+main: may raise StopIteration; may fault; not realtime: line 77 creates a generator, which allocates its frame

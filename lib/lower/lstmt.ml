@@ -238,7 +238,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     (* the generator object: creating it cannot raise (its next() can) *)
     let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
     let gv = fresh fx fn.name in
-    let decl = C.s (C.Decl (func_cpp fn ^ "*", gv, C.Eq cg)) in
+    let decl = C.s (C.Decl (gen_struct g ^ "*", gv, C.Eq cg)) in
     let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx'' b))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
@@ -308,7 +308,9 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   | Await (x, v) -> (
     (* a host awaitable: suspended on it (the task's wait) until it is ready, then its error
        raised or its result read *)
-    let g = match fx.gen with Some g -> g | None -> internal "line %d: await in a finally clause run without suspending (Restrictions rejects it)" s.sloc.line in
+    match fx.gen with
+    | None -> fault_stop fx sx s x
+    | Some g ->
     let pre, cx = lexpr fx sx x in
     let w = fresh fx "awaiting" in
     add_member fx g.shared.regions (C.MField (cty x.ty, w, C.Eq (C.Id "nullptr")));

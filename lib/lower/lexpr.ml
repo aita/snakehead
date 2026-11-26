@@ -760,6 +760,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       let n = func_cpp f in
       if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
       else C.Call (C.Id n, cargs)
+    | Generic (f, tys) when f.generator <> None ->
+      C.Call (C.Id ("snakehead::make<" ^ func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">>"), cargs)
     | Generic (f, tys) ->
       (* the type arguments are given: deduction would take an int literal as int, not snakehead::Int *)
       C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs)

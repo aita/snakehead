@@ -3,7 +3,8 @@ async def and await of the host's awaitables, each typed by its result (a Sleep 
 a Fetch a str, a Task nothing); a nested await of a coroutine, which runs inside the same task;
 a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
 was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
-catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task.
+catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
+awaits inside larger expressions and in a finally clause; a generic coroutine.
 
 The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 garbage made and the collector run between frames in its test mode: coroutines and what they
@@ -148,6 +149,47 @@ async def spawner() -> None:
     print("spawner ends", frame())
 
 
+class Score:
+    def __init__(self) -> None:
+        self.points = 0
+        self.log: list[str] = []
+
+
+async def twice[T](x: T) -> list[T]:
+    # a generic coroutine
+    await sleep(1)
+    return [x, x]
+
+
+async def scorer(sc: Score) -> None:
+    # awaits inside larger expressions: operands, arguments, an f-string, an augmented
+    # assignment to a field (read before the task waits), a condition
+    total = await nap(1) + await nap(1)
+    print("scorer total", total, frame())
+    sc.log.append(f"fetched {await fetch('xyz')} at {frame()}")
+    sc.points += await sleep(1)
+    print("scorer points", sc.points, sc.log, frame())
+    if len(await load_all(["q"])) == 1:
+        print("scorer loaded one", frame())
+    while await sleep(1) < 12:
+        print("scorer waits", frame())
+    try:
+        await failing(3)
+    except Oops as e:
+        print("scorer caught", e.code, frame())
+    finally:
+        # an await in a finally (a fault unwinding would stop it here)
+        w = await sleep(1)
+        print("scorer finally", w, frame())
+    print("scorer twice", await twice("ab"), await twice(3), frame())
+
+
+async def meddler(sc: Score) -> None:
+    await sleep(3)
+    sc.points = 100
+    print("meddler set points", frame())
+
+
 def setup() -> None:
     spawn(walker())
     f = spawn(failing(7))
@@ -164,6 +206,9 @@ def setup() -> None:
     q.cancel()
     spawn(waiter("w-quick", q))
     spawn(spawner())
+    sc = Score()
+    spawn(scorer(sc))
+    spawn(meddler(sc))
 
 
 def churn(r: int) -> int:

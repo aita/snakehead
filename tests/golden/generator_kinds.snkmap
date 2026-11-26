@@ -1,0 +1,68 @@
+snakehead-sourcemap 1
+file generator_kinds.cppm generator_kinds.py
+53 17 class Animal:
+57 18 def __init__(self, name: str) -> None:
+60 21 def sound(self) -> str:
+60 22 return "..."
+72 25 class Dog(Animal):
+78 26 def sound(self) -> str:
+78 27 return "woof"
+92 8 def count(n: int) -> Iterator[int]:
+107 9 for i in range(n):
+109 10 yield i
+135 13 def words() -> Iterator[str]:
+149 14 yield "one"
+172 30 def dogs() -> Generator[Dog, None, int]:
+186 31 yield Dog("rex")
+195 32 yield Dog("fido")
+204 33 return 2
+222 36 def animals() -> Iterator[Animal]:
+238 37 yield Animal("cat")
+247 38 n = yield from dogs()
+258 39 print("dogs", n)
+276 42 def mixed() -> Iterator[int | str]:
+292 43 yield from count(2)
+303 44 yield from words()
+314 45 yield "end"
+339 48 def maybe() -> Iterator[int | str | None]:
+354 49 yield None
+363 50 yield from mixed()
+389 53 def stubborn() -> Iterator[Dog]:
+402 55 yield Dog("a")
+411 56 yield Dog("b")
+427 58 print("stubborn closed")
+440 54 try:
+467 61 def wrapper() -> Generator[Animal, None, None]:
+482 62 yield from stubborn()
+508 65 def greeter() -> Generator[str, Animal, None]:
+525 66 a = yield "ready"
+535 67 while True:
+537 68 a = yield a.name + " says " + a.sound()
+568 71 def dog_greeter() -> Generator[str, Dog, None]:
+583 73 yield from greeter()
+610 76 def main() -> None:
+612 77 g = count(2)
+613 78 a = next(g, None)
+615 79 b = next(g, None)
+617 80 c = next(g, None)
+619 81 print(a, b, c)
+620 82 if a is not None:
+621 83 print("first", a + 1)
+623 84 if c is None:
+624 85 print("finished")
+626 86 w = words()
+628 87 print(next(w, 0), next(w, 0))
+634 88 for an in animals():
+637 89 print(an.name, an.sound())
+642 90 for m in mixed():
+644 91 print("mixed", m)
+647 92 for v in maybe():
+649 93 print("maybe", v)
+651 94 dg = dog_greeter()
+653 95 print(next(dg))
+658 96 print(dg.send(Dog("rex")))
+663 97 print(dg.send(Dog("max")))
+667 98 wr = wrapper()
+669 99 print(next(wr).name)
+673 100 wr.close()
+674 101 print("closed")

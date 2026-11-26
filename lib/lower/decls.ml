@@ -196,7 +196,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
                    Some (def_id m f.floc_)), [])
 
 (* A generator: a heap object whose next() is a switch-based state machine. *)
-let lower_generator (m : module_) src (f : func) : C.decl list =
+let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl list * C.decl list =
   let elt = Option.get f.generator in
   let closes = gen_closes f in
   let base_y, base_s, base_r = match f.fsig.ret with
@@ -204,11 +204,16 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
     | TCoro t -> (elt, TNone, t)
     | _ -> (elt, TNone, TNone) in
   let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (targ base_y) (targ base_s) (targ base_r) in
-  let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt } in
+  let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt; send_ty = base_s } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
   let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
   let body = lblock fx top_sx f.body in
+  (* the cells of the locals a closure shares: made when the generator starts *)
+  let cells = List.map (fun (x : C.stmt) -> match x.st with
+      | C.Decl (_, n, C.Eq e) -> { x with st = C.ExprS (C.Bin ("=", C.Id n, e)) }
+      | _ -> internal "%s: a frame declaration in a generator" f.name) !(fx.frame_decls) in
+  let body = cells @ body in
   (* temporaries become fields too: next() resumes by jumping into the middle of
      its body, past where they would be declared *)
   let temps = ref [] in
@@ -244,6 +249,11 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = func_cpp f in
+  (* a generic generator: a class template of its type parameters *)
+  let head = template_prefix f in
+  let gtype = match f.fast.type_params with
+    | [] -> gname
+    | tps -> gname ^ "<" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) tps) ^ ">" in
   (match Semantic.Cpp_shape.generator_member_clash f with
    | Some v -> internal "the local %s of generator %s is named as a member of its struct (Restrictions rejects it)" v.vname f.name
    | None -> ());
@@ -251,7 +261,7 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
     List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
     @ List.map (fun (v : var) ->
         if v.raw then C.MField ("std::int64_t", v.cname_, C.Eq (C.Id "0"))
-        else C.MField (cty v.vty, v.cname_, C.NoInit)) locals
+        else C.MField (var_ty v, v.cname_, C.NoInit)) locals
     @ !temps
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
   in
@@ -282,17 +292,33 @@ let lower_generator (m : module_) src (f : func) : C.decl list =
                 @ [ (match f.fsig.ret with
                     | TCoro _ -> "A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes."
                     | _ -> "A generator: a state machine on the heap; `state` says where next() resumes.") ] in
-  [ C.DStruct (comment, gname ^ " final", Some base,
-               (C.MText "static const snakehead::Descriptor descriptor;" :: fields @ extra_fields)
+  let funcs = extra_funcs @ [ C.MBlank; C.MFunc next ] @ [ C.MBlank; trace_method ~base (fields @ extra_fields) ] in
+  (* a generator that makes one defined after it (generators that make each other): its member
+     functions are declared here and defined after the last generator *)
+  let funcs, defs =
+    if not deferred then (funcs, [])
+    else
+      List.fold_right (fun mem (ms, ds) ->
+          match mem with
+          | C.MFunc fn ->
+            let qual = if fn.qual = " override" then "" else fn.qual in
+            (C.MText (Printf.sprintf "%s %s(%s)%s;" fn.ret fn.name (String.concat ", " fn.params) fn.qual) :: ms,
+             C.DBlank :: C.DFunc { fn with name = gtype ^ "::" ^ fn.name; qual; prefix = head ^ fn.prefix } :: ds)
+          | C.MBlank -> (ms, ds)
+          | mem -> (mem :: ms, ds)) funcs ([], []) in
+  ([ C.DStruct (comment, head ^ gname ^ " final", Some base,
+               (C.MText "static const snakehead::Descriptor descriptor;"
+                :: (if head = "" then [] else
+                      (* the members of a dependent base are named through it *)
+                      List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])
+                @ fields @ extra_fields)
                @ [ C.MBlank; C.MFunc ctor ]
-               @ extra_funcs
-               @ [ C.MBlank; C.MFunc next ]
-               @ [ C.MBlank; trace_method ~base (fields @ extra_fields) ],
+               @ (if deferred then C.MBlank :: funcs else funcs),
                Some (def_id m f.floc_));
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
-    C.DText (Printf.sprintf "const snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>, nullptr, true};"
-               gname f.name gname gname) ]
+    C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, sizeof(%s), &snakehead::trace_object<%s>, nullptr, true};"
+               head gtype f.name gtype gtype) ], defs)
 
 (* -- classes ---------------------------------------------------------------------- *)
 
@@ -781,6 +807,15 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
       | IClass c -> List.exists (fun me -> gens_in_body me.mbody <> []) c.methods
       | _ -> false) m.items in
   let last_gen = List.fold_left (fun acc x -> match x with IFunc f when f.generator <> None -> Some f | _ -> acc) None m.items in
+  (* generators that make each other: those made before their definition are declared before
+     the generators, and the member functions of the ones making them come after the last *)
+  let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | _ -> None) m.items in
+  let first_gen = match gens with g :: _ -> Some g | [] -> None in
+  let deferred = Semantic.Cpp_shape.deferred_generators gens in
+  let index (g : func) = let rec go i = function [] -> -1 | x :: r -> if x == g then i else go (i + 1) r in go 0 gens in
+  let made_later = List.filter (fun (g : func) ->
+      List.exists (fun (f : func) -> index g > index f && List.memq g (Semantic.Cpp_shape.gens_made_in f.body)) deferred) gens in
+  let gen_defs = ref [] in
   (* Enums first, before the prototypes: an Enum's methods take it *)
   let enum_pieces = List.concat_map (function
       | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
@@ -812,7 +847,14 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
           (* its closures first, inner ones before the ones they are in *)
           let closures = List.filter_map (fun ((c : func), (o : func)) ->
               if o == f then Some [ fst (lower_closure m src c); C.DBlank ] else None) m.closures in
-          List.concat closures @ (if f.generator <> None then lower_generator m src f else [ lower_func m src f ])
+          let fwd = if (match first_gen with Some g -> g == f | None -> false) && made_later <> [] then
+              List.map (fun (g : func) -> C.DText (Printf.sprintf "struct %s;" (func_cpp g))) made_later @ [ C.DBlank ] else [] in
+          List.concat closures @ fwd
+          @ (if f.generator <> None then begin
+              let ds, defs = lower_generator ~deferred:(List.memq f deferred) m src f in
+              gen_defs := !gen_defs @ defs;
+              ds @ (if (match last_gen with Some g -> g == f | None -> false) then !gen_defs else [])
+            end else [ lower_func m src f ])
       in
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in

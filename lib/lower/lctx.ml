@@ -20,6 +20,7 @@ type gen_shared = {
   closes : bool;  (** closing it can run code (a finally, __exit__): loops over it close it *)
   sends : bool;  (** its send type is not None: each yield takes what send() passed *)
   elt_ty : string;  (** the C++ type of the yielded values *)
+  send_ty : Hir.ty;  (** the type of what it is sent *)
 }
 
 (* A generator's state machine: [state_var] picks where to resume; leaving it

@@ -37,7 +37,7 @@ and named_in_body (body : stmt list) = List.concat_map (named_in_expr []) (Hir.b
 (* The generators a body makes (a generator method's body makes its generator). *)
 let gens_in_body (body : stmt list) =
   let rec gens_in_expr (x : expr) =
-    (match x.e with Call (Func g, _, _) when g.generator <> None -> [ g.name ] | _ -> [])
+    (match x.e with Call ((Func g | Generic (g, _)), _, _) when g.generator <> None -> [ g.name ] | _ -> [])
     @ List.concat_map gens_in_expr (Hir.children x) in
   List.concat_map gens_in_expr (Hir.block_exprs body)
 

@@ -1,4 +1,4 @@
-# error: 9:9: await inside a finally clause is not supported yet
+# error: 11:13: await inside a try or a with in a finally clause is not supported yet
 from mockcore import sleep
 
 
@@ -6,4 +6,8 @@ async def work() -> None:
     try:
         await sleep(1)
     finally:
-        await sleep(2)
+        print("cleanup")
+        try:
+            await sleep(2)
+        finally:
+            print("inner")

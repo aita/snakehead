@@ -2028,9 +2028,17 @@ Y next_or_stop(Iterator<Y>* g)
     return out;
 }
 
-// next(g, default): the next value, or the default when the generator has finished.
+namespace detail {
+template <class T>
+inline constexpr bool is_variant_v = false;
+template <class... Ts>
+inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
+}  // namespace detail
+
+// next(g, default): the next value, or the default when the generator has finished. A
+// default of another type comes as the union of the two (`int | None`), which is returned.
 template <class Y, class D>
-Y next_or(Iterator<Y>* g, const D& otherwise)
+std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
 {
     Y out{};
     if (g->next(out))
@@ -2095,6 +2103,22 @@ Y throw_into(Iterator<Y>* g, BaseException* e)
 // exception pending. An exception pending here (throw()) is raised where sub is suspended,
 // except GeneratorExit (close()): sub is closed first, as by g.close(), and then
 // GeneratorExit is pending here, or what sub's close() raised, as CPython does.
+namespace detail {
+template <class Y>
+Y element_of(Iterator<Y>*);
+}  // namespace detail
+
+// A value of an inner generator's element type as the outer one's (yield from a generator of
+// a subclass, or of a member of the outer one's union).
+template <class Target, class E>
+Target as_element(const E& v)
+{
+    if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
+        return union_cast<Target>(v);
+    else
+        return v;
+}
+
 template <class G, class Y>
 bool delegate(G* sub, Y& out)
 {
@@ -2105,7 +2129,16 @@ bool delegate(G* sub, Y& out)
             raise(e);
         return false;
     }
-    return sub->next(out);
+    using E = decltype(detail::element_of(sub));
+    if constexpr (std::is_same_v<E, Y>) {
+        return sub->next(out);
+    } else {
+        E v{};
+        if (!sub->next(v))
+            return false;
+        out = as_element<Y>(v);
+        return true;
+    }
 }
 
 // After `await w` of a host awaitable suspended (or found it ready): true, with its error

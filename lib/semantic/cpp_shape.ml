@@ -268,7 +268,7 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
    the receiver first). *)
 let direct_gen (g : expr) : (func * expr) option =
   match g.e with
-  | Call (Func f, _, _) when f.generator <> None -> Some (f, g)
+  | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
   | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
     when f.generator <> None ->
     Some (f, { g with e = Call (Func f, args, order) })
@@ -315,24 +315,35 @@ let generator_member_clash (f : func) =
 (* Generators in an order where one making another comes after it (its struct must be complete
    there); one making itself (recursion) needs nothing. Error: one of two that make each
    other. *)
-let order_generators (gens : func list) : (func list, func) result =
+(* The generators a body makes. *)
+let gens_made_in (body : stmt list) =
   let rec made_in_expr (x : expr) =
     (match direct_gen x with Some (g, _) -> [ g ] | None -> [])
     @ List.concat_map made_in_expr (Hir.children x) in
-  let made_in (body : stmt list) = List.concat_map made_in_expr (Hir.block_exprs body) in
+  List.concat_map made_in_expr (Hir.block_exprs body)
+
+(* Generators in an order where one comes after those it makes, as far as it can: of
+   generators that make each other, the one met first comes first, and its member functions
+   are defined after the others (deferred_generators). Always Ok. *)
+let order_generators (gens : func list) : (func list, func) result =
   let gen_order = ref [] and gen_visiting = ref [] in
-  let exception Cycle of func in
   let rec place_gen (f : func) =
-    if not (List.memq f !gen_order) then begin
-      if List.memq f !gen_visiting then raise (Cycle f);
+    if not (List.memq f !gen_order) && not (List.memq f !gen_visiting) then begin
       gen_visiting := f :: !gen_visiting;
-      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (made_in f.body);
+      List.iter (fun (g : func) -> if g != f && List.memq g gens then place_gen g) (gens_made_in f.body);
       gen_visiting := List.filter (fun g -> g != f) !gen_visiting;
       gen_order := !gen_order @ [ f ]
     end in
-  match List.iter place_gen gens with
-  | () -> Ok !gen_order
-  | exception Cycle f -> Error f
+  List.iter place_gen gens;
+  Ok !gen_order
+
+(* The generators (in C++ order) that make one defined after them: they are declared with the
+   others and their member functions defined after the last generator. *)
+let deferred_generators (ordered : func list) =
+  let index (g : func) = let rec go i = function [] -> -1 | x :: r -> if x == g then i else go (i + 1) r in go 0 ordered in
+  List.filter (fun (f : func) ->
+      let i = index f in
+      List.exists (fun (g : func) -> g != f && index g > i) (gens_made_in f.body)) ordered
 
 (* Classes in an order where a base or a value field's class comes before its user. Error: one
    of two value classes that contain each other. *)

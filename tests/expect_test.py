@@ -1,7 +1,8 @@
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with snakehead (its directory's
-snakehead.build), it must exit unsuccessfully with TEXT in its stderr.
+snakehead.build), it must exit unsuccessfully with TEXT in its stderr. A second line
+`# expect-not: TEXT` names text its stderr must not hold.
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules]
 
@@ -29,7 +30,9 @@ def main() -> int:
     skipped = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
     for f in files:
-        m = re.match(r"# expect: (.*)", f.read_text(encoding="utf-8").splitlines()[0])
+        lines = f.read_text(encoding="utf-8").splitlines()
+        m = re.match(r"# expect: (.*)", lines[0])
+        m_not = re.match(r"# expect-not: (.*)", lines[1]) if len(lines) > 1 else None
         if not m:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1

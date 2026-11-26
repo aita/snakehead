@@ -279,7 +279,7 @@ and load st (u : unit_) =
   Hashtbl.replace st.units u.pyname u;
   st.stack <- u.pyname :: st.stack;
   Syntax.Diag.file := u.display;
-  let ast = Syntax.Parse.module_ (Syntax.Parse.read_file u.path) in
+  let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
   List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with

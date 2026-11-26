@@ -174,8 +174,6 @@ let awaitable_cls = builtin_class "Awaitable" None
    async def is a coroutine, which yields what it waits on and returns its annotated result
    (its call gives a Coroutine[None, None, T]). *)
 let generator_of loc (f : A.funcdef) (fsig : signature) =
-  if (f.is_async || W.contains_yield f.body) && f.type_params <> [] then
-    error loc "generic generators and coroutines are not supported yet";
   if f.is_async then begin
     if W.contains_yield f.body then error loc "async generators (yield in an async def) are not supported";
     ({ fsig with ret = TCoro fsig.ret }, Some (TClass awaitable_cls))
@@ -544,7 +542,6 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let msig, f =
     if W.contains_yield f.body || f.is_async then begin
       let gname = cls.cname ^ "_" ^ f.fname in
-      if cls.tparams <> [] then error s.sloc "generator and async methods of a generic class are not supported yet";
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
       if f.fargs.kwonlyargs <> [] || f.fargs.posonlyargs <> [] then
         error s.sloc "keyword-only and positional-only parameters of a generator method are not supported yet";
@@ -970,11 +967,18 @@ let enum_functions menv ~const mod_name enum_methods =
 (* The generator functions of generator and async methods (declare_method): self first. *)
 let generator_method_functions menv ~const mod_name gen_methods =
   List.map (fun (cls, (s : A.stmt), (f : A.funcdef), gname) ->
-      let self_ann = { A.desc = A.Name cls.cname; loc = s.sloc } in
+      (* of a generic class: a generic generator of the class's type parameters (Box[T]'s
+         items(self) is Box_items[T](self: Box[T])) *)
+      let cname = { A.desc = A.Name cls.cname; loc = s.sloc } in
+      let self_ann = match cls.tparams with
+        | [] -> cname
+        | tps ->
+          let names = List.map (fun (t : A.type_param) -> A.mk (A.Name t.tname) s.sloc) tps in
+          A.mk (A.Subscript (cname, (match names with [ n ] -> n | ns -> A.mk (A.Tuple ns) s.sloc))) s.sloc in
       let args = match f.fargs.args with
         | self :: rest -> { self with A.annotation = Some self_ann } :: rest
         | [] -> error s.sloc "a method needs self" in
-      let f' = { f with fname = gname; fargs = { f.fargs with args }; decorators = [] } in
+      let f' = { f with fname = gname; fargs = { f.fargs with args }; decorators = []; type_params = cls.tparams @ f.type_params } in
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
       let fsig = signature ~const ~loc:s.sloc menv f' ~is_method:false in
       let fsig, generator = generator_of s.sloc f' fsig in

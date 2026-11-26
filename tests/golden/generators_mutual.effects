@@ -1,0 +1,7 @@
+ping: may fault; not realtime: line 8 is a generator, whose call allocates its frame
+pong: may fault; not realtime: line 13 is a generator, whose call allocates its frame
+Group.__init__: realtime
+Item.__init__: realtime
+walk_group: may fault; not realtime: line 30 is a generator, whose call allocates its frame
+walk_item: may fault; not realtime: line 40 is a generator, whose call allocates its frame
+main: may fault; not realtime: line 47 creates a generator, which allocates its frame
