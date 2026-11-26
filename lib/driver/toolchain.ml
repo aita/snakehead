@@ -152,9 +152,15 @@ let vcvars () =
 
 let msvc ~build_dir ~debug () =
   let cache = Filename.concat build_dir "msvc_env.txt" in
+  let has_path lines =
+    List.exists (fun l -> String.length l > 5 && String.uppercase_ascii (String.sub l 0 5) = "PATH=") lines in
+  let cached =
+    if Sys.file_exists cache then Some (String.split_on_char '\n' (Syntax.Parse.read_file cache)) else None in
   let env_lines =
-    if Sys.file_exists cache then String.split_on_char '\n' (Syntax.Parse.read_file cache)
-    else begin
+    match cached with
+    | Some lines when has_path lines -> lines
+    | _ ->
+      (* none yet, or a cache without a PATH (cut short when the disk was full): take it again *)
       let bat = match vcvars () with Some b -> b | None -> failwith "MSVC not found (vswhere / vcvars64.bat)" in
       mkdir_p build_dir;
       let script = Filename.concat build_dir "msvc_env.bat" in
@@ -165,11 +171,14 @@ let msvc ~build_dir ~debug () =
       let out = capture "cmd" [ "/c"; win ] in
       let lines = List.filter (fun l -> String.contains l '=')
           (List.map (fun l -> String.trim l) (String.split_on_char '\n' out)) in
-      (* cache only an environment with a PATH: a failed capture is not kept *)
-      if List.exists (fun l -> String.length l > 5 && String.uppercase_ascii (String.sub l 0 5) = "PATH=") lines then
-        write_file cache (String.concat "\n" lines);
+      (* cache only an environment with a PATH: a failed capture is not kept; written beside
+         and renamed, so a write that fails halfway leaves no cache *)
+      if has_path lines then begin
+        let tmp = cache ^ ".tmp" in
+        (try write_file tmp (String.concat "\n" lines); Sys.rename tmp cache
+         with Sys_error _ -> (try Sys.remove tmp with Sys_error _ -> ()))
+      end;
       lines
-    end
   in
   let env = Array.of_list (List.filter (fun l -> l <> "") env_lines) in
   let path = Array.fold_left (fun acc l ->

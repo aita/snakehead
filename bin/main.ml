@@ -1,4 +1,4 @@
-(* The snakehead command: check, cpp, build, run (specification 7.6). *)
+(* The snakehead command: check, cpp, build, run, symbolize (specification 7.6). *)
 
 let usage =
   {|usage: snakehead COMMAND FILE [options]
@@ -7,6 +7,9 @@ let usage =
   cpp FILE           write FILE's C++ modules, entry point and source map (-o DIR, default .)
   build FILE         compile to an executable (in DIR/<toolchain>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
+  symbolize PROG.js [REPORT]
+                     a fault report of a WebAssembly build (REPORT, default stdin) with each
+                     wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
   parse --dump FILE  print the normalised syntax tree (the parser's differential test)
   stubgen [FILE.snkstub ...] [--check]
                      generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
@@ -87,6 +90,25 @@ let () =
       try print_endline (Syntax.Dump.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file file))); exit 0
       with Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1)
     | _ -> prerr_string usage; exit 2
+  end;
+  if cmd = "symbolize" then begin
+    (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the
+       program (node directly, a browser, a host embedding it) *)
+    match rest with
+    | prog :: report_file ->
+      (try
+         let report = match report_file with
+           | [] -> In_channel.input_all stdin
+           | [ f ] -> Syntax.Parse.read_file f
+           | _ -> prerr_string usage; exit 2 in
+         let wasm, _ = Driver.Wasm.program_files prog in
+         if not (Sys.file_exists wasm) then failwith (wasm ^ ": No such file or directory");
+         (match Driver.Toolchain.((emscripten ~debug:true ()).kind) with
+          | Driver.Toolchain.Emscripten em -> print_string (Driver.Wasm.rewrite_report ~em ~exe:prog report)
+          | _ -> ());
+         exit 0
+       with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
+    | [] -> prerr_string usage; exit 2
   end;
   if cmd = "stubgen" then begin
     (* snakehead stubgen [FILE.snkstub ...] [--check] [--project FILE] [--cc clang[=PATH]] *)

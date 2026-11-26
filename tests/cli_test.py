@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
     (["build", "corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
+    # a WebAssembly report needs the program's .wasm beside its .js
+    (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),
     # an error of a whole file: a program built with a generated main needs an entry point
     # (snakehead check accepts a module without one; it writes nothing)
     (["cpp", "tests/rejects/modules/lib/helpers.py"],

@@ -170,7 +170,7 @@ sequenceDiagram
 - The fault function records its return address; the checks are force-inlined, so it lies inside the generated function. No location is passed at a check.
 - **Windows:** DbgHelp turns it into the generated C++ line, walking inline frames past the runtime's own headers.
 - **Linux:** `dladdr` and `llvm-symbolizer` do the same (GNU addr2line 2.42 does not follow clang's DWARF 5 inline chains, so it is only the fallback).
-- **WebAssembly:** no return address exists, so the runtime takes the generated function and its wasm offset from the JavaScript stack at the fault; `emsymbolizer` gives the exact line (verified in step 0). **[Open]** wiring this into the build driver.
+- **WebAssembly:** no return address exists, so the runtime takes the generated function and its wasm offset from the JavaScript stack at the fault; `emsymbolizer` gives the exact line (verified in step 0). **Done**: `snakehead run --cc wasm` rewrites each such line of the report into the Python and C++ lines as the program's stderr passes, and `snakehead symbolize PROG.js [REPORT]` does the same for a report printed where `snakehead run` did not run the program (node directly, a browser, a host embedding it). A shipped web build (the engine's 0.3) reports offsets; turning them into lines inside the browser, without the DWARF, is for the web export (an offset-to-line table written at build time is the likely form).
 - **Python line:** the compiler writes a source map (section 7.5) that the runtime reads to turn the C++ line into the Python file, line and source.
 
 ## 5. Memory
@@ -539,7 +539,7 @@ defines a task as `{resume, destroy, state}` plus the wait it returned. holds th
 
 1. **[Open]** Automatic big integers (3.3).
 2. **[Decided]** How the fixed-width types are defined in the Python support package: subclasses of `int` and `float`, storing explicit and checked (3.3).
-3. **[Open]** Symbolising WebAssembly fault reports in the build driver (4.4).
+3. **Done** Symbolising WebAssembly fault reports in the build driver: `snakehead run` and `snakehead symbolize` (4.4); inside a shipped web build, with the web export.
 4. GCC and macOS: revisit when needed.
 5. **[Open]** When mods are built, and the shape of the mod API (9.1).
 6. **[Decided]** `Any`: allowed where written, narrowed before use, mypy `--strict` as the baseline (3.1, 3.2).

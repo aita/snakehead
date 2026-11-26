@@ -49,23 +49,23 @@ let symbolize em wasm offset =
         | _ -> None) (String.split_on_char '\n' out)
 
 (* The report with each "  in f (wasm offset 0x..)" replaced by the Python and C++ lines (a
-   fault in a cleanup has two tracebacks: its context's, then its own). *)
-let rec rewrite_report ?(from = 0) ~em ~exe report =
+   fault in a cleanup has two tracebacks: its context's, then its own). [frames] gives an
+   offset's frames, innermost first (emsymbolizer's; a test passes its own); a frame in no
+   generated file, or a program without a source map, leaves the line as it was. *)
+let rec rewrite_with ?(from = 0) ~frames ~smap report =
   let re = Str.regexp "  in \\(.*\\) (wasm offset \\(0x[0-9a-fA-F]+\\))" in
   match Str.search_forward re report from with
   | exception Not_found -> report
   | start ->
     let whole = Str.matched_string report and offset = Str.matched_group 2 report in
-    let base = Filename.remove_extension exe in
     let replacement =
-      match read_smap (base ^ ".snkmap") with
+      match smap with
       | [] -> None
       | sections ->
         (* the innermost frame in a generated file: inlined runtime frames come first *)
-        let frames = symbolize em (base ^ ".wasm") offset in
         match List.find_map (fun (f, line) ->
             List.find_map (fun ((cpp, py), records) ->
-                if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections) frames with
+                if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections) (frames offset) with
         | None -> None
         | Some (cpp_file, py_file, records, cpp_line) -> (
           match python_line records cpp_line with
@@ -76,17 +76,38 @@ let rec rewrite_report ?(from = 0) ~em ~exe report =
     let r = Option.value replacement ~default:whole in
     let report = String.sub report 0 start ^ r ^ String.sub report (start + String.length whole)
                    (String.length report - start - String.length whole) in
-    rewrite_report ~from:(start + String.length r) ~em ~exe report
+    rewrite_with ~from:(start + String.length r) ~frames ~smap report
 
-(* Run the program under node; a fault report on stderr is rewritten as it passes. *)
+(* The program's .wasm and .snkmap beside its .js (either name may be given). *)
+let program_files exe =
+  let base = Filename.remove_extension exe in
+  (base ^ ".wasm", base ^ ".snkmap")
+
+(* snakehead run's rewriting, and snakehead symbolize's: a report the program printed when something
+   other than `snakehead run` ran it (node directly, a browser, a host embedding it). *)
+let rewrite_report ~em ~exe report =
+  let wasm, smap = program_files exe in
+  rewrite_with ~frames:(symbolize em wasm) ~smap:(read_smap smap) report
+
+(* Run the program under node; a fault report on stderr is rewritten line by line as it
+   passes (each "  in f (wasm offset ..)" is one line), so a long-running program's report
+   is not held back until it exits. *)
 let run ~em exe args =
   let node = node () in
-  let tmp = Filename.temp_file "snakehead" ".err" in
-  let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
-  let pid = Unix.create_process node (Array.of_list (node :: exe :: args)) Unix.stdin Unix.stdout fd in
+  let wasm, smap_file = program_files exe in
+  let smap = read_smap smap_file in
+  let frames = symbolize em wasm in
+  let r, w = Unix.pipe ~cloexec:true () in
+  let pid = Unix.create_process node (Array.of_list (node :: exe :: args)) Unix.stdin Unix.stdout w in
+  Unix.close w;
+  let ic = Unix.in_channel_of_descr r in
+  (try
+     while true do
+       let line = input_line ic in
+       prerr_string (rewrite_with ~frames ~smap line);
+       prerr_newline ()
+     done
+   with End_of_file -> ());
+  close_in ic;
   let _, status = Unix.waitpid [] pid in
-  Unix.close fd;
-  let err = Syntax.Parse.read_file tmp in
-  Sys.remove tmp;
-  prerr_string (rewrite_report ~em ~exe err);
   match status with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255
