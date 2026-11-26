@@ -256,7 +256,9 @@ and edesc =
   | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
   | BoundMethod of expr * meth  (** obj.method as a value: the object is read now *)
   | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError fault if None by now *)
-  | CallValue of expr * expr list  (** a call of a function value: the callee first, then the arguments *)
+  | CallValue of expr * expr list * int list
+      (** a call of a function value: the callee first, then the arguments (by parameter), and
+          the order they are evaluated in (a nested function called with keywords) *)
   | Truth of expr  (** a non-bool condition *)
   | IsNone of expr * bool  (** x is None (true) / is not None (false) *)
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
@@ -774,7 +776,7 @@ let children (x : expr) =
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
-  | CallValue (c, xs) -> c :: xs
+  | CallValue (c, xs, _) -> c :: xs
 
 (* An expression and those inside it, outermost first (not into comprehensions or closures). *)
 let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)

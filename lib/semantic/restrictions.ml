@@ -62,7 +62,7 @@ let rec expr ~top (x : expr) =
       | _ -> ());
      if Effects.callee_raises callee <> [] && x.ty = TNone then
        error x.loc "a call that can raise and returns nothing must be a statement"
-   | CallValue (c, _) when (not top) && Effects.value_raises c.ty <> [] && x.ty = TNone ->
+   | CallValue (c, _, _) when (not top) && Effects.value_raises c.ty <> [] && x.ty = TNone ->
      error x.loc "a call that can raise and returns nothing must be a statement"
    | Chain (xs, _) ->
      (* a < f() < c: the later operands are evaluated only if the comparisons before hold *)
@@ -93,7 +93,7 @@ and stmt ctx (s : stmt) =
   | AugIndex (l, i, _, x) -> v l; v i; v ~top:(raising_call x) x
   | Unpack (_, x) -> v ~top:(is_call x) x
   | ExprStmt x ->
-    v ~top:(match x.e with Call _ -> true | CallValue (c, _) -> Effects.value_raises c.ty <> [] | _ -> false) x
+    v ~top:(match x.e with Call _ -> true | CallValue (c, _, _) -> Effects.value_raises c.ty <> [] | _ -> false) x
   | If (c, a, b) -> v c; block ctx a; block ctx b
   | While (c, b) -> v c; block ctx b
   | ForRange (_, a, b, _, body) -> v a; v b; block ctx body

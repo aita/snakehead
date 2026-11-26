@@ -26,6 +26,9 @@ let const_value = const_value
 let ctor_params = ctor_params
 
 (* A comprehension's kind and its element expressions (a dict's key and value). *)
+(* The hidden locals holding the defaults of nested functions computed when their def ran. *)
+let default_locals : (int, unit) Hashtbl.t = Hashtbl.create 8
+
 let comp_form (e : A.expr) =
   match e.desc with
   | A.ListComp (x, gens) -> Some (`List, [ x ], gens)
@@ -905,13 +908,18 @@ and assert_never fs loc args kws =
 
 (* A call of nested function [v] with default values, by its name: its parameters are known. *)
 and call_local_func fs loc (f : A.expr) (v : var) args kws =
-  let params = Option.get (local_func fs v) in
+  (* a default computed when the def ran is read from the local holding it (captured by a
+     closure making the call, as any outer local) *)
+  let params = List.map (fun p ->
+      match p.pdefault with
+      | Some { e = Local hv; _ } when Hashtbl.mem default_locals hv.vid ->
+        ignore (lookup_local fs hv.vname);
+        { p with pdefault = Some (mk (Local hv) hv.vty loc) }
+      | _ -> p) (Option.get (local_func fs v)) in
   let xs, order = bind_args fs loc params args kws in
-  (* the arguments given are evaluated in parameter order; defaults are constants *)
+  (* the arguments given, in the order they are written (the defaults are filled in after) *)
   let given = List.filter (fun i -> match (List.nth params i).pdefault with Some d -> List.nth xs i != d | None -> true) order in
-  if given <> List.sort compare given then
-    error loc "keyword arguments out of the parameters' order in a call of a nested function are not supported yet";
-  mk (CallValue (local_expr fs v f.loc, xs)) (match v.vty with TFunc (_, r) -> r | _ -> assert false) loc
+  mk (CallValue (local_expr fs v f.loc, xs, given)) (match v.vty with TFunc (_, r) -> r | _ -> assert false) loc
 
 (* A function of dataclasses ([n]): replace(obj, x=...), astuple(obj), and asdict(obj) of a
    dataclass whose fields are all of one type; fields() and the others are rejected. *)
@@ -2163,7 +2171,7 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
     if List.length args <> List.length pts then
       error loc "this %s takes %d argument(s), not %d" (ty_name c.ty) (List.length pts) (List.length args);
     let xs = List.map2 (fun (a : A.expr) t -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) args pts in
-    mk (CallValue (c, xs)) r loc
+    mk (CallValue (c, xs, List.mapi (fun i _ -> i) xs)) r loc
   | _ -> assert false
 
 (* The scope of a closure's body, inside fs. *)
@@ -2176,7 +2184,8 @@ and closure_scope fs ~ret params body =
 and make_closure fs inner name loc params ret body =
   List.iter (fun (v : var) ->
       let rec owner s =
-        if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false) then Some s
+        if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false)
+        || List.exists (function Some w -> w == v | None -> false) s.handler then Some s
         else match s.outer with Some o -> owner o | None -> None in
       match owner fs with
       | None ->
@@ -2192,7 +2201,7 @@ and make_closure fs inner name loc params ret body =
   let fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                           kwarg = None; defaults = [] };
                 body = []; decorators = []; returns = None; type_params = fctx.type_params; is_async = false } in
-  let fn = make_func ~body ~captures:inner.captures ?captures_self:(if inner.uses_self then inner.self_cls else None)
+  let fn = make_func ~body:(share_targets body) ~captures:inner.captures ?captures_self:(if inner.uses_self then inner.self_cls else None)
       ~fmod:!cur_mod ~name ~fsig:{ params; ret } ~floc:loc fast in
   (match fs.self_cls with
    | Some c -> mctx.method_closures <- mctx.method_closures @ [ (fn, c) ]
@@ -2204,19 +2213,74 @@ and make_closure fs inner name loc params ret body =
 and box fs loc (v : var) =
   if not v.boxed then begin
     let rec owner s =
-      if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false) then Some s
+      if (match Hashtbl.find_opt s.vars v.vname with Some w -> w == v | None -> false)
+      || List.exists (function Some w -> w == v | None -> false) s.handler then Some s
       else match s.outer with Some o -> owner o | None -> None in
     match owner fs with
     | None -> error loc "%s cannot be shared with a closure" v.vname
     | Some s ->
-      if List.mem v.vname s.param_names then
-        error loc "a closure sharing the parameter %s, which is assigned, is not supported yet: copy it into a local first" v.vname;
       if s.gen_elt <> None then error loc "%s: a variable a closure shares in a generator is not supported yet" v.vname;
-      (match W.plain_assigned s.body_ast v.vname with
-       | Some why -> error loc "%s is assigned by %s: a closure sharing it is not supported yet" v.vname why
-       | None -> ());
+      (* a parameter gets its cell when the function starts (Decls); a loop, with, except or
+         unpacking target takes its value through a hidden local (share_targets) *)
       v.boxed <- true
   end
+
+(* A body whose loop, with, except and unpacking targets that closures share (in cells) bind
+   a hidden local first, assigned into the cell at the top of the block (or right after the
+   unpacking): `for i in r: ...` becomes `for i_value in r: i = i_value; ...`, so each closure
+   reads the one cell, as CPython's closures read the one variable. *)
+and share_targets (body : stmt list) =
+  let taken = Hashtbl.create 16 in
+  List.iter (fun (v : var) -> Hashtbl.replace taken v.cname_ ()) (Cpp_shape.collect_vars [] body);
+  let hidden = Hashtbl.create 4 in
+  let rename (v : var) =
+    if not v.boxed then v
+    else match Hashtbl.find_opt hidden v.vid with
+      | Some h -> h
+      | None ->
+        let rec pick k = let n = v.vname ^ (if k = 0 then "_value" else "_value" ^ string_of_int k) in
+          if Hashtbl.mem taken (Names.cpp n) then pick (k + 1) else n in
+        let h = new_var (pick 0) v.vty in
+        Hashtbl.replace taken h.cname_ ();
+        Hashtbl.replace hidden v.vid h;
+        h in
+  let set (v : var) loc = mk_stmt (Assign (v, mk (Local (rename v)) v.vty loc)) loc in
+  let sets vs loc = List.filter_map (fun (v : var) -> if v.boxed then Some (set v loc) else None) vs in
+  let rec block b = List.concat_map stmt b
+  and stmt (s : stmt) =
+    let re d = { s with s = d } in
+    match s.s with
+    | If (c, a, b) -> [ re (If (c, block a, block b)) ]
+    | While (c, b) -> [ re (While (c, block b)) ]
+    | ForRange (v, a, b, k, body) -> [ re (ForRange (rename v, a, b, k, sets [ v ] s.sloc @ block body)) ]
+    | ForList (v, x, body) -> [ re (ForList (rename v, x, sets [ v ] s.sloc @ block body)) ]
+    | ForIter (v, x, body) -> [ re (ForIter (rename v, x, sets [ v ] s.sloc @ block body)) ]
+    | With (m, Some v, en, ex, body) -> [ re (With (m, Some (rename v), en, ex, sets [ v ] s.sloc @ block body)) ]
+    | With (m, None, en, ex, body) -> [ re (With (m, None, en, ex, block body)) ]
+    | Unpack (vs, x) when List.exists (fun (v : var) -> v.boxed) vs -> re (Unpack (List.map rename vs, x)) :: sets vs s.sloc
+    | Try (b, hs, o, f) ->
+      let hs = List.map (fun h ->
+          match h.hvar with
+          | Some v when v.boxed ->
+            (* a bare raise re-raises what the hidden local holds *)
+            let rec reraise b = List.map (fun (s : stmt) ->
+                match s.s with
+                | Raise (x, Some w) when w.vid = v.vid -> { s with s = Raise (x, Some (rename v)) }
+                | If (c, a, b') -> { s with s = If (c, reraise a, reraise b') }
+                | While (c, b') -> { s with s = While (c, reraise b') }
+                | ForRange (w, a, b', k, body) -> { s with s = ForRange (w, a, b', k, reraise body) }
+                | ForList (w, x, body) -> { s with s = ForList (w, x, reraise body) }
+                | ForIter (w, x, body) -> { s with s = ForIter (w, x, reraise body) }
+                | With (m, w, en, ex, body) -> { s with s = With (m, w, en, ex, reraise body) }
+                | Try (b', hs', o', f') ->
+                  { s with s = Try (reraise b', List.map (fun h' -> { h' with hbody = reraise h'.hbody }) hs', reraise o', reraise f') }
+                | _ -> s) b in
+            { h with hvar = Some (rename v); hbody = sets [ v ] h.hloc @ reraise (block h.hbody) }
+          | _ -> { h with hbody = block h.hbody }) hs in
+      [ re (Try (block b, hs, block o, block f)) ]
+    | _ -> [ s ]
+  in
+  if List.exists (fun (v : var) -> v.boxed) (Cpp_shape.collect_vars [] body) then block body else body
 
 and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
   let items = List.concat (List.mapi (fun i ((k : A.expr), (v : A.expr)) ->
@@ -2851,6 +2915,7 @@ and del_item fs loc (t : A.expr) =
 (* A nested def: a closure, assigned to its name *)
 and nested_def fs loc (f : A.funcdef) =
   let one s = [ mk_stmt s loc ] in
+  let defaults_first = ref [] in
   if f.decorators <> [] then error loc "decorators on a nested function are not supported";
   if f.is_async || W.contains_yield f.body then
     error loc "a generator or async function nested in a function is not supported yet: define it at the module's top";
@@ -2871,8 +2936,20 @@ and nested_def fs loc (f : A.funcdef) =
             | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
             | A.Attribute ({ desc = A.Name n; _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
             | _ -> false in
-          if not (constant d) then error d.loc "a default value of a nested function must be a constant yet";
-          Some (expect_ty d.loc ~target:t (check_expr fs ~expected:t d))
+          let dx = expect_ty d.loc ~target:t (check_expr fs ~expected:t d) in
+          if constant d then Some dx
+          else begin
+            (* computed when the def runs, as CPython does: into a hidden local, read by each
+               call that leaves it out *)
+            let rec pick k =
+              let n = f.fname ^ "_" ^ x.name ^ "_default" ^ (if k = 0 then "" else string_of_int k) in
+              if Hashtbl.mem fs.local_names n || lookup_local fs n <> None then pick (k + 1) else n in
+            let hv = new_var (pick 0) t in
+            Hashtbl.replace fs.vars hv.vname hv;
+            Hashtbl.replace default_locals hv.vid ();
+            defaults_first := mk_stmt (Assign (hv, dx)) d.loc :: !defaults_first;
+            Some (mk (Local hv) t d.loc)
+          end
         end in
       { pname = x.name; pty = t; pdefault; pvar = new_var x.name t }) a.args in
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
@@ -2890,11 +2967,11 @@ and nested_def fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params ret body in
   if List.memq var fn.captures then box fs loc var;
   if List.exists (fun p -> p.pdefault <> None) params then begin
-    if W.assignments fs.body_ast f.fname > 1 then
+    if W.binding_sites fs.body_ast f.fname > 1 then
       error loc "%s has default values and is assigned more than once: not supported yet" f.fname;
     fs.local_funcs <- (var.vid, params) :: fs.local_funcs
   end;
-  one (Assign (var, mk (Closure fn) var.vty loc))
+  List.rev !defaults_first @ one (Assign (var, mk (Closure fn) var.vty loc))
 
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),
@@ -3175,12 +3252,12 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   fctx.cls <- Some c;
   (* a generic method's type parameters, and its class's *)
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () ->
-      with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> check_block fs m.mast.body))
+      with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)))
 
 let check_function menv (f : func) : stmt list =
   let fs = make_scope menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
       f.fsig.params f.fast.body in
-  with_body_context menv f.fast.type_params (fun () -> check_block fs f.fast.body)
+  with_body_context menv f.fast.type_params (fun () -> share_targets (check_block fs f.fast.body))
 
 (* A constant expression (folded from literals and other constants). *)
 let rec const_expr menv (e : A.expr) : expr =

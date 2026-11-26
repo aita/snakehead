@@ -42,7 +42,7 @@ let rec has_raising_call (e : expr) =
   let any = List.exists has_raising_call in
   match e.e with
   | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
-  | CallValue (c, xs) -> Effects.value_raises c.ty <> [] || any (c :: xs)
+  | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
   | Comp (b, _) -> any (Hir.block_exprs b)
   | _ -> any (Hir.children e)
 
@@ -106,7 +106,7 @@ and needs_pre (x : expr) =
   | Call (Builtin { bk = EnumOf _ | EnumNamed _; _ }, [ _ ], _) -> true
   | Call (Builtin { bk = StoreFixed k; _ }, [ a ], _) -> store_needs_pre k a
   | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _) -> needs_pre a
-  | CallValue (c, xs) -> Effects.value_raises c.ty <> [] || seq_needs_pre (c :: xs)
+  | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || seq_needs_pre (c :: xs)
   | ToFloat { e = Int _; _ } -> false
   | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone a | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a

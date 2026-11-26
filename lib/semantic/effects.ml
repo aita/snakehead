@@ -104,7 +104,7 @@ let rec expr_raises (e : expr) =
     union (sub xs) (union (callee_raises t) [ c ])
   | Call (c, xs, _) -> union (sub xs) (callee_raises c)
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
-  | CallValue (c, xs) -> union (sub (c :: xs)) (value_raises c.ty)
+  | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
@@ -256,7 +256,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
   | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
-  | CallValue (c, xs) -> first (subs (c :: xs)) (lazy (here (Some "calls a function value, which may do anything")))
+  | CallValue (c, xs, order) -> first (subs (c :: List.map (List.nth xs) order)) (lazy (here (Some "calls a function value, which may do anything")))
   | Comp (b, _) -> block_unsafe b
   | _ -> subs (children e)
 

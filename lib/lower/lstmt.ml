@@ -164,7 +164,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
       split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))
-    | CallValue (c, _) when Semantic.Effects.value_raises c.ty <> [] ->
+    | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]
     | _ ->

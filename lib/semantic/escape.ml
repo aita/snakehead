@@ -108,7 +108,7 @@ let analyse (body : stmt list) : body_result =
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
-     | CallValue (_, xs) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
+     | CallValue (_, xs, _) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
      | BoundMethod (x, _) -> esc_e (at "kept by a bound method" e.loc) x
      | Closure f ->
        List.iter (fun (v : var) -> mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;

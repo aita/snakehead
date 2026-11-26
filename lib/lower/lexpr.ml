@@ -384,7 +384,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
     ([], C.Braced (Some (closure_struct f ^ template_args f.fast.type_params), self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
-  | CallValue (c, _) when Semantic.Effects.value_raises c.ty <> [] ->
+  | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
     (* it may raise: its value in a temporary, then the check *)
     if e.ty = TNone then
       internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line;
@@ -630,11 +630,16 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
 (* A call of a function value: the callee, then the arguments. *)
 and lcall_value fx sx (e : expr) =
   match e.e with
-  | CallValue (c, xs) ->
-    let pre, cs = seq_k fx sx ((c, "", false) :: List.map (fun x -> (x, "", false)) xs) in
+  | CallValue (c, xs, order) ->
+    (* the arguments in the order they are written; the defaults not given, last *)
+    let arr = Array.of_list xs in
+    let order = order @ List.filter (fun i -> not (List.mem i order)) (List.mapi (fun i _ -> i) xs) in
+    let pre, cs = seq_k fx sx ((c, "", false) :: List.map (fun i -> (arr.(i), "", false)) order) in
     let cc = fst (List.hd cs) in
+    let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
+    List.iteri (fun k i -> by_param.(i) <- List.nth (List.tl cs) k) order;
     let cargs = List.map2 (fun (x : expr) (a, k) -> if x.ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ a ]) else a)
-        xs (List.tl cs) in
+        xs (Array.to_list by_param) in
     (pre, C.Call (cc, cargs), int_k e)
   | _ -> assert false
 

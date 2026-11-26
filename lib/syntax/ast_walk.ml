@@ -213,21 +213,26 @@ let assignments (body : A.stmt list) name =
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
-(* Why a name is not assigned only by plain assignments (x = ..., x += ..., def x), which
-   write its cell: None when it is. *)
-let plain_assigned (body : A.stmt list) name =
+(* The statements binding a name (a loop counts once, unlike [assignments]): a nested function
+   defined once, even in a loop, has one signature. *)
+let binding_sites (body : A.stmt list) name =
   let rec target (e : A.expr) =
-    match e.desc with A.Name n -> n = name | A.Tuple es | A.List es -> List.exists target es | _ -> false in
+    match e.desc with
+    | A.Name n -> if n = name then 1 else 0
+    | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
+    | _ -> 0 in
   let rec stmt (s : A.stmt) =
+    let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
     match s.s with
-    | A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign _ | A.AugAssign _ | A.FunctionDef _ -> None
-    | A.Assign (ts, _) when List.exists target ts -> Some "an unpacking"
-    | A.For (t, _, _, _) when target t -> Some "a for loop"
-    | A.With (items, _) when List.exists (fun (it : A.withitem) -> match it.optional_vars with Some t -> target t | None -> false) items ->
-      Some "a with statement"
-    | A.Try (_, hs, _, _) when List.exists (fun (h : A.handler) -> h.hname = Some name) hs -> Some "an except clause"
-    | _ -> block (List.concat (blocks s))
-  and block b = List.fold_left (fun acc s -> match acc with Some _ -> acc | None -> stmt s) None b in
+    | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
+    | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
+    | A.FunctionDef f -> if f.fname = name then 1 else 0
+    | A.For (t, _, _, _) -> target t + inner ()
+    | A.With (items, _) ->
+      List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + inner ()
+    | A.Try (_, hs, _, _) -> inner () + List.length (List.filter (fun (h : A.handler) -> h.hname = Some name) hs)
+    | _ -> inner ()
+  and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
 (* The names a nested function's body declares nonlocal (not those of functions inside it). *)

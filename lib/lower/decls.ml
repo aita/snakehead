@@ -18,6 +18,9 @@ module An = Analysis
 (* The variables a body mentions, its handlers' included (Semantic.Cpp_shape). *)
 let collect_vars = Semantic.Cpp_shape.collect_vars
 
+(* The C++ name of a parameter a closure shares, whose cell takes the name itself. *)
+let boxed_param_name (v : var) = v.cname_ ^ "_arg"
+
 let module_names (m : module_) =
   List.concat_map (function
       | IClass c -> [ cls_name c ]
@@ -39,7 +42,7 @@ let def_id (m : module_) (loc : Syntax.Ast.loc) =
   Hashtbl.replace m.stmt_locs id loc;
   id
 
-let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
+let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
   let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
@@ -62,9 +65,18 @@ let make_fctx (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : s
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   (* the cells of its locals a closure shares, made first: one per call, as CPython's *)
   List.iter (fun (v : var) ->
-      if v.boxed && not (List.exists (fun (p : var) -> p.vid = v.vid) pvars) then
+      let is_param = List.exists (fun (p : var) -> p.vid = v.vid) pvars in
+      let captured = List.exists (fun (p : var) -> p.vid = v.vid) captured in
+      if v.boxed && not captured then begin
         fx.frame_decls := !(fx.frame_decls)
-                          @ [ C.s (C.Decl (var_ty v, v.cname_, C.Eq (C.Call (C.Id ("snakehead::make<snakehead::Cell<" ^ cty v.vty ^ ">>"), [])))) ])
+                          @ [ C.s (C.Decl (var_ty v, v.cname_, C.Eq (C.Call (C.Id ("snakehead::make<snakehead::Cell<" ^ cty v.vty ^ ">>"), [])))) ];
+        (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
+        if is_param then begin
+          let arg = C.Id (boxed_param_name v) in
+          let arg = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ arg ]) else arg in
+          fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
+        end
+      end)
     (List.sort (fun (a : var) b -> compare a.vid b.vid) vars);
   fx
 
@@ -96,6 +108,7 @@ let const_fctx () =
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
+  | Some { e = Local _; _ } -> ""   (* a nested function's, computed when its def ran: each call passes it *)
   | Some d ->
     let _, e = lexpr (const_fctx ()) top_sx d in
     " = " ^ Cppgen.Emit.expr e
@@ -103,8 +116,8 @@ let default_text (p : param) =
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
 let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
-  (if List.mem p.pvar.vid by_value then cty ~q p.pty else param_ty ~q p.pty)
-  ^ " " ^ p.pvar.cname_ ^ (if defaults then default_text p else "")
+  (if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
+  ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
 let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
@@ -156,7 +169,7 @@ let trace_method ?base ?host_base (members : C.member list) =
    runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
 let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
   let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
-  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
+  let fx = make_fctx ~captured:f.captures m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
