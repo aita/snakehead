@@ -355,6 +355,12 @@ SNAKEHEAD_INLINE double floordiv(double a, double b)
     return std::copysign(0.0, a / b);
 }
 
+// a / b and a % b of a type parameter constrained to int and float: one name for both (not
+// truediv itself, which a raw std::int64_t operand must not take as a double).
+SNAKEHEAD_INLINE double param_truediv(Int a, Int b) { return truediv(a, b); }
+SNAKEHEAD_INLINE double param_truediv(double a, double b) { return div(a, b); }
+SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
+
 // a ** b for floats. 0.0 to a negative power is a ZeroDivisionError and a finite result
 // beyond double an OverflowError, as CPython raises. A negative base to a fractional power
 // is a ValueError fault: CPython gives a complex number there, which compiled code has not.

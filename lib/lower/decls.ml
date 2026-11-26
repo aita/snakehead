@@ -176,8 +176,6 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
-  if out_of_line && f.fast.type_params <> [] then
-    internal "the closure %s in a generic method, defined out of line (Restrictions rejects it)" f.name;
   let params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
@@ -188,10 +186,12 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method, the class and the closure need each other: operator() is defined after
      the class *)
   if out_of_line then
-    (C.DStruct (header_comment src ~decorators:[] f.floc_, name, None,
+    (* in a generic method: a struct template, its operator() defined after the class *)
+    (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None,
                 fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
-     [ C.DFunc { call with name = name ^ "::operator()"; comment = header_comment src ~decorators:[] f.floc_ } ])
+     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()"; prefix = template_prefix f;
+                           comment = header_comment src ~decorators:[] f.floc_ } ])
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])
 
@@ -540,8 +540,9 @@ let field_eq (c : cls) (f : field) =
   match f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ other_field c n ])
-  (* containers, other objects (identity), optional ones, unions: as Python compares them *)
-  | TList _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
+  (* containers, other objects (identity), optional ones, unions, a type parameter's value:
+     as Python compares them *)
+  | TList _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
   | _ -> C.Bin ("==", C.Id n, other_field c n)
 
 let other_param (c : cls) =

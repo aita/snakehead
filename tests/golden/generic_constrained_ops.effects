@@ -1,0 +1,6 @@
+ratio: may fault; realtime
+split: may fault; realtime
+negated: realtime
+mean: may fault; not realtime: line 21 calls sum_ratio, which allocates a list (line 26)
+sum_ratio: may fault; not realtime: line 26 allocates a list
+main: may fault; not realtime: line 35 allocates a list

@@ -209,6 +209,10 @@ let bare_generics =
     ("Callable", "Callable[[A, B], R]"); ("Iterator", "Iterator[T]"); ("Generator", "Generator[Y, S, R]");
     ("Coroutine", "Coroutine[None, None, T]") ]
 
+(* Whether a type meets a type parameter's bound or constraints: satisfies, defined below
+   with the Protocols it checks conformance to. *)
+let satisfies_hook : (ty -> tbound -> bool) ref = ref (fun _ _ -> true)
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -233,6 +237,14 @@ let rec ann_ty menv (e : A.expr) : ty =
         let t = ann_ty menv a in
         if t = TNone then error a.loc "None as a type argument is not supported yet";
         t) args in
+    (* each argument meets its parameter's bound or constraints (a type parameter of the code
+       naming it is checked where that code is instantiated) *)
+    let bounds = type_param_bounds menv g.tparams in
+    List.iter2 (fun (p : A.type_param) ((a : A.expr), t) ->
+        match List.assoc_opt p.tname bounds with
+        | Some b when not (has_type_var t) && not (!satisfies_hook t b) ->
+          error a.loc "%s[%s]: %s does not meet the bound or constraints of %s" n (ty_name t) (ty_name t) p.tname
+        | _ -> ()) g.tparams (List.combine args tys);
     TClass (instantiate g tys)
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
@@ -315,7 +327,7 @@ and literal_ann menv loc (args : A.expr list) =
 
 (* The bounds and constraints of type parameters: `T: Shape` (a class, or int, float, str,
    bool) and `T: (int, str)`. *)
-let type_param_bounds menv (tps : A.type_param list) =
+and type_param_bounds menv (tps : A.type_param list) =
   let plain (b : A.expr) =
     let t = ann_ty menv b in
     if has_type_var t then error b.loc "a bound that names a type parameter is not supported yet";
@@ -436,6 +448,8 @@ let rec satisfies (t : ty) (b : tbound) =
     | TClass c, TBound (TClass d) -> subclass c d
     | _, TBound b -> equal_ty t b
     | _, TConstraints cs -> List.exists (equal_ty t) cs)
+
+let () = satisfies_hook := satisfies
 
 (* An IntEnum or StrEnum member as its value (an int or a str); other values as they are. *)
 let enum_as_value (e : expr) =

@@ -456,6 +456,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
           if ka = KInt || kb = KInt then (pre, C.Bin (binop_text op, ca, cb), KInt)
           else (pre, C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ ca ]), cb), KInt))
     end
+    else if (match a.ty with TVar _ -> true | _ -> false) && (op = Div || op = Mod || op = FloorDiv) then
+      (* a constrained type parameter of int and float: the overload of either *)
+      (pre, C.Call (C.Id (match op with Div -> "snakehead::param_truediv" | Mod -> "snakehead::mod" | _ -> "snakehead::floordiv"), [ ca; cb ]), KNone)
     else if op = Div && a.ty = TInt then
       (* int / int: the exact quotient rounded, as CPython does; zero faults *)
       (pre, C.Call (C.Id "snakehead::truediv", [ ca; cb ]), KNone)

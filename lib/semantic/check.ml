@@ -182,6 +182,8 @@ and check_unary fs loc op (a : A.expr) =
     no_any a "arithmetic";
     match a.ty with
     | TInt | TFloat -> mk (Neg a) a.ty loc
+    | TVar n when (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
+      mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
   | A.UAdd ->
     let a = enum_as_value (as_bound (check_expr fs a)) in
@@ -583,8 +585,13 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
-    if not (List.mem op [ A.Add; A.Sub; A.Mult ]) then
-      error loc "only + - * are supported yet on a value of the constrained type parameter %s" (ty_name a.ty);
+    let numbers = List.for_all (fun c -> c = TInt || c = TFloat) cs in
+    if List.mem op [ A.Div; A.FloorDiv; A.Mod ] && not numbers then
+      error loc "/ // %% on a value of the constrained type parameter %s are supported only where its types are int and float" (ty_name a.ty);
+    if not (List.mem op [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod ]) then
+      error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name a.ty);
+    if op = A.Div then mk (Arith (op, a, b)) TFloat loc   (* a float for an int and a float alike *)
+    else begin
     List.iter (fun c ->
         let r = check_binop fs loc op { a with ty = c } { b with ty = c } in
         (match (c, r.e) with
@@ -592,8 +599,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
          | _ -> ());
         if not (equal_ty r.ty c) then
           error loc "%s %s %s gives a %s, not a %s: a constrained type parameter's operator must keep the type" (ty_name c)
-            (match op with A.Add -> "+" | A.Sub -> "-" | _ -> "*") (ty_name c) (ty_name r.ty) (ty_name c)) cs;
+            (match op with A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.FloorDiv -> "//" | _ -> "%") (ty_name c) (ty_name r.ty) (ty_name c)) cs;
     mk (Arith (op, a, b)) a.ty loc
+    end
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
   | TInt, TInt -> int_binop loc op a b
   | (TInt | TFloat), (TInt | TFloat) -> (
@@ -755,7 +763,6 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
       error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
-    if (generic_of c).tparams <> [] && find_method c "__eq__" = None then error loc "== on an instance of a generic dataclass is not supported yet";
     mark_compared x.ty;
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TUnion _, _ | _, TUnion _ -> true | _ -> false) ->

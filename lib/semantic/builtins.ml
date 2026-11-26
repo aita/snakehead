@@ -163,6 +163,10 @@ let eq_comparable t =
     | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok seen b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
+    | TClass c when c.dataclass && c.deq && c.origin <> None ->
+      (* an instance of a generic dataclass: its fields at the instance's type arguments *)
+      List.memq c seen
+      || List.for_all (fun f -> ok (c :: seen) (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c))
     | TClass c when c.dataclass && c.deq ->
       (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
          overriding the same one is generated with it *)
@@ -171,6 +175,7 @@ let eq_comparable t =
           || List.for_all (fun (d : cls) ->
               (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
             (subtree (eq_root c)))
+    | TVar _ -> true   (* checked at each instance *)
     | TClass c -> not c.value   (* identity *)
     | TList t | TOptional t -> ok seen t
     | TDict (_, v) -> ok seen v
@@ -184,6 +189,12 @@ let eq_comparable t =
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
   match t with
+  | TClass k when gen_eq k && k.origin <> None && not k.compared ->
+    (* an instance of a generic dataclass: the template's eq_, and what its fields hold at
+       the instance's type arguments *)
+    k.compared <- true;
+    List.iter (fun f -> mark_compared (member_ty k f.fty)) (dc_fields k);
+    mark_compared (TClass (generic_of k))
   | TClass k when gen_eq k && not (generic_of k).compared ->
     (* the eq_ of every class its objects may be of: they override one another *)
     List.iter (fun (d : cls) ->

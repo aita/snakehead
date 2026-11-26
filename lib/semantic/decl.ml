@@ -401,8 +401,6 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
       | A.ClassDef c when enum_kind_of menv c = None ->
         let cls = { (builtin_class c.cname None) with cbuiltin = false; cloc = s.sloc; fields_done = false;
                                                       doc = W.docstring c.cbody; cmod = mod_name; tparams = c.ctype_params } in
-        List.iter (fun (t : A.type_param) ->
-            if t.tbound <> None then error t.tloc "bounds on a generic class's type parameters are not supported yet") c.ctype_params;
         Hashtbl.replace menv.globals c.cname (GClass cls);
         all_classes := cls :: !all_classes;
         Some (cls, c, s)
@@ -891,9 +889,9 @@ let value_structs classes =
     changed := false;
     List.iter (fun (cls, _, _) ->
         if cls.value && not (List.for_all (fun f -> is_value_ty f.fty) cls.fields) then (cls.value <- false; changed := true)) classes
-  done;
-  List.iter (fun (cls, _, _) -> if cls.frozen && not cls.value && cls.ckind <> CKNamedTuple then
-                error cls.cloc "a frozen dataclass with reference fields is not supported yet") classes
+  done
+  (* the others (reference fields, a base class, type parameters) are heap objects whose fields
+     the checker does not let anything assign *)
 
 (* A module function's parameters of a Protocol type, each a type parameter of its own bounded by
    the Protocol: the function is a template, which a call instantiates with the argument's class
