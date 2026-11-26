@@ -207,6 +207,9 @@ and func = {
   mutable captures : var list;  (** a closure's outer locals, read only *)
   mutable captures_self : cls option;  (** a closure in a method that reads self *)
   fmod : string;  (** the C++ module defining it; empty for host functions *)
+  mutable mono : (ty list * func) list;
+      (** a constrained generic function checked once per combination of its constraints (each
+          a function of those types, emitted as an explicit specialisation); empty otherwise *)
 }
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }

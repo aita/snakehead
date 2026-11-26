@@ -223,6 +223,7 @@ let satisfies_hook : (ty -> tbound -> bool) ref = ref (fun _ _ -> true)
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
+  | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
   | A.Name "float" -> TFloat
   | A.Name "bool" -> TBool
@@ -563,9 +564,71 @@ and nt_fits c ts =
   let fs = List.map (fun f -> member_ty c f.fty) (generic_of c).fields in
   List.length fs = List.length ts && List.for_all2 equal_ty ts fs
 
+(* In an inference run (Implicit): a value where a placeholder is expected, or of one. A result
+   or a generator's element being inferred takes the value's type (joined with what it had:
+   T | None, a common base class); a partial type is settled by it (the run starts over); a
+   function value whose types are inferred, where a function type is expected, is checked for
+   those argument types. *)
+let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
+  let bind what (cur : ty option) (set : ty -> unit) =
+    let t = match e.e with Widen x -> x.ty | _ -> e.ty in
+    match cur with
+    | None -> set t; e
+    | Some c when equal_ty c t -> e
+    | Some c -> (
+      match Implicit.join c t with
+      | Some j -> set j; e
+      | None ->
+        let fix = match (c, t) with
+          | (TInt, TFloat) | (TFloat, TInt) -> ": int and float do not join (write a float literal, 0.0, or float(x))"
+          | _ -> "" in
+        error loc "cannot infer one type for %s: %s here, %s before%s; add a hint" what (ty_name t) (ty_name c) fix) in
+  match target with
+  | TVar n when Hashtbl.mem Implicit.placeholders n -> (
+    match Hashtbl.find Implicit.placeholders n with
+    | Implicit.PRet i -> bind ("the result of " ^ Implicit.short i.fkey) i.binding (fun t -> i.binding <- Some t)
+    | Implicit.PYield i -> bind ("what " ^ Implicit.short i.fkey ^ " yields") i.yields (fun t -> i.yields <- Some t)
+    | Implicit.PPartial _ -> settle loc target e.ty; e
+    | Implicit.PFunc _ -> e)
+  | TFunc (ps, r) when Implicit.is_placeholder e.ty -> (
+    match e.ty with
+    | TVar n -> (
+      match Hashtbl.find_opt Implicit.placeholders n with
+      | Some (Implicit.PFunc k) -> (
+        match Hashtbl.find_opt Implicit.fvalues k with
+        | Some fv ->
+          let got = fv.fv_call loc ps in
+          if not (Implicit.is_placeholder r) && not (equal_ty got r) && not (Implicit.mentions_placeholder got) then
+            error loc "%s returns %s where a function returning %s is expected" fv.fv_name (ty_name got) (ty_name r);
+          { e with ty = target }
+        | None -> { e with ty = target })
+      | _ -> { e with ty = target })
+    | _ -> e)
+  | _ when Implicit.mentions_placeholder target -> settle loc target e.ty; e
+  | _ when Implicit.is_placeholder e.ty -> e
+  | _ -> e
+
+(* A partial type in [target] settled by [t] (its first use): recorded, and the run starts over. *)
+and settle loc (target : ty) (t : ty) =
+  let rec go (p : ty) (t : ty) =
+    match (p, t) with
+    | TVar n, t -> (
+      match Hashtbl.find_opt Implicit.placeholders n with
+      | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
+        let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
+        Hashtbl.replace Implicit.partial_res key (ty_name t);
+        raise Implicit.Restart
+      | _ -> ())
+    | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b) -> go a b
+    | TDict (a, b), TDict (c, d) -> go a c; go b d
+    | _ -> () in
+  go target t
+
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
+  if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
+  else
   match (target, e.e) with
   | TAny, _ -> to_any loc e
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
@@ -630,6 +693,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with
+      | TInt when e.ty = TFloat && !Implicit.active ->
+        error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
       | TFloat when e.ty = TInt -> error loc "an int where a float is expected: write a float literal (1.0) or float(x)"
       | TFixed k when e.ty = widened k ->
         error loc "a plain %s where %s is expected: write %s(x), which checks the range" (ty_name e.ty) (fixed_name k)
@@ -717,3 +782,7 @@ let rec const_value (e : expr) : int64 option =
     | Some x, Some y -> fold_int e.loc op x y
     | _ -> None)
   | _ -> None
+
+let () =
+  Implicit.equal_hook := equal_ty;
+  Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

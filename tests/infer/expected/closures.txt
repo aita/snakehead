@@ -1,0 +1,9 @@
+tests/infer/closures.py:5: def apply[T](x: T, f: Callable[[T], T]) -> T
+tests/infer/closures.py:9: def compose(x: int, f: Callable[[int], int], g: Callable[[int], int]) -> int
+tests/infer/closures.py:13: def make_counter(start: int) -> int
+tests/infer/closures.py:16: def make_counter.step(by: int) -> int
+tests/infer/closures.py:24: def scaled(xs: list[int], k: int) -> list[int]
+tests/infer/closures.py:25: def scaled.times(x: int) -> int
+tests/infer/closures.py:31: def twice(x: int) -> int
+tests/infer/closures.py:35: def main() -> None
+tests/infer/closures.py:36: double: Callable[[int], int]

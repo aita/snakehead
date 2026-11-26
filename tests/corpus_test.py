@@ -2,7 +2,7 @@
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
 
-Builds every corpus program and tests/cases/* with `snakehead build` for each toolchain (default:
+Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
 its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
@@ -55,6 +55,10 @@ PROGRAMS = [
 # the feature programs of the golden C++ (tests/cases), run without arguments
 PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
              for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
+
+# the programs written without hints, whose hints inference fills (tests/infer_test.py)
+PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}", [])
+             for p in sorted((ROOT / "tests" / "infer").glob("*.py"))]
 
 # programs of several modules (SPEC.md 9.5 S1): a first module beside the others, a whole
 # package (python -m arcade), and two modules against a host API (snakehead.build)

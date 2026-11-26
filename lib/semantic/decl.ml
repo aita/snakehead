@@ -154,11 +154,12 @@ and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : s
     let ty = match (x.annotation, fctx.eq_other) with
       | Some { desc = A.Name "object"; _ }, Some c when f.fname = "__eq__" && i = 0 -> TClass c
       | Some t, _ -> ann_ty menv t
+      | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
     if ty = TNone then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
-    let pdefault = Option.map (fun d -> expect_ty d.A.loc ~target:ty (const menv d)) d in
+    let pdefault = Option.map (fun d -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d)) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
@@ -178,6 +179,7 @@ and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : s
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r
+    | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
   in
   { params; ret }
@@ -196,6 +198,7 @@ let generator_of loc (f : A.funcdef) (fsig : signature) =
   end
   else if W.contains_yield f.body then
     match fsig.ret with
+    | TVar "?ret" -> (fsig, Some (TVar "?yield"))
     | TIter t | TGen (t, _, _) -> (fsig, Some t)
     | _ -> error loc "a generator must be annotated -> Iterator[T] or Generator[Y, S, R]"
   else (fsig, None)
@@ -890,7 +893,8 @@ let overrides classes =
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
               | Some bm when bm.mcls.chost = None ->
-                if not (same_signature bm.msig m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+                if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;

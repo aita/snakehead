@@ -1,0 +1,11 @@
+tests/infer/optional.py:6: def Node.__init__(self, value: int) -> None
+tests/infer/optional.py:8: self.next: Node | None
+tests/infer/optional.py:11: def chain(values: list[int]) -> Node | None
+tests/infer/optional.py:12: head: Node | None
+tests/infer/optional.py:20: def find(xs: list[int], target: int) -> int | None
+tests/infer/optional.py:27: def longest(words: list[str]) -> str | None
+tests/infer/optional.py:28: best: str | None
+tests/infer/optional.py:35: def label(n: int, suffix: str | None = ...) -> str
+tests/infer/optional.py:41: def countdown(n: int) -> Iterator[int]
+tests/infer/optional.py:47: def evens(xs: list[int]) -> Iterator[int]
+tests/infer/optional.py:53: def main() -> None

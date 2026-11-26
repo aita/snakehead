@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file generic_constrained_mono.cppm generic_constrained_mono.py
+17 7 def double[T: (int, float)](x: T) -> T:
+19 8 return x * 2
+22 7 def double[T: (int, float)](x: T) -> T:
+24 8 return x * 2
+29 11 def halve[T: (int, float)](x: T) -> float:
+31 12 return x / 2
+34 11 def halve[T: (int, float)](x: T) -> float:
+36 12 return x / 2
+41 15 def shout[S: (str, int)](x: S) -> str:
+43 16 return str(x) + "!"
+46 15 def shout[S: (str, int)](x: S) -> str:
+48 16 return str(x) + "!"
+52 19 def total[T: (int, float)](xs: list[T]) -> T:
+54 20 t = xs[0] - xs[0]
+55 21 for x in xs:
+56 22 t = t + x
+58 23 return t
+63 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+65 27 return x * k * 1.0
+68 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+70 27 return x * k * 1.0
+73 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+75 27 return x * k * 1.0
+78 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+80 27 return x * k * 1.0
+85 30 def rem3[T: (int, float)](x: T) -> T:
+87 31 return x % 3
+90 30 def rem3[T: (int, float)](x: T) -> T:
+92 31 return x % 3
+97 34 def countdown[T: (int, float)](x: T) -> int:
+100 35 if x <= 0:
+101 36 return 0
+103 37 return 1 + countdown(x - 1)
+106 34 def countdown[T: (int, float)](x: T) -> int:
+109 35 if x <= 0:
+110 36 return 0
+112 37 return 1 + countdown(x - 1)
+116 40 def main() -> None:
+118 41 print(double(21), double(1.25))
+119 42 print(halve(7), halve(7.0))
+120 43 print(shout("hi"), shout(3))
+121 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+123 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+125 46 print(countdown(3), countdown(2.5))
+126 47 print(rem3(10), rem3(-7.5))
+127 48 g: Callable[[int], int] = double
+128 49 print(g(4))

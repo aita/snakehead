@@ -716,21 +716,61 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       Hashtbl.replace mod_files u.cname u.display;
       if u != root then Hashtbl.replace mod_pynames u.cname u.pyname) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
-  let modules = List.map (fun (u : unit_) ->
-      let bindings = Hashtbl.fold (fun local (t, _) acc ->
-          match t with
-          | Def (m, x) -> (
-            match Hashtbl.find_opt Context.pctx.module_globals (cname_of m) with
-            | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
-            | None -> acc)
-          | Mod _ -> acc) u.names [] in
-      let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(Syntax.Parse.read_file u.path) ~stubs:project.stubs
-          ~bindings ~reachable:(reached u) ~root:(u == root) ~imports:(List.map cname_of u.deps)
-          ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
-      Hashtbl.replace mod_private u.cname m.private_names;
-      m) st.order in
-  Check.recheck_attributes ();
-  Check.check_type_ids ();
+  (* type inference fills the hints the program leaves out (Infer); the checker then checks the
+     filled trees as if the hints were written *)
+  let snapshot = (!next_id, !next_site, Context.pctx.var_count, Context.pctx.generic_count) in
+  let fresh = ref true in
+  let reset_check () =
+    (* each run of the checker starts from the state a first run starts from *)
+    if not !fresh then begin
+      let id, site, vars, gens = snapshot in
+      next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
+      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
+      Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset Context.erased;
+      Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
+      Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
+      all_classes := []; attr_checks := []
+    end;
+    fresh := false in
+  let check_all ~(dropped : string list) (asts : A.module_ list) =
+    reset_check ();
+    List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
+    let modules = List.map (fun (u : unit_) ->
+        Syntax.Diag.file := u.display;
+        let bindings = Hashtbl.fold (fun local (t, _) acc ->
+            match t with
+            | Def (m, x) -> (
+              match Hashtbl.find_opt Context.pctx.module_globals (cname_of m) with
+              | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
+              | None -> acc)
+            | Mod _ -> acc) u.names [] in
+        let reachable = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
+        let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(Syntax.Parse.read_file u.path) ~stubs:project.stubs
+            ~bindings ~reachable ~root:(u == root) ~imports:(List.map cname_of u.deps)
+            ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
+        Hashtbl.replace mod_private u.cname m.private_names;
+        m) st.order in
+    Check.recheck_attributes ();
+    Check.check_type_ids ();
+    modules in
+  let units = List.map (fun (u : unit_) ->
+      { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root;
+        imports = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] }) st.order in
+  let record = match !Infer.record_file with Some f -> Infer.Record.read f | None -> [] in
+  let inferred, units = Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units in
+  Infer.last := Some inferred;
+  (* the unannotated functions never called (D7) are not compiled *)
+  let dropped = List.concat_map (fun (u : Infer.unit_in) ->
+      List.filter_map (fun (s : A.stmt) -> match s.s with
+          | A.FunctionDef f when List.mem s.sloc inferred.dropped -> Some (u.py ^ "." ^ f.fname)
+          | _ -> None) u.ast.body) units in
+  (* a function whose hints have several forms is written in its first; where the checker
+     rejects it inside the function, in the next *)
+  let rec attempt () =
+    try check_all ~dropped (List.map (Infer.apply inferred) units)
+    with Syntax.Diag.Error (l, _) as ex ->
+      if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
+  let modules = attempt () in
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
   Passes.analyse p;

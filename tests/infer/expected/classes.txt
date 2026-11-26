@@ -1,0 +1,20 @@
+tests/infer/classes.py:6: def Inventory.__init__(self, owner: str) -> None
+tests/infer/classes.py:8: self.items: list[str]
+tests/infer/classes.py:9: self.counts: dict[str, int]
+tests/infer/classes.py:10: self.last: str | None
+tests/infer/classes.py:12: def Inventory.add(self, name: str, n: int) -> None
+tests/infer/classes.py:17: def Inventory.total(self) -> int
+tests/infer/classes.py:23: def Inventory.__str__(self) -> str
+tests/infer/classes.py:28: def Shape.__init__(self, name: str) -> None
+tests/infer/classes.py:31: def Shape.area(self) -> float
+tests/infer/classes.py:34: def Shape.describe(self) -> str
+tests/infer/classes.py:39: def Square.__init__(self, side: float) -> None
+tests/infer/classes.py:43: def Square.area(self) -> float
+tests/infer/classes.py:48: def Circle.__init__(self, r: float) -> None
+tests/infer/classes.py:52: def Circle.area(self) -> float
+tests/infer/classes.py:57: def Point.__init__(self, x: int, y: int) -> None
+tests/infer/classes.py:61: def Point.__eq__(self, other: object) -> bool
+tests/infer/classes.py:66: def Point.moved(self, dx: int, dy: int) -> Point
+tests/infer/classes.py:70: def largest(shapes: list[Shape]) -> Shape
+tests/infer/classes.py:78: def main() -> None
+tests/infer/classes.py:84: shapes: list[Shape]

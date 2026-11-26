@@ -29,6 +29,12 @@ options:
   --no-ast-compare   check without comparing with CPython's ast
   --effects          check: print each function's effects (raises, faults, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
+  --show-inferred    check: print each signature and annotation type inference filled in, with its line
+  --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
+  --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
+                     the source is inferred again
+  --write-record FILE
+                     check: write the record of the hints inference filled
   --explain          build, run: print each file compiled again and the link (the rest is up to date)
 
 A build compiles only what changed since the last one in the same directory: a module's object
@@ -50,11 +56,14 @@ type opts = {
   mutable project : string option;
   mutable explain : bool;
   mutable modules : bool;
+  mutable show_inferred : bool;
+  mutable emit_annotated : bool;
+  mutable write_record : string option;
 }
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
-            modules = true } in
+            modules = true; show_inferred = false; emit_annotated = false; write_record = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -68,6 +77,10 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--no-modules" :: rest -> o.modules <- false; go rest
+    | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
+    | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
+    | "--record" :: f :: rest -> Semantic.Infer.record_file := Some f; go rest
+    | "--write-record" :: f :: rest -> o.write_record <- Some f; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -185,6 +198,16 @@ let () =
          not lower *)
       let p = Semantic.Front.load_program ~project file in
       let several = List.length p.modules > 1 in
+      (match !Semantic.Infer.last with
+       | Some r ->
+         if o.show_inferred then List.iter print_endline (Semantic.Infer.report r);
+         Option.iter (fun f -> Semantic.Infer.Record.write f (Semantic.Infer.record_of r)) o.write_record;
+         if o.emit_annotated then
+           (match List.rev r.units with
+            | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
+            | [] -> ())
+       | None -> ());
+      if o.emit_annotated then exit 0;
       (* a program of several modules: each module's lines under its name *)
       if o.effects then
         List.iter (fun (m : Hir.module_) ->

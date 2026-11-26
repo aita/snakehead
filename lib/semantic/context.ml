@@ -35,7 +35,7 @@ let builtin_class name base =
 let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ~fmod ~name ~fsig
     ~floc fast =
   { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; faults; extern; realtime; unsafe = None; captures;
-    captures_self; fmod }
+    captures_self; fmod; mono = [] }
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 

@@ -1,0 +1,7 @@
+tests/infer/generic_calls.py:5: def add[T: (int, str, float)](a: T, b: T) -> T
+tests/infer/generic_calls.py:9: def first[T](xs: list[T]) -> T
+tests/infer/generic_calls.py:13: def last_two[T](xs: list[T]) -> list[T]
+tests/infer/generic_calls.py:17: def half(x: float) -> float
+tests/infer/generic_calls.py:21: def show[T: (int, str)](label: str, value: T) -> None
+tests/infer/generic_calls.py:25: def biggest[T: (int, str)](xs: list[T]) -> T
+tests/infer/generic_calls.py:33: def main() -> None

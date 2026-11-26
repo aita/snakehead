@@ -157,6 +157,24 @@ let lower_func (m : module_) src (f : func) : C.decl =
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
+(* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
+   the function template declared, then an explicit specialisation for each combination with its
+   own body, so that calls (which name their type arguments) are as for any generic function. *)
+let lower_mono (m : module_) src (f : func) : C.decl list =
+  (* the recursion analysis saw the function itself, whose instances call it *)
+  let depth_guard_of body = C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit)) :: body in
+  let decl = match lower_func m src { f with body = [] } with
+    | C.DFunc d -> C.DText (d.prefix ^ Cppgen.Emit.signature { d with body = [] } ^ ";")
+    | d -> d in
+  let specs = List.map (fun (tys, (g : func)) ->
+      g.raises <- f.raises; g.faults <- f.faults; g.unsafe <- f.unsafe;
+      match lower_func m src g with
+      | C.DFunc d ->
+        let body = if Semantic.Effects.is_recursive_func f && not (Semantic.Effects.is_recursive_func g) then depth_guard_of d.body else d.body in
+        C.DFunc { d with comment = []; body; name = func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
+      | d -> d) f.mono in
+  decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
+
 (* The collector's view of a struct: each field through snakehead::trace (this->, as a field may be
    named t), the base class's fields first. *)
 let trace_method ?base ?host_base (members : C.member list) =
@@ -862,7 +880,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
               let ds, defs = lower_generator ~deferred:(List.memq f deferred) m src f in
               gen_defs := !gen_defs @ defs;
               ds @ (if (match last_gen with Some g -> g == f | None -> false) then !gen_defs else [])
-            end else [ lower_func m src f ])
+            end else if f.mono <> [] then lower_mono m src f else [ lower_func m src f ])
       in
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in

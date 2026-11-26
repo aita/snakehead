@@ -1,0 +1,15 @@
+tests/infer/containers.py:5: def note(log: list[str], msg: str) -> None
+tests/infer/containers.py:9: def word_lengths(words: list[str]) -> dict[str, int]
+tests/infer/containers.py:10: out: dict[str, int]
+tests/infer/containers.py:16: def pairs(n: int) -> list[tuple[int, int]]
+tests/infer/containers.py:17: ps: list[tuple[int, int]]
+tests/infer/containers.py:23: def grid(w: int, h: int) -> list[list[int]]
+tests/infer/containers.py:24: rows: list[list[int]]
+tests/infer/containers.py:26: row: list[int]
+tests/infer/containers.py:33: def unique(xs: list[int]) -> list[int]
+tests/infer/containers.py:34: seen: set[int]
+tests/infer/containers.py:40: def group(words: list[str]) -> dict[str, list[str]]
+tests/infer/containers.py:41: groups: dict[str, list[str]]
+tests/infer/containers.py:51: def squares(n: int) -> list[int]
+tests/infer/containers.py:55: def main() -> None
+tests/infer/containers.py:56: log: list[str]

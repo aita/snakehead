@@ -1,0 +1,7 @@
+tests/infer/basics.py:5: def add(a: int, b: int) -> int
+tests/infer/basics.py:9: def scale(x: float, k: int = ...) -> float
+tests/infer/basics.py:13: def fact(n: int) -> int
+tests/infer/basics.py:19: def describe(name: str, count: int) -> str
+tests/infer/basics.py:23: def mean(xs: list[float]) -> float
+tests/infer/basics.py:30: def greet(name: str, punctuation: str = ...) -> None
+tests/infer/basics.py:34: def main() -> None

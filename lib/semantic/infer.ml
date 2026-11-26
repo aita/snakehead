@@ -1,0 +1,938 @@
+(* Type inference (COMPILER.md, "Inference"; the design is, revision 2). It
+   fills the hints a program leaves out (parameters, results, locals and fields bound to [],
+   {}, set() or None, PEP 695 type parameters of functions called with several types) in the
+   syntax tree, and the checker then checks the filled program as if they were written; it stays
+   the judge. Written hints are fixed; an error names the slot and the hint that settles it.
+   Inference never writes Any.
+
+   The engine is the checker itself (Implicit): in an inference run an unannotated function is
+   an implicit template, checked once per tuple of argument types from the roots. This module
+   runs those runs to their end, turns each function's instances into one signature (joins:
+   T | None and a nominal base; then a bare type parameter where the body never inspects the
+   values; a union where it narrows them; constraints last, checked once per constraint), and
+   writes the result into the tree, into `snakehead check --show-inferred`'s lines, into the source
+   text (`--emit-annotated`, until `snakehead fmt` prints the filled tree) and into the record of
+   written hints (D6: a recorded hint unchanged in the source is inferred again). *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+
+type unit_in = {
+  py : string;  (** its Python name *)
+  cname : string;  (** its C++ module name *)
+  display : string;  (** its file, as errors name it *)
+  path : string;
+  ast : A.module_;
+  reachable : string list;
+  imports : (string * (string * string)) list;  (** a name its imports bind -> (module, name) *)
+  root : bool;  (** the program's first module *)
+}
+
+(* One way to write a function's hints. *)
+type form = {
+  params : (A.loc * string) list;  (** by the parameter's place *)
+  ret : string option;
+  locals : (A.loc * string) list;  (** by the statement's place *)
+  tparams : (string * string option) list;  (** type parameters, with their bounds *)
+  label : string;  (** what kind of form, for messages *)
+}
+
+type fn_fill = {
+  fkey : string;
+  fu : unit_in;
+  fstmt : A.stmt;
+  fdef : A.funcdef;
+  qual : string;  (** Class.name, outer.name or name *)
+  mutable forms : form list;  (** the one written first; the others, tried in turn where the checker rejects it *)
+}
+
+type var_fill = { vu : unit_in; vloc : A.loc; vtarget : string; vhint : string; vqual : string }
+
+type result = {
+  mutable fns : fn_fill list;
+  vars : var_fill list;
+  units : unit_in list;
+  dropped : A.loc list;  (** unannotated functions never called (D7): not compiled *)
+}
+
+let last : result option ref = ref None
+
+(* The record of hints written (D6), read before inference (snakehead check --record FILE). *)
+let record_file : string option ref = ref None
+
+let empty units = { fns = []; vars = []; units; dropped = [] }
+
+let error (u : unit_in) loc fmt = Syntax.Diag.file := u.display; Syntax.Diag.error loc fmt
+
+(* -- whether a program leaves hints out -------------------------------------------------- *)
+
+let decorator_names (ds : A.expr list) =
+  List.filter_map (fun (d : A.expr) -> match d.desc with
+      | A.Name n -> Some n
+      | A.Attribute ({ desc = A.Name p; _ }, a) -> Some (p ^ "." ^ a)
+      | A.Call ({ desc = A.Name n; _ }, _, _) -> Some n
+      | _ -> None) ds
+
+let own_params ~is_method (f : A.funcdef) =
+  let ps = f.fargs.posonlyargs @ f.fargs.args in
+  let ps = if is_method && not (List.mem "staticmethod" (decorator_names f.decorators)) then (match ps with _ :: r -> r | [] -> []) else ps in
+  ps @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg
+
+let is_empty_value (v : A.expr) =
+  match v.desc with
+  | A.List [] | A.Dict ([], []) -> true
+  | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
+  | _ -> false
+
+(* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
+   empty container bound to a name or a field. Where none does, no inference run happens and
+   the program is checked exactly as written. *)
+let has_gaps (units : unit_in list) =
+  let rec fn ~is_method (f : A.funcdef) =
+    f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
+  and body (b : A.stmt list) =
+    List.exists (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f -> fn ~is_method:false f
+        | A.ClassDef c -> List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
+        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when is_empty_value v -> true
+        | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
+        | _ -> List.exists body (W.blocks s)) b in
+  List.exists (fun (u : unit_in) -> body u.ast.body) units
+
+(* -- the functions of the program ---------------------------------------------------------- *)
+
+type fn_info = { ikey : string; iu : unit_in; istmt : A.stmt; idef : A.funcdef; iqual : string; imethod : bool; icls : string option }
+
+let place (u : unit_in) (l : A.loc) = Printf.sprintf "%s:%d:%d" u.cname l.line l.col
+
+let functions (units : unit_in list) : fn_info list =
+  List.concat_map (fun (u : unit_in) ->
+      let rec nested qual (b : A.stmt list) =
+        List.concat_map (fun (s : A.stmt) ->
+            match s.s with
+            | A.FunctionDef f ->
+              { ikey = "def@" ^ place u s.sloc; iu = u; istmt = s; idef = f; iqual = qual ^ "." ^ f.fname; imethod = false; icls = None }
+              :: nested (qual ^ "." ^ f.fname) f.body
+            | _ -> List.concat_map (nested qual) (W.blocks s)) b in
+      List.concat_map (fun (s : A.stmt) ->
+          match s.s with
+          | A.FunctionDef f ->
+            { ikey = u.cname ^ "." ^ f.fname; iu = u; istmt = s; idef = f; iqual = f.fname; imethod = false; icls = None } :: nested f.fname f.body
+          | A.ClassDef c ->
+            List.concat_map (fun (m : A.stmt) -> match m.s with
+                | A.FunctionDef f ->
+                  { ikey = u.cname ^ "." ^ c.cname ^ "." ^ f.fname; iu = u; istmt = m; idef = f; iqual = c.cname ^ "." ^ f.fname;
+                    imethod = true; icls = Some c.cname }
+                  :: nested (c.cname ^ "." ^ f.fname) f.body
+                | _ -> []) c.cbody
+          | _ -> []) u.ast.body) units
+
+(* -- hints that need no inference: object's methods, overrides of written methods ----------- *)
+
+let object_dunders = [ ("__eq__", ([ "object" ], "bool")); ("__ne__", ([ "object" ], "bool")); ("__hash__", ([], "int"));
+                       ("__str__", ([], "str")); ("__repr__", ([], "str")); ("__init__", ([], "None")); ("__bool__", ([], "bool"));
+                       ("__len__", ([], "int")) ]
+
+let rec expr_text (e : A.expr) =
+  match e.desc with
+  | A.Name n -> n
+  | A.Attribute (b, x) -> expr_text b ^ "." ^ x
+  | A.Subscript (b, i) -> expr_text b ^ "[" ^ (match i.desc with A.Tuple xs -> String.concat ", " (List.map expr_text xs) | _ -> expr_text i) ^ "]"
+  | A.Tuple [] -> "()"
+  | A.Tuple xs -> "(" ^ String.concat ", " (List.map expr_text xs) ^ ")"
+  | A.List xs -> "[" ^ String.concat ", " (List.map expr_text xs) ^ "]"
+  | A.Constant A.None_ -> "None"
+  | A.Constant A.Ellipsis -> "..."
+  | A.Constant (A.Str s) -> "\"" ^ String.escaped s ^ "\""
+  | A.Constant (A.Int s) -> s
+  | A.Constant (A.Bool b) -> if b then "True" else "False"
+  | A.BinOp (a, A.BitOr, b) -> expr_text a ^ " | " ^ expr_text b
+  | _ -> "..."
+
+(* The base class's definition a method of [c] overrides: a written one in the program or in a
+   host API's stub. *)
+let stub_classes : (string, A.classdef) Hashtbl.t = Hashtbl.create 8
+
+let class_def (units : unit_in list) (u : unit_in) name : (unit_in * A.classdef) option =
+  let local = List.find_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when c.cname = name -> Some (u, c) | _ -> None) u.ast.body in
+  match local with
+  | Some x -> Some x
+  | None -> (
+    match List.assoc_opt name u.imports with
+    | Some (m, x) -> (
+      match List.find_opt (fun (v : unit_in) -> v.py = m) units with
+      | Some v -> List.find_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when c.cname = x -> Some (v, c) | _ -> None) v.ast.body
+      | None -> None)
+    | None -> Option.map (fun c -> (u, c)) (Hashtbl.find_opt stub_classes name))
+
+let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option =
+  match c.bases with
+  | b :: _ -> (
+    match Option.bind (W.dotted_name b) (fun n -> class_def units u n) with
+    | Some (v, bc) -> (
+      match List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when f.fname = name -> Some f | _ -> None) bc.cbody with
+      | Some f -> Some f
+      | None -> base_method units v bc name)
+    | None -> None)
+  | [] -> None
+
+(* The hints a method's slots must have whatever its calls: object's (__eq__ takes an object,
+   __str__ gives a str) and those of the written method it overrides, with its parameters in
+   the same places. *)
+let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form option =
+  let ps = own_params ~is_method:true f in
+  let params = ref [] and ret = ref None in
+  (match base_method units u c f.fname with
+   | Some b when f.fname <> "__init__" ->
+     let bps = own_params ~is_method:true b in
+     List.iteri (fun i (x : A.arg) ->
+         match (x.annotation, List.nth_opt bps i) with
+         | None, Some { annotation = Some a; _ } -> params := (x.aloc, expr_text a) :: !params
+         | _ -> ()) ps;
+     (match (f.returns, b.returns) with None, Some r -> ret := Some (expr_text r) | _ -> ())
+   | _ -> (
+     match List.assoc_opt f.fname object_dunders with
+     | Some (pts, r) ->
+       List.iteri (fun i (x : A.arg) -> match (x.annotation, List.nth_opt pts i) with
+           | None, Some t -> params := (x.aloc, t) :: !params
+           | _ -> ()) ps;
+       if f.returns = None then ret := Some r
+     | None -> ()));
+  if !params = [] && !ret = None then None
+  else Some { params = List.rev !params; ret = !ret; locals = []; tparams = []; label = "forced" }
+
+(* -- writing the hints into the tree ------------------------------------------------------ *)
+
+let rec relocate (l : A.loc) (e : A.expr) : A.expr =
+  let r = relocate l in
+  let desc = match e.desc with
+    | A.Subscript (a, b) -> A.Subscript (r a, r b)
+    | A.Attribute (a, x) -> A.Attribute (r a, x)
+    | A.Tuple xs -> A.Tuple (List.map r xs)
+    | A.List xs -> A.List (List.map r xs)
+    | A.BinOp (a, op, b) -> A.BinOp (r a, op, r b)
+    | d -> d in
+  { A.desc; loc = l }
+
+let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+
+let abc_names = [ "Callable"; "Iterator"; "Generator" ]
+
+let mentions text n =
+  let k = String.length n and m = String.length text in
+  let word c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' in
+  let rec go i = i + k <= m && ((String.sub text i k = n && (i = 0 || not (word text.[i - 1])) && (i + k = m || not (word text.[i + k]))) || go (i + 1)) in
+  go 0
+
+let texts_of (r : result) (u : unit_in) =
+  List.concat_map (fun ff ->
+      if ff.fu.py <> u.py then [] else
+        match ff.forms with
+        | f :: _ -> List.map snd f.params @ Option.to_list f.ret @ List.map snd f.locals @ List.filter_map snd f.tparams
+        | [] -> []) r.fns
+  @ List.filter_map (fun v -> if v.vu.py = u.py then Some v.vhint else None) r.vars
+
+let imported (body : A.stmt list) n =
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some ("collections.abc" | "typing"), als, 0) -> List.exists (fun (a : A.alias) -> a.aname = n && a.asname = None) als
+      | _ -> false) body
+
+let missing_imports (r : result) (u : unit_in) (body : A.stmt list) =
+  let texts = texts_of r u in
+  List.filter (fun n -> List.exists (fun t -> mentions t n) texts && not (imported body n)) abc_names
+
+(* The module [u]'s tree with the hints written, and the unannotated functions never called
+   left out. *)
+let apply (r : result) (u : unit_in) : A.module_ =
+  if r.fns = [] && r.vars = [] && r.dropped = [] then u.ast
+  else begin
+    let form_of (s : A.stmt) = List.find_map (fun ff -> if ff.fu.py = u.py && ff.fstmt.sloc = s.sloc then (match ff.forms with f :: _ -> Some f | [] -> None) else None) r.fns in
+    let local_hint (l : A.loc) =
+      match List.find_map (fun ff -> if ff.fu.py <> u.py then None else match ff.forms with f :: _ -> List.assoc_opt l f.locals | [] -> None) r.fns with
+      | Some t -> Some t
+      | None -> List.find_map (fun v -> if v.vu.py = u.py && v.vloc = l then Some v.vhint else None) r.vars in
+    let rec stmts (b : A.stmt list) = List.filter_map stmt b
+    and stmt (s : A.stmt) : A.stmt option =
+      let blocks d = Some { s with s = d } in
+      match s.s with
+      | A.FunctionDef _ when List.mem s.sloc r.dropped -> None
+      | A.FunctionDef f -> (
+        match form_of s with
+        | Some fm ->
+          let arg (x : A.arg) = match List.assoc_opt x.aloc fm.params with
+            | Some t when x.annotation = None -> { x with annotation = Some (ann_expr x.aloc t) }
+            | _ -> x in
+          let a = f.fargs in
+          let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                               kwonlyargs = List.map arg a.kwonlyargs } in
+          let returns = match (f.returns, fm.ret) with None, Some t -> Some (ann_expr s.sloc t) | r, _ -> r in
+          let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
+          blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
+        | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
+      | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
+      | A.Assign ([ t ], v) -> (
+        match local_hint s.sloc with
+        | Some ty -> blocks (A.AnnAssign (t, ann_expr t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
+        | None -> Some s)
+      | A.If (c, b, o) -> blocks (A.If (c, stmts b, stmts o))
+      | A.While (c, b, o) -> blocks (A.While (c, stmts b, stmts o))
+      | A.For (t, it, b, o) -> blocks (A.For (t, it, stmts b, stmts o))
+      | A.With (items, b) -> blocks (A.With (items, stmts b))
+      | A.Try (b, hs, o, f) -> blocks (A.Try (stmts b, List.map (fun (h : A.handler) -> { h with hbody = stmts h.hbody }) hs, stmts o, stmts f))
+      | A.Match (x, cases) -> blocks (A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = stmts c.mbody }) cases))
+      | _ -> Some s in
+    let body = stmts u.ast.body in
+    let imports = match missing_imports r u u.ast.body with
+      | [] -> []
+      | ns -> [ { A.s = A.ImportFrom (Some "collections.abc", List.map (fun n -> { A.aname = n; asname = None; alias_loc = A.no_loc }) ns, 0);
+                  sloc = A.no_loc } ] in
+    let rec split acc (b : A.stmt list) =
+      match b with
+      | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest when acc = [] -> split [ d ] rest
+      | ({ s = A.ImportFrom (Some "__future__", _, _); _ } as d) :: rest -> split (acc @ [ d ]) rest
+      | rest -> (acc, rest) in
+    let head, tail = split [] body in
+    { body = head @ imports @ tail }
+  end
+
+(* -- the type of a hint ------------------------------------------------------------------- *)
+
+exception Unwritable of string
+
+(* The hint text for [t] in module [u]: a class by the name the module knows it by. *)
+let rec hint (u : unit_in) (t : ty) : string =
+  let h = hint u in
+  let cls_name (c : cls) =
+    let c = generic_of c in
+    if c.cmod = u.cname || c.cbuiltin || c.chost <> None && List.mem_assoc c.cname u.imports = false && true then begin
+      if c.cmod = u.cname || c.cbuiltin then c.cname
+      else
+        match List.find_opt (fun (n, (_, x)) -> x = c.cname && not (String.contains n '.')) u.imports with
+        | Some (n, _) -> n
+        | None -> c.cname
+    end else
+      match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
+      | Some (n, _) -> n
+      | None ->
+        raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" c.cname u.display)) in
+  match t with
+  | TClass ({ origin = Some _; targs; _ } as c) -> cls_name c ^ "[" ^ String.concat ", " (List.map h targs) ^ "]"
+  | TClass c -> cls_name c
+  | TEnum en -> en.ename
+  | TList t -> "list[" ^ h t ^ "]"
+  | TTuple [] -> "tuple[()]"
+  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map h ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ h t ^ ", ...]"
+  | TOptional t -> h t ^ " | None"
+  | TIter t -> "Iterator[" ^ h t ^ "]"
+  | TGen (y, s, r) -> "Generator[" ^ h y ^ ", " ^ h s ^ ", " ^ h r ^ "]"
+  | TDict (k, v) -> "dict[" ^ h k ^ ", " ^ h v ^ "]"
+  | TSet t -> "set[" ^ h t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ h t ^ "]"
+  | TUnion ts -> String.concat " | " (List.map h ts)
+  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
+  | TAny -> raise (Unwritable "it would be Any, which inference never writes")
+  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" -> h (function_type (String.sub n 4 (String.length n - 4)))
+  | TVar n when String.length n > 0 && n.[0] = '?' -> raise (Unwritable "nothing decided it")
+  | t -> ty_name t
+
+(* A function value's type: its one signature over its instances. *)
+and function_type key : ty =
+  let insts = List.filter (fun (i : Implicit.inst) -> i.fkey = key && i.done_) !Implicit.order in
+  let sigs = List.sort_uniq compare (List.map (fun (i : Implicit.inst) ->
+      ty_name (TFunc (List.map snd i.args, Option.value i.ret ~default:TNone))) insts) in
+  match (insts, sigs) with
+  | [], _ -> raise (Unwritable "the function stored there is never called")
+  | i :: _, [ _ ] -> TFunc (List.map snd i.args, Option.value i.ret ~default:TNone)
+  | _ -> raise (Unwritable (Printf.sprintf "the function stored there is called with several types (%s): a function stored as a value needs one signature" (String.concat "; " sigs)))
+
+(* -- the body's use of its parameters ----------------------------------------------------- *)
+
+let builtins_inspecting = [ "print"; "str"; "repr"; "len"; "int"; "float"; "bool"; "abs"; "min"; "max"; "sum"; "sorted"; "hash";
+                            "isinstance"; "format"; "round"; "ord"; "chr"; "hex"; "bin"; "oct"; "divmod"; "pow"; "any"; "all"; "set";
+                            "frozenset"; "dict"; "tuple"; "list"; "reversed"; "enumerate"; "zip"; "map"; "filter"; "iter"; "next" ]
+
+(* Whether the body never inspects the values of [opaque] names (nor, for [elem] ones, their
+   elements): only stores, passes, returns them and compares them with `is`. Then a bare type
+   parameter fits (parametricity). *)
+let parametric (f : A.funcdef) ~(opaque : string list) ~(elem : string list) =
+  let opaque = ref opaque in
+  let ok = ref true in
+  let is_opaque (e : A.expr) =
+    match e.desc with
+    | A.Name n -> List.mem n !opaque
+    | A.Subscript ({ desc = A.Name n; _ }, i) -> List.mem n elem && (match i.desc with A.Slice _ -> false | _ -> true)
+    | _ -> false in
+  let rec ex ~free (e : A.expr) =
+    if is_opaque e then (if not free then ok := false)
+    else
+      match e.desc with
+      | A.Call ({ desc = A.Name n; _ }, args, kws) ->
+        let free = not (List.mem n builtins_inspecting) in
+        List.iter (ex ~free) args; List.iter (fun (k : A.keyword) -> ex ~free k.value) kws
+      | A.Call ({ desc = A.Attribute (b, ("append" | "insert" | "add" | "extend" | "setdefault" | "get" | "pop" | "remove" | "index" | "count")); _ }, args, kws) ->
+        ex ~free:false b; List.iter (ex ~free:true) args; List.iter (fun (k : A.keyword) -> ex ~free:true k.value) kws
+      | A.List xs | A.Tuple xs | A.Set xs -> List.iter (ex ~free:true) xs
+      | A.Dict (ks, vs) -> List.iter (Option.iter (ex ~free:true)) ks; List.iter (ex ~free:true) vs
+      | A.Compare (a, ops, cs) when List.for_all (fun o -> o = A.Is || o = A.IsNot) ops -> List.iter (ex ~free:true) (a :: cs)
+      | A.IfExp (c, a, b) -> ex ~free:false c; ex ~free a; ex ~free b
+      | A.Starred x -> ex ~free x
+      | A.Lambda _ -> ()
+      | _ -> List.iter (ex ~free:false) (W.children e) in
+  let rec st (s : A.stmt) =
+    (match s.s with
+     | A.Return (Some v) -> ex ~free:true v
+     | A.Assign ([ { desc = A.Name n; _ } ], v) when is_opaque v -> opaque := n :: !opaque
+     | A.Assign (ts, v) -> ex ~free:true v; List.iter (fun t -> match t.A.desc with A.Name _ -> () | _ -> ex ~free:false t) ts
+     | A.AnnAssign (_, _, Some v, _) -> ex ~free:true v
+     | A.For ({ desc = A.Name n; _ }, ({ desc = A.Name it; _ } as itx), _, _) when List.mem it elem -> ignore itx; opaque := n :: !opaque
+     | A.Expr e -> ex ~free:true e
+     | A.FunctionDef _ | A.ClassDef _ -> ()
+     | _ -> List.iter (ex ~free:false) (match s.s with
+         | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
+         | A.For (_, it, _, _) -> [ it ]
+         | A.AugAssign (t, _, v) -> [ t; v ]
+         | A.Assert (x, _) -> [ x ]
+         | A.Raise (Some x, _) -> [ x ]
+         | _ -> []));
+    List.iter (List.iter st) (W.blocks s) in
+  (* twice: names bound later from opaque values *)
+  List.iter st f.body;
+  let first = !ok in
+  ok := true;
+  List.iter st f.body;
+  first && !ok
+
+(* Whether two parameters meet in the body: in an operator or a comparison, one assigned to
+   the other, both in one container. Only then do they share a type parameter. *)
+let linked (f : A.funcdef) a b =
+  let found = ref false in
+  let names e = W.target_names e @ (match e.A.desc with A.Name n -> [ n ] | _ -> []) in
+  let both xs = List.mem a xs && List.mem b xs in
+  let rec ex (e : A.expr) =
+    (match e.desc with
+     | A.BinOp (x, _, y) -> if both (names x @ names y) then found := true
+     | A.Compare (x, _, ys) -> if both (List.concat_map names (x :: ys)) then found := true
+     | A.List xs | A.Tuple xs | A.Set xs -> if both (List.concat_map names xs) then found := true
+     | A.Call ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("append" | "add" | "insert")); _ }, args, _) ->
+       if both (r :: List.concat_map names args) then found := true
+     | _ -> ());
+    List.iter ex (W.children e) in
+  let rec st (s : A.stmt) =
+    (match s.s with
+     | A.Assign ([ { desc = A.Name x; _ } ], { desc = A.Name y; _ }) | A.AugAssign ({ desc = A.Name x; _ }, _, { desc = A.Name y; _ }) ->
+       if (x = a && y = b) || (x = b && y = a) then found := true
+     | _ -> ());
+    List.iter ex (W.stmt_exprs s |> List.filter (fun _ -> true));
+    () in
+  let rec all (b : A.stmt list) = List.iter (fun s -> st s; List.iter all (W.blocks s)) b in
+  all f.body;
+  !found
+
+let narrows (f : A.funcdef) p =
+  let found = ref false in
+  let rec ex (e : A.expr) =
+    (match e.desc with A.Call ({ desc = A.Name "isinstance"; _ }, { desc = A.Name n; _ } :: _, _) when n = p -> found := true | _ -> ());
+    List.iter ex (W.children e) in
+  List.iter (fun s -> List.iter ex (W.stmt_exprs s)) f.body;
+  !found
+
+let returned_names (f : A.funcdef) =
+  let out = ref [] in
+  let rec st (s : A.stmt) =
+    (match s.s with A.Return (Some v) -> out := v :: !out | _ -> ());
+    List.iter (List.iter st) (W.blocks s) in
+  List.iter st f.body;
+  !out
+
+(* -- generalisation ----------------------------------------------------------------------- *)
+
+let tparam_names = [ "T"; "U"; "V"; "W"; "X"; "Y"; "Z" ]
+
+type slot = SParam of A.arg | SRet | SLocal of A.loc * string
+
+let equal a b = !Implicit.equal_hook a b
+
+let join_all (ts : ty list) =
+  match ts with
+  | [] -> None
+  | t :: rest -> List.fold_left (fun acc x -> Option.bind acc (fun a -> Implicit.join a x)) (Some t) rest
+
+(* The forms of a function's hints from its distinct instances (each a vector over [slots]),
+   in the order they are tried: the join, a bare type parameter, a union where the body
+   narrows, constraints. *)
+let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty list list) : form list =
+  let u = info.iu in
+  let f = info.idef in
+  let cols = List.mapi (fun k _ -> List.map (fun v -> List.nth v k) vectors) slots in
+  let write texts locals tparams label =
+    let params = List.filter_map (fun (s, t) -> match s with SParam x -> Some (x.aloc, t) | _ -> None) (List.combine slots texts) in
+    let ret = List.find_map (fun (s, t) -> match s with SRet -> Some t | _ -> None) (List.combine slots texts) in
+    let locals = locals @ List.filter_map (fun (s, t) -> match s with SLocal (l, _) -> Some (l, t) | _ -> None) (List.combine slots texts) in
+    { params; ret; locals; tparams; label } in
+  let concrete tys = try Some (List.map (hint u) tys) with Unwritable _ -> None in
+  let joined = List.map join_all cols in
+  let join_form =
+    if List.for_all Option.is_some joined then
+      match concrete (List.map Option.get joined) with Some texts -> [ write texts [] [] "joined" ] | None -> []
+    else [] in
+  if List.length vectors <= 1 || family then begin
+    if join_form = [] && List.for_all Option.is_some joined then
+      List.iteri (fun k t ->
+          let s = List.nth slots k in
+          let what = match s with SParam x -> "parameter " ^ x.name ^ " of " ^ info.iqual | SRet -> "the result of " ^ info.iqual | SLocal (_, n) -> n in
+          let loc = match s with SParam x -> x.aloc | SRet -> info.istmt.sloc | SLocal (l, _) -> l in
+          try ignore (hint u (Option.get t)) with Unwritable why -> error u loc "cannot write the type of %s: %s; add a hint" what why) joined;
+    if join_form = [] then begin
+      let k = Option.value (List.find_index Option.is_none joined) ~default:0 in
+      let s = List.nth slots k in
+      let seen = String.concat ", " (List.sort_uniq compare (List.map ty_name (List.nth cols k))) in
+      let what = match s with SParam x -> "parameter " ^ x.name ^ " of " ^ info.iqual | SRet -> "the result of " ^ info.iqual | SLocal (_, n) -> n in
+      let loc = match s with SParam x -> x.aloc | SRet -> info.istmt.sloc | SLocal (l, _) -> l in
+      if family then
+        error u loc "cannot infer one type for %s: %s, where a method's overrides (or a class's __init__) need one (generic classes are not inferred yet); add a hint"
+          what seen
+      else error u loc "cannot infer one type for %s (seen: %s); add a hint" what seen
+    end;
+    join_form
+  end else begin
+    (* type parameters: the differing parameters, grouped where the body links them and their
+       types agree *)
+    let differs k = match List.nth joined k with Some _ -> false | None -> true in
+    let pslots = List.filter_map (fun (k, s) -> match s with SParam x when differs k -> Some (k, x) | _ -> None) (List.mapi (fun k s -> (k, s)) slots) in
+    let col k = List.nth cols k in
+    (* a parameter differs as a whole, or only in a container's elements *)
+    let shape k =
+      let c = col k in
+      if List.for_all (function TList _ -> true | _ -> false) c then `Elem (List.map (function TList t -> t | t -> t) c, fun v -> TList v)
+      else if List.for_all (function TSet _ -> true | _ -> false) c then `Elem (List.map (function TSet t -> t | t -> t) c, fun v -> TSet v)
+      else `Whole c in
+    let is_func k = List.for_all (function TFunc _ -> true | _ -> false) (col k) in
+    let groups = ref [] in
+    List.iter (fun (k, (x : A.arg)) ->
+        if is_func k then () else
+        let c = match shape k with `Elem (c, _) -> c | `Whole c -> c in
+        match List.find_opt (fun (_, members, gc) -> List.for_all2 equal gc c && List.exists (fun (y : A.arg) -> linked f x.name y.name) members) !groups with
+        | Some (n, members, gc) -> groups := List.map (fun (n', m, g) -> if n' = n then (n, x :: members, gc) else (n', m, g)) !groups; ignore members; ignore gc
+        | None ->
+          let n = let i = List.length !groups in if i < List.length tparam_names then List.nth tparam_names i else "T" ^ string_of_int i in
+          groups := !groups @ [ (n, [ x ], c) ]) pslots;
+    let groups = !groups in
+    let var_of (x : A.arg) = List.find_map (fun (n, ms, _) -> if List.memq x ms then Some n else None) groups in
+    (* a column as a type parameter (one whose values it equals), or as itself where it agrees *)
+    let as_var (c : ty list) =
+      match c with
+      | t :: rest when List.for_all (equal t) rest -> Some t
+      | _ -> Option.map (fun (n, _, _) -> TVar n) (List.find_opt (fun (_, _, gc) -> List.length gc = List.length c && List.for_all2 equal gc c) groups) in
+    (* each slot's type with the type parameters *)
+    let express k s =
+      match s with
+      | SParam _ when differs k && is_func k -> (
+        (* a function parameter: its parameters and result in the others' type parameters *)
+        let c = col k in
+        let arity = match List.hd c with TFunc (ps, _) -> List.length ps | _ -> 0 in
+        if not (List.for_all (function TFunc (ps, _) -> List.length ps = arity | _ -> false) c) then None
+        else
+          let pcols = List.init arity (fun i -> List.map (function TFunc (ps, _) -> List.nth ps i | t -> t) c) in
+          let rcol = List.map (function TFunc (_, r) -> r | t -> t) c in
+          let ps = List.map as_var pcols and r = as_var rcol in
+          if List.for_all Option.is_some ps && r <> None then Some (TFunc (List.map Option.get ps, Option.get r)) else None)
+      | SParam x when differs k -> (
+        match (var_of x, shape k) with
+        | Some n, `Elem (_, wrap) -> Some (wrap (TVar n))
+        | Some n, `Whole _ -> Some (TVar n)
+        | None, _ -> None)
+      | _ when not (differs k) -> Option.map Fun.id (List.nth joined k)
+      | _ ->
+        (* the result or a local: a type parameter's column, or a list of one *)
+        let c = col k in
+        let rets = returned_names f in
+        let named = List.filter_map (fun (e : A.expr) -> match e.desc with A.Name n -> List.find_opt (fun (_, ms, _) -> List.exists (fun (y : A.arg) -> y.name = n) ms) groups | _ -> None) rets in
+        let candidates = named @ groups in
+        match List.find_opt (fun (_, _, gc) -> List.for_all2 equal gc c) candidates with
+        | Some (n, _, _) -> Some (TVar n)
+        | None ->
+          if List.for_all (function TList _ -> true | _ -> false) c then
+            let ec = List.map (function TList t -> t | t -> t) c in
+            Option.map (fun (n, _, _) -> TList (TVar n)) (List.find_opt (fun (_, _, gc) -> List.for_all2 equal gc ec) candidates)
+          else None in
+    let tys = List.mapi express slots in
+    let generic = if List.for_all Option.is_some tys then concrete (List.map Option.get tys) else None in
+    let constraint_text (_, _, gc) =
+      try Some ("(" ^ String.concat ", " (List.sort_uniq compare (List.map (hint u) gc) |> fun l ->
+          (* in the order first seen *)
+          List.filter (fun t -> List.mem t l) (List.fold_left (fun acc x -> let h = hint u x in if List.mem h acc then acc else acc @ [ h ]) [] gc)) ^ ")")
+      with Unwritable _ -> None in
+    let bare =
+      match generic with
+      | Some texts when List.for_all (fun (_, ms, _) ->
+          let whole = List.filter_map (fun (y : A.arg) -> match shape (Option.get (List.find_index (function SParam z -> z == y | _ -> false) slots)) with `Whole _ -> Some y.name | `Elem _ -> None) ms in
+          let elems = List.filter_map (fun (y : A.arg) -> match shape (Option.get (List.find_index (function SParam z -> z == y | _ -> false) slots)) with `Elem _ -> Some y.name | `Whole _ -> None) ms in
+          parametric f ~opaque:whole ~elem:elems) groups ->
+        [ write texts [] (List.map (fun (n, _, _) -> (n, None)) groups) "generic" ]
+      | _ -> [] in
+    let union =
+      match pslots with
+      | [ (k, x) ] when narrows f x.name && List.for_all (fun (k', _) -> k' = k || not (differs k')) (List.mapi (fun i s -> (i, s)) slots) ->
+        (try
+           let members = List.fold_left (fun acc t -> let h = hint u t in if List.mem h acc then acc else acc @ [ h ]) [] (col k) in
+           let texts = List.mapi (fun i s -> if i = k then String.concat " | " members else match List.nth joined i with Some t -> hint u t | None -> ignore s; raise (Unwritable "")) slots in
+           [ write texts [] [] "union" ]
+         with Unwritable _ -> [])
+      | _ -> [] in
+    let constrained =
+      match generic with
+      | Some texts ->
+        let bounds = List.map (fun g -> let (n, _, _) = g in (n, constraint_text g)) groups in
+        if List.for_all (fun (_, b) -> b <> None) bounds then [ write texts [] bounds "constrained" ] else []
+      | None -> [] in
+    let forms = join_form @ bare @ union @ constrained in
+    if forms = [] then begin
+      let seen = String.concat "; " (List.map (fun v -> "(" ^ String.concat ", " (List.map ty_name v) ^ ")") vectors) in
+      error u info.istmt.sloc "cannot infer one signature for %s: it is called with %s, and no type parameters express them; add hints" info.iqual seen
+    end;
+    forms
+  end
+
+(* -- the pass ----------------------------------------------------------------------------- *)
+
+(* A function value's placeholder as its type. *)
+let rec resolve (t : ty) = match t with
+  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" ->
+    (try function_type (String.sub n 4 (String.length n - 4)) with Unwritable _ -> t)
+  | TList t -> TList (resolve t) | TSet t -> TSet (resolve t) | TDict (a, b) -> TDict (resolve a, resolve b)
+  | TTuple ts -> TTuple (List.map resolve ts) | TOptional t -> TOptional (resolve t)
+  | t -> t
+
+let rec all_stmts (b : A.stmt list) = List.concat_map (fun (s : A.stmt) -> s :: List.concat_map all_stmts (W.blocks s)) b
+
+let target_at (body : A.stmt list) (l : A.loc) =
+  List.find_map (fun (s : A.stmt) -> if s.sloc = l then (match s.s with A.Assign ([ t ], _) -> Some (expr_text t) | _ -> None) else None) (all_stmts body)
+
+(* The record of hints `snakehead fmt` wrote (D6): slot -> hint text. A hint in it and unchanged in
+   the source is inferred again; one the user wrote or edited is fixed. *)
+module Record = struct
+  type t = (string * string) list
+
+  let slot_param (u : unit_in) qual (x : A.arg) = Printf.sprintf "%s::%s(%s)" u.display qual x.name
+  let slot_ret (u : unit_in) qual = Printf.sprintf "%s::%s->" u.display qual
+  let slot_tparams (u : unit_in) qual = Printf.sprintf "%s::%s[]" u.display qual
+  let slot_local (u : unit_in) qual target = Printf.sprintf "%s::%s::%s" u.display qual target
+
+  let read path : t =
+    if not (Sys.file_exists path) then []
+    else
+      List.filter_map (fun l ->
+          match String.index_opt l '\t' with
+          | Some i -> Some (String.sub l 0 i, String.sub l (i + 1) (String.length l - i - 1))
+          | None -> None) (String.split_on_char '\n' (Syntax.Parse.read_file path))
+
+  let write path (r : t) =
+    let oc = open_out_bin path in
+    List.iter (fun (k, v) -> output_string oc (k ^ "\t" ^ v ^ "\n")) (List.sort compare r);
+    close_out oc
+
+  (* The trees with the recorded hints that are unchanged taken out again. *)
+  let strip (record : t) (units : unit_in list) : unit_in list =
+    if record = [] then units
+    else
+      let recorded k text = List.assoc_opt k record = Some text in
+      List.map (fun (u : unit_in) ->
+          let rec stmts qual (b : A.stmt list) = List.map (stmt qual) b
+          and stmt qual (s : A.stmt) : A.stmt =
+            match s.s with
+            | A.FunctionDef f ->
+              let q = if qual = "" then f.fname else qual ^ "." ^ f.fname in
+              let arg (x : A.arg) = match x.annotation with
+                | Some a when recorded (slot_param u q x) (expr_text a) -> { x with annotation = None }
+                | _ -> x in
+              let a = f.fargs in
+              let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                                   kwonlyargs = List.map arg a.kwonlyargs } in
+              let returns = match f.returns with Some r when recorded (slot_ret u q) (expr_text r) -> None | r -> r in
+              let tptext = String.concat ", " (List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params) in
+              let type_params = if f.type_params <> [] && recorded (slot_tparams u q) tptext then [] else f.type_params in
+              { s with s = A.FunctionDef { f with fargs; returns; type_params; body = List.map (local q) f.body } }
+            | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = stmts c.cname c.cbody } }
+            | _ -> s
+          and local q (s : A.stmt) : A.stmt =
+            let s = match s.s with
+              | A.AnnAssign (t, ann, Some v, _) when recorded (slot_local u q (expr_text t)) (expr_text ann) -> { s with s = A.Assign ([ t ], v) }
+              | A.FunctionDef _ -> stmt q s
+              | _ -> s in
+            match s.s with
+            | A.If (c, b, o) -> { s with s = A.If (c, List.map (local q) b, List.map (local q) o) }
+            | A.While (c, b, o) -> { s with s = A.While (c, List.map (local q) b, List.map (local q) o) }
+            | A.For (t, it, b, o) -> { s with s = A.For (t, it, List.map (local q) b, List.map (local q) o) }
+            | A.With (it, b) -> { s with s = A.With (it, List.map (local q) b) }
+            | A.Try (b, hs, o, f) ->
+              { s with s = A.Try (List.map (local q) b, List.map (fun (h : A.handler) -> { h with hbody = List.map (local q) h.hbody }) hs,
+                                  List.map (local q) o, List.map (local q) f) }
+            | _ -> s in
+          { u with ast = { body = stmts "" u.ast.body } }) units
+end
+
+(* The record of what [r] wrote. *)
+let record_of (r : result) : Record.t =
+  List.concat_map (fun ff ->
+      match ff.forms with
+      | [] -> []
+      | fm :: _ ->
+        let a = ff.fdef.fargs in
+        List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc fm.params))
+          (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs)
+        @ (match fm.ret with Some t -> [ (Record.slot_ret ff.fu ff.qual, t) ] | None -> [])
+        @ (if fm.tparams = [] then [] else
+             [ (Record.slot_tparams ff.fu ff.qual, String.concat ", " (List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams)) ])) r.fns
+  @ List.map (fun v -> (Record.slot_local v.vu v.vqual v.vtarget, v.vhint)) r.vars
+  @ List.concat_map (fun ff ->
+      match ff.forms with
+      | fm :: _ -> List.filter_map (fun (l, t) ->
+          Option.map (fun tg -> (Record.slot_local ff.fu ff.qual tg, t)) (target_at ff.fdef.body l)) fm.locals
+      | [] -> []) r.fns
+
+(* Runs inference over [units] with [check] (the checker over the given trees, its state
+   reset). The record [record] gives the hints inferred again. *)
+let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
+  let units = Record.strip record units in
+  if not (has_gaps units) then (empty units, units)
+  else begin
+    Hashtbl.reset stub_classes;
+    List.iter (fun (sp : Project.stubspec) ->
+        if Sys.file_exists sp.output then
+          List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace stub_classes c.cname c | _ -> ())
+            (Syntax.Parse.module_ (Syntax.Parse.read_file sp.output)).body) stubs;
+    let fns = functions units in
+    (* hints decided before the run: object's methods, overrides of written methods *)
+    let forced = List.filter_map (fun fi ->
+        match fi.icls with
+        | Some cn -> (
+          match class_def units fi.iu cn with
+          | Some (_, c) -> Option.map (fun fm -> (fi, fm)) (forced_hints units fi.iu c fi.idef)
+          | None -> None)
+        | None -> None) fns in
+    let pre = empty units in
+    pre.fns <- List.map (fun (fi, fm) -> { fkey = fi.ikey; fu = fi.iu; fstmt = fi.istmt; fdef = fi.idef; qual = fi.iqual; forms = [ fm ] }) forced;
+    let units = List.map (fun u -> { u with ast = apply pre u }) units in
+    let fns = functions units in
+    (* the runs *)
+    Implicit.reset_all ();
+    let rec loop n =
+      Implicit.reset_run ();
+      Implicit.active := true;
+      match check (List.map (fun (u : unit_in) -> u.ast) units) with
+      | () ->
+        Implicit.active := false;
+        (match !Implicit.swallowed with
+         | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))
+         | None -> ())
+      | exception Implicit.Restart ->
+        Implicit.active := false;
+        if n > 500 then failwith "type inference did not settle";
+        loop (n + 1)
+      | exception e -> Implicit.active := false; raise e in
+    loop 0;
+    (* the unannotated functions never called (D7): a warning, and not compiled *)
+    let unannotated fi = List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
+    (* every one in the program's modules; a nested one only where the function it is in ran *)
+    let reached fi =
+      if String.contains fi.ikey '@' then
+        List.exists (fun fj -> fj != fi && Hashtbl.mem Implicit.called fj.ikey && fj.iu.py = fi.iu.py
+                               && fi.istmt.sloc.line > fj.istmt.sloc.line && fi.istmt.sloc.end_line <= fj.istmt.sloc.end_line) fns
+      else true in
+    let uncalled = List.filter (fun fi -> unannotated fi && reached fi && not (Hashtbl.mem Implicit.called fi.ikey)) fns in
+    List.iter (fun fi ->
+        (* a module a host drives: its callers are not in the program (R1) *)
+        if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
+           && List.mem fi.idef.fname fi.iu.reachable then
+          error fi.iu fi.istmt.sloc "%s is never called in the program, which a host or another program may call: its callers are not here, so it needs written hints"
+            fi.iqual;
+        prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
+                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual)) uncalled;
+    (* each function's hints *)
+    let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
+    let fills = List.filter_map (fun fi ->
+        if List.memq fi uncalled then None
+        else begin
+          let ps = List.filter (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
+          let slots = List.map (fun x -> SParam x) ps @ (if fi.idef.returns = None then [ SRet ] else []) in
+          let is = insts fi.ikey in
+          (* the locals settled in its instances *)
+          let local_hints = List.filter (fun (m, (l : A.loc), _, _, k) ->
+              m = fi.iu.cname && List.exists (fun (i : Implicit.inst) -> i.key = k) is
+              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) !Implicit.hints in
+          let local_slots = List.sort_uniq compare (List.map (fun (_, (l : A.loc), t, _, _) -> (l.line, l.col, l, t)) local_hints)
+                            |> List.map (fun (_, _, l, t) -> SLocal (l, t)) in
+          let slots = slots @ local_slots in
+          if slots = [] || is = [] then None
+          else begin
+            let vector (i : Implicit.inst) = List.map resolve @@
+              List.map (function
+                  | SParam x -> (match List.assoc_opt x.name i.args with Some t -> t | None -> TNone)
+                  | SRet -> Option.value i.ret ~default:TNone
+                  | SLocal (l, t) ->
+                    (match List.find_opt (fun (_, l', t', _, k) -> l' = l && t' = t && k = i.key) local_hints with
+                     | Some (_, _, _, ty, _) -> ty
+                     | None -> TNone)) slots in
+            let vs = List.fold_left (fun acc v -> if List.exists (fun w -> List.for_all2 equal v w) acc then acc else acc @ [ v ]) [] (List.map vector is) in
+            let family = fi.imethod && (fi.idef.fname = "__init__" ||
+                                        (match fi.icls with
+                                         | Some cn -> (match class_def units fi.iu cn with
+                                             | Some (_, c) -> base_method units fi.iu c fi.idef.fname <> None
+                                                              || List.exists (fun fj -> fj.imethod && fj.idef.fname = fi.idef.fname && fj.icls <> fi.icls
+                                                                                         && (match fj.icls with Some cj -> (match class_def units fj.iu cj with Some (_, cc) -> base_method units fj.iu cc fi.idef.fname <> None | None -> false) | None -> false)) fns
+                                             | None -> false)
+                                         | None -> false)) in
+            let forms = forms_of fi ~family slots vs in
+            Some { fkey = fi.ikey; fu = fi.iu; fstmt = fi.istmt; fdef = fi.idef; qual = fi.iqual; forms }
+          end
+        end) fns in
+    (* the forced hints join the inferred ones *)
+    let fills = List.map (fun (ff : fn_fill) ->
+        match List.find_opt (fun (p : fn_fill) -> p.fstmt.sloc = ff.fstmt.sloc && p.fu.py = ff.fu.py) pre.fns with
+        | Some p -> let pf = List.hd p.forms in
+          { ff with forms = List.map (fun fm -> { fm with params = pf.params @ fm.params; ret = (match fm.ret with Some r -> Some r | None -> pf.ret) }) ff.forms }
+        | None -> ff) fills
+                @ List.filter (fun (p : fn_fill) -> not (List.exists (fun (ff : fn_fill) -> p.fstmt.sloc = ff.fstmt.sloc && p.fu.py = ff.fu.py) fills)) pre.fns in
+    (* the locals settled outside the functions filled (in written functions, fields of a
+       class made once): one type each *)
+    let in_fill (m, (l : A.loc)) =
+      List.exists (fun ff -> ff.fu.cname = m && List.exists (fun fm -> List.mem_assoc l fm.locals) ff.forms) fills in
+    let grouped = List.fold_left (fun acc (m, l, t, ty, _) ->
+        if in_fill (m, l) then acc
+        else match List.find_opt (fun (m', l', t', _) -> m' = m && l' = l && t' = t) acc with
+          | Some _ -> List.map (fun (m', l', t', tys) -> if m' = m && l' = l && t' = t then (m', l', t', ty :: tys) else (m', l', t', tys)) acc
+          | None -> acc @ [ (m, l, t, [ ty ]) ]) [] (List.rev !Implicit.hints) in
+    let vars = List.map (fun (m, (l : A.loc), t, tys) ->
+        let u = List.find (fun (u : unit_in) -> u.cname = m) units in
+        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
+          | [] -> ""
+          | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
+        match join_all (List.map resolve tys) with
+        | Some ty -> (
+          try { vu = u; vloc = l; vtarget = t; vhint = hint u ty; vqual = qual }
+          with Unwritable why -> error u l "cannot write the type of %s: %s; add a hint" t why)
+        | None ->
+          let seen = String.concat " and " (List.sort_uniq compare (List.map ty_name tys)) in
+          if String.length t > 5 && String.sub t 0 5 = "self." then
+            error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
+          else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
+    ({ fns = fills; vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
+  end
+
+(* After the checker rejected [r]'s current form of a function at [loc] inside it: the next
+   form. False when it has none left, or no function with forms left holds [loc]. *)
+let retry_at (r : result) ~file (loc : A.loc) =
+  match List.find_opt (fun ff ->
+      let l = ff.fstmt.sloc in
+      ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line) r.fns with
+  | Some ff -> ff.forms <- List.tl ff.forms; true
+  | None -> false
+
+(* -- --show-inferred ---------------------------------------------------------------------- *)
+
+let signature_text (ff : fn_fill) (fm : form) =
+  let f = ff.fdef in
+  let a = f.fargs in
+  let ann (x : A.arg) =
+    match List.assoc_opt x.aloc fm.params with
+    | Some t -> ": " ^ t
+    | None -> (match x.annotation with Some e -> ": " ^ expr_text e | None -> "") in
+  let ndef = List.length a.defaults and pos = a.posonlyargs @ a.args in
+  let p i (x : A.arg) = x.name ^ ann x ^ (if i >= List.length pos - ndef then " = ..." else "") in
+  let ps = List.mapi p pos in
+  let star = match a.vararg with Some x -> [ "*" ^ x.name ^ ann x ] | None -> if a.kwonlyargs <> [] then [ "*" ] else [] in
+  let kw = List.map2 (fun x d -> x.A.name ^ ann x ^ (if d <> None then " = ..." else "")) a.kwonlyargs a.kw_defaults in
+  let tps = List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params
+            @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
+  let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
+  Printf.sprintf "def %s%s(%s)%s" ff.qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+
+(* Each filled signature and annotation, with its file and line, in source order. *)
+let report (r : result) =
+  let lines = List.concat_map (fun ff ->
+      match ff.forms with
+      | [] -> []
+      | fm :: _ ->
+        let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, tg ^ ": " ^ t)) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, v.vtarget ^ ": " ^ v.vhint)) r.vars in
+  let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
+  let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
+  List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
+
+(* -- --emit-annotated: the source with the hints written in ------------------------------- *)
+
+(* The source of [u] with the hints inserted as text (a stand-in for `snakehead fmt`, which will
+   print the filled tree): parameters, results, type parameters, `name: T = value`, and the
+   collections.abc imports they need. *)
+let annotated_source (r : result) (u : unit_in) =
+  let src = Syntax.Parse.read_file u.path in
+  let lines = Array.of_list (String.split_on_char '\n' src) in
+  let starts = Array.make (Array.length lines + 1) 0 in
+  Array.iteri (fun i l -> starts.(i + 1) <- starts.(i) + String.length l + 1) lines;
+  let off line col = starts.(line - 1) + col in
+  let edits = ref [] in
+  let insert at text = edits := (at, text) :: !edits in
+  let n = String.length src in
+  let skip_string i =
+    let q = src.[i] in
+    let triple = i + 2 < n && src.[i + 1] = q && src.[i + 2] = q in
+    let rec go j =
+      if j >= n then j
+      else if src.[j] = '\\' then go (j + 2)
+      else if triple && j + 2 < n && src.[j] = q && src.[j + 1] = q && src.[j + 2] = q then j + 3
+      else if (not triple) && src.[j] = q then j + 1
+      else go (j + 1) in
+    go (if triple then i + 3 else i + 1) in
+  let rec skip_balanced i opn cls depth =
+    if i >= n then i
+    else match src.[i] with
+      | '\'' | '"' -> skip_balanced (skip_string i) opn cls depth
+      | '#' -> let j = ref i in while !j < n && src.[!j] <> '\n' do incr j done; skip_balanced !j opn cls depth
+      | c when c = opn -> skip_balanced (i + 1) opn cls (depth + 1)
+      | c when c = cls -> if depth = 1 then i + 1 else skip_balanced (i + 1) opn cls (depth - 1)
+      | _ -> skip_balanced (i + 1) opn cls depth in
+  let target_end (l : A.loc) =
+    let i = ref (off l.line l.col) in
+    while !i < n && (match src.[!i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' -> true | _ -> false) do incr i done;
+    !i in
+  List.iter (fun ff ->
+      match ff.forms with
+      | fm :: _ when ff.fu.py = u.py ->
+        let f = ff.fdef in
+        List.iter (fun ((l : A.loc), t) ->
+            let at = off l.end_line l.end_col in
+            if at < n && src.[at] = '=' then (insert at (": " ^ t ^ " "); insert (at + 1) " ") else insert at (": " ^ t)) fm.params;
+        let i = ref (off ff.fstmt.sloc.line ff.fstmt.sloc.col) in
+        let word w = String.length src >= !i + String.length w && String.sub src !i (String.length w) = w in
+        if word "async" then (i := !i + 5; while src.[!i] = ' ' do incr i done);
+        if word "def" then i := !i + 3;
+        while src.[!i] = ' ' || src.[!i] = '\t' do incr i done;
+        i := !i + String.length f.fname;
+        if fm.tparams <> [] then begin
+          let tps = List.map (fun (nm, b) -> nm ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
+          if src.[!i] = '[' then insert (skip_balanced !i '[' ']' 0 - 1) (", " ^ String.concat ", " tps)
+          else insert !i ("[" ^ String.concat ", " tps ^ "]")
+        end;
+        if src.[!i] = '[' then i := skip_balanced !i '[' ']' 0;
+        while src.[!i] <> '(' do incr i done;
+        let close = skip_balanced !i '(' ')' 0 in
+        (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
+        List.iter (fun (l, t) -> insert (target_end l) (": " ^ t)) fm.locals
+      | _ -> ()) r.fns;
+  List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
+  let orig = Syntax.Parse.module_ src in
+  (match missing_imports r u orig.body with
+   | [] -> ()
+   | ns ->
+     let rec after (b : A.stmt list) line =
+       match b with
+       | { s = A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest when line = 0 -> after rest sloc.end_line
+       | { s = A.ImportFrom (Some "__future__", _, _); sloc } :: rest -> after rest sloc.end_line
+       | _ -> line in
+     insert starts.(after orig.body 0) ("from collections.abc import " ^ String.concat ", " ns ^ "\n"));
+  let edits = List.stable_sort (fun (a, _) (b, _) -> compare b a) (List.rev !edits) in
+  List.fold_left (fun s (at, text) -> String.sub s 0 at ^ text ^ String.sub s at (String.length s - at)) src edits
