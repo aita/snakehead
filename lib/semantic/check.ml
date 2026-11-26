@@ -758,6 +758,14 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if (generic_of c).tparams <> [] && find_method c "__eq__" = None then error loc "== on an instance of a generic dataclass is not supported yet";
     mark_compared x.ty;
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TUnion _, _ | _, TUnion _ -> true | _ -> false) ->
+    (* a union of members no value of one equals a value of another (those of a dict key): the
+       member, then its value, as CPython finds them equal; the other operand as the union *)
+    let u = match (x.ty, y.ty) with TUnion _, _ -> x.ty | _ -> y.ty in
+    if not (hashable u) then
+      error loc "== on %s is not supported yet: only unions of int, str, bool, None and plain Enums compare as CPython does" (ty_name u);
+    let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
+    mk (Compare (op, x, y)) TBool loc
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when is_namedtuple c ->
     (* tuple order: field by field *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -2775,10 +2783,17 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
      | _ -> one (AugLocal (var, op, v')))
   | A.Attribute (_, f) -> (
     let t = check_expr_ fs target in
-    (match t.e with
-     | NotNone _ | UnionGet _ | NarrowedAs _ | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
-       error loc "an augmented assignment to a narrowed field is not supported yet"
-     | _ -> ());
+    match t.e with
+    | NotNone _ | UnionGet _ ->
+      (* a field (of a local or self, read once either way) narrowed to a member: obj.f =
+         obj.f op v, which narrows it to the result's member *)
+      (match t.ty with
+       | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
+       | _ -> ());
+      assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
+    | NarrowedAs _ | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
+      error loc "an augmented assignment to a narrowed field is not supported yet"
+    | _ ->
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
     | Field (obj, c, fld) ->
@@ -3362,12 +3377,13 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     | NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None)
     | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
     | _ -> t in
-  fs.narrowed <- drop_field f fs.narrowed;
   match t.e with
   | Field (obj, c, fld) ->
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
+    (* the value first, under what holds before the assignment (`self.n = self.n + 1`) *)
     let x = check_expr fs ~expected:fty value in
+    fs.narrowed <- drop_field f fs.narrowed;
     let given = x.ty in
     let x = expect_ty value.loc ~target:fty x in
     (* `self.kids = []`: the field holds a list until something may change it (each read of it
@@ -3377,7 +3393,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
      | _ -> ());
     one (SetField (obj, c, fld, x))
   | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
-  | _ -> error loc "unsupported assignment target"
+  | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"
 
 (* xs[a:b] = ys, xs[a:b:c] = ys *)
 and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =

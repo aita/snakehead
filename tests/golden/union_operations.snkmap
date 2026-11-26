@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file union_operations.cppm union_operations.py
+121 14 class Tagged:
+150 19 class Node:
+155 20 def __init__(self, name: str, next: "Node | None") -> None:
+168 25 class Counter:
+174 26 def __init__(self) -> None:
+181 31 def bump(self) -> None:
+183 32 if self.count is None:
+184 33 self.count = 0
+186 34 self.count += 1
+188 35 self.count *= 2
+193 37 def relabel(self) -> None:
+195 38 if isinstance(self.label, str):
+196 39 self.label += "!"
+199 41 self.label += 10
+205 43 def drop_first(self) -> str:
+207 44 if self.head is not None:
+208 45 name = self.head.name
+209 46 self.head = self.head.next
+210 47 return name
+212 48 return "-"
+227 51 def same(a: int | str, b: int | str) -> bool:
+229 52 return a == b
+233 55 def describe(k: int | str | None) -> str:
+235 56 if k == None:   # noqa: E711
+236 57 return "none"
+238 58 if k == 0 or k == "zero":
+241 59 return "zero"
+243 60 if k != 1:
+244 61 return "other"
+246 62 return "one"
+250 65 def main() -> None:
+252 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+257 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+276 68 print([describe(k) for k in keys])
+281 69 shade: Color | int = Color.RED
+283 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+286 71 flag: bool | str = True
+288 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+291 73 c = Counter()
+292 74 c.bump()
+293 75 c.bump()
+294 76 print(c.count)
+295 77 c.relabel()
+296 78 print(c.label)
+297 79 c.label = "x"
+298 80 c.relabel()
+299 81 c.relabel()
+300 82 print(c.label)
+301 83 c.head = Node("a", Node("b", None))
+303 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+307 85 a = Tagged(1, [1, "x"])
+311 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
