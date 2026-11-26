@@ -1,0 +1,6 @@
+Bag.__init__: may fault; not realtime: line 8 creates a generator, which allocates its frame
+Bag.take: may raise StopIteration; may fault; not realtime: line 12 resumes a generator, which may do anything
+Shelf.__init__: may fault; not realtime: line 17 allocates a Bag object (its field items is a Iterator[int])
+numbers: may fault; not realtime: line 21 is a generator, whose call allocates its frame
+Tag.__init__: realtime
+main: may raise StopIteration; may fault; not realtime: line 32 allocates a Bag object (its field items is a Iterator[int])

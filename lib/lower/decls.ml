@@ -580,12 +580,14 @@ let classvar_member (k : const) : C.member =
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
   C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
-let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
-  if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
+let rec lower_class ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+  if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line ~ctor_out_of_line m src c
 
-and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   let comment = header_comment src ~decorators:c.decorators c.cloc @ doc_comment c.doc in
   let field_inits = Hashtbl.create 8 in
+  (* an __init__'s parameters without their defaults, for a constructor defined out of line *)
+  let ctor_params_def = ref [] in
   let ctor =
     if c.value then None   (* an aggregate: built with braces *)
     else if is_typeddict c then Some (Structural.td_ctor c)
@@ -608,6 +610,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                 no_pre x "a base initialiser's argument" pre;
                 Cppgen.Emit.expr ce) xs in
             (cls_cpp bm.mcls, C.Id (String.concat ", " args))) (Semantic.Cpp_shape.base_init init) in
+        ctor_params_def := List.map (param_decl ~defaults:false) init.msig.params;
         let inits = ref (Option.to_list base_init) and body = ref [] in
         if simple then
           List.iter (fun (s : stmt) ->
@@ -644,6 +647,14 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       (* a dataclass whose __post_init__ may raise: init_ sets the fields, then calls it *)
       Some (dc_init_method c)
     | k -> k in
+  (* a constructor that names a class or a generator defined later: declared in the struct,
+     defined with the out-of-line methods, after them *)
+  let ctor, ctor_def = match ctor with
+    | Some k when ctor_out_of_line && k.ret = "" ->
+      (Some k,
+       [ C.DBlank;
+         C.DFunc { k with name = cls_cpp c ^ "::" ^ k.name; params = !ctor_params_def; prefix = template_head c.tparams } ])
+    | k -> (k, []) in
   let members =
     (if c.value then [] else [ C.MText "static const snakehead::Descriptor descriptor;" ])
     @ classvars
@@ -651,6 +662,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ (if needs_fields_ctor c then [ C.MBlank; C.MFunc (dc_fields_ctor c) ] else [])
     @ Structural.extra_fields c
     @ (match ctor with
+        | Some k when ctor_def <> [] ->
+          [ C.MBlank; C.MText (Printf.sprintf "%s%s(%s);" k.prefix k.name (String.concat ", " k.params)) ]
         | Some k -> [ C.MBlank; C.MFunc k ]
         | None -> (
           (* no __init__ of its own: the base class's constructor, as Python inherits it *)
@@ -702,7 +715,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_fields(%s); }" head t (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
-  let defs = if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else [] in
+  let defs = ctor_def @ (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
   (C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc))
    :: (if c.value then []
        else
@@ -757,7 +770,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in
   let m = { m with items = order.ordered } in
-  let out_of_line = order.out_of_line and gens_in_body = order.gens_in_body in
+  let out_of_line = order.out_of_line and ctor_out_of_line = order.ctor_out_of_line and gens_in_body = order.gens_in_body in
   let used_early = order.used_early and forward = order.forward in
   (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
   let prev_const = ref false in
@@ -791,7 +804,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
             ds @ List.concat_map (fun d -> [ C.DBlank; d ]) closures
           end else
           let closures = List.map (fun f -> lower_closure ~out_of_line:true m src f) mine in
-          let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
+          let ds, defs = lower_class ~out_of_line:(out_of_line c) ~ctor_out_of_line:(ctor_out_of_line c) m src c in
           pending := !pending @ List.map (fun d -> (exported, d)) (defs @ List.concat_map snd closures);
           let fwd = if closures = [] then [] else [ C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)); C.DBlank ] in
           fwd @ List.concat_map (fun (d, _) -> [ d; C.DBlank ]) closures @ ds

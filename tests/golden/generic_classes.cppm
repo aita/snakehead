@@ -151,7 +151,7 @@ struct Tagged : snakehead::Object {
     snakehead::member<Tag> tag;
     T v;
 
-    explicit Tagged(T v) : tag(snakehead::make<Tag>("x")), v(v) {}
+    explicit Tagged(T v);
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -198,6 +198,8 @@ struct Mark {
         snakehead::trace(t, this->n);
     }
 };
+
+template <class T> Tagged<T>::Tagged(T v) : tag(snakehead::make<Tag>("x")), v(v) {}
 
 // L57: def unbox[T](b: Box[T]) -> T:
 template <class T> T unbox(Box<T>* b)

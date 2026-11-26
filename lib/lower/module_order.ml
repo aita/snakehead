@@ -12,6 +12,9 @@ open Genregions
 type plan = {
   ordered : item list;  (** the module's items in C++ order *)
   out_of_line : cls -> bool;  (** a class whose methods are defined after the last class *)
+  ctor_out_of_line : cls -> bool;
+      (** a class whose __init__ names a class or a generator defined after it: its constructor
+          is defined out of line too (a member initialiser would name it too early) *)
   gens_in_body : stmt list -> string list;  (** the generators a body makes *)
   used_early : (string, func) Hashtbl.t;  (** functions called before their definition: prototypes *)
   forward : cls list;  (** classes named before their definition: forward declarations *)
@@ -40,7 +43,7 @@ let gens_in_body (body : stmt list) =
 
 (* A class whose methods name a class or a generator defined after it: they are defined out of
    line, after the last class. *)
-let out_of_line (ordered : item list) (classes : cls list) (c : cls) =
+let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : meth list) =
   let index name = let rec go i = function
       | [] -> max_int
       | x :: rest -> (match x with IClass c when c.cname = name -> i | IFunc f when f.name = name -> i | _ -> go (i + 1) rest) in
@@ -48,7 +51,12 @@ let out_of_line (ordered : item list) (classes : cls list) (c : cls) =
   let i = index c.cname in
   List.exists (fun me ->
       List.exists (fun (d : cls) -> d != c && List.memq d classes && index d.cname > i) (named_in_body me.mbody)
-      || List.exists (fun g -> index g > i) (gens_in_body me.mbody)) c.methods
+      || List.exists (fun g -> index g > i) (gens_in_body me.mbody)) methods
+
+let out_of_line ordered classes (c : cls) = names_later ordered classes c c.methods
+
+let ctor_out_of_line ordered classes (c : cls) =
+  names_later ordered classes c (List.filter (fun me -> me.mname = "__init__") c.methods)
 
 (* The functions of the module called before their definition: they need prototypes. *)
 let used_early (m : module_) =
@@ -101,4 +109,5 @@ let plan (m : module_) : plan =
   let m = { m with items = ordered } in
   let used_early = used_early m in
   let forward = forward_classes m used_early in
-  { ordered; out_of_line = out_of_line ordered classes; gens_in_body; used_early; forward }
+  { ordered; out_of_line = out_of_line ordered classes; ctor_out_of_line = ctor_out_of_line ordered classes;
+    gens_in_body; used_early; forward }
