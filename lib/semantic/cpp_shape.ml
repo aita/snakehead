@@ -120,6 +120,7 @@ and needs_pre (x : expr) =
   | And xs | Or xs -> List.exists needs_pre xs
   | IfExp (c, a, b) -> needs_pre c || needs_pre a || needs_pre b
   | ListLit xs | TupleLit xs -> seq_needs_pre xs
+  | Pack items -> seq_needs_pre (List.map fst items)
   | Format ps -> seq_needs_pre (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
 
 (* The same for an expression that is a declaration's or an assignment's whole value (the

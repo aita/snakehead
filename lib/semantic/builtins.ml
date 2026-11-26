@@ -49,7 +49,7 @@ let printable_check (loc : A.loc) (t : ty) =
     | TTuple ts -> List.for_all ok ts
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
     | TOptional t -> ok t   (* None, or the object's repr *)
-    | TList t -> ok t
+    | TList t | TTupleOf t -> ok t
     | TDict (k, v) -> ok k && ok v
     | TSet _ -> false   (* its order is CPython's hash order *)
     | TVar n -> (
@@ -140,7 +140,7 @@ let str_of loc (x : expr) =
   | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass c when find_method c "__str__" <> None -> via_str x
-  | TClass _ | TTuple _ | TList _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
 
@@ -149,7 +149,7 @@ let repr_of loc (x : expr) =
   | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
@@ -177,7 +177,7 @@ let eq_comparable t =
             (subtree (eq_root c)))
     | TVar _ -> true   (* checked at each instance *)
     | TClass c -> not c.value   (* identity *)
-    | TList t | TOptional t -> ok seen t
+    | TList t | TTupleOf t | TOptional t -> ok seen t
     | TDict (_, v) -> ok seen v
     | TSet _ -> true   (* by their keys, which compare as CPython's *)
     | TTuple [ a; b ] -> ok seen a && ok seen b
@@ -202,7 +202,7 @@ let rec mark_compared (t : ty) =
           d.compared <- true;
           List.iter (fun f -> mark_compared f.fty) (dc_fields d)
         end) (subtree (eq_root k))
-  | TList t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
+  | TList t | TTupleOf t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | _ -> ()
 
@@ -309,7 +309,7 @@ let bool_of loc (x : expr) =
   | TBool -> x
   | TEnum en when is_flag en ->
     mk (Compare (A.NotEq, call_builtin EnumValue TInt loc [ x ], mk (Int 0L) TInt loc)) TBool loc
-  | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | TInt | TFloat | TStr | TList _ | TTupleOf _ | TDict _ | TSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =

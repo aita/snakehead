@@ -20,6 +20,10 @@ let as_bound (x : expr) =
   | TVar n -> ( match bound_of n with Some (TBound b) -> { x with ty = b } | _ -> x)
   | _ -> x
 
+(* A tuple[T, ...] where only reading it is needed (an index, `in`, len(), a loop, sorted()):
+   read as a list[T]. In C++ a snakehead::tuple_of<T> is a snakehead::list<T> that no code changes. *)
+let as_seq (x : expr) = match x.ty with TTupleOf t -> { x with ty = TList t } | _ -> x
+
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
 let instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
@@ -36,6 +40,7 @@ let instantiate (g : cls) (args : ty list) : cls =
 let map_ty f = function
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
+  | TTupleOf t -> TTupleOf (f t)
   | TSet t -> TSet (f t)
   | TOptional t -> TOptional (f t)
   | TIter t -> TIter (f t)
@@ -264,6 +269,8 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
+    TTupleOf (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
@@ -574,6 +581,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                           && equal_ty target (enum_as_value e).ty ->
     enum_as_value e
   | TFixed k, Widen x when x.ty = TFixed k -> x
+  | TTupleOf t, TupleLit xs ->
+    (* (1, 2) where a tuple[int, ...] is expected *)
+    mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
+  | TTupleOf t, _ when (match e.ty with TTuple us -> List.for_all (equal_ty t) us | _ -> false) ->
+    mk (Pack [ (e, true) ]) target e.loc
   | TLiteral (b, ls), _ -> (
     (* a value of a Literal type where one is expected: a constant among its values, or a value
        of a Literal type of some of them (read where a test narrowed it) *)
@@ -642,7 +654,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TSet p, TSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts
   | TFunc (ps, r), TFunc (ts, s) when List.length ps = List.length ts -> List.iter2 unify ps ts; unify r s

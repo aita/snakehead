@@ -75,6 +75,7 @@ and cty ?(q = "") (t : ty) =
   | TStr -> "snakehead::str"
   | TNone -> "void"
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
+  | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"
   | TTuple [ a; b ] -> need "utility"; "std::pair<" ^ cty ~q a ^ ", " ^ cty ~q b ^ ">"
   | TTuple ts -> need "tuple"; "std::tuple<" ^ String.concat ", " (List.map (cty ~q) ts) ^ ">"
   | TClass { chost = Some q; _ } -> q ^ "*"

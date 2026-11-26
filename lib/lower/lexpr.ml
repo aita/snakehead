@@ -483,7 +483,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, C.Un ("-", x), k)
-  | Not { e = Truth x; _ } when (match x.ty with TList _ | TStr | TDict _ | TSet _ -> true | _ -> false) ->
+  | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
   | Not a ->
@@ -592,6 +592,14 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | TupleLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, C.Braced (Some (cty e.ty), cs), KNone)
+  | Pack items ->
+    (* f(a, b, *xs): snakehead::tuple_of<T>{a, b}, or ::of(a, snakehead::spread(xs)) *)
+    let pre, cs = seq fx sx (List.map (fun (x, _) -> (x, "", false)) items) in
+    let cs = List.map2 (fun (_, spread) c -> if spread then C.Call (C.Id "snakehead::spread", [ c ]) else c) items cs in
+    let t = cty e.ty in
+    (pre, (if cs = [] then C.Call (C.Id t, [])
+           else if List.exists snd items then C.Call (C.Id (t ^ "::of"), cs)
+           else C.Braced (Some t, cs)), KNone)
   | Format parts ->
     let items = List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some (x, "", true)) parts in
     let pre, cs = seq fx sx items in
@@ -614,7 +622,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (pre, (match x.ty with
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
-         | TList _ | TStr | TDict _ | TSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
+         | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in

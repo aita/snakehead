@@ -169,7 +169,7 @@ let func (f : func) =
    a method of a class (other than a value class) is defined after the classes, which a
    template cannot be. *)
 let closure ~out_of_line (f : func) =
-  let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
+  let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) f.captures in
   body ~gen:false ~params:(f.fsig.params @ as_params) f.body
 
 let method_ (me : meth) =
@@ -237,7 +237,7 @@ let private_names (m : module_) =
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
     | TEnum en -> name en.emod en.ename
-    | TList t | TOptional t | TIter t | TSet t | TCoro t -> ty t
+    | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TCoro t -> ty t
     | TGen (a, b, c) -> ty a; ty b; ty c
     | TDict (a, b) -> ty a; ty b
     | TTuple ts | TUnion ts -> List.iter ty ts

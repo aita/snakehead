@@ -1,0 +1,3 @@
+outer: may fault; not realtime: line 8 makes a function value, which allocates
+main: may fault; not realtime: line 19 calls outer, which makes a function value, which allocates (line 8)
+f (line 8): may fault; not realtime: line 9 allocates a str

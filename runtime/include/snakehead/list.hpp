@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
+#include <tuple>
 #include <type_traits>
+#include <utility>
 #include <vector>
 #endif
 
@@ -607,6 +609,72 @@ inline Int list_sum(const list<Int>& xs, Int start = 0)
         total = total + x;
     return total;
 }
+
+// f(a, *xs): a list or tuple spread out into *args (tuple_of::of)
+template <class S>
+struct Spread {
+    const S& items;
+};
+template <class S>
+Spread<S> spread(const S& items)
+{
+    return {items};
+}
+
+// tuple[T, ...]: what *args collects (SPEC.md 3.4). A list that no code changes (the
+// checker allows only reading it: an index, `in`, len(), a loop...), printed as CPython
+// prints a tuple; a slice of it is one too.
+template <class T>
+class tuple_of : public list<T> {
+public:
+    tuple_of() = default;
+    tuple_of(std::initializer_list<T> items) : list<T>(items) {}
+    explicit tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
+
+    // the items in order, each spread one (snakehead::spread) by its elements
+    template <class... Parts>
+    static tuple_of of(const Parts&... parts)
+    {
+        tuple_of t;
+        (t.add(parts), ...);
+        return t;
+    }
+
+    // args[i]: with CPython's message for a tuple
+    SNAKEHEAD_INLINE T& operator[](Int index) const
+    {
+        const std::int64_t n = this->size().value();
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault(FaultKind::IndexError, "tuple index out of range");
+        return this->unchecked(i);
+    }
+
+    tuple_of slice(Int start, Int stop) const { return tuple_of(list<T>::slice(start, stop)); }
+    SNAKEHEAD_INLINE tuple_of slice(Bound start, Bound stop, Int step) const { return tuple_of(list<T>::slice(start, stop, step)); }
+
+private:
+    void add(const T& x) const { this->append(x); }
+    template <class S>
+    void add(const Spread<S>& s) const
+    {
+        for (const auto& x : s.items)
+            this->append(x);
+    }
+    template <class... Ts>
+    void add(const Spread<std::tuple<Ts...>>& s) const
+    {
+        std::apply([this](const auto&... xs) { (this->append(xs), ...); }, s.items);
+    }
+    template <class A, class B>
+    void add(const Spread<std::pair<A, B>>& s) const
+    {
+        this->append(s.items.first);
+        this->append(s.items.second);
+    }
+};
 
 // sum(xs) of floats as CPython 3.12 and later add them: an int start (0 unless given) plus
 // the first element, then the rest with Neumaier's compensated sum, the compensation added

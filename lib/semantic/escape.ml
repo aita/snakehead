@@ -108,6 +108,7 @@ let analyse (body : stmt list) : body_result =
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
+     | Pack items -> List.iter (fun (x, _) -> esc_e (at "passed as *args" e.loc) x) items
      | CallValue (_, xs, _) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
      | BoundMethod (x, _) -> esc_e (at "kept by a bound method" e.loc) x
      | Closure f ->
@@ -191,7 +192,7 @@ let recursive_budget = 256
 (* A field type the frame can hold: its C++ type has no destructor. *)
 let rec frame_field (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TDict _ | TSet _ | TFunc _ | TOptional _ | TAny -> true
+  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TSet _ | TFunc _ | TOptional _ | TAny -> true
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

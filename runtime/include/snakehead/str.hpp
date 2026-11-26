@@ -525,6 +525,8 @@ template <class A, class B>
 std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
+template <class T>
+std::string to_text(const tuple_of<T>& xs);
 
 // A Flag value's name: a member's (the first with that value), or the names of the one-bit
 // members it has in the order of their bits, joined by |, with the bits no member has as a
@@ -623,6 +625,23 @@ std::string to_text(const list<T>& xs)
         first = false;
     }
     return out + "]";
+}
+
+// print(args) of *args: (1, 2), (1,) and ()
+template <class T>
+std::string to_text(const tuple_of<T>& xs)
+{
+    std::string out = "(";
+    bool first = true;
+    for (const T& x : xs) {
+        if (!first)
+            out += ", ";
+        out += repr_text(x);
+        first = false;
+    }
+    if (xs.size().value() == 1)
+        out += ",";
+    return out + ")";
 }
 
 // str(x)

@@ -119,6 +119,13 @@ let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
   (if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
   ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
+(* A function's parameters: C++ default arguments only where every parameter after has one
+   too (a keyword-only one with a default may follow *args, which has none). *)
+let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) =
+  let arr = Array.of_list ps in
+  let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
+  List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
+
 let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
 
@@ -146,7 +153,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
   C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
-            name = func_cpp f; params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params;
+            name = func_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
@@ -168,7 +175,7 @@ let trace_method ?base ?host_base (members : C.member list) =
    are read only, so copying them when the closure is made reads what CPython reads when it
    runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
 let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
-  let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) f.captures in
+  let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) f.captures in
   let fx = make_fctx ~captured:f.captures m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
@@ -176,7 +183,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
-  let params = List.map (param_decl ~by_value:(assigned_params f.fsig.params f.body)) f.fsig.params in
+  let params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
   let self_field = match f.captures_self with
@@ -271,7 +278,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
-  let ctor = { C.comment = []; ret = ""; name = gname; params = List.map (fun p -> param_decl p) f.fsig.params;
+  let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
   (* a generator is finished while it runs: a fault leaves it so, and close() then does
@@ -356,11 +363,11 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         if is_used et || is_used tb then internal "line %d: __exit__ uses exc_type or tb (Restrictions rejects it)" me.mloc.line;
         ([ "snakehead::BaseException*" ^ if is_used exc then " " ^ exc.pvar.cname_ else "" ], "bool")
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
-    end else (List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody)) me.msig.params, cty me.msig.ret)
+    end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, cty me.msig.ret)
   in
   let params_def =
     if is_exit then params
-    else List.map (param_decl ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false) me.msig.params in
+    else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
   let f = { C.comment = header_comment src ~decorators:(Option.to_list me.mrealtime) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
@@ -447,7 +454,7 @@ let dc_params (c : cls) =
   List.map (fun (f : field) ->
       param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
       ^ (if List.mem f.fname with_default then
-           default_text { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = Semantic.Check.new_var f.fname f.fty }
+           default_text { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = Semantic.Check.new_var f.fname f.fty; pkind = Positional }
          else "")) fields
 
 (* __post_init__(InitVars...), which the generated __init__ calls last *)
@@ -542,7 +549,7 @@ let field_eq (c : cls) (f : field) =
   | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ other_field c n ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
-  | TList _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
   | _ -> C.Bin ("==", C.Id n, other_field c n)
 
 let other_param (c : cls) =
@@ -655,7 +662,7 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
         if init.msig.params = [] && !inits = [] && !body = [] then None
         else
           Some { C.comment = (if simple then [] else header_comment src ~decorators:[] init.mloc); ret = ""; name = cls_name c;
-                 params = List.map param_decl init.msig.params; qual = ""; inits = !inits; body = !body;
+                 params = param_decls init.msig.params; qual = ""; inits = !inits; body = !body;
                  fsrc = Some (def_id m init.mloc); prefix = (if List.length init.msig.params = 1 then "explicit " else "") }
       | _ -> None
   in
@@ -872,7 +879,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
                |> List.map (fun (g : func) ->
                    (not (List.mem g.name m.private_names),
                     C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_cpp g)
-                               (String.concat ", " (List.map (param_decl ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false) g.fsig.params))))) in
+                               (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in

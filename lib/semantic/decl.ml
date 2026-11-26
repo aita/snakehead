@@ -15,7 +15,7 @@ let error = Syntax.Diag.error
 (* Whether two signatures take and give the same types (an override keeps its base's). *)
 let same_signature (a : signature) (b : signature) =
   List.length a.params = List.length b.params
-  && List.for_all2 (fun x y -> equal_ty x.pty y.pty) a.params b.params
+  && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
 
 (* What a field made by default_factory takes as its default in a parameter list: a mark the
@@ -35,7 +35,8 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = f.fname; pty = f.fty; pdefault; pvar = new_var f.fname f.fty }) (dc_init_fields d)
+      { pname = f.fname; pty = f.fty; pdefault; pvar = new_var f.fname f.fty;
+        pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
 let positional_count (c : cls) =
@@ -138,27 +139,42 @@ let rec signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : sig
 
 and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
-  if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
-    error (match a.args with x :: _ -> x.aloc | [] -> loc) "only plain parameters are supported yet (no /, *, *args, **kwargs)";
-  let args = if is_method then (match a.args with
-      | { name = "self"; _ } :: rest -> rest
-      | x :: _ -> error x.aloc "a method's first parameter must be self"
-      | [] -> error loc "a method needs self") else a.args in
+  (match a.kwarg with
+   | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
+   | None -> ());
+  (* by position: those before / only so; then *args, then the keyword-only ones *)
+  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
+  let positional = if is_method then (match positional with
+      | ({ name = "self"; _ }, _) :: rest -> rest
+      | (x, _) :: _ -> error x.aloc "a method's first parameter must be self"
+      | [] -> error loc "a method needs self") else positional in
   let ndefaults = List.length a.defaults in
-  let nargs = List.length args in
+  let npos = List.length positional in
+  let param_ty i (x : A.arg) =
+    let ty = match (x.annotation, fctx.eq_other) with
+      | Some { desc = A.Name "object"; _ }, Some c when f.fname = "__eq__" && i = 0 -> TClass c
+      | Some t, _ -> ann_ty menv t
+      | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
+    if ty = TNone then error x.aloc "a parameter of type None is not supported";
+    ty in
+  let make (x : A.arg) ty kind (d : A.expr option) =
+    let pdefault = Option.map (fun d -> expect_ty d.A.loc ~target:ty (const menv d)) d in
+    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
-    List.mapi (fun i (x : A.arg) ->
-        let ty = match (x.annotation, fctx.eq_other) with
-          | Some { desc = A.Name "object"; _ }, Some c when f.fname = "__eq__" && i = 0 -> TClass c
-          | Some t, _ -> ann_ty menv t
-          | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
-        if ty = TNone then error x.aloc "a parameter of type None is not supported";
-        let d = if i >= nargs - ndefaults then Some (List.nth a.defaults (i - (nargs - ndefaults))) else None in
-        let pdefault = Option.map (fun d ->
-            let x' = const menv d in
-            expect_ty d.A.loc ~target:ty x') d in
-        { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty }) args
+    List.mapi (fun i ((x : A.arg), kind) ->
+        let d = if i >= npos - ndefaults then Some (List.nth a.defaults (i - (npos - ndefaults))) else None in
+        make x (param_ty i x) kind d) positional
   in
+  (* *args: T collects the extra positional arguments as a tuple[T, ...] *)
+  let vararg = match a.vararg with
+    | None -> []
+    | Some x -> (
+      match x.annotation with
+      | Some { desc = A.Subscript ({ desc = A.Name "Unpack"; _ }, _); _ } ->
+        error x.aloc "*%s: Unpack[...] is not supported: annotate *%s with the type of each argument" x.name x.name
+      | _ -> [ make x (TTupleOf (param_ty npos x)) VarArgs None ]) in
+  let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
+  let params = params @ vararg @ kwonly in
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r
@@ -541,11 +557,13 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     if W.contains_yield f.body || f.is_async then begin
       let gname = cls.cname ^ "_" ^ f.fname in
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
-      if f.fargs.kwonlyargs <> [] || f.fargs.posonlyargs <> [] then
-        error s.sloc "keyword-only and positional-only parameters of a generator method are not supported yet";
       gen := Some (cls, s, f, gname);
-      let names = List.map (fun (a : A.arg) -> A.mk (A.Name a.name) s.sloc) f.fargs.args in
-      let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, [])) s.sloc in
+      (* the generator function takes the method's parameters (self first) as they came *)
+      let name (a : A.arg) = A.mk (A.Name a.name) s.sloc in
+      let names = List.map name (f.fargs.posonlyargs @ f.fargs.args)
+                  @ List.map (fun a -> A.mk (A.Starred (name a)) s.sloc) (Option.to_list f.fargs.vararg) in
+      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs in
+      let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, kws)) s.sloc in
       ((if f.is_async then { msig with ret = TCoro msig.ret } else msig),
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
     end else (msig, f) in

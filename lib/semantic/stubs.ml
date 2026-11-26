@@ -35,6 +35,9 @@ let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hasht
 
 (* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
    for its functions and methods). *)
+(* A host function or method takes its parameters by position or keyword: C++ has no *args. *)
+let plain (s : signature) = List.for_all (fun p -> p.pkind = Positional) s.params
+
 let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) (spec : Project.stubspec) =
   let file = spec.output in
   if not (Sys.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
@@ -70,6 +73,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
             | A.FunctionDef f -> (
               match signature ~loc:st.sloc senv f ~is_method:true with
               | exception Syntax.Diag.Error _ -> ()   (* types snakehead does not support yet *)
+              | msig when not (plain msig) -> ()
               | msig ->
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfaults = true;
@@ -79,6 +83,8 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with
         | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
+        | fsig when not (plain fsig) ->
+          Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) "a host function with /, * or *args parameters is not supported"
         | fsig ->
           let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators;
                       allocates = has_decorator "allocates" f.decorators } in

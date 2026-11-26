@@ -15,6 +15,7 @@ type ty =
   | TNone
   | TList of ty
   | TTuple of ty list
+  | TTupleOf of ty  (** tuple[T, ...]: a *args parameter's value, of any length; a snakehead::tuple_of *)
   | TClass of cls
   | TOptional of ty  (** T | None, T a reference type *)
   | TIter of ty  (** Iterator[T]: a generator *)
@@ -167,7 +168,12 @@ and meth = {
 
 and signature = { params : param list; ret : ty }
 
-and param = { pname : string; pty : ty; pdefault : expr option; pvar : var }
+and param = { pname : string; pty : ty; pdefault : expr option; pvar : var; pkind : pkind }
+
+(** How a call passes a parameter: by position or keyword; only by position (before /); only by
+    keyword (after * or *args); or *args itself, whose value (a tuple[T, ...]) collects the
+    extra positional arguments *)
+and pkind = Positional | PosOnly | KwOnly | VarArgs
 
 (* -- variables -------------------------------------------------------------------- *)
 
@@ -235,6 +241,9 @@ and edesc =
   | Index of expr * expr
   | ListLit of expr list
   | TupleLit of expr list
+  | Pack of (expr * bool) list
+      (** a call's extra positional arguments, collected for its *args parameter (a
+          tuple[T, ...]): each a value, or (true) a list or tuple spread out (`*xs`) *)
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
   | Widen of expr  (** a fixed-width value read as an int or a float *)
@@ -558,6 +567,7 @@ let rec ty_name = function
   | TNone -> "None"
   | TList t -> "list[" ^ ty_name t ^ "]"
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ ty_name t ^ ", ...]"
   | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
   | TClass c -> c.cname
   | TOptional t -> ty_name t ^ " | None"
@@ -610,7 +620,7 @@ let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TCoro x, TCoro y -> equal_ty x y
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TCoro x, TCoro y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
@@ -631,7 +641,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -641,7 +651,7 @@ let rec mentions_var n = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TSet t | TOptional t | TIter t | TCoro t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TOptional t | TIter t | TCoro t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
@@ -689,7 +699,7 @@ let nt_ordered c =
 (* The user classes a type names (their definitions), onto [acc]. *)
 let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
+  | TList t | TTupleOf t | TOptional t | TIter t | TSet t -> classes_in_ty acc t
   | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
   | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
@@ -777,6 +787,7 @@ let children (x : expr) =
   | IfExp (a, b, c) -> [ a; b; c ]
   | Format ps -> List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps
   | CallValue (c, xs, _) -> c :: xs
+  | Pack xs -> List.map fst xs
 
 (* An expression and those inside it, outermost first (not into comprehensions or closures). *)
 let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)

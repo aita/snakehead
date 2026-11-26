@@ -303,12 +303,12 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
       | None, (Local _ | Str _ | Const _) -> call_builtin_ Len TInt loc [ v ] [ 0 ]
       | _ -> bound Int64.max_int hi in
     call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
-  | TList _, A.Slice (lo, hi, None) ->
+  | (TList _ | TTupleOf _), A.Slice (lo, hi, None) ->
     let bound d = function
       | None -> mk (Int d) TInt loc
       | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
     call_rt_ (runtime ~allocates:"allocates a list" (CMethod "slice")) v.ty loc [ v; bound 0L lo; bound Int64.max_int hi ] [ 0; 1; 2 ]
-  | (TStr | TList _), A.Slice (lo, hi, Some st) ->
+  | (TStr | TList _ | TTupleOf _), A.Slice (lo, hi, Some st) ->
     (* xs[a:b:c]: omitted bounds are None (their meaning depends on the step's sign) *)
     let st' = check_expr fs st in
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
@@ -329,7 +329,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
-  | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str and list slices are)" (ty_name v.ty)
+  | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
   | TDict (k, t), _ ->
     let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
     mk (Index (v, i')) t loc
@@ -338,7 +338,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a str index must be an int";
     mk (Index (v, i)) TStr loc
-  | TList t, _ ->
+  | (TList t | TTupleOf t), _ ->
     let i = check_expr fs i in
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a list index must be an int";
@@ -448,7 +448,7 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
       error loc "a lambda with only plain parameters is supported";
     if List.length a.args <> List.length pts then
       error loc "this lambda takes %d argument(s), where a %s is expected" (List.length a.args) (ty_name ty);
-    let params = List.map2 (fun (x : A.arg) t -> { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args pts in
+    let params = List.map2 (fun (x : A.arg) t -> { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t; pkind = Positional }) a.args pts in
     (* a generic call's type parameters not inferred yet (T'1); the enclosing generic
        function's own (T) are known *)
     let rec open_ = function TVar n -> String.contains n '\'' | t -> has_type_var t && List.exists open_ (match t with
@@ -487,15 +487,23 @@ and check_cond fs (e : A.expr) : expr =
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
       mk (Compare (A.NotEq, call_builtin EnumValue TInt e.loc [ x ], mk (Int 0L) TInt e.loc)) TBool e.loc
-    | TInt | TFloat | TOptional _ | TList _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
+(* A function as a value (a snakehead::fn, called with every parameter by position): only one
+   whose parameters a Callable[[...], R] describes. *)
+and plain_params loc what (ps : param list) =
+  if List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly) ps then
+    error loc "%s has *args or keyword-only parameters: as a value it is not supported yet (call it, or wrap it in a lambda)" what
+
 and check_name fs loc n =
   match lookup_local fs n with
-  | Some v -> local_expr fs v loc
+  | Some v ->
+    Option.iter (plain_params loc n) (local_func fs v);
+    local_expr fs v loc
   | None ->
     if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
     else if n = "self" && fs.self_cls <> None then begin
@@ -512,6 +520,7 @@ and check_name fs loc n =
       | Some (GFunc f) when Hashtbl.mem overloads (func_key f) ->
         error loc "the overloaded function %s as a value is not supported yet: call it" n
       | Some (GFunc f) when f.generator = None && f.extern = None ->
+        plain_params loc n f.fsig.params;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
@@ -580,6 +589,7 @@ and field_access fs loc (b : expr) attr =
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
         if m.mcls.chost <> None then error loc "a host class's method as a value is not supported yet";
+        plain_params loc attr m.msig.params;
         mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
       | None -> error loc "%s has no attribute %s" c.cname attr))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
@@ -716,11 +726,12 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
    | _ -> ());
   let elt = match c'.ty with
     | TDict (k, _) -> k
-    | TSet t | TList t -> t
+    | TSet t | TList t | TTupleOf t -> t
     | TStr -> TStr
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
+  let c' = as_seq c' in
   let x = expect_ty a.loc ~target:elt x in
   if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
@@ -874,41 +885,132 @@ and order_check loc (c : cls) =
 
 (* -- calls ------------------------------------------------------------------------ *)
 
-(* Arguments to parameters: positional, then keywords, then defaults. *)
+(* Arguments to parameters: positional, then keywords, then defaults. The positional
+   arguments past the parameters taken by position go to *args (a Pack, empty when there are
+   none); `*xs` spreads a list or a tuple there, or fills parameters by position from a tuple
+   local, whose length is known. *)
 and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
+  let args = spread_literals args in
   let n = List.length params in
-  if List.length args > n then error loc "too many arguments (%d given, %d expected)" (List.length args) n;
+  let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
+  let npos = List.length positional in
+  let vararg = List.find_index (fun p -> p.pkind = VarArgs) params in
   let slots = Array.make n None in
   let order = ref [] in
-  List.iteri (fun i (a : A.expr) ->
-      let p = List.nth params i in
-      let x = expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a) in
-      slots.(i) <- Some x;
-      order := i :: !order) args;
+  let next = ref 0 in   (* the next parameter taken by position *)
+  let pack = ref [] in   (* the extra arguments, last first *)
+  let too_many () =
+    let given = List.length (List.filter (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args) in
+    error loc "too many arguments (%d given, %d expected)%s" given npos
+      (if List.exists (fun p -> p.pkind = KwOnly) params then ": the parameters after * are passed only by keyword" else "") in
+  let to_pack (a : A.expr) x spread =
+    match vararg with
+    | None -> too_many ()
+    | Some vi ->
+      if !pack = [] then order := vi :: !order;   (* evaluated where the first one is *)
+      pack := (x, spread, a.loc) :: !pack in
+  let bind_positional i x =
+    slots.(i) <- Some x;
+    order := i :: !order in
+  List.iter (fun (a : A.expr) ->
+      match a.desc with
+      | A.Starred s -> (
+        let elt = match vararg with Some vi -> (match (List.nth params vi).pty with TTupleOf t -> Some t | _ -> None) | None -> None in
+        let x = check_expr fs ?expected:(Option.map (fun t -> TList t) elt) s in
+        let item_tys = match x.ty with
+          | TTuple ts -> ts
+          | TList _ | TTupleOf _ -> []
+          | t -> error s.loc "*%s: only a list or a tuple can be spread into arguments" (ty_name t) in
+        if !next >= npos then begin
+          (* all of it goes to *args *)
+          (match (elt, x.ty) with
+           | None, _ -> too_many ()
+           | Some t, (TList u | TTupleOf u) when equal_ty t u -> ()
+           | Some t, TTuple us when List.for_all (equal_ty t) us -> ()
+           | Some t, _ -> error s.loc "a %s spread into *args, whose items are of type %s" (ty_name x.ty) (ty_name t));
+          to_pack a x true
+        end else begin
+          match (x.e, item_tys) with
+          | Local _, (_ :: _ as ts) ->
+            (* a tuple local of known length: its items one by one, read where they go *)
+            List.iteri (fun k t ->
+                let item = call_rt (runtime (CFunc (Printf.sprintf "std::get<%d>" k))) t s.loc [ x ] in
+                if !next < npos then begin
+                  let i = !next in
+                  let p = List.nth params i in
+                  bind_positional i (expect_ty s.loc ~target:p.pty item);
+                  incr next
+                end else (
+                  match elt with
+                  | Some et -> to_pack a (expect_ty s.loc ~target:et item) false
+                  | None -> too_many ())) ts
+          | _, _ :: _ ->
+            error s.loc "a tuple spread into parameters taken by position must be a variable here: assign it to one first"
+          | _, [] ->
+            error s.loc "a %s spread into parameters taken by position: its length is known only when the program runs (only *args may take it)"
+              (ty_name x.ty)
+        end)
+      | _ ->
+        if !next < npos then begin
+          let i = !next in
+          let p = List.nth params i in
+          bind_positional i (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a));
+          incr next
+        end else (
+          match vararg with
+          | Some vi -> (
+            match (List.nth params vi).pty with
+            | TTupleOf t -> to_pack a (expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) false
+            | _ -> assert false)
+          | None -> too_many ())) args;
+  (match vararg with
+   | Some vi ->
+     let p = List.nth params vi in
+     slots.(vi) <- Some (pack_args p.pty loc (List.rev_map (fun (x, spread, _) -> (x, spread)) !pack))
+   | None -> ());
   List.iter (fun (k : A.keyword) ->
       match k.arg with
       | None -> error k.kloc "** arguments are not supported"
       | Some name -> (
         let rec find i = function
           | [] -> error k.kloc "unexpected keyword argument %s" name
-          | p :: rest -> if p.pname = name then i else find (i + 1) rest
+          | p :: rest -> if p.pname = name && p.pkind <> VarArgs then i else find (i + 1) rest
         in
         let i = find 0 params in
-        if slots.(i) <> None then error k.kloc "argument %s given twice" name;
         let p = List.nth params i in
+        if p.pkind = PosOnly then error k.kloc "%s is a positional-only parameter: pass it by position" name;
+        if slots.(i) <> None then error k.kloc "argument %s given twice" name;
         let x = expect_ty k.value.loc ~target:p.pty (check_expr fs ~expected:p.pty k.value) in
         slots.(i) <- Some x;
         order := i :: !order)) kws;
   let exprs =
     List.mapi (fun i p ->
         match slots.(i) with
-        | Some x -> x
+        | Some x ->
+          (* an empty *args is made after the arguments, like a default *)
+          if p.pkind = VarArgs && !pack = [] then order := i :: !order;
+          x
         | None -> (
           match p.pdefault with
           | Some d -> order := i :: !order; d
-          | None -> error loc "missing argument %s" p.pname)) params
+          | None ->
+            error loc "missing %sargument %s" (if p.pkind = KwOnly then "keyword-only " else "") p.pname)) params
   in
   (exprs, List.rev !order)
+
+(* a literal spread out (f( *(a, b)), f( *[a, b])) is its items given one by one *)
+and spread_literals (args : A.expr list) =
+  List.concat_map (fun (a : A.expr) ->
+      match a.desc with
+      | A.Starred { desc = A.Tuple xs | A.List xs; _ } when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> xs
+      | _ -> [ a ]) args
+
+(* The value of *args: the tuple[T, ...] of the items; a tuple[T, ...] t spread alone is t itself,
+   as in CPython (a tuple is never changed) *)
+and pack_args ty loc (items : (expr * bool) list) =
+  match items with
+  | [ (x, true) ] when equal_ty x.ty ty -> x
+  | _ -> mk (Pack items) ty loc
 
 and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   if kws <> [] then error loc "%s takes no keyword arguments" name;
@@ -1095,7 +1197,7 @@ and call_builtin_fn fs loc n args kws =
     | A.GeneratorExp (x, gens) -> comp_of fs loc `Set [ x ] gens
     | _ -> assert false)
   | "list" when kws = [] && List.length args = 1 -> (
-    match check_expr fs (List.hd args) with
+    match as_seq (check_expr fs (List.hd args)) with
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~faults:false) x.ty loc [ x ]
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "range" -> error loc "range() is supported only in a for loop"
@@ -1160,7 +1262,7 @@ and builtin_len fs loc args kws =
     let en = Option.get (enum_named fs a) in
     mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
   | _ -> (
-    match simple_args fs loc "len" args kws 1 with
+    match List.map as_seq (simple_args fs loc "len" args kws 1) with
     | [ ({ ty = TList _ | TStr | TDict _ | TSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
     | [ ({ ty = TClass c; _ } as x) ] when is_typeddict c -> call_rt (td_fact ~level:Pure "snakehead::key_count") TInt loc [ x ]
     | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
@@ -1170,7 +1272,7 @@ and builtin_len fs loc args kws =
     | _ -> assert false)
 
 and builtin_sorted fs loc args kws =
-  match simple_args fs loc "sorted" (List.map genexp_as_list args) [] 1 with
+  match List.map as_seq (simple_args fs loc "sorted" (List.map genexp_as_list args) [] 1) with
   | [ { ty = TSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
@@ -1185,7 +1287,7 @@ and builtin_sorted fs loc args kws =
 
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
-  let xs = List.map (check_expr fs) (match args with [ a ] -> [ genexp_as_list a ] | _ -> args) in
+  let xs = List.map (fun a -> as_seq (check_expr fs a)) (match args with [ a ] -> [ genexp_as_list a ] | _ -> args) in
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
@@ -1205,7 +1307,7 @@ and builtin_sum fs loc args (kws : A.keyword list) =
     | [ a ], [ { arg = Some "start"; value; _ } ] -> [ a; value ]
     | _, [] -> args
     | _ -> error loc "sum() takes only start=... as a keyword" in
-  match List.map (check_expr fs) (match args with a :: rest -> genexp_as_list a :: rest | [] -> []) with
+  match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> genexp_as_list a :: rest | [] -> []) with
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x) ] ->
@@ -1639,6 +1741,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       call_rt (runtime ~faults:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
     | _ -> error loc "str.translate() takes exactly one argument")
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
+  | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
+  | TTupleOf _ -> error loc "a tuple has no method %s (it cannot be changed)" attr
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("calling its method " ^ attr)
@@ -1884,18 +1988,30 @@ and generic_call fs loc (fn : func) (args : A.expr list) kws =
    parameter types from earlier arguments; then the arguments in parameter order (defaults
    filled in), their evaluation order and the result's type. *)
 and infer_generic fs loc name (tps : A.type_param list) (params : param list) (fret : ty) (args : A.expr list) kws =
+  let args = spread_literals args in
   let n = List.length params in
-  if List.length args > n then error loc "%s takes %d argument(s), not %d" name n (List.length args);
-  (* each argument with its parameter, in source order *)
-  let given = List.mapi (fun i a -> (i, a)) args @ List.map (fun (k : A.keyword) ->
+  let npos = List.length (List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params) in
+  let vararg = List.find_index (fun p -> p.pkind = VarArgs) params in
+  if vararg = None && List.length args > npos then error loc "%s takes %d argument(s), not %d" name npos (List.length args);
+  (* each argument with its parameter, in source order: a value for it, one item of *args
+     (`Item) or a list or tuple spread into *args (`Spread) *)
+  let positional = List.mapi (fun j (a : A.expr) ->
+      match a.desc with
+      | A.Starred s when j >= npos && vararg <> None -> (Option.get vararg, s, `Spread)
+      | A.Starred s -> error s.loc "a * argument filling parameters by position in a call of the generic function %s is not supported yet" name
+      | _ when j < npos -> (j, a, `One)
+      | _ -> (Option.get vararg, a, `Item)) args in
+  let given = positional @ List.map (fun (k : A.keyword) ->
       match k.arg with
       | None -> error k.kloc "** arguments are not supported"
       | Some kn -> (
-        match List.find_index (fun p -> p.pname = kn) params with
-        | Some i -> (i, k.value)
+        match List.find_index (fun p -> p.pname = kn && p.pkind <> VarArgs) params with
+        | Some i ->
+          if (List.nth params i).pkind = PosOnly then error k.kloc "%s is a positional-only parameter: pass it by position" kn;
+          (i, k.value, `One)
         | None -> error k.kloc "unexpected keyword argument %s" kn)) kws in
-  List.iteri (fun j (i, (a : A.expr)) ->
-      if List.exists (fun (i', _) -> i' = i) (List.filteri (fun j' _ -> j' < j) given) then
+  List.iteri (fun j (i, (a : A.expr), how) ->
+      if how = `One && List.exists (fun (i', _, _) -> i' = i) (List.filteri (fun j' _ -> j' < j) given) then
         error a.loc "argument %s given twice" (List.nth params i).pname) given;
   pctx.generic_count <- pctx.generic_count + 1;
   (* fresh names, which cannot meet the caller's own type parameters *)
@@ -1918,15 +2034,23 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
       ~leaf:(fun p t ->
           if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
-  let checked = List.map (fun (i, (a : A.expr)) ->
+  let item_ty = function TTupleOf t -> t | t -> t in
+  let checked = List.map (fun (i, (a : A.expr), how) ->
       let p = List.nth params i in
-      let pt = subst (rename p.pty) in
+      let pt = subst (rename (if how = `One then p.pty else item_ty p.pty)) in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
-      let x = match a.desc with
-        | A.Lambda _ -> check_expr fs ~expected:pt a
+      let x = match (a.desc, how) with
+        | A.Lambda _, _ -> check_expr fs ~expected:pt a
+        | _, `Spread -> check_expr fs a
         | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
-      if open_ pt then unify a pt x.ty;
-      (i, (a, x))) given in
+      (match how with
+       | `Spread -> (
+         match x.ty with
+         | TList u | TTupleOf u -> if open_ pt then unify a pt u
+         | TTuple us -> if open_ pt then List.iter (unify a pt) us
+         | t -> error a.loc "*%s: only a list or a tuple can be spread into arguments" (ty_name t))
+       | _ -> if open_ pt then unify a pt x.ty);
+      (i, (a, x, how))) given in
   let tys = List.map (fun (_, m) ->
       match List.assoc_opt m !bound with
       | Some t -> t
@@ -1949,16 +2073,32 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")")
       | _ -> ()) fresh tys;
   let slots = Array.make n None in
-  List.iter (fun (i, ((a : A.expr), (x : expr))) ->
-      slots.(i) <- Some (expect_ty a.loc ~target:(subst (rename (List.nth params i).pty)) x)) checked;
-  let order = ref (List.rev_map fst checked) in
+  let pack = ref [] in
+  List.iter (fun (i, ((a : A.expr), (x : expr), how)) ->
+      let pt = subst (rename (List.nth params i).pty) in
+      match how with
+      | `One -> slots.(i) <- Some (expect_ty a.loc ~target:pt x)
+      | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack
+      | `Spread ->
+        let t = item_ty pt in
+        (match x.ty with
+         | TList u | TTupleOf u when equal_ty t u -> ()
+         | TTuple us when List.for_all (equal_ty t) us -> ()
+         | _ -> error a.loc "a %s spread into *args, whose items are of type %s" (ty_name x.ty) (ty_name t));
+        pack := (x, true) :: !pack) checked;
+  (* the order of evaluation: *args where its first item is *)
+  let order = ref [] in
+  List.iter (fun (i, (_, _, how)) -> if how = `One || not (List.mem i !order) then order := i :: !order) checked;
+  (match vararg with
+   | Some vi -> slots.(vi) <- Some (pack_args (subst (rename (List.nth params vi).pty)) loc (List.rev !pack))
+   | None -> ());
   let xs = List.mapi (fun i p ->
       match slots.(i) with
-      | Some x -> x
+      | Some x -> (if not (List.mem i !order) then order := i :: !order); x
       | None -> (
         match p.pdefault with
         | Some d -> order := i :: !order; d
-        | None -> error loc "missing argument %s" p.pname)) params in
+        | None -> error loc "missing %sargument %s" (if p.pkind = KwOnly then "keyword-only " else "") p.pname)) params in
   let ret = subst (rename fret) in
   (* a type parameter used as a dict key or set element must be hashable where it is called *)
   let rec keys t =
@@ -1973,6 +2113,7 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
    from the parameter types. *)
 and generic_ref fs loc (fn : func) pts r =
   if fn.generator <> None then error loc "a generator as a value is not supported";
+  plain_params loc fn.name fn.fsig.params;
   if List.length pts <> List.length fn.fsig.params then
     error loc "%s takes %d argument(s), where a function of %d is expected" fn.name (List.length fn.fsig.params) (List.length pts);
   let names = List.map (fun (t : A.type_param) -> t.tname) fn.fast.type_params in
@@ -2323,7 +2464,7 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
      | A.GeneratorExp _, Some _ ->
        error a.loc "%s() of a generator expression with key= is not supported yet: CPython calls the key between the elements (pass a list comprehension)" which
      | _ -> ());
-    let xs = check_expr fs (genexp_as_list a) in
+    let xs = as_seq (check_expr fs (genexp_as_list a)) in
     let t = match xs.ty with TList t -> t | t -> error a.loc "%s() of a %s is not supported yet" which (ty_name t) in
     let key_x = Option.map (fun (k : A.keyword) -> key_fn fs t k.value) !key in
     let default_x, ty = match !default with
@@ -2837,6 +2978,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
     match t.e with
+    | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
     | Index (l, i) -> one (AugIndex (l, i, op, combine t))
     | _ -> error loc "unsupported target")
   | _ -> error loc "unsupported target"
@@ -2956,6 +3098,7 @@ and range_args fs loc (args : A.expr list) =
 and for_iterate (iter : A.expr) loop (it : expr) =
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
+  | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
   | TDict (k, _) -> loop k (fun var b -> ForList (var, it, b))   (* a dict iterates its keys *)
   | TStr ->   (* each code point as a str *)
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
@@ -3602,38 +3745,39 @@ and nested_def fs loc (f : A.funcdef) =
   if f.decorators <> [] then error loc "decorators on a nested function are not supported";
   if f.is_async || W.contains_yield f.body then nested_generator fs loc f else
   let a = f.fargs in
-  if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
-    error loc "a nested function with only plain parameters (no /, *, *args, **kwargs) is supported yet";
-  let nargs = List.length a.args and ndefaults = List.length a.defaults in
-  let params = List.mapi (fun i (x : A.arg) ->
-      let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
-      (* a default: a constant, the same value at every call (CPython evaluates it once) *)
-      let pdefault =
-        if i < nargs - ndefaults then None
-        else begin
-          let d = List.nth a.defaults (i - (nargs - ndefaults)) in
-          let rec constant (e : A.expr) = match e.desc with
-            | A.Constant _ -> true
-            | A.UnaryOp (A.USub, x) -> constant x
-            | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
-            | A.Attribute ({ desc = A.Name n; _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
-            | _ -> false in
-          let dx = expect_ty d.loc ~target:t (check_expr fs ~expected:t d) in
-          if constant d then Some dx
-          else begin
-            (* computed when the def runs, as CPython does: into a hidden local, read by each
-               call that leaves it out *)
-            let rec pick k =
-              let n = f.fname ^ "_" ^ x.name ^ "_default" ^ (if k = 0 then "" else string_of_int k) in
-              if Hashtbl.mem fs.local_names n || lookup_local fs n <> None then pick (k + 1) else n in
-            let hv = new_var (pick 0) t in
-            Hashtbl.replace fs.vars hv.vname hv;
-            Hashtbl.replace default_locals hv.vid ();
-            defaults_first := mk_stmt (Assign (hv, dx)) d.loc :: !defaults_first;
-            Some (mk (Local hv) t d.loc)
-          end
-        end in
-      { pname = x.name; pty = t; pdefault; pvar = new_var x.name t }) a.args in
+  (match a.kwarg with
+   | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
+   | None -> ());
+  let ann (x : A.arg) = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
+  (* a default: a constant, the same value at every call (CPython evaluates it once); another
+     value is computed when the def runs, as CPython does: into a hidden local, read by each
+     call that leaves it out *)
+  let default (x : A.arg) t (d : A.expr) =
+    let rec constant (e : A.expr) = match e.desc with
+      | A.Constant _ -> true
+      | A.UnaryOp (A.USub, x) -> constant x
+      | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
+      | A.Attribute ({ desc = A.Name n; _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
+      | _ -> false in
+    let dx = expect_ty d.loc ~target:t (check_expr fs ~expected:t d) in
+    if constant d then dx
+    else begin
+      let rec pick k =
+        let n = f.fname ^ "_" ^ x.name ^ "_default" ^ (if k = 0 then "" else string_of_int k) in
+        if Hashtbl.mem fs.local_names n || lookup_local fs n <> None then pick (k + 1) else n in
+      let hv = new_var (pick 0) t in
+      Hashtbl.replace fs.vars hv.vname hv;
+      Hashtbl.replace default_locals hv.vid ();
+      defaults_first := mk_stmt (Assign (hv, dx)) d.loc :: !defaults_first;
+      mk (Local hv) t d.loc
+    end in
+  let make (x : A.arg) t kind d = { pname = x.name; pty = t; pdefault = Option.map (default x t) d; pvar = new_var x.name t; pkind = kind } in
+  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
+  let nargs = List.length positional and ndefaults = List.length a.defaults in
+  let params = List.mapi (fun i ((x : A.arg), kind) ->
+      make x (ann x) kind (if i < nargs - ndefaults then None else Some (List.nth a.defaults (i - (nargs - ndefaults))))) positional
+    @ List.map (fun (x : A.arg) -> make x (TTupleOf (ann x)) VarArgs None) (Option.to_list a.vararg)
+    @ List.map2 (fun (x : A.arg) d -> make x (ann x) KwOnly d) a.kwonlyargs a.kw_defaults in
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   (* declared before its body: it may call itself (through its cell, set after it is made) *)
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, ret)) in
@@ -3648,9 +3792,9 @@ and nested_def fs loc (f : A.funcdef) =
   let body = check_block inner f.body in
   let fn = make_closure fs inner f.fname loc params ret body in
   if List.memq var fn.captures then box fs loc var;
-  if List.exists (fun p -> p.pdefault <> None) params then begin
+  if List.exists (fun p -> p.pdefault <> None || p.pkind <> Positional) params then begin
     if W.binding_sites fs.body_ast f.fname > 1 then
-      error loc "%s has default values and is assigned more than once: not supported yet" f.fname;
+      error loc "%s has default values, /, * or *args and is assigned more than once: not supported yet" f.fname;
     fs.local_funcs <- (var.vid, params) :: fs.local_funcs
   end;
   List.rev !defaults_first @ one (Assign (var, mk (Closure fn) var.vty loc))
@@ -3669,7 +3813,7 @@ and nested_generator fs loc (f : A.funcdef) =
   if W.nonlocal_names f.body <> [] then error loc "nonlocal in a nested generator is not supported yet";
   let params = List.map (fun (x : A.arg) ->
       let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
-      { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t }) a.args in
+      { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t; pkind = Positional }) a.args in
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
@@ -3692,7 +3836,7 @@ and nested_generator fs loc (f : A.funcdef) =
     let n = if k = 1 then f.fname ^ "_gen" else Printf.sprintf "%s_gen%d" f.fname k in
     if Hashtbl.mem fs.menv.globals n || List.exists (fun (g : func) -> g.name = n) mctx.lifted then fresh_name (k + 1) else n in
   let name = fresh_name 1 in
-  let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v }) inner.captures in
+  let cap_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) inner.captures in
   let lifted = make_func ~body ?generator ~fmod:!cur_mod ~name ~fsig:{ fsig with params = cap_params @ params } ~floc:loc
       { f with fname = name } in
   mctx.lifted <- mctx.lifted @ [ lifted ];
@@ -3938,6 +4082,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* d[k] = v: v first, then d, then k *)
     one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
   | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
+  | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
   | Index (l, i) ->
     let x = check_expr fs ~expected:t.ty value in
     let x = expect_ty value.loc ~target:t.ty x in
@@ -3961,6 +4106,7 @@ and assign_unpack fs loc (names : A.expr list) (value : A.expr) =
           | _ -> error n.loc "only names are supported when unpacking") names ts
     in
     one (Unpack (vars, x))
+  | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
 
 (* -- function bodies -------------------------------------------------------------- *)

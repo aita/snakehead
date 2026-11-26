@@ -40,7 +40,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 let rec ty_match a b =
   match (a, b) with
   | TVar _, _ | _, TVar _ -> true
-  | TList x, TList y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> ty_match x y
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y -> ty_match x y
   | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
   | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
@@ -246,6 +246,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
             | None -> Printf.sprintf "allocates a %s object" c.cname))
       | Ctor (c, _) -> first (dc_ctor_unsafe e.loc c) (lazy (Option.bind (ctor_meth c) (meth_unsafe e.loc)))))
   | ListLit xs -> first (subs xs) (lazy (here (Some "allocates a list")))
+  | Pack items -> first (subs (List.map fst items)) (lazy (here (Some "allocates the tuple of *args")))
   | Format parts ->
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
       (lazy (here (Some "allocates a str")))
