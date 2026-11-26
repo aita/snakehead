@@ -417,6 +417,11 @@ str repr(const str& s)
     return str(std::move(out));
 }
 
+namespace detail {
+std::vector<char32_t> code_points_of(const str& s) { return decode_all(s.view()); }
+void append_code_point(std::string& out, char32_t c) { encode(c, out); }
+}  // namespace detail
+
 str chr_unchecked(std::int64_t code)
 {
     std::string out;
@@ -1310,6 +1315,44 @@ str format_float(double v, const char* spec_text)
         body = grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) + rest;
     }
     return str(padded(p, sign_of(p, negative), body, '>'));
+}
+
+// As the compiler builds a written-out % conversion's spec (Format_parse.percent).
+str percent_spec(const str& flags, const str& conversion, const str& type, Int width, bool has_precision, Int precision)
+{
+    const std::string_view f = flags.view();
+    bool minus = f.find('-') != std::string_view::npos;
+    const bool plus = f.find('+') != std::string_view::npos, space = f.find(' ') != std::string_view::npos;
+    const bool alt = f.find('#') != std::string_view::npos, zero = f.find('0') != std::string_view::npos;
+    const char c = conversion.view()[0];
+    std::int64_t w = width.value();
+    if (w < 0) {
+        minus = true;
+        w = -w;
+    }
+    const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
+    const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
+    std::string out;
+    if (w > 0 && minus)
+        out += '<';
+    else if (w > 0 && !numeric)
+        out += '>';
+    if (numeric && plus)
+        out += '+';
+    else if (numeric && space)
+        out += ' ';
+    if (numeric && alt && c != 'd' && c != 'i' && c != 'u')
+        out += '#';
+    if (numeric && zero && !minus && w > 0)
+        out += '0';
+    if (w > 0)
+        out += std::to_string(w);
+    if (has_precision && std::string_view("diuxXo").find(c) == std::string_view::npos) {
+        out += '.';
+        out += std::to_string(p);
+    }
+    out += type.view();
+    return str(std::move(out));
 }
 
 str format_int(Int v, const char* spec_text)

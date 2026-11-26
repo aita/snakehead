@@ -468,6 +468,111 @@ Int len(const set<T>& s)
     return s.size();
 }
 
+/// s.translate(table): each code point the table has replaced by its value (an int: that code
+// point, a ValueError fault beyond range(0x110000); a str: that text; None: dropped), as
+// CPython translates. The faults are raised by the inline functions, so that they are
+// located in the generated code.
+namespace detail {
+inline bool append_translated(std::string& out, const Int& code)
+{
+    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+        return false;
+    append_code_point(out, static_cast<char32_t>(code.value()));
+    return true;
+}
+inline bool append_translated(std::string& out, const str& text)
+{
+    out += text.view();
+    return true;
+}
+inline bool append_translated(std::string&, std::monostate) { return true; }
+template <class... Ts>
+bool append_translated(std::string& out, const std::variant<Ts...>& v)
+{
+    return std::visit([&](const auto& m) { return append_translated(out, m); }, v);
+}
+// false at a mapping beyond range(0x110000)
+template <class V>
+bool translate_into(std::string& out, const str& s, const dict<Int, V>& table)
+{
+    for (const char32_t c : code_points_of(s)) {
+        const Int code = static_cast<std::int64_t>(c);
+        if (!table.contains(code))
+            append_code_point(out, c);
+        else if (!append_translated(out, table[code]))
+            return false;
+    }
+    return true;
+}
+template <class V>
+dict<Int, V> maketrans_points(const str& x, const str& y)
+{
+    dict<Int, V> out;
+    const std::vector<char32_t> from = code_points_of(x), to = code_points_of(y);
+    for (std::size_t i = 0; i < from.size(); ++i)
+        out.set(static_cast<std::int64_t>(from[i]), V(Int(static_cast<std::int64_t>(to[i]))));
+    return out;
+}
+// false at a str key that is not one character
+template <class V>
+bool maketrans_keys(dict<Int, V>& out, const dict<str, V>& d)
+{
+    for (auto [key, value] : d.items()) {
+        const std::int32_t code = single_code_point(key);
+        if (code < 0)
+            return false;
+        out.set(static_cast<std::int64_t>(code), value);
+    }
+    return true;
+}
+}  // namespace detail
+
+template <class V>
+SNAKEHEAD_INLINE str str_translate(const str& s, const dict<Int, V>& table)
+{
+    std::string out;
+    if (!detail::translate_into(out, s, table)) [[unlikely]]
+        fault(FaultKind::ValueError, "character mapping must be in range(0x110000)");
+    return str(std::move(out));
+}
+
+// str.maketrans(x, y): each code point of x to the one of y at its place
+SNAKEHEAD_INLINE dict<Int, Int> str_maketrans(const str& x, const str& y)
+{
+    if (x.size() != y.size()) [[unlikely]]
+        fault(FaultKind::ValueError, "the first two maketrans arguments must have equal length");
+    return detail::maketrans_points<Int>(x, y);
+}
+
+// str.maketrans(x, y, z): and each code point of z to None
+SNAKEHEAD_INLINE dict<Int, std::variant<Int, std::monostate>> str_maketrans(const str& x, const str& y, const str& z)
+{
+    if (x.size() != y.size()) [[unlikely]]
+        fault(FaultKind::ValueError, "the first two maketrans arguments must have equal length");
+    auto out = detail::maketrans_points<std::variant<Int, std::monostate>>(x, y);
+    for (const char32_t c : detail::code_points_of(z))
+        out.set(static_cast<std::int64_t>(c), std::monostate{});
+    return out;
+}
+
+// str.maketrans(d): d's keys as code points (a str key must be one character: ValueError)
+template <class V>
+SNAKEHEAD_INLINE dict<Int, V> str_maketrans(const dict<str, V>& d)
+{
+    dict<Int, V> out;
+    if (!detail::maketrans_keys(out, d)) [[unlikely]]
+        fault(FaultKind::ValueError, "string keys in translate table must be of length 1");
+    return out;
+}
+template <class V>
+dict<Int, V> str_maketrans(const dict<Int, V>& d)
+{
+    dict<Int, V> out;
+    for (auto [key, value] : d.items())
+        out.set(key, value);
+    return out;
+}
+
 // == as Python's on what a dataclass's field or a list's element holds: the same object, or an
 // object's __eq__ (eq_: a dataclass's, or its own), and otherwise identity; lists, dicts and
 // pairs element by element; anything else by its ==.

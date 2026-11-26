@@ -315,6 +315,23 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a list index must be an int";
     mk (Index (v, i)) t loc
+  | TTuple ts, _ -> (
+    let i' = check_expr fs i in
+    if i'.ty <> TInt then error i.loc "a tuple index must be an int";
+    let n = List.length ts in
+    match const_int i' with
+    | Some k ->
+      (* a constant index (negative from the end): the item, of its own type *)
+      let k = Int64.to_int k in
+      let k = if k < 0 then k + n else k in
+      if k < 0 || k >= n then error i.loc "tuple index out of range";
+      tuple_item loc v k
+    | None -> (
+      (* an index known only when it runs: the items must be of one type *)
+      match ts with
+      | t :: rest when List.for_all (equal_ty t) rest ->
+        call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
+      | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* [a, b, ...]: of the element type expected, or of the first element's *)
@@ -338,7 +355,7 @@ and list_lit fs ?expected loc (elts : A.expr list) =
 
 (* f"...": its literal parts and replacement fields *)
 and fstring fs loc (parts : A.expr list) =
-  let part (p : A.expr) =
+  let rec part (p : A.expr) =
     match p.desc with
     | A.Constant (A.Str s) -> FLit s
     | A.FormattedValue (v, conv, spec) ->
@@ -349,11 +366,9 @@ and fstring fs loc (parts : A.expr list) =
         | None | Some { desc = A.JoinedStr []; _ } -> `None
         | Some { desc = A.JoinedStr [ { desc = A.Constant (A.Str s); _ } ]; _ } -> `Lit s
         | Some { desc = A.JoinedStr qs; _ } ->
-          `Dyn (List.map (fun (q : A.expr) ->
-              match q.desc with
-              | A.Constant (A.Str s) -> FLit s
-              | A.FormattedValue (w, c, None) -> format_field v.loc (check_expr fs w) c `None
-              | _ -> error q.loc "a replacement field with a spec inside a format spec is not supported yet") qs)
+          (* a field of the spec is an f-string field too, its own spec included
+             (f"{x:{w:{n}}}"), as CPython nests them *)
+          `Dyn (List.map part qs)
         | Some s -> error s.loc "unsupported format spec" in
       format_field v.loc v' conv spec
     | _ -> error p.loc "unsupported f-string part"
@@ -600,12 +615,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
   | TStr, _ when op = A.Mod -> (
     match a.e with
-    | Str s ->
-      let args = match (b.e, b.ty) with
-        | TupleLit xs, _ -> xs
-        | _, TTuple _ -> error b.loc "%% formatting with a tuple that is not written out is not supported yet"
-        | _ -> [ b ] in
-      percent_format loc s args
+    | Str s -> percent_format loc s b
     | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
@@ -1467,7 +1477,31 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
     let xs, order = bind_args fs loc fn.fsig.params args kws in
     mk (Call (Func fn, xs, order)) fn.fsig.ret loc
   | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
+  | A.Constant (A.Str tmpl) when attr = "format_map" -> str_format_map fs loc tmpl args kws
+  | A.Name "str" when attr = "maketrans" && builtin_name fs "str" -> str_maketrans fs loc args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
+
+(* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
+and str_maketrans fs loc (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "str.maketrans() takes no keyword arguments";
+  let xs = List.map (fun a -> check_expr fs a) args in
+  let rt = runtime ~faults:true ~allocates:"allocates a dict" (CFunc "snakehead::str_maketrans") in
+  let points s = String.fold_left (fun n c -> if Char.code c land 0xC0 = 0x80 then n else n + 1) 0 s in
+  (match xs with
+   | { e = Str a; _ } :: { e = Str b; _ } :: _ when points a <> points b ->
+     error loc "the first two maketrans arguments must have equal length"
+   | _ -> ());
+  match xs with
+  | [ { ty = TStr; _ }; { ty = TStr; _ } ] -> call_rt rt (TDict (TInt, TInt)) loc xs
+  | [ { ty = TStr; _ }; { ty = TStr; _ }; { ty = TStr; _ } ] -> call_rt rt (TDict (TInt, TUnion [ TInt; TNone ])) loc xs
+  | [ { ty = TDict ((TStr | TInt), v); _ } ] when translate_value v -> call_rt rt (TDict (TInt, v)) loc xs
+  | _ -> error loc "str.maketrans() takes two or three strs, or a dict with int or str keys and int, str or None values"
+
+(* what a translate table may map to: an int (a code point), a str, None (dropped) *)
+and translate_value = function
+  | TInt | TStr -> true
+  | TUnion ts -> List.for_all (function TInt | TStr | TNone -> true | _ -> false) ts
+  | _ -> false
 
 (* A call of module [m]'s function [attr] (math, random, time). *)
 and call_module_fn fs loc m attr args kws =
@@ -1543,6 +1577,16 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       | _ -> error loc "%s() takes at most two arguments" attr in
     call_rt (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "split_whitespace") (TList TStr) loc
       [ b; maxsplit; mk (Bool (attr = "rsplit")) TBool loc ])
+  | TStr when attr = "translate" -> (
+    if kws <> [] then error loc "str.translate() takes no keyword arguments";
+    match args with
+    | [ a ] ->
+      let t = check_expr fs a in
+      (match t.ty with
+       | TDict (TInt, v) when translate_value v -> ()
+       | ty -> error a.loc "str.translate() takes a dict[int, ...] of int, str or None values here, not a %s" (ty_name ty));
+      call_rt (runtime ~faults:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
+    | _ -> error loc "str.translate() takes exactly one argument")
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
@@ -2012,23 +2056,130 @@ and str_format fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword list
     match List.assoc_opt name named with
     | Some x -> widen x
     | None -> error loc "no keyword argument %s for the field {%s}" name name in
-  let parts = Format_parse.str_format loc tmpl ~positional ~named ~lit:(fun s -> FLit s) ~field:(format_field loc) in
+  let parts =
+    Format_parse.str_format loc tmpl ~positional ~named ~lit:(fun s -> FLit s) ~lookup:(format_lookup fs loc)
+      ~field:(format_field loc) in
+  formatted loc !pre parts
+
+(* The text of a format's parts, after the statements [pre] that bind its arguments. *)
+and formatted loc pre parts =
   let text = mk (Format parts) TStr loc in
-  if !pre = [] then text
+  if pre = [] then text
   else begin
     let res = new_var Hidden.formatted TStr in
     res.cname_ <- Hidden.formatted_cpp loc;
-    mk (Comp (!pre @ [ mk_stmt (Assign (res, text)) loc ], res)) TStr loc
+    mk (Comp (pre @ [ mk_stmt (Assign (res, text)) loc ], res)) TStr loc
   end
+
+(* {0.x} and {0[k]} in a str.format() template: an attribute, or an item (an int index of a
+   list, a tuple or a str, or a key of a dict: an int where the key is digits, as CPython
+   reads it, a str otherwise). *)
+and format_lookup fs loc (x : expr) = function
+  | `Attr a -> widen (field_access fs loc (unwiden x) a)
+  | `Key k ->
+    let x = unwiden x in
+    let index = if String.for_all (fun c -> c >= '0' && c <= '9') k then int_of_string_opt k else None in
+    let r = match (x.ty, index) with
+      | TList t, Some i -> mk (Index (x, mk (Int (Int64.of_int i)) TInt loc)) t loc
+      | TStr, Some i -> mk (Index (x, mk (Int (Int64.of_int i)) TInt loc)) TStr loc
+      | TTuple ts, Some i ->
+        if i >= List.length ts then error loc "tuple index out of range";
+        tuple_item loc x i
+      | TDict (TInt, v), Some i -> mk (Index (x, mk (Int (Int64.of_int i)) TInt loc)) v loc
+      | TDict (TStr, v), None -> mk (Index (x, mk (Str k) TStr loc)) v loc
+      | TDict (TStr, _), Some _ -> error loc "the key [%s] is an int in a format field, and this dict's keys are strs" k
+      | t, _ -> error loc "the lookup [%s] in a format field on a %s is not supported" k (ty_name t) in
+    widen r
+
+(* t[k] of a tuple, k a constant within it *)
+and tuple_item loc (x : expr) k =
+  match x.ty with
+  | TTuple ts -> call_rt (runtime ~escape:ArgsPrinted (CFunc (Printf.sprintf "std::get<%d>" k))) (List.nth ts k) loc [ x ]
+  | _ -> assert false
+
+(* "...".format_map(d): the template's named fields are d's items (a KeyError fault where d has
+   none); d is evaluated once, first. *)
+and str_format_map fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "format_map() takes no keyword arguments";
+  let d = match args with [ a ] -> unwiden (check_expr fs a) | _ -> error loc "format_map() takes exactly one argument" in
+  let v = match d.ty with
+    | TDict (TStr, v) -> v
+    | t -> error d.loc "format_map() takes a dict[str, ...] here, not a %s" (ty_name t) in
+  let pre, d = bind_once loc 0 d in
+  let positional _ = error loc "Format string contains positional fields" in
+  let named name = widen (mk (Index (d, mk (Str name) TStr loc)) v loc) in
+  let parts =
+    Format_parse.str_format loc tmpl ~positional ~named ~lit:(fun s -> FLit s) ~lookup:(format_lookup fs loc)
+      ~field:(format_field loc) in
+  formatted loc pre parts
+
+(* A value read more than once by a format: a hidden local where reading it again could differ
+   (the statements that set it, and the value to read). *)
+and bind_once loc k (x : expr) =
+  match x.e with
+  | Local _ | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> ([], x)
+  | _ ->
+    let v = new_var (Hidden.arg k) x.ty in
+    v.cname_ <- Hidden.arg_cpp k loc;
+    ([ mk_stmt (Assign (v, x)) loc ], mk (Local v) x.ty x.loc)
 
 (* fmt % args with a literal fmt: each conversion as the f-string field it amounts to, the
    arguments in order (a tuple literal, or one value). CPython's TypeErrors for a wrong count
    or type are errors here. *)
-and percent_format loc (fmt : string) (args : expr list) : expr =
+and percent_format loc (fmt : string) (b : expr) : expr =
+  (* the arguments: a tuple's items (written out, or read from a tuple value evaluated once), a
+     dict's for %(name) conversions, or the one value *)
+  let keyed = ref false and positional = ref false in
+  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.key <> None then keyed := true else positional := true));
+  if !keyed && !positional then error loc "%%(name) conversions mixed with positional ones are not supported";
+  let pre = ref [] in
+  let mapping, args = match (b.e, b.ty) with
+    | _, TDict (TStr, v) when !keyed ->
+      let p, d = bind_once loc 0 b in
+      pre := p;
+      (Some (d, v), [])
+    | _ when !keyed -> error b.loc "format requires a mapping (a dict[str, ...] here)"
+    | TupleLit xs, _ -> (None, xs)
+    | _, TTuple ts ->
+      let p, t = bind_once loc 0 b in
+      pre := p;
+      (None, List.mapi (fun k _ -> tuple_item b.loc t k) ts)
+    | _ -> (None, [ b ]) in
+  (* a * width or precision takes an argument before the value: the arguments are evaluated
+     first, in order, as CPython builds the tuple before formatting *)
+  let stars = ref false in
+  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.star_width || c.star_precision then stars := true));
+  let args =
+    if not !stars then args
+    else List.mapi (fun k x -> let p, x = bind_once loc (k + 1) x in pre := !pre @ p; x) args in
   let rest = ref args in
-  let conversion c spec precision =
-    let x = match !rest with x :: r -> rest := r; x | [] -> error loc "not enough arguments for format string" in
-    let num_spec t = spec ^ String.make 1 t in
+  let next () = match !rest with x :: r -> rest := r; x | [] -> error loc "not enough arguments for format string" in
+  let conversion (cv : Format_parse.conversion) =
+    let c = cv.conv and spec = cv.spec and precision = cv.precision in
+    let star_arg what =
+      let w = next () in
+      if w.ty <> TInt then error w.loc "* wants int (the %s), not %s" what (ty_name w.ty);
+      w in
+    let width = if cv.star_width then Some (star_arg "width") else None in
+    let prec = if cv.star_precision then Some (star_arg "precision") else None in
+    let x = match (mapping, cv.key) with
+      | Some (d, v), Some k -> widen (mk (Index (d, mk (Str k) TStr loc)) v loc)
+      | _ -> next () in
+    (* the spec: written out, or made when the program runs from the * arguments *)
+    let dyn_spec ty =
+      if width = None && prec = None then None
+      else begin
+        let int_of d = function Some (e : expr) -> e | None -> mk (Int d) TInt loc in
+        let lit_width = if cv.width = "" then 0L else Int64.of_string cv.width in
+        let lit_prec = match precision with Some p when p <> "" -> Int64.of_string p | _ -> 0L in
+        let spec = call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::percent_spec")) TStr loc
+            [ mk (Str cv.flags) TStr loc; mk (Str (String.make 1 c)) TStr loc; mk (Str ty) TStr loc;
+              int_of lit_width width; mk (Bool (precision <> None)) TBool loc; int_of lit_prec prec ] in
+        Some (`Dyn [ FValue spec ])
+      end in
+    let num_spec t = match dyn_spec (String.make 1 t) with Some s -> s | None -> `Lit (spec ^ String.make 1 t) in
     match c with
     | 'd' | 'i' | 'u' ->
       if precision <> None then error loc "a precision with %%%c is not supported yet" c;
@@ -2036,17 +2187,17 @@ and percent_format loc (fmt : string) (args : expr list) : expr =
         | TInt | TBool -> x
         | TFloat -> call_builtin FloatToInt TInt x.loc [ x ]
         | t -> error x.loc "%%%c format: a real number is required, not %s" c (ty_name t) in
-      format_field loc x 0 (`Lit (num_spec 'd'))
+      format_field loc x 0 (num_spec 'd')
     | 'x' | 'X' | 'o' ->
       if precision <> None then error loc "a precision with %%%c is not supported yet" c;
       (match x.ty with TInt | TBool -> () | t -> error x.loc "%%%c format: an integer is required, not %s" c (ty_name t));
-      format_field loc x 0 (`Lit (num_spec c))
+      format_field loc x 0 (num_spec c)
     | 'e' | 'E' | 'f' | 'F' | 'g' | 'G' ->
       let x = match x.ty with
         | TInt -> to_float x
         | TFloat -> x
         | t -> error x.loc "%%%c format: a real number is required, not %s" c (ty_name t) in
-      format_field loc x 0 (`Lit (num_spec c))
+      format_field loc x 0 (num_spec c)
     | 's' | 'r' | 'c' ->
       let text = match c with
         | 's' -> str_of x.loc x
@@ -2054,12 +2205,14 @@ and percent_format loc (fmt : string) (args : expr list) : expr =
         | _ -> (match x.ty with
             | TInt -> call_builtin Chr TStr x.loc [ x ]
             | t -> error x.loc "%%c of a %s is not supported yet (of an int it is)" (ty_name t)) in
-      if spec = "" then FValue text else format_field loc text 0 (`Lit spec)
+      (match dyn_spec "" with
+       | Some s -> format_field loc text 0 s
+       | None -> if spec = "" then FValue text else format_field loc text 0 (`Lit spec))
     | 'a' -> error loc "%%a is not supported"
     | c -> error loc "unsupported format character '%c'" c in
   let parts = Format_parse.percent loc fmt ~lit:(fun s -> FLit s) ~conversion in
-  if !rest <> [] then error loc "not all arguments converted during string formatting";
-  mk (Format parts) TStr loc
+  if !rest <> [] && Option.is_none mapping then error loc "not all arguments converted during string formatting";
+  formatted loc !pre parts
 
 (* A bound of a slice with a step: an int, or None when omitted (or written None). *)
 and slice_bound fs (b : A.expr option) =
@@ -2087,7 +2240,7 @@ and key_fn fs (elt : ty) (k : A.expr) =
     | _ -> check_expr fs k in
   match x.ty with
   | TFunc ([ p ], r) when equal_ty p elt ->
-    if not (key_comparable r) then error k.loc "a key of type %s is not supported yet (ints, floats, strs, bools and tuples of ints, strs and bools are)" (ty_name r);
+    if not (key_comparable r) then error k.loc "a key of type %s is not supported yet (ints, floats, strs, bools and tuples of those are)" (ty_name r);
     x
   | t -> error k.loc "key= must be a function of one %s (this is %s)" (ty_name elt) (ty_name t)
 

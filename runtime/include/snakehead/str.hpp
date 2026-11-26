@@ -12,6 +12,7 @@
 #include <tuple>
 #include <utility>
 #include <variant>
+#include <vector>
 #endif
 
 #include "core.hpp"
@@ -295,6 +296,8 @@ SNAKEHEAD_NOINLINE const char* assertion_text(int line);
 
 namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
+std::vector<char32_t> code_points_of(const str& s);
+void append_code_point(std::string& out, char32_t c);   // UTF-8
 bool parse_float(std::string_view text, double& out);
 // int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
 int parse_int(std::string_view text, std::int64_t& out);
@@ -322,6 +325,10 @@ str format_int(Int v, const char* spec);
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
 str format_bool(bool v, const char* spec);   // as an int, as bool.__format__ does with a spec
+// The format spec of a % conversion with a * width or precision ("%*d" % (w, x)): its flags
+// as written ("-+ #0"), the conversion character, the spec's type ("" for %s), the width (a
+// negative one left-aligns, as the - flag) and the precision if it has one (a negative one is 0).
+str percent_spec(const str& flags, const str& conversion, const str& type, Int width, bool has_precision, Int precision);
 // f"{x:{w}.{p}f}": a spec made when the program runs, checked then as CPython checks it
 // (ValueError with its message); an empty one formats as str() does.
 namespace detail {

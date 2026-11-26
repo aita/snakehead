@@ -35,6 +35,42 @@ struct ListSlot<bool> {
     static bool& get(type& s) { return s.v; }
     static const bool& get(const type& s) { return s.v; }
 };
+
+// A tuple holding a float (a sort key, an element sorted): CPython compares tuples item by
+// item, first by ==, where it takes the same float object as equal to itself even when it is
+// a nan. Which objects are the same is not known here, so a nan in one faults.
+template <class X>
+constexpr bool tuple_with_float_v = false;
+template <class A, class B>
+constexpr bool tuple_with_float_v<std::pair<A, B>> = std::is_floating_point_v<A> || std::is_floating_point_v<B>;
+template <class... Ts>
+constexpr bool tuple_with_float_v<std::tuple<Ts...>> = (std::is_floating_point_v<Ts> || ...);
+template <class X>
+bool nan_in(const X& x)
+{
+    if constexpr (std::is_floating_point_v<X>)
+        return std::isnan(x);
+    else
+        return false;
+}
+template <class A, class B>
+bool nan_in(const std::pair<A, B>& p)
+{
+    return nan_in(p.first) || nan_in(p.second);
+}
+template <class... Ts>
+bool nan_in(const std::tuple<Ts...>& t)
+{
+    return std::apply([](const auto&... x) { return (nan_in(x) || ...); }, t);
+}
+template <class X>
+SNAKEHEAD_INLINE void check_tuple_nan(const X& x)
+{
+    if constexpr (tuple_with_float_v<X>) {
+        if (nan_in(x)) [[unlikely]]
+            fault(FaultKind::ValueError, "comparing tuples with a nan (CPython's result depends on which floats are the same object)");
+    }
+}
 }  // namespace detail
 
 namespace detail {
@@ -176,6 +212,10 @@ public:
                 if (std::isnan(Slot::get(s))) [[unlikely]]
                     fault(FaultKind::ValueError, "sorting floats with a nan (CPython's order depends on its algorithm)");
         }
+        if constexpr (detail::tuple_with_float_v<T>) {
+            for (auto& s : o_->items)
+                detail::check_tuple_nan(Slot::get(s));
+        }
         auto& v = o_->items;
         if (descending)
             std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return Slot::get(b) < Slot::get(a); });
@@ -292,6 +332,8 @@ public:
                 if (std::isnan(k)) [[unlikely]]
                     fault(FaultKind::ValueError, "sorting floats with a nan (CPython's order depends on its algorithm)");
         }
+        for (const K& k : keys)
+            detail::check_tuple_nan(k);
         std::vector<std::size_t> order(items.size());
         for (std::size_t i = 0; i < order.size(); ++i)
             order[i] = i;
@@ -423,8 +465,9 @@ T list_min(const list<T>& xs)
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "min() arg is an empty sequence");
     T best = xs.unchecked(0);
+    detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (xs.unchecked(i) < best)
+        if (detail::check_tuple_nan(xs.unchecked(i)), xs.unchecked(i) < best)
             best = xs.unchecked(i);
     return best;
 }
@@ -434,8 +477,9 @@ T list_max(const list<T>& xs)
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "max() arg is an empty sequence");
     T best = xs.unchecked(0);
+    detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (best < xs.unchecked(i))
+        if (detail::check_tuple_nan(xs.unchecked(i)), best < xs.unchecked(i))
             best = xs.unchecked(i);
     return best;
 }
@@ -448,9 +492,11 @@ T list_min_by_(const list<T>& xs, F key)
 {
     T best = xs.unchecked(0);
     auto best_key = key(best);
+    detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
+        detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
             best_key = k;
@@ -463,9 +509,11 @@ T list_max_by_(const list<T>& xs, F key)
 {
     T best = xs.unchecked(0);
     auto best_key = key(best);
+    detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
+        detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;
             best_key = k;
@@ -576,5 +624,23 @@ SNAKEHEAD_INLINE double list_fsum_from(const list<double>& xs, Int start)
 SNAKEHEAD_INLINE double list_fsum(const list<double>& xs) { return list_fsum_from(xs, 0); }
 // sum(xs, start) with a float start: the compensated sum from it, over every element
 double list_fsum(const list<double>& xs, double start);
+
+// t[i] of a tuple whose items are of one type, i known only when the program runs: negative
+// indexes count from the end; an IndexError fault past either end.
+template <class Tuple>
+SNAKEHEAD_INLINE auto tuple_index(const Tuple& t, Int index)
+{
+    constexpr std::int64_t n = static_cast<std::int64_t>(std::tuple_size_v<Tuple>);
+    std::int64_t i = index.value();
+    if (i < 0)
+        i += n;
+    if (i < 0 || i >= n) [[unlikely]]
+        fault(FaultKind::IndexError, "tuple index out of range");
+    return std::apply([i](const auto&... items) {
+        using T = std::common_type_t<std::decay_t<decltype(items)>...>;
+        const T* all[] = {&items...};
+        return *all[i];
+    }, t);
+}
 
 }  // namespace snakehead

@@ -1,0 +1,7 @@
+snakehead-sourcemap 1
+file str_translate_fault.cppm str_translate_fault.py
+16 5 def table(n: int) -> dict[int, int]:
+18 6 return {ord("a"): ord("b"), ord("z"): n}
+23 9 def main() -> None:
+25 10 print("abc".translate(table(0x110000)))
+26 11 print("xyz".translate(table(0x110000)))

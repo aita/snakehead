@@ -96,11 +96,13 @@ let builtin_const k ty loc v =
   let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
-(* What a key function may give: values compared with < as CPython compares them. A tuple of
-   floats is not among them: CPython compares tuples with == first, which a nan fails. *)
+(* What a key function may give: values compared with < as CPython compares them. A tuple
+   holding a float compares as CPython's while it holds no nan; one with a nan faults
+   (snakehead::detail::check_tuple_nan: CPython compares tuples with == first, which takes the same
+   nan object as equal to itself). *)
 let key_comparable = function
   | TInt | TFloat | TStr | TBool -> true
-  | TTuple ts -> List.for_all (function TInt | TStr | TBool -> true | _ -> false) ts
+  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
   | _ -> false
 
 (* What sort(), sorted(), min() and max() order without a key: elements with < as CPython
