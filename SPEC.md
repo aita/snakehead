@@ -30,11 +30,11 @@ flowchart LR
 
 ## 2. Placement
 
-- **[Decided]** It lives in `experimental/snakehead/` as its own distribution: no compatibility promise, not part of an engine release, removable as a whole, and no dependency on the engine in either direction until the engine binding (section 9). **[Open]** When it leaves `experimental/`, now that the engine's non-desktop export depends on it.
-- **[Decided]** Until the engine becomes a monorepo (when 0.1 is complete), the work is on the long-lived branch `snakehead` (draft, not to be merged); the compiler is developed on a branch based on it.
+- **[Decided]** It lives in `snakehead/` at the repository root as its own distribution: not part of an engine release (the engine wheel and sdist leave it out), and no dependency on the engine in either direction until the engine binding (section 9). It left `experimental/snakehead/`, where it started, when the maintainer decided that the engine's objects are managed by snakehead's collector.
+- **[Decided]** The work is on branch `0.2`, into which the long-lived branch `snakehead` (draft) was merged; before that, the compiler was developed on branches based on `snakehead`.
 
 ```
-experimental/snakehead/
+snakehead/
   dune-project, snakehead.opam, bin/, lib/   the compiler (OCaml)
   runtime/include/snakehead/, runtime/src/   the runtime, written as headers and sources
   runtime/modules/                       snakehead.cppm, snakehead_impl.cpp: the runtime as the module `snakehead`
