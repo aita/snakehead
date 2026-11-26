@@ -66,6 +66,10 @@ let info_of (bk : bkind) (ret : ty) : info =
       | _ -> "snakehead::close_by_hand" in
     (* runs the generator, which may fault *)
     fact ~faults:true ~allocates:"resumes a generator, which may do anything" ~level:Heap (CFunc name)
+  (* the box is a value: storing a number or an object pointer in it allocates nothing (the
+     escape analysis follows the object through it, Escape.flows) *)
+  | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm
+  | AnyGet _ -> fact ~faults:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
 
 (* A runtime function or method: the facts its maker knows. *)

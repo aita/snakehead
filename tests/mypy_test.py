@@ -1,5 +1,6 @@
-"""mypy --strict over the support package, the corpus, the test programs and the
-host tests (specification 8).
+"""mypy --strict over the support package, the corpus, the test programs (cases, modules,
+expect, escapes) and the host tests (specification 8, 3.1: every program snakehead accepts passes
+mypy --strict).
 
     python tests/mypy_test.py
 
@@ -10,6 +11,7 @@ twin of a stub (`host.py`) is checked on its own.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +41,12 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    # the programs that must stop with a fault: valid programs too, each from its own directory,
+    # against the stubs their .snkstub files write (which may be another test's)
+    for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
+        stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
+                 for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
+        groups.append((d.relative_to(ROOT).as_posix(), sorted(d.glob("*.py")), d, [d, *stubs]))
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]

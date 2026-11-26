@@ -46,6 +46,9 @@ let member_index ts t =
   let rec index i = function [] -> assert false | m :: rest -> if equal_ty m t then i else index (i + 1) rest in
   index 0 ts
 
+(* An Any narrowed to [t] by isinstance, read as a [t]. *)
+let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
+
 (* A read of local [v]: as what a test narrowed it to. *)
 let local_expr fs (v : var) loc =
   let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
@@ -58,6 +61,7 @@ let local_expr fs (v : var) loc =
   | TUnion ts, _ ->
     (* narrowed to one member: that member's value *)
     mk (UnionGet (mk (Local v) v.vty loc, member_index ts ty)) ty loc
+  | TAny, t when t <> TAny -> any_get (mk (Local v) TAny loc) t
   | _ -> mk (Local v) ty loc
 
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked
@@ -73,6 +77,7 @@ let narrowed_field fs (x : expr) =
     | Some (TUnion _ as t), TUnion _ -> fctx.narrowed_reads <- (x, t) :: fctx.narrowed_reads; x
     | Some t, TUnion ts ->
       mk (UnionGet (x, member_index ts t)) t x.loc
+    | Some t, TAny when t <> TAny -> any_get x t   (* checked again: a call may have changed the field *)
     | _ -> x)
   | _ -> x
 
@@ -132,6 +137,8 @@ let rec narrowings fs (c : expr) =
     (* isinstance(x, (A, B)) *)
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
+  (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
+  | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
   | Or (({ e = InstanceOf (x, _); _ } :: _) as xs)
     when narrow_key x <> None

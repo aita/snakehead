@@ -83,6 +83,12 @@ let rec union_ty loc (members : (A.loc * ty) list) =
       | TOptional t -> [ (l, t); (l, TNone) ]
       | _ -> [ (l, t) ]) members in
   let ts = List.fold_left (fun acc (_, t) -> if List.exists (equal_ty t) acc then acc else acc @ [ t ]) [] flat in
+  (* Any holds None too: `Any | None` is Any; Any with other members would say nothing more *)
+  if List.mem TAny ts then begin
+    if List.exists (fun t -> t <> TAny && t <> TNone) ts then
+      Syntax.Diag.error loc "a union with Any is not supported: write Any (it holds any of the members), or the union without Any";
+    TAny
+  end else
   match ts with
   | [ t ] -> t
   | [ t; TNone ] when is_reference t -> TOptional t
@@ -197,6 +203,12 @@ let require_hashable ?(decl = false) what loc t =
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
     | `Either -> error loc "dict keys and set elements must be %s yet (here %s)" hashable_kinds (ty_name t)
 
+(* The generic types an annotation may name, with the form that gives their arguments. *)
+let bare_generics =
+  [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
+    ("Callable", "Callable[[A, B], R]"); ("Iterator", "Iterator[T]"); ("Generator", "Generator[Y, S, R]");
+    ("Coroutine", "Coroutine[None, None, T]") ]
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -231,6 +243,11 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GEnum en) -> TEnum en
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
+    | Some (GTyping "Any") -> TAny
+    | _ when List.mem_assoc n bare_generics ->
+      (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
+      error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
+        n (List.assoc n bare_generics)
     | _ -> error e.loc "unknown type %s" n)
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
@@ -428,6 +445,71 @@ let enum_as_value (e : expr) =
     Builtin_facts.call_ EnumValue ty e.loc [ e ] [ 0 ]
   | _ -> e
 
+(* -- Any ----------------------------------------------------------------------------- *)
+
+(* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
+let any_use loc what =
+  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (snakehead is stricter than mypy here)" what
+
+let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
+
+(* Whether a type mentions Any (a list[Any], a tuple holding one). *)
+let rec mentions_any = function
+  | TAny -> true
+  | TList t | TSet t | TOptional t | TIter t | TCoro t | TType t -> mentions_any t
+  | TGen (y, s, r) -> List.exists mentions_any [ y; s; r ]
+  | TDict (a, b) -> mentions_any a || mentions_any b
+  | TTuple ts | TUnion ts -> List.exists mentions_any ts
+  | TFunc (ps, r) -> List.exists mentions_any (r :: ps)
+  | TClass c -> List.exists mentions_any c.targs
+  | _ -> false
+
+(* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
+   object of a (non-generic, script) class, which keeps its own type (its descriptor). A value of
+   another type could not be narrowed back to its type ([None]: boxable; [Some why]: not). A
+   Literal's value is boxed as its type's (an int, a str, a bool). *)
+let rec unboxable (t : ty) =
+  let class_problem (c : cls) =
+    if is_protocol c then
+      Some (c.cname ^ " is a Protocol, whose values are not held as objects of their own class (a stored one is a wrapper): isinstance() could not give them back")
+    else if is_typeddict c then
+      Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
+    else if c.value then
+      Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
+    else if c.origin <> None || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if c.chost <> None then Some "a host class's object as Any is not supported yet"
+    else None in
+  match t with
+  | TNone | TBool | TInt | TFloat | TStr | TAny -> None
+  | TLiteral (b, _) -> unboxable b
+  | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
+  | TList TAny | TDict (TStr, TAny) -> None
+  | TList _ -> Some "only a list[Any] can be stored as Any (isinstance(x, list) narrows to list[Any]): build the list as a list[Any]"
+  | TDict _ -> Some "only a dict[str, Any] can be stored as Any (isinstance(x, dict) narrows to dict[str, Any]): build the dict as a dict[str, Any]"
+  | TClass c | TOptional (TClass c) -> class_problem c
+  | TUnion ts -> List.find_map unboxable ts
+  | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
+
+(* Whether an Any can be read back as a [t] with its tag checked (snakehead::unbox_int ...), as a narrowed
+   one is: an int, a float, a bool, a str, a list[Any], a dict[str, Any] or a boxable object. *)
+let any_reads_as (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) -> true
+  | TClass _ -> unboxable t = None
+  | _ -> false
+
+(* [e] stored where an Any is expected: boxed. *)
+let to_any loc (e : expr) =
+  match (e.e, e.ty) with
+  | _, TAny -> e
+  (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
+     stays a bool, an object keeps its own class) *)
+  | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
+  | _, t -> (
+    match unboxable t with
+    | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
+    | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
+
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
    or a constant of one of them. *)
 let rec lit_of_expr (e : expr) =
@@ -458,6 +540,13 @@ and nt_fits c ts =
    value read as an int (Widen) is stored as it is where the same type is expected. *)
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   match (target, e.e) with
+  | TAny, _ -> to_any loc e
+  | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
+    error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
+      (ty_name target) (if is_protocol c then "Protocol" else "TypedDict")
+  | _ when e.ty = TAny ->
+    error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
+      (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
   | (TClass p | TOptional (TClass p)), _
     when is_protocol p && (match e.ty with TClass c -> c != p | TVar _ -> class_of_value e.ty <> None | _ -> false) -> (
     (* a value of a class (or a type parameter of one) that conforms, stored as the Protocol *)
@@ -513,6 +602,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TFixed k when e.ty = widened k ->
         error loc "a plain %s where %s is expected: write %s(x), which checks the range" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
+      | _ when mentions_any target && not (mentions_any e.ty) ->
+        error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, snakehead does not)"
+          (ty_name target) (ty_name e.ty) (ty_name target)
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
     end;
     e

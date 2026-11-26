@@ -216,6 +216,15 @@ public:
 
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
+    // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
+    StrObject* object() const { return o_; }
+    static str of_object(StrObject* o)
+    {
+        str s;
+        s.o_ = o;
+        return s;
+    }
+
 private:
     SNAKEHEAD_INLINE static const char* fill_char(const str& fill)
     {

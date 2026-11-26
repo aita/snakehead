@@ -78,6 +78,8 @@ let rec flows (e : expr) : value list =
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x | NarrowedAs (x, _, _) -> flows x
+  (* an object boxed as Any, or read back from one, is the same object *)
+  | Call (Builtin { bk = AnyBox | AnyGet _; _ }, [ x ], _) -> flows x
   | _ -> []
 
 let analyse (body : stmt list) : body_result =
@@ -92,6 +94,7 @@ let analyse (body : stmt list) : body_result =
         | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
         | _ -> ());
        match callee with
+       | Builtin { bk = AnyBox | AnyIs _ | AnyGet _; _ } -> ()   (* the object flows on with the box (flows) *)
        | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } ->
          List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
        | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
@@ -188,7 +191,7 @@ let recursive_budget = 256
 (* A field type the frame can hold: its C++ type has no destructor. *)
 let rec frame_field (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TDict _ | TSet _ | TFunc _ | TOptional _ -> true
+  | TInt | TFloat | TBool | TStr | TNone | TEnum _ | TFixed _ | TList _ | TDict _ | TSet _ | TFunc _ | TOptional _ | TAny -> true
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

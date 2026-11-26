@@ -47,11 +47,13 @@ experimental/snakehead/
 ### 3.1 The rule
 
 - **[Decided]** A program the compiler accepts is a valid Python program, and compiled it **gives the same result as under CPython, or stops with a documented fault** (section 4.1). The compiler only rejects; it never gives a construct a meaning CPython does not.
+- **[Decided]** **The baseline is mypy `--strict`**: every program the compiler accepts passes `mypy --strict`, and the compiler rejects what strict mypy rejects for implicit `Any`: unannotated functions and parameters, bare generic types (`list`, `dict`, `Callable` without arguments), untyped decorators, names from untyped imports, and also what would let mypy see another program than the compiler (`# type:` comments, names a module imports without re-exporting them). The compiler is stricter than mypy in places, never laxer; where it is stricter by design (an `Any` used before it is narrowed, 3.2) it says so.
 - Rules that follow from it: iterating a `set` only through `sorted()` (CPython's order depends on the hash seed); `int ** int` is an int, and a negative exponent known only when the program runs is a fault (CPython gives a float; a negative constant exponent gives a float, as in CPython); deep recursion and integer overflow are faults.
 
 ### 3.2 Types
 
-- **[Decided]** Types come from annotations, with inference. **No `Any` in v1.**
+- **[Decided]** Types come from annotations, with inference.
+- **[Decided]** (replaces "No `Any` in v1") **`Any` only where it is written** (`x: Any`, `list[Any]`, `-> Any`); never implicit (3.1). **Narrow before use**: an `Any` may be stored, passed, returned and compared with `is` / `is None`; any other use (arithmetic, attributes, methods, indexing, calls, iteration, truth, printing, `==`) needs `isinstance` (or a `match` class pattern) first, as for `object`, and so does passing it where a concrete type is expected: `Any` never flows into a typed place unchecked. Using an un-narrowed `Any` is a compile error that says to narrow it. This is stricter than mypy, by design. Compiled, an `Any` is a tagged box (None, an int, a float, a bool or a heap object, with its type), a value of 16 bytes the collector traces; what a box can hold and what isinstance narrows it to are in COMPILER.md (Any).
 - **Written:** every parameter and return; class fields (dataclass fields or class-body annotations); empty containers (`xs: list[int] = []`); module variables that are rebound.
 - **Inferred:** locals from their first assignment, one type per variable; fields assigned in `__init__`; module constants; comprehension element types.
 - **Unions** only where written. The first slice has `T | None`; written unions with narrowing by `isinstance` come later (as `std::variant` or a checked class test). Generics come later, as templates.
@@ -540,7 +542,8 @@ defines a task as `{resume, destroy, state}` plus the wait it returned. holds th
 3. **[Open]** Symbolising WebAssembly fault reports in the build driver (4.4).
 4. GCC and macOS: revisit when needed.
 5. **[Open]** When mods are built, and the shape of the mod API (9.1).
+6. **[Decided]** `Any`: allowed where written, narrowed before use, mypy `--strict` as the baseline (3.1, 3.2).
 
 ## 12. Not in scope now
 
-`ParamSpec`; an SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM other than the mod VM (9.1), for instance to run game code on devices; dynamic typing and `Any` beyond v1; console toolchains (planned later); mods outside the desktop.
+`ParamSpec`; an SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM other than the mod VM (9.1), for instance to run game code on devices; dynamic typing beyond explicit, narrowed `Any` (3.2); console toolchains (planned later); mods outside the desktop.

@@ -31,6 +31,9 @@ type ty =
   | TUnion of ty list
       (** a written union, other than `T | None` of an object type (TOptional): its members in
           a canonical order (by name, None last), as the alternatives of a std::variant *)
+  | TAny
+      (** an explicit `Any` (specification 3.2): a snakehead::Any, a box of None, an int, a float, a
+          bool or a heap object with its type; used only after isinstance narrows it *)
   | TType of ty
       (** a type object: type(x) of a value of this type, or a class named as a value; a
           snakehead::Descriptor pointer (COMPILER.md, "Runtime type information") *)
@@ -329,6 +332,11 @@ and bkind =
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
           (next(g, default)), "send", "throw", "close" *)
+  | AnyBox  (** a value stored as Any (a snakehead::Any): no allocation, the box is a value *)
+  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
+  | AnyGet of ty
+      (** an Any narrowed to T, read as a T: checked again (a TypeError fault where it holds
+          another type: a bool narrowed to int, a field changed since the test) *)
 
 (* What a built-in is and does, for every pass after the checker. *)
 and builtin_info = {
@@ -562,6 +570,7 @@ let rec ty_name = function
   | TFixed k -> fixed_name k
   | TUnion ts -> String.concat " | " (List.map ty_name ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TAny -> "Any"
   | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
   | TType t -> "type[" ^ ty_name t ^ "]"

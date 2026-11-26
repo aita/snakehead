@@ -33,6 +33,18 @@ let comp_form (e : A.expr) =
   | A.DictComp (k, v, gens) -> Some (`Dict, [ k; v ], gens)
   | _ -> None
 
+(* Whether mypy types [e] as Any where snakehead does not: getattr(x, "a") without a default (snakehead
+   knows the attribute's type, mypy's getattr gives Any), and what operates on one, which mypy
+   types Any in turn (arithmetic, an attribute, an index, a method call). *)
+let rec mypy_reads_as_any (e : A.expr) =
+  match e.desc with
+  | A.Call ({ desc = A.Name "getattr"; _ }, [ _; _ ], []) -> true
+  | A.BinOp (a, _, b) -> mypy_reads_as_any a || mypy_reads_as_any b
+  | A.UnaryOp ((A.Invert | A.UAdd | A.USub), a) | A.Attribute (a, _) | A.Subscript (a, _)
+  | A.Call ({ desc = A.Attribute (a, _); _ }, _, _) ->
+    mypy_reads_as_any a
+  | _ -> false
+
 (* Python's built-in functions and exceptions the subset does not have: named in the message
    of a call of one, rather than "unknown function" *)
 let python_builtin_functions =
@@ -108,7 +120,14 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Subscript (v, i) -> check_subscript fs loc v i
   | A.List elts -> list_lit fs ?expected loc elts
   | A.Tuple elts ->
-    let es = List.map (check_expr fs) elts in
+    (* where a tuple with Any items is expected, those items boxed *)
+    let slots = match expected with
+      | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if t = TAny then Some t else None) ts
+      | _ -> List.map (fun _ -> None) elts in
+    let es = List.map2 (fun x slot ->
+        match slot with
+        | Some t -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)
+        | None -> check_expr fs x) elts slots in
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
@@ -157,11 +176,13 @@ and check_unary fs loc op (a : A.expr) =
   match op with
   | A.USub -> (
     let a = enum_as_value (as_bound (check_expr fs a)) in
+    no_any a "arithmetic";
     match a.ty with
     | TInt | TFloat -> mk (Neg a) a.ty loc
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
   | A.UAdd ->
     let a = enum_as_value (as_bound (check_expr fs a)) in
+    no_any a "arithmetic";
     if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
@@ -169,6 +190,7 @@ and check_unary fs loc op (a : A.expr) =
     match x.ty with
     | TEnum en when is_flag en -> flag_invert loc x
     | _ ->
+    no_any x "arithmetic";
     let a = enum_as_value (as_bound x) in
     match a.ty with
     | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
@@ -200,6 +222,9 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
       (b, branch else_n ?expected o) in
   fs.narrowed <- saved;
   (match expected with
+  | Some TAny when not (equal_ty b.ty o.ty) ->
+    (* `x if c else None` where an Any is expected: each branch boxed *)
+    mk (IfExp (t, to_any b.loc b, to_any o.loc o)) TAny loc
   | Some (TUnion _ as u) when not (equal_ty b.ty o.ty) ->
     (* `x - 1 if x > 0 else None` where an int | None is expected: each branch as a member *)
     mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
@@ -236,6 +261,7 @@ and enum_subscript fs loc (en : enum_) (i : A.expr) =
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
   let v = check_expr fs v in
+  no_any v "indexing it";
   match (v.ty, i.desc) with
   | TStr, A.Slice (lo, hi, None) ->
     let bound d = function
@@ -278,10 +304,12 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     mk (Index (v, i')) t loc
   | TStr, _ ->
     let i = check_expr fs i in
+    no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a str index must be an int";
     mk (Index (v, i)) TStr loc
   | TList t, _ ->
     let i = check_expr fs i in
+    no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a list index must be an int";
     mk (Index (v, i)) t loc
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
@@ -291,6 +319,7 @@ and list_lit fs ?expected loc (elts : A.expr list) =
   (* where a union of one list type is expected (`list[int] | None`), that list type *)
   let expected = match expected with
     | Some (TUnion ts) -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
+    | Some TAny -> Some (TList TAny)   (* stored as Any: a list[Any], the list an Any can hold *)
     | _ -> expected in
   match (expected, elts) with
   | Some (TList t), _ ->
@@ -333,6 +362,7 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
   let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
   let expected = match expected with
     | Some (TUnion ts) -> (match List.filter (function TDict _ -> true | _ -> false) ts with [ d ] -> Some d | _ -> expected)
+    | Some TAny -> Some (TDict (TStr, TAny))   (* stored as Any: a dict[str, Any], the dict an Any can hold *)
     | _ -> expected in
   match (expected, keys) with
   | Some (TClass c), _ when is_typeddict c ->
@@ -414,6 +444,7 @@ and check_cond fs (e : A.expr) : expr =
     | TInt | TFloat | TOptional _ | TList _ | TStr | TDict _ | TSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
+    | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
 and check_name fs loc n =
@@ -506,6 +537,7 @@ and field_access fs loc (b : expr) attr =
         mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
       | None -> error loc "%s has no attribute %s" c.cname attr))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
+  | TAny -> any_use loc ("reading its attribute " ^ attr)
   | TType _ -> (
     match attr with
     | "__name__" | "__qualname__" ->
@@ -527,6 +559,8 @@ and field_access fs loc (b : expr) attr =
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
 
 and check_binop fs loc op (a : expr) (b : expr) =
+  no_any a "arithmetic";
+  no_any b "arithmetic";
   match (a.ty, b.ty) with
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
@@ -588,12 +622,13 @@ and check_compare_ fs loc (a : A.expr) ops cs =
        as mypy does *)
     let x = match x.e with
       | NotNone ({ e = Field _; _ } as y) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y   (* an Any narrowed already: the box *)
       | NarrowedAs (({ e = Field _; _ } as y), _, None) -> y
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
       | _ -> x in
     (match x.ty with
-     | TOptional _ | TNone -> ()
+     | TOptional _ | TNone | TAny -> ()
      | TUnion ts when List.mem TNone ts -> ()
      | _ -> error loc "this value is never None");
     mk (IsNone (x, op = A.Is)) TBool loc
@@ -624,6 +659,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   | _ ->
   let x = check_expr fs a in
   let c' = check_expr fs c in
+  no_any c' "testing membership in it";
   (match c'.ty with
    | TEnum en when is_flag en ->
      (* a Flag value holds another when it has all its bits *)
@@ -636,6 +672,8 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     | TSet t | TList t -> t
     | TStr -> TStr
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
+  if elt = TAny then
+    error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let x = expect_ty a.loc ~target:elt x in
   if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
@@ -678,6 +716,16 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _ -> as_bound (check_expr fs ?expected x)
       | _ -> as_bound (check_expr fs x)) cs in
   match (ops, xs) with
+  | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
+    (* x is obj of an Any and an object: whether the box holds that very object *)
+    let other = if x.ty = TAny then y else x in
+    (match other.ty with
+     | TClass c | TOptional (TClass c) when not c.value -> ()
+     | TAny -> error loc "`is` between two Any values is not supported: CPython's answer for ints and strs depends on its caches; narrow them first"
+     | t -> error loc "`is` between an Any and %s is not supported (an Any is compared with `is` to None or to an object)" (ty_name t));
+    let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
+  | _ when List.exists (fun (x : expr) -> x.ty = TAny) xs -> any_use loc "comparing it"
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -812,6 +860,7 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   if kws <> [] then error loc "%s takes no keyword arguments" name;
   if List.length args <> k then error loc "%s takes %d argument(s)" name k;
   let xs = List.map (fun a -> as_bound (check_expr fs a)) args in
+  List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" name)) xs;
   (* an IntEnum or StrEnum member as an int or a str where these builtins take one *)
   if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map enum_as_value xs else xs
 
@@ -841,6 +890,7 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     let c = check_expr fs f in
     match c.ty with
     | TFunc _ -> call_value fs loc c args kws
+    | TAny -> any_use loc "calling it"
     | _ -> error loc "this call is not supported")
 
 (* assert_never(x) where x has no value left (every value of its Literal or Enum was tested
@@ -1013,7 +1063,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
       | Some "file", A.Attribute ({ desc = A.Name "sys"; _ }, "stderr") -> stderr := true
       | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
       | None, _ -> error k.kloc "** arguments are not supported") kws;
-  let xs = List.map (fun a -> let x = as_bound (check_expr fs a) in printable_check a.A.loc x.ty; via_str x) args in
+  let xs = List.map (fun a -> let x = as_bound (check_expr fs a) in no_any x "printing it"; printable_check a.A.loc x.ty; via_str x) args in
   call_builtin (Print !stderr) TNone loc xs
 
 and builtin_next fs loc args kws =
@@ -1067,6 +1117,7 @@ and builtin_sorted fs loc args kws =
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
   let xs = List.map (check_expr fs) (match args with [ a ] -> [ genexp_as_list a ] | _ -> args) in
+  List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~faults:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
@@ -1120,6 +1171,8 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
         | Some (GClass d) -> lookup_local fs n = None && subclass c d
         | _ -> false)
       | _ -> false in
+    (* an Any narrowed already (`isinstance(x, int) and not isinstance(x, bool)`): its box *)
+    let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
     (match t.A.desc with
      | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p | _ -> false) ->
        error t.A.loc "isinstance() with a Protocol is not supported: it would need the members at run time (Protocols are checked when compiling)"
@@ -1133,7 +1186,24 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
        error a.loc "isinstance() of a %s value is not supported yet: the class of the object stored as one is not known when compiling" c.cname
      | _ -> ());
     (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
-    if same_class then mk (Bool true) TBool loc else
+    if same_class then mk (Bool true) TBool loc
+    else if x.ty = TAny then begin
+      (* an Any: which type its box holds (its descriptor), and the type it narrows to *)
+      let nt = match t.A.desc with
+        | A.Name "int" -> TInt
+        | A.Name "float" -> TFloat
+        | A.Name "bool" -> TBool
+        | A.Name "str" -> TStr
+        | A.Name "list" -> TList TAny
+        | A.Name "dict" -> TDict (TStr, TAny)
+        | A.Name n when (match global_of fs n with Some (GClass _) -> true | _ -> false) -> (
+          let c = match global_of fs n with Some (GClass c) -> c | _ -> assert false in
+          match unboxable (TClass c) with
+          | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
+          | None -> TClass c)
+        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
+      call_builtin (AnyIs nt) TBool loc [ x ]
+    end else
     match x.ty with
     | TClass c | TOptional (TClass c) when not c.value -> instance_of fs loc x c t
     | _ ->
@@ -1171,6 +1241,7 @@ and type_of fs loc (a : A.expr) =
   | TClass _ | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TTuple _ | TEnum _ ->
     if not (plain_read x) then error a.loc "type() of a %s is supported on a name, a field or a literal yet" (ty_name x.ty);
     mk (TypeOf x) (TType x.ty) loc
+  | TAny -> any_use a.loc "type() of it"
   | t -> error a.loc "type() of a %s is not supported yet" (ty_name t)
 
 (* hasattr(x, "a") and getattr(x, "a"[, default]) with a constant name (a computed one is
@@ -1188,6 +1259,7 @@ and attr_builtin fs loc n (args : A.expr list) (kws : A.keyword list) =
   let x = as_bound (check_expr fs o) in
   let c = match x.ty with
     | TClass c | TOptional (TClass c) -> c
+    | TAny -> any_use o.loc (n ^ "() of it")
     | t -> error o.loc "%s() of a %s is not supported yet (of an object it is)" n (ty_name t) in
   structural_attr_check o.loc n c attr;
   let plain_obj () = if not (plain_read x) then error o.loc "%s() is supported on a name or a field yet" n in
@@ -1233,6 +1305,7 @@ and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
   let c = match x.ty with
     | TClass c -> c
     | TOptional (TClass _) -> error o.loc "this value may be None: test `is not None` first"
+    | TAny -> any_use o.loc "setattr() of it"
     | t -> error o.loc "setattr() of a %s is not supported yet (of an object it is)" (ty_name t) in
   structural_attr_check o.loc "setattr" c attr;
   ensure_fields fs.menv c ~reader:fs;
@@ -1465,6 +1538,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
+  | TAny -> any_use loc ("calling its method " ^ attr)
   | t -> error loc "%s has no method %s" (ty_name t) attr
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
@@ -1605,6 +1679,8 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method t attr (List.length xs) with
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
+  | Some _ when t = TList TAny && List.mem attr [ "remove"; "index"; "count" ] ->
+    error loc "%s.%s() is not supported: it compares the elements, and Any values must be narrowed before they are compared" (ty_name t) attr
   | Some (ptys, ret, writes, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
@@ -1667,8 +1743,10 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
-      error loc "no overload of %s takes (%s)" fn.name
+      error loc "no overload of %s takes (%s)%s" fn.name
         (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) pos @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
+        (if List.exists (fun (x : expr) -> x.ty = TAny) (pos @ List.map snd named)
+         then ": an Any argument must be narrowed first (isinstance(x, T)), as for object" else "")
     | (sg, _) :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
   let sg, given = pick sigs in
   let params = fn.fsig.params in
@@ -1689,6 +1767,7 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       let k = Option.get (List.find_index (equal_ty r) ts) in
       call_rt (runtime ~faults:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
     | TOptional _, r -> call_rt (runtime ~faults:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+    | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 
 (* A call of a generic function: its type parameters are inferred from the arguments, in
@@ -1753,6 +1832,8 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
   let bounds = type_param_bounds fs.menv tps in
   List.iter2 (fun (orig, _) t ->
       match List.assoc_opt orig bounds with
+      | Some (TBound (TClass p)) when is_protocol p && t = TAny ->
+        error loc "an Any value where %s is expected: an Any cannot become a Protocol (isinstance() with one is not supported); narrow it to a class first" p.cname
       | Some (TBound (TClass p)) when is_protocol p && not (satisfies t (TBound (TClass p))) ->
         error loc "%s does not conform to the Protocol %s: %s" (ty_name t) p.cname
           (match class_of_value t with
@@ -1829,6 +1910,7 @@ and sort_reverse fs loc (kws : A.keyword list) =
    !s) and spec, written out (checked here as CPython would check it) or made when the program
    runs (checked then). *)
 and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
+  no_any v' "formatting it";
   (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
   let v' = match v'.ty with
     | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
@@ -2451,6 +2533,10 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     let t = local_expr fs var target.loc in
     let v' = combine t in
     (match t.e with
+     | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
+       (* an Any narrowed by isinstance: var = var op v, boxed again *)
+       let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+       one (Assign (var, x))
      | UnionGet _ ->
        (* a local narrowed to one member of its union: var = var op v, stored as that member *)
        (match t.ty with
@@ -2461,7 +2547,10 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
      | _ -> one (AugLocal (var, op, v')))
   | A.Attribute (_, f) -> (
     let t = check_expr_ fs target in
-    (match t.e with NotNone _ | UnionGet _ | NarrowedAs _ -> error loc "an augmented assignment to a narrowed field is not supported yet" | _ -> ());
+    (match t.e with
+     | NotNone _ | UnionGet _ | NarrowedAs _ | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
+       error loc "an augmented assignment to a narrowed field is not supported yet"
+     | _ -> ());
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
     | Field (obj, c, fld) ->
@@ -2594,6 +2683,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
   | TSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
+  | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
@@ -2613,7 +2703,13 @@ and check_return fs loc (v : A.expr option) =
     | Some { desc = A.Constant A.None_; _ } when target = TNone -> None
     | Some v when (match fs.ret with TIter _ -> fs.gen_elt <> None | _ -> false) ->
       error v.loc "return with a value in a generator annotated Iterator[T]: annotate it Generator[Y, S, R]"
-    | Some v -> Some (expect_ty v.loc ~target (check_expr fs ~expected:target v))
+    | Some v ->
+      let x = check_expr fs ~expected:target v in
+      (* snakehead types getattr(x, "a") by the attribute; mypy types it Any, and --strict's
+         warn_return_any rejects returning it where the result is not Any *)
+      if target <> TAny && mypy_reads_as_any v then
+        error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
+      Some (expect_ty v.loc ~target x)
   in
   one (Return x)
 
@@ -2962,7 +3058,10 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let t = check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
-  let t = match t.e with NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None) -> x | _ -> t in
+  let t = match t.e with
+    | NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None)
+    | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
+    | _ -> t in
   fs.narrowed <- drop_field f fs.narrowed;
   match t.e with
   | Field (obj, c, fld) ->
@@ -3029,6 +3128,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
 and assign_unpack fs loc (names : A.expr list) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
+  no_any x "unpacking it";
   let x = match x.ty with TClass c when is_namedtuple c -> as_tuple x | _ -> x in   (* a, b = point *)
   match x.ty with
   | TTuple ts when List.length ts = List.length names ->
@@ -3139,7 +3239,7 @@ let import_names menv modname (names : A.alias list) =
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
-        | "typing", ("Final" | "ClassVar") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "typing", ("Final" | "ClassVar" | "Any") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled")
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->

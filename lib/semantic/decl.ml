@@ -1027,7 +1027,12 @@ let declare_overloads menv ~const (body : A.stmt list) =
                            | TUnion ts -> List.exists (equal_ty sg.ret) ts
                                           || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
                            | TOptional t -> equal_ty t sg.ret
+                           (* an implementation giving Any: its box read as the overload's type,
+                              its tag checked (a TypeError fault if it holds another) *)
+                           | TAny -> any_reads_as sg.ret
                            | _ -> false) in
+          if not ok_ret && fn.fsig.ret = TAny then
+            error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
           if not ok_ret then
             error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name fn.fsig.ret);
           let k = func_key fn in

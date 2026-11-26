@@ -1,5 +1,5 @@
 """Classes other modules use and subclass; a relative import of a sibling module."""
-from .vec import Vec, dot
+from .vec import Vec, dot as dot
 
 
 class Shape:

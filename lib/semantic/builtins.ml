@@ -68,7 +68,10 @@ let printable_check (loc : A.loc) (t : ty) =
     | TOptional (TClass c) when find_method c "__str__" <> None -> false   (* str() of the one it may be *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
-  if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+  if t = TAny then any_use loc "printing it"
+  else if not (ok_top t) && mentions_any t then
+    error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
+  else if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts

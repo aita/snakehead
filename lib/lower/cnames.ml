@@ -92,6 +92,7 @@ and cty ?(q = "") (t : ty) =
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
     "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+  | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
   | TUnion ts ->

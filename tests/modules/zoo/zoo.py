@@ -1,5 +1,5 @@
 """A program of several modules (SPEC.md 9.5 S1): `import m`, `import pkg.m`,
-`from m import x`, `from pkg import m`, a package re-exporting a submodule's names, and
+`from m import x`, `from pkg import m`, re-exported names (`__all__`, `import x as x`), and
 a relative import inside the package. Functions, classes (subclassed here: the base's
 method becomes virtual in its own module), module constants, Enums, a user exception
 raised in one module and caught in another, generators (one closed early, its finally
@@ -44,7 +44,7 @@ def take_all(stocks: list[Stock], n: int) -> int:
 def main() -> None:
     a = Vec(1.0, 2.0)
     b = unit_x() + a.scaled(2.0)
-    print(b.x, b.y, vec_module.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+    print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
     shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
     for s in shapes:
         print(s.describe())

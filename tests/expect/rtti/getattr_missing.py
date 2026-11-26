@@ -13,7 +13,8 @@ class Circle(Shape):
 
 
 def radius(s: Shape) -> float:
-    return getattr(s, "r")
+    r: float = getattr(s, "r")   # annotated: mypy --strict reads getattr() as Any
+    return r
 
 
 def main() -> None:

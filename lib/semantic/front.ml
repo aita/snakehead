@@ -72,6 +72,9 @@ type unit_ = {
   defs : (string, A.stmt) Hashtbl.t;  (** its top-level definitions *)
   names : (string, target * A.loc) Hashtbl.t;  (** names its imports bind, and "m.x" for m.x *)
   aliases : (string, string) Hashtbl.t;  (** module names its imports make usable: "geometry.vec" -> module *)
+  exported : (string, unit) Hashtbl.t;
+      (** names its imports bind that it re-exports (mypy --strict, no_implicit_reexport): imported
+          as themselves (`from m import x as x`, `import m as m`) or by `from m import *` *)
   mutable deps : string list;  (** the modules it imports (Python names) *)
 }
 
@@ -128,7 +131,7 @@ let relative_to dir file =
 
 let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
   { pyname; cname; path; display; rel; package; ast; defs = Hashtbl.create 16; names = Hashtbl.create 16;
-    aliases = Hashtbl.create 8; deps = [] }
+    aliases = Hashtbl.create 8; exported = Hashtbl.create 4; deps = [] }
 
 (* -- scopes ----------------------------------------------------------------------- *)
 
@@ -191,6 +194,11 @@ let rec nested_imports (body : A.stmt list) =
 
 (* -- loading ---------------------------------------------------------------------- *)
 
+(* [x], which module [m] imports, named through [m]: mypy --strict takes it as private to [m]. *)
+let not_reexported loc m x =
+  error loc "module %s imports %s but does not re-export it (mypy --strict: no implicit re-export): import it from where it is defined, or write `import ... as %s` / `from ... import %s as %s` in %s, or list it in its __all__"
+    m x x x x m
+
 (* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
    being loaded is a cycle, rejected at [loc] in [u]'s file. *)
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
@@ -237,7 +245,9 @@ and from_module (u : unit_) (s : A.stmt) modname level =
    modules and host APIs that bind such names, as statements to repeat. *)
 and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt list =
   let all = all_names v.ast.body in
-  let wanted n = match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.') in
+  let wanted n =
+    (match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.'))
+    && not (hidden v n) in
   let keys tbl = Hashtbl.fold (fun k _ acc -> k :: acc) tbl [] in
   let candidates = List.sort_uniq compare (List.filter wanted (keys v.defs @ keys v.names @ keys v.aliases @ Option.value all ~default:[])) in
   let targets = List.filter_map (fun n ->
@@ -250,10 +260,14 @@ and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt 
   let stmts = List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.Import aliases ->
-        let kept = List.filter (fun (a : A.alias) -> wanted (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)))) aliases in
+        let kept = List.filter (fun (a : A.alias) ->
+            let n = Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)) in
+            wanted n && reexported_import v n (a.asname = Some (List.nth (String.split_on_char '.' a.aname) (List.length (String.split_on_char '.' a.aname) - 1)))) aliases in
         if kept = [] then None else Some { A.s = A.Import (List.map (fun (a : A.alias) -> { a with alias_loc = loc }) kept); sloc = loc }
       | A.ImportFrom (m, aliases, 0) ->
-        let kept = List.filter (fun (a : A.alias) -> wanted (Option.value a.asname ~default:a.aname)) aliases in
+        let kept = List.filter (fun (a : A.alias) ->
+            let n = Option.value a.asname ~default:a.aname in
+            wanted n && reexported_import v n (a.asname = Some a.aname)) aliases in
         if kept = [] then None else Some { A.s = A.ImportFrom (m, List.map (fun (a : A.alias) -> { a with alias_loc = loc }) kept, 0); sloc = loc }
       | _ -> None) v.ast.body in
   (targets, stmts)
@@ -275,7 +289,10 @@ and load st (u : unit_) =
             else begin
               if find_file st a.aname <> None then ignore (require st u a.aname a.alias_loc);
               (match a.asname with
-               | Some x -> Hashtbl.replace u.aliases x a.aname
+               | Some x ->
+                 Hashtbl.replace u.aliases x a.aname;
+                 if x = List.nth (String.split_on_char '.' a.aname) (List.length (String.split_on_char '.' a.aname) - 1) then
+                   Hashtbl.replace u.exported x ()
                | None ->
                  (* import a.b.c makes a, a.b and a.b.c usable *)
                  let parts = String.split_on_char '.' a.aname in
@@ -307,6 +324,7 @@ and load st (u : unit_) =
                      error alias_loc "from %s import * binds %s, which this module also defines (line %d): rename one, or import names one by one"
                        absolute n d.sloc.line
                    | None -> ());
+                  Hashtbl.replace u.exported n ();
                   match t with
                   | Def _ -> Hashtbl.remove u.aliases n; Hashtbl.replace u.names n (t, alias_loc)
                   | Mod m -> Hashtbl.remove u.names n; Hashtbl.replace u.aliases n m) targets;
@@ -314,6 +332,7 @@ and load st (u : unit_) =
           | _ ->
             List.iter (fun (a : A.alias) ->
                 let local = Option.value a.asname ~default:a.aname in
+                if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
                 match import_target st u absolute src a with
                 | Def _ as t -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc)
                 | Mod m -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m) names;
@@ -344,14 +363,29 @@ and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : t
   | Some t -> t
   | None when find_file st sub <> None -> ignore (require st u sub a.alias_loc); Mod sub
   | None when is_namespace st sub -> Mod sub
+  | None when (match src with Some v -> hidden v a.aname | None -> false) -> not_reexported a.alias_loc absolute a.aname
   | None -> error a.alias_loc "module %s has no name %s" absolute a.aname
 
-(* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded). *)
+(* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
+   definition, or a name its imports bind that it re-exports. *)
 and resolve (v : unit_) x =
   if Hashtbl.mem v.defs x then Some (Def (v.pyname, x))
+  else if hidden v x then None
   else match Hashtbl.find_opt v.names x with
     | Some (t, _) -> Some t
     | None -> Option.map (fun m -> Mod m) (Hashtbl.find_opt v.aliases x)
+
+(* Whether [x] is a name [v]'s imports bind without re-exporting it: mypy --strict
+   (no_implicit_reexport) takes it as private to [v], unless it is imported as itself, by a star
+   import, or listed in __all__. *)
+and hidden (v : unit_) x =
+  (Hashtbl.mem v.names x || Hashtbl.mem v.aliases x)
+  && not (Hashtbl.mem v.exported x || (match all_names v.ast.body with Some ns -> List.mem x ns | None -> false))
+
+(* Whether an import of a built-in module or host API in [v] binding [n] re-exports it ([as_itself]:
+   imported as itself). *)
+and reexported_import (v : unit_) n as_itself =
+  as_itself || (match all_names v.ast.body with Some ns -> List.mem n ns | None -> false)
 
 (* The name the checker sees bound to [t]: [base], or base#2... when a name of another scope
    already stands for something else. *)
@@ -429,7 +463,9 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         | None -> (
           match module_of env here with
           | Some m' -> walk m' here tail
-          | None -> if quiet then None else error loc "module %s has no name %s" m x)
+          | None when quiet -> None
+          | None when (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) -> not_reexported loc m x
+          | None -> error loc "module %s has no name %s" m x)
     in
     walk (Option.get (module_of env first)) first rest
   | _ -> None

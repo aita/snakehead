@@ -401,6 +401,25 @@ let indentation st =
     end
   end
 
+(* A comment mypy reads (`# type: ignore`, `# type: list[int]`), which snakehead would not: the
+   program snakehead accepts must pass mypy --strict as it is, and mypy reports an ignore that is not
+   needed (warn_unused_ignores) and checks a type comment snakehead never sees. [text] is the comment
+   from its #. *)
+let type_comment st start text =
+  let n = String.length text in
+  let rec skip_space i = if i < n && (text.[i] = ' ' || text.[i] = '\t') then skip_space (i + 1) else i in
+  let rec find i =
+    if i >= n then None
+    else if text.[i] = '#' then
+      let j = skip_space (i + 1) in
+      if j + 5 <= n && String.sub text j 5 = "type:" then Some (skip_space (j + 5)) else find (i + 1)
+    else find (i + 1) in
+  match find 0 with
+  | Some k when k + 6 <= n && String.sub text k 6 = "ignore" ->
+    err st start "`# type: ignore` is not supported: snakehead checks every line, and mypy --strict reports an ignore it does not need"
+  | Some _ -> err st start "type comments are not supported: write an annotation (mypy reads `# type:` comments; snakehead does not)"
+  | None -> ()
+
 let rec scan st =
   if st.at_bol && st.depth = 0 && not st.expr_mode then indentation st;
   if st.i >= st.stop then ()
@@ -408,7 +427,10 @@ let rec scan st =
     let c = peek st 0 in
     (match c with
      | ' ' | '\t' | '\012' -> st.i <- st.i + 1
-     | '#' -> while st.i < st.stop && newline_at st = None do st.i <- st.i + 1 done
+     | '#' ->
+       let start = pos st and i0 = st.i in
+       while st.i < st.stop && newline_at st = None do st.i <- st.i + 1 done;
+       type_comment st start (String.sub st.src i0 (st.i - i0))
      | '\\' when newline_at { st with i = st.i + 1 } <> None ->
        st.i <- st.i + 1;
        (match newline_at st with Some n -> consume_newline st n | None -> ())

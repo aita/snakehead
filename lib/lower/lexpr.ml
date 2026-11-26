@@ -186,6 +186,21 @@ let ctor_call fx (c : cls) (site : int) (cargs : C.expr list) =
   end
   else C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
 
+(* The runtime's test or read of an Any as a [t] ([prefix]: snakehead::any_is or snakehead::unbox):
+   snakehead::any_is_int, snakehead::unbox_str, snakehead::unbox_object<C> ... *)
+let any_form prefix (t : ty) =
+  match t with
+  | TInt -> prefix ^ "_int"
+  | TFloat -> prefix ^ "_float"
+  | TBool -> prefix ^ "_bool"
+  | TStr -> prefix ^ "_str"
+  | TList _ -> prefix ^ "_list"
+  | TDict _ -> prefix ^ "_dict"
+  | TClass _ ->
+    let p = cty t in
+    prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
+  | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
+
 (* A call of a built-in, its arguments lowered already (by parameter, with their int kinds in
    [kargs]): a function or a method of the first argument as its facts name it
    (Hir.builtin_info), or a form written here. *)
@@ -236,6 +251,19 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
+  (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
+  | CForm, AnyBox -> (
+    let x = List.hd args and c, k = List.hd kargs in
+    match x.ty with
+    | TNone -> C.Call (C.Id "snakehead::Any", [])
+    | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
+    | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
+    | TUnion _ ->
+      (* the member it holds, boxed (std::monostate is None) *)
+      C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+    | _ -> C.Call (C.Id "snakehead::box", [ c ]))
+  | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
+  | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs)
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can
@@ -588,6 +616,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Id (string_of_int (union_index ts TNone))), KNone)
+  | IsNone (({ ty = TAny; _ } as x), is) ->
+    let pre, c = lexpr fx sx x in
+    let none = C.Call (C.Dot (c, "is_none"), []) in
+    (pre, (if is then none else C.Un ("!", none)), KNone)
   | IsNone (x, is) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)

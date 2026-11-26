@@ -1,0 +1,6 @@
+boxes.py:26:14 Point: frame
+boxes.py:31:15 Point: heap (it escapes: stored in a list at line 31)
+boxes.py:35:14 Point: heap (it escapes: stored in a field at line 35)
+boxes.py:39:12 Point: heap (it escapes: returned at line 39)
+boxes.py:43:14 Point: frame
+boxes.py:53:9 Holder: frame

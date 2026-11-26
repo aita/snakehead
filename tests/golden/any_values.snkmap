@@ -1,0 +1,83 @@
+snakehead-sourcemap 1
+file any_values.cppm any_values.py
+16 6 class Shape:
+20 7 def __init__(self, name: str) -> None:
+23 10 def area(self) -> float:
+23 11 return 0.0
+35 14 class Square(Shape):
+39 15 def __init__(self, side: float) -> None:
+42 19 def area(self) -> float:
+42 20 return self.side * self.side
+56 23 class Slot:
+60 24 def __init__(self, value: Any) -> None:
+72 28 def describe(v: Any) -> str:
+75 29 if v is None:
+76 30 return "none"
+78 31 if isinstance(v, bool):
+79 32 return f"bool {v}"
+81 33 if isinstance(v, int):
+82 34 return f"int {v + 1}"
+84 35 if isinstance(v, float):
+85 36 return f"float {v * 2.0}"
+87 37 if isinstance(v, str):
+88 38 return "str " + v.upper()
+90 39 if isinstance(v, list):
+92 40 return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
+100 41 if isinstance(v, dict):
+102 42 return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
+108 43 if isinstance(v, Shape):
+110 44 return f"{v.name} {v.area()}"
+114 45 return "other"
+118 48 def first(xs: list[Any]) -> Any:
+120 49 return xs[0]
+124 52 def total(xs: list[Any]) -> int:
+126 53 n = 0
+127 54 for x in xs:
+128 55 if isinstance(x, int) and not isinstance(x, bool):
+129 56 n += x
+132 57 return n
+136 60 def bump(v: Any) -> Any:
+138 61 if isinstance(v, int):
+139 62 v += 10
+141 63 return v
+145 66 def main() -> None:
+148 67 sq = Square(3.0)
+149 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
+153 69 for x in xs:
+154 70 print(describe(x))
+156 71 xs.append({"k": 1, "j": [None]})
+158 72 print(describe(xs[-1]))
+159 73 print(len(xs), total(xs))
+160 75 config: dict[str, Any] = {"width": 640, "title": "game", "scale": 1.5, "fullscreen": False}
+164 76 config["shape"] = Shape("circle")
+165 77 w = config["width"]
+166 78 if isinstance(w, int):
+167 79 print("width", w * 2)
+169 80 title = config.get("title", "untitled")
+170 81 if isinstance(title, str):
+171 82 print("title", title)
+173 83 missing = config.get("depth", None)
+174 84 print("depth missing", missing is None)
+175 85 for key, value in config.items():
+176 86 print(key, describe(value))
+178 88 s = Slot(5)
+179 89 if isinstance(s.value, int):
+180 90 print("slot", s.value + 1)
+182 91 s.value = "text"
+183 92 if isinstance(s.value, str):
+184 93 print("slot", s.value)
+186 94 s.value = sq
+187 95 print("same object", s.value is sq, s.value is not sq)
+189 96 if isinstance(s.value, Square):
+190 97 print("side", s.value.side)
+192 99 a = first(xs)
+193 100 if isinstance(a, int):
+194 101 print("first", a)
+197 102 print(describe(bump(5)), describe(bump("x")))
+200 104 nested: list[Any] = [[1, [2, [3]]]]
+202 105 depth = 0
+203 106 cur: Any = nested
+204 107 while isinstance(cur, list) and len(cur) > 0:
+205 108 depth += 1
+206 109 cur = cur[-1]
+208 110 print("depth", depth, describe(cur))

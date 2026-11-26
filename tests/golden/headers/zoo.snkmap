@@ -82,7 +82,7 @@ file zoo.cpp zoo.py
 53 44 def main() -> None:
 56 45 a = Vec(1.0, 2.0)
 57 46 b = unit_x() + a.scaled(2.0)
-58 47 print(b.x, b.y, vec_module.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+58 47 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
 61 48 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
 64 49 for s in shapes:
 65 50 print(s.describe())

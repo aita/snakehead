@@ -292,7 +292,12 @@ public:
 public:
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
+    // Its heap object, and a dict of one: how snakehead::Any holds a dict[str, Any].
+    DictObject<K, V>* object() const { return o_; }
+    static dict of_object(DictObject<K, V>* o) { return dict(o, detail::Adopt{}); }
+
 private:
+    dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
     V take(std::int64_t at) const
     {
         V value = o_->table.entries[static_cast<std::size_t>(at)].value;

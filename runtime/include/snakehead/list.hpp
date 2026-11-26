@@ -37,6 +37,11 @@ struct ListSlot<bool> {
 };
 }  // namespace detail
 
+namespace detail {
+// A container handle made from its heap object (list::of_object, dict::of_object).
+struct Adopt {};
+}  // namespace detail
+
 template <class T>
 struct ListObject : Object {
     static const Descriptor descriptor;
@@ -375,7 +380,12 @@ private:
 public:
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
+    // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
+    ListObject<T>* object() const { return o_; }
+    static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
+
 private:
+    list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };
 

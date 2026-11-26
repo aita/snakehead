@@ -1,0 +1,10 @@
+Shape.__init__: realtime
+Shape.area: realtime
+Square.__init__: realtime
+Square.area: realtime
+Slot.__init__: realtime
+describe: may fault; not realtime: line 32 allocates a str
+first: may fault; realtime
+total: may fault; realtime
+bump: may fault; realtime
+main: may fault; not realtime: line 67 allocates a Square object (it escapes: stored in a literal at line 68)
