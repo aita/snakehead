@@ -66,6 +66,13 @@ let python_builtin_exceptions =
 (* `x in flags`, found inside check_compare's `in` case *)
 exception Flag_in of expr
 
+(* getattr()/hasattr() with a name that is not a literal: reflection's *)
+exception Computed of A.expr * A.expr * A.expr option
+
+(* The place of the vars(o) call a for loop iterates at once, while its iterable is checked:
+   vars() is accepted only there (R6). *)
+let vars_at : A.loc option ref = ref None
+
 (* -- match statements: the syntax they are checked as ------------------------------ *)
 
 (* A step of a case's pattern, in order: a test of the subject, or a statement naming a part of
@@ -577,7 +584,13 @@ and check_attribute fs loc (base : A.expr) attr =
         | (n, _) :: rest -> if n = attr then i else find (i + 1) rest
       in
       mk (EnumMember (en, find 0 en.members)) (TEnum en) loc)
+    | Some (GTyping "reflect") when lookup_local fs m = None -> error loc "snakehead.reflect.%s is not supported as a value" attr
     | _ -> field_access fs loc (check_expr fs base) attr)
+  | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module fs.menv r && lookup_local fs r = None -> (
+    (* reflect.Kind.FLOAT: a member of the runtime's Enum *)
+    match List.find_index (( = ) attr) Reflect_types.kind_names with
+    | Some k -> mk (EnumMember (Reflect_types.kind_enum, k)) (TEnum Reflect_types.kind_enum) loc
+    | None -> error loc "reflect.Kind has no member %s" attr)
   | _ -> field_access fs loc (check_expr fs base) attr
 
 and field_access fs loc (b : expr) attr =
@@ -605,7 +618,10 @@ and field_access fs loc (b : expr) attr =
         if m.mcls.chost <> None then error loc "a host class's method as a value is not supported yet";
         plain_params loc attr m.msig.params;
         mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
-      | None -> error loc "%s has no attribute %s" c.cname attr))
+      | None -> (
+        match Reflect_types.later_attribute c attr with
+        | Some why -> error loc "%s" why
+        | None -> error loc "%s has no attribute %s" c.cname attr)))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("reading its attribute " ^ attr)
   | TType _ -> (
@@ -1124,8 +1140,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     mk (Field (o, c, f)) (member_ty c f.fty) o.loc in
   match n with
   | "field" -> error loc "field() is supported only as the default of a dataclass field"
-  | "fields" ->
-    error loc "dataclasses.fields() is not supported: it gives Field objects describing the class at run time, which compiled code does not keep"
+  | "fields" -> dc_fields_call fs loc args kws
   | "InitVar" | "KW_ONLY" | "ClassVar" -> error loc "%s is supported only in a class body's annotations" n
   | "replace" ->
     if List.length args <> 1 then error loc "replace() takes the object and keyword arguments: replace(obj, x=1)";
@@ -1258,6 +1273,7 @@ and call_builtin_fn fs loc n args kws =
   | "super" -> error loc "super() is supported only as super().__init__() in __init__"
   | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"
   | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
+  | "vars" -> builtin_vars fs loc args kws
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
   | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
@@ -1744,10 +1760,15 @@ and type_of fs loc (a : A.expr) =
    getattr (CPython's AttributeError as a fault when it is none, without a default). *)
 and attr_builtin fs loc n (args : A.expr list) (kws : A.keyword list) =
   if kws <> [] then error loc "%s() takes no keyword arguments" n;
+  try attr_builtin_const fs loc n args
+  with Computed (o, name, d) -> reflect_attr fs loc n o name d
+
+and attr_builtin_const fs loc n (args : A.expr list) =
   let o, attr, default = match (n, args) with
     | _, [ o; { desc = A.Constant (A.Str a); _ } ] -> (o, a, None)
     | "getattr", [ o; { desc = A.Constant (A.Str a); _ }; d ] -> (o, a, Some d)
-    | _, [ _; _ ] | "getattr", [ _; _; _ ] -> error loc "%s() with a computed attribute name is not supported (write the name as a string literal)" n
+    | _, [ o; name ] -> raise (Computed (o, name, None))
+    | "getattr", [ o; name; d ] -> raise (Computed (o, name, Some d))
     | _ -> error loc "%s() takes an object and an attribute name%s" n (if n = "getattr" then ", and maybe a default" else "") in
   let x = as_bound (check_expr fs o) in
   let c = match x.ty with
@@ -1821,6 +1842,205 @@ and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
       error loc "setattr(x, %S) where %d classes derive from %s with it is not supported yet: test isinstance() first" attr
         (List.length ds) c.cname
   end
+
+(* -- reflection (step 1; COMPILER.md, Reflection) ------------------------------ *)
+
+(* A reflective call: the runtime's snakehead::reflect::[op]; the program reflects from here on
+   (every class gets a member table, Reflect_tables). *)
+and reflect_call op ?t ty loc args =
+  program_reflects := true;
+  call_builtin (Reflect (op, t)) ty loc args
+
+(* The object a reflective operation [what] reads by name: of a class (its dynamic descriptor
+   holds the table), not None, not an Any that is not narrowed, not a str or a number (B3). *)
+and reflect_object fs what (o : A.expr) =
+  let x = as_bound (check_expr fs o) in
+  (match x.ty with
+   | TClass c when is_typeddict c ->
+     error o.loc "%s of a TypedDict: it is a dict at run time, and its keys are not attributes" what
+   | TClass c when is_protocol c ->
+     error o.loc "%s of a Protocol value is not supported: the object is stored behind a wrapper, whose type is not the object's" what
+   | TClass c when c.value ->
+     error o.loc "%s of a %s, a value struct, is not supported yet (reflection's step 2 reads value structs by name)" what c.cname
+   | TClass c when c.tparams <> [] || c.origin <> None ->
+     error o.loc "%s of an instance of the generic class %s is not supported yet" what (generic_of c).cname
+   | TClass c when Reflect_types.is_runtime_class c || c.cbuiltin ->
+     error o.loc "%s of a %s is not supported" what c.cname
+   | TClass _ -> ()
+   | TOptional (TClass _) -> error o.loc "this value may be None: test `is not None` first (%s of None would answer for None)" what
+   | TAny -> any_use o.loc (what ^ " of it")
+   | t ->
+     error o.loc "%s of a %s is not supported: a computed name is read on an object of a class (CPython's answers for built-in values are not kept)" what
+       (ty_name t));
+  x
+
+(* The attribute name of a computed getattr/hasattr/setattr: a str. *)
+and reflect_name fs (n : A.expr) =
+  let x = widen (check_expr fs ~expected:TStr n) in
+  if x.ty <> TStr then error n.loc "an attribute name must be a str, not %s" (ty_name x.ty);
+  x
+
+(* hasattr(o, name), getattr(o, name) and getattr(o, name, default) with a computed name: the
+   answer of o's class's member table, through o's descriptor (4.3); a value boxed as Any. *)
+and reflect_attr fs loc n (o : A.expr) (name : A.expr) (default : A.expr option) =
+  let x = reflect_object fs (n ^ "() with a computed name") o in
+  let nm = reflect_name fs name in
+  match (n, default) with
+  | "hasattr", _ -> reflect_call "hasattr" TBool loc [ x; nm ]
+  | _, None -> reflect_call "getattr" TAny loc [ x; nm ]
+  | _, Some d ->
+    let dv = to_any d.loc (as_bound (check_expr fs ~expected:TAny d)) in
+    reflect_call "getattr_or" TAny loc [ x; nm; dv ]
+
+(* setattr(o, name, value) with a computed name: a strict store (R4), the value checked against
+   the field's type at run time; through the field's own store (its write barrier). *)
+and reflect_setattr fs loc (o : A.expr) (name : A.expr) (v : A.expr) =
+  let x = reflect_object fs "setattr() with a computed name" o in
+  let nm = reflect_name fs name in
+  let value = to_any v.loc (as_bound (check_expr fs ~expected:TAny v)) in
+  [ mk_stmt (ExprStmt (reflect_call "setattr" TNone loc [ x; nm; value ])) loc ]
+
+(* A class named as the argument of fields(): its descriptor, the class-level answer. *)
+and reflect_class_arg fs (a : A.expr) =
+  match a.desc with
+  | A.Name n when lookup_local fs n = None && (match global_of fs n with Some (GClass _) -> true | _ -> false) -> (
+    match global_of fs n with
+    | Some (GClass c) ->
+      if c.tparams <> [] then error a.loc "fields() of the generic class %s is not supported yet" c.cname;
+      if is_typeddict c || is_protocol c then error a.loc "fields() of %s, a %s, is not supported" c.cname (if is_protocol c then "Protocol" else "TypedDict");
+      Some (c, mk (TypeRef (TClass c)) (TType (TClass c)) a.loc)
+    | _ -> None)
+  | _ -> None
+
+(* The class or object fields() describes: a class by name, or an object of a class (its
+   dynamic descriptor; a value struct's own, which its values do not carry). *)
+and fields_arg fs what (a : A.expr) =
+  match reflect_class_arg fs a with
+  | Some r -> r
+  | None -> (
+    let x = as_bound (check_expr fs a) in
+    match x.ty with
+    | TClass c when c.value -> (c, mk (TypeRef (TClass c)) (TType (TClass c)) a.loc)
+    | _ ->
+      let x = reflect_object fs what a in
+      match x.ty with TClass c -> (c, x) | _ -> assert false)
+
+(* Whether [c], a class above it or one below it is a dataclass: dataclasses.fields() of a [c]
+   may then succeed (CPython's TypeError otherwise, always). *)
+and dataclass_reachable (c : cls) =
+  let rec up (k : cls option) = match k with Some k -> (generic_of k).dataclass || up k.base | None -> false in
+  let rec down (k : cls) = (generic_of k).dataclass || List.exists down (generic_of k).subclasses in
+  up (Some c) || down c
+
+(* dataclasses.fields(x): the dataclass fields of x's class (a class, or an object's dynamic
+   class), as a tuple of Field records with name, init, repr, compare, hash, kw_only and
+   metadata. *)
+and dc_fields_call fs loc args kws =
+  if kws <> [] then error loc "fields() takes no keyword arguments";
+  let a = match args with [ a ] -> a | _ -> error loc "fields() takes one dataclass or dataclass instance" in
+  let c, x = fields_arg fs "dataclasses.fields()" a in
+  if not (dataclass_reachable c) then
+    error a.loc "fields() of %s, which is not a dataclass: CPython raises TypeError (must be called with a dataclass type or instance)" c.cname;
+  reflect_call (match x.ty with TType _ -> "dc_fields_of" | _ -> "dc_fields") (TTupleOf (TClass Reflect_types.dc_field)) loc [ x ]
+
+(* The type a snakehead.reflect function takes as its argument [t] (a type[T] form, 4.2): int,
+   float, bool, str, a class, an Enum, a fixed-width type. *)
+and reflect_type fs what (t : A.expr) =
+  let ty = match t.desc with
+    | A.Name _ | A.Attribute _ -> (try ann_ty fs.menv t with Syntax.Diag.Error _ -> TNone)
+    | _ -> TNone in
+  match ty with
+  | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> ty
+  | TClass c when c.value && what = "tag" -> ty
+  | TClass c when c.value -> error t.loc "%s of a value struct (%s) is not supported yet (reflection's step 2)" what c.cname
+  | TClass c when c.tparams <> [] || c.origin <> None || is_protocol c || is_typeddict c || Reflect_types.is_runtime_class c ->
+    error t.loc "%s with %s is not supported" what c.cname
+  | TClass _ when what = "tag" || what = "tags" -> error t.loc "%s() reads constants: an int, float, bool, str, Enum or value struct type (N5)" what
+  | TClass _ -> ty
+  | _ ->
+    error t.loc
+      "%s() takes a type as type[T]: int, float, bool, str, a class, an Enum or a fixed-width type (for T | None, use get_optional; containers come in step 2)"
+      what
+
+(* T | None of a type reflect.get_optional() or reflect.tag() gives. *)
+and optional_of loc t =
+  match t with
+  | TFixed _ -> error loc "a fixed-width type | None is not supported yet"
+  | _ -> union_ty loc [ (loc, t); (loc, TNone) ]
+
+(* A call of snakehead.reflect's function [f] (4.2). *)
+and reflect_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "reflect.%s() takes no keyword arguments" f;
+  let field_info (a : A.expr) =
+    let x = as_bound (check_expr fs a) in
+    if not (match x.ty with TClass c -> c == Reflect_types.field_info | _ -> false) then
+      error a.loc "reflect.%s() takes a reflect.FieldInfo (from reflect.fields()), not %s" f (ty_name x.ty);
+    x in
+  match (f, args) with
+  | "fields", [ a ] ->
+    let _, x = fields_arg fs "reflect.fields()" a in
+    reflect_call (match x.ty with TType _ -> "fields_of" | _ -> "fields") (TList (TClass Reflect_types.field_info)) loc [ x ]
+  | "get", [ o; n; t ] ->
+    let x = reflect_object fs "reflect.get()" o in
+    let nm = reflect_name fs n in
+    let ty = reflect_type fs "get" t in
+    reflect_call "get" ~t:ty ty loc [ x; nm ]
+  | "get_optional", [ o; n; t ] ->
+    let x = reflect_object fs "reflect.get_optional()" o in
+    let nm = reflect_name fs n in
+    let ty = reflect_type fs "get_optional" t in
+    reflect_call "get_optional" ~t:ty (optional_of t.loc ty) loc [ x; nm ]
+  | "set", [ o; n; v ] ->
+    let x = reflect_object fs "reflect.set()" o in
+    let nm = reflect_name fs n in
+    let value = to_any v.loc (as_bound (check_expr fs ~expected:TAny v)) in
+    reflect_call "set" TNone loc [ x; nm; value ]
+  | "tag", [ a; t ] ->
+    let x = field_info a in
+    let ty = reflect_type fs "tag" t in
+    reflect_call "tag" ~t:ty (optional_of t.loc ty) loc [ x ]
+  | "tags", [ a; t ] ->
+    let x = field_info a in
+    let ty = reflect_type fs "tags" t in
+    reflect_call "tags" ~t:ty (TList ty) loc [ x ]
+  | ("fields" | "get" | "get_optional" | "set" | "tag" | "tags"), _ ->
+    let shape = match f with
+      | "fields" -> "a class or an object"
+      | "get" | "get_optional" -> "an object, a name and a type"
+      | "set" -> "an object, a name and a value"
+      | _ -> "a FieldInfo and a type" in
+    error loc "reflect.%s() takes %s" f shape
+  | ("as_method" | "method" | "invoke"), _ -> error loc "reflect.%s() is reflection's step 3 (methods by name): not supported yet" f
+  | ("new" | "find_type" | "findable"), _ -> error loc "reflect.%s() is reflection's step 4 (construction): not supported yet" f
+  | ("get_list" | "get_dict" | "items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
+  | _ -> error loc "snakehead.reflect has no function %s" f
+
+(* vars(o), where a for loop iterates it at once ([vars_at] is its place): o's fields in the
+   order its __init__ assigns them, as a new dict[str, Any] (R6). *)
+and builtin_vars fs loc args kws =
+  if !vars_at <> Some loc then
+    error loc "vars() is supported only as what a for loop iterates at once (for k, v in vars(obj).items()): CPython's result is the object's live __dict__";
+  if kws <> [] then error loc "vars() takes no keyword arguments";
+  let a = match args with [ a ] -> a | _ -> error loc "vars() takes one object (vars() of the locals is not supported)" in
+  let x = reflect_object fs "vars()" a in
+  (match x.ty with
+   | TClass c when c.dslots -> error a.loc "vars() of a %s, a dataclass with slots=True: CPython raises TypeError (it has no __dict__)" c.cname
+   | _ -> ());
+  reflect_call "vars" (TDict (TStr, TAny)) loc [ x ]
+
+(* A loop over vars(o) iterates a dict made when it starts, where CPython's is live: its body
+   may not change a field (assign one, write one by name, or call script code that might). *)
+and vars_loop_body loc (b : stmt list) =
+  let writes (s : stmt) =
+    (match s.s with SetField _ | AugField _ -> true | _ -> false)
+    || List.exists (exists_expr (fun (e : expr) ->
+        match e.e with
+        | Call (Builtin { bk = Reflect (("setattr" | "set"), _); _ }, _, _) -> true
+        | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | CallValue _ -> true
+        | _ -> false)) (stmt_exprs s) in
+  if List.exists (exists_stmt writes) b then
+    error loc
+      "the body of a loop over vars() may change a field (an assignment, a write by name, or a call of script code): CPython iterates the live __dict__, so copy what you need first"
 
 (* hasattr(), getattr() and setattr() [n] of a value of a structural type: a TypedDict is a
    dict at run time, whose keys are no attributes; a Protocol value's class is not known when
@@ -1955,6 +2175,7 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
   | A.Constant (A.Str tmpl) when attr = "format_map" -> str_format_map fs loc tmpl args kws
   | A.Name "str" when attr = "maketrans" && builtin_name fs "str" -> str_maketrans fs loc args kws
+  | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -3356,7 +3577,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, args, kws); _ } when builtin_name fs "setattr" -> (
     match (args, kws) with
     | [ o; { desc = A.Constant (A.Str a); _ }; v ], [] -> setattr_stmt fs loc o a v
-    | [ _; _; _ ], [] -> error loc "setattr() with a computed attribute name is not supported (write the name as a string literal)"
+    | [ o; name; v ], [] -> reflect_setattr fs loc o name v
     | _ -> error loc "setattr() takes an object, an attribute name and a value")
   | A.Expr ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v) -> check_suspend fs loc v None
   | A.Assign ([ { desc = A.Name n; loc = tloc } ], ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v)) ->
@@ -3639,6 +3860,22 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
 (* A for loop: over a range, an Enum, a generator, a dict's view, or a value of another type *)
 and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (orelse : A.stmt list) =
   if orelse <> [] then error loc "for ... else is not supported yet";
+  (* vars(o) or vars(o).items() ...: iterated at once (R6), and the body may not change a field *)
+  let vars_call = match iter.desc with
+    | A.Call ({ desc = A.Name "vars"; _ }, _, _) when builtin_name fs "vars" -> Some iter.loc
+    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "vars"; _ }, _, _); loc = vl }, ("keys" | "values" | "items")); _ }, [], [])
+      when builtin_name fs "vars" -> Some vl
+    | _ -> None in
+  match vars_call with
+  | Some vl ->
+    vars_at := Some vl;
+    let stmts = Fun.protect ~finally:(fun () -> vars_at := None) (fun () -> check_for_ fs loc target iter body) in
+    vars_loop_body vl stmts;
+    stmts
+  | None -> check_for_ fs loc target iter body
+
+and check_for_ fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) =
+  let orelse = [] in
   let name, body = loop_target fs loc target body in
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
@@ -4929,6 +5166,69 @@ let rec const_expr menv (e : A.expr) : expr =
   if not (pure e) then error e.loc "a module constant must be a constant expression";
   check_expr fs e
 
+(* The Annotated extras and the metadata of the classes' dataclass fields as constants (
+   N5): a literal, an Enum member, or (an extra only) a value struct of constants; a metadata
+   value is boxed as Any, so it is a literal (an Enum member or a value struct in an Any is step
+   2). A value struct's arguments have its fields' types exactly: CPython stores 0 in a float
+   field as the int 0, which compiled code would hold as 0.0. *)
+let resolve_tags menv classes =
+  let rec value ~meta (e : A.expr) : tagv =
+    let lit (x : expr) =
+      let rec of_x (x : expr) =
+        match x.e with
+        | Int n -> TagInt n
+        | Neg { e = Int n; _ } -> TagInt (Int64.neg n)
+        | Float (f, t) -> TagFloat (f, t)
+        | Neg { e = Float (f, t); _ } -> TagFloat (-.f, if t = "" then "" else "-" ^ t)
+        | Bool b -> TagBool b
+        | Str s -> TagStr s
+        | None_ -> TagNone
+        | EnumMember (en, k) ->
+          if meta then error e.loc "an Enum member as a metadata value is not supported yet (it would be boxed as Any: reflection's step 2)";
+          TagEnum (en, k)
+        | Const k -> of_x k.kvalue
+        | Widen y -> of_x y
+        | _ -> error e.loc "%s must be a constant (a literal%s): N5" (if meta then "a metadata value" else "an Annotated extra")
+                 (if meta then "" else ", an Enum member, or a frozen value dataclass of constants") in
+      of_x x in
+    match e.desc with
+    | A.Call ({ desc = A.Name n; _ }, args, kws) when (match Hashtbl.find_opt menv.globals n with Some (GClass _) -> true | _ -> false) ->
+      let c = match Hashtbl.find menv.globals n with GClass c -> c | _ -> assert false in
+      if meta then error e.loc "a %s as a metadata value is not supported yet (it would be boxed as Any: reflection's step 2)" c.cname;
+      if not c.value then
+        error e.loc "an Annotated extra must be a constant: %s is not a frozen dataclass of value fields (N5: literals, Enum members, value structs of constants)" c.cname;
+      let params = Decl.dc_init_fields c in
+      if List.length args > List.length (List.filter (fun f -> not f.fopts.fkw_only) params) then error e.loc "too many arguments for %s" c.cname;
+      let given = List.mapi (fun i a -> ((List.nth params i).fname, a)) args
+                  @ List.map (fun (k : A.keyword) -> match k.arg with
+                      | Some a -> if not (List.exists (fun f -> f.fname = a) params) then error k.kloc "%s has no field %s in __init__" c.cname a; (a, k.value)
+                      | None -> error k.kloc "** arguments are not supported") kws in
+      let vs = List.map (fun (f : field) ->
+          let v = match List.assoc_opt f.fname given with
+            | Some a -> value ~meta a
+            | None -> (
+              match f.fdefault with
+              | Some d -> lit d
+              | None -> error e.loc "%s() is missing its field %s" c.cname f.fname) in
+          let ok = match (f.fty, v) with
+            | (TInt | TLiteral (TInt, _)), TagInt _ | TFloat, TagFloat _ | (TBool | TLiteral (TBool, _)), TagBool _ -> true
+            | TFixed (F32 | F64), TagFloat _ -> true
+            | TFixed _, TagInt _ -> true
+            | (TEnum en | TLiteral (TEnum en, _)), TagEnum (en', _) -> en == en'
+            | TClass k, TagValue (k', _) -> k == k'
+            | _ -> false in
+          if not ok then
+            error e.loc "%s's field %s is a %s: give it a constant of that type exactly (CPython keeps the value as written)" c.cname f.fname
+              (ty_name f.fty);
+          v) (dc_fields c) in
+      TagValue (c, vs)
+    | _ -> lit (const_expr menv e) in
+  List.iter (fun ((c : cls), _, _) ->
+      List.iter (fun (f : field) ->
+          let o = f.fopts in
+          if o.ftags_src <> [] && o.ftags = [] then o.ftags <- List.map (value ~meta:false) o.ftags_src;
+          if o.fmeta_src <> [] && o.fmeta = [] then o.fmeta <- List.map (fun (k, v) -> (k, value ~meta:true v)) o.fmeta_src) c.dfields) classes
+
 (* -- the whole module ------------------------------------------------------------- *)
 
 (* The names a module sees before its own definitions: the built-in exceptions, and what
@@ -4972,8 +5272,8 @@ let import_names menv modname (names : A.alias list) =
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
-        | "typing", ("Final" | "ClassVar" | "Any") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
-        | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled")
+        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled" | "reflect")
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
           error a.alias_loc "typing.%s is not supported%s" n
@@ -5192,6 +5492,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   check_bases classes;
   overrides classes;
   value_structs classes;
+  resolve_tags menv classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in
   declare_overloads menv ~const:const_expr m.body;
   let enum_funcs, class_methods = enum_functions menv ~const:const_expr mod_name enum_methods in

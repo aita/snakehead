@@ -17,7 +17,8 @@ let fault_types =
     ("AssertionError", "a failed assert is a fault");
     ("RecursionError", "recursion beyond the limit is a fault");
     ("MemoryError", "heap exhaustion is a fault");
-    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value) is a fault: check it first") ]
+    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value) is a fault: check it first");
+    ("AttributeError", "an attribute missing where it is read (by name too: getattr()) is a fault: test hasattr(obj, name) first, or give getattr() a default") ]
 
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)

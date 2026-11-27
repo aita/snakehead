@@ -264,6 +264,11 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     | _ -> C.Call (C.Id "snakehead::box", [ c ]))
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
   | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs)
+  (* reflection (step 1, runtime/include/snakehead/reflect.hpp): a typed one takes its result's
+     C++ type and the type asked for as template arguments, and that type's descriptor last *)
+  | CForm, Reflect (op, None) -> C.Call (C.Id ("snakehead::reflect::" ^ op), cargs)
+  | CForm, Reflect (op, Some t) ->
+    C.Call (C.Id (Printf.sprintf "snakehead::reflect::%s<%s, %s>" op (cty e.ty) (cty t)), cargs @ [ C.Id (type_desc t) ])
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can

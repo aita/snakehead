@@ -6,6 +6,7 @@
 module;
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <charconv>
 #include <chrono>
@@ -16,6 +17,7 @@ module;
 #include <cstdlib>
 #include <bit>
 #include <cstring>
+#include <limits>
 #include <map>
 #include <string>
 #include <string_view>
@@ -49,6 +51,7 @@ module snakehead;
 #include "../src/builtins.cpp"
 #include "../src/core.cpp"
 #include "../src/modules.cpp"
+#include "../src/reflect.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
 #include "../src/unicode_data.cpp"

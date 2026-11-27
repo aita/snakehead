@@ -29,7 +29,7 @@ let builtin_class name base =
     printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
     ordered = false; hashed = false;
-    ckind = CKPlain }
+    ckind = CKPlain; dslots = false }
 
 (* A function record, before its body is checked. *)
 let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ~fmod ~name ~fsig

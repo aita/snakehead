@@ -276,6 +276,10 @@ let module_shape (body : A.stmt list) =
               List.iter (fun (k : A.keyword) ->
                   match (k.arg, k.value.desc) with
                   | Some "default_factory", (A.Name _ | A.Lambda _) -> ()
+                  | Some "metadata", A.Dict (ks, vs) ->
+                    (* constants only (N5), checked again where the checker resolves them *)
+                    List.iter (fun (x : A.expr) -> if not (pure x) then error x.loc "a metadata value must be a constant")
+                      (List.filter_map Fun.id ks @ vs)
                   | _ -> if not (pure k.value) then error k.value.loc "a field default must be a constant") kws
             | A.AnnAssign (_, _, Some v, _) -> if not (pure v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
@@ -490,7 +494,8 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             | Some "kw_only" -> if flag () then dc_kw_only := cls :: !dc_kw_only
             (* __slots__ only keeps attributes outside the fields from being added, which the
                subset never does; there is no match statement for __match_args__ *)
-            | Some ("slots" | "match_args") -> ignore (flag ())
+            | Some "slots" -> cls.dslots <- flag ()   (* vars() of one is CPython's TypeError *)
+            | Some "match_args" -> ignore (flag ())
             | Some "init" -> if not (flag ()) then error k.kloc "@dataclass(init=False) is not supported yet: write the fields' defaults instead"
             | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
             | None -> error k.kloc "** arguments are not supported") kws
@@ -659,9 +664,9 @@ let factory_expr (v : A.expr) : A.expr =
 (* A dataclass field [f] of type [ty] with its default [d]: a constant, or field(...) with its
    options; [kw_default]: keyword-only unless field() says otherwise (kw_only=True on the
    class, or after KW_ONLY). *)
-let dc_field menv ~const ~kw_default (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
+let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
   let init = ref true and repr = ref true and compare = ref true and hash = ref None and kw = ref kw_default in
-  let factory = ref None and default = ref None in
+  let factory = ref None and default = ref None and meta = ref [] in
   let set_default (v : A.expr) =
     (match v.desc with
      | A.List _ | A.Dict _ | A.Set _ ->
@@ -685,6 +690,18 @@ let dc_field menv ~const ~kw_default (f : string) (loc : A.loc) ty ~initvar (d :
          | Some "compare" -> compare := flag ()
          | Some "kw_only" -> kw := flag ()
          | Some "hash" -> (match k.value.desc with A.Constant A.None_ -> hash := None | _ -> hash := Some (flag ()))
+         | Some "metadata" -> (
+           (* a dict literal of str keys and constant values (N5), resolved by the checker *)
+           match k.value.desc with
+           | A.Dict (ks, vs) ->
+             List.iter2 (fun (key : A.expr option) v ->
+                 match key with
+                 | Some { desc = A.Constant (A.Str n); _ } ->
+                   if List.mem_assoc n !meta then error k.value.loc "metadata key %S is given twice" n;
+                   meta := !meta @ [ (n, v) ]
+                 | Some kx -> error kx.loc "field(metadata=...) takes a dict literal whose keys are str literals"
+                 | None -> error k.value.loc "** in field(metadata=...) is not supported") ks vs
+           | _ -> error k.value.loc "field(metadata=...) takes a dict literal of constants: {'doc': '...'}")
          | Some a -> error k.kloc "field(%s=...) is not supported" a
          | None -> error k.kloc "** arguments are not supported") kws;
      if !default <> None && !factory <> None then error cl "cannot specify both default and default_factory (CPython raises ValueError)"
@@ -702,7 +719,7 @@ let dc_field menv ~const ~kw_default (f : string) (loc : A.loc) ty ~initvar (d :
   end;
   { fname = f; fty = ty; fdefault = !default; floc = loc;
     fopts = { finit = !init; frepr = !repr; fcompare = !compare; fhash = !hash; fkw_only = !kw; ffactory = !factory;
-              ffactory_x = None; finitvar = initvar } }
+              ffactory_x = None; finitvar = initvar; ftags_src = tags; ftags = []; fmeta_src = !meta; fmeta = [] } }
 
 (* A dataclass's fields as CPython collects them ([own]: those its body declares): the nearest
    dataclass above it first (a field redefined keeps its place), then the new ones; its C++
@@ -833,9 +850,12 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
         if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
         let initvar, ann = match wrapped_ann menv "InitVar" ann with Some t -> (true, t) | None -> (false, ann) in
+        (* Annotated[T, extras...]: the field is a T; its extras are its tags (R1, N5) *)
+        let tags = match annotated_parts menv ann with Some (_, xs) -> xs | None -> [] in
+        if tags <> [] && initvar then error ann.loc "an InitVar's Annotated extras are not supported";
         let ty = ann_ty menv ann in
         if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
-        own := !own @ [ dc_field menv ~const ~kw_default:(class_kw || !kw_marker) f loc ty ~initvar d ];
+        own := !own @ [ dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar d ];
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
         error s.sloc "a TypedDict has no methods"

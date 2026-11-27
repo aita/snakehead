@@ -1,20 +1,5 @@
-# error: 20:12: getattr() with a computed attribute name is not supported
-class A:
-    def __init__(self) -> None:
-        self.n = 1
-
-
-class B(A):
-    def __init__(self) -> None:
-        super().__init__()
-        self.m = 2
-
-
-class C(A):
-    def __init__(self) -> None:
-        super().__init__()
-        self.m = 3
-
-
-def f(a: A, name: str) -> int:
-    return getattr(a, name)
+# error: 5:20: hasattr() with a computed name of a str is not supported: a computed name is read on an object of a class
+"""B3: a computed name on a value that is not an object of a class (CPython answers for
+built-in values, whose attributes compiled code does not keep)."""
+def f(name: str) -> bool:
+    return hasattr("text", name)

@@ -772,13 +772,21 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   let defs = ctor_def @ (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
+  (* reflection's member table (step 1b), once the program reflects: before the
+     descriptor, which points to it *)
+  let table = Reflect_tables.class_decls c in
+  let members_arg = Reflect_tables.members_arg c in
   (C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc))
-   :: (if c.value then
+   :: table
+   @ (if c.value then
          (* a value struct's descriptor: a constant, for type() and reflection; its values carry
             no header (N10) *)
          let md = Hir.py_module_of c in
-         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Value};"
-                      head cn (exc_type_name c) md md c.cname) ]
+         let rest = match members_arg with
+           | Some t -> Printf.sprintf ", %s, 0, 0, nullptr, %s" (String.concat " | " ("0" :: Reflect_tables.desc_flags c)) t
+           | None -> "" in
+         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Value%s};"
+                      head cn (exc_type_name c) md md c.cname rest) ]
        else
          (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
          let finalize = match c.base with
@@ -788,13 +796,18 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
          (* its runtime type information: module, type id, and its ancestors (root first) as
             its display (COMPILER.md, "Runtime type information") *)
          let ancestors = List.rev (List.map desc_owner (strict_ancestors c)) in
-         let display = match ancestors with
-           | [] -> ""
-           | xs -> Printf.sprintf ", %d, snakehead::ancestors<%s>" (List.length xs) (String.concat ", " xs) in
+         let display = match (ancestors, members_arg) with
+           | [], None -> ""
+           | [], Some t -> ", 0, nullptr, " ^ t
+           | xs, t -> Printf.sprintf ", %d, snakehead::ancestors<%s>%s" (List.length xs) (String.concat ", " xs) (match t with Some t -> ", " ^ t | None -> "") in
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             faults rather than answer wrongly) *)
-         let flags = if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then "snakehead::DescFlags::host" else "0" in
+         let flags =
+           match (if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then [ "snakehead::DescFlags::host" ] else [])
+                 @ Reflect_tables.desc_flags c with
+           | [] -> "0"
+           | fs -> String.concat " | " fs in
          let md = Hir.py_module_of c in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
@@ -834,6 +847,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;
   fixed_helper := false;
+  Reflect_tables.reset ();
   union_helper := false;
   let src = source_of m in
   let ns = namespace_of m.mod_name in
@@ -965,6 +979,8 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
         (helper "union_text_" "to_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
       @ pre
     end in
+  (* reflection's string pool, which the member tables point into (N6) *)
+  let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function

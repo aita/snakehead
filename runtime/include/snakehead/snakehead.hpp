@@ -7,4 +7,5 @@
 #include "dict.hpp"
 #include "list.hpp"
 #include "modules.hpp"
+#include "reflect.hpp"
 #include "str.hpp"

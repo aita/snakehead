@@ -1,20 +1,8 @@
-# error: 20:5: setattr() with a computed attribute name is not supported
-class A:
-    def __init__(self) -> None:
-        self.n = 1
+# error: 8:13: an Any value must be narrowed before setattr() with a computed name of it
+"""4.3: the receiver of a computed setattr() has a class type statically (an Any narrowed
+to one)."""
+from typing import Any
 
 
-class B(A):
-    def __init__(self) -> None:
-        super().__init__()
-        self.m = 2
-
-
-class C(A):
-    def __init__(self) -> None:
-        super().__init__()
-        self.m = 3
-
-
-def f(a: A, name: str) -> None:
-    setattr(a, name, 3)
+def f(x: Any, name: str) -> None:
+    setattr(x, name, 3)

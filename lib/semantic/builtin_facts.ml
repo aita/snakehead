@@ -96,6 +96,11 @@ let info_of (bk : bkind) (ret : ty) : info =
      escape analysis follows the object through it, Escape.flows) *)
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm
   | AnyGet _ -> fact ~faults:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
+  (* reflection (4.5): never realtime (it counts as allocating), may fault, raises nothing;
+     every object it takes escapes (the receiver too: steps 2 and 3 run code on it) *)
+  | Reflect (op, _) ->
+    fact ~faults:true ~allocates:"reflects on an object by name, which may allocate" ~level:Heap
+      ~writes:(op = "setattr" || op = "set") ~escape:ArgsPassed CForm
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
 
 (* A runtime function or method: the facts its maker knows. *)

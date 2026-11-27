@@ -115,6 +115,7 @@ and cls = {
   mutable ordered : bool;  (** a dataclass compared with < <= > >=: needs lt_ and the others *)
   mutable hashed : bool;  (** a dataclass hashed by its fields as a key or element: needs hash_key *)
   mutable ckind : ckind;  (** a NamedTuple, a TypedDict or a Protocol: what its class syntax declares *)
+  mutable dslots : bool;  (** @dataclass(slots=True): vars() of one is CPython's TypeError *)
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -149,7 +150,23 @@ and field_opts = {
           needed ([] for list, {} for dict, a call of a class or function, a lambda's body) *)
   mutable ffactory_x : expr option;  (** that expression checked, for a field not in __init__ *)
   finitvar : bool;  (** an InitVar: a parameter of __init__ passed to __post_init__, not stored *)
+  ftags_src : Syntax.Ast.expr list;  (** the extras of its Annotated[T, ...] annotation, as written *)
+  mutable ftags : tagv list;  (** those extras as constants (N5), once the checker resolved them *)
+  fmeta_src : (string * Syntax.Ast.expr) list;  (** field(metadata={...}), as written *)
+  mutable fmeta : (string * tagv) list;  (** that metadata as constants *)
 }
+
+(* A constant reflection keeps (N5): an Annotated extra or a metadata value. A literal, an
+   Enum member, or a value struct (a frozen value dataclass) made of constants, its fields in
+   order. *)
+and tagv =
+  | TagInt of int64
+  | TagFloat of float * string
+  | TagBool of bool
+  | TagStr of string
+  | TagNone
+  | TagEnum of enum_ * int
+  | TagValue of cls * tagv list
 
 and meth = {
   mname : string;
@@ -364,6 +381,10 @@ and bkind =
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError fault where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
+  | Reflect of string * ty option
+      (** a reflective operation (step 1; COMPILER.md, Reflection): the runtime's
+          snakehead::reflect::NAME, with a type as its template argument and that type's
+          descriptor as its last argument where the result is typed (reflect.get) *)
 
 (* What a built-in is and does, for every pass after the checker. *)
 and builtin_info = {
@@ -744,7 +765,12 @@ let rec find_classvar c name =
 (* The options of a field nothing configures: an ordinary class's, a plain dataclass field's. *)
 let plain_fopts () =
   { finit = true; frepr = true; fcompare = true; fhash = None; fkw_only = false; ffactory = None; ffactory_x = None;
-    finitvar = false }
+    finitvar = false; ftags_src = []; ftags = []; fmeta_src = []; fmeta = [] }
+
+(* Whether the program reflects at all (R2 = b): any computed getattr/hasattr/setattr,
+   snakehead.reflect call, dataclasses.fields() or vars(). Then every class gets a member table.
+   Lifetime: one program (Front.load_program resets it). *)
+let program_reflects = ref false
 
 (* A dataclass's stored fields in CPython's order (its InitVars left out). *)
 let dc_fields c = List.filter (fun f -> not f.fopts.finitvar) (generic_of c).dfields

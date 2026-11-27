@@ -99,6 +99,7 @@ let analyse (body : stmt list) : body_result =
          List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
        | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
          List.iteri (fun i x -> if i > 0 then esc_e (at what e.loc) x) args
+       | Builtin { bk = Reflect _; _ } -> List.iter (esc_e (at "passed to a reflective call" e.loc)) args
        | Builtin { info = { args_escape = ArgsPassed; _ }; _ } -> List.iter (esc_e (at "passed to a built-in" e.loc)) args
        | Func { extern = Some _; name; _ } ->
          List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args

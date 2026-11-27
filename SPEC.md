@@ -77,7 +77,7 @@ snakehead/
 
 | Stage | Constructs |
 |---|---|
-| **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs; `field()` options and factories, `InitVar`, `ClassVar` constants, `KW_ONLY`, `eq`/`order`/`unsafe_hash`/`kw_only`/`slots` on the decorator, dataclass inheritance, hashing by fields, `replace()` and `astuple()`; `asdict()` only of fields of one type, `fields()` out: COMPILER.md, Classes); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
+| **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs; `field()` options and factories, `InitVar`, `ClassVar` constants, `KW_ONLY`, `eq`/`order`/`unsafe_hash`/`kw_only`/`slots` on the decorator, dataclass inheritance, hashing by fields, `replace()` and `astuple()`; `asdict()` only of fields of one type; `fields()` with reflection, 3.6); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
 | Next | `dict`, `set`, `str` methods; `enum`; `Protocol`, `NamedTuple`, `TypedDict`, `Literal`, `@overload` (3.2) |
 | Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match` (capture, wildcard, value, class, sequence and mapping patterns, `\|`, `as` and guards, narrowing as mypy does, an if chain in C++, COMPILER.md); fixed-width storage types; `*args: T` (homogeneous: a `tuple[T, ...]`), with keyword-only and positional-only parameters and `f(*xs)` |
 | Reflection (delivered in steps, 3.6) | `getattr`/`setattr`/`hasattr` with computed names (constant names are supported already: 6), `dataclasses.fields()` with `field(metadata=...)`, `typing.Annotated` extras, `vars()` iterated at once, and `snakehead.reflect` (fields, then properties, methods and construction by name). Until its step a construct is a compile-time rejection, as today |
@@ -101,7 +101,7 @@ snakehead/
 
 ### 3.6 Reflection
 
-**[Decided]** (revision 2 and the decisions N1–N10) Compiled programs get the runtime type information C# (`System.Reflection`, attributes) and Go (`reflect`, struct tags) give: fields, tags, Enum names, properties, methods and construction by name. Rule 3.1 holds for all of it: the same source runs on CPython, and compiled it gives the same answer or stops with a documented fault. The design, its examples and its size estimates are; COMPILER.md (Reflection) records what is implemented. **Step 1a is implemented** (the descriptors below); **no reflective construct is yet:** a computed name is still rejected.
+**[Decided]** (revision 2 and the decisions N1–N10) Compiled programs get the runtime type information C# (`System.Reflection`, attributes) and Go (`reflect`, struct tags) give: fields, tags, Enum names, properties, methods and construction by name. Rule 3.1 holds for all of it: the same source runs on CPython, and compiled it gives the same answer or stops with a documented fault. The design, its examples and its size estimates are; COMPILER.md (Reflection) records what is implemented. **Steps 1a and 1b are implemented:** the descriptors below, and fields by name (computed `getattr`/`hasattr`/`setattr` on fields, `snakehead.reflect`'s `fields`/`get`/`get_optional`/`set`/`tag`/`tags`, `dataclasses.fields()` with metadata, `Annotated` constants, `vars()` iterated at once). Properties, methods, construction and build options are still rejected until their step.
 
 **The parity rules.** Every reflective feature follows these.
 
@@ -117,7 +117,7 @@ snakehead/
 - a `kind`, which `isinstance(v, list)` on an `Any` and reflection read;
 - flags: `closed` (the table lists every non-dunder attribute CPython would find), `host` (a host or engine class, or one deriving from one) and `complete` (every field is assigned before `self` can be seen);
 - where the `snakehead::Object` part sits in the C++ object (after a vtable pointer, in a class with virtual functions);
-- its member table (`members`: names, kinds, and fields with their types, offsets, flags and tags).
+- its member table (`members`: names, kinds, and fields with their types, offsets, flags and tags), once the program reflects at all (R2 = b). A union field's kind is `ANY` (no `snakehead::Kind` names a union).
 
 A value struct's or an Enum's descriptor is a constant the compiler generates (N10); the values themselves still carry no header.
 

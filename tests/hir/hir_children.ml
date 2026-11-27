@@ -18,7 +18,7 @@ let cls =
     fields = []; methods = []; fields_done = true; decorators = []; doc = None; printed = false; compared = false;
     host_export = false; cmod = "m"; two_phase = false; tparams = []; targs = []; origin = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
-    ordered = false; hashed = false; ckind = CKPlain }
+    ordered = false; hashed = false; ckind = CKPlain; dslots = false }
 
 let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc; fopts = plain_fopts () }
 let signature = { params = []; ret = TNone }

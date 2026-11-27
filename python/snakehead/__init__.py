@@ -14,6 +14,8 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
   code reports as a fault) or, for `f32`, rounds to the nearest float32.
 - Wrap-around only where asked for: `wrap_i32(x)`, `wrap_u8(x)` ..., defined
   identically in compiled code.
+- Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
+  reflect`), fields by name, typed.
 - The tasks' exceptions (specification 9.4 C6): `TaskFailed`, what a waiter gets when the
   task it waits on faulted (decision D6; under CPython the original exception is its
   cause), and `TaskCancelled`, what a cancelled task and its waiters get.

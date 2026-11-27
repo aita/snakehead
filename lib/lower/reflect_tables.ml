@@ -1,0 +1,366 @@
+(* Reflection's member tables (step 1b; COMPILER.md, Reflection): one constant
+   snakehead::TypeTable per class once the program reflects at all (R2 = b), which the class's
+   descriptor points to (`members`), and the facts the runtime reads from it.
+
+   - closed: the table lists every non-dunder attribute CPython would find on an instance
+     (3.4): a generated class or dataclass whose bases are all closed, not an exception, a
+     NamedTuple, a generic class or one deriving from a host class.
+   - maybe_unset (4.4): a field an instance may lack when reflection reads it. The checker
+     already makes __init__ assign every new field at its top level before `self` is used
+     (Decl.init_shape), so a field may be unset only when it is assigned after
+     super().__init__() and the base's construction lets `self` be seen (a method called on
+     it, `self` passed on, a dataclass's __post_init__), or after a `return`.
+   - complete: no field of the class or of a class above it is maybe_unset.
+   - the vars() order: the order __init__ first assigns the fields (a base's at its
+     super().__init__()), as CPython's __dict__ has them.
+
+   Every table lists its own class's members (fields, InitVars, ClassVars, methods; dunder
+   names are left out, since every reflective operation faults on one: R12); lookup walks the
+   bases. Names, str tags and metadata keys are offsets into the module's string pool (N6).
+   Field offsets are from the object's snakehead::Object part, so they hold in every subclass. *)
+
+open Hir
+open Cnames
+module C = Cppgen.Cpp
+
+(* -- the module's string pool ------------------------------------------------------ *)
+
+let pool = Buffer.create 256
+let pool_index : (string, int) Hashtbl.t = Hashtbl.create 32
+
+(* Whether the module being lowered wrote a table (its pool is then emitted). *)
+let used = ref false
+
+let reset () =
+  Buffer.clear pool;
+  Hashtbl.reset pool_index;
+  used := false
+
+(* The offset of [s] in the pool (NUL-terminated, so a name reads as a C string). *)
+let intern s =
+  match Hashtbl.find_opt pool_index s with
+  | Some k -> k
+  | None ->
+    let k = Buffer.length pool in
+    Buffer.add_string pool s;
+    Buffer.add_char pool '\000';
+    Hashtbl.replace pool_index s k;
+    k
+
+let pool_name = "reflect_pool_"
+
+(* The pool's definition, before the module's classes. *)
+let pool_decls () =
+  if not !used then []
+  else [ C.DText "// reflection's string pool: the names in this module's member tables (N6)";
+         C.DText (Printf.sprintf "inline constexpr char %s[] = %s;" pool_name (c_string (Buffer.contents pool))) ]
+
+(* -- the analysis ----------------------------------------------------------------- *)
+
+let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__"
+
+(* A private name as CPython stores it: `__x` declared in class C is `_C__x` (name mangling). *)
+let mangle (owner : cls) n =
+  if String.length n > 2 && String.sub n 0 2 = "__" && not (is_dunder n) then begin
+    let k = ref 0 in
+    while !k < String.length owner.cname && owner.cname.[!k] = '_' do incr k done;
+    let stripped = String.sub owner.cname !k (String.length owner.cname - !k) in
+    if stripped = "" then n else "_" ^ stripped ^ n
+  end else n
+
+(* The classes whose objects carry their descriptor and get a table. *)
+let has_table (c : cls) =
+  (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
+  && (match c.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false)
+
+(* 3.4: the table lists every non-dunder attribute CPython would find. *)
+let rec closed (c : cls) =
+  has_table c && c.ckind = CKPlain && match c.base with None -> true | Some b -> closed b
+
+let own_init (c : cls) = List.find_opt (fun m -> m.mname = "__init__") c.methods
+
+(* The base's __init__ called from [c]'s: super().__init__(...) as the C++ base initialiser, or
+   as a call of init_ on self (two phases). *)
+let is_base_init (s : stmt) =
+  match s.s with
+  | BaseInit _ -> true
+  | ExprStmt { e = Call (Method { mname = "__init__"; _ }, { e = Self; _ } :: _, _); _ } -> true
+  | _ -> false
+
+(* Whether expression [x] lets `self` be seen: anything but reading or writing a field of it. *)
+let rec sees_self (x : expr) =
+  match x.e with
+  | Self -> true
+  | Field ({ e = Self; _ }, _, _) -> false
+  | Closure f -> f.captures_self <> None
+  | Comp (b, _) -> List.exists stmt_sees_self b
+  | _ -> List.exists sees_self (children x)
+
+and stmt_sees_self (s : stmt) =
+  (match s.s with
+   | SetField ({ e = Self; _ }, _, _, v) | AugField ({ e = Self; _ }, _, _, _, v) -> sees_self v
+   | BaseInit (_, xs, _) -> List.exists sees_self xs
+   | ExprStmt { e = Call (Method { mname = "__init__"; _ }, { e = Self; _ } :: xs, _); _ } -> List.exists sees_self xs
+   | _ -> List.exists sees_self (stmt_exprs s))
+  || List.exists (List.exists stmt_sees_self) (sub_blocks s)
+
+(* Whether making an object of [c] lets `self` be seen before it returns. *)
+let rec construction_sees_self (c : cls) =
+  match own_init c with
+  | Some m -> List.exists stmt_sees_self m.mbody || (match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | _ -> false)
+  | None when c.dataclass -> find_method c "__post_init__" <> None
+  | None -> (match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b when b.chost <> None -> true | _ -> false)
+
+let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) || List.exists (List.exists has_return) (stmt_blocks s)
+
+(* The fields of [c]'s own that an instance may lack when reflection reads them (4.4). *)
+let maybe_unset (c : cls) =
+  match own_init c with
+  | None -> []
+  | Some m ->
+    let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in
+    let after_super = ref false and returned = ref false and unset = ref [] and seen = ref [] in
+    List.iter (fun (s : stmt) ->
+        (match s.s with
+         | SetField ({ e = Self; _ }, _, f, _) when not (List.mem f.fname !seen) ->
+           seen := f.fname :: !seen;
+           if (!after_super && base_sees) || !returned then unset := f.fname :: !unset
+         | _ -> ());
+        if is_base_init s then after_super := true;
+        if has_return s then returned := true) m.mbody;
+    List.filter (fun (f : field) -> List.mem f.fname !unset) c.fields
+
+let rec complete (c : cls) =
+  maybe_unset c = [] && match c.base with Some b when has_table b -> complete b | _ -> true
+
+(* The class whose C++ struct holds field [f] of [c] (a redefined dataclass field stays its
+   base's member). *)
+let rec owner_of (c : cls) name =
+  if List.exists (fun (f : field) -> f.fname = name) c.fields then Some c
+  else match c.base with Some b when has_table b -> owner_of b name | _ -> None
+
+(* The fields in the order CPython's __dict__ holds them: as __init__ first assigns them. *)
+let rec vars_order (c : cls) : string list =
+  let add acc n = if List.mem n acc then acc else acc @ [ n ] in
+  match own_init c with
+  | Some m ->
+    List.fold_left (fun acc (s : stmt) ->
+        match s.s with
+        | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
+        | _ when is_base_init s -> (match c.base with Some b -> List.fold_left add acc (vars_order b) | None -> acc)
+        | _ -> acc) [] m.mbody
+  | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)
+  | None -> (match c.base with Some b when has_table b -> vars_order b | _ -> [])
+
+(* -- the C++ ---------------------------------------------------------------------- *)
+
+let fixed_code = function I8 -> 0 | I16 -> 1 | I32 -> 2 | I64 -> 3 | U8 -> 4 | U16 -> 5 | U32 -> 6 | U64 -> 7 | F32 -> 8 | F64 -> 9
+
+(* FieldType's flags: a list[Any] or dict[str, Any] (its elements are boxes); a Literal (stored
+   as its type, but a store must be one of its values); opaque (listed, but its value is read
+   from step 2 on). *)
+let ft_any_elems = 1 and ft_literal = 2 and ft_opaque = 4
+
+let kind_of_name = function
+  | "None" -> "None" | k -> k
+
+(* A field type: its kind, width, whether it may be None, its class or Enum, its flags. *)
+let rec field_type (t : ty) : string * int * bool * string * int =
+  match t with
+  | TNone -> ("None", 0, false, "nullptr", 0)
+  | TBool -> ("Bool", 0, false, "nullptr", 0)
+  | TInt -> ("Int", 0, false, "nullptr", 0)
+  | TFloat -> ("Float", 0, false, "nullptr", 0)
+  | TStr -> ("Str", 0, false, "nullptr", 0)
+  | TFixed k -> ("Fixed", fixed_code k, false, "nullptr", 0)
+  | TEnum en -> ("Enum", (if is_flag en then 8 else 4), false, "&" ^ enum_desc en, 0)
+  | TLiteral (b, _) -> let k, w, o, c, f = field_type b in (k, w, o, c, f lor ft_literal)
+  | TClass c when c.value -> ("Value", 0, false, "&" ^ cls_cpp c ^ "::descriptor", ft_opaque)
+  | TClass c when is_typeddict c -> ("Dict", 0, false, "nullptr", ft_opaque)
+  | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
+    ("Class", 0, false, "nullptr", ft_opaque)
+  | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
+  | TOptional t -> let k, w, _, c, f = field_type t in (k, w, true, c, f)
+  | TList TAny -> ("List", 0, false, "nullptr", ft_any_elems)
+  | TList _ -> ("List", 0, false, "nullptr", ft_opaque)
+  | TDict (TStr, TAny) -> ("Dict", 0, false, "nullptr", ft_any_elems)
+  | TDict _ -> ("Dict", 0, false, "nullptr", ft_opaque)
+  | TSet _ | TFrozenSet _ -> ("Set", 0, false, "nullptr", ft_opaque)
+  | TTuple _ | TTupleOf _ -> ("Tuple", 0, false, "nullptr", ft_opaque)
+  | TFunc _ -> ("Function", 0, false, "nullptr", ft_opaque)
+  | TType _ -> ("Type", 0, false, "nullptr", ft_opaque)
+  | TAny -> ("Any", 0, false, "nullptr", 0)
+  | TUnion ts when List.mem TNone ts && List.length ts = 2 ->
+    (* T | None of a value type: a std::variant, read from step 2 on *)
+    let k, w, _, c, _ = field_type (List.find (fun t -> t <> TNone) ts) in
+    (k, w, true, c, ft_opaque)
+  | _ -> ("Any", 0, false, "nullptr", ft_opaque)   (* other unions *)
+
+let field_type_text t =
+  let k, w, o, c, f = field_type t in
+  Printf.sprintf "{snakehead::Kind::%s, %d, %s, %d, %s, nullptr}" (kind_of_name k) w (if o then "true" else "false") f c
+
+(* MemberFlags (runtime/include/snakehead/reflect.hpp) *)
+let mf_annotated = 1 and mf_init = 2 and mf_repr = 4 and mf_compare = 8 and mf_hash = 16 and mf_kw_only = 32
+and mf_frozen = 64 and mf_maybe_unset = 128 and mf_hash_none = 1024
+
+(* TypeTable's flags *)
+let tt_vars_ordered = 1 and tt_slots = 2 and tt_dataclass = 4
+
+(* A constant's C++ initialiser, as a value struct's field holds it. *)
+let rec tag_cpp (v : tagv) =
+  match v with
+  | TagInt n -> int_literal n
+  | TagFloat (f, s) -> float_literal f s
+  | TagBool b -> if b then "true" else "false"
+  | TagStr _ | TagNone -> "{}"
+  | TagEnum (en, k) -> enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members k))
+  | TagValue (c, vs) -> cls_cpp c ^ "{" ^ String.concat ", " (List.map tag_cpp vs) ^ "}"
+
+(* A tag or a metadata value as a snakehead::Tag: its type's descriptor, then its value (an int, a
+   float, the pool's text, or a value struct's constant [value_name]). *)
+let tag_text ~value_name (v : tagv) =
+  let tag d i f p len = Printf.sprintf "{%s, %s, %s, %s, %d}" d i f p len in
+  match v with
+  | TagInt n -> tag "&snakehead::int_type" (int_literal n) "0.0" "nullptr" 0
+  | TagFloat (f, s) -> tag "&snakehead::float_type" "0" (float_literal f s) "nullptr" 0
+  | TagBool b -> tag "&snakehead::bool_type" (if b then "1" else "0") "0.0" "nullptr" 0
+  | TagStr s -> tag "&snakehead::StrObject::descriptor" "0" "0.0" (Printf.sprintf "%s + %d" pool_name (intern s)) (String.length s)
+  | TagNone -> tag "&snakehead::none_type" "0" "0.0" "nullptr" 0
+  | TagEnum (en, k) ->
+    let value = if is_flag en then (match snd (List.nth en.members k) with EInt n -> n | EStr _ -> 0L) else Int64.of_int k in
+    tag ("&" ^ enum_desc en) (int_literal value) "0.0" "nullptr" 0
+  | TagValue (c, _) -> tag ("&" ^ cls_cpp c ^ "::descriptor") "0" "0.0" ("&" ^ value_name) 0
+
+(* The depth of [c] in its subclasses' displays. *)
+let depth (c : cls) = List.length (strict_ancestors c)
+
+type member = { mname_ : string; mkind : string; mflags : int; mtype : ty option; moffset : string; mtags : tagv list;
+                mmeta : (string * tagv) list; mvalue : string }
+
+(* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
+   its InitVars), its ClassVars, its methods. *)
+let members (c : cls) =
+  let cn = cls_cpp c in
+  let unset = maybe_unset c in
+  let offset owner (f : field) =
+    let on = cls_cpp owner in
+    Printf.sprintf "static_cast<std::uint32_t>(offsetof(%s, %s) - snakehead::object_offset_of<%s>)" on (Semantic.Names.cpp f.fname) on in
+  let base_dfields = match c.base with Some b -> (generic_of b).dfields | None -> [] in
+  let field_member (f : field) =
+    let annotated = c.dataclass && List.exists (fun (g : field) -> g.fname = f.fname) c.dfields in
+    let o = f.fopts in
+    let flags =
+      (if annotated then mf_annotated else 0)
+      lor (if o.finit then mf_init else 0) lor (if o.frepr then mf_repr else 0) lor (if o.fcompare then mf_compare else 0)
+      lor (if o.fhash = Some true then mf_hash else 0) lor (if o.fhash = None then mf_hash_none else 0)
+      lor (if o.fkw_only then mf_kw_only else 0) lor (if c.frozen then mf_frozen else 0)
+      lor (if List.memq f unset then mf_maybe_unset else 0) in
+    let owner = Option.value (owner_of c f.fname) ~default:c in
+    { mname_ = mangle c f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
+      mvalue = "nullptr" } in
+  let own_fields =
+    if c.dataclass then
+      (* in the dataclass's order: new fields and redefinitions, then InitVars of its own *)
+      List.filter_map (fun (f : field) ->
+          let inherited = List.exists (fun (g : field) -> g.fname = f.fname && g == f) base_dfields in
+          if inherited then None
+          else if f.fopts.finitvar then
+            Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = 0; mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
+                   mvalue = "nullptr" }
+          else Some (field_member f)) c.dfields
+      @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
+    else List.map field_member c.fields in
+  let classvars = List.map (fun (k : const) ->
+      { mname_ = mangle c k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
+        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname }) c.classvars in
+  let methods = List.filter_map (fun m ->
+      if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
+      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr" })
+      c.methods in
+  List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
+
+(* The C++ name of [c]'s table, which its descriptor's `members` points to. *)
+let table_name (c : cls) = Semantic.Names.cpp c.cname ^ "_table_"
+
+(* [c]'s table: its pieces, then the table, as constants after its struct. *)
+let class_decls (c : cls) : C.decl list =
+  if not (!program_reflects && has_table c) then []
+  else begin
+    used := true;
+    need "cstddef";
+    need "cstdint";
+    let p = Semantic.Names.cpp c.cname in
+    let ms = members c in
+    let arr ty name items =
+      if items = [] then ("nullptr", [])
+      else (name, [ C.DText (Printf.sprintf "inline constexpr %s %s[] = {%s};" ty name (String.concat ", " items)) ]) in
+    (* value struct constants among the tags *)
+    let values = ref [] in
+    let value_name (v : tagv) =
+      let n = Printf.sprintf "%s_tag%d_" p (List.length !values) in
+      values := !values @ [ (n, v) ];
+      n in
+    let tags = ref [] and metas = ref [] in
+    let ms_idx = List.map (fun m ->
+        let first_tag = List.length !tags in
+        List.iter (fun v ->
+            let vn = match v with TagValue _ -> value_name v | _ -> "" in
+            tags := !tags @ [ tag_text ~value_name:vn v ]) m.mtags;
+        let first_meta = List.length !metas in
+        List.iter (fun (k, v) -> metas := !metas @ [ Printf.sprintf "{%d, %s}" (intern k) (tag_text ~value_name:"" v) ]) m.mmeta;
+        (m, first_tag, first_meta)) ms in
+    let types_name = p ^ "_types_" in
+    let typed = List.filter (fun m -> m.mtype <> None) ms in
+    let type_index m = let rec go i = function [] -> -1 | x :: r -> if x == m then i else go (i + 1) r in go 0 typed in
+    let types, types_decl = arr "snakehead::FieldType" types_name (List.map (fun m -> field_type_text (Option.get m.mtype)) typed) in
+    let tags_n, tags_decl = arr "snakehead::Tag" (p ^ "_tags_") !tags in
+    let meta_n, meta_decl = arr "snakehead::Meta" (p ^ "_meta_") !metas in
+    let member_text (m, ft, fm) =
+      Printf.sprintf "{%d, snakehead::MemberKind::%s, %d, %s, %s, %d, %d, %d, %d, %s}" (intern m.mname_) m.mkind m.mflags
+        (match m.mtype with Some _ -> Printf.sprintf "&%s[%d]" types (type_index m) | None -> "nullptr")
+        m.moffset ft (List.length m.mtags) fm (List.length m.mmeta) m.mvalue in
+    let members_n, members_decl = arr "snakehead::Member" (p ^ "_members_") (List.map member_text ms_idx) in
+    let sorted = List.sort (fun (_, a) (_, b) -> compare a.mname_ b.mname_) (List.mapi (fun i m -> (i, m)) ms) in
+    let by_name_n, by_name_decl = arr "std::uint16_t" (p ^ "_by_name_") (List.map (fun (i, _) -> string_of_int i) sorted) in
+    (* the fields() and vars() orders, as (depth, index) in the classes' own tables *)
+    let ref_of name =
+      let rec find (k : cls) =
+        match List.find_index (fun m -> m.mname_ = mangle k name && m.mkind = "Field") (members k) with
+        | Some i -> Some (depth k, i)
+        | None -> (match k.base with Some b when has_table b -> find b | _ -> None) in
+      find c in
+    let refs names = List.filter_map (fun n -> Option.map (fun (d, i) -> Printf.sprintf "{%d, %d}" d i) (ref_of n)) names in
+    let annotated = if List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) then List.map (fun (f : field) -> f.fname) (dc_fields (Option.get (List.find_opt (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c)))) else [] in
+    let fields_n, fields_decl = arr "snakehead::MemberRef" (p ^ "_fields_") (refs annotated) in
+    let order = vars_order c in
+    let rec all_fields (k : cls) = (match k.base with Some b when has_table b -> all_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
+    let ordered = List.sort compare order = List.sort compare (all_fields c) && List.length (refs order) = List.length order in
+    let vars_n, vars_decl = arr "snakehead::MemberRef" (p ^ "_vars_") (if ordered then refs order else []) in
+    let is_dc = List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) in
+    let rec slots (k : cls) = k.dslots || (match k.base with Some b -> slots b | None -> false) in
+    let tflags = (if ordered then tt_vars_ordered else 0) lor (if slots c then tt_slots else 0) lor (if is_dc then tt_dataclass else 0) in
+    let value_decls = List.map (fun (n, v) ->
+        let ty = match v with TagValue (k, _) -> cls_cpp k | _ -> assert false in
+        C.DText (Printf.sprintf "inline constexpr %s %s = %s;" ty n (tag_cpp v))) !values in
+    [ C.DText (Printf.sprintf "// %s's member table (step 1)" c.cname);
+      C.DText "#if defined(__GNUC__) || defined(__clang__)";
+      C.DText "#pragma GCC diagnostic push";
+      C.DText "#pragma GCC diagnostic ignored \"-Winvalid-offsetof\"";
+      C.DText "#endif" ]
+    @ value_decls @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
+    @ [ C.DText (Printf.sprintf "inline constexpr snakehead::TypeTable %s{%s, %s, %s, %d, %s, %s, %s, %d, %s, %d, %d};" (table_name c) pool_name
+                   members_n by_name_n (List.length ms) tags_n meta_n fields_n (List.length (refs annotated)) vars_n
+                   (if ordered then List.length order else 0) tflags);
+        C.DText "#if defined(__GNUC__) || defined(__clang__)";
+        C.DText "#pragma GCC diagnostic pop";
+        C.DText "#endif" ]
+  end
+
+(* The descriptor's flags reflection computes, and its `members` argument (", &Drone_table_"
+   after the display, or nothing when the class has no table). *)
+let desc_flags (c : cls) =
+  if not (!program_reflects && has_table c) then []
+  else (if closed c then [ "snakehead::DescFlags::closed" ] else []) @ (if complete c then [ "snakehead::DescFlags::complete" ] else [])
+
+let members_arg (c : cls) = if !program_reflects && has_table c then Some ("&" ^ table_name c) else None

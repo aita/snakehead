@@ -1,12 +1,13 @@
-# error: 12:15: dataclasses.fields() is not supported
-from dataclasses import dataclass, fields
+# error: 13:23: fields() of Plain, which is not a dataclass: CPython raises TypeError
+"""dataclasses.fields() of a class that is no dataclass, with none above or below it: CPython's
+TypeError always."""
+from dataclasses import fields
 
 
-@dataclass
-class P:
-    x: int
+class Plain:
+    def __init__(self) -> None:
+        self.n = 1
 
 
-def main() -> None:
-    p = P(1)
-    print(len(fields(p)))
+def count(p: Plain) -> int:
+    return len(fields(p))

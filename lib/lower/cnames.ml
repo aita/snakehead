@@ -55,7 +55,10 @@ let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "s
 
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
-let enum_cpp (en : enum_) = qualify en.emod (Semantic.Names.cpp en.ename)
+(* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
+let enum_cpp (en : enum_) =
+  if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
+  else qualify en.emod (Semantic.Names.cpp en.ename)
 let func_cpp (f : func) = qualify f.fmod (Semantic.Names.cpp f.name)
 
 (* -- C++ types -------------------------------------------------------------------- *)
@@ -133,7 +136,9 @@ let narrowed_class vty ty =
   | _ -> None
 
 (* The C++ name of an Enum's descriptor, a constant next to it (Enum_cpp): Color_type_. *)
-let enum_desc (en : enum_) = qualify en.emod (Semantic.Names.cpp en.ename ^ "_type_")
+let enum_desc (en : enum_) =
+  if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename ^ "_type_"
+  else qualify en.emod (Semantic.Names.cpp en.ename ^ "_type_")
 
 (* The descriptor of a type (type(x) and a class named as a value): a heap class's own; the
    runtime's for the built-in types; the constant the compiler generates for a value struct

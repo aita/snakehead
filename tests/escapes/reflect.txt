@@ -1,0 +1,9 @@
+reflect.py:22:10 Item: heap (it escapes: passed to a reflective call at line 23)
+reflect.py:30:10 Item: heap (it escapes: passed to a reflective call at line 31)
+reflect.py:35:9 Box: heap (it escapes: passed to a reflective call at line 36)
+reflect.py:36:22 Item: heap (it escapes: passed to a reflective call at line 36)
+reflect.py:41:10 Item: heap (it escapes: passed to a reflective call at line 42)
+reflect.py:46:10 Item: heap (it escapes: passed to a reflective call at line 48)
+reflect.py:54:9 Box: heap (it escapes: passed to a reflective call at line 55)
+reflect.py:55:22 Item: heap (it escapes: passed to a reflective call at line 55)
+reflect.py:60:10 Item: frame

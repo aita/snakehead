@@ -220,6 +220,18 @@ let bare_generics =
    with the Protocols it checks conformance to. *)
 let satisfies_hook : (ty -> tbound -> bool) ref = ref (fun _ _ -> true)
 
+(* Annotated[T, x, ...]: T and the extras (a dataclass field's are its tags). *)
+let annotated_parts menv (e : A.expr) =
+  match e.desc with
+  | A.Subscript ({ desc = A.Name "Annotated"; _ }, args) when Hashtbl.find_opt menv.globals "Annotated" = Some (GTyping "Annotated") -> (
+    match args.desc with
+    | A.Tuple (t :: (_ :: _ as xs)) -> Some (t, xs)
+    | _ -> error e.loc "Annotated takes a type and at least one extra: Annotated[float, Range(0.0, 1.0)]")
+  | _ -> None
+
+(* Whether [n] names snakehead.reflect (`from snakehead import reflect`). *)
+let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "reflect")
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -304,6 +316,11 @@ let rec ann_ty menv (e : A.expr) : ty =
     require_hashable ~decl:true `Elt t.loc et;
     TFrozenSet et
   | A.Subscript ({ desc = A.Name "dict"; _ }, _) -> error e.loc "write dict[K, V] or set[T]"
+  | A.Subscript ({ desc = A.Name "Annotated"; _ }, _) when annotated_parts menv e <> None ->
+    ann_ty menv (fst (Option.get (annotated_parts menv e)))
+  | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
+  | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
+  | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }

@@ -50,6 +50,9 @@ PROGRAMS = [
     # coroutines as tasks against a mock of the core's scheduler, while the collector runs
     # (tests/hosts/tasks)
     ("tasks", "tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py", []),
+    # reflective writes moving objects between fields while the collector marks, in its test mode
+    # (tests/hosts/reflect_gc: step 1b)
+    ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

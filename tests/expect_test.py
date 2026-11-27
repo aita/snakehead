@@ -1,16 +1,23 @@
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with snakehead (its directory's
-snakehead.build), it must exit unsuccessfully with TEXT in its stderr. A second line
-`# expect-not: TEXT` names text its stderr must not hold.
+snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
 
-    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules]
+- `# expect-not: TEXT`: text its stderr must not hold;
+- `# expect-line: N`: the fault is reported at line N of the program (P6: a reflective
+  operation's fault names the Python line of its call, not a line in the runtime);
+- `# expect-cpython: EXCEPTION`: CPython, running the same file, stops with that exception at the
+  same line (P3: snakehead.reflect raises what compiled code faults with). Run with every
+  CPython the oracle uses (--python, more than once).
+
+    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
 
 --no-modules builds them in the header form (snakehead build --no-modules); a program whose host API
 is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
 builds only the header form, so it is tested as with --no-modules.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -19,21 +26,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def header(lines: list[str], key: str) -> str | None:
+    """The value of a `# KEY: value` line among the file's leading comment lines."""
+    for line in lines:
+        if not line.startswith("#"):
+            break
+        m = re.match(rf"# {re.escape(key)}: (.*)", line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def reported_line(stderr: str, name: str) -> int | None:
+    """The line of the innermost traceback frame in file [name]."""
+    found = re.findall(rf'File "[^"]*{re.escape(name)}", line (\d+)', stderr)
+    return int(found[-1]) if found else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
     args = ap.parse_args()
+    pythons = args.python or [sys.executable]
     form = ["--no-modules"] if args.no_modules else []
     failed = 0
     skipped = 0
+    cpython_checks = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "python"), env.get("PYTHONPATH", "")])
     for f in files:
         lines = f.read_text(encoding="utf-8").splitlines()
-        m = re.match(r"# expect: (.*)", lines[0])
-        m_not = re.match(r"# expect-not: (.*)", lines[1]) if len(lines) > 1 else None
-        if not m:
+        expected = header(lines, "expect")
+        expected_not = header(lines, "expect-not")
+        line = header(lines, "expect-line")
+        cpython = header(lines, "expect-cpython")
+        if expected is None:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
             continue
@@ -50,11 +81,32 @@ def main() -> int:
         exe = b.stdout.strip().splitlines()[-1]
         cmd = ["node", exe] if exe.endswith(".js") else [exe]
         r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode == 0 or m.group(1) not in r.stderr:
-            print(f"FAIL {f.name}: expected a failure with {m.group(1)!r}\n  got exit {r.returncode}: {r.stderr.strip()[-400:]}")
+        if r.returncode == 0 or expected not in r.stderr:
+            print(f"FAIL {f.name}: expected a failure with {expected!r}\n  got exit {r.returncode}: {r.stderr.strip()[-400:]}")
             failed += 1
+            continue
+        if expected_not is not None and expected_not in r.stderr:
+            print(f"FAIL {f.name}: its stderr holds {expected_not!r}\n  {r.stderr.strip()[-400:]}")
+            failed += 1
+            continue
+        at = reported_line(r.stderr, f.name)
+        if line is not None and at != int(line):
+            print(f"FAIL {f.name}: reported at line {at}, expected line {line}\n  {r.stderr.strip()[-400:]}")
+            failed += 1
+            continue
+        if cpython is not None:
+            for py in pythons:
+                c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
+                last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
+                c_at = reported_line(c.stderr, f.name)
+                if c.returncode == 0 or not re.match(rf"({re.escape(cpython)}|\w+\.{re.escape(cpython)})\b", last) or c_at != at:
+                    print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython} at line {at}\n"
+                          f"  got exit {c.returncode} at line {c_at}: {last[-300:]}")
+                    failed += 1
+                    break
+                cpython_checks += 1
     note = f" ({skipped} skipped: host APIs that are C++ modules)" if skipped else ""
-    print(f"{len(files) - skipped - failed} of {len(files) - skipped} expected stops{note}")
+    print(f"{len(files) - skipped - failed} of {len(files) - skipped} expected stops{note}; {cpython_checks} CPython stops alike")
     return 1 if failed else 0
 
 
