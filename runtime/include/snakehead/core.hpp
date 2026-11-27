@@ -939,10 +939,19 @@ struct NoneType {
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}
+// The held alternative, by index rather than std::visit with a lambda: clang 18 with
+// libstdc++ 13 (Ubuntu 24.04) crashes in its ASTReader, generating std::__do_visit, compiling
+// a module that instantiates trace() of a variant the modules it imports instantiate too, as
+// a generic class's Optional field does (tests/cases/std_itertools.py: itertools.compress's `s`).
+template <class... Ts, std::size_t... I>
+void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
+{
+    ((v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+}
 template <class... Ts>
 void trace(Tracer& t, const std::variant<Ts...>& v)
 {
-    std::visit([&](const auto& x) { trace(t, x); }, v);
+    trace_alternatives(t, v, std::index_sequence_for<Ts...>{});
 }
 template <class... Ts>
 void trace(Tracer& t, const std::tuple<Ts...>& v)

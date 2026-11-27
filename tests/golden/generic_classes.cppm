@@ -55,7 +55,7 @@ struct Box : snakehead::Object {
     // L24: def pair_with[U](self, other: U) -> tuple[T, U]:
     template <class U> std::pair<T, U> pair_with(U other) { return {item, other}; }
 
-    // L27: def copy(self) -> Box[T]:
+    // L27: def copy(self) -> "Box[T]":
     Box<T>* copy() { return snakehead::init(snakehead::make<Box<T>>(), item); }
 
     void trace_fields(snakehead::Tracer& t) const

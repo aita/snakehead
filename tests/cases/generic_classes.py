@@ -24,7 +24,7 @@ class Box[T]:
     def pair_with[U](self, other: U) -> tuple[T, U]:
         return (self.item, other)
 
-    def copy(self) -> Box[T]:
+    def copy(self) -> "Box[T]":
         return Box(self.item)
 
 

@@ -168,13 +168,13 @@ snakehead::str lambda_closure_82_43::operator()()
     return self_->label + " clicked " + snakehead::to_str(self_->clicks);
 }
 
-// L94: def scaler(self) -> Callable[[float], Vec]:
+// L94: def scaler(self) -> "Callable[[float], Vec]":
 snakehead::fn<Vec(double)> Vec::scaler() const
 {
     return lambda_closure_95_15{*this};
 }
 
-// L97: def dot(self, other: Vec) -> float:
+// L97: def dot(self, other: "Vec") -> float:
 double Vec::dot(const Vec& other) const
 {
     return x * other.x + y * other.y;

@@ -5,7 +5,7 @@ file generators_mutual.cppm generators_mutual.py
 50 25 def __init__(self, name: str, groups: list[Group]) -> None:
 52 26 self.name = name
 53 27 self.groups = groups
-69 19 def __init__(self, name: str, items: list[Item]) -> None:
+69 19 def __init__(self, name: str, items: "list[Item]") -> None:
 71 20 self.name = name
 72 21 self.items = items
 80 13 def pong(n: int) -> Iterator[int]:

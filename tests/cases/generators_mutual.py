@@ -16,7 +16,7 @@ def pong(n: int) -> Iterator[int]:
 
 
 class Group:
-    def __init__(self, name: str, items: list[Item]) -> None:
+    def __init__(self, name: str, items: "list[Item]") -> None:
         self.name = name
         self.items = items
 

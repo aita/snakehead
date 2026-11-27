@@ -1,0 +1,836 @@
+"""Inference recovers the hints it was given (COMPILER.md, "Inference"): every program of
+tests/cases and corpus, with its hints taken out, must get them back.
+
+strip(P, units) is P with the hints of some units taken out, as a text edit that keeps comments
+and line numbers (`ast` finds the spans; a span over several lines leaves backslash
+continuations). A unit is a function or method (its parameter and return annotations and its
+type parameters) or a local or field written inside a function (`x: T = v`, `self.x: T = v`)
+whose value is a partial type (None, [], {}, list(), dict(), set()): what inference fills.
+Kept: module and class level annotations (globals, dataclass and Protocol fields), the methods
+of a Protocol, overloaded functions (their implementation's hints are the overloads' union), and
+a local whose value gives its type (`x: float = 0` would be a widening, not an inference).
+
+For each program P whose original passes `snakehead check`:
+
+1. `snakehead check --show-inferred strip(P, all units)` must pass and print every hint taken out,
+   each equal to the written one (up to `Optional`/`Union` spelling and union order).
+2. Where the hints came back textually equal, `snakehead cpp` writes the same C++ for P and the
+   stripped P, comments and place-named temporaries aside (as tests/infer_test.py checks).
+   Where they came back equivalent but spelled otherwise (type parameters where the original
+   was concrete, `Iterator[Y]` for `Generator[Y, None, None]`), the stripped P, built with --cc
+   and run, must print what CPython prints for P. Type parameters renamed only are accepted.
+3. If the whole program does not check without its hints, each unit is tried alone (the others
+   keep their hints), so that a gap is named by the function or local inference cannot fill;
+   the program itself is the gap only when every unit passes alone.
+
+What inference cannot recover yet is listed in KNOWN_GAPS with its reason, keyed by the
+program's path (it fails only as a whole) or path::UNIT, UNIT a function or method's qualified
+name (it does not check without its hints, or some come back otherwise) or QUAL:target (a local
+or field). A new gap fails the test; a listed gap that no longer occurs is reported, so that the
+list can shrink. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
+reason), to start an edit of the list from.
+
+    python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [FILE ...]
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from corpus_test import PROGRAMS as CORPUS_PROGRAMS
+from corpus_test import PY_ENV
+from infer_test import code_lines
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# why inference cannot recover a hint yet ("by design": what inference writes on purpose)
+BY_DESIGN_ANY = "by design: Any is never inferred, only written (SPEC.md 3.1)"
+BY_DESIGN_LITERAL = "by design: a Literal hint is narrower than the type inference gives the values passed"
+BY_DESIGN_ENUM = "by design: an enum member passed where int/str is written (IntEnum/StrEnum): inference writes the enum"
+BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference writes the class the calls pass"
+BY_DESIGN_ONE_INSTANCE = "by design: a generic hint whose function is called with one instance; inference writes that instance's concrete types"
+BY_DESIGN_ABSTRACT = "by design: an abstract method's body (`...`, raise) gives no types; its hints declare what the overrides implement"
+STORED_AS_ANY = "an unannotated parameter stored where Any is written: the type parameter inference writes for it cannot be stored as Any yet"
+WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they are never called directly, so never inferred (D7)"
+GENERATOR_KINDS = "generators: send() values, return values, throw()/close() and yield from need a written Generator[Y, S, R] or Iterator[Y]"
+POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None, its InitVar parameters)"
+VARARGS = "*args and **kwargs parameters are not inferred"
+RECURSION = "a recursive function whose every return is a recursive call"
+LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
+GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
+PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
+FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
+FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
+NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
+MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet known"
+NARROWED_UNIONS = "a union, Optional or object hint the body narrows (isinstance, `is None`, match): inference writes the type the calls give, not the union"
+PARTIAL_TYPES = "a partial local or field (None, an empty container) that no later use settles as the hint did"
+PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bound or constraints (heapq, bisect, functools.reduce): the bound is checked while the element type is still partial"
+PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
+SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+
+# key (see the docstring) -> why inference cannot recover it yet
+KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
+    "tests/cases/any_features.py::Node.take": STORED_AS_ANY,
+    "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
+    "tests/cases/any_features.py::values": GENERATOR_KINDS,
+    "tests/cases/any_features.py::keep": NARROWED_UNIONS,
+    "tests/cases/any_features.py::Holder.__init__": PLACEHOLDER_USE,
+    "tests/cases/any_features.py::Holder.get": NARROWED_UNIONS,
+    "tests/cases/any_features.py::tag": BY_DESIGN_ANY,
+    "tests/cases/any_features.py::maybe": NARROWED_UNIONS,
+    "tests/cases/any_features.py::main.note": NARROWED_UNIONS,
+    "tests/cases/any_features.py::main:m": PARTIAL_TYPES,
+    "tests/cases/any_features.py::main:again": BY_DESIGN_ANY,
+    "tests/cases/any_structural.py::classify": NARROWED_UNIONS,
+    "tests/cases/any_structural.py::shape_name": NARROWED_UNIONS,
+    "tests/cases/any_structural.py::mode_of": NARROWED_UNIONS,
+    "tests/cases/any_structural.py::main:keep": PARTIAL_TYPES,
+    "tests/cases/any_values.py::Slot.__init__": NARROWED_UNIONS,
+    "tests/cases/any_values.py::describe": PARTIAL_TYPES,
+    "tests/cases/any_values.py::first": NARROWED_UNIONS,
+    "tests/cases/any_values.py::total": NARROWED_UNIONS,
+    "tests/cases/any_values.py::bump": NARROWED_UNIONS,
+    "tests/cases/class_features.py::Item.__post_init__": POST_INIT,
+    "tests/cases/closure_cells.py::make_counter.bump": PLACEHOLDER_USE,
+    "tests/cases/closure_cells.py::make_counter.peek": PLACEHOLDER_USE,
+    "tests/cases/closure_cells.py::fib_memo.fib": PLACEHOLDER_USE,
+    "tests/cases/closure_cells.py::greet_all.greet": NESTED_FUNCTIONS,
+    "tests/cases/closure_cells.py::Vec.dot": PLACEHOLDER_USE,
+    "tests/cases/closure_cells.py::Account.deposit": PLACEHOLDER_USE,
+    "tests/cases/closure_defaults.py::computed_defaults.g": NESTED_FUNCTIONS,
+    "tests/cases/closure_defaults.py::defaults_per_def.scaled": NESTED_FUNCTIONS,
+    "tests/cases/closure_defaults.py::default_read_in_closure.add": NESTED_FUNCTIONS,
+    "tests/cases/closure_defaults.py::keywords_in_order_written.three": PLACEHOLDER_USE,
+    "tests/cases/closure_shared_targets.py::loop_lambdas:out": PARTIAL_TYPES,
+    "tests/cases/closure_shared_targets.py::loop_over_list:out": PARTIAL_TYPES,
+    "tests/cases/closure_shared_targets.py::Box.__enter__": PLACEHOLDER_USE,
+    "tests/cases/closure_shared_targets.py::Box.__exit__": WITH_UNHINTED,
+    "tests/cases/closure_varargs.py::outer.f": NESTED_FUNCTIONS,
+    "tests/cases/closures.py": PLACEHOLDER_USE,
+    "tests/cases/containers.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/dataclass_fields.py::Account.__post_init__": POST_INIT,
+    "tests/cases/dataclass_inheritance.py::Shape.__post_init__": POST_INIT,
+    "tests/cases/dataclass_inheritance.py::Square.__post_init__": POST_INIT,
+    "tests/cases/dataclass_phases.py::Meter.__post_init__": POST_INIT,
+    "tests/cases/decided.py::Box.__init__:self.kids": PARTIAL_TYPES,
+    "tests/cases/decided.py::Box.__init__:self.val": PARTIAL_TYPES,
+    "tests/cases/decided.py::tested_again": PARTIAL_TYPES,
+    "tests/cases/decided.py::sorted_without_key:empty": PARTIAL_TYPES,
+    "tests/cases/decided.py::pick": PARTIAL_TYPES,
+    "tests/cases/decided.py::table": PARTIAL_TYPES,
+    "tests/cases/decided.py::nothing": PARTIAL_TYPES,
+    "tests/cases/enum_features.py::Color.parse": PLACEHOLDER_USE,
+    "tests/cases/enum_features.py::Color.first": PLACEHOLDER_USE,
+    "tests/cases/enum_features.py::Color.count": PLACEHOLDER_USE,
+    "tests/cases/enum_features.py::Color.warm": PLACEHOLDER_USE,
+    "tests/cases/enum_features.py::Color.mix": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Level.doubled": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Level.above": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Color.shout": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Dir.turned": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Dir.opposite": PLACEHOLDER_USE,
+    "tests/cases/enums.py::Dir.label": PLACEHOLDER_USE,
+    "tests/cases/enums.py::weight": BY_DESIGN_ENUM,
+    "tests/cases/enums.py::greet": BY_DESIGN_ENUM,
+    "tests/cases/enums.py::next_state": NARROWED_UNIONS,
+    "tests/cases/errors.py::Scope.__enter__": PLACEHOLDER_USE,
+    "tests/cases/errors.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_expressions.py::Manager.__enter__": PLACEHOLDER_USE,
+    "tests/cases/generator_expressions.py::Manager.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_expressions.py::summer": GENERATOR_KINDS,
+    "tests/cases/generator_expressions.py::inner": GENERATOR_KINDS,
+    "tests/cases/generator_expressions.py::outer": GENERATOR_KINDS,
+    "tests/cases/generator_expressions.py::with_raise": GENERATOR_KINDS,
+    "tests/cases/generator_expressions.py::calls": GENERATOR_KINDS,
+    "tests/cases/generator_fault_inside.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_fault_outside.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
+    "tests/cases/generator_generic.py::last_of": GENERATOR_KINDS,
+    "tests/cases/generator_generic.py::tagged": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generator_generic.py::pairs": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generator_generic.py::Bag.__init__": GENERIC_CLASSES,
+    "tests/cases/generator_generic.py::Bag.each": PLACEHOLDER_USE,
+    "tests/cases/generator_generic.py::Bag.twice": PLACEHOLDER_USE,
+    "tests/cases/generator_generic.py::again": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::dogs": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::animals": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::mixed": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::maybe": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::wrapper": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::greeter": GENERATOR_KINDS,
+    "tests/cases/generator_kinds.py::dog_greeter": GENERATOR_KINDS,
+    "tests/cases/generator_nested.py::scaled.each": NESTED_FUNCTIONS,
+    "tests/cases/generator_nested.py::first_two.walk": NESTED_FUNCTIONS,
+    "tests/cases/generator_nested.py::make_counter.count": NESTED_FUNCTIONS,
+    "tests/cases/generator_nested.py::outer.middle.inner": NESTED_FUNCTIONS,
+    "tests/cases/generator_nested.py::averages.avg": NESTED_FUNCTIONS,
+    "tests/cases/generator_regions.py::Scope.__enter__": PLACEHOLDER_USE,
+    "tests/cases/generator_regions.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_values.py::Stop.__init__": PLACEHOLDER_USE,
+    "tests/cases/generator_values.py::count": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::averager": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::guarded": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::stubborn": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::delegating": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::outer_catch": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::outer_close": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::chain": GENERATOR_KINDS,
+    "tests/cases/generator_values.py::countdown": RECURSION,
+    "tests/cases/generator_values.py::leaves": RECURSION,
+    "tests/cases/generator_values.py::Tree.__init__": PARTIAL_TYPES,
+    "tests/cases/generator_values.py::Tree.walk": RECURSION,
+    "tests/cases/generator_values.py::Tree.lines": RECURSION,
+    "tests/cases/generator_values.py::squares": GENERATOR_KINDS,
+    "tests/cases/generators.py::Scope.__enter__": PLACEHOLDER_USE,
+    "tests/cases/generators.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generators_mutual.py::ping": GENERATOR_KINDS,
+    "tests/cases/generators_mutual.py::pong": GENERATOR_KINDS,
+    "tests/cases/generators_mutual.py::Group.__init__": PLACEHOLDER_USE,
+    "tests/cases/generators_mutual.py::Item.__init__": PLACEHOLDER_USE,
+    "tests/cases/generators_mutual.py::walk_item": GENERATOR_KINDS,
+    "tests/cases/generic_class_bounds.py::Gallery.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_class_bounds.py::Gallery.add": PLACEHOLDER_USE,
+    "tests/cases/generic_class_bounds.py::Gallery.total": PLACEHOLDER_USE,
+    "tests/cases/generic_class_bounds.py::Gallery.names": PLACEHOLDER_USE,
+    "tests/cases/generic_class_bounds.py::Gallery.biggest": PLACEHOLDER_USE,
+    "tests/cases/generic_class_bounds.py::Tally.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_class_bounds.py::Tally.add": GENERIC_CLASSES,
+    "tests/cases/generic_class_bounds.py::Tally.over": NARROWED_UNIONS,
+    "tests/cases/generic_class_more.py::Holder.apply": GENERIC_CLASSES,
+    "tests/cases/generic_class_more.py::Holder.maker": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_class_more.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_class_more.py::Box.getter": PLACEHOLDER_USE,
+    "tests/cases/generic_class_more.py::Box.pair_with": GENERIC_CLASSES,
+    "tests/cases/generic_classes.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_classes.py::Box.get": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::Box.put": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::Box.apply": GENERIC_CLASSES,
+    "tests/cases/generic_classes.py::Box.pair_with": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::Box.copy": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::Stack.push": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::Stack.pop": PLACEHOLDER_USE,
+    "tests/cases/generic_classes.py::unbox": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_classes.py::fill": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_classes.py::Tagged.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_classes.py::Mark.same": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_ops.py::split": LINKED_POSITIONS,
+    "tests/cases/generic_constrained_ops.py::sum_ratio": GENERIC_CLASSES,
+    "tests/cases/generic_features.py::largest": PLACEHOLDER_USE,
+    "tests/cases/generic_features.py::describe": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_features.py::total": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_features.py::pad": GENERIC_CLASSES,
+    "tests/cases/generic_features.py::apply": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_features.py::counter_of": GENERIC_CLASSES,
+    "tests/cases/generic_features.py::map_with": GENERIC_CLASSES,
+    "tests/cases/generic_features.py::Labeler.tag": LINKED_POSITIONS,
+    "tests/cases/generic_features.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/generics.py::map_list": GENERIC_CLASSES,
+    "tests/cases/generics.py::keep": GENERIC_CLASSES,
+    "tests/cases/generics.py::swap": LINKED_POSITIONS,
+    "tests/cases/generics.py::get_or": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generics.py::repeat": GENERIC_CLASSES,
+    "tests/cases/generics.py::ends": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generics.py::reversed_copy": GENERIC_CLASSES,
+    "tests/cases/generics.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/hunted.py::shade_of": NARROWED_UNIONS,
+    "tests/cases/hunted.py::maybe_shade": NARROWED_UNIONS,
+    "tests/cases/hunted.py::empty_strs:parts": PARTIAL_TYPES,
+    "tests/cases/hunted.py::Tree.__init__:self.kids": PARTIAL_TYPES,
+    "tests/cases/hunted.py::Tree.__init__:self.tags": PARTIAL_TYPES,
+    "tests/cases/hunted.py::empty_into_unions:xs": PARTIAL_TYPES,
+    "tests/cases/hunted.py::accumulate": GENERATOR_KINDS,
+    "tests/cases/hunted.py::accumulate_twice": GENERATOR_KINDS,
+    "tests/cases/jump_cancelled.py::Swallow.__exit__": WITH_UNHINTED,
+    "tests/cases/lists.py::main:zs": PARTIAL_TYPES,
+    "tests/cases/literals.py::speed": NARROWED_UNIONS,
+    "tests/cases/literals.py::pick": PLACEHOLDER_USE,
+    "tests/cases/literals.py::dice": BY_DESIGN_LITERAL,
+    "tests/cases/literals.py::warm": BY_DESIGN_LITERAL,
+    "tests/cases/literals.py::flag": BY_DESIGN_LITERAL,
+    "tests/cases/literals.py::first_word": BY_DESIGN_LITERAL,
+    "tests/cases/locals.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/locals.py::total": PARTIAL_TYPES,
+    "tests/cases/locals.py::first_value": PLACEHOLDER_USE,
+    "tests/cases/match_classes.py::Circle.__init__": MATCH_PATTERNS,
+    "tests/cases/match_classes.py::describe": NARROWED_UNIONS,
+    "tests/cases/match_closures.py::describe_all": PLACEHOLDER_USE,
+    "tests/cases/match_closures.py::describe_all:fs": PARTIAL_TYPES,
+    "tests/cases/match_flow.py::run": PLACEHOLDER_USE,
+    "tests/cases/match_flow.py::nested": MATCH_PATTERNS,
+    "tests/cases/match_statements.py::Box.__init__": MATCH_PATTERNS,
+    "tests/cases/match_statements.py::maybe": MATCH_PATTERNS,
+    "tests/cases/mixed.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/mixed.py::length": PARTIAL_TYPES,
+    "tests/cases/parsing.py::Box.__init__": PLACEHOLDER_USE,
+    "tests/cases/parsing.py::biggest:best": PARTIAL_TYPES,
+    "tests/cases/parsing.py::describe": PLACEHOLDER_USE,
+    "tests/cases/protocols.py::Square.area": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Square.scale": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Circle.area": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Circle.scale": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Fragile.area": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Fragile.scale": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocols.py::Scene.__init__": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocols.py::Scene.add": PLACEHOLDER_USE,
+    "tests/cases/protocols.py::grow": BY_DESIGN_PROTOCOL,
+    "tests/cases/raising_values.py::Gate.pass_": PLACEHOLDER_USE,
+    "tests/cases/reflect_fields.py::load": PLACEHOLDER_USE,
+    "tests/cases/regressions.py::Plain.__exit__": WITH_UNHINTED,
+    "tests/cases/regressions.py::narrowed_branch": PARTIAL_TYPES,
+    "tests/cases/regressions.py::Link.__init__": PARTIAL_TYPES,
+    "tests/cases/regressions.py::Runner.run": PLACEHOLDER_USE,
+    "tests/cases/regressions.py::Relay.__init__": PLACEHOLDER_USE,
+    "tests/cases/rtti.py::Shape.area": PLACEHOLDER_USE,
+    "tests/cases/rtti.py::Circle.__init__": PLACEHOLDER_USE,
+    "tests/cases/rtti.py::Cube.__init__": PLACEHOLDER_USE,
+    "tests/cases/rtti.py::Holder.__init__": PLACEHOLDER_USE,
+    "tests/cases/rtti.py::either": PARTIAL_TYPES,
+    "tests/cases/sequences.py::score": FUNCTION_VALUES,
+    "tests/cases/sequences.py::by_len": FUNCTION_VALUES,
+    "tests/cases/sequences.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/std_abc.py::Shape.area": BY_DESIGN_ABSTRACT,
+    "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
+    "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
+    "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
+    "tests/cases/std_functools_operator.py::main:empty": PARTIAL_INTO_BOUND,
+    "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
+    "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,
+    "tests/cases/std_heapq.py::main:empty": PARTIAL_INTO_BOUND,
+    "tests/cases/std_itertools.py::larger": FUNCTION_VALUE_ONLY,
+    "tests/cases/str_tables.py::translating:empty": PARTIAL_TYPES,
+    "tests/cases/two_phase.py::Grid.__init__": PLACEHOLDER_USE,
+    "tests/cases/two_phase.py::Range.__post_init__": POST_INIT,
+    "tests/cases/typed_dicts.py::make": PLACEHOLDER_USE,
+    "tests/cases/union_features.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/union_features.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/union_features.py::Node.__init__:self.value": PARTIAL_TYPES,
+    "tests/cases/union_features.py::show": NARROWED_UNIONS,
+    "tests/cases/union_features.py::kind": PARTIAL_TYPES,
+    "tests/cases/union_features.py::Holder.__init__": NARROWED_UNIONS,
+    "tests/cases/union_operations.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/union_operations.py::Counter.__init__:self.count": PARTIAL_TYPES,
+    "tests/cases/union_operations.py::Counter.__init__:self.head": PARTIAL_TYPES,
+    "tests/cases/union_operations.py::same": NARROWED_UNIONS,
+    "tests/cases/unions.py::describe": NARROWED_UNIONS,
+    "tests/cases/unions.py::size": PLACEHOLDER_USE,
+    "tests/cases/unions.py::parse": NARROWED_UNIONS,
+    "tests/cases/unions.py::Slot.__init__:self.held": PARTIAL_TYPES,
+    "tests/cases/unions.py::Slot.put": PLACEHOLDER_USE,
+    "tests/cases/varargs.py::total": VARARGS,
+    "tests/cases/varargs.py::describe": VARARGS,
+    "tests/cases/varargs.py::show": VARARGS,
+    "tests/cases/varargs.py::stats": VARARGS,
+    "tests/cases/varargs.py::rest": VARARGS,
+    "tests/cases/varargs.py::every_other": VARARGS,
+    "tests/cases/varargs.py::forward": VARARGS,
+    "tests/cases/varargs.py::counts": VARARGS,
+    "tests/cases/varargs.py::pick": GENERIC_CLASSES,
+    "tests/cases/varargs.py::Part.__init__": PLACEHOLDER_USE,
+    "tests/cases/varargs.py::Logger.__init__": VARARGS,
+    "tests/cases/varargs.py::Logger.log": PLACEHOLDER_USE,
+    "tests/cases/varargs.py::Logger.numbers": VARARGS,
+    "tests/cases/varargs.py::squares": VARARGS,
+    "tests/cases/varargs.py::biggest": VARARGS,
+    "tests/cases/varargs.py::count_all": VARARGS,
+    "tests/cases/varargs.py::point": VARARGS,
+    "tests/cases/varargs.py::head_tail": VARARGS,
+    "tests/cases/varargs.py::nested.add": NESTED_FUNCTIONS,
+    "tests/cases/varargs_builtins.py::describe": VARARGS,
+    "tests/cases/init_dispatch.py::Shape.__post_init__": POST_INIT,
+    "tests/cases/init_dispatch_more.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/init_dispatch_more.py::GBox.__init__": GENERIC_CLASSES,
+    "tests/cases/init_late_fields.py::main:seen": PARTIAL_TYPES,
+    "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
+    "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/super_init_branches.py::Holder.__init__": GENERIC_CLASSES,
+    "tests/cases/super_init_branches.py::C.__init__": SKIPPED_INIT_ORDER,
+    "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
+    "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
+    "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+}
+
+# the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
+PARTIAL_CALLS = {"list", "dict", "set"}
+
+
+def programs() -> list[Path]:
+    return sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "corpus").glob("*.py"))
+
+
+# -- stripping ------------------------------------------------------------------------------
+
+
+@dataclass
+class Slot:
+    key: str          # QUAL(param), QUAL->, QUAL:target
+    target: str       # the parameter's name, "->", or the local's target text
+    original: str     # the hint as written
+
+
+@dataclass
+class Unit:
+    """What one strip takes out together: a function's signature, or a local's annotation."""
+    key: str                                   # QUAL, or QUAL:target
+    line: int                                  # the def's line, or the statement's
+    function: bool
+    slots: list[Slot] = field(default_factory=list)
+    type_params: list[ast.type_param] = field(default_factory=list)
+    spans: list[tuple[int, int]] = field(default_factory=list)
+
+
+def is_partial(value: ast.expr | None) -> bool:
+    if isinstance(value, ast.Constant) and value.value is None:
+        return True
+    if isinstance(value, ast.List) and not value.elts:
+        return True
+    if isinstance(value, ast.Dict) and not value.keys:
+        return True
+    return (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+            and value.func.id in PARTIAL_CALLS and not value.args and not value.keywords)
+
+
+def decorator_names(node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    out = set()
+    for d in node.decorator_list:
+        d = d.func if isinstance(d, ast.Call) else d
+        out.add(d.attr if isinstance(d, ast.Attribute) else d.id if isinstance(d, ast.Name) else "")
+    return out
+
+
+def is_protocol(node: ast.ClassDef) -> bool:
+    for b in node.bases:
+        b = b.value if isinstance(b, ast.Subscript) else b
+        if (isinstance(b, ast.Name) and b.id == "Protocol") or (isinstance(b, ast.Attribute) and b.attr == "Protocol"):
+            return True
+    return False
+
+
+def arguments(a: ast.arguments) -> list[ast.arg]:
+    return [*a.posonlyargs, *a.args, *([a.vararg] if a.vararg else []), *a.kwonlyargs, *([a.kwarg] if a.kwarg else [])]
+
+
+def children(s: ast.stmt) -> Iterator[list[ast.stmt]]:
+    """The statement lists inside a compound statement (not a def or class)."""
+    for name in ("body", "orelse", "finalbody"):
+        block = getattr(s, name, None)
+        if isinstance(block, list) and block and isinstance(block[0], ast.stmt):
+            yield block
+    for h in getattr(s, "handlers", []):
+        yield h.body
+    for c in getattr(s, "cases", []):
+        yield c.body
+
+
+class Stripper:
+    """The units of a source, found with `ast`, and the source with some of them taken out."""
+
+    def __init__(self, source: str) -> None:
+        self.data = source.encode("utf-8")
+        self.starts = [0]
+        for ln in self.data.splitlines(keepends=True):
+            self.starts.append(self.starts[-1] + len(ln))
+        self.units: list[Unit] = []
+        self.walk(ast.parse(source).body, [], in_function=False)
+
+    def offset(self, line: int | None, col: int | None) -> int:
+        """ast's (line, UTF-8 column) as an offset into the source's bytes."""
+        assert line is not None and col is not None
+        return self.starts[line - 1] + col
+
+    def end(self, node: ast.expr) -> int:
+        return self.offset(node.end_lineno, node.end_col_offset)
+
+    def walk(self, body: list[ast.stmt], qual: list[str], in_function: bool) -> None:
+        overloaded = {s.name for s in body if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef))
+                      and "overload" in decorator_names(s)}
+        for s in body:
+            if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if s.name not in overloaded:
+                    self.function(s, qual)
+                self.walk(s.body, [*qual, s.name], in_function=True)
+            elif isinstance(s, ast.ClassDef):
+                if not is_protocol(s):
+                    self.walk(s.body, [*qual, s.name], in_function=False)
+            else:
+                if in_function and isinstance(s, ast.AnnAssign) and is_partial(s.value):
+                    self.local(s, qual)
+                for block in children(s):
+                    self.walk(block, qual, in_function)
+
+    def function(self, f: ast.FunctionDef | ast.AsyncFunctionDef, qual: list[str]) -> None:
+        name = ".".join([*qual, f.name])
+        u = Unit(name, f.lineno, True, type_params=list(f.type_params))
+        for arg in arguments(f.args):
+            if arg.annotation is not None:
+                start = self.offset(arg.lineno, arg.col_offset) + len(arg.arg.encode("utf-8"))
+                u.spans.append((start, self.end(arg.annotation)))
+                u.slots.append(Slot(f"{name}({arg.arg})", arg.arg, ast.unparse(arg.annotation)))
+        if f.returns is not None:
+            arrow = self.data.rindex(b"->", 0, self.offset(f.returns.lineno, f.returns.col_offset))
+            u.spans.append((arrow, self.end(f.returns)))
+            u.slots.append(Slot(f"{name}->", "->", ast.unparse(f.returns)))
+        if f.type_params:
+            first = self.offset(f.type_params[0].lineno, f.type_params[0].col_offset)
+            last = self.offset(f.type_params[-1].end_lineno, f.type_params[-1].end_col_offset)
+            u.spans.append((self.data.rindex(b"[", 0, first), self.data.index(b"]", last) + 1))
+        if u.spans:
+            self.units.append(u)
+
+    def local(self, s: ast.AnnAssign, qual: list[str]) -> None:
+        target = ast.unparse(s.target)
+        u = Unit(f"{'.'.join(qual)}:{target}", s.lineno, False)
+        u.spans.append((self.end(s.target), self.end(s.annotation)))
+        u.slots.append(Slot(u.key, target, ast.unparse(s.annotation)))
+        self.units.append(u)
+
+    def stripped(self, units: list[Unit]) -> str:
+        """The source with the units' spans taken out; a span over several lines leaves a
+        backslash continuation per line, so that every other line keeps its number."""
+        out = bytearray()
+        pos = 0
+        for start, end in sorted(s for u in units for s in u.spans):
+            out += self.data[pos:start]
+            out += b" \\\n" * self.data[start:end].count(b"\n")
+            pos = end
+        out += self.data[pos:]
+        return out.decode("utf-8")
+
+
+# -- comparing hints ------------------------------------------------------------------------
+
+
+class Normal(ast.NodeTransformer):
+    """Optional[X] and Union[X, Y] as X | Y, union members in order, typing.X as X, and (with
+    [rename]) type parameters renamed by order of first use, their bound or constraints kept."""
+
+    def __init__(self, params: dict[str, str], rename: bool) -> None:
+        self.params = params          # a declared type parameter -> its bound, as text ("" if none)
+        self.rename = rename
+        self.names: dict[str, str] = {}
+
+    def visit_Constant(self, node: ast.Constant) -> ast.AST:
+        if isinstance(node.value, str):   # a forward reference, 'C'
+            return self.visit(ast.parse(node.value, mode="eval").body)
+        return node
+
+    def visit_Attribute(self, node: ast.Attribute) -> ast.AST:
+        if isinstance(node.value, ast.Name) and node.value.id == "typing":
+            return self.visit(ast.Name(node.attr))
+        return self.generic_visit(node)
+
+    def visit_Name(self, node: ast.Name) -> ast.AST:
+        if node.id in self.params:
+            name = self.names.setdefault(node.id, f"T{len(self.names)}") if self.rename else node.id
+            bound = self.params[node.id]
+            return ast.Name(f"{name}<{bound}>" if bound else name)
+        return node
+
+    def visit_Subscript(self, node: ast.Subscript) -> ast.AST:
+        if isinstance(node.value, ast.Name) and node.value.id in ("Optional", "Union"):
+            elts = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            if node.value.id == "Optional":
+                elts = [*elts, ast.Constant(None)]
+            u = elts[0]
+            for e in elts[1:]:
+                u = ast.BinOp(u, ast.BitOr(), e)
+            return self.visit(u)
+        return self.generic_visit(node)
+
+    def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
+        if isinstance(node.op, ast.BitOr):
+            return ast.Name(" | ".join(sorted({ast.unparse(self.visit(m)) for m in union_members(node)})))
+        return self.generic_visit(node)
+
+
+def union_members(node: ast.expr) -> list[ast.expr]:
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return union_members(node.left) + union_members(node.right)
+    return [node]
+
+
+def bounds(type_params: list[ast.type_param]) -> dict[str, str]:
+    return {tp.name: (ast.unparse(tp.bound) if tp.bound is not None else "")
+            for tp in type_params if isinstance(tp, ast.TypeVar)}
+
+
+def normal(hints: list[str], type_params: dict[str, str], rename: bool = True) -> list[str]:
+    """The hints normalised together (type parameters renamed by first use across them all)."""
+    n = Normal(type_params, rename)
+    return [ast.unparse(n.visit(ast.parse(h, mode="eval").body)) for h in hints]
+
+
+def as_iterator(hint: str) -> str:
+    """Generator[Y, None, None] spelled Iterator[Y] (what inference writes for a generator that
+    is neither sent values nor returns one)."""
+    e = ast.parse(hint, mode="eval").body
+    if (isinstance(e, ast.Subscript) and isinstance(e.value, ast.Name) and e.value.id == "Generator"
+            and isinstance(e.slice, ast.Tuple) and len(e.slice.elts) == 3
+            and all(isinstance(x, ast.Constant) and x.value is None for x in e.slice.elts[1:])):
+        return f"Iterator[{ast.unparse(e.slice.elts[0])}]"
+    return hint
+
+
+TYPE_PARAM = re.compile(r"\bT\d+\b")
+SIG_LINE = re.compile(r"^.*?:(\d+): def ([\w.]+)(.*)$")
+LOCAL_LINE = re.compile(r"^.*?:(\d+): ([\w.]+): (.*)$")
+
+
+@dataclass
+class Inferred:
+    signatures: dict[int, ast.FunctionDef]    # by the def's line
+    locals: dict[tuple[int, str], str]        # by (line, target)
+
+
+def parse_inferred(stdout: str) -> Inferred:
+    out = Inferred({}, {})
+    for ln in stdout.splitlines():
+        if m := SIG_LINE.match(ln):
+            f = ast.parse(f"def _f{m.group(3)}: ...").body[0]
+            assert isinstance(f, ast.FunctionDef)
+            out.signatures[int(m.group(1))] = f
+        elif (m := LOCAL_LINE.match(ln)) and not ln.endswith(": ok"):
+            out.locals[(int(m.group(1)), m.group(2))] = m.group(3)
+    return out
+
+
+def inferred_hint(f: ast.FunctionDef, target: str) -> str | None:
+    if target == "->":
+        return ast.unparse(f.returns) if f.returns is not None else None
+    arg = next((a for a in arguments(f.args) if a.arg == target), None)
+    return ast.unparse(arg.annotation) if arg is not None and arg.annotation is not None else None
+
+
+# -- running ---------------------------------------------------------------------------------
+
+
+def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)
+
+
+@dataclass
+class Attempt:
+    error: str | None = None                                  # the check's errors, if it failed
+    problems: dict[str, str] = field(default_factory=dict)    # unit key -> what came back instead
+    equivalent: list[str] = field(default_factory=list)       # hints equivalent but spelled otherwise
+    renamed: bool = False                                     # type parameters renamed only
+    slots: int = 0
+
+    def add(self, unit: Unit, slot: Slot, text: str) -> None:
+        what = "result" if slot.target == "->" else slot.target if unit.function else ""
+        text = f"{what}: {text}" if what else text
+        self.problems[unit.key] = f"{self.problems[unit.key]}; {text}" if unit.key in self.problems else text
+
+
+@dataclass
+class Result:
+    name: str
+    problems: dict[str, str] = field(default_factory=dict)    # gap key -> what went wrong
+    notes: list[str] = field(default_factory=list)
+    slots: int = 0
+    skipped: str = ""
+
+
+class Program:
+    def __init__(self, path: Path, snakehead: str, cc: str, tmp: Path) -> None:
+        self.path = path
+        self.name = path.relative_to(ROOT).as_posix()
+        self.snakehead = snakehead
+        self.cc = cc
+        self.work = tmp / path.parent.name / path.stem
+        self.st = Stripper(path.read_text(encoding="utf-8"))
+        self.count = 0
+        self._cpp: list[str] | None = None
+        self._python: tuple[str, int] | None = None
+
+    def place(self, units: list[Unit]) -> Path:
+        """strip(P, units), written under a directory of its own with P's file name."""
+        self.count += 1
+        d = self.work / str(self.count)
+        d.mkdir(parents=True)
+        f = d / self.path.name
+        f.write_text(self.st.stripped(units), encoding="utf-8", newline="\n")
+        return f
+
+    def attempt(self, units: list[Unit]) -> tuple[Attempt, Path]:
+        stripped = self.place(units)
+        a = Attempt()
+        r = run([self.snakehead, "check", "--no-ast-compare", "--show-inferred", stripped.name], cwd=stripped.parent)
+        if r.returncode != 0:
+            a.error = r.stderr.strip()
+            return a, stripped
+        inferred = parse_inferred(r.stdout)
+        for u in units:
+            a.slots += len(u.slots)
+            if u.function:
+                self.compare_signature(u, inferred.signatures.get(u.line), a)
+            else:
+                slot = u.slots[0]
+                got = inferred.locals.get((u.line, slot.target))
+                if got is None:
+                    a.add(u, slot, f"not inferred (written: {slot.original})")
+                elif normal([got], {}) != normal([slot.original], {}):
+                    a.add(u, slot, f"inferred {got}, written {slot.original}")
+        return a, stripped
+
+    def compare_signature(self, u: Unit, f: ast.FunctionDef | None, a: Attempt) -> None:
+        if f is None:
+            for slot in u.slots:
+                a.add(u, slot, f"not inferred (written: {slot.original})")
+            return
+        got_raw = [inferred_hint(f, s.target) for s in u.slots]
+        present = [(s, g) for s, g in zip(u.slots, got_raw) if g is not None]
+        for s, g in zip(u.slots, got_raw):
+            if g is None:
+                a.add(u, s, f"not inferred (written: {s.original})")
+        written_b, got_b = bounds(u.type_params), bounds(f.type_params)
+        written = normal([s.original for s, _ in present], written_b)
+        got = normal([g for _, g in present], got_b)
+        exact_w = normal([s.original for s, _ in present], written_b, rename=False)
+        exact_g = normal([g for _, g in present], got_b, rename=False)
+        for (s, g_raw), w, g, ew, eg in zip(present, written, got, exact_w, exact_g):
+            if ew == eg:
+                continue
+            if w == g:
+                a.renamed = True
+            elif (TYPE_PARAM.search(g) and not TYPE_PARAM.search(w)) or as_iterator(s.original) == g_raw:
+                # generalised (type parameters where the original was concrete), or the
+                # Iterator spelling of a Generator that is neither sent nor returns a value
+                a.equivalent.append(f"{s.key}: {s.original} -> {g_raw}")
+            else:
+                a.add(u, s, f"inferred {g_raw}, written {s.original}")
+
+    def verify(self, a: Attempt, stripped: Path) -> str | None:
+        """Step 2: the same C++, or (equivalent hints) the same output as CPython's."""
+        if a.equivalent:
+            args = next((x for _, py, _, x in CORPUS_PROGRAMS if py == self.name), [])
+            b = run([self.snakehead, "build", str(stripped), "--cc", self.cc, "-o", str(stripped.parent / "build")])
+            if b.returncode != 0:
+                return f"equivalent hints ({'; '.join(a.equivalent)}), and the build failed:\n{b.stdout}{b.stderr}"
+            out = run([b.stdout.strip().splitlines()[-1], *args])
+            if (out.stdout, out.returncode) != self.python(args):
+                return f"equivalent hints ({'; '.join(a.equivalent)}), and a different output from CPython's"
+            return None
+        if a.renamed:
+            return None
+        cpp = stripped.parent / "cpp"
+        cpp.mkdir()
+        r = run([self.snakehead, "cpp", str(stripped), "-o", str(cpp)])
+        if r.returncode != 0:
+            return f"snakehead cpp failed:\n{r.stderr}"
+        mine, theirs = code_lines(cpp), self.original_cpp()
+        if mine != theirs:
+            i = next((k for k in range(min(len(mine), len(theirs))) if mine[k] != theirs[k]), min(len(mine), len(theirs)))
+            return f"the C++ differs from P's at line {i}:\n    {theirs[i:i + 3]}\n    {mine[i:i + 3]}"
+        return None
+
+    def original_cpp(self) -> list[str]:
+        if self._cpp is None:
+            d = self.work / "original"
+            d.mkdir(parents=True)
+            run([self.snakehead, "cpp", str(self.path), "-o", str(d)])
+            self._cpp = code_lines(d)
+        return self._cpp
+
+    def python(self, args: list[str]) -> tuple[str, int]:
+        if self._python is None:
+            r = run([sys.executable, str(self.path), *args], cwd=ROOT, env=PY_ENV)
+            self._python = (r.stdout, r.returncode)
+        return self._python
+
+    def check(self) -> Result:
+        res = Result(self.name)
+        orig = run([self.snakehead, "check", "--no-ast-compare", str(self.path)])
+        if orig.returncode != 0:
+            res.skipped = "the original does not pass snakehead check"
+            return res
+        units = self.st.units
+        res.slots = sum(len(u.slots) for u in units)
+        whole, stripped = self.attempt(units)
+        if whole.error is None:
+            self.collect(res, whole, stripped)
+            return res
+        explained = False
+        for u in units:
+            a, stripped = self.attempt([u])
+            if a.error is not None:
+                explained = True
+                res.problems[f"{self.name}::{u.key}"] = "does not check without its hints:\n    " + a.error.replace("\n", "\n    ")
+            else:
+                self.collect(res, a, stripped, unit=u.key)
+        if not explained:
+            res.problems[self.name] = "each unit recovers alone, not all together:\n    " + whole.error.replace("\n", "\n    ")
+        return res
+
+    def collect(self, res: Result, a: Attempt, stripped: Path, unit: str | None = None) -> None:
+        for key, problem in a.problems.items():
+            res.problems[f"{self.name}::{key}"] = problem
+        if a.problems:
+            return
+        problem = self.verify(a, stripped)
+        if problem is not None:
+            res.problems[f"{self.name}::{unit}" if unit else self.name] = problem
+        elif a.equivalent:
+            res.notes.append("equivalent, same output: " + "; ".join(a.equivalent))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--cc", default="clang", help="the toolchain that builds a program whose hints came back equivalent")
+    ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("-v", "--verbose", action="store_true", help="print the known gaps met and the notes")
+    ap.add_argument("--print-gaps", action="store_true", help="print every gap met as a KNOWN_GAPS entry")
+    ap.add_argument("files", nargs="*", type=Path)
+    args = ap.parse_args()
+    files = [f.resolve() for f in args.files] or programs()
+    snakehead = str(args.snakehead.resolve())
+    with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(lambda p: Program(p, snakehead, args.cc, Path(d)).check(), files))
+    failed = gaps = slots = 0
+    seen: set[str] = set()
+    for res in results:
+        if res.skipped:
+            print(f"skip {res.name}: {res.skipped}")
+            continue
+        slots += res.slots
+        for key, problem in res.problems.items():
+            seen.add(key)
+            if key in KNOWN_GAPS:
+                gaps += 1
+                if args.verbose:
+                    print(f"gap  {key}: {KNOWN_GAPS[key]}")
+            else:
+                failed += 1
+                print(f"FAIL {key}: {problem}")
+        if args.verbose:
+            for n in res.notes:
+                print(f"note {res.name}: {n}")
+    if args.print_gaps:
+        for res in results:
+            for key, problem in res.problems.items():
+                reason = next(ln.strip() for ln in problem.splitlines()[1:] + [problem] if "error:" in ln or ln is problem)
+                print(f"    {key!r}: {reason!r},")
+    names = {r.name for r in results if not r.skipped}
+    for key in sorted(KNOWN_GAPS):
+        if key.split("::")[0] in names and key not in seen:
+            print(f"note {key}: a known gap no longer met (remove it from KNOWN_GAPS)")
+    tested = [r for r in results if not r.skipped]
+    clean = sum(1 for r in tested if not r.problems)
+    print(f"{clean} of {len(tested)} programs recover all their hints ({slots} hints;"
+          f" {gaps} known gaps, {failed} failures)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -23,9 +23,9 @@ file closure_cells.cppm closure_cells.py
 150 113 self.balance += n * 2
 151 114 return self.balance
 166 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
-172 94 def scaler(self) -> Callable[[float], Vec]:
+172 94 def scaler(self) -> "Callable[[float], Vec]":
 174 95 return lambda k: Vec(self.x * k, self.y * k)
-178 97 def dot(self, other: Vec) -> float:
+178 97 def dot(self, other: "Vec") -> float:
 180 98 return self.x * other.x + self.y * other.y
 184 13 def bump() -> int:
 188 15 count += 1

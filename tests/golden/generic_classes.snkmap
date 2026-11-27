@@ -13,7 +13,7 @@ file generic_classes.cppm generic_classes.py
 52 22 self.put(f(self.item))
 56 24 def pair_with[U](self, other: U) -> tuple[T, U]:
 56 25 return (self.item, other)
-59 27 def copy(self) -> Box[T]:
+59 27 def copy(self) -> "Box[T]":
 59 28 return Box(self.item)
 76 31 class Stack[T]:
 83 32 def __init__(self) -> None:

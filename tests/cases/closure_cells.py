@@ -91,10 +91,10 @@ class Vec:
     x: float
     y: float
 
-    def scaler(self) -> Callable[[float], Vec]:
+    def scaler(self) -> "Callable[[float], Vec]":
         return lambda k: Vec(self.x * k, self.y * k)
 
-    def dot(self, other: Vec) -> float:
+    def dot(self, other: "Vec") -> float:
         return self.x * other.x + self.y * other.y
 
 

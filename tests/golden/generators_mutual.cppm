@@ -65,7 +65,7 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                          snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
                                          snakehead::object_offset_of<Item>};
 
-// L19: def __init__(self, name: str, items: list[Item]) -> None:
+// L19: def __init__(self, name: str, items: "list[Item]") -> None:
 void Group::init_(snakehead::str name, snakehead::list<Item*> items)
 {
     this->name = snakehead::shaded(name);
