@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file parts.cppm parts.py
+20 5 class Part:
+28 6 def __init__(self, n: int) -> None:
+30 7 self.n = n
+31 8 self.label = ""
+32 9 self.label = self.describe()
+36 11 def describe(self) -> str:
+38 12 return "part " + str(self.n)
+55 15 def show(p: Part) -> str:
+58 16 return p.label + " / " + str(p.n)
+file skipped.cppm skipped.py
+20 9 class Maybe(Part):
+26 10 def __init__(self, n: int, ready: bool) -> None:
+28 11 self.ready = ready
+29 12 if ready:
+30 13 super().__init__(n)
+35 15 def describe(self) -> str:
+37 16 return "maybe " + str(self.n)
+55 19 class Own(Part):
+60 20 def __init__(self) -> None:
+62 21 self.n = 3
+78 24 def main() -> None:
+85 25 print(show(Maybe(2, True)), show(Part(1)))
+88 26 m = Maybe(5, False)
+89 27 print(m.ready)
+90 28 m.label = "set later"
+92 29 m.n = 6
+93 30 print(show(m))
+94 31 o = Own()
+95 32 print(o.n)
+96 33 print(show(o))

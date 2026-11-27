@@ -28,6 +28,7 @@ let rec stable (e : expr) =
   | Local v -> not v.boxed
   | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
   | InstanceOf (x, _) | TypeOf x -> stable x
+  | HasField (x, f, opt) -> has_field_static x f && ((not opt) || stable x)   (* else a bit a write may set: as a field *)
   | Field (x, c, _) -> c.value && stable x
   | Neg x | Not x | ToFloat x | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | IsInstance (x, _) | Truth x | IsNone (x, _) -> stable x
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
@@ -59,10 +60,13 @@ let rec seq_needs_pre (xs : expr list) =
     let n = Array.length arr in
     let level i = Levels.expr_level arr.(i) and stable_ i = stable arr.(i) and faults i = Effects.expr_faults arr.(i) in
     let others i p = let r = ref false in for j = 0 to n - 1 do if j <> i && p j then r := true done; !r in
+    let checked i = Effects.has_checked_read arr.(i) in
+    let checked_after i = let r = ref false in for j = i + 1 to n - 1 do if checked j then r := true done; !r in
     let hoist = Array.init n (fun i ->
         (level i <> Pure && others i (fun j -> level j <> Pure || faults j))
         || (faults i && others i (fun j -> level j <> Pure))
-        || (level i = Heap && others i (fun j -> not (stable_ j)))) in
+        || (level i = Heap && others i (fun j -> not (stable_ j)))
+        || (checked i && checked_after i)) in
     let later = ref false in
     for i = n - 1 downto 0 do
       if !later && not (stable_ i) then hoist.(i) <- true;
@@ -73,13 +77,19 @@ let rec seq_needs_pre (xs : expr list) =
     !r
   end
 
+(* A method's receiver read through a check, before arguments that read through one too: a
+   temporary, so its fault comes first (the lowering's Lexpr.lcall_args). *)
+and recv_ordered (r : expr) (rest : expr list) =
+  (not (stable r)) && Effects.has_checked_read r && List.exists Effects.has_checked_read rest
+
 (* A call's arguments (the lowering's Lexpr.lcall_args): a method's receiver first, then the
    others in source order. *)
 and args_need_pre callee (args : expr list) order =
   let arr = Array.of_list args in
   match callee with
   | Method _ | GenericMethod _ ->
-    seq_needs_pre (List.map (fun i -> arr.(i)) (List.filter (( <> ) 0) order)) || needs_pre arr.(0)
+    let rest = List.map (fun i -> arr.(i)) (List.filter (( <> ) 0) order) in
+    seq_needs_pre rest || needs_pre arr.(0) || recv_ordered arr.(0) rest
   | _ -> seq_needs_pre (List.map (fun i -> arr.(i)) order)
 
 (* i32(x) and the other stores into a fixed-width type: checked in statements unless the
@@ -101,7 +111,7 @@ and needs_pre (x : expr) =
   | Comp _ -> true
   | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
-  | InstanceOf (a, _) | NarrowedAs (a, _, _) | TypeOf a -> needs_pre a
+  | InstanceOf (a, _) | NarrowedAs (a, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
   | Call (Builtin { bk = EnumOf _ | EnumNamed _; _ }, [ _ ], _) -> true
   | Call (Builtin { bk = StoreFixed k; _ }, [ a ], _) -> store_needs_pre k a

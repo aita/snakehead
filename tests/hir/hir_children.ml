@@ -16,7 +16,7 @@ let funcdef : Syntax.Ast.funcdef =
 let cls =
   { cname = "C"; cloc = loc; cbuiltin = false; chost = None; base = None; dataclass = false; frozen = false; value = false;
     fields = []; methods = []; fields_done = true; decorators = []; doc = None; printed = false; compared = false;
-    host_export = false; cmod = "m"; two_phase = false; maybe_unset = []; tparams = []; targs = []; origin = None;
+    host_export = false; cmod = "m"; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
     ordered = false; hashed = false; ckind = CKPlain; dslots = false }
 
@@ -49,9 +49,9 @@ let expr_tag (x : edesc) =
   | FuncRef _ -> 28 | GenericRef _ -> 29 | BoundMethod _ -> 30 | NotNone _ -> 31 | CallValue _ -> 32 | Truth _ -> 33
   | IsNone _ -> 34 | Operator _ -> 35 | EnumMember _ -> 36 | Comp _ -> 37 | WidenUnion _ -> 38 | UnionCast _ -> 39
   | InstanceOf _ -> 40 | NarrowedAs _ -> 41 | TypeOf _ -> 42 | TypeRef _ -> 43
-  | Pack _ -> 44
+  | Pack _ -> 44 | HasField _ -> 45
 
-let expr_count = 45
+let expr_count = 46
 
 (* a sample of each constructor, with the leaves it holds as operands *)
 let expr_samples =
@@ -69,7 +69,7 @@ let expr_samples =
     (Operator ("__add__", cls, meth, l 1, l 2), [ 1; 2 ]); (EnumMember (enum, 0), []);
     (Comp ([ stmt 1 (ExprStmt (l 1)) ], var 2), []);
     (InstanceOf (l 1, cls), [ 1 ]); (NarrowedAs (l 1, cls, Some "a"), [ 1 ]); (TypeOf (l 1), [ 1 ]); (TypeRef TInt, []);
-    (Pack [ (l 1, false); (l 2, true) ], [ 1; 2 ]) ]
+    (Pack [ (l 1, false); (l 2, true) ], [ 1; 2 ]); (HasField (l 1, field, false), [ 1 ]) ]
 
 let stmt_tag (s : sdesc) =
   match s with

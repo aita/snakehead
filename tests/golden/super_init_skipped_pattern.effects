@@ -1,0 +1,13 @@
+Say.__init__: realtime
+Quiet.__init__: may fault; realtime
+first: may fault; not realtime: line 36 allocates a str
+last: may fault; not realtime: line 48 allocates a str
+again: may fault; not realtime: line 57 allocates a str
+of_any: may fault; not realtime: line 65 allocates a str
+Base.__init__: realtime
+Child.__init__: realtime
+Shown.__init__: may fault; realtime
+Shown.show: realtime
+Later.__init__: may fault; realtime
+Later.show: may fault; realtime
+main: may fault; not realtime: line 107 allocates a Say object (it escapes: stored in a literal at line 107)

@@ -9,7 +9,8 @@
      maybe_unset (Semantic.Unset): assigned after super().__init__() where the base's
      construction lets `self` be seen, or after a `return`. A reflective write of one sets its
      bit in fields_set_ (the member's set_offset and set_bit), as a direct write does.
-   - complete: no field of the class or of a class above it is maybe_unset.
+   - complete: every object of the class has each of its fields once made (Semantic.Unset.complete):
+     no late field in its chain, and its construction skips no __init__ above it (item 6).
    - the vars() order: the order __init__ first assigns the fields (a base's at its
      super().__init__()), as CPython's __dict__ has them.
 
@@ -75,8 +76,8 @@ let is_base_init = Semantic.Unset.is_base_init
 (* The fields of [c]'s own that an instance may lack when reflection reads them (4.4). *)
 let maybe_unset (c : cls) = List.filter (fun (f : field) -> List.mem f.fname (generic_of c).maybe_unset) c.fields
 
-let rec complete (c : cls) =
-  maybe_unset c = [] && match c.base with Some b when has_table b -> complete b | _ -> true
+(* every object of [c] has each of its fields once made (Semantic.Unset.complete) *)
+let complete (c : cls) = Semantic.Unset.complete c
 
 (* The class whose C++ struct holds field [f] of [c] (a redefined dataclass field stays its
    base's member). *)
@@ -84,18 +85,37 @@ let rec owner_of (c : cls) name =
   if List.exists (fun (f : field) -> f.fname = name) c.fields then Some c
   else match c.base with Some b when has_table b -> owner_of b name | _ -> None
 
-(* The fields in the order CPython's __dict__ holds them: as __init__ first assigns them. *)
-let rec vars_order (c : cls) : string list =
+(* The fields in the order CPython's __dict__ holds them: as __init__ first assigns them.
+   Where that leaves some out, a construction that may skip a base's __init__ (item 6): its
+   super().__init__() and its writes of a base's fields under an `if`, a loop or the like count
+   too, where they first come, so a path that runs them has them in its order, a field no path
+   sets comes last, and vars() leaves out the ones an object has not set (vars_by_bits). *)
+let rec vars_order ?(nested = false) (c : cls) : string list =
   let add acc n = if List.mem n acc then acc else acc @ [ n ] in
+  let base_order acc = match c.base with Some b -> List.fold_left add acc (vars_order ~nested b) | None -> acc in
+  let own n = List.exists (fun (f : field) -> f.fname = n) c.fields in
+  (* a statement below the top level: its base __init__ call and its writes of base fields *)
+  let rec inner acc (s : stmt) =
+    match s.s with
+    | SetField ({ e = Self; _ }, _, f, _) when not (own f.fname) -> add acc f.fname
+    | _ when is_base_init s -> base_order acc
+    | _ -> List.fold_left (List.fold_left inner) acc (stmt_blocks s) in
   match own_init c with
   | Some m ->
-    List.fold_left (fun acc (s : stmt) ->
+    let order = List.fold_left (fun acc (s : stmt) ->
         match s.s with
         | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
-        | _ when is_base_init s -> (match c.base with Some b -> List.fold_left add acc (vars_order b) | None -> acc)
-        | _ -> acc) [] m.mbody
+        | _ when is_base_init s -> base_order acc
+        | _ when nested -> List.fold_left (List.fold_left inner) acc (stmt_blocks s)
+        | _ -> acc) [] m.mbody in
+    let rec all (k : cls) = (match k.base with Some b when has_table b -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
+    (* a field no path of the construction sets comes last: only a write after it sets it, and
+       CPython's __dict__ puts it after the others *)
+    if (not nested) && c.skips_base_init && List.length order < List.length (all c) then
+      List.fold_left add (vars_order ~nested:true c) (all c)
+    else order
   | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)
-  | None -> (match c.base with Some b when has_table b -> vars_order b | _ -> [])
+  | None -> (match c.base with Some b when has_table b -> vars_order ~nested b | _ -> [])
 
 (* -- the C++ ---------------------------------------------------------------------- *)
 
@@ -314,5 +334,6 @@ let class_decls (c : cls) : C.decl list =
 let desc_flags (c : cls) =
   if not (!program_reflects && has_table c) then []
   else (if closed c then [ "snakehead::DescFlags::closed" ] else []) @ (if complete c then [ "snakehead::DescFlags::complete" ] else [])
+       @ (if Semantic.Unset.vars_by_bits c then [ "snakehead::DescFlags::vars_by_bits" ] else [])
 
 let members_arg (c : cls) = if !program_reflects && has_table c then Some ("&" ^ table_name c) else None

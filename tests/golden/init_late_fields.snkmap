@@ -39,31 +39,31 @@ file init_late_fields.cppm init_late_fields.py
 206 66 def main() -> None:
 208 67 seen: list[Base] = []
 209 68 c = Child(seen, False)
-212 69 print(c.late, c.items, c.early)
-214 70 c.late += 1
-215 71 print(c.late)
-216 72 try:
-218 73 Child(seen, True)
-223 75 print("refused")
-225 76 p = seen[1]
-226 77 print(p.name)
-227 78 if isinstance(p, Child):
-228 79 print(p.early, p.late)   # set by describe() before the raise
-230 80 p.grow(7)
-231 81 print(p.late, p.items)
-233 82 p.late += 1
-234 83 print(p.late)
-237 84 try:
-239 85 Child(seen, True)
-244 87 print("refused again")
-246 88 q = seen[2]
-247 89 if isinstance(q, Child):
-248 90 setattr(q, "items", [4, 2])
-250 91 print(q.items)
-253 92 o = Shortened(seen, False)
-256 93 print(o.extra)
-257 94 s = Shortened(seen, True)
-260 95 s.extra = 9
-261 96 print(s.extra)
-262 97 g = Grand(seen)
-265 98 print(g.early, g.late, g.depth, len(seen))
+213 69 print(c.late, c.items, c.early)
+216 70 c.late += 1
+217 71 print(c.late)
+218 72 try:
+220 73 Child(seen, True)
+225 75 print("refused")
+227 76 p = seen[1]
+228 77 print(p.name)
+229 78 if isinstance(p, Child):
+230 79 print(p.early, p.late)   # set by describe() before the raise
+232 80 p.grow(7)
+234 81 print(p.late, p.items)
+238 82 p.late += 1
+239 83 print(p.late)
+242 84 try:
+244 85 Child(seen, True)
+249 87 print("refused again")
+251 88 q = seen[2]
+252 89 if isinstance(q, Child):
+253 90 setattr(q, "items", [4, 2])
+255 91 print(q.items)
+258 92 o = Shortened(seen, False)
+261 93 print(o.extra)
+262 94 s = Shortened(seen, True)
+265 95 s.extra = 9
+266 96 print(s.extra)
+267 97 g = Grand(seen)
+271 98 print(g.early, g.late, g.depth, len(seen))

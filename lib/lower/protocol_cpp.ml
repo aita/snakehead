@@ -18,21 +18,35 @@ let fname f = Semantic.Names.cpp f.fname
 
 let ret_text t = if t = TNone then "void" else cty t
 
+(* The function giving attribute [f] of a Protocol [p] with its set bit (item 6, Lexpr.field_cpp
+   names it too), unqualified. *)
+let attr_fn (p : cls) f = Semantic.Names.cpp p.cname ^ "_" ^ fname f ^ "_"
+
 let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
 
 let lower_protocol src (p : cls) : C.decl list =
   let name = Semantic.Names.cpp p.cname in
   let wrapper = name ^ "_of" in
   let comment = header_comment src ~decorators:[] p.cloc @ doc_comment p.doc in
-  let refs = List.map (fun f -> C.MField (field_ty f.fty ^ "&", fname f, C.NoInit)) p.fields in
+  (* an attribute a bound class may leave unset (item 6, Hir.proto_checked): the wrapped
+     object's set bit beside the reference, which a read tests (snakehead::proto_get) *)
+  let checked = List.filter (fun f -> proto_checked_attr p f.fname) p.fields in
+  let refs = List.map (fun f -> C.MField (field_ty f.fty ^ "&", fname f, C.NoInit)) p.fields
+             @ List.map (fun f -> C.MField ("snakehead::SetBit", fname f ^ "_set_", C.NoInit)) checked in
+  let bit_fns = List.concat_map (fun f ->
+      [ C.MBlank; C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() const { return %s_set_; }" (fname f) (fname f)) ]) checked in
   let ctor =
     if p.fields = [] then []
     else
       [ C.MBlank;
-        C.MFunc { comment = [ "(the attributes: references to the object's own fields)" ]; ret = ""; name;
-                  params = List.map (fun f -> field_ty f.fty ^ "& " ^ fname f) p.fields; qual = "";
-                  inits = List.map (fun f -> (fname f, C.Id (fname f))) p.fields; body = []; fsrc = None;
-                  prefix = (if List.length p.fields = 1 then "explicit " else "") } ] in
+        C.MFunc { comment = [ "(the attributes: references to the object's own fields" ^ (if checked = [] then ")" else ", and the set bits of those it may not have set)") ];
+                  ret = ""; name;
+                  params = List.map (fun f -> field_ty f.fty ^ "& " ^ fname f) p.fields
+                           @ List.map (fun f -> "snakehead::SetBit " ^ fname f ^ "_set") checked; qual = "";
+                  inits = List.map (fun f -> (fname f, C.Id (fname f))) p.fields
+                          @ List.map (fun f -> (fname f ^ "_set_", C.Id (fname f ^ "_set"))) checked; body = []; fsrc = None;
+                  prefix = (if List.length p.fields + List.length checked = 1 then "explicit " else "") } ]
+      @ bit_fns in
   let virtuals = List.concat_map (fun (me : meth) ->
       [ C.MBlank ]
       @ List.map (fun l -> C.MText ("// " ^ l)) (header_comment src ~decorators:[] me.mloc)
@@ -44,7 +58,21 @@ let lower_protocol src (p : cls) : C.decl list =
     let call = C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
     C.MFunc { comment = []; ret = ret_text me.msig.ret; name = Semantic.Names.cpp me.mname; params = params_text me; qual = " override"; inits = [];
               body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fsrc = None; prefix = "" } in
-  let base_init = if p.fields = [] then [] else [ (name, C.Id (String.concat ", " (List.map (fun f -> "obj->" ^ fname f) p.fields))) ] in
+  let base_init =
+    if p.fields = [] then []
+    else [ (name, C.Id (String.concat ", " (List.map (fun f -> "obj->" ^ fname f) p.fields
+                                           @ List.map (fun f -> Printf.sprintf "%s(obj).set" (attr_fn p f)) checked))) ] in
+  (* the attribute with its set bit, of any T that conforms: the class's own bit where it has one
+     for the field, the wrapped object's for an erased value, none otherwise *)
+  let attr_fns = List.concat_map (fun f ->
+      let n = fname f in
+      (* a line each: the source map counts the lines of the C++ it writes *)
+      let text = Printf.sprintf
+                 "// %s.%s of a T that conforms, with its set bit where T's object may not have set it (item 6)\ntemplate <class T>\ninline auto %s(T o)\n{\n    using F = std::remove_reference_t<decltype(o->%s)>;\n    if constexpr (requires { o->%s_set_bit_(); })\n        return snakehead::ProtoField<F>{&o->%s, o->%s_set_bit_()};\n    else\n        return snakehead::ProtoField<F>{&o->%s, snakehead::SetBit{}};\n}"
+                 p.cname f.fname (attr_fn p f) n n n n n in
+      List.map (fun l -> C.DText l) (String.split_on_char '
+' text) @ [ C.DBlank ]) checked in
+  if checked <> [] then need "type_traits";
   let wmembers =
     [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
@@ -73,4 +101,4 @@ let lower_protocol src (p : cls) : C.decl list =
   let concept =
     C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = requires(%s) { %s };"
                p.cname (concept_name p) (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses)) in
-  [ iface; C.DBlank; wrap; gc_type; desc; C.DBlank; concept ]
+  [ iface; C.DBlank ] @ attr_fns @ [ wrap; gc_type; desc; C.DBlank; concept ]

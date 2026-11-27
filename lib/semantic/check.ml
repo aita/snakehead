@@ -1792,33 +1792,51 @@ and attr_builtin_const fs loc n (args : A.expr list) =
   let plain_obj () = if not (plain_read x) then error o.loc "%s() is supported on a name or a field yet" n in
   let optional = match x.ty with TOptional _ -> true | _ -> false in
   ensure_fields fs.menv c ~reader:fs;
+  (* a field may not be set yet (item 6): HasField tests it, where it can be unset (the
+     lowering knows, Hir.has_field_static); otherwise it is True, or x is not None *)
+  let field = find_field c attr in
+  let is_set ~opt = match field with
+    | Some f -> mk (HasField (x, f, opt)) TBool loc
+    | None -> if opt then mk (IsNone (x, false)) TBool loc else mk (Bool true) TBool loc in
   if has_attribute c attr then begin
     match (n, default) with
-    | "hasattr", _ -> plain_obj (); if optional then mk (IsNone (x, false)) TBool loc else mk (Bool true) TBool loc
+    | "hasattr", _ -> plain_obj (); is_set ~opt:optional
     | _, Some d when optional ->
       plain_obj ();
       let v = field_access fs loc (mk (NotNone x) (TClass c) loc) attr in
       let d = expect_ty d.loc ~target:v.ty (check_expr fs ~expected:v.ty d) in
       if not (plain_read d) then error d.loc "getattr()'s default is supported as a name, a field or a literal yet";
-      mk (IfExp (mk (IsNone (x, false)) TBool loc, v, d)) v.ty loc
+      mk (IfExp (is_set ~opt:true, v, d)) v.ty loc
     | _, Some d ->
       let d' = check_expr fs d in
       if not (plain_read d') then error d.loc "getattr()'s default is supported as a name, a field or a literal yet";
-      field_access fs loc x attr
+      let v = field_access fs loc x attr in
+      (* the default where the field is not set yet, when it is of the field's type *)
+      (match field with
+       | Some _ when plain_read x && Types.assignable ~target:v.ty d'.ty ->
+         let d' = expect_ty d.loc ~target:v.ty (check_expr fs ~expected:v.ty d) in
+         mk (IfExp (is_set ~opt:false, v, d')) v.ty loc
+       | _ -> v)
     | _ -> field_access fs loc x attr
   end else begin
     let ds = subclasses_with fs loc c attr in
     plain_obj ();
     attr_checks := (!Syntax.Diag.file, loc, c, attr, ds) :: !attr_checks;
+    (* an object of the subclass, whose field may not be set yet (item 6) *)
+    let of_sub d =
+      let i = mk (InstanceOf (x, d)) TBool loc in
+      match find_field d attr with
+      | Some f -> mk (And [ i; mk (HasField (mk (NarrowedAs (x, d, None)) (TClass d) loc, f, false)) TBool loc ]) TBool loc
+      | None -> i in
     match (n, ds, default) with
-    | "hasattr", [ d ], _ -> mk (InstanceOf (x, d)) TBool loc
-    | "hasattr", _, _ -> mk (Or (List.map (fun d -> mk (InstanceOf (x, d)) TBool loc) ds)) TBool loc
+    | "hasattr", [ d ], _ -> of_sub d
+    | "hasattr", _, _ -> mk (Or (List.map of_sub ds)) TBool loc
     | _, [ d ], None -> field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr
     | _, [ d ], Some dflt ->
       let v = field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr in
       let dv = expect_ty dflt.loc ~target:v.ty (check_expr fs ~expected:v.ty dflt) in
       if not (plain_read dv) then error dflt.loc "getattr()'s default is supported as a name, a field or a literal yet";
-      mk (IfExp (mk (InstanceOf (x, d)) TBool loc, v, dv)) v.ty loc
+      mk (IfExp (of_sub d, v, dv)) v.ty loc
     | _ ->
       error loc "getattr(x, %S) where %s classes derive from %s with it (%s) is not supported yet: test isinstance() first" attr
         (string_of_int (List.length ds)) c.cname (String.concat ", " (List.map (fun (d : cls) -> d.cname) ds))
@@ -3295,6 +3313,26 @@ and ensure_fields menv (c : cls) ~reader =
     end
   end
 
+(* Whether field [a] of [c] may not be set where a class pattern reads it (item 6): the
+   class that declares it is init_skipped, or the field is a late one of its class
+   (Unset.late_fields, from the __init__s of its chain, checked here where they are not yet).
+   Where one of them is being checked, it may: a test too many is still right. A subclass in a
+   module checked later can still make the class init_skipped; Unset.pattern_reads finds that. *)
+and pattern_field_may_be_unset fs (c : cls) a =
+  match field_owner c a with
+  | None -> false
+  | Some g when g.init_skipped -> true
+  | Some g ->
+    let rec chain (k : cls) =
+      let k = generic_of k in
+      k :: (match k.base with Some b when not b.cbuiltin && b.chost = None -> chain b | _ -> []) in
+    let ks = chain g in
+    if List.exists (fun (k : cls) -> (not k.fields_done) && Hashtbl.mem mctx.in_progress k.cname) ks then true
+    else begin
+      List.iter (fun k -> ensure_fields fs.menv k ~reader:fs) ks;
+      List.mem a (Unset.late_fields g)
+    end
+
 (* -- statements ------------------------------------------------------------------- *)
 
 and mk_stmt s (loc : A.loc) =
@@ -4279,6 +4317,9 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
   let captured = List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern) cases in
+  (* the class patterns (their places) with a field that may not be set (item 6): such a
+     pattern does not match where it is not set, so it covers no member of the subject's type *)
+  let guarded = ref [] in
   let ncases = List.length cases in
   (* CPython rejects these when it compiles the statement *)
   List.iteri (fun i (c : A.match_case) ->
@@ -4508,10 +4549,30 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
            | None -> ());
           dup rest in
       dup attrs;
-      tests
+      (* a field that may not be set (item 6): CPython finds no match where it is not, so the
+         pattern tests its bit first (hasattr, Hir.HasField) and goes on to the next case *)
+      let unset = List.filter (fun (a, _) -> match find_field c a with Some _ -> pattern_field_may_be_unset fs c a | None -> false) attrs in
+      if unset <> [] then guarded := l :: !guarded;
+      (* an Any's test leaves the subject an Any's read: the object in a hidden local, which
+         hasattr() takes *)
+      let path, held = match ty with
+        | TAny when unset <> [] ->
+          let t = Hidden.part "object" l in
+          (a_name t l, [ MLet (a_assign t path l, false) ])
+        | _ -> (path, []) in
+      tests @ held
       @ List.concat_map (fun (a, (q : A.pattern)) ->
           match find_field c a with
-          | Some f -> sub (A.mk (A.Attribute (path, a)) q.ploc) (member_ty c f.fty) q a
+          | Some f ->
+            if List.mem_assoc a unset then
+              MTest (a_call "hasattr" [ path; A.mk (A.Constant (A.Str a)) q.ploc ] q.ploc)
+              :: sub (A.mk (A.Attribute (path, a)) q.ploc) (member_ty c f.fty) q a
+            else begin
+              (* taken as always set: Unset.pattern_reads checks that it is, once every class is
+                 known (a subclass in a module checked later may skip an __init__) *)
+              Hashtbl.replace pattern_fields (!Syntax.Diag.file, q.ploc) ();
+              sub (A.mk (A.Attribute (path, a)) q.ploc) (member_ty c f.fty) q a
+            end
           | None -> error q.ploc "%s has no field %s (a class pattern matches fields)" c.cname a) attrs
     | Some _ -> error ce.loc "%s is not a class" n
     | None -> error ce.loc "unknown class %s" n
@@ -4655,7 +4716,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       | _ -> [])
     | A.MatchSingleton A.None_, _ -> [ "None" ]
     | A.MatchSingleton (A.Bool b), _ when ty = TBool -> [ (if b then "True" else "False") ]
-    | A.MatchClass ({ desc = A.Name n; _ }, ps, _, kps), _ when List.for_all irrefutable (ps @ kps) ->
+    | A.MatchClass ({ desc = A.Name n; _ }, ps, _, kps), _ when List.for_all irrefutable (ps @ kps) && not (List.mem p.ploc !guarded) ->
       let members = match ty with TUnion ts -> ts | TOptional t -> [ t ] | _ -> [] in
       List.filter_map (fun m ->
           let hit = match (global_of fs n, m) with

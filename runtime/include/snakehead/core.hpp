@@ -645,6 +645,9 @@ struct DescFlags {
     static constexpr std::uint16_t host = 1 << 1;
     // every field is assigned before self can be seen
     static constexpr std::uint16_t complete = 1 << 2;
+    // not complete only because making an object may skip a base's __init__ (
+    // item 6): vars() lists the fields whose set bits are set
+    static constexpr std::uint16_t vars_by_bits = 1 << 3;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -1469,12 +1472,52 @@ SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, std::uint64_t C::* bit
         detail::narrowed_fault(o, nullptr, attr);
     return (o->*m);
 }
+// field_is_set: hasattr(o, "x") of such a field (item 6).
+template <class O, class C>
+SNAKEHEAD_INLINE bool field_is_set(O* o, std::uint64_t C::* bits, int bit)
+{
+    return (o->*bits & (std::uint64_t(1) << bit)) != 0;
+}
 // set_field: field m of o to assign, recorded as set.
 template <class O, class C, class T>
 SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, std::uint64_t C::* bits, int bit)
 {
     o->*bits |= std::uint64_t(1) << bit;
     return o->*m;
+}
+
+// A field read through a Protocol whose attribute a bound class may leave unset
+// (item 6): the word holding its set bit, the bit, and the object (for the
+// fault's message), or no word where the bound class always sets it. A class gives its own
+// (`n_set_bit_()`), and an erased Protocol value holds the one of the object it wraps.
+struct SetBit {
+    std::uint64_t* bits = nullptr;
+    int bit = 0;
+    const Object* held = nullptr;
+};
+// The field (a pointer to it) with its bit, as the Protocol's generated `P_n_(o)` gives it.
+template <class T>
+struct ProtoField {
+    T* field;
+    SetBit set;
+};
+// proto_get: the field, or, not set, CPython's AttributeError as a fault; inlined where the
+// Protocol's attribute is read, so the fault is reported there. Where the bound class always sets
+// it, the word is a null constant and the test folds away.
+template <class T>
+SNAKEHEAD_INLINE T& proto_get(ProtoField<T> f, const char* attr)
+{
+    if (f.set.bits != nullptr && (*f.set.bits & (std::uint64_t(1) << f.set.bit)) == 0) [[unlikely]]
+        detail::narrowed_fault(f.set.held, nullptr, attr);
+    return *f.field;
+}
+// proto_set: the field to assign through the Protocol, recorded as set.
+template <class T>
+SNAKEHEAD_INLINE T& proto_set(ProtoField<T> f)
+{
+    if (f.set.bits != nullptr)
+        *f.set.bits |= std::uint64_t(1) << f.set.bit;
+    return *f.field;
 }
 
 // The types conforming to a runtime-checkable Protocol: their ids, sorted. The compiler makes

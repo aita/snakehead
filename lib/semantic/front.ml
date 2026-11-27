@@ -687,6 +687,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_pynames;
   Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars;
+  Hashtbl.reset pattern_fields;
   Hashtbl.reset Context.erased;
   Hashtbl.reset Context.overloads;
   Hashtbl.reset Context.pctx.module_globals;
@@ -727,7 +728,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       let id, site, vars, gens = snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
-      Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset Context.erased;
+      Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       all_classes := []; attr_checks := []; program_reflects := false

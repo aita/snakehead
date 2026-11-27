@@ -131,8 +131,16 @@ and stmt_raises (s : stmt) =
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
 (* A field read through a check: it may be read before it is set (Unset). *)
-let checked (o : expr) (f : field) =
-  match o.ty with TClass c when not c.value -> checked_field c f.fname <> None | _ -> false
+let checked (o : expr) (f : field) = checked_read o f.fname
+
+(* Whether [e] reads a field through a check (a comprehension's too): two such reads in one
+   expression are evaluated in Python's order (item 6), so the
+   AttributeError names the field CPython names. *)
+let rec has_checked_read (e : expr) =
+  match e.e with
+  | Field (o, _, f) when checked o f -> true
+  | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
+  | _ -> List.exists has_checked_read (children e)
 
 let rec expr_faults (e : expr) =
   let any = List.exists expr_faults in
@@ -151,6 +159,7 @@ let rec expr_faults (e : expr) =
   | CallValue _ -> true   (* whatever function it holds may fault *)
   | NotNone _ -> true   (* None again: AttributeError *)
   | Field (o, _, f) when checked o f -> true   (* not set yet: AttributeError *)
+  | HasField _ -> false   (* a test of a set bit; its object is a name, or narrowed where an isinstance() test before it holds *)
   | NarrowedAs _ -> true   (* another object again: TypeError; no such attribute: AttributeError *)
   | Comp (b, _) -> block_faults b
   | _ -> any (children e)

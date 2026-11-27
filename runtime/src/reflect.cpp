@@ -89,6 +89,27 @@ Status absent(const Descriptor* d) { return (d->flags & DescFlags::closed) != 0 
 const char* at(const Object* o, const Member& m) { return reinterpret_cast<const char*>(o) + m.offset; }
 char* at(Object* o, const Member& m) { return reinterpret_cast<char*>(o) + m.offset; }
 
+// Whether field m of o is set: always, but for a field that may be read before it is set, whose
+// bit in fields_set_ says (item 6: each object's own, so an object whose
+// __init__ ran is read as any other).
+bool is_set(const Object* o, const Member& m)
+{
+    if (m.set_bit < 0)
+        return true;
+    std::uint64_t bits;
+    std::memcpy(&bits, reinterpret_cast<const char*>(o) + m.set_offset, sizeof bits);
+    return (bits & (std::uint64_t(1) << m.set_bit)) != 0;
+}
+
+// The answer for a field an instance may lack: its own bit where it has one (CPython's
+// AttributeError, `absent`, when it is not set), else 4.4's fault.
+Status unset_status(const Object* o, const Member& m)
+{
+    if (m.set_bit >= 0)
+        return is_set(o, m) ? Status::ok : Status::absent;
+    return (m.flags & MemberFlags::maybe_unset) != 0 ? Status::maybe_unset : Status::ok;
+}
+
 // A write of a field that may be read before it is set records it, as snakehead::set_field does.
 void mark_set(Object* o, const Member& m)
 {
@@ -296,10 +317,16 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
         return s == Status::absent ? Status::ok : s;
     }
     switch (f.m->kind) {
-    case MemberKind::Field:
-        if ((f.m->flags & MemberFlags::maybe_unset) != 0)
-            return Status::maybe_unset;
+    case MemberKind::Field: {
+        const Status s = unset_status(o, *f.m);
+        if (s == Status::absent) {
+            *out = false;   // not set yet: CPython's hasattr() says False
+            return Status::ok;
+        }
+        if (s != Status::ok)
+            return s;
         break;
+    }
     case MemberKind::Property: return Status::property;   // CPython runs the getter (step 2)
     case MemberKind::InitVar: return Status::initvar;
     case MemberKind::ClassVar:
@@ -319,10 +346,12 @@ Status getattr_status(const Object* o, const str& name, Any* out)
     if (!find(d, n, &f))
         return absent(d);
     switch (f.m->kind) {
-    case MemberKind::Field:
-        if ((f.m->flags & MemberFlags::maybe_unset) != 0)
-            return Status::maybe_unset;
+    case MemberKind::Field: {
+        const Status s = unset_status(o, *f.m);
+        if (s != Status::ok)
+            return s;
         return read_value(f.m->type, at(o, *f.m), false, out);
+    }
     case MemberKind::ClassVar: return read_classvar(*f.m, out);
     case MemberKind::Property: return Status::property;
     case MemberKind::Method: return Status::method;
@@ -375,8 +404,11 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         return Status::not_field;
     if ((f.m->flags & MemberFlags::annotated) == 0)
         return Status::unannotated;
-    if ((f.m->flags & MemberFlags::maybe_unset) != 0)
-        return Status::maybe_unset;
+    {
+        const Status s = unset_status(o, *f.m);
+        if (s != Status::ok)
+            return s;
+    }
     const FieldType* t = f.m->type;
     Any v;
     const Status s = read_value(t, at(o, *f.m), want.kind == snakehead::Kind::Enum, &v);
@@ -460,12 +492,17 @@ Status vars_status(const Object* o, dict<str, Any>* out)
         return Status::no_vars;
     if ((t->flags & TypeTable::slots) != 0)
         return Status::slots;
-    if ((d->flags & DescFlags::complete) == 0)
+    // a class whose construction may skip a base's __init__: the fields set on this object, from
+    // their bits, as CPython's __dict__ has only those (item 6)
+    const bool by_bits = (d->flags & DescFlags::complete) == 0;
+    if (by_bits && (d->flags & DescFlags::vars_by_bits) == 0)
         return Status::maybe_unset;
     if ((t->flags & TypeTable::vars_ordered) == 0)
         return Status::no_vars;
     for (std::uint16_t i = 0; i < t->nvars; ++i) {
         const Found f = deref(d, t->vars[i]);
+        if (by_bits && !is_set(o, *f.m))
+            continue;
         Any v;
         const Status s = read_value(f.m->type, at(o, *f.m), false, &v);
         if (s != Status::ok)
@@ -617,8 +654,11 @@ void stage(Status s, const Object* o, const str& name)
         case Status::maybe_unset:
             m = (o != nullptr && n.empty() ? "vars() of a '" + cls + "', some of whose fields"
                                            : "field " + q + " of '" + cls + "'") +
-                " may not be set yet where reflection reads it: assign it before super().__init__() or anything that lets self "
-                "be seen, or give it a default (4.4)";
+                " may not be set yet where reflection reads it: an __init__ assigns it after super().__init__() or anything that "
+                "lets self be seen, or after a return (4.4)" +
+                (n.empty() ? std::string(": an override may set it before fields CPython's __dict__ lists first, in an order "
+                                         "the compiled object does not record")
+                           : std::string());
             break;
         case Status::property: m = q + " is a property: reading it by name is reflection's step 2"; break;
         case Status::method: m = q + " is a method: getattr() of a method (the bound method) is reflection's step 3"; break;

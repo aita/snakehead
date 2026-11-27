@@ -1,0 +1,21 @@
+Bad.__init__: realtime
+Base.__init__: may fault; not realtime: line 22 calls Base.describe, which allocates a str (line 25)
+Base.describe: may fault; not realtime: line 25 allocates a str
+Half.__init__: realtime
+Half.describe: realtime
+Matched.__init__: may fault; not realtime: line 45 calls Base.__init__, which calls Base.describe, which allocates a str (line 25)
+Tried.__init__: may fault; not realtime: line 55 raises Bad, which allocates the exception
+Quiet.__enter__: realtime
+Quiet.__exit__: realtime
+Within.__init__: may fault; not realtime: line 74 allocates a Quiet object (it escapes: kept by its __enter__ or __exit__ at line 74)
+Holder.__init__: may fault; not realtime: line 80 allocates a list
+A.__init__: realtime
+C.__init__: realtime
+D.__init__: may fault; realtime
+Checked.__init__: may raise Bad; may fault; not realtime: line 112 allocates a str
+Checked.check: may raise Bad; may fault; not realtime: line 118 raises Bad, which allocates the exception
+Picky.check: may raise Bad; may fault; not realtime: line 124 raises Bad, which allocates the exception
+Lazy.__init__: may raise Bad; may fault; not realtime: line 129 allocates a str
+show: may fault; not realtime: line 135 allocates a str
+churn: may fault; not realtime: line 141 allocates a list
+main: may fault; not realtime: line 165 calls show, which allocates a str (line 135)

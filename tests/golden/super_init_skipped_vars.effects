@@ -1,0 +1,6 @@
+Base.__init__: realtime
+Lazy.__init__: realtime
+Patch.__init__: realtime
+Top.__init__: realtime
+show: may fault; not realtime: line 35 allocates a list
+main: may fault; not realtime: line 42 allocates a Lazy object (it escapes: passed to show, which keeps it at line 44)

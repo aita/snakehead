@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file super_init_skipped_vars.cppm super_init_skipped_vars.py
+31 8 class Base:
+39 9 def __init__(self, n: int) -> None:
+41 10 self.n = n
+42 11 self.label = "b"
+75 14 class Lazy(Base):
+81 15 def __init__(self, ready: bool) -> None:
+83 16 self.ready = ready
+84 17 if ready:
+85 18 super().__init__(4)
+122 21 class Patch(Base):
+128 22 def __init__(self, k: int) -> None:
+130 23 self.k = k
+131 24 if k == 1:
+132 25 self.n = 8
+169 28 class Top(Lazy):
+175 29 def __init__(self) -> None:
+177 30 super().__init__(False)
+178 31 self.top = True
+214 34 def show(o: Base) -> None:
+216 35 names: list[str] = []
+217 36 for k, v in vars(o).items():
+218 37 names.append(k)
+220 38 print(type(o).__name__, names)
+224 41 def main() -> None:
+226 42 a = Lazy(True)
+227 43 b = Lazy(False)
+228 44 show(a)
+229 45 show(b)
+230 46 setattr(b, "n", 9)
+231 47 show(b)
+232 48 c = Lazy(False)
+233 49 c.label = "direct"
+234 50 show(c)
+235 51 show(Patch(1))
+236 52 show(Patch(0))
+237 53 show(Top())
+238 54 show(Base(2))

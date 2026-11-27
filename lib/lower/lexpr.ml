@@ -59,6 +59,14 @@ let self_member fx n =
 let field_cpp ?(write = false) fx (obj : C.expr) (objh : expr) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   let checked = match objh.ty with TClass c when not c.value -> checked_field c f.fname | _ -> None in
+  match protocol_of objh.ty with
+  | Some p when proto_checked_attr p f.fname ->
+    (* through a Protocol a bound class may leave the field unset in (item 6): the
+       Protocol's P_n_(o) gives the field with its set bit, tested by snakehead::proto_get *)
+    let at = C.Call (C.Id (qualify p.cmod (Semantic.Names.cpp p.cname ^ "_" ^ n ^ "_")), [ obj ]) in
+    if write then C.Call (C.Id "snakehead::proto_set", [ at ])
+    else C.Call (C.Id "snakehead::proto_get", [ at; C.Id (c_string f.fname) ])
+  | _ ->
   match checked with
   | Some (g, bit) ->
     (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
@@ -70,6 +78,9 @@ let field_cpp ?(write = false) fx (obj : C.expr) (objh : expr) (f : field) =
     match objh.e with
     | Self -> self_member fx n
     | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
+
+(* hasattr()'s test of a field that is always set (Hir.has_field_static), with nothing else to test *)
+let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
 
 (* The C++ type an int expression was printed with: it decides where
    snakehead::Int(...), .value() or static_cast<double> is needed, and the type of a
@@ -616,6 +627,13 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)
+  | And xs when List.exists static_true xs ->
+    (* a HasField that needs no test is True: left out, so the C++ is what it was without it *)
+    (match List.filter (fun x -> not (static_true x)) xs with
+     | [] -> ([], C.Id "true", KNone)
+     | [ x ] -> lexpr_k fx sx x
+     | ys -> lexpr_k fx sx { e with e = And ys })
+  | IfExp (c, a, _) when static_true c -> lexpr_k fx sx ~text a   (* getattr(x, "f", d) of a field always set *)
   | And xs | Or xs ->
     let op = match e.e with And _ -> "&&" | _ -> "||" in
     let lowered = List.map (lexpr fx sx) xs in
@@ -701,6 +719,17 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
          | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
+  | HasField (x, f, opt) when has_field_static x f ->
+    if opt then lexpr_k fx sx { e with e = IsNone (x, false) } else ([], C.Id "true", KNone)
+  | HasField (x, f, opt) ->
+    (* a field that may not be set yet (item 6): its bit *)
+    let pre, c = lexpr fx sx x in
+    let g, bit = match x.ty with
+      | TClass k | TOptional (TClass k) -> Option.get (checked_field k f.fname)
+      | _ -> assert false in
+    let cn = match x.ty with (TClass k | TOptional (TClass k)) when generic_of k == g -> cls_cpp k | _ -> cls_cpp g in
+    let test = C.Call (C.Id "snakehead::field_is_set", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ]) in
+    (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, C.Id "nullptr"), test) else test), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Id (string_of_int (union_index ts TNone))), KNone)
@@ -801,10 +830,16 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
   (* an operand that can fault is ordered against operands with effects (a fault
      must come after the effects Python performs first), not against other faults *)
   let faults i = let x, _, _ = arr.(i) in (not (is_temp i)) && Semantic.Effects.expr_faults x in
+  (* two reads through a set bit (item 6) are ordered against each
+     other: the AttributeError names the field CPython names. Other faults are not (COMPILER.md,
+     Evaluation order). *)
+  let checked i = let x, _, _ = arr.(i) in Semantic.Effects.has_checked_read x in
+  let checked_after i = let r = ref false in for j = i + 1 to n - 1 do if checked j then r := true done; !r in
   let hoist = Array.init n (fun i ->
       (level i <> An.Pure && others i (fun j -> level j <> An.Pure || faults j))
       || (faults i && others i (fun j -> level j <> An.Pure))
-      || (level i = An.Heap && others i (fun j -> not (stable j)))) in
+      || (level i = An.Heap && others i (fun j -> not (stable j)))
+      || ((not (is_temp i)) && checked i && checked_after i)) in
   let later = ref false in
   for i = n - 1 downto 0 do
     let _, _, (pre, _, _) = arr.(i) in
@@ -901,7 +936,7 @@ and lcall_args fx sx callee (args : expr list) order =
     | None -> ([], None)
     | Some r ->
       let p, c = lexpr fx sx r in
-      if pre_args <> [] && not (An.stable r) then begin
+      if (pre_args <> [] || Semantic.Cpp_shape.recv_ordered r (List.map (fun i -> arr.(i)) rest_order)) && not (An.stable r) then begin
         let t = fresh_temp fx "self" in
         (p @ [ C.s (C.Decl (cty r.ty, t, C.Eq c)) ], Some (r, C.Id t))
       end else (p, Some (r, c))

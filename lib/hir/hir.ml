@@ -95,6 +95,12 @@ and cls = {
   mutable two_phase : bool;
       (** made in two phases (specification 4.2): allocated whole, then its __init__ runs as
           the member init_; every class with an __init__ but a value struct (Decl.two_phase_classes) *)
+  mutable init_skipped : bool;
+      (** a subclass's __init__ calls this class's __init__ only on some paths, or not at all (
+          item 6): every field of it may be read before it is set (Unset.fields), so each has its
+          bit in fields_set_ (Decl.base_init_shape) *)
+  mutable skips_base_init : bool;
+      (** its own __init__ calls its base's only on some paths, or not at all (item 6) *)
   mutable maybe_unset : string list;
       (** its own fields that may be read before they are set (Unset.classes), in field order: one
           assigned after super().__init__() where the base's __init__ lets `self` be seen, or
@@ -294,6 +300,10 @@ and edesc =
   | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
   | BoundMethod of expr * meth  (** obj.method as a value: the object is read now *)
   | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError fault if None by now *)
+  | HasField of expr * field * bool
+      (** hasattr(x, "f") of a field of x's class (item 6): whether it is set, which only a
+          field that may be read before it is set (checked_field) can be not; with true, x may be
+          None (and is then not set). Otherwise True, or `x is not None` *)
   | CallValue of expr * expr list * int list
       (** a call of a function value: the callee first, then the arguments (by parameter), and
           the order they are evaluated in (a nested function called with keywords) *)
@@ -843,6 +853,44 @@ let checked_field c name =
     index 0 g.maybe_unset
   | _ -> None
 
+(* The Protocols whose attribute a bound class may leave unset (item 6):
+   the Protocol and the attribute, read through a set bit (Unset.protocol_bindings). *)
+let proto_checked : (cls * string) list ref = ref []
+
+(* The classes whose field such a Protocol reads: the class that declares it and the field,
+   which gives its set bit to the Protocol (`<field>_set_bit_()`). *)
+let bits_exposed : (cls * string) list ref = ref []
+
+(* by name: the checker's tables may hold another copy of a Protocol's record *)
+let proto_checked_attr (p : cls) name = List.exists (fun ((q : cls), n) -> q.cname = p.cname && q.cmod = p.cmod && n = name) !proto_checked
+
+(* The Protocol a value of type [t] is read through: an erased value's, or a function's
+   Protocol parameter's (a template of the class). *)
+let protocol_of (t : ty) =
+  match t with
+  | TClass c when c.ckind = CKProtocol -> Some c
+  | TVar n -> Hashtbl.find_opt protocol_tvars n
+  | _ -> None
+
+(* A read of field [name] of [o] that may find it not set: CPython's AttributeError, a fault. *)
+let checked_read (o : expr) name =
+  match (protocol_of o.ty, o.ty) with
+  | Some p, _ -> proto_checked_attr p name
+  | None, TClass c when not c.value -> checked_field c name <> None
+  | _ -> false
+
+(* HasField's answer when it needs no test: x's field is never unset (true), and x is not None
+   (or None is tested by itself). *)
+let has_field_static (x : expr) (f : field) =
+  match x.ty with
+  | TClass c | TOptional (TClass c) when not c.value -> checked_field c f.fname = None
+  | _ -> true
+
+(* The fields a class pattern reads (case C(n=...)), by file and the sub-pattern's place: a field
+   not set yet would be no match in CPython, which the checked read cannot give (item 6;
+   Unset.pattern_reads) *)
+let pattern_fields : (string * loc, unit) Hashtbl.t = Hashtbl.create 16
+
 let mk e ty loc = { e; ty; loc }
 
 (* -- walking -------------------------------------------------------------------- *)
@@ -869,7 +917,7 @@ let children (x : expr) =
   | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
   | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | UnionCast y | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
-  | BoundMethod (y, _) | NotNone y | InstanceOf (y, _) | NarrowedAs (y, _, _) | TypeOf y -> [ y ]
+  | BoundMethod (y, _) | NotNone y | InstanceOf (y, _) | NarrowedAs (y, _, _) | TypeOf y | HasField (y, _, _) -> [ y ]
 
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]

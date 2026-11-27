@@ -615,6 +615,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     else begin
       need "cstdint";
       [ C.MText "std::uint64_t fields_set_;   // a bit for each field that may be read before it is set" ]
+      (* a field a Protocol reads (Hir.bits_exposed): its bit, which the Protocol tests *)
+      @ List.concat (List.mapi (fun i n ->
+          if List.exists (fun (g, m) -> g == c && m = n) !bits_exposed then
+            [ C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() { return {&fields_set_, %d, this}; }   // read through a Protocol (item 6)"
+                         (Semantic.Names.cpp n) i) ]
+          else []) c.maybe_unset)
     end in
   let classvars = List.map classvar_member c.classvars in
   (* a two-phase class's __init__ is its method init_ *)

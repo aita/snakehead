@@ -30,6 +30,8 @@ let aug_reorder (target_h : expr) (x : expr) =
   let level = An.expr_level x in
   (level = An.Heap && not (An.stable target_h))
   || (level <> An.Pure && (match target_h.e with Index _ -> true | _ -> false))
+  (* a target read through a set bit, read before a value that reads through one (item 6) *)
+  || (Semantic.Effects.has_checked_read target_h && Semantic.Effects.has_checked_read x)
 
 (* The target appears twice in the C++ (`t = t // v`, or read first). *)
 let aug_twice op (target_h : expr) (x : expr) =

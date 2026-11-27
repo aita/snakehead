@@ -615,23 +615,41 @@ let base_ctor (b : cls) =
   | `Gen d -> d.dinit
   | `None -> None
 
-(* A subclass's __init__ calls its base's (a script class's) once, at the top level, so that
-   every object has the base's fields. The base is made in two phases as every class with an
-   __init__ is (two_phase_classes): the call is a call of its init_ on self, where it is. *)
+(* A subclass's __init__ calls its base's (a script class's) with super().__init__(...): once at
+   its top level, so that every object has the base's fields, or only on some paths (under an
+   `if`, a loop, a `with`, a `try` or a `match`), or not at all (item 6). The base is made
+   in two phases as every class with an __init__ is (two_phase_classes): the call is a call of
+   its init_ on self, where it is. Where the base's __init__ may not run, the base and the
+   classes above it are init_skipped: their fields are default-initialised and a read of one
+   not set yet is CPython's AttributeError as a fault. *)
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
     match (List.find_opt (fun m -> m.mname = "__init__") cls.methods, base_ctor b) with
     | Some own, Some _ ->
       let body = List.filter (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _); _ } -> false | _ -> true) own.mast.body in
-      (match List.filter W.is_super_init body with
-       | [ _ ] -> ()
-       | [] -> error own.mloc "%s.__init__ must call super().__init__(...) at its top level, as %s has an __init__" cls.cname b.cname
-       | _ :: st :: _ -> error st.sloc "super().__init__(...) is called twice");
-      let rec nested (st : A.stmt) =
-        List.iter (fun s -> if W.is_super_init s then error s.sloc "super().__init__(...) is supported at the top level of __init__ only"; nested s)
-          (List.concat (W.blocks st)) in
-      List.iter nested body
+      (* a `return` before it (at any depth, not in a nested def) skips it on that path *)
+      let rec has_return (st : A.stmt) = (match st.s with A.Return _ -> true | _ -> false) || List.exists (List.exists has_return) (W.blocks st) in
+      let top = match List.filter W.is_super_init body with
+        | [ st ] ->
+          let rec before = function
+            | [] -> []
+            | (x : A.stmt) :: rest -> if x == st then [] else x :: before rest in
+          not (List.exists has_return (before body))
+        | [] -> false
+        | _ :: st :: _ -> error st.sloc "super().__init__(...) is called twice" in
+      if not top then begin
+        cls.skips_base_init <- true;
+        (* a dataclass's generated methods read its fields without the check; the flag is the
+           generic class's, which Hir.checked_field reads (a base given as Base[int]) *)
+        let rec skip (k : cls) =
+          let k = generic_of k in
+          if k.dataclass then
+            error own.mloc "%s.__init__ calls super().__init__(...) only on some paths or not at all, which the dataclass %s above it does not support yet: call it once at the top level" cls.cname k.cname;
+          k.init_skipped <- true;
+          match k.base with Some kb when kb.chost = None && not kb.cbuiltin -> skip kb | _ -> () in
+        skip b
+      end
     | _ -> ())
   | _ -> ()
 

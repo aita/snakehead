@@ -78,6 +78,8 @@ PROGRAMS += [
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
+    # super().__init__ of another module's base class skipped (item 6)
+    ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
