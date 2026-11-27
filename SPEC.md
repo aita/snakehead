@@ -80,7 +80,8 @@ snakehead/
 | **First slice** | functions with defaults and keyword arguments; `int`, `float`, `bool`; `if`, `while`, `for` over `range` and lists; `break`, `continue`; classes with single inheritance and dataclasses (frozen ones with value fields become value structs; `field()` options and factories, `InitVar`, `ClassVar` constants, `KW_ONLY`, `eq`/`order`/`unsafe_hash`/`kw_only`/`slots` on the decorator, dataclass inheritance, hashing by fields, `replace()` and `astuple()`; `asdict()` only of fields of one type, `fields()` out: COMPILER.md, Classes); `list[T]`; `T \| None`; `print` and f-strings; user exceptions with `raise` / `try` / `except` / `else` / `finally`; `with`; generators |
 | Next | `dict`, `set`, `str` methods; `enum`; `Protocol`, `NamedTuple`, `TypedDict`, `Literal`, `@overload` (3.2) |
 | Later | written unions and narrowing; generics; closures and lambdas, including `nonlocal` (the variable lives in a cell shared by the function and its closures); `match` (capture, wildcard, value, class, sequence and mapping patterns, `\|`, `as` and guards, narrowing as mypy does, an if chain in C++, COMPILER.md); fixed-width storage types; `*args: T` (homogeneous: a `tuple[T, ...]`), with keyword-only and positional-only parameters and `f(*xs)` |
-| Out | `eval`, `exec`, `getattr`/`setattr`/`hasattr` with computed names (constant names are supported: 6), metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
+| Reflection (delivered in steps, 3.6) | `getattr`/`setattr`/`hasattr` with computed names (constant names are supported already: 6), `dataclasses.fields()` with `field(metadata=...)`, `typing.Annotated` extras, `vars()` iterated at once, and `snakehead.reflect` (fields, then properties, methods and construction by name). Until its step a construct is a compile-time rejection, as today |
+| Out | `eval`, `exec`, metaclasses, multiple inheritance, `__del__` and `weakref` (5.2), monkey-patching, attributes added outside `__init__`, `**kwargs`, `global` in functions |
 
 - Standard library allowlist: `math`, `random` (CPython's MT19937 and its algorithms, so seeded output matches), `dataclasses`, `enum`, `typing`, `abc`, `time.perf_counter`, `sys.argv`, `sys.exit`.
 - Built-in functions: besides the containers' and `print`, `len`, `sorted`, `min`, `max`, `sum`, `any`, `all`, `isinstance`, `next` and the conversions, `round`, `divmod`, `pow` (with a modulus), `hash`, `hex`, `bin`, `oct`, `format`, `issubclass` (of class names), the iterators of `iter`, `reversed`, `map` and `filter`, and `frozenset` (hashable). `hash()` gives CPython 3.14's 64-bit values (COMPILER.md, Built-in functions). **[Open]** `hash()` of a str: CPython's key is random per process, so a str's hash has no one CPython answer. Proposed (and implemented for now): the values CPython gives under `PYTHONHASHSEED=0` (SipHash-1-3 of the code points as CPython stores them, with a key of zeros), which are deterministic and equal one real CPython configuration. Alternatives: reject `hash()` of a str (and of tuples, frozensets and plain Enum members, which hash strs), or any stable hash of snakehead's own.
@@ -97,6 +98,58 @@ snakehead/
 - **Errors** name the slot and say what was seen and the hint that settles it. An unannotated function never called is a warning and is not compiled (D7). A module a host drives, whose callers are not in the program, needs written hints on its public functions, and so does a hint naming a class the module does not import (R1).
 - **The record** (D6): `snakehead fmt` keeps the hints it wrote, by slot, in a record file beside the project file; a hint in the record and unchanged in the source is inferred again, one the user wrote or edited is fixed. Until the formatter lands, `snakehead check --emit-annotated` writes the hints as text and `--write-record` / `--record` write and read the record.
 - Not yet: generic classes (a class made with different field types is an error asking for hints; step 4), the build cache keyed on inferred signatures, and hints on functions of modules shared between programs.
+
+### 3.6 Reflection
+
+**[Decided]** (revision 2 and the decisions N1–N10) Compiled programs get the runtime type information C# (`System.Reflection`, attributes) and Go (`reflect`, struct tags) give: fields, tags, Enum names, properties, methods and construction by name. Rule 3.1 holds for all of it: the same source runs on CPython, and compiled it gives the same answer or stops with a documented fault. The design, its examples and its size estimates are; COMPILER.md (Reflection) records what is implemented. **No reflective construct is implemented yet:** a computed name is still rejected.
+
+**The parity rules.** Every reflective feature follows these.
+
+- **P1. Python's spelling where Python has a good one.** `getattr`, `setattr`, `hasattr` with computed names, `dataclasses.fields()`, `typing.Annotated`, `vars()`, `type(x)`. Where Python's answer is untyped (`Any` everywhere under mypy) or missing, a function in **`snakehead.reflect`** (plain Python in the support package, private like the rest: no PyPI).
+- **P2. A value answer is CPython's answer, or a fault.** `hasattr` returns `False`, and `getattr(o, n, d)` returns `d`, only when the compiler can prove CPython would. Where the table cannot prove it (a class CPython gives extra attributes, a property whose getter CPython would run, a field that may not be set yet), the answer is a fault. Enumeration is never partial: a list of fields is complete, or the call faults.
+- **P3. `snakehead.reflect` checks under CPython what compiled code checks,** and raises the exception the compiled form reports as a fault. Where it cannot (raw `getattr` is not `snakehead.reflect`'s), the difference is documented, and it is always "compiled faults where CPython succeeds", the direction 3.1 allows.
+- **P4. Build options change bytes, never answers.** The configuration is the same in every build kind (N2). Stripping removes code, never names or field entries (N3). A stripped piece of code faults by name.
+- **P5. The checker sees one program at every level.** Which functions are roots, what they may raise and what is realtime are computed as if every table were complete. Levels change only what is emitted.
+- **P6. Faults report the Python line of the reflective call,** not a line in the runtime.
+
+**Descriptors for every script-visible type**. Every type a script can see has a `snakehead::Descriptor`: generated classes, host and engine classes, value structs, Enums and the runtime's types. A heap object's header points to its collector type, `snakehead::gc::Type` (`gc/`: size, trace, finalize, rescan, id), whose **extension pointer**, which the binding fills in, points to the descriptor. The descriptor is a plain struct and does not derive from `snakehead::gc::Type`; the collector never reads it (5). An engine type is visible to script code exactly when its extension pointer is set. One that is not keeps a null pointer, and debug builds stop where script code would read its type. Reflection adds to the descriptor:
+
+- a `kind`, which `isinstance(v, list)` on an `Any` and reflection read;
+- flags: `closed` (the table lists every non-dunder attribute CPython would find), `host` (a host or engine class, or one deriving from one) and `complete` (every field is assigned before `self` can be seen);
+- where the `snakehead::Object` part sits in the C++ object (after a vtable pointer, in a class with virtual functions);
+- its member table (`members`: names, kinds, and fields with their types, offsets, flags and tags).
+
+A value struct's or an Enum's descriptor is a constant the compiler generates (N10); the values themselves still carry no header.
+
+**The decisions** (the recommendation was taken for every item except N9):
+
+| | what was decided |
+|---|---|
+| **N1** | A bound method read by name is narrowed by `reflect.as_method(m, R, A1...)` or read by `reflect.method(o, name, R, A1...)`. Both have overloads for 0 to 4 parameters and return the distinct types `reflect.Method0` ... `Method4` (not `Callable`, so raise sets stay local), with an exact signature rule checked on both sides. |
+| **N2** | One reflection configuration for every build kind, kept in the project file. The default is `full`; `auto` is opt-in. The defaults are revisited after step 5's measurements. |
+| **N3** | Strip lists and `auto` remove code only (method and property thunks, shims, factories). Names, kinds and field entries are never removed. |
+| **N4** | `auto` learns names that come from data only from the implicit keeps: the public members of C3-registered and mod-API classes. This is revisited with the editor. |
+| **N5** | Tags (`Annotated[...]` extras) and `field(metadata=...)` are constants only: literals, Enum members, frozen value dataclasses with constant arguments. |
+| **N6** | String pools are per module, and types are referred to by descriptor pointers. Identical-code folding is used only where the fault-line expect tests pass. |
+| **N7** | The C7 description (9.4) is the CPython-side source of truth for engine classes, emitted as a data module next to the CPython binding and read by `snakehead.reflect`. CI checks it against `dir()`. |
+| **N8** | Every CPython version in use is the oracle (3.12 and 3.14 today). A construct whose answer differs between them is rejected or faults. |
+| **N9** | **`id()` is allowed on any value** (not the recommendation). Two consequences: **(1)** a value struct has no identity of its own. Its `id()` is that of the copy at hand, so two reads may give different ids where CPython gives one. This is a documented difference. **(2)** Inside Reef, `id()` still must not reveal heap addresses to untrusted mod code. Mods get an opaque per-object number with the same uniqueness rules. This keeps "any value" without leaking addresses. |
+| **N10** | Each value struct gets a constant generated descriptor with its table. Values still carry no header. |
+
+**Steps** (section 10). Each is tested as the corpus is, with CPython on the same source as the oracle:
+
+| step | contents |
+|---|---|
+| 0 | this specification |
+| 1a | descriptors for every script-visible type: `kind`, flags and the `Object` part's offset; constant descriptors for value structs and Enums; the debug check; stubgen's descriptors for host classes |
+| 1b | field tables; computed `getattr`/`hasattr`/`setattr` on fields; `reflect.fields`/`get`/`get_optional`/`set`/`tag`/`tags`; `dataclasses.fields()` with metadata; `Annotated` constants; `vars()` iterated |
+| 1c | the CPython side for engine classes (N7) |
+| 2 | properties by name, typed containers, type values, `get_type_hints` where version-stable, `id()` |
+| 3 | methods by name (N1) |
+| 4 | construction and `find_type` |
+| 5 | build options (N2, N3, N4, N6), after measuring |
+| 6 | the engine binding (0.3) |
+| 7 | Reef (9.1) |
 
 ## 4. Errors
 
@@ -276,13 +329,13 @@ flowchart LR
 - **[Decided]** The runtime is used as the C++ module `snakehead` (`runtime/modules/snakehead.cppm` includes the headers with `SNAKEHEAD_EXPORT` set to `export`; `snakehead_impl.cpp` is the implementation unit). The headers stay the one source: the header form (7.3) includes them directly and compiles `runtime/src` as ordinary sources.
 - All runtime state is one context owned by one module, so several compiled modules share one heap, one pending exception and one recovery stack.
 - No C++ exceptions; C only at the host boundary (`bc_*` table).
-- **[Decided]** No C++ RTTI: the runtime and generated code build with `-fno-rtti` / `/GR-`, and nothing uses `dynamic_cast` or `typeid`. **snakehead's runtime type information is the descriptor** (`snakehead::Descriptor`) that every heap object starts with:
+- **[Decided]** No C++ RTTI: the runtime and generated code build with `-fno-rtti` / `/GR-`, and nothing uses `dynamic_cast` or `typeid`. **snakehead's runtime type information is the descriptor** (`snakehead::Descriptor`), which every heap object reaches through its collector type's extension pointer (5, 3.6):
   - its names (`__name__`, `__qualname__`, `__module__`), a **type id** (FNV-1a, 64 bits, of the fully qualified name `module.name`; the compiler checks the whole program's for collisions), and its ancestors as a **display** (depth plus an array, root first), so "is D a subtype of C" is `d == c || (c.depth < d.depth && d.display[c.depth] == c)`, constant time, across modules and for host classes;
   - `isinstance(x, C)`, `isinstance(x, (C, D))` and `type(x) is C` on an object test its descriptor and narrow `x` to the subclass, which the C++ then reads through a `static_cast`; `type(x)` is a type object (a descriptor pointer) with its names and CPython's text (`<class 'mod.C'>`);
   - host code has `snakehead::is<T>`, `snakehead::as<T>` (null when it is not one), `snakehead::type_of` and `snakehead::type_name`; a host class's collector type by `snakehead::heap_type<T>` and its descriptor by `snakehead::describe<T, Ancestors...>`, which gives its display at compile time;
-  - value structs and Enums carry no descriptor (they are never behind a base-class type, so `isinstance` on them is decided when compiling); `type()` of one is a descriptor made on first use, for its names and identity;
+  - values of value structs and Enums carry no descriptor (they are never behind a base-class type, so `isinstance` on them is decided when compiling); `type()` of one is its type's descriptor, for its names and identity. It is made on first use today; from reflection's step 1a it is a constant the compiler generates (3.6, N10);
   - `hasattr`, `getattr` and `setattr` with constant names are answered statically where the class has the attribute and from the descriptor where only subclasses do: the compiler knows every class of the program (closed world). So will runtime-checkable Protocols: a table of the conforming types' ids per protocol tested. A mod (9.1), whose classes load later, breaks that assumption: the VM must extend those answers (or refuse them) for the classes it loads.
-  - The descriptor keeps room for a table of members (fields and methods by name), for reflection later.
+  - The descriptor's `members` slot is where reflection's member table goes (3.6). It stays null until step 1b fills it.
 
 ## 7. The compiler
 
