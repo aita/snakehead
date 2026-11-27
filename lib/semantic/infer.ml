@@ -61,6 +61,31 @@ let last : result option ref = ref None
 (* The record of hints written (D6), read before inference (snakehead check --record FILE). *)
 let record_file : string option ref = ref None
 
+(* The record a program's hints are read from and written to (D6): an explicit one, else
+   snakehead.hints beside the project file, else beside the program. Set by the loader. *)
+let record_used : string option ref = ref None
+
+let record_name = "snakehead.hints"
+
+let default_record ~(pfile : string option) ~(root_dir : string) =
+  Filename.concat (match pfile with Some p -> Filename.dirname p | None -> root_dir) record_name
+
+let absolute p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p
+
+let slashes p =
+  let p = String.map (fun c -> if c = '\\' then '/' else c) p in
+  String.concat "/" (List.filter (fun x -> x <> ".") (String.split_on_char '/' p))
+
+(* A module's file as the record names it: from the record's directory. *)
+let record_path (u_path : string) =
+  let f = slashes (absolute u_path) in
+  match !record_used with
+  | Some r ->
+    let d = slashes (absolute (Filename.dirname r)) ^ "/" in
+    let n = String.length d in
+    if String.length f > n && String.lowercase_ascii (String.sub f 0 n) = String.lowercase_ascii d then String.sub f n (String.length f - n) else f
+  | None -> f
+
 let empty units = { fns = []; vars = []; units; dropped = [] }
 
 let error (u : unit_in) loc fmt = Syntax.Diag.file := u.display; Syntax.Diag.error loc fmt
@@ -429,7 +454,13 @@ let linked (f : A.funcdef) a b =
     () in
   let rec all (b : A.stmt list) = List.iter (fun s -> st s; List.iter all (W.blocks s)) b in
   all f.body;
-  !found
+  (* both flow into one place: the result *)
+  let returned = ref [] in
+  let rec rets (b : A.stmt list) = List.iter (fun (s : A.stmt) ->
+      (match s.s with A.Return (Some { desc = A.Name n; _ }) -> returned := n :: !returned | _ -> ());
+      List.iter rets (W.blocks s)) b in
+  rets f.body;
+  !found || (List.mem a !returned && List.mem b !returned)
 
 let narrows (f : A.funcdef) p =
   let found = ref false in
@@ -616,10 +647,15 @@ let target_at (body : A.stmt list) (l : A.loc) =
 module Record = struct
   type t = (string * string) list
 
-  let slot_param (u : unit_in) qual (x : A.arg) = Printf.sprintf "%s::%s(%s)" u.display qual x.name
-  let slot_ret (u : unit_in) qual = Printf.sprintf "%s::%s->" u.display qual
-  let slot_tparams (u : unit_in) qual = Printf.sprintf "%s::%s[]" u.display qual
-  let slot_local (u : unit_in) qual target = Printf.sprintf "%s::%s::%s" u.display qual target
+  let slot_param (u : unit_in) qual (x : A.arg) = Printf.sprintf "%s::%s(%s)" (record_path u.path) qual x.name
+  let slot_ret (u : unit_in) qual = Printf.sprintf "%s::%s->" (record_path u.path) qual
+  let slot_tparams (u : unit_in) qual = Printf.sprintf "%s::%s[]" (record_path u.path) qual
+  let slot_local (u : unit_in) qual target = Printf.sprintf "%s::%s::%s" (record_path u.path) qual target
+
+  (* Whether the record entry [k] is of module [u]. *)
+  let of_unit (u : unit_in) k =
+    let p = record_path u.path ^ "::" in
+    String.length k > String.length p && String.sub k 0 (String.length p) = p
 
   let read path : t =
     if not (Sys.file_exists path) then []
@@ -719,21 +755,34 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let fns = functions units in
     (* the runs *)
     Implicit.reset_all ();
-    let rec loop n =
-      Implicit.reset_run ();
+    let runs = ref 0 and t0 = Sys.time () in
+    (* Each run checks the program, reusing (when [reuse]) the instances of the run before that
+       read no record it wrote (Implicit, "instances reused across runs"). A run that reused
+       any and ends, or stops at an error, is run again reusing none: the result, and the
+       error, are those of a run that checked everything. *)
+    let rec loop n reuse =
+      incr runs;
+      Implicit.start_run ~reuse;
       Implicit.active := true;
+      let again () = !Implicit.reused > 0 in
       match check (List.map (fun (u : unit_in) -> u.ast) units) with
       | () ->
         Implicit.active := false;
-        (match !Implicit.swallowed with
-         | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))
-         | None -> ())
+        if again () then loop n false
+        else (
+          match !Implicit.swallowed with
+          | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))
+          | None -> ())
       | exception Implicit.Restart ->
         Implicit.active := false;
         if n > 500 then failwith "type inference did not settle";
-        loop (n + 1)
-      | exception e -> Implicit.active := false; raise e in
-    loop 0;
+        loop (n + 1) reuse
+      | exception e -> Implicit.active := false; if again () then loop n false else raise e in
+    loop 0 (Implicit.reuse_enabled ());
+    (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
+    if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
+      prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)
+                       !Implicit.reused_total (Sys.time () -. t0));
     (* the unannotated functions never called (D7): a warning, and not compiled *)
     let unannotated fi = List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
     (* every one in the program's modules; a nested one only where the function it is in ran *)

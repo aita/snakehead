@@ -683,6 +683,10 @@ and check_binop fs loc op (a : expr) (b : expr) =
     | Some (_, mname, sym) -> (
       match find_method c mname with
       | None -> error loc "%s has no %s" c.cname mname
+      | Some m when implicit_meth m ->
+        (* an operator method whose types are inferred: its instance for the operand's type *)
+        let b = unwiden b in
+        mk (Operator (sym, c, m, a, b)) (instantiate_method fs loc m [ b.ty ]) loc
       | Some m ->
         let p = List.hd m.msig.params in
         let b = expect_ty loc ~target:p.pty b in
@@ -922,7 +926,7 @@ and order_check loc (c : cls) =
         | TClass d when d.dataclass && d.dorder -> ok d
         | t -> error loc "order comparison of %s: its field %s is a %s, which is not supported yet" k.cname f.fname (ty_name t))
       (List.filter (fun f -> f.fopts.fcompare) (dc_fields g));
-    if not g.ordered then g.ordered <- true;
+    if not g.ordered then (Implicit.touch (); g.ordered <- true);
     mark_compared (TClass g) in
   ok c
 
@@ -1529,6 +1533,11 @@ and iter_fn fs which (elts : ty list) (f : A.expr) =
     | _ -> check_expr fs f' in
   match x.ty with
   | TFunc (ps, r) when List.length ps = List.length elts && List.for_all2 equal_ty ps elts -> (x, r)
+  | TVar n when !Implicit.active && Implicit.is_placeholder x.ty && Hashtbl.mem Implicit.placeholders n -> (
+    (* a function whose types are inferred: its instance for the elements *)
+    match Hashtbl.find Implicit.placeholders n with
+    | Implicit.PFunc k -> let r = (Hashtbl.find Implicit.fvalues k).fv_call f.loc elts in ({ x with ty = TFunc (elts, r) }, r)
+    | _ -> error f.loc "%s() needs a function here" which)
   | t ->
     error f.loc "%s() needs a function of %s here (this is %s)" which
       (String.concat ", " (List.map ty_name elts)) (ty_name t)
@@ -3232,6 +3241,7 @@ and construct fs loc (c : cls) args kws =
   | Some m when implicit_meth m ->
     let tys = implicit_args fs loc c.cname m.msig.params args kws in
     ignore (instantiate_method fs loc m tys);
+    if not (generic_of c).fields_done then Implicit.note_done (generic_of c);
     (generic_of c).fields_done <- true;
     mk (Call (Ctor (c, fresh_site ()), [], [])) (TClass c) loc
   | _ ->
@@ -3277,9 +3287,10 @@ and ensure_fields menv (c : cls) ~reader =
       Hashtbl.add mctx.in_progress c.cname ();
       (match find_method c "__init__" with
        | Some m when m.mcls == c && implicit_meth m -> ()   (* its instance declares the fields *)
-       | Some m when m.mcls == c -> m.mbody <- check_method menv c m
+       | Some m when m.mcls == c -> Implicit.touch (); m.mbody <- check_method menv c m
        | _ -> ());
       Hashtbl.remove mctx.in_progress c.cname;
+      Implicit.note_done c;
       c.fields_done <- true
     end
   end
@@ -3366,7 +3377,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
       | Some ({ desc = A.List [] | A.Dict ([], []); _ } as a) when Implicit.is_placeholder p.pty && fkey <> "" -> (
         (* an empty container: its type from another call of the function *)
         let k = "arg@" ^ fkey ^ "#" ^ string_of_int i in
-        match Hashtbl.find_opt Implicit.partial_res k with
+        match Implicit.find_partial k with
         | Some text -> let t = parse_ty fs.menv text in ignore (check_expr fs ~expected:t a); t
         | None ->
           let other = List.find_map (fun (inst : Implicit.inst) ->
@@ -3374,7 +3385,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
                 match List.nth_opt inst.args i with Some (_, (TList _ | TDict _ | TSet _ as t)) -> Some t | _ -> None
               else None) !Implicit.order in
           match other with
-          | Some t -> Hashtbl.replace Implicit.partial_res k (ty_name t); ignore (check_expr fs ~expected:t a); t
+          | Some t -> Implicit.set_partial k (ty_name t); ignore (check_expr fs ~expected:t a); t
           | None ->
             Hashtbl.replace Implicit.wanted (fkey, i) k;
             incr Implicit.unresolved;
@@ -3384,13 +3395,13 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
            partial type, as `x = None` is) *)
         let k = "param@" ^ fkey ^ "#" ^ string_of_int i in
         let given_ty = Option.map (fun a -> (unwiden (check_expr fs a)).ty) given in
-        let recorded = Option.map (parse_ty fs.menv) (Hashtbl.find_opt Implicit.partial_res k) in
+        let recorded = Option.map (parse_ty fs.menv) (Implicit.find_partial k) in
         (match given_ty with
          | Some t when t <> TNone && not (Implicit.mentions_placeholder t) -> (
            let j = match recorded with Some r -> Implicit.join r t | None -> Implicit.join TNone t in
            match j with
            | Some j when (match recorded with Some r -> not (equal_ty r j) | None -> true) ->
-             Hashtbl.replace Implicit.partial_res k (ty_name j); raise Implicit.Restart
+             Implicit.set_partial k (ty_name j); raise Implicit.Restart
            | Some _ -> ()
            | None -> error loc "cannot infer one type for parameter %s of %s: %s and %s; add a hint" p.pname name
                        (ty_name (Option.value recorded ~default:TNone)) (ty_name t))
@@ -3411,14 +3422,28 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
    of the returns that did not wait. *)
 and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
   let key = fkey ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
-  Hashtbl.replace Implicit.called fkey ();
+  Implicit.note_called fkey;
   match Hashtbl.find_opt Implicit.instances key with
   | Some { done_ = true; ret = Some r; _ } -> r
   | Some _ -> (
-    match Hashtbl.find_opt Implicit.ret_guess key with
+    match Implicit.find_guess key with
     | Some text -> parse_ty menv text
     | None -> raise (Implicit.Pending key))
-  | None ->
+  | None -> (
+    match reuse_instance key with
+    | Some r -> r
+    | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen tys
+    | None ->
+      let fr = Implicit.push_frame () in
+      let mark = reuse_mark () and order0 = !Implicit.order in
+      let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen tys
+               with ex -> Implicit.pop_frame fr; raise ex) in
+      Implicit.pop_frame fr;
+      record_instance key fr ~mark ~order0 r;
+      r)
+
+(* The instance's body checked (template_instance). *)
+and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
     let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = None;
               ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
     Hashtbl.replace Implicit.instances key i;
@@ -3443,23 +3468,117 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
       | None -> (match i.binding with Some t -> t | None -> TNone) in
     if i.skipped then begin
       match i.binding with
-      | Some t when Hashtbl.find_opt Implicit.ret_guess key <> Some (ty_name t) ->
-        Hashtbl.replace Implicit.ret_guess key (ty_name t); raise Implicit.Restart
+      | Some t when Implicit.find_guess key <> Some (ty_name t) ->
+        Implicit.set_guess key (ty_name t); raise Implicit.Restart
       | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
       | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
-    (match Hashtbl.find_opt Implicit.ret_guess key with
-     | Some text when text <> ty_name result -> Hashtbl.replace Implicit.ret_guess key (ty_name result); raise Implicit.Restart
+    (match Implicit.find_guess key with
+     | Some text when text <> ty_name result -> Implicit.set_guess key (ty_name result); raise Implicit.Restart
      | _ -> ());
     i.ret <- Some result;
     i.done_ <- true;
     (* an empty container waiting for this function's parameter type *)
     List.iteri (fun k t ->
         match (Hashtbl.find_opt Implicit.wanted (fkey, k), t) with
-        | Some rk, (TList _ | TDict _ | TSet _) when not (Hashtbl.mem Implicit.partial_res rk) ->
-          Hashtbl.replace Implicit.partial_res rk (ty_name t); raise Implicit.Restart
+        | Some rk, (TList _ | TDict _ | TSet _) when not (Implicit.mem_partial rk) ->
+          Implicit.set_partial rk (ty_name t); raise Implicit.Restart
         | _ -> ()) tys;
     result
+
+(* -- instances reused across runs (Implicit, "instances reused across runs") ----------- *)
+
+(* The checker's counters, which number what it makes (variables, placeholders, statements). *)
+and reuse_counters () = [| !Implicit.next; pctx.var_count; pctx.generic_count; !next_id; !next_site |]
+
+and set_counters (a : int array) =
+  Implicit.next := a.(0); pctx.var_count <- a.(1); pctx.generic_count <- a.(2); next_id := a.(3); next_site := a.(4)
+
+(* What an instance must leave as it found it to be recorded: the state an entry does not replay. *)
+and reuse_mark () =
+  ( (pctx.instances, mctx.closures, mctx.method_closures, mctx.lifted, !attr_checks, !match_narrowing, !Implicit.swallowed),
+    [| !Implicit.impure; !Implicit.unresolved; Hashtbl.length Implicit.fvalues; Hashtbl.length Implicit.wanted;
+       Hashtbl.length nt_order_used; Hashtbl.length erased; Hashtbl.length overloads; Hashtbl.length protocol_tvars;
+       Bool.to_int !program_reflects |] )
+
+and same_mark ((a1, a2, a3, a4, a5, a6, a7), x) ((b1, b2, b3, b4, b5, b6, b7), y) =
+  a1 == b1 && a2 == b2 && a3 == b3 && a4 == b4 && a5 == b5 && a6 == b6 && a7 == b7 && x = y
+
+(* A type of an earlier run in this run's classes (each run declares them again); None where
+   it names something not found again by name (a generic class's instance, a host class, a
+   type parameter, a placeholder, a function value). *)
+and reuse_ty (t : ty) : ty option =
+  let exception No in
+  let lookup md n = match Hashtbl.find_opt pctx.module_globals md with Some g -> Hashtbl.find_opt g n | None -> None in
+  let rec go t =
+    match t with
+    | TClass c when c.cbuiltin && c.chost = None && c.origin = None -> t
+    | TClass c when c.origin = None && c.tparams = [] && c.chost = None && c.cmod <> "" -> (
+      match lookup c.cmod c.cname with
+      | Some (GClass c') when c'.cname = c.cname && c'.cmod = c.cmod && c'.origin = None -> TClass c'
+      | _ -> raise No)
+    | TClass _ -> raise No
+    | TEnum e -> (
+      match lookup e.emod e.ename with
+      | Some (GEnum e') when e'.ename = e.ename && e'.emod = e.emod -> TEnum e'
+      | _ -> raise No)
+    | TVar _ | TFunc _ -> raise No
+    | TLiteral (b, ls) -> TLiteral (go b, ls)
+    | TType b -> TType (go b)
+    | t -> map_ty go t in
+  try Some (go t) with No -> None
+
+and reuse_ty_exn t = match reuse_ty t with Some t -> t | None -> raise Not_found
+
+(* The instance [key] checked in this run, its body's reads and effects in [fr]: recorded for
+   the next run, when it left nothing behind that the record would not replay. *)
+and record_instance key (fr : Implicit.frame) ~mark ~order0 (r : ty) =
+  if same_mark mark (reuse_mark ()) then begin
+    let rec made acc l = if l == order0 then acc else match l with i :: rest -> made (i :: acc) rest | [] -> acc in
+    let insts = made [] !Implicit.order in
+    let fits t = reuse_ty t <> None in
+    let ok = fits r
+             && List.for_all (fun (i : Implicit.inst) ->
+                 List.for_all (fun (_, t) -> fits t) i.args && (match i.ret with Some t -> fits t | None -> true)
+                 && i.yields = None) insts
+             && List.for_all (fun (_, (f : field)) -> fits f.fty) fr.ffields in
+    if ok then
+      Hashtbl.replace Implicit.entries key
+        { Implicit.e_reads = Hashtbl.fold (fun k () acc -> k :: acc) fr.reads [];
+          e_insts = List.map (fun (i : Implicit.inst) ->
+              (i, match Hashtbl.find_opt Implicit.instances i.key with Some j -> j == i | None -> false)) insts;
+          e_called = List.rev fr.fcalled; e_fields = List.rev fr.ffields; e_done = List.rev fr.fdone;
+          e_counters = reuse_counters (); e_ret = r }
+  end
+
+(* The instance [key] as the run before checked it, replayed (Implicit.reusable says when it
+   may be): its result. *)
+and reuse_instance key : ty option =
+  match Implicit.reusable key with
+  | None -> None
+  | Some e -> (
+    let cls_now (c : cls) = match reuse_ty_exn (TClass c) with TClass c' -> c' | _ -> raise Not_found in
+    match
+      ( reuse_ty_exn e.e_ret,
+        List.map (fun ((i : Implicit.inst), kept) ->
+            ({ i with args = List.map (fun (n, t) -> (n, reuse_ty_exn t)) i.args; ret = Option.map reuse_ty_exn i.ret;
+                      binding = Option.map reuse_ty_exn i.ret; yields = None; partials = Hashtbl.create 1 }, kept)) e.e_insts,
+        List.map (fun (c, (f : field)) -> (cls_now c, { f with fty = reuse_ty_exn f.fty; fopts = plain_fopts () })) e.e_fields,
+        List.map cls_now e.e_done )
+    with
+    | exception Not_found -> None
+    | r, insts, fields, done_ ->
+      List.iter (fun ((i : Implicit.inst), kept) ->
+          Implicit.order := i :: !Implicit.order;
+          if kept then Hashtbl.replace Implicit.instances i.key i) insts;
+      List.iter (fun k -> Hashtbl.replace Implicit.called k ()) e.e_called;
+      List.iter (fun ((c : cls), f) -> c.fields <- c.fields @ [ f ]) fields;
+      List.iter (fun (c : cls) -> c.fields_done <- true) done_;
+      set_counters e.e_counters;
+      (* the module the instance's check returned to *)
+      enter_mod !cur_mod;
+      Implicit.replayed key e ~fields ~done_;
+      Some r)
 
 and implicit_call fs loc (fn : func) args kws =
   let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) fs loc fn.name fn.fsig.params args kws in
@@ -3514,7 +3633,7 @@ and placeholder_call fs loc (c : expr) args kws =
 (* An instance of a lambda or a nested function, recorded as an implicit template's. *)
 and closure_instance loc key (tys : ty list) (names : string list) (check : Implicit.inst -> ty) =
   let ikey = key ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
-  Hashtbl.replace Implicit.called key ();
+  Implicit.note_called key;
   match Hashtbl.find_opt Implicit.instances ikey with
   | Some { ret = Some r; _ } -> r
   | Some _ -> raise (Implicit.Pending ikey)
@@ -3546,7 +3665,7 @@ and partial_value fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option
     (* each part (an element, a key, a value, what replaces None) settled on its own *)
     let part kind =
       let k = key ^ "#" ^ kind in
-      match Hashtbl.find_opt Implicit.partial_res k with
+      match Implicit.find_partial k with
       | Some text -> parse_ty fs.menv text
       | None -> incr Implicit.unresolved; Implicit.fresh_var "p" (Implicit.PPartial (k, kind)) in
     let t = match value.desc with
@@ -3787,6 +3906,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     if find_classvar c f <> None then error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" f;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     c.fields <- c.fields @ [ fld ];
+    Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | _ -> error loc "unsupported declaration"
 
@@ -5003,6 +5123,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     c.fields <- c.fields @ [ fld ];
+    Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | A.Attribute (b, f) when !Implicit.active && is_self fs b && fs.in_init
                             && (match find_field (Option.get fs.self_cls) f with
@@ -5184,6 +5305,7 @@ let rec monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list 
         error f.floc_ "a closure in %s, a constrained generic function checked once per constraint, is not supported yet" f.name;
       let g = make_func ?fdoc:f.fdoc ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
       (List.map snd binding, g)) (combos cs) in
+  Implicit.touch ();
   f.mono <- instances;
   List.concat_map (fun (_, (g : func)) ->
       List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty f.floc_)) f.floc_) f.fsig.params g.fsig.params

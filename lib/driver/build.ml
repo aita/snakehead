@@ -336,7 +336,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let module_files = Hashtbl.fold (fun _ f acc -> f :: acc) Hir.mod_files [] in
     let files = List.sort_uniq compare
         (module_files @ Option.to_list project.pfile @ project.sources @ traces @ Option.to_list project.main
-         @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs) in
+         @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs
+         (* the record of written hints: which of them are inferred again *)
+         @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
     Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
     exe

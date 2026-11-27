@@ -4,7 +4,8 @@
    parameters are all written), memoised on the tuple; its result type is what its returns give.
    What a run cannot settle at once (a recursive call before any return is known, a local or a
    field bound to [] or None, typed by its first use) it records here and the run starts over:
-   the records live across runs, the instances do not.
+   the records live across runs; an instance does only as an entry the next run may replay
+   (below, "instances reused across runs").
 
    This module holds that state and the joins (T | None, and a nominal base class: never
    numbers, never container elements); Check does the checking, Infer turns the instances into
@@ -83,12 +84,146 @@ let hints : (string * A.loc * string * ty * string) list ref = ref []  (* ..., t
    the parameter a type: (function key, parameter index) -> record key. *)
 let wanted : (string * int, string) Hashtbl.t = Hashtbl.create 4
 
+(* -- instances reused across runs (dependency tracking) ------------------------------------
+
+   A run is a deterministic function of the records: run n+1 does exactly what run n did until
+   it first reads a record that run n wrote (the run diverges there). So an instance that run
+   n checked, and that run n+1 reaches before diverging, is checked again exactly as before
+   unless it reads a record run n wrote. Each instance therefore records the records it read
+   (with those of the instances it checked or reused inside it), and what it left behind for
+   the code after it: the instances it made, the functions it called, the fields it declared,
+   the classes it finished, and the counters the checker numbers things with. Run n+1 reuses
+   such an instance by replaying that, instead of checking its body again; an instance that
+   changed anything else (a generic class's instance, a closure, a function value, a class's
+   flags...) is not recorded, and is checked again. The instances that read the record are
+   checked again, and so is everything their results reach, as it is no longer reused once
+   the run has diverged.
+
+   A run that reused anything and ends without settling a record is run once more reusing
+   nothing, and that run's instances are the result: the hints come from a run that checked
+   every instance, as with SNAKEHEAD_INFER_RESTART=1, where every run checks the whole program. *)
+
+(* Whether inference reuses instances across runs (SNAKEHEAD_INFER_RESTART=1: every run checks the
+   whole program, the reference the reuse is tested against). *)
+let reuse_enabled () = Sys.getenv_opt "SNAKEHEAD_INFER_RESTART" = None
+
+(* This run may reuse instances of the run before, and records its own for the run after. *)
+let reuse = ref false
+let recording = ref false
+
+(* Bumped by whatever changes the checker's state in a way an instance's record does not
+   replay: an instance during which it changes is not recorded. *)
+let impure = ref 0
+let touch () = incr impure
+
+(* The records read and the effects replayed, of the instances being checked, innermost first. *)
+type frame = {
+  reads : (string, unit) Hashtbl.t;
+  mutable fcalled : string list;  (** newest first *)
+  mutable ffields : (cls * field) list;  (** fields declared, newest first *)
+  mutable fdone : cls list;  (** classes whose fields became done, newest first *)
+}
+
+let frames : frame list ref = ref []
+
+(* An instance as run n left it, for run n+1 to replay. *)
+type entry = {
+  e_reads : string list;
+  e_insts : (inst * bool) list;  (** the instances made in it, oldest first (itself first); whether each stayed in the table *)
+  e_called : string list;  (** oldest first *)
+  e_fields : (cls * field) list;  (** oldest first *)
+  e_done : cls list;  (** oldest first *)
+  e_counters : int array;  (** the checker's counters after it *)
+  e_ret : ty;
+}
+
+let prev_entries : (string, entry) Hashtbl.t = Hashtbl.create 64
+let entries : (string, entry) Hashtbl.t = Hashtbl.create 64
+
+(* The records the run before wrote (r:key for a result, p:key for a partial type), and those
+   this run writes. *)
+let prev_writes : (string, unit) Hashtbl.t = Hashtbl.create 8
+let writes : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* This run read a record the run before wrote: from here on it may differ from that run. *)
+let diverged = ref false
+
+(* Instances reused, in this run and in all runs. *)
+let reused = ref 0
+let reused_total = ref 0
+
+let note_read k =
+  if (not !diverged) && Hashtbl.mem prev_writes k then diverged := true;
+  match !frames with f :: _ -> Hashtbl.replace f.reads k () | [] -> ()
+
+(* The records, read and written through these so that the reads are tracked. *)
+let find_guess k = note_read ("r:" ^ k); Hashtbl.find_opt ret_guess k
+let set_guess k v = Hashtbl.replace writes ("r:" ^ k) (); Hashtbl.replace ret_guess k v
+let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
+let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
+let set_partial k v = Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
+
+let note_called k =
+  Hashtbl.replace called k ();
+  match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()
+
+let note_field (c : cls) (f : field) = match !frames with fr :: _ -> fr.ffields <- (c, f) :: fr.ffields | [] -> ()
+let note_done (c : cls) = match !frames with fr :: _ -> fr.fdone <- c :: fr.fdone | [] -> ()
+
+let push_frame () =
+  let f = { reads = Hashtbl.create 8; fcalled = []; ffields = []; fdone = [] } in
+  frames := f :: !frames;
+  f
+
+(* The frame [f] ends: what it read and did is its parent's too. *)
+let pop_frame (f : frame) =
+  (match !frames with g :: rest when g == f -> frames := rest | _ -> ());
+  match !frames with
+  | p :: _ ->
+    Hashtbl.iter (fun k () -> Hashtbl.replace p.reads k ()) f.reads;
+    p.fcalled <- f.fcalled @ p.fcalled;
+    p.ffields <- f.ffields @ p.ffields;
+    p.fdone <- f.fdone @ p.fdone
+  | [] -> ()
+
+(* The entry run n left for the instance [key], if run n+1 may replay it here. *)
+let reusable key =
+  if not (!reuse && not !diverged) then None
+  else
+    match Hashtbl.find_opt prev_entries key with
+    | Some e when not (List.exists (fun k -> Hashtbl.mem prev_writes k) e.e_reads) -> Some e
+    | _ -> None
+
+(* The entry [e] replayed: its reads and effects are the enclosing instance's too. *)
+let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) =
+  incr reused; incr reused_total;
+  Hashtbl.replace entries key e;
+  match !frames with
+  | p :: _ ->
+    List.iter (fun k -> Hashtbl.replace p.reads k ()) e.e_reads;
+    p.fcalled <- List.rev_append e.e_called p.fcalled;
+    p.ffields <- List.rev_append fields p.ffields;
+    p.fdone <- List.rev_append done_ p.fdone
+  | [] -> ()
+
 let reset_run () =
   Hashtbl.reset wanted;
   Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
   Hashtbl.reset called; unresolved := 0; swallowed := None; hints := []
 
-let reset_all () = reset_run (); Hashtbl.reset ret_guess; Hashtbl.reset partial_res
+(* A run starts: what the run before recorded is what this one may reuse. *)
+let start_run ~reuse:r =
+  reset_run ();
+  Hashtbl.reset prev_entries; Hashtbl.iter (Hashtbl.replace prev_entries) entries; Hashtbl.reset entries;
+  Hashtbl.reset prev_writes; Hashtbl.iter (Hashtbl.replace prev_writes) writes; Hashtbl.reset writes;
+  diverged := false; reused := 0; frames := [];
+  reuse := r;
+  recording := reuse_enabled ()
+
+let reset_all () =
+  reset_run (); Hashtbl.reset ret_guess; Hashtbl.reset partial_res;
+  Hashtbl.reset prev_entries; Hashtbl.reset entries; Hashtbl.reset prev_writes; Hashtbl.reset writes;
+  diverged := false; reused := 0; reused_total := 0; frames := []; reuse := false; recording := false
 
 let fresh_var kind p =
   incr next;

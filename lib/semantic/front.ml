@@ -733,6 +733,12 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       all_classes := []; attr_checks := []; program_reflects := false
     end;
     fresh := false in
+  (* each module's source, read once: every run of the checker takes it *)
+  let sources = Hashtbl.create 8 in
+  let source_of (u : unit_) =
+    match Hashtbl.find_opt sources u.path with
+    | Some s -> s
+    | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
@@ -746,7 +752,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
               | None -> acc)
             | Mod _ -> acc) u.names [] in
         let reachable = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
-        let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(Syntax.Parse.read_file u.path) ~stubs:project.stubs
+        let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
             ~bindings ~reachable ~root:(u == root) ~imports:(List.map cname_of u.deps)
             ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
         Hashtbl.replace mod_private u.cname m.private_names;
@@ -757,7 +763,11 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let units = List.map (fun (u : unit_) ->
       { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root;
         imports = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] }) st.order in
-  let record = match !Infer.record_file with Some f -> Infer.Record.read f | None -> [] in
+  let record_path = match !Infer.record_file with
+    | Some f -> f
+    | None -> Infer.default_record ~pfile:project.pfile ~root_dir:(let _, d, _, _, _, _ = root_of source in d) in
+  Infer.record_used := Some record_path;
+  let record = Infer.Record.read record_path in
   let inferred, units = Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units in
   Infer.last := Some inferred;
   (* the unannotated functions never called (D7) are not compiled *)

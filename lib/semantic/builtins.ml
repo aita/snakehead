@@ -39,6 +39,7 @@ let printable_check (loc : A.loc) (t : ty) =
       seen := generic_of c :: !seen;
       (* the object may be of a subclass, whose repr_ (a dataclass's) overrides this one's *)
       let rec mark (k : cls) =
+        if not k.printed then Implicit.touch ();
         k.printed <- true;
         List.iter mark k.subclasses in
       mark (generic_of c);
@@ -201,6 +202,7 @@ let rec mark_compared (t : ty) =
   | TClass k when gen_eq k && k.origin <> None && not k.compared ->
     (* an instance of a generic dataclass: the template's eq_, and what its fields hold at
        the instance's type arguments *)
+    Implicit.touch ();
     k.compared <- true;
     List.iter (fun f -> mark_compared (member_ty k f.fty)) (dc_fields k);
     mark_compared (TClass (generic_of k))
@@ -208,6 +210,7 @@ let rec mark_compared (t : ty) =
     (* the eq_ of every class its objects may be of: they override one another *)
     List.iter (fun (d : cls) ->
         if gen_eq d && not d.compared then begin
+          Implicit.touch ();
           d.compared <- true;
           List.iter (fun f -> mark_compared f.fty) (dc_fields d)
         end) (subtree (eq_root k))

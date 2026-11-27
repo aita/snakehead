@@ -1480,7 +1480,11 @@ and type_params c (s : stmt) tps =
   | [] -> D.Nil
   | _ ->
     let items = List.map (fun (tp : type_param) ->
-        (loc_span tp.tloc, fun c -> D.concat [ D.text tp.tname; (match tp.tbound with Some b -> D.concat [ D.text ":"; D.space; expr c b ] | None -> D.Nil) ])) tps in
+        (loc_span tp.tloc, fun c -> D.concat [ D.text tp.tname; (match tp.tbound with
+             (* constraints made after parsing (inference's) have no parentheses in the source *)
+             | Some ({ desc = Tuple _; _ } as b) when not (tuple_parenthesized b) -> D.concat [ D.text ":"; D.space; D.text "("; expr c b; D.text ")" ]
+             | Some b -> D.concat [ D.text ":"; D.space; expr c b ]
+             | None -> D.Nil) ])) tps in
     (* no trailing comma when split: the subset's grammar has none after type parameters *)
     let body, oc = comma_list ~tc:`Never c ~opn:None ~close:None ~magic:false items in
     parenthesized ~open_comments:oc "[" body "]"
@@ -1573,3 +1577,65 @@ let format_source (text : string) =
     else format_module ~source m in
   let out = if crlf then String.concat "\r\n" (String.split_on_char '\n' out) else out in
   if bom then "\xEF\xBB\xBF" ^ out else out
+
+(* -- one statement, for snakehead annotate ------------------------------------------------- *)
+
+(* [d] printed at [indent] columns: its lines, without a line break after the last. *)
+let print_at ~indent d =
+  let levels = indent / D.indent_width and extra = String.make (indent mod D.indent_width) ' ' in
+  let rec ind k d = if k = 0 then d else D.indent (ind (k - 1) d) in
+  let out = D.print (ind levels (D.concat [ D.hard; d ])) in
+  let lines = String.split_on_char '\n' out in
+  let lines = match lines with "" :: rest -> rest | l -> l in
+  let n = List.length lines in
+  let lines = List.filteri (fun i l -> not (i = n - 1 && l = "")) lines in
+  String.concat "\n" (List.map (fun l -> if l = "" then l else extra ^ l) lines)
+
+(* A def's header with the hints inference wrote, as snakehead fmt prints it (to its colon): its
+   parameters, type parameters and result. What it quotes (defaults, written hints) is printed
+   from [source] where the nodes have places there; the hints made after parsing have none. *)
+let def_header ?(source = Src.none) ~indent (s : stmt) =
+  src := source;
+  match s.s with
+  | FunctionDef fd ->
+    let c = top_ctx in
+    let name_tok = if real s.sloc then find_kw (Parser.NAME fd.fname) (off_start s.sloc) else None in
+    let lp = match name_tok with
+      | Some o -> (
+        match Src.tok_starting !src o with
+        | Some i ->
+          let j = if Src.kind !src (i + 1) = Some Parser.LSQB then !src.Src.matching.(i + 1) + 1 else i + 1 in
+          if Src.kind !src j = Some Parser.LPAR then Some j else None
+        | None -> None)
+      | None -> None in
+    let rp = match lp with Some j -> Some !src.Src.matching.(j) | None -> None in
+    let items = param_items c ~lambda:false fd.fargs in
+    let params =
+      match items with
+      | [] -> D.text "()"
+      | _ ->
+        let magic = match rp with Some b -> Src.trailing_comma_before !src b | None -> false in
+        let body, oc = comma_list ~one_or_more:true c ~opn:lp ~close:rp ~magic items in
+        let single = List.length items = 1 && fd.fargs.posonlyargs = [] && fd.fargs.kwonlyargs = [] in
+        D.concat [ D.text "("; trailing_comments oc; (if oc <> [] then D.Expand_parent else D.Nil);
+                   D.soft_block_indent (if single then body else D.group body); D.text ")" ] in
+    let ret = match fd.returns with
+      | Some r ->
+        let mode = if items = [] then `If_breaks_parenthesized else `If_breaks in
+        D.concat [ D.space; D.text "->"; D.space; (match r.desc with Tuple _ -> expr_never c r | _ -> stmt_value ~mode c r) ]
+      | None -> D.Nil in
+    let d = D.concat [ D.text (if fd.is_async then "async def" else "def"); D.space; D.text fd.fname; type_params c s fd.type_params;
+                       D.group (D.concat [ params; ret ]); D.text ":" ] in
+    let out = print_at ~indent d in
+    src := Src.none;
+    out
+  | _ -> invalid_arg "Pyfmt.def_header"
+
+(* A simple statement (an assignment with the hint inference wrote) as snakehead fmt prints it,
+   without the comments after it. *)
+let simple_stmt ?(source = Src.none) ~indent (s : stmt) =
+  src := source;
+  let d, _ = stmt ~depth:indent ~limit:(if real s.sloc then off_end s.sloc else 0) ~doc:false s in
+  let out = print_at ~indent d in
+  src := Src.none;
+  out

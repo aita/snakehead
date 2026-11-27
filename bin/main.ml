@@ -4,6 +4,9 @@ let usage =
   {|usage: snakehead COMMAND FILE [options]
 
   check FILE         parse and check; compare the tree with CPython's ast when python is present
+  annotate FILE...   infer the hints FILE's program leaves out and write them into its source
+                     (--check: list the files that lack them; --diff: print the change); the
+                     record of written hints is snakehead.hints beside the project file
   cpp FILE           write FILE's C++ modules, entry point and source map (-o DIR, default .)
   build FILE         compile to an executable (in DIR/<toolchain>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
@@ -107,11 +110,37 @@ let () =
       with Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1)
     | _ -> prerr_string usage; exit 2
   end;
+  if cmd = "annotate" then begin
+    (* snakehead annotate FILE... [--check] [--diff] [--project FILE] [--record FILE]: type inference
+       over each program, and the hints it filled written into its modules; --check lists the
+       files that lack hints (exit 1), --diff prints the change *)
+    let check = List.mem "--check" rest and diff = List.mem "--diff" rest in
+    let rec opts project = function
+      | "--project" :: p :: r -> opts (Some p) r
+      | "--record" :: f :: r -> Semantic.Infer.record_file := Some f; opts project r
+      | ("--check" | "--diff") :: r -> opts project r
+      | x :: _ when String.length x > 0 && x.[0] = '-' -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+      | f :: r -> let p, fs = opts project r in (p, f :: fs)
+      | [] -> (project, []) in
+    let project, files = opts None rest in
+    if files = [] then (prerr_string usage; exit 2);
+    try
+
+      let changed = Driver.Annotate.run ?project ~check ~diff files in
+      if (check || diff) && changed > 0 then
+        prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
+      exit (if (check || diff) && changed > 0 then 1 else 0)
+    with
+    | Syntax.Diag.Error (l, msg) ->
+      let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else List.hd files in
+      prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+    | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+  end;
   if cmd = "fmt" then begin
     (* snakehead fmt FILE... [--check] [--diff] [--no-infer]: each file formatted in place (as ruff
        format formats); --check lists the files that would change, --diff prints the change.
-       --no-infer only formats, the one mode for now: type inference will write the hints it
-       finds through the same printer. *)
+       --no-infer only formats, as snakehead fmt always does: snakehead annotate writes the hints (with
+       the same printer, for the lines it changes). *)
     let check = List.mem "--check" rest and diff = List.mem "--diff" rest in
     let files = List.filter (fun a -> not (List.mem a [ "--check"; "--diff"; "--no-infer" ])) rest in
     (match List.find_opt (fun a -> String.length a > 0 && a.[0] = '-') files with

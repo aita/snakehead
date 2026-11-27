@@ -9,8 +9,10 @@ so: an edit of a function's body recompiles that module alone; an edit of a clas
 member functions an importer may compile a copy of) or of what a function may raise recompiles
 the modules depending on it; an override in an importing module makes the base's method
 virtual and so recompiles the base's module and everything depending on it; nothing changed
-recompiles nothing (and does not even run the front end). The times are printed for the
-record.
+recompiles nothing (and does not even run the front end). A module written without hints is
+keyed on the signatures inferred for it, which its callers decide: a call with a new type
+recompiles it and its importers (its C++ and its summary change), while an edit that infers
+the same signature recompiles it alone. The times are printed for the record.
 
 With --no-modules the program is built in the header form, where a module's object is keyed by
 its header and source and the summaries (whose C++ interface is the header) of the modules it
@@ -49,6 +51,13 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
      [("util.py", "    m = n * 3\n", "    m = n * 3\n    if m < 0:\n        raise Negative()\n")],
      {"util.cppm", "farm.cppm", "farm_main.cpp"}),
     ("no change again", [], set()),
+    # inference (point 6): a module without hints is keyed on the signatures inferred for it
+    # (its C++ and its summary), which its callers decide
+    ("util.scale written without hints (inferred as written: the same signature)",
+     [("util.py", "def scale(n: int) -> int:", "def scale(n):")], {"util.cppm"}),
+    ("a call with a float (util.scale inferred anew: its module and its importers)",
+     [("farm.py", "scale(20))", "scale(2.5))")], {"util.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("no change (inferred)", [], set()),
 ]
 
 

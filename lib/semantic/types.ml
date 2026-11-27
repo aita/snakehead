@@ -204,7 +204,9 @@ let require_hashable ?(decl = false) what loc t =
   (* a dataclass hashed by its fields: its hash_key is generated (its fields checked once the
      module is: Check.check_hashed) *)
   (match t with
-   | TClass c when (generic_of c).dhash && find_method c "__hash__" = None -> (generic_of c).hashed <- true
+   | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
+     if not (generic_of c).hashed then Implicit.touch ();
+     (generic_of c).hashed <- true
    | _ -> ());
   if not (if decl then hashable_decl t else hashable t) then
     match what with
@@ -436,6 +438,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
       | None ->
         List.iter (fun (pm : meth) ->
             let cm = Option.get (find_method c pm.mname) in
+            Implicit.touch ();
             pm.mvirtual <- true;
             if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
         None)
@@ -649,7 +652,7 @@ and settle loc (target : ty) (t : ty) =
       match Hashtbl.find_opt Implicit.placeholders n with
       | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
         let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
-        Hashtbl.replace Implicit.partial_res key (ty_name t);
+        Implicit.set_partial key (ty_name t);
         raise Implicit.Restart
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b) -> go a b
