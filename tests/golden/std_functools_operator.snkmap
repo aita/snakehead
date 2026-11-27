@@ -1,0 +1,97 @@
+snakehead-sourcemap 1
+file operator_.cppm ../../stdlib/operator.py
+22 18 def lt[T: Ordered](a: T, b: T, /) -> bool:
+24 20 return a < b
+29 23 def le[T: Ordered](a: T, b: T, /) -> bool:
+31 25 return a <= b
+36 28 def eq[T: Ordered](a: T, b: T, /) -> bool:
+38 30 return a == b
+43 33 def ne[T: Ordered](a: T, b: T, /) -> bool:
+45 35 return a != b
+50 38 def ge[T: Ordered](a: T, b: T, /) -> bool:
+52 40 return a >= b
+57 43 def gt[T: Ordered](a: T, b: T, /) -> bool:
+59 45 return a > b
+64 48 def add[T: (int, float, str)](a: T, b: T, /) -> T:
+66 50 return a + b
+71 53 def sub[T: (int, float)](a: T, b: T, /) -> T:
+73 55 return a - b
+78 58 def mul[T: (int, float)](a: T, b: T, /) -> T:
+80 60 return a * b
+85 63 def truediv[T: (int, float)](a: T, b: T, /) -> float:
+87 65 return a / b
+92 68 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
+94 70 return a // b
+99 73 def mod[T: (int, float)](a: T, b: T, /) -> T:
+101 75 return a % b
+106 78 def neg[T: (int, float)](a: T, /) -> T:
+108 80 return -a
+113 83 def and_(a: int, b: int, /) -> int:
+115 85 return a & b
+120 88 def or_(a: int, b: int, /) -> int:
+122 90 return a | b
+127 93 def xor(a: int, b: int, /) -> int:
+129 95 return a ^ b
+134 98 def invert(a: int, /) -> int:
+136 100 return ~a
+141 103 def lshift(a: int, b: int, /) -> int:
+143 105 return a << b
+148 108 def rshift(a: int, b: int, /) -> int:
+150 110 return a >> b
+155 113 def index(a: int, /) -> int:
+157 115 return a
+file string.cppm ../../stdlib/string.py
+file functools.cppm ../../stdlib/functools.py
+32 14 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], initial: T | None = None, /) -> T:
+36 17 it = iter(iterable)
+38 18 if initial is None:
+39 19 first = _take(it)
+40 20 if len(first) == 0:
+41 21 raise TypeError("reduce() of empty iterable with no initial value")
+43 22 value = first[0]
+45 24 value = initial
+50 25 for element in it:
+52 26 value = function(value, element)
+54 25 for element in it:
+56 27 return value
+64 30 def _take[T](it: Iterable[T]) -> list[T]:
+69 31 for x in it:
+71 32 return [x]
+73 31 for x in it:
+75 33 return []
+file itertools.cppm ../../stdlib/itertools.py
+38 67 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+69 80 total = total + element if func is None else func(total, element)
+71 81 yield total
+97 70 it = iter(iterable)
+98 71 if initial is not None:
+99 72 total = initial
+101 74 first = _take(it)
+102 75 if len(first) == 0:
+103 76 return
+106 77 total = first[0]
+109 78 yield total
+118 79 for element in it:
+162 186 def _take[T](it: Iterator[T]) -> list[T]:
+167 187 for x in it:
+169 188 return [x]
+171 187 for x in it:
+173 189 return []
+file std_functools_operator.cppm std_functools_operator.py
+25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+32 10 def main() -> None:
+34 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
+36 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+50 13 print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
+63 14 empty: list[int] = []
+64 15 print(reduce(operator.add, empty, 0))
+68 16 print([x for x in accumulate(xs, operator.mul)])
+84 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
+87 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
+88 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
+91 20 print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
+94 21 print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
+96 22 print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
+98 23 print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
+100 24 print(repr(string.whitespace), string.punctuation, len(string.printable))
+102 25 print(string.ascii_lowercase.upper() == string.ascii_uppercase)

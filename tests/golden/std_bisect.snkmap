@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file bisect.cppm ../../stdlib/bisect.py
+24 13 def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+29 15 if lo < 0:
+30 16 raise ValueError("lo must be non-negative")
+32 17 end = len(a) if hi is None or hi == -1 else hi
+34 18 while lo < end:
+35 19 mid = (lo + end) // 2
+36 20 if x < a[mid]:
+37 21 end = mid
+39 23 lo = mid + 1
+42 24 return lo
+47 27 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+52 29 if lo < 0:
+53 30 raise ValueError("lo must be non-negative")
+55 31 end = len(a) if hi is None or hi == -1 else hi
+57 32 while lo < end:
+58 33 mid = (lo + end) // 2
+59 34 if a[mid] < x:
+60 35 lo = mid + 1
+62 37 end = mid
+65 38 return lo
+70 41 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+75 43 a.insert(bisect_right(a, x, lo, hi), x)
+80 46 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+85 48 a.insert(bisect_left(a, x, lo, hi), x)
+90 51 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+95 53 return bisect_right(a, x, lo, hi)
+100 56 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+104 58 insort_right(a, x, lo, hi)
+file std_bisect.cppm std_bisect.py
+21 7 def grade(score: int) -> str:
+23 9 i = bisect.bisect([60, 70, 80, 90], score)
+26 10 return "FDCBA"[i]
+30 13 def main() -> None:
+32 14 xs = [1, 2, 2, 2, 3, 5, 8]
+33 15 for x in [0, 1, 2, 4, 8, 9]:
+34 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
+39 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
+43 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
+46 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
+51 20 ys: list[int] = []
+52 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
+53 22 insort(ys, v)
+56 23 print(ys)
+57 24 bisect.insort_left(ys, 4)
+59 25 bisect.insort_right(ys, 4, 0, len(ys))
+61 26 print(ys)
+62 27 words = ["apple", "fig", "kiwi"]
+63 28 bisect.insort(words, "grape")
+65 29 print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
+68 30 fs = [0.5, 1.5, 2.5]
+69 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
+71 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
+74 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))

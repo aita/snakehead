@@ -14,6 +14,9 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
   code reports as a fault) or, for `f32`, rounds to the nearest float32.
 - Wrap-around only where asked for: `wrap_i32(x)`, `wrap_u8(x)` ..., defined
   identically in compiled code.
+- `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
+  as the standard modules heapq and bisect take them. snakehead admits the types `sorted()` orders:
+  int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
 - The tasks' exceptions (specification 9.4 C6): `TaskFailed`, what a waiter gets when the
@@ -23,13 +26,13 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
 from __future__ import annotations
 
 import struct
-from typing import Callable, SupportsFloat, SupportsIndex, TypeVar
+from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
 __all__ = [
     "allocates", "cpp", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
-    "TaskFailed", "TaskCancelled",
+    "TaskFailed", "TaskCancelled", "Ordered",
 ]
 
 T = TypeVar("T")
@@ -64,6 +67,17 @@ def virtual(f: T) -> T:
 def realtime(f: T) -> T:
     """The function claims to be realtime: snakehead build fails when it is not."""
     return f
+
+
+# -- type parameters ----------------------------------------------------------------------
+
+class Ordered(Protocol):
+    """A type whose values compare with < <= > >= (`def smallest[T: Ordered](xs: list[T]) -> T`)."""
+
+    def __lt__(self, other: Self, /) -> bool: ...
+    def __le__(self, other: Self, /) -> bool: ...
+    def __gt__(self, other: Self, /) -> bool: ...
+    def __ge__(self, other: Self, /) -> bool: ...
 
 
 # -- tasks --------------------------------------------------------------------------------

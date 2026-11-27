@@ -1,0 +1,149 @@
+(* The standard library as Snakehead source: modules shipped with the
+   compiler in snakehead/stdlib/, found by the loader as the program's own modules are (their
+   directory is the last of the search path, Project) and compiled with the program, so the
+   build cache keys them as it keys those; and the CPython modules snakehead does not support,
+   whose import is an error naming the engine API to use instead. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+(* The directory of the standard modules: $SNAKEHEAD_STDLIB, or stdlib/ found upward from the
+   executable (then from the current directory), as the runtime is found. *)
+let dir : string option Lazy.t =
+  lazy
+    (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
+     | Some d when d <> "" -> Some d
+     | _ ->
+       let rec up d =
+         let cand = Filename.concat d "stdlib" in
+         if Sys.file_exists (Filename.concat cand "heapq.py") then Some cand
+         else
+           let parent = Filename.dirname d in
+           if parent = d then None else up parent in
+       List.find_map up [ Filename.dirname Sys.executable_name; Sys.getcwd () ])
+
+(* The directories the standard modules add to the search path: theirs. *)
+let search_dirs () = Option.to_list (Lazy.force dir)
+
+(* Whether [path] is in the directory of the standard modules. *)
+let in_dir path =
+  match Lazy.force dir with
+  | None -> false
+  | Some d ->
+    let norm p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then '/' else c) p) in
+    let d = norm d ^ "/" and p = norm path in
+    String.length p > String.length d && String.sub p 0 (String.length d) = d
+
+(* Whether the C++ module [m] (Hir's module names) is a standard module. *)
+let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
+
+(* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
+let in_std_module () = is_std_module !Hir.cur_mod
+
+(* The built-in exceptions that `raise` gives as faults, in any module (Hir's runtime FaultKind). *)
+let fault_kinds =
+  [ "IndexError"; "KeyError"; "ZeroDivisionError"; "OverflowError"; "ValueError"; "RuntimeError"; "TypeError";
+    "NotImplementedError" ]
+
+(* -- abc ------------------------------------------------------------------------------ *)
+
+(* The methods declared @abstractmethod (abc's), by their class's module, class and name. *)
+let abstract : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+let abstract_key (c : Hir.cls) m = c.cmod ^ "." ^ c.cname ^ "." ^ m
+
+(* Whether [d], a decorator naming [g] in its module, is abc.abstractmethod. *)
+let is_abstractmethod (g : Context.global option) =
+  match g with Some (Context.GFunc f) -> f.name = "abstractmethod" && is_std_module f.fmod | _ -> false
+
+(* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
+   those whose nearest definition, from [c] up, is abstract. *)
+let unimplemented (c : Hir.cls) =
+  let rec walk seen acc (k : Hir.cls) =
+    let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
+    let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
+    let seen = seen @ own in
+    match k.base with Some b -> walk seen acc b | None -> acc in
+  List.sort_uniq compare (walk [] [] c)
+
+(* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
+   As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
+let check_instantiable loc (c : Hir.cls) =
+  let c = match c.origin with Some g -> g | None -> c in
+  match unimplemented c with
+    | [] -> ()
+    | [ m ] -> Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m
+    | ms ->
+      Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
+        (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms))
+
+(* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
+   NotImplementedError[(message)]. Gives the message the fault reports when it runs. *)
+let trivial_abstract_body (body : A.stmt list) =
+  let msg = ref "" in
+  let ok = List.for_all (fun (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true
+      | A.Raise (Some { desc = A.Name "NotImplementedError"; _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [], []); _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [ { desc = A.Constant (A.Str m); _ } ], []); _ }, None) ->
+        msg := m; true
+      | _ -> false) body in
+  if ok then Some !msg else None
+
+(* -- modules snakehead does not support -------------------------------------------------- *)
+
+(* The CPython modules snakehead does not support, with what to use instead (no OS, file
+   or network modules; no asyncio or threading). *)
+let files = "use the engine's platform API for files and storage"
+let jobs = "use the engine's coroutine and job APIs"
+
+let unsupported = [
+  ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
+  ("subprocess", "a program does not start processes; " ^ files);
+  ("socket", "use the engine's platform API for the network");
+  ("signal", "the engine owns the process and its signals");
+  ("asyncio", jobs); ("threading", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
+]
+
+let top n = List.hd (String.split_on_char '.' n)
+
+let unsupported_message n =
+  Option.map (fun why -> Printf.sprintf "import of %s: snakehead does not support the module %s (%s)" n (top n) why)
+    (List.assoc_opt (top n) unsupported)
+
+(* The imports of unsupported modules in [body], nested ones too: each statement's place and
+   the error for it. *)
+let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
+  List.concat_map (fun (s : A.stmt) ->
+      (match s.s with
+       | A.Import aliases -> List.filter_map (fun (a : A.alias) -> Option.map (fun m -> (a.alias_loc, m)) (unsupported_message a.aname)) aliases
+       | A.ImportFrom (Some m, _, 0) -> Option.to_list (Option.map (fun msg -> (s.sloc, msg)) (unsupported_message m))
+       | A.FunctionDef f -> unsupported_imports f.body
+       | A.ClassDef c -> unsupported_imports c.cbody
+       | _ -> [])
+      @ List.concat_map unsupported_imports (W.blocks s)) body
+
+let within (outer : A.loc) (l : A.loc) =
+  (l.line > outer.line || (l.line = outer.line && l.col >= outer.col))
+  && (l.end_line < outer.end_line || (l.end_line = outer.end_line && l.end_col <= outer.end_col))
+
+(* An error the loader or the checker gave at [l] in [file]: where it is on an import of a
+   module snakehead does not support (which neither knows), the error that says so and what to use
+   instead; otherwise the error as it is. *)
+let explain ~file (l : A.loc) msg =
+  match Syntax.Parse.module_ (Syntax.Parse.read_file file) with
+  | exception _ -> (l, msg)
+  | m -> (
+    match List.find_opt (fun (at, _) -> within at l || within l at) (unsupported_imports m.body) with
+    | Some (at, why) -> (at, why)
+    | None -> (l, msg))
+
+(* A module of the program named like an unsupported one: CPython would import its own (os and
+   io are loaded before the program runs), so it is an error. *)
+let check_module_name ~pyname =
+  if List.mem_assoc (top pyname) unsupported then
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which snakehead does not support: rename it" (top pyname)
+
+(* open(): no files. *)
+let open_message = "open() is not supported: " ^ files

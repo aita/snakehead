@@ -1,0 +1,31 @@
+[../../stdlib/operator.py]
+lt: realtime
+le: realtime
+eq: realtime
+ne: realtime
+ge: realtime
+gt: realtime
+add: may fault; realtime
+sub: may fault; realtime
+mul: may fault; realtime
+truediv: may fault; realtime
+floordiv: may fault; realtime
+mod: may fault; realtime
+neg: realtime
+and_: realtime
+or_: realtime
+xor: realtime
+invert: realtime
+lshift: may fault; realtime
+rshift: may fault; realtime
+index: realtime
+[../../stdlib/string.py]
+[../../stdlib/functools.py]
+reduce: may fault; not realtime: line 19 calls _take, which allocates a list (line 32)
+_take: may fault; not realtime: line 32 allocates a list
+[../../stdlib/itertools.py]
+accumulate: may fault; not realtime: line 67 is a generator, whose call allocates its frame
+_take: may fault; not realtime: line 188 allocates a list
+[std_functools_operator.py]
+main: may fault; not realtime: line 11 allocates a list
+lambda (line 12): realtime

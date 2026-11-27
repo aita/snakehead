@@ -247,5 +247,7 @@ let () =
   | Syntax.Diag.Error (l, msg) ->
     (* in a program of several modules, the error's own module *)
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
+    (* an import of a module snakehead does not support: the error that names what to use *)
+    let l, msg = Semantic.Stdmods.explain ~file l msg in
     prerr_endline (Syntax.Diag.format ~file l msg); exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

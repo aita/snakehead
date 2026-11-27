@@ -1,0 +1,24 @@
+snakehead-interface 1
+module operator_ (../../stdlib/operator.py)
+imports 
+def lt[T](a: T, b: T) -> bool: realtime
+def le[T](a: T, b: T) -> bool: realtime
+def eq[T](a: T, b: T) -> bool: realtime
+def ne[T](a: T, b: T) -> bool: realtime
+def ge[T](a: T, b: T) -> bool: realtime
+def gt[T](a: T, b: T) -> bool: realtime
+def add[T](a: T, b: T) -> T: may fault; realtime
+def sub[T](a: T, b: T) -> T: may fault; realtime
+def mul[T](a: T, b: T) -> T: may fault; realtime
+def truediv[T](a: T, b: T) -> float: may fault; realtime
+def floordiv[T](a: T, b: T) -> T: may fault; realtime
+def mod[T](a: T, b: T) -> T: may fault; realtime
+def neg[T](a: T) -> T: realtime
+def and_(a: int, b: int) -> int: realtime
+def or_(a: int, b: int) -> int: realtime
+def xor(a: int, b: int) -> int: realtime
+def invert(a: int) -> int: realtime
+def lshift(a: int, b: int) -> int: may fault; realtime
+def rshift(a: int, b: int) -> int: may fault; realtime
+def index(a: int) -> int: realtime; escapes a
+cpp-interface 3036387ccc9be517fd8f5a1c16d40d04

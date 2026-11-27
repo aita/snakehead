@@ -65,10 +65,11 @@ let rec member_ty (c : cls) (t : ty) =
     | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
     | t -> map_ty (member_ty c) t)
 
-(* A type whose values are pointers (an object, a generator...): `T | None` of it is a null pointer. *)
+(* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
+   is a null pointer. *)
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TFunc _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -99,6 +100,7 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | [ t ] -> t
   | [ t; TNone ] when is_reference t -> TOptional t
   | [ TNone; t ] when is_reference t -> TOptional t
+  | [ (TVar _ as t); TNone ] | [ TNone; (TVar _ as t) ] -> TUnion [ t; TNone ]   (* `T | None` of a type parameter *)
   | _ ->
   List.iter (fun (l, t) ->
       match t with
@@ -289,6 +291,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
+    (* a standard module's parameter: an iterator, which a call makes of a list or a str
+       (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
+    TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "Generator"; _ }, { desc = A.Tuple [ y; s; r ]; _ }) ->
     TGen (ann_ty menv y, ann_ty menv s, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Generator"; _ }, _) -> error e.loc "write Generator[Y, S, R] (from collections.abc)"
@@ -369,6 +375,7 @@ and type_param_bounds menv (tps : A.type_param list) =
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with
       | None -> None
+      | Some { desc = A.Name n; _ } when Hashtbl.find_opt menv.globals n = Some (GTyping "Ordered") -> Some (t.tname, TOrdered)
       | Some { desc = A.Tuple cs; loc } ->
         if List.length cs < 2 then error loc "a type parameter needs two constraints or more";
         let ts = List.map plain cs in
@@ -462,6 +469,13 @@ let erase (p : cls) (e : expr) =
   let i = instantiate (wrapper_of p) [ e.ty ] in
   mk (Call (Ctor (i, fresh_site ()), [ e ], [ 0 ])) (TClass p) e.loc
 
+(* The types snakehead.Ordered admits: those sorted() orders without a key (Builtins.sortable),
+   which C++ orders as CPython does. *)
+let ordered = function
+  | TInt | TFloat | TStr | TBool | TFixed _ -> true
+  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
+  | _ -> false
+
 (* Whether a type a call binds a type parameter to meets its bound or constraints: a subclass
    of a class bound; exactly int, float, str or bool for those (a bool for `T: int` would be a
    C++ bool where the body computes with ints); one of the constraints. A type parameter of the
@@ -472,9 +486,11 @@ let rec satisfies (t : ty) (b : tbound) =
     match bound_of n with
     | Some (TBound tb) -> satisfies tb b
     | Some (TConstraints cs) -> List.for_all (fun c -> satisfies c b) cs
+    | Some TOrdered -> b = TOrdered
     | None -> false)
   | _ -> (
     match (t, b) with
+    | _, TOrdered -> ordered t
     | TClass c, TBound (TClass d) when is_protocol d -> conform_error c d = None
     | TClass c, TBound (TClass d) -> subclass c d
     | _, TBound b -> equal_ty t b

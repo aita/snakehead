@@ -1,0 +1,13 @@
+snakehead-interface 1
+module heapq (../../stdlib/heapq.py)
+imports 
+def heappush[T](heap: list[T], item: T) -> None: may fault; not realtime; escapes item
+def heappop[T](heap: list[T]) -> T: may fault; realtime
+def heapreplace[T](heap: list[T], item: T) -> T: may fault; realtime; escapes item
+def heappushpop[T](heap: list[T], item: T) -> T: may fault; realtime; escapes item
+def heapify[T](heap: list[T]) -> None: may fault; realtime
+def nsmallest[T](n: int, iterable: list[T]) -> list[T]: not realtime; escapes n, iterable
+def nlargest[T](n: int, iterable: list[T]) -> list[T]: not realtime; escapes n, iterable
+def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may fault; realtime
+def _siftup[T](heap: list[T], pos: int) -> None: may fault; realtime
+cpp-interface 757c889baec8a7e060429f688bfa978f

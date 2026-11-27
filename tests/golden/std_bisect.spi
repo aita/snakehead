@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_bisect (std_bisect.py)
+imports bisect
+def grade(score: int) -> str: may fault; not realtime
+def main() -> None: may fault; not realtime
+cpp-interface 0059e75349daf1ae70295b9f738cc752

@@ -17,8 +17,11 @@ let fault_types =
     ("AssertionError", "a failed assert is a fault");
     ("RecursionError", "recursion beyond the limit is a fault");
     ("MemoryError", "heap exhaustion is a fault");
-    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value) is a fault: check it first");
-    ("AttributeError", "an attribute missing where it is read (by name too: getattr()) is a fault: test hasattr(obj, name) first, or give getattr() a default") ]
+    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value, a raise ValueError(...)) is a fault: check it first");
+    ("AttributeError", "an attribute missing where it is read (by name too: getattr()) is a fault: test hasattr(obj, name) first, or give getattr() a default");
+    ("TypeError", "a raise TypeError(...) (or ord() of a str whose length is not 1) is a fault: check the argument first");
+    ("RuntimeError", "a raise RuntimeError(...) (or a dict changed during iteration) is a fault");
+    ("NotImplementedError", "a raise NotImplementedError (an abstract method's placeholder too) is a fault") ]
 
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
@@ -58,6 +61,7 @@ let printable_check (loc : A.loc) (t : ty) =
       match bound_of n with
       | Some (TBound b) -> ok b
       | Some (TConstraints cs) -> List.for_all (fun c -> match c with TClass _ -> false | c -> ok c) cs
+      | Some TOrdered -> true   (* each type it admits prints *)
       | None -> false)
     | _ -> false
   in
@@ -100,10 +104,14 @@ let builtin_const k ty loc v =
 (* What a key function may give: values compared with < as CPython compares them. A tuple
    holding a float compares as CPython's while it holds no nan; one with a nan faults
    (snakehead::detail::check_tuple_nan: CPython compares tuples with == first, which takes the same
-   nan object as equal to itself). *)
-let key_comparable = function
+   nan object as equal to itself). A type parameter bound by snakehead.Ordered stands for one of
+   those (or a fixed-width number). *)
+let key_comparable =
+  let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
+  function
   | TInt | TFloat | TStr | TBool -> true
-  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
+  | TVar _ as t -> ordered_param t
+  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | t -> ordered_param t) ts
   | _ -> false
 
 (* What sort(), sorted(), min() and max() order without a key: elements with < as CPython

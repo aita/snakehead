@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_heapq (std_heapq.py)
+imports heapq
+def drain(h: list[int]) -> list[int]: may fault; not realtime
+def main() -> None: may fault; not realtime
+cpp-interface 1dde5be86cc31d56fed142d407e44e0b

@@ -1,0 +1,369 @@
+"""itertools: iterator building blocks, with CPython 3.14's results.
+
+Each function takes what CPython's does as an iterable (a list, a tuple, a str or an iterator:
+an Iterable[T] parameter of a standard module is the iterator of the argument, as CPython's C
+code calls iter() on it) and gives an iterator. Arguments are checked where CPython checks them,
+when the function is called.
+
+Combinatoric functions give tuple[T, ...] (snakehead cannot type a tuple whose length is an
+argument). Not yet (COMPILER.md, Not yet): chain.from_iterable (an attribute of a function),
+starmap and zip_longest (their types depend on the number of iterables or the arguments'
+lengths), groupby (its key changes the type: generic overloads), filterfalse(None, ...) and
+accumulate() with a function of two types, count() of floats.
+"""
+
+from collections.abc import Callable, Iterable, Iterator
+from typing import Final
+
+__all__ = [
+    "count", "cycle", "repeat", "chain", "islice", "accumulate", "pairwise", "batched",
+    "takewhile", "dropwhile", "filterfalse", "compress", "tee", "product", "permutations",
+    "combinations", "combinations_with_replacement",
+]
+
+# islice()'s "not given" (CPython takes the arguments by position, and a negative one is an error)
+_MISSING: Final = -9223372036854775807 - 1
+
+
+def _as_tuple[T](*items: T) -> tuple[T, ...]:
+    return items
+
+
+# -- infinite iterators -------------------------------------------------------------------
+
+
+def count(start: int = 0, step: int = 1) -> Iterator[int]:
+    """start, start + step, start + 2 * step, ..."""
+    n = start
+    while True:
+        yield n
+        n += step
+
+
+def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
+    """The elements of iterable, then the same again, endlessly (none if it is empty)."""
+    saved: list[T] = []
+    for element in iterable:
+        yield element
+        saved.append(element)
+    while saved:
+        for element in saved:
+            yield element
+
+
+def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
+    """object, times times (a negative count is none), or endlessly."""
+    if times is None:
+        while True:
+            yield object
+    else:
+        for _ in range(times):
+            yield object
+
+
+# -- iterators ending on the shortest input -----------------------------------------------
+
+
+def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+                                     initial: T | None = None) -> Iterator[T]:
+    """Running totals (with +, or func), starting from initial when it is given."""
+    it = iter(iterable)
+    if initial is not None:
+        total = initial
+    else:
+        first = _take(it)
+        if len(first) == 0:
+            return
+        total = first[0]
+    yield total
+    for element in it:
+        total = total + element if func is None else func(total, element)
+        yield total
+
+
+def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+    """The elements in tuples of n, the last one shorter (with strict, an error)."""
+    if n < 1:
+        raise ValueError("n must be at least one")
+    return _batched(iter(iterable), n, strict)
+
+
+def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+    batch: list[T] = []
+    for element in it:
+        batch.append(element)
+        if len(batch) == n:
+            yield _as_tuple(*batch)
+            batch = []
+    if batch:
+        if strict:
+            raise ValueError("batched(): incomplete batch")
+        yield _as_tuple(*batch)
+
+
+def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
+    """The elements of each iterable in turn."""
+    for it in iterables:
+        for element in it:
+            yield element
+
+
+def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
+    """The elements of data whose selector is true, until either ends."""
+    flags = iter(selectors)
+    for d in data:
+        s = next(flags, None)
+        if s is None:
+            return
+        if s:
+            yield d
+
+
+def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+    """The elements from the first for which predicate is false."""
+    it = iter(iterable)
+    for x in it:
+        if not predicate(x):
+            yield x
+            break
+    for x in it:
+        yield x
+
+
+def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+    """The elements for which predicate is false."""
+    for x in iterable:
+        if not predicate(x):
+            yield x
+
+
+def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:
+    """islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
+    positions, as a slice takes them (none of them negative)."""
+    if stop == _MISSING:
+        stop = start
+        start = None
+    if stop is not None and stop < 0:
+        raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+    first = 0 if start is None else start
+    by = 1 if step is None else step
+    if first < 0:
+        raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+    if by < 1:
+        raise ValueError("Step for islice() must be a positive integer or None.")
+    return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+
+
+def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+    # CPython's islice_next: skip to the next position, stop at stop (-1: none)
+    taken = 0
+    at = start
+    while True:
+        while taken < at:
+            skipped = _advance(it)
+            if not skipped:
+                return
+            taken += 1
+        if stop != -1 and taken >= stop:
+            return
+        found = _take(it)
+        if len(found) == 0:
+            return
+        taken += 1
+        old = at
+        at += step
+        if at < old or (stop != -1 and at > stop):
+            at = stop
+        yield found[0]
+
+
+def _advance[T](it: Iterator[T]) -> bool:
+    for _ in it:
+        return True
+    return False
+
+
+def _take[T](it: Iterator[T]) -> list[T]:
+    for x in it:
+        return [x]
+    return []
+
+
+def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+    """Successive overlapping pairs: (s0, s1), (s1, s2), ..."""
+    it = iter(iterable)
+    first = _take(it)
+    if len(first) == 0:
+        return
+    a = first[0]
+    for b in it:
+        yield (a, b)
+        a = b
+
+
+def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+    """The elements as long as predicate is true for them."""
+    for x in iterable:
+        if predicate(x):
+            yield x
+        else:
+            break
+
+
+def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+    """n independent iterators over the elements of iterable."""
+    if n < 0:
+        raise ValueError("n must be >= 0")
+    shared = _TeeData(iter(iterable))
+    its: list[Iterator[T]] = []
+    for _ in range(n):
+        its.append(shared.reader())
+    return _as_tuple(*its)
+
+
+class _TeeData[T]:
+    """The elements tee()'s iterators have read, each kept until every iterator has it (here:
+    kept; CPython frees them in links of 57)."""
+
+    def __init__(self, it: Iterator[T]) -> None:
+        self.it = it
+        self.values: list[T] = []
+        self.done = False
+
+    def fill(self, i: int) -> bool:
+        while len(self.values) <= i and not self.done:
+            got = _take(self.it)
+            if len(got) == 0:
+                self.done = True
+            else:
+                self.values.append(got[0])
+        return i < len(self.values)
+
+    def reader(self) -> Iterator[T]:
+        i = 0
+        while self.fill(i):
+            yield self.values[i]
+            i += 1
+
+
+# -- combinatoric iterators ---------------------------------------------------------------
+
+
+def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+    """The cartesian product of the iterables (each repeated repeat times), as tuples."""
+    if repeat < 0:
+        raise ValueError("repeat argument cannot be negative")
+    pools: list[list[T]] = []
+    for it in iterables:
+        pools.append([x for x in it])
+    return _product(pools, repeat)
+
+
+def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+    pools: list[list[T]] = []
+    for _ in range(repeat):
+        for p in given:
+            pools.append(p)
+    result: list[list[T]] = [[]]
+    for pool in pools:
+        grown: list[list[T]] = []
+        for x in result:
+            for y in pool:
+                grown.append(x + [y])
+        result = grown
+    for prod in result:
+        yield _as_tuple(*prod)
+
+
+def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+    """The r-length orderings of the elements (all of them when r is None), as tuples."""
+    pool = [x for x in iterable]
+    n = len(pool)
+    k = n if r is None else r
+    if k < 0:
+        raise ValueError("r must be non-negative")
+    return _permutations(pool, k)
+
+
+def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+    # CPython's algorithm (the itertools documentation's equivalent)
+    n = len(pool)
+    if r > n:
+        return
+    indices = [i for i in range(n)]
+    cycles = [n - i for i in range(r)]
+    yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+    while n:
+        found = False
+        for i in reversed(range(r)):
+            cycles[i] -= 1
+            if cycles[i] == 0:
+                moved = indices[i]
+                for k in range(i, n - 1):
+                    indices[k] = indices[k + 1]
+                indices[n - 1] = moved
+                cycles[i] = n - i
+            else:
+                j = cycles[i]
+                swapped = indices[i]
+                indices[i] = indices[n - j]
+                indices[n - j] = swapped
+                yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+                found = True
+                break
+        if not found:
+            return
+
+
+def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+    """The r-length subsequences of the elements, in their order, as tuples."""
+    if r < 0:
+        raise ValueError("r must be non-negative")
+    return _combinations([x for x in iterable], r)
+
+
+def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+    n = len(pool)
+    if r > n:
+        return
+    indices = [i for i in range(r)]
+    yield _as_tuple(*[pool[i] for i in indices])
+    while True:
+        found = -1
+        for i in reversed(range(r)):
+            if indices[i] != i + n - r:
+                found = i
+                break
+        if found < 0:
+            return
+        indices[found] += 1
+        for j in range(found + 1, r):
+            indices[j] = indices[j - 1] + 1
+        yield _as_tuple(*[pool[i] for i in indices])
+
+
+def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+    """The r-length subsequences of the elements, each element repeatable, as tuples."""
+    if r < 0:
+        raise ValueError("r must be non-negative")
+    return _combinations_with_replacement([x for x in iterable], r)
+
+
+def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+    n = len(pool)
+    if n == 0 and r > 0:
+        return
+    indices = [0 for _ in range(r)]
+    yield _as_tuple(*[pool[i] for i in indices])
+    while True:
+        found = -1
+        for i in reversed(range(r)):
+            if indices[i] != n - 1:
+                found = i
+                break
+        if found < 0:
+            return
+        v = indices[found] + 1
+        for j in range(found, r):
+            indices[j] = v
+        yield _as_tuple(*[pool[i] for i in indices])

@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+24 14 class ABC:
+38 19 def abstractmethod[F](funcobj: F, /) -> F:
+40 21 return funcobj
+file std_abc.cppm std_abc.py
+16 8 class Shape(ABC):
+21 10 def area(self) -> float: ...
+28 13 def name(self) -> str:
+34 17 def describe(self) -> str:
+37 18 return f"{self.name()} of area {self.area():.2f}"
+55 21 class Square(Shape):
+60 22 def __init__(self, side: float) -> None:
+63 25 def area(self) -> float:
+63 26 return self.side * self.side
+66 28 def name(self) -> str:
+66 29 return "square"
+83 33 class Circle(Shape):
+91 36 def area(self) -> float:
+91 37 return 3.14159 * self.r * self.r
+94 39 def name(self) -> str:
+94 40 return "circle"
+110 43 class Named(abc.ABC):
+115 45 def label(self) -> str: ...
+133 48 class Tag(Named):
+138 49 def label(self) -> str:
+138 50 return "tag"
+153 53 def main() -> None:
+156 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+157 55 for s in shapes:
+158 56 print(s.describe())
+160 57 print(Tag().label())
+161 58 print(isinstance(shapes[0], ABC))

@@ -221,6 +221,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::RuntimeError: return "RuntimeError";
     case FaultKind::TypeError: return "TypeError";
     case FaultKind::AttributeError: return "AttributeError";
+    case FaultKind::NotImplementedError: return "NotImplementedError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
@@ -488,7 +489,7 @@ std::string context_wasm_offset;
 namespace {
 
 // One traceback: where, then "IndexError: list index out of range" (or an uncaught exception's
-// type alone).
+// type alone, and a fault's type alone when its message is empty, as `raise ValueError()`).
 std::string one_report(FaultKind kind, const char* message, void* address, const std::string& wfile,
                        const std::string& woffset)
 {
@@ -497,8 +498,8 @@ std::string one_report(FaultKind kind, const char* message, void* address, const
         text += "  in " + wfile + " (wasm offset " + woffset + ")\n";
     else
         text += location_lines(address);
-    if (kind == FaultKind::Uncaught)
-        text += message;
+    if (kind == FaultKind::Uncaught || *message == '\0')   // CPython: the type alone when str(e) is empty
+        text += kind == FaultKind::Uncaught ? message : kind_name(kind);
     else
         text += std::string(kind_name(kind)) + ": " + message;
     return text + "\n";
@@ -919,7 +920,7 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
 {
     snakehead::Context& c = snakehead::ctx();
     c.host_fault_kind = snakehead::FaultKind::RuntimeError;
-    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::AttributeError); k++)
+    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::NotImplementedError); k++)
         if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
             c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
     snakehead::host_text.assign(text, size);

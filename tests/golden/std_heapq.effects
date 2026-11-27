@@ -1,0 +1,13 @@
+[../../stdlib/heapq.py]
+heappush: may fault; not realtime: line 19 appends to a list, which can allocate
+heappop: may fault; realtime
+heapreplace: may fault; realtime
+heappushpop: may fault; realtime
+heapify: may fault; realtime
+nsmallest: not realtime: line 63 allocates a list
+nlargest: not realtime: line 71 allocates a list
+_siftdown: may fault; realtime
+_siftup: may fault; realtime
+[std_heapq.py]
+drain: may fault; not realtime: line 8 allocates a list
+main: may fault; not realtime: line 15 allocates a list

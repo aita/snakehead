@@ -1,0 +1,5 @@
+snakehead-interface 1
+module std_functools_operator (std_functools_operator.py)
+imports operator_ string functools itertools
+def main() -> None: may fault; not realtime
+cpp-interface a53a7fb2e37818bd9345e732d0fc3b72

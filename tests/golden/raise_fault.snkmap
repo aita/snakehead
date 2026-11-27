@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file raise_fault.cppm raise_fault.py
+18 9 class Empty(Exception):
+32 13 def checked_sqrt(x: float) -> float:
+34 14 if x < 0:
+35 15 raise ValueError(f"math domain error: {x}")
+37 16 return math.sqrt(x)
+41 19 def kind(n: int) -> str:
+43 20 if n == 0:
+44 21 return "zero"
+46 22 if n > 0:
+47 23 return "positive"
+49 24 if n < 0:
+50 25 return "negative"
+52 26 raise RuntimeError("unreachable")
+56 29 def first(xs: list[int]) -> int:
+58 30 if not xs:
+60 31 raise Empty()
+63 32 if xs[0] < 0:
+64 33 raise IndexError("negative head")
+66 34 return xs[0]
+70 37 def pick(d: dict[str, int], k: str) -> int:
+72 38 if k in d:
+73 39 return d[k]
+75 40 raise KeyError(k)
+79 43 def main() -> None:
+81 44 print(checked_sqrt(16.0))
+82 45 print(kind(3), kind(0), kind(-2))
+83 46 print(pick({"a": 1, "b": 2}, "b"))
+84 47 for xs in [[4, 5], []]:
+86 48 try:
+89 49 print(first(xs))
+95 51 print("empty")
+98 53 print("checked", len(xs))

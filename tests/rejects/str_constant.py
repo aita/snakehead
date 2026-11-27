@@ -1,7 +1,7 @@
-# error: 4:15: only int, float, bool, Enum and fixed-width constants are supported yet
+# error: 4:15: a str constant must be a literal, or literals and str constants joined by +
 from typing import Final
 
-NAME: Final = "abc"
+NAME: Final = "ab" * 3
 
 
 def main() -> None:

@@ -1,6 +1,6 @@
-"""mypy --strict over the support package, the corpus, the test programs (cases, modules,
-expect, escapes) and the host tests (specification 8, 3.1: every program snakehead accepts passes
-mypy --strict).
+"""mypy --strict over the support package, the standard modules snakehead ships (stdlib/), the
+corpus, the test programs (cases, modules, expect, escapes) and the host tests (specification 8,
+3.1: every program snakehead accepts passes mypy --strict).
 
     python tests/mypy_test.py
 
@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +63,19 @@ def main() -> int:
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-    print(f"{len(groups) - failed} of {len(groups)} groups clean")
+    # the standard modules snakehead ships, as a package of their own: mypy refuses a top-level
+    # module named like one of CPython's it needs itself (abc), and from stdlib/ CPython would
+    # import them in place of its own; an import of one another is checked against CPython's
+    with tempfile.TemporaryDirectory() as tmp:
+        pkg = Path(tmp) / "snakehead_stdlib"
+        shutil.copytree(ROOT / "stdlib", pkg)
+        (pkg / "__init__.py").write_text("", encoding="utf-8")
+        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg), Path(tmp), [])
+        print(f"{'ok  ' if ok else 'FAIL'} stdlib")
+        if not ok:
+            failed += 1
+            print("    " + out.replace("\n", "\n    "))
+    print(f"{len(groups) + 1 - failed} of {len(groups) + 1} groups clean")
     return 1 if failed else 0
 
 

@@ -32,6 +32,15 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
 HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py"]
 
 
+def golden_path(golden_dir: Path, program: str, name: str) -> Path:
+    """Where a generated file is kept: a standard module's (stdlib/) under the program's name in
+    stdlib/, since each program reaches other parts of it."""
+    stem = name.split(".")[0]
+    if stem != program and (ROOT / "stdlib" / (stem + ".py")).exists():
+        return golden_dir / "stdlib" / program / name
+    return golden_dir / name
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
@@ -55,7 +64,8 @@ def main() -> int:
                 written.append(program + ".effects")
             for name in written:
                 got = Path(tmp, name).read_bytes()
-                golden = golden_dir / name
+                golden = golden_path(golden_dir, program, name)
+                golden.parent.mkdir(parents=True, exist_ok=True)
                 if args.update:
                     golden_dir.mkdir(parents=True, exist_ok=True)
                     golden.write_bytes(got)

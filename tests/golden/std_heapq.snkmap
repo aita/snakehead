@@ -1,0 +1,97 @@
+snakehead-sourcemap 1
+file heapq.cppm ../../stdlib/heapq.py
+33 17 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+35 19 heap.append(item)
+36 20 _siftdown(heap, 0, len(heap) - 1)
+41 23 def heappop[T: Ordered](heap: list[T], /) -> T:
+43 25 lastelt = heap.pop()  # an empty heap: IndexError, as CPython's
+44 26 if heap:
+45 27 returnitem = heap[0]
+46 28 heap[0] = lastelt
+47 29 _siftup(heap, 0)
+48 30 return returnitem
+50 31 return lastelt
+55 34 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+57 36 returnitem = heap[0]  # an empty heap: IndexError, as CPython's
+58 37 heap[0] = item
+59 38 _siftup(heap, 0)
+60 39 return returnitem
+65 42 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+67 44 if heap and heap[0] < item:
+68 45 returnitem = heap[0]
+69 46 heap[0] = item
+70 47 _siftup(heap, 0)
+71 48 return returnitem
+73 49 return item
+78 52 def heapify[T: Ordered](heap: list[T], /) -> None:
+80 54 n = len(heap)
+81 55 for i in reversed(range(n // 2)):
+83 56 _siftup(heap, i)
+90 59 def nsmallest[T: Ordered](n: int, iterable: list[T]) -> list[T]:
+92 62 if n <= 0:
+93 63 return []
+95 64 return sorted(iterable)[:n]
+101 67 def nlargest[T: Ordered](n: int, iterable: list[T]) -> list[T]:
+103 70 if n <= 0:
+104 71 return []
+106 72 return sorted(iterable, reverse=True)[:n]
+114 78 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+116 79 newitem = heap[pos]
+117 80 while pos > startpos:
+118 81 parentpos = (pos - 1) >> 1
+119 82 parent = heap[parentpos]
+120 83 if newitem < parent:
+121 84 heap[pos] = parent
+122 85 pos = parentpos
+123 86 continue
+125 87 break
+127 88 heap[pos] = newitem
+131 91 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+133 92 endpos = len(heap)
+134 93 startpos = pos
+135 94 newitem = heap[pos]
+136 95 childpos = 2 * pos + 1
+137 96 while childpos < endpos:
+138 97 rightpos = childpos + 1
+139 98 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+140 99 childpos = rightpos
+142 100 heap[pos] = heap[childpos]
+143 101 pos = childpos
+144 102 childpos = 2 * pos + 1
+146 103 heap[pos] = newitem
+147 104 _siftdown(heap, startpos, pos)
+file std_heapq.cppm std_heapq.py
+20 7 def drain(h: list[int]) -> list[int]:
+22 8 out: list[int] = []
+23 9 while h:
+24 10 out.append(heappop(h))
+26 11 return out
+30 14 def main() -> None:
+32 15 h: list[int] = []
+33 16 for x in [5, 3, 8, 1, 9, 2, 7]:
+34 17 heappush(h, x)
+36 18 print(h)
+37 19 print(drain(h))
+38 20 xs = [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]
+39 21 heapq.heapify(xs)
+40 22 print(xs)
+42 23 print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
+45 24 print(heapq.heapreplace(xs, 4), xs)
+46 25 print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
+48 26 print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
+50 28 tasks: list[tuple[int, str]] = []
+51 29 heappush(tasks, (3, "write"))
+53 30 heappush(tasks, (1, "plan"))
+55 31 heappush(tasks, (2, "test"))
+57 32 heappush(tasks, (1, "eat"))
+59 33 while tasks:
+60 34 prio, name = heappop(tasks)
+61 35 print(prio, name)
+63 36 words = ["pear", "fig", "apple", "kiwi"]
+64 37 heapq.heapify(words)
+65 38 print(heappop(words), words)
+66 39 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
+67 40 heapq.heapify(fs)
+69 41 print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
+72 42 empty: list[int] = []
+73 43 print(heapq.heappushpop(empty, 4), empty)

@@ -129,8 +129,11 @@ let rec signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : sig
     fctx.type_bounds <- type_param_bounds menv tps @ saved_b;
     let s = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> plain_signature ~const ~loc menv f ~is_method) in
     List.iter (fun p ->
-        if p.pdefault <> None && has_type_var p.pty then
-          error loc "a default value for %s, whose type has a type parameter, is not supported yet" p.pname) s.params;
+        match p.pdefault with
+        | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check.infer_generic) *)
+        | Some _ when has_type_var p.pty ->
+          error loc "a default value for %s, whose type has a type parameter, is not supported yet (None is)" p.pname
+        | _ -> ()) s.params;
     (* each must be inferred from the arguments: the C++ call names them all *)
     List.iter (fun (t : A.type_param) ->
         if not (List.exists (fun p -> mentions_var t.tname p.pty) s.params) then
@@ -284,7 +287,9 @@ let module_shape (body : A.stmt list) =
             | A.AnnAssign (_, _, Some v, _) -> if not (pure v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
               (* an Enum's static and class methods and properties: their decorators are known *)
-              let known (d : A.expr) = enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false) in
+              let known (d : A.expr) =
+                (enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false))
+                || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false) in
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               List.iter (fun d -> if not (is_realtime d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               defaults f
@@ -510,6 +515,16 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
       let define n v =
         let x = unwiden (const menv v) in   (* X: Final = i32(3): an i32 *)
+        (* a str constant: one literal (of literals and other str constants joined by +), which
+           each use reads as written there (Check.check_name) *)
+        let rec text (e : expr) = match e.e with
+          | Str s -> Some s
+          | Arith (A.Add, a, b) -> (match (text a, text b) with Some a, Some b -> Some (a ^ b) | _ -> None)
+          | _ -> None in
+        let x = match (x.ty, text x) with
+          | TStr, Some s -> mk (Str s) TStr x.loc
+          | TStr, None -> error x.loc "a str constant must be a literal, or literals and str constants joined by +"
+          | _ -> x in
         let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name; kruntime = None; kcls = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
@@ -556,7 +571,11 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
         | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } | A.Pass -> ()
         | _ -> error st.sloc "a Protocol's method has no body here: write `...`") f.body
   end;
-  let mrealtime = realtime_claim menv "method" f.decorators in
+  (* @abc.abstractmethod: recorded for the instantiation check (Stdmods) *)
+  let abstract, decorators = List.partition (fun (d : A.expr) ->
+      match d.desc with A.Name n -> Stdmods.is_abstractmethod (Hashtbl.find_opt menv.globals n) | _ -> false) f.decorators in
+  if abstract <> [] then Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls f.fname) ();
+  let mrealtime = realtime_claim menv "method" decorators in
   fctx.eq_other <- Some cls;
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let mdoc = W.docstring f.body in

@@ -116,11 +116,11 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   match e.desc with
   | A.Constant c -> literal loc c
   | A.Name n when (match (expected, Hashtbl.find_opt fs.menv.globals n) with
-      | Some (TFunc _), Some (GFunc f) -> f.fast.type_params <> [] && global_of fs n <> None
+      | Some (TFunc _ | TOptional (TFunc _)), Some (GFunc f) -> f.fast.type_params <> [] && global_of fs n <> None
       | _ -> false) -> (
     (* a generic function as a value: its type arguments from the function type expected *)
     match (expected, global_of fs n) with
-    | Some (TFunc (pts, r)), Some (GFunc fn) -> generic_ref fs loc fn pts r
+    | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), Some (GFunc fn) -> generic_ref fs loc fn pts r
     | _ -> assert false)
   | A.Name n -> check_name fs loc n
   | A.Attribute (base, attr) -> check_attribute fs loc base attr
@@ -449,6 +449,7 @@ and set_lit fs ?expected loc (elts : A.expr list) =
 (* A lambda: a closure of the function type expected *)
 and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
   match expected with
+  | Some (TOptional (TFunc _ as f)) -> check_lambda fs ~expected:f loc args body   (* a `Callable[...] | None` *)
   | Some (TFunc (pts, r) as ty) ->
     let a = args in
     if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
@@ -530,6 +531,7 @@ and check_name fs loc n =
     end
     else begin
       match Hashtbl.find_opt fs.menv.globals n with
+      | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }   (* a str constant: its literal *)
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GFunc f) when implicit_func f ->
         let call loc tys =
@@ -882,6 +884,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
               | TInt | TFloat | TStr -> ()
               | TBool when List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops -> ()
               | c -> error loc "comparing values of %s, which may be %s, is not supported yet" n (ty_name c)) cs
+        | Some TOrdered -> ()
         | _ -> error loc "comparing values of the type parameter %s is not supported (give it constraints: def f[T: (int, str)])" n)
      | _ -> ());
     let tvar_ok = (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> x.ty = (List.hd xs).ty) xs | _ -> false) in
@@ -1275,6 +1278,7 @@ and call_builtin_fn fs loc n args kws =
   | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
   | "vars" -> builtin_vars fs loc args kws
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
+  | "open" -> error loc "%s" Stdmods.open_message
   | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
     error loc "%s() is not supported yet" n
@@ -2144,7 +2148,8 @@ and call_global fs ?expected loc n args kws =
     | _ ->
       (* the type arguments from the constructor's arguments, as a generic function's *)
       check_positional loc c args;
-      let tys, xs, order, _ = infer_generic fs loc c.cname c.tparams (ctor_params c) TNone args kws in
+      Stdmods.check_instantiable loc c;
+      let tys, xs, order, _ = infer_generic fs ~home:c.cmod loc c.cname c.tparams (ctor_params c) TNone args kws in
       let i = instantiate c tys in
       let xs = fill_factories i (ctor_params i) xs in
       mk (Call (Ctor (i, fresh_site ()), xs, order)) (TClass i) loc)
@@ -2314,7 +2319,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     let mret = member_ty c m.msig.ret in
     if m.mast.type_params <> [] then begin
       (* a generic method: its type arguments inferred as a generic function's *)
-      let tys, xs, order, ret = infer_generic fs loc attr m.mast.type_params params mret args kws in
+      let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
     let xs, order = bind_args fs loc params args kws in
@@ -2527,17 +2532,24 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
     | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 
+(* The names of the module defining a generic function or class ([home], a C++ module name),
+   where its type parameters' bounds are written. *)
+and home_env fs home =
+  match Option.bind home (Hashtbl.find_opt pctx.module_globals) with
+  | Some globals -> { globals }
+  | None -> fs.menv
+
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
-  let tys, xs, order, ret = infer_generic fs loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
+  let tys, xs, order, ret = infer_generic fs ~home:fn.fmod loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
   mk (Call (Generic (fn, tys), xs, order)) ret loc
 
 (* The type arguments of a call of a generic function or method ([tps], its parameters and
    result): inferred from the arguments in source order, so that a lambda argument knows its
    parameter types from earlier arguments; then the arguments in parameter order (defaults
    filled in), their evaluation order and the result's type. *)
-and infer_generic fs loc name (tps : A.type_param list) (params : param list) (fret : ty) (args : A.expr list) kws =
+and infer_generic fs ?home loc name (tps : A.type_param list) (params : param list) (fret : ty) (args : A.expr list) kws =
   let args = spread_literals args in
   let n = List.length params in
   let npos = List.length (List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params) in
@@ -2585,14 +2597,31 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
           if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
-  let checked = List.map (fun (i, (a : A.expr), how) ->
-      let p = List.nth params i in
-      let pt = subst (rename (if how = `One then p.pty else item_ty p.pty)) in
+  (* a lambda whose parameter types are still open, or a generic function given as a value, is
+     checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
+     arguments keep their order otherwise *)
+  let pt_of i how = let p = List.nth params i in subst (rename (if how = `One then p.pty else item_ty p.pty)) in
+  let generic_fn n = match lookup_local fs n, global_of fs n with
+    | None, Some (GFunc { fast = { type_params = _ :: _; _ }; _ }) -> true | _ -> false in
+  let later (_, (i, (a : A.expr), how)) = (match a.desc with
+      | A.Lambda _ -> open_ (pt_of i how)
+      | A.Name n -> generic_fn n && open_ (pt_of i how)   (* a generic function as a value: reduce(operator.add, xs) *)
+      | _ -> false) in
+  let numbered = List.mapi (fun j g -> (j, g)) given in
+  let first, rest = List.partition (fun g -> not (later g)) numbered in
+  let checked = List.map (fun (j, (i, (a : A.expr), how)) -> (j, (
+      let pt = pt_of i how in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
         | A.Lambda _, _ -> check_expr fs ~expected:pt a
+        | A.Name n, `One when generic_fn n && not (open_ pt) -> check_expr fs ~expected:pt a
         | _, `Spread -> check_expr fs a
         | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
+      (* an Iterable[T] parameter of a standard module: a list's, a tuple's or a str's iterator *)
+      let x = match (pt, x.ty) with
+        | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          fst (iter_source x)
+        | _ -> x in
       (match how with
        | `Spread -> (
          match x.ty with
@@ -2600,13 +2629,14 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
          | TTuple us -> if open_ pt then List.iter (unify a pt) us
          | t -> error a.loc "*%s: only a list or a tuple can be spread into arguments" (ty_name t))
        | _ -> if open_ pt then unify a pt x.ty);
-      (i, (a, x, how))) given in
+      (i, (a, x, how))))) (first @ rest) in
+  let checked = List.map snd (List.sort (fun (j, _) (k, _) -> compare j k) checked) in
   let tys = List.map (fun (_, m) ->
       match List.assoc_opt m !bound with
       | Some t -> t
       | None -> error loc "the type of %s could not be inferred from the arguments" (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))) fresh in
   (* bounds and constraints: what a call binds a type parameter to must meet them *)
-  let bounds = type_param_bounds fs.menv tps in
+  let bounds = type_param_bounds (home_env fs home) tps in
   List.iter2 (fun (orig, _) t ->
       match List.assoc_opt orig bounds with
       | Some (TBound (TClass p)) when is_protocol p && t = TAny ->
@@ -2620,7 +2650,8 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
         error loc "%s would be %s, which does not meet its %s" orig (ty_name t)
           (match b with
            | TBound b -> "bound " ^ ty_name b
-           | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")")
+           | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
+           | TOrdered -> "bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)")
       | _ -> ()) fresh tys;
   let slots = Array.make n None in
   let pack = ref [] in
@@ -2647,6 +2678,10 @@ and infer_generic fs loc name (tps : A.type_param list) (params : param list) (f
       | Some x -> (if not (List.mem i !order) then order := i :: !order); x
       | None -> (
         match p.pdefault with
+        | Some ({ e = (None_ | ToUnion (_, { e = None_; _ })); _ } as d) when has_type_var p.pty ->
+          (* None for a `T | None` parameter: of the type this call gives it *)
+          order := i :: !order;
+          expect_ty loc ~target:(subst (rename p.pty)) (mk None_ TNone d.loc)
         | Some d -> order := i :: !order; d
         | None -> error loc "missing %sargument %s" (if p.pkind = KwOnly then "keyword-only " else "") p.pname)) params in
   let ret = subst (rename fret) in
@@ -2680,7 +2715,7 @@ and generic_ref fs loc (fn : func) pts r =
       ~leaf:(fun p t -> if not (equal_ty p t) then mismatch ()) in
   List.iter2 (fun p t -> unify p.pty t) fn.fsig.params pts;
   let tys = List.map (fun n -> match Hashtbl.find_opt bound n with Some t -> t | None -> mismatch ()) names in
-  let bounds = type_param_bounds fs.menv fn.fast.type_params in
+  let bounds = type_param_bounds (home_env fs (Some fn.fmod)) fn.fast.type_params in
   List.iter2 (fun n t ->
       match List.assoc_opt n bounds with
       | Some b when not (satisfies t b) -> error loc "%s would be %s, which does not meet its bound or constraints" n (ty_name t)
@@ -3192,6 +3227,7 @@ and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
 
 (* A call of class [c]'s constructor (an instance of a generic class: in its type arguments). *)
 and construct fs loc (c : cls) args kws =
+  Stdmods.check_instantiable loc c;
   match find_method c "__init__" with
   | Some m when implicit_meth m ->
     let tys = implicit_args fs loc c.cname m.msig.params args kws in
@@ -4008,6 +4044,19 @@ and check_return fs loc (v : A.expr option) =
 (* raise E or raise E(...) *)
 and check_raise fs loc (e : A.expr) =
   let one s = [ mk_stmt s loc ] in
+  match e.desc with
+  | (A.Name n | A.Call ({ desc = A.Name n; _ }, _, _)) when List.mem n Stdmods.fault_kinds && builtin_name fs n ->
+    (* a built-in exception that is a fault (`raise ValueError("bad")`, in any module): it stops
+       the program with CPython's type and message, and cannot be caught (check_try, and
+       Effects.reject_broad_handlers: the call below faults) *)
+    let m = match e.desc with
+      | A.Name _ | A.Call (_, [], []) -> mk (Str "") TStr loc   (* CPython prints the type alone *)
+      | A.Call (_, [ m ], []) ->
+        let m = expect_ty m.loc ~target:TStr (check_expr fs ~expected:TStr m) in
+        if n = "KeyError" then repr_of loc m else m   (* CPython prints a KeyError's argument's repr *)
+      | _ -> error e.loc "raise %s(...) takes one str message (or none)" n in
+    one (ExprStmt (call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc ("snakehead::raise_fault<snakehead::FaultKind::" ^ n ^ ">"))) TNone loc [ m ]))
+  | _ ->
   let x =
     match e.desc with
     | A.Name n -> (
@@ -5098,7 +5147,13 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   fctx.cls <- Some c;
   (* a generic method's type parameters, and its class's *)
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () ->
-      with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)))
+      match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
+      | true, Some msg ->
+        (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
+        let loc = m.mloc in
+        [ mk_stmt (ExprStmt (call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc "snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>"))
+                               TNone loc [ mk (Str msg) TStr loc ])) loc ]
+      | _ -> with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)))
 
 (* A generic function whose type parameters are all constrained, checked once per combination
    of the constraints (SPEC.md 3.2, mypy checks it so too):
@@ -5279,6 +5334,8 @@ let import_names menv modname (names : A.alias list) =
           error a.alias_loc "typing.%s is not supported%s" n
             (if n = "runtime_checkable" then ": isinstance() with a Protocol would need the members at run time (Protocols are checked when compiling)" else "")
         | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
+        | "snakehead", "Ordered" -> true
+        | ("collections.abc" | "typing"), "Iterable" when Stdmods.in_std_module () -> true
         | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
         | _ -> false in
       if modname = "enum" && not ok then
@@ -5439,6 +5496,7 @@ let module_items menv (ordered : A.stmt list) enum_methods gen_method_funcs =
         match Hashtbl.find_opt menv.globals n with
         | Some (GClass c) -> Some (IClass c)
         | Some (GFunc f) -> Some (IFunc f)
+        | Some (GConst { kty = TStr; _ }) -> None   (* read as its literal where it is used *)
         | Some (GConst k) -> Some (IConst k)
         | Some (GEnum en) -> Some (IEnum en)
         | _ -> None)) ordered in
@@ -5460,6 +5518,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
     ?(imported = []) (m : A.module_) : module_ =
   reset_module ();
   enter_mod mod_name;
+  Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
   let menv = module_env mod_name bindings in
   let doc = W.docstring m.body in
   let host_imports, all, main, defs = module_top menv ~stubs ~root m.body in

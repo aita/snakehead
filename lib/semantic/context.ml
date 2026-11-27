@@ -131,8 +131,9 @@ type fscope = {
   mutable local_funcs : (int * param list) list;  (** nested functions with defaults: their variable, parameters *)
 }
 
-(* A type parameter's bound (def f[T: Shape]) or constraints (def f[T: (int, str)]). *)
-type tbound = TBound of ty | TConstraints of ty list
+(* A type parameter's bound (def f[T: Shape]) or constraints (def f[T: (int, str)]); TOrdered
+   is the bound snakehead.Ordered: the types sorted() orders, compared with < <= > >= == !=. *)
+type tbound = TBound of ty | TConstraints of ty list | TOrdered
 
 (* -- the checker's state ------------------------------------------------------------ *)
 

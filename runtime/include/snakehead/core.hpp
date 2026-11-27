@@ -69,6 +69,7 @@ enum class FaultKind : std::uint8_t {
     RuntimeError,   // a dict changed size during iteration
     TypeError,      // ord() of a string whose length is not 1
     AttributeError, // a field tested `is not None` that is None again where it is read
+    NotImplementedError, // an abstract method's body (raise NotImplementedError, or `...`)
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
@@ -1328,6 +1329,10 @@ template <class R, class... A>
 class fn<R(A...)> {
 public:
     fn() = default;
+    // None (a `Callable[...] | None`): no function
+    fn(std::nullptr_t) {}
+    friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
+    friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
