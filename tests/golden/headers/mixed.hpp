@@ -42,6 +42,9 @@ struct Item : snakehead::Object {
         return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->name_len);

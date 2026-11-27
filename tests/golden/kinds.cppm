@@ -164,7 +164,7 @@ void tags()
                                             snakehead::init(snakehead::make<::creatures::Badge>(), "b", 2),
                                             snakehead::init(snakehead::make<Medal>(), "c", 3, "silver")};
     for (::creatures::Tag* t : all_tags) {
-        snakehead::print(t, snakehead::type_repr(snakehead::type_of(t)),
+        snakehead::print(t->str_(), snakehead::type_repr(snakehead::type_of(t)),
                      t->eq_(snakehead::init(badge_obj.make(), "b", 2)), true, ::creatures::Tag::KIND);
         if (snakehead::is<Medal>(t)) {
             snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);

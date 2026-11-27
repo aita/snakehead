@@ -20,6 +20,11 @@ let rec callee_level = function
   | Builtin b -> b.info.level
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
   | Method m when m.moverrides <> [] -> Heap   (* a virtual call: any override may run *)
+  (* a default __str__ (Hir.cls.dstr): what repr() is; a default __format__: its class's __str__ *)
+  | Method m when is_default_text m -> (
+    match m.mcls.dstr with
+    | Some d when d == m -> Pure
+    | _ -> ( match str_method m.mcls with Some s -> callee_level (Method s) | None -> Pure))
   | Method m | GenericMethod (m, _) -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
   | Ctor (c, _) -> (
     (* its __init__, or a dataclass's __post_init__ (whose writes to the new object do not

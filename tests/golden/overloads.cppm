@@ -25,11 +25,11 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::to_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
-            return to_text(x);
+            return str_text(x);
     }, v);
 }
 
@@ -64,6 +64,9 @@ struct Box : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Box(label=", snakehead::repr(label), ")"); }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     void trace_fields(snakehead::Tracer& t) const
     {

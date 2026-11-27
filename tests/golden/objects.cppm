@@ -83,6 +83,9 @@ struct Labelled : Square {
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
+    // (object.__format__: str(self), for an empty spec)
+    snakehead::str format_(snakehead::str) { return str_(); }
+
     // L28: def __init__(self, size: float, label: str) -> None:
     void init_(double size, snakehead::str label)
     {
@@ -127,6 +130,9 @@ struct Point : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Point(x=", x, ", y=", y, ")"); }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point* other) const { return this == other || x == other->x && y == other->y; }
@@ -211,6 +217,9 @@ struct Team : snakehead::Object {
         return snakehead::format("Team(members=", members, ", tag=", tag, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->members);
@@ -258,11 +267,11 @@ void main()
     snakehead::print(s->describe(), s->area());
     Labelled* lab = snakehead::init(snakehead::make<Labelled>(), 2.0, "box");
     snakehead::print(lab->describe(), lab->area(), lab->str_(), lab->str_(), snakehead::str(repr_text(lab)),
-                 snakehead::format("[", lab->str_(), "] ", snakehead::str(repr_text(lab))),
+                 snakehead::format("[", lab->format_(""), "] ", snakehead::str(repr_text(lab))),
                  snakehead::list<Labelled*>{lab});
     auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                             snakehead::init(snakehead::make<Point>(), 1, 2)};
-    snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::init(point_obj.make(), 2, 1)), p);
+    snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::init(point_obj.make(), 2, 1)), p->str_());
     Segment* seg = snakehead::init(snakehead::make<Segment>(), p, snakehead::init(snakehead::make<Point>(), 3, 4),
                                1.0);
     Segment* other = snakehead::init(segment_obj.make(), snakehead::init(snakehead::make<Point>(), 1, 2),
@@ -284,7 +293,7 @@ void main()
     snakehead::print(v, snakehead::list<Vec>{v}, Vec{1.0, 2.0}.eq_(Vec{1.0, 2.0}), v.eq_(Vec{0.5, 1.0}));
     snakehead::print(snakehead::init(snakehead::make<Team>(),
                              snakehead::list<Point*>{p, snakehead::init(snakehead::make<Point>(), 5, 6)},
-                             std::pair<snakehead::Int, snakehead::str>{9, "z"}));
+                             std::pair<snakehead::Int, snakehead::str>{9, "z"})->str_());
     snakehead::list<snakehead::Int> xs{1};
     snakehead::print(xs[snakehead::len(snakehead::sys::argv) + 1]);
 }

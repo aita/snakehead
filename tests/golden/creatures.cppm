@@ -118,6 +118,9 @@ struct Tag : snakehead::Object {
         return snakehead::format(snakehead::type_short_name(type), "(label=", snakehead::repr(label), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Tag* other) const
     {

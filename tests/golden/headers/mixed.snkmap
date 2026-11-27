@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file mixed.hpp mixed.py
 24 14 class Item:
-54 20 class Node:
-61 21 def __init__(self, value: int) -> None:
-63 22 self.value = value
-64 23 self.next: Node | None = None
-76 64 def evens(n: int) -> Iterator[int]:
-92 65 k = 0
-93 66 while k < n:
-94 67 if k % 2 == 0:
-96 68 yield k * 10
-105 69 k += 1
+57 20 class Node:
+64 21 def __init__(self, value: int) -> None:
+66 22 self.value = value
+67 23 self.next: Node | None = None
+79 64 def evens(n: int) -> Iterator[int]:
+95 65 k = 0
+96 66 while k < n:
+97 67 if k % 2 == 0:
+99 68 yield k * 10
+108 69 k += 1
 file mixed.cpp mixed.py
 32 26 def tick(label: str, n: int) -> int:
 34 27 print("tick", label)

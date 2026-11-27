@@ -60,6 +60,9 @@ struct Counter : snakehead::Object {
                              snakehead::widen_u64(misses), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->hits);
@@ -103,7 +106,7 @@ void main()
         snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u64", 28));
     }
     c->misses = static_cast<std::uint64_t>(value_1);
-    snakehead::print(snakehead::widen_u64(c->hits), snakehead::widen_u64(c->misses), total(c), c);
+    snakehead::print(snakehead::widen_u64(c->hits), snakehead::widen_u64(c->misses), total(c), c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(snakehead::widen_u64(big), snakehead::Int(snakehead::widen_u64(big)) - 1);
     std::uint64_t w = static_cast<std::uint64_t>(12345);

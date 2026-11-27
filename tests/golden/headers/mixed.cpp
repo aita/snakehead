@@ -87,7 +87,7 @@ void main()
     Item* a = make(3, 2.5, 7);
     Item* b = make(4, 2.5, 9);
     Item* c = make(5, 0.25, 7);
-    snakehead::print(a, b, c);
+    snakehead::print(a->str_(), b->str_(), c->str_());
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = tick("ab", 2);
     snakehead::Int tick_2 = tick("cde", 3);
@@ -127,7 +127,7 @@ void main()
     for (Item* it : items) {
         s += it->weight;
     }
-    snakehead::print("items", snakehead::len(items), s, items[-1]);
+    snakehead::print("items", snakehead::len(items), s, items[-1]->str_());
     bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
     snakehead::print("flag", flag, !flag);
 }

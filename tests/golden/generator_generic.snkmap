@@ -1,60 +1,60 @@
 snakehead-sourcemap 1
 file generator_generic.cppm generator_generic.py
 27 9 class Point:
-33 10 def __init__(self, x: int) -> None:
-35 11 self.x = x
-39 13 def __repr__(self) -> str:
-39 14 return f"Point({self.x})"
-53 41 class Bag[T]:
-80 17 def each[T](xs: list[T]) -> Iterator[T]:
-102 18 for x in xs:
-108 19 yield x
-140 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
-162 23 for x in xs:
-168 24 yield x
-178 25 return xs[-1]
-206 28 def tagged[T](xs: list[T]) -> Iterator[T]:
-227 30 for x in xs:
-233 31 yield x
-250 33 print("tagged closed")
-263 29 try:
-299 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
-323 37 for i in range(min(len(ks), len(vs))):
-326 38 yield (ks[i], vs[i])
-362 54 def again(xs: list[int]) -> Iterator[int]:
-380 55 r = yield from last_of(xs)
-391 56 print("last", r)
-393 57 yield r * 10
-421 45 def each(self) -> Iterator[T]:
-443 46 for x in self.items:
-449 47 yield x
-483 49 def twice(self, n: int) -> Iterator[T]:
-505 50 for _ in range(n):
-507 51 yield from self.each()
-542 42 def __init__(self, items: list[T]) -> None:
-544 43 self.items = items
-548 45 def each(self) -> Iterator[T]:
-554 49 def twice(self, n: int) -> Iterator[T]:
-560 60 def main() -> None:
-563 61 for n in each([1, 2, 3]):
-565 62 print(n)
-568 63 for s in each(["a", "b"]):
-570 64 print(s)
-573 65 for p in each([Point(1), Point(2)]):
-576 66 print(p, p.x)
-579 67 for v in again([4, 5]):
-581 68 print("again", v)
-584 69 for t in tagged([7, 8, 9]):
-589 70 print(t)
-590 71 if t == 8:
-591 72 break
-599 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-603 74 print(k, v2)
-608 75 for w in Bag(["p", "q"]).twice(2):
-613 76 print("bag", w)
-619 75 for w in Bag(["p", "q"]).twice(2):
-621 77 bag = Bag([1, 2])
-623 78 it = bag.each()
-625 79 print("bag next", next(it), next(it), next(it, 0))
-632 80 g = each([10, 20])
-634 81 print(next(g), next(g), next(g, -1))
+36 10 def __init__(self, x: int) -> None:
+38 11 self.x = x
+42 13 def __repr__(self) -> str:
+42 14 return f"Point({self.x})"
+56 41 class Bag[T]:
+83 17 def each[T](xs: list[T]) -> Iterator[T]:
+105 18 for x in xs:
+111 19 yield x
+143 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
+165 23 for x in xs:
+171 24 yield x
+181 25 return xs[-1]
+209 28 def tagged[T](xs: list[T]) -> Iterator[T]:
+230 30 for x in xs:
+236 31 yield x
+253 33 print("tagged closed")
+266 29 try:
+302 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
+326 37 for i in range(min(len(ks), len(vs))):
+329 38 yield (ks[i], vs[i])
+365 54 def again(xs: list[int]) -> Iterator[int]:
+383 55 r = yield from last_of(xs)
+394 56 print("last", r)
+396 57 yield r * 10
+424 45 def each(self) -> Iterator[T]:
+446 46 for x in self.items:
+452 47 yield x
+486 49 def twice(self, n: int) -> Iterator[T]:
+508 50 for _ in range(n):
+510 51 yield from self.each()
+545 42 def __init__(self, items: list[T]) -> None:
+547 43 self.items = items
+551 45 def each(self) -> Iterator[T]:
+557 49 def twice(self, n: int) -> Iterator[T]:
+563 60 def main() -> None:
+566 61 for n in each([1, 2, 3]):
+568 62 print(n)
+571 63 for s in each(["a", "b"]):
+573 64 print(s)
+576 65 for p in each([Point(1), Point(2)]):
+579 66 print(p, p.x)
+582 67 for v in again([4, 5]):
+584 68 print("again", v)
+587 69 for t in tagged([7, 8, 9]):
+592 70 print(t)
+593 71 if t == 8:
+594 72 break
+602 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+606 74 print(k, v2)
+611 75 for w in Bag(["p", "q"]).twice(2):
+616 76 print("bag", w)
+622 75 for w in Bag(["p", "q"]).twice(2):
+624 77 bag = Bag([1, 2])
+626 78 it = bag.each()
+628 79 print("bag next", next(it), next(it), next(it, 0))
+635 80 g = each([10, 20])
+637 81 print(next(g), next(g), next(g, -1))

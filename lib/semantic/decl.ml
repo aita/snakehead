@@ -539,6 +539,8 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
 let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if List.mem f.fname [ "__str__"; "__repr__" ] && (msig.params <> [] || msig.ret <> TStr) then
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
+  if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
+    error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
   (* its parameters are the InitVars, checked once the fields are known (dc_fields_of) *)
   if f.fname = "__post_init__" && msig.ret <> TNone then
@@ -825,6 +827,35 @@ let dc_init_meth (cls : cls) =
     mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
     mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
 
+(* The default __str__ and __format__ of [cls] (Hir.cls.dstr, dfmt), as object's: __str__ and
+   __repr__ (and __format__) are one family of virtual methods on the class that first defines
+   one of them. A class gets the default __str__ where it is the first to define __repr__
+   (or to generate one) and has no __str__ above; the default __format__ where it is the first to
+   define any of them and defines no __format__. A class deriving from a built-in (an exception,
+   whose __str__ is BaseException's) or a host class, a frozen dataclass (a value struct, which
+   has no virtual methods), a NamedTuple, a TypedDict and a Protocol get neither. *)
+let text_defaults (cls : cls) =
+  let own n = List.exists (fun m -> m.mname = n) cls.methods in
+  let repr_text (k : cls) = List.exists (fun m -> m.mname = "__repr__") k.methods || (k.dataclass && k.drepr) in
+  let text (k : cls) = repr_text k || List.exists (fun m -> List.mem m.mname [ "__str__"; "__format__" ]) k.methods in
+  let rec above (b : cls option) = match b with
+    | Some (k : cls) when k.cbuiltin || k.chost <> None -> None
+    | Some k -> Option.map (fun ks -> k :: ks) (above k.base)
+    | None -> Some [] in
+  let eligible = cls.ckind = CKPlain && not (cls.dataclass && cls.frozen) && cls.chost = None && not cls.cbuiltin in
+  match above cls.base with
+  | Some ups when eligible ->
+    let made name params =
+      let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+      { mname = name; mcls = cls; msig = { params; ret = TStr }; mbody = []; mloc = cls.cloc; mdoc = None;
+        mast = { A.fname = name; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
+        mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None } in
+    if repr_text cls && (not (own "__str__")) && not (List.exists (fun k -> repr_text k || find_method k "__str__" <> None) ups) then
+      cls.dstr <- Some (made "__str__" []);
+    if text cls && (not (own "__format__")) && not (List.exists text ups) then
+      cls.dfmt <- Some (made "__format__" [ { pname = "spec"; pty = TStr; pdefault = None; pvar = new_var "spec" TStr; pkind = Positional } ])
+  | _ -> ()
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -922,6 +953,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
     cls.dinit <- Some (dc_init_meth cls)
   end;
   base_init_shape cls;
+  text_defaults cls;
   gens
 
 (* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
@@ -950,6 +982,11 @@ let overrides classes =
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
                 bm.moverrides <- bm.moverrides @ [ m ]
+              | None when m.mname = "__str__" || m.mname = "__format__" -> (
+                (* overriding the default __str__ or __format__ of a class above (text_defaults) *)
+                match find_default (fun k -> if m.mname = "__str__" then k.dstr else k.dfmt) b with
+                | Some d when not (List.memq m d.moverrides) -> d.mvirtual <- true; d.moverrides <- d.moverrides @ [ m ]
+                | _ -> ())
               | _ -> ()) cls.methods
       | _ -> ()) classes
 

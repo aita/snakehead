@@ -637,6 +637,25 @@ std::string repr_text(const std::variant<Ts...>& v)
     }, v);
 }
 
+// A value as print, str() and f-strings show it: an object by its __str__ where its class has a
+// str_() (its own, an inherited one, or the default one, which calls repr_:), a null
+// pointer as None, anything else as to_text. Containers show their elements by repr_text.
+template <class T>
+std::string str_text(const T& v)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (requires { v->str_(); })
+            return v ? v->str_().text() : std::string("None");
+        else
+            return to_text(v);
+    } else if constexpr (requires { v.str_(); })
+        return v.str_().text();
+    else if constexpr (requires { v.get()->str_(); })
+        return str_text(v.get());   // a field of an object type (a snakehead::member)
+    else
+        return to_text(v);
+}
+
 template <class A, class B>
 std::string to_text(const std::pair<A, B>& p)
 {
@@ -694,6 +713,11 @@ std::string to_text(const tuple_of<T>& xs)
 
 // str(x)
 inline str to_str(const str& s) { return s; }
+// str(x) of a `T | None`: None, or its __str__ (str_text)
+template <class T>
+str to_str(T* object) { return str(str_text(object)); }
+template <class T>
+str to_str(const member<T>& field) { return str(str_text(field.get())); }
 inline str to_str(Int v) { return str(to_text(v)); }
 inline str to_str(double v) { return str(to_text(v)); }
 inline str to_str(bool v) { return str(to_text(v)); }
@@ -706,7 +730,7 @@ template <class... Parts>
 str format(const Parts&... parts)
 {
     std::string out;
-    ((out += to_text(parts)), ...);
+    ((out += str_text(parts)), ...);
     return str(std::move(out));
 }
 
@@ -718,7 +742,7 @@ void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((line += (first ? "" : " "), line += to_text(args), first = false), ...);
+    ((line += (first ? "" : " "), line += str_text(args), first = false), ...);
     write_line(stdout, line);
 }
 
@@ -728,7 +752,7 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((line += (first ? "" : " "), line += to_text(args), first = false), ...);
+    ((line += (first ? "" : " "), line += str_text(args), first = false), ...);
     write_line(stderr, line);
 }
 

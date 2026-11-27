@@ -37,6 +37,12 @@ struct Named : snakehead::Object {
         return snakehead::format("Named(name=", snakehead::repr(name), ", size=", size, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
+    // (object.__format__: str(self), for an empty spec)
+    snakehead::str format_(snakehead::str) { return str_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->name);
@@ -68,7 +74,7 @@ void main()
                  snakehead::parse_float("1.25") * 2.0, snakehead::ord("A"), snakehead::chr(66),
                  snakehead::repr("it's"));
     snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
-                               snakehead::init(named_obj.make(), "box", 3)));
+                               snakehead::init(named_obj.make(), "box", 3)->format_("")));
     snakehead::str t = "";
     if (snakehead::len(t) == 0) {
         snakehead::print("empty");

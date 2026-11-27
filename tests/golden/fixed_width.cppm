@@ -66,6 +66,9 @@ struct Pixel : snakehead::Object {
         return snakehead::format("Pixel(r=", r, ", g=", g, ", b=", b, ", alpha=", alpha, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->r);
@@ -208,7 +211,8 @@ void main()
                  snakehead::Int(static_cast<std::int64_t>(LIMIT)) - static_cast<std::int64_t>(u->hp));
     Pixel* p = brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
                         10);
-    snakehead::print(p, snakehead::Int(static_cast<std::int64_t>(p->r)) + static_cast<std::int64_t>(p->g),
+    snakehead::print(p->str_(),
+                 snakehead::Int(static_cast<std::int64_t>(p->r)) + static_cast<std::int64_t>(p->g),
                  static_cast<double>(p->alpha));
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
     snakehead::print(snakehead::Int(static_cast<std::int64_t>(c.x)) * static_cast<std::int64_t>(c.y),

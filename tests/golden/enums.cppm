@@ -385,6 +385,9 @@ struct Order : snakehead::Object {
         return snakehead::format("Order(target=", target, ", mode=", repr_text(mode), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->target);
@@ -513,7 +516,7 @@ void main()
     snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
                  snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
     Order* o = snakehead::init(order_obj.make(), 7, Mode::FAST);
-    snakehead::print(o, o->mode == Mode::FAST, o->mode != Mode::SAFE);
+    snakehead::print(o->str_(), o->mode == Mode::FAST, o->mode != Mode::SAFE);
     Tile t{2, Mode::SAFE};
     snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);
     // L129: print(str(State.WALKING), State(10), Mode("safe"))

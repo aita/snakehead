@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file class_features.cppm class_features.py
 23 9 class Item:
-53 14 def __post_init__(self) -> None:
-55 15 self.name = self.name.strip().lower()
-56 16 if self.qty < 1:
-57 17 self.qty = 1
-76 21 class Bag:
-113 27 class Key:
-120 28 def __init__(self, a: int, b: str) -> None:
-122 29 self.a = a
-123 30 self.b = b
-127 32 def __eq__(self, other: object) -> bool:
-129 33 if not isinstance(other, Key):
-130 34 return NotImplemented
-132 35 return self.a == other.a and self.b == other.b
-136 37 def __hash__(self) -> int:
-136 38 return self.a * 31 + len(self.b)
-154 42 class Point:
-168 46 def __eq__(self, other: object) -> bool:
-170 47 if not isinstance(other, Point):
-171 48 return NotImplemented
-173 49 return self.x + self.y == other.x + other.y   # equal by the sum
-177 51 def __hash__(self) -> int:
-177 52 return self.x + self.y
-195 56 class Money:
-200 59 def __str__(self) -> str:
-202 60 return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
-207 62 def __repr__(self) -> str:
-207 63 return "Money(" + str(self.cents) + ")"
-218 66 def main() -> None:
-233 67 a = Item("  Apple ", ["red"], 0)
-234 68 print(a, a.name, a.qty)
-235 69 b = Item("apple", ["red"])
-236 70 c = Item("apple", ["green"])
-237 71 print(a == b, a == c, a != c)
-238 72 bag1 = Bag([a, c], {"x": 1})
-240 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
-243 74 bag3 = Bag([b], {"x": 2})
-245 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
-247 76 items = [a, c]
-248 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
-251 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
-254 79 items.remove(Item("apple", ["red"]))
-256 80 print(items)
-257 81 k1 = Key(1, "a")
-258 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
-261 83 seen: dict[Key, str] = {k1: "first"}
-262 84 seen[Key(1, "a")] = "again"
-263 85 seen[Key(2, "b")] = "other"
-264 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-266 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-269 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-272 89 m = Money(1234)
-273 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-275 91 items.remove(Item("pear", []))
+56 14 def __post_init__(self) -> None:
+58 15 self.name = self.name.strip().lower()
+59 16 if self.qty < 1:
+60 17 self.qty = 1
+79 21 class Bag:
+116 27 class Key:
+123 28 def __init__(self, a: int, b: str) -> None:
+125 29 self.a = a
+126 30 self.b = b
+130 32 def __eq__(self, other: object) -> bool:
+132 33 if not isinstance(other, Key):
+133 34 return NotImplemented
+135 35 return self.a == other.a and self.b == other.b
+139 37 def __hash__(self) -> int:
+139 38 return self.a * 31 + len(self.b)
+157 42 class Point:
+171 46 def __eq__(self, other: object) -> bool:
+173 47 if not isinstance(other, Point):
+174 48 return NotImplemented
+176 49 return self.x + self.y == other.x + other.y   # equal by the sum
+180 51 def __hash__(self) -> int:
+180 52 return self.x + self.y
+198 56 class Money:
+203 59 def __str__(self) -> str:
+205 60 return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
+210 62 def __repr__(self) -> str:
+210 63 return "Money(" + str(self.cents) + ")"
+221 66 def main() -> None:
+236 67 a = Item("  Apple ", ["red"], 0)
+237 68 print(a, a.name, a.qty)
+238 69 b = Item("apple", ["red"])
+239 70 c = Item("apple", ["green"])
+240 71 print(a == b, a == c, a != c)
+241 72 bag1 = Bag([a, c], {"x": 1})
+243 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
+246 74 bag3 = Bag([b], {"x": 2})
+248 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
+250 76 items = [a, c]
+251 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
+254 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
+257 79 items.remove(Item("apple", ["red"]))
+259 80 print(items)
+260 81 k1 = Key(1, "a")
+261 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
+264 83 seen: dict[Key, str] = {k1: "first"}
+265 84 seen[Key(1, "a")] = "again"
+266 85 seen[Key(2, "b")] = "other"
+267 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
+269 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
+272 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+275 89 m = Money(1234)
+276 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+278 91 items.remove(Item("pear", []))

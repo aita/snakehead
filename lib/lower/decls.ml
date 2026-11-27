@@ -514,6 +514,20 @@ let repr_method (c : cls) : C.member =
             body = using @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
             fsrc = None; prefix }
 
+(* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:
+   object.__str__ calls __repr__, and object.__format__ is str(self) for the empty spec it is
+   given (a spec is rejected where the class has no __format__ of its own). Virtual where a
+   subclass overrides them. *)
+let default_text_methods (c : cls) : C.member list =
+  let virt (d : meth) = if d.mvirtual then "virtual " else "" in
+  let meth comment name params body (d : meth) =
+    [ C.MBlank; C.MFunc { comment = [ comment ]; ret = "snakehead::str"; name; params; qual = ""; inits = [];
+                          body = [ C.s (C.Return (Some (C.Call (C.Id body, [])))) ]; fsrc = None; prefix = virt d } ] in
+  (match c.dstr with Some d when c.dstr_used -> meth "(object.__str__: its __repr__)" "str_" [] "repr_" d | _ -> [])
+  @ (match c.dfmt with
+      | Some d when c.dfmt_used -> meth "(object.__format__: str(self), for an empty spec)" "format_" [ "snakehead::str" ] "str_" d
+      | _ -> [])
+
 (* A field of [c] as `other` holds it. *)
 let other_field (c : cls) n = if c.value then C.Dot (C.Id "other", n) else C.Arrow (C.Id "other", n)
 
@@ -634,6 +648,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ Structural.extra_fields c
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
     @ (if gen_repr c then [ C.MBlank; repr_method c ] else [])
+    @ default_text_methods c
     @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
     @ (if c.ordered then order_methods c else [])
     @ Structural.class_members c
@@ -880,7 +895,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
           "    }, v);";
           "}" ] in
       List.map (fun l -> (false, if l = "" then C.DBlank else C.DText l))
-        (helper "union_text_" "to_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
+        (helper "union_text_" "str_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
       @ pre
     end in
   (* reflection's string pool, which the member tables point into (N6) *)

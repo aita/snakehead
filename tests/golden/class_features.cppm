@@ -42,6 +42,9 @@ struct Item : snakehead::Object {
         return snakehead::format("Item(name=", snakehead::repr(name), ", tags=", tags, ", qty=", qty, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* other) const
     {
@@ -231,7 +234,7 @@ void main()
     snakehead::stack<Point> point_obj_2;
     snakehead::stack<Point> point_obj_3;
     Item* a = snakehead::init(snakehead::make<Item>(), "  Apple ", snakehead::list<snakehead::str>{"red"}, 0);
-    snakehead::print(a, a->name, a->qty);
+    snakehead::print(a->str_(), a->name, a->qty);
     Item* b = snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1);
     Item* c = snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1);
     snakehead::print(a->eq_(b), a->eq_(c), !a->eq_(c));

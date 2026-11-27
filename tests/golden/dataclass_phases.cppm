@@ -60,6 +60,16 @@ struct Meter : snakehead::Object {
         post_init_();
     }
 
+    // (the __repr__ @dataclass generates)
+    virtual snakehead::str repr_() const
+    {
+        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", value=",
+                             value, ", history=", history, ")");
+    }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // L21: def __post_init__(self) -> None:
     virtual void post_init_()
     {
@@ -102,7 +112,7 @@ struct Gauge : Meter {
     }
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
+    snakehead::str repr_() const override
     {
         return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ", value=",
                              value, ", history=", history, ", unit=", snakehead::repr(unit), ")");
@@ -139,7 +149,7 @@ struct Dial : Meter {
     }
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
+    snakehead::str repr_() const override
     {
         return snakehead::format("Dial(name=", snakehead::repr(name), ", value=", value, ", history=",
                              history, ", ticks=", ticks, ")");
@@ -252,7 +262,7 @@ void make(snakehead::str name, double value)
             Gauge* g = snakehead::init(gauge_obj.make(), name, value, "V");
             if (snakehead::raised())
                 return;
-            snakehead::print(g, g->history);
+            snakehead::print(g->str_(), g->history);
         },
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
@@ -268,13 +278,13 @@ void main()
     make("v", 1.5);
     make("w", -1.0);
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
-    snakehead::print(d, d->history);
+    snakehead::print(d->str_(), d->history);
     snakehead::try_(
         [&] {
             Panel* p = snakehead::init(panel_obj.make(), "p", 2.0);
             if (snakehead::raised())
                 return;
-            snakehead::print(p, p->label, p->history);
+            snakehead::print(p->str_(), p->label, p->history);
             snakehead::init(panel_obj_1.make(), "q", -2.0);
             if (snakehead::raised())
                 return;

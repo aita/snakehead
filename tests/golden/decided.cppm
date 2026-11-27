@@ -24,11 +24,11 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::to_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
-            return to_text(x);
+            return str_text(x);
     }, v);
 }
 
@@ -213,6 +213,12 @@ struct Tree : snakehead::Object {
                              parent ? parent->repr_() : snakehead::str("None"), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
+    // (object.__format__: str(self), for an empty spec)
+    snakehead::str format_(snakehead::str) { return str_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->v);
@@ -248,6 +254,9 @@ struct Pair : snakehead::Object {
         return snakehead::format("Pair(left=", left ? left->repr_() : snakehead::str("None"), ", right=",
                              right ? right->repr_() : snakehead::str("None"), ", kids=", kids, ")");
     }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -306,6 +315,9 @@ struct Holder : snakehead::Object {
     {
         return snakehead::format("Holder(named=", named ? named->repr_() : snakehead::str("None"), ")");
     }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -448,19 +460,18 @@ void optional_fields_printed()
     snakehead::stack<Holder> holder_obj_1;
     Tree* a = snakehead::init(snakehead::make<Tree>(), 1, nullptr);
     Tree* b = snakehead::init(snakehead::make<Tree>(), 2, a);
-    snakehead::print(a);
-    snakehead::print(b);
-    snakehead::print(snakehead::str(repr_text(b)), snakehead::str(repr_text(b)));
-    snakehead::print(snakehead::format(b, " ", snakehead::str(repr_text(b)), " ", b->parent));
-    snakehead::print(b->parent, a->parent, snakehead::str(repr_text(a->parent)),
-                 snakehead::str(repr_text(b->parent)));
+    snakehead::print(a->str_());
+    snakehead::print(b->str_());
+    snakehead::print(snakehead::str(repr_text(b)), b->str_());
+    snakehead::print(snakehead::format(b->format_(""), " ", snakehead::str(repr_text(b)), " ", b->parent));
+    snakehead::print(b->parent, a->parent, snakehead::to_str(a->parent), snakehead::str(repr_text(b->parent)));
     Pair* p = snakehead::init(pair_obj.make(), a,
                           snakehead::init(snakehead::make<Pair>(), nullptr, nullptr, snakehead::list<Tree*>{nullptr, b}),
                           snakehead::list<Tree*>());
-    snakehead::print(p);
+    snakehead::print(p->str_());
     snakehead::print(snakehead::list<Tree*>{a->parent, b->parent}, p->kids);
-    snakehead::print(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Named>(), "x")),
-                 snakehead::init(holder_obj_1.make(), nullptr));
+    snakehead::print(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Named>(), "x"))->str_(),
+                 snakehead::init(holder_obj_1.make(), nullptr)->str_());
     snakehead::list<Tree*> xs{nullptr, a};
     snakehead::print(xs, std::pair<Tree*, snakehead::Int>{a->parent, 3});
 }

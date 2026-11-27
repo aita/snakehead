@@ -208,6 +208,9 @@ struct Range : snakehead::Object {
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Range(lo=", lo, ", hi=", hi, ")"); }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // L56: def __post_init__(self) -> None:
     void post_init_()
     {
@@ -291,14 +294,14 @@ void main()
     Range* r = snakehead::init(range_obj.make(), 1, 5);
     if (snakehead::raised())
         return;
-    snakehead::print(r);
+    snakehead::print(r->str_());
     snakehead::try_(
         [&] {
             // L85: print(Range(9, 2))
             Range* range_1 = snakehead::init(range_obj_1.make(), 9, 2);
             if (snakehead::raised())
                 return;
-            snakehead::print(range_1);
+            snakehead::print(range_1->str_());
         },
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad range", e->size);

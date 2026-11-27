@@ -29,6 +29,9 @@ struct Point : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // L10: def __init__(self, x: int) -> None:
     void init_(snakehead::Int x)
     {
@@ -573,7 +576,7 @@ void main()
     each<Point*>* each_3 = snakehead::make<each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
                                                                          snakehead::init(snakehead::make<Point>(), 2)});
     while (each_3->next(p)) {
-        snakehead::print(p, p->x);
+        snakehead::print(p->str_(), p->x);
     }
     snakehead::Int v;
     again* again_1 = snakehead::make<again>(snakehead::list<snakehead::Int>{4, 5});

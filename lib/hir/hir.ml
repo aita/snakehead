@@ -127,6 +127,17 @@ and cls = {
   mutable hashed : bool;  (** a dataclass hashed by its fields as a key or element: needs hash_key *)
   mutable ckind : ckind;  (** a NamedTuple, a TypedDict or a Protocol: what its class syntax declares *)
   mutable dslots : bool;  (** @dataclass(slots=True): vars() of one is CPython's TypeError *)
+  mutable dstr : meth option;
+      (** the default __str__ of the class that first defines __repr__ (or generates one) with no
+          __str__ above: object.__str__, which calls __repr__. A subclass's __str__
+          overrides it, so str(), print and f-strings always make the virtual call. It is in no
+          method list; its C++ str_() is written once something calls it ([dstr_used]) *)
+  mutable dstr_used : bool;
+  mutable dfmt : meth option;
+      (** the default __format__ of the topmost class with a __str__, a __repr__ or a generated
+          __repr__, where it has no __format__: object.__format__, which is str(self) for an
+          empty spec. In no method list; written once called ([dfmt_used]) *)
+  mutable dfmt_used : bool;
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -808,6 +819,25 @@ let rec init_source c =
 
 (* Whether [m] is the __init__ a dataclass generates (cls.dinit), which has no body. *)
 let is_dinit (m : meth) = match m.mcls.dinit with Some d -> d == m | None -> false
+
+(* The default __str__ or __format__ a class inherits (Hir.cls.dstr, dfmt): the nearest above it
+   (it is at most one: a class below a default's has no default of its own). *)
+let rec find_default (pick : cls -> meth option) c =
+  let c = generic_of c in
+  match pick c with
+  | Some m -> Some m
+  | None -> ( match c.base with Some b -> find_default pick b | None -> None)
+
+let is_default_text (m : meth) =
+  (match m.mcls.dstr with Some d -> d == m | None -> false) || (match m.mcls.dfmt with Some d -> d == m | None -> false)
+
+(* The __str__ str(), print and f-strings call on an object of [c]: its own or inherited one, or
+   the default one above it (a virtual call either way). *)
+let str_method c = match find_method c "__str__" with Some m -> Some m | None -> find_default (fun k -> k.dstr) c
+
+(* The __format__ format() and f-strings call on an object of [c]: its own or inherited one, or
+   the default one above it. *)
+let format_method c = match find_method c "__format__" with Some m -> Some m | None -> find_default (fun k -> k.dfmt) c
 
 (* What runs when an object of [c] is made: its __init__, or a dataclass's __post_init__ (the
    generated __init__ calls it). *)

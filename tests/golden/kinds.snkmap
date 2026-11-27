@@ -16,14 +16,14 @@ file creatures.cppm creatures.py
 84 26 super().__init__(name, 0)
 85 27 self.age_weeks = 8
 103 31 class Tag:
-140 37 class Badge(Tag):
-181 41 class Spot(NamedTuple):
-203 46 def tricks_of(a: Animal) -> int:
-205 48 if isinstance(a, Dog):
-206 49 return a.tricks
-208 50 return -1
-212 53 def kind(a: Animal) -> str:
-214 54 return type(a).__module__ + "." + type(a).__qualname__
+143 37 class Badge(Tag):
+184 41 class Spot(NamedTuple):
+206 46 def tricks_of(a: Animal) -> int:
+208 48 if isinstance(a, Dog):
+209 49 return a.tricks
+211 50 return -1
+215 53 def kind(a: Animal) -> str:
+217 54 return type(a).__module__ + "." + type(a).__qualname__
 file kinds.cppm kinds.py
 21 13 class Cat(Animal):
 27 14 def __init__(self, name: str, lives: int) -> None:

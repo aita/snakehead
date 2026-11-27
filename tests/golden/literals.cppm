@@ -109,6 +109,9 @@ struct Job : snakehead::Object {
         return snakehead::format("Job(name=", snakehead::repr(name), ", mode=", snakehead::repr(mode), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->name);
@@ -207,7 +210,7 @@ void main()
     snakehead::print(warm(Color::RED), warm(Color::GREEN), flag(true));
     snakehead::print(first_word("b"), first_word("c"));
     Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
-    snakehead::print(j);
+    snakehead::print(j->str_());
     j->mode = snakehead::shaded("fast");
     snakehead::print(j->mode, speed(j->mode));
     snakehead::list<snakehead::str> modes{"fast", "slow"};

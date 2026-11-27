@@ -157,7 +157,8 @@ let functions (units : unit_in list) : fn_info list =
 (* -- hints that need no inference: object's methods, overrides of written methods ----------- *)
 
 let object_dunders = [ ("__eq__", ([ "object" ], "bool")); ("__ne__", ([ "object" ], "bool")); ("__hash__", ([], "int"));
-                       ("__str__", ([], "str")); ("__repr__", ([], "str")); ("__init__", ([], "None")); ("__bool__", ([], "bool"));
+                       ("__str__", ([], "str")); ("__repr__", ([], "str")); ("__format__", ([ "str" ], "str"));
+                       ("__init__", ([], "None")); ("__bool__", ([], "bool"));
                        ("__len__", ([], "int")) ]
 
 let rec expr_text (e : A.expr) =

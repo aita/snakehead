@@ -169,6 +169,9 @@ struct Inventory : snakehead::Object {
                              ", version=", version, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // (the __eq__ @dataclass generates)
     bool eq_(const Inventory* other) const
     {
@@ -232,6 +235,9 @@ struct Options : snakehead::Object {
                              snakehead::repr(title), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->width);
@@ -272,6 +278,9 @@ struct Window : snakehead::Object {
                              visible, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->name);
@@ -310,6 +319,9 @@ struct Account : snakehead::Object {
     {
         return snakehead::format("Account(owner=", snakehead::repr(owner), ", cents=", cents, ")");
     }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Account* other) const
@@ -360,6 +372,9 @@ struct Size : snakehead::Object {
     {
         return snakehead::format("Size(w=", w, ", h=", h, ", unit=", snakehead::repr(unit), ")");
     }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     // L85: def scaled(self) -> float:
     double scaled() { return snakehead::to_float(w) * Size::SCALE; }
@@ -423,6 +438,9 @@ struct Rgb : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Rgb(r=", r, ", g=", g, ", b=", b, ")"); }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -498,7 +516,7 @@ void main()
         a->add(snakehead::init(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
     }
     snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);
-    snakehead::print(a);
+    snakehead::print(a->str_());
     snakehead::print(a->eq_(snakehead::init(inventory_obj_2.make(), "ann", a->items, a->tags,
                                     snakehead::dict<snakehead::str, snakehead::Int>(), a->starters,
                                     snakehead::list<snakehead::Int>{0, 0, 0})));
@@ -511,20 +529,20 @@ void main()
                  c->slots);
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
     Options* o = snakehead::init(options_obj.make(), 80, 24, "main");
-    snakehead::print(o, snakehead::init(options_obj_1.make(), 5, 10, "t"));
+    snakehead::print(o->str_(), snakehead::init(options_obj_1.make(), 5, 10, "t")->str_());
     Window* w = snakehead::init(window_obj.make(), "w", 3, 0, false);
-    snakehead::print(w, snakehead::init(window_obj_1.make(), "v", 0, 7, true));
+    snakehead::print(w->str_(), snakehead::init(window_obj_1.make(), "v", 0, 7, true)->str_());
     Account* acc = snakehead::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
-    snakehead::print(acc, acc->cents);
-    snakehead::print(snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0),
-                 snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1));
+    snakehead::print(acc->str_(), acc->cents);
+    snakehead::print(snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0)->str_(),
+                 snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1)->str_());
     snakehead::print(acc->eq_(snakehead::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0)));
     Size* s = snakehead::init(size_obj.make(), 3, 4, "px");
-    snakehead::print(s->scaled(), Size::SCALE, s);
+    snakehead::print(s->scaled(), Size::SCALE, s->str_());
     Size* t = snakehead::init(size_obj_1.make(), s->w, 10, s->unit);
-    snakehead::print(t, s, snakehead::init(size_obj_2.make(), 1, t->h, "em"));
+    snakehead::print(t->str_(), s->str_(), snakehead::init(size_obj_2.make(), 1, t->h, "em")->str_());
     Account* acc2 = snakehead::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
-    snakehead::print(acc2, acc2->secret);
+    snakehead::print(acc2->str_(), acc2->secret);
     Point p{1, 2, 9};
     Point q{p.x, 5, p.label};
     snakehead::print(p, q, p.eq_(Point{1, 2, 0}), std::tuple<snakehead::Int, snakehead::Int,
@@ -542,7 +560,7 @@ void main()
                                                                                 {"g", rgb->g},
                                                                                 {"b", rgb->b}};
     d.set("g", 0);
-    snakehead::print(d, rgb, snakehead::dict<snakehead::str,
+    snakehead::print(d, rgb->str_(), snakehead::dict<snakehead::str,
                  snakehead::Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}});
 }
 

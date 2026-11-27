@@ -86,6 +86,12 @@ struct Shown : snakehead::Object {
     snakehead::str f;
     snakehead::str s;
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
+    // (object.__format__: str(self), for an empty spec)
+    snakehead::str format_(snakehead::str) { return str_(); }
+
     // L26: def __init__(self) -> None:
     void init_()
     {
@@ -93,8 +99,8 @@ struct Shown : snakehead::Object {
         f = snakehead::shaded("");
         s = snakehead::shaded("");
         r = snakehead::shaded(snakehead::str(repr_text(this)));
-        f = snakehead::shaded(snakehead::format(snakehead::str(repr_text(this)), "|", this));
-        s = snakehead::shaded(snakehead::str(repr_text(this)));
+        f = snakehead::shaded(snakehead::format(snakehead::str(repr_text(this)), "|", format_("")));
+        s = snakehead::shaded(str_());
     }
 
     // L34: def __repr__(self) -> str:

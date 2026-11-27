@@ -2788,10 +2788,15 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
     | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
     | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
     | t -> error loc "a format spec on a %s is not supported yet" (ty_name t) in
+  (* an object whose class has a __format__ of its own (or an inherited one): it takes the spec *)
+  let own_format = match v'.ty with TClass c -> find_method c "__format__" | _ -> None in
   match spec with
   | `None ->
-    printable_check loc v'.ty;
-    FValue (via_str v')
+    if own_format = None then printable_check loc v'.ty;
+    FValue (via_format v')
+  | (`Lit _ | `Dyn _) when own_format <> None ->
+    let spec = match spec with `Lit s -> mk (Str s) TStr v'.loc | `Dyn parts -> mk (Format parts) TStr v'.loc | `None -> assert false in
+    FValue (mk (Call (Method (Option.get own_format), [ v'; spec ], [ 0; 1 ])) TStr loc)
   | `Lit s
     when String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f'
          && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub s 1 (String.length s - 2)) ->

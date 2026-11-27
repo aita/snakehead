@@ -144,6 +144,7 @@ let method_cpp_name (m : meth) =
   | "__exit__" -> "exit_"
   | "__repr__" -> "repr_"
   | "__str__" -> "str_"
+  | "__format__" -> "format_"
   | "__eq__" -> "eq_"
   | "__hash__" -> "hash_"
   | "__post_init__" -> "post_init_"

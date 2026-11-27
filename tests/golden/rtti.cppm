@@ -278,6 +278,9 @@ struct Unit : snakehead::Object {
         return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name), ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Unit* other) const
     {
@@ -348,7 +351,7 @@ void structural()
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "u"),
                              snakehead::init(snakehead::make<Tank>(), "t", 9)};
     for (Unit* u : units) {
-        snakehead::print(u, snakehead::type_attr_name(snakehead::type_of(u)),
+        snakehead::print(u->str_(), snakehead::type_attr_name(snakehead::type_of(u)),
                      u->eq_(snakehead::init(tank_obj.make(), "t", 9)), true, Unit::LIMIT,
                      snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
                      Unit>(u, "armor")->armor : snakehead::Int(-1));

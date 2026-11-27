@@ -6,41 +6,41 @@ file classes.cppm classes.py
 38 23 def norm1(self) -> float:
 38 24 return abs(self.x) + abs(self.y)
 51 28 class Item:
-83 33 class Box:
-91 34 def __init__(self, size: int) -> None:
-93 35 self.size = size
-94 36 self.items: list[Item] = []
-95 37 self.opened = False
-112 40 class Shelf:
-119 41 def __init__(self, n: int) -> None:
-121 42 self.boxes: list[Box] = []
-122 43 for i in range(n):
-123 44 self.boxes.append(Box(i + 1))
-125 45 self.total = n
-141 48 class Base:
-147 49 def __init__(self, tag: int) -> None:
-149 50 self.tag = tag
-153 52 def describe(self) -> int:
-153 53 return self.tag * 10
-167 56 class Derived(Base):
-172 57 def twice(self) -> int:
-172 58 return self.describe() * 2
-187 61 class Cursor:
-193 62 def __init__(self) -> None:
-195 63 self.x = 0
-199 65 def move(self, x: int) -> int:
-201 66 self.x += x
-202 67 return self.x
-217 70 def main() -> None:
-223 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-224 72 print(p.x, p.y, p.norm1())
-225 73 b = Box(3)
-226 74 b.items.append(Item(2))
-227 75 b.items.append(Item(5, 0.25))
-228 76 print(b.size, len(b.items), b.items[1], b.opened)
-229 77 s = Shelf(3)
-230 78 print(s.total, s.boxes[2].size)
-231 79 print(Derived(4).twice())
-232 80 c = Cursor()
-233 81 c.move(3)
-234 82 print(c.move(4))
+86 33 class Box:
+94 34 def __init__(self, size: int) -> None:
+96 35 self.size = size
+97 36 self.items: list[Item] = []
+98 37 self.opened = False
+115 40 class Shelf:
+122 41 def __init__(self, n: int) -> None:
+124 42 self.boxes: list[Box] = []
+125 43 for i in range(n):
+126 44 self.boxes.append(Box(i + 1))
+128 45 self.total = n
+144 48 class Base:
+150 49 def __init__(self, tag: int) -> None:
+152 50 self.tag = tag
+156 52 def describe(self) -> int:
+156 53 return self.tag * 10
+170 56 class Derived(Base):
+175 57 def twice(self) -> int:
+175 58 return self.describe() * 2
+190 61 class Cursor:
+196 62 def __init__(self) -> None:
+198 63 self.x = 0
+202 65 def move(self, x: int) -> int:
+204 66 self.x += x
+205 67 return self.x
+220 70 def main() -> None:
+226 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+227 72 print(p.x, p.y, p.norm1())
+228 73 b = Box(3)
+229 74 b.items.append(Item(2))
+230 75 b.items.append(Item(5, 0.25))
+231 76 print(b.size, len(b.items), b.items[1], b.opened)
+232 77 s = Shelf(3)
+233 78 print(s.total, s.boxes[2].size)
+234 79 print(Derived(4).twice())
+235 80 c = Cursor()
+236 81 c.move(3)
+237 82 print(c.move(4))

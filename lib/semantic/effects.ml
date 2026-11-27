@@ -59,6 +59,17 @@ let rec callee_raises = function
   | Builtin { bk = GenOp _; _ } -> !any_generator_raises
   | Builtin _ -> []
 
+(* The objects whose text the runtime makes (snakehead::str_text, behind a union or a `T | None`
+   printed, passed to str() or formatted): it calls their str_() itself, where no check follows
+   for a user exception, and it knows no __format__. The class, whether it was formatted, and
+   where, in which module. *)
+let runtime_text : (cls * bool * Syntax.Ast.loc * string) list ref = ref []
+
+let note_runtime_text (c : cls) ~formatted loc =
+  let c = generic_of c in
+  if not (List.exists (fun (k, f, l, _) -> k == c && f = formatted && l = loc) !runtime_text) then
+    runtime_text := (c, formatted, loc, !cur_mod) :: !runtime_text
+
 let callee_faults = function
   | Builtin b -> b.info.bfaults
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
@@ -445,6 +456,19 @@ let realtime_and_rules (p : program) =
               if not (List.exists (fun d -> subclass c d) me.mraises) then
                 Syntax.Diag.error o.mloc "%s.%s may raise %s, which %s.%s does not" o.mcls.cname o.mname c.cname me.mcls.cname me.mname)
             o.mraises) me.moverrides) meths;
+  (* the objects whose text the runtime makes: their __str__ may not raise, and a __format__ of
+     their own (or a subclass's) is not called there *)
+  List.iter (fun ((c : cls), formatted, loc, md) -> enter_mod md;
+      (match str_method c with
+       | Some m when callee_raises (Method m) <> [] ->
+         Syntax.Diag.error loc "a union or a `T | None` holding a %s is printed by the runtime, which cannot see the exception %s.__str__ may raise: not supported yet (narrow it first)"
+           c.cname c.cname
+       | _ -> ());
+      if formatted then
+        match format_method c with
+        | Some m when (not (is_default_text m)) || m.moverrides <> [] ->
+          Syntax.Diag.error loc "a union or a `T | None` holding a %s is formatted by the runtime, which does not call __format__: not supported yet (narrow it first)" c.cname
+        | _ -> ()) (List.rev !runtime_text);
   (* nor may an override of a host class's virtual function: the host calls it from C++ and
      cannot see a user exception *)
   List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;

@@ -238,11 +238,11 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::to_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
-            return to_text(x);
+            return str_text(x);
     }, v);
 }
 
@@ -453,6 +453,9 @@ struct Twig : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Twig(v=", v, ", kids=", kids, ")"); }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Twig* other) const
@@ -819,7 +822,7 @@ void self_holding_dataclass()
                           snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
     Twig* b = snakehead::init(twig_obj_1.make(), 0,
                           snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
-    snakehead::print(a, a->eq_(b), snakehead::py_contains(b->kids, a->kids[1]),
+    snakehead::print(a->str_(), a->eq_(b), snakehead::py_contains(b->kids, a->kids[1]),
                  snakehead::py_count(b->kids, snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>())));
     b->kids[1]->kids[0]->v = 4;
     snakehead::print(a->eq_(b), !a->eq_(b));

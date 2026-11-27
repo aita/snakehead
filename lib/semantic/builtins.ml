@@ -69,9 +69,11 @@ let printable_check (loc : A.loc) (t : ty) =
   (* a union only at the top: its text is chosen by the member it holds *)
   let ok_top = function
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
-    | TClass c when find_method c "__str__" <> None -> true   (* print and str() call it *)
+    (* print and str() call it; a default __str__ calls __repr__, which [ok] checks (a
+       dataclass's is generated once it is printed) *)
+    | TClass c when find_method c "__str__" <> None -> true
     | TType _ -> true   (* <class 'mod.C'> *)
-    | TOptional (TClass c) when find_method c "__str__" <> None -> false   (* str() of the one it may be *)
+    | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
   if t = TAny then any_use loc "printing it"
@@ -124,16 +126,58 @@ let sortable = function TFixed _ -> true | t -> key_comparable t
 let type_repr loc (x : expr) =
   call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_repr")) TStr loc [ x ]
 
-(* A value as print and str() show it: through its class's __str__ where it has one. *)
+(* Something calls the default __str__ or __format__ [d] (Hir.cls.dstr, dfmt): its C++ is
+   written, with what it calls (the default __format__ calls __str__; the default __str__ calls
+   __repr__, which a dataclass generates once it is printed). *)
+let rec use_default loc (d : meth) =
+  let c = d.mcls in
+  match c.dstr with
+  | Some s when s == d -> c.dstr_used <- true; printable_check loc (TClass c)
+  | _ -> (
+    c.dfmt_used <- true;
+    match str_method c with Some s when is_default_text s -> use_default loc s | _ -> ())
+
+(* The classes a union or a `T | None` may hold, whose text the runtime makes (snakehead::str_text):
+   their str_() written, and noted for the checks over the whole program (Effects.runtime_text). *)
+let runtime_text loc ~formatted (t : ty) =
+  let one = function
+    | TClass c | TOptional (TClass c) ->
+      (match str_method c with Some d when is_default_text d -> use_default loc d | _ -> ());
+      Effects.note_runtime_text c ~formatted loc
+    | _ -> () in
+  match t with
+  | TOptional _ -> one t
+  | TUnion ts -> List.iter one ts
+  | _ -> ()
+
+(* A value as print and str() show it: through its class's __str__ where it has one (its own,
+   an inherited one, or the default one above it, which calls __repr__: a virtual call). *)
 let via_str (x : expr) =
   match x.ty with
   | TType _ -> type_repr x.loc x
   | TEnum { estr = Some f; _ } -> mk (Call (Func f, [ x ], [ 0 ])) TStr x.loc   (* its own __str__ *)
   | TClass c -> (
-    match find_method c "__str__" with
-    | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr x.loc
+    match str_method c with
+    | Some m ->
+      if is_default_text m then use_default x.loc m;
+      mk (Call (Method m, [ x ], [ 0 ])) TStr x.loc
     | None -> x)
+  | TOptional _ | TUnion _ -> runtime_text x.loc ~formatted:false x.ty; x
   | _ -> x
+
+(* A value as f"{x}" and format(x) show it: through its class's __format__ with an empty spec
+   (its own, an inherited one, or the default one above it, which is str(self):),
+   otherwise as print shows it. *)
+let via_format (x : expr) =
+  match x.ty with
+  | TClass c -> (
+    match format_method c with
+    | Some m ->
+      if is_default_text m then use_default x.loc m;
+      mk (Call (Method m, [ x; mk (Str "") TStr x.loc ], [ 0; 1 ])) TStr x.loc
+    | None -> via_str x)
+  | TOptional _ | TUnion _ -> runtime_text x.loc ~formatted:true x.ty; x
+  | _ -> via_str x
 
 (* str(None) and repr(None); a call returning None is no value (none_values in Passes) *)
 let none_text loc (x : expr) =
@@ -148,8 +192,11 @@ let str_of loc (x : expr) =
   | TStr -> x
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ -> printable_check loc x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TClass c when find_method c "__str__" <> None -> via_str x
+  | TUnion _ -> printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
+  | TClass c when str_method c <> None -> via_str x
+  | TOptional (TClass c) when str_method c <> None ->
+    (* None, or the __str__ of the one it is *)
+    printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)

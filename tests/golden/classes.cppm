@@ -67,6 +67,9 @@ struct Item : snakehead::Object {
         return snakehead::format("Item(count=", count, ", weight=", weight, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->count);
@@ -225,7 +228,7 @@ void main()
     Box* b = snakehead::init(box_obj.make(), 3);
     b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
     b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
-    snakehead::print(b->size, snakehead::len(b->items), b->items[1], b->opened);
+    snakehead::print(b->size, snakehead::len(b->items), b->items[1]->str_(), b->opened);
     Shelf* s = snakehead::init(shelf_obj.make(), 3);
     snakehead::print(s->total, s->boxes[2]->size);
     snakehead::print(snakehead::init(derived_obj.make(), 4)->twice());

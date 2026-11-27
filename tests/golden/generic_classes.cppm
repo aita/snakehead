@@ -137,6 +137,9 @@ struct Pair : snakehead::Object {
                              count, ")");
     }
 
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
+
     void trace_fields(snakehead::Tracer& t) const
     {
         snakehead::trace(t, this->key);
@@ -170,6 +173,9 @@ struct Unit : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Unit(name=", snakehead::repr(name), ")"); }
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_() { return repr_(); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -303,7 +309,7 @@ void main()
     c->put(1);
     snakehead::print(b->get(), c->get());
     Box<Unit*>* u = snakehead::init(box_obj_2.make(), snakehead::init(snakehead::make<Unit>(), "orc"));
-    snakehead::print(u->get()->name, u->get());
+    snakehead::print(u->get()->name, u->get()->str_());
     Stack<double>* st = snakehead::init(stack_obj.make());
     st->push(1.5);
     st->push(2.5);
@@ -320,7 +326,7 @@ void main()
     Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = snakehead::init(pair_obj_1.make(), "xs",
                                                                snakehead::list<snakehead::Int>{1, 2}, 5);
     q->value.append(3);
-    snakehead::print(p, q, p->key, q->value, q->count);
+    snakehead::print(p->str_(), q->str_(), p->key, q->value, q->count);
     snakehead::print(snakehead::init(tagged_obj.make(), 3)->tag->s);
     Mark<snakehead::str> mark{3};
     snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
