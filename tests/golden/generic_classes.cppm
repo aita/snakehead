@@ -29,7 +29,12 @@ struct Box : snakehead::Object {
     T item;
     snakehead::list<T> history;
 
-    explicit Box(T item) : item(item), history(snakehead::list<T>{item}) {}
+    // L10: def __init__(self, item: T) -> None:
+    void init_(T item)
+    {
+        this->item = snakehead::shaded(item);
+        history = snakehead::shaded(snakehead::list<T>{item});
+    }
 
     // L14: def get(self) -> T:
     T get() { return item; }
@@ -51,7 +56,7 @@ struct Box : snakehead::Object {
     template <class U> std::pair<T, U> pair_with(U other) { return {item, other}; }
 
     // L27: def copy(self) -> Box[T]:
-    Box<T>* copy() { return snakehead::make<Box<T>>(item); }
+    Box<T>* copy() { return snakehead::init(snakehead::make<Box<T>>(), item); }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -73,6 +78,12 @@ struct Stack : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<T> items;
+
+    // L32: def __init__(self) -> None:
+    void init_()
+    {
+        items = snakehead::shaded(snakehead::list<T>());
+    }
 
     // L35: def push(self, x: T) -> None:
     void push(T x)
@@ -110,7 +121,13 @@ struct Pair : snakehead::Object {
     V value;
     snakehead::Int count;
 
-    Pair(K key, V value, snakehead::Int count = 0) : key(key), value(value), count(count) {}
+    // (the __init__ @dataclass generates)
+    void init_(K key, V value, snakehead::Int count = 0)
+    {
+        this->key = snakehead::shaded(key);
+        this->value = snakehead::shaded(value);
+        this->count = count;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -145,7 +162,11 @@ struct Unit : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Unit(snakehead::str name) : name(name) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Unit(name=", snakehead::repr(name), ")"); }
@@ -169,7 +190,7 @@ struct Tagged : snakehead::Object {
     snakehead::member<Tag> tag;
     T v;
 
-    explicit Tagged(T v);
+    void init_(T v);
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -192,7 +213,11 @@ struct Tag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str s;
 
-    explicit Tag(snakehead::str s) : s(s) {}
+    // L106: def __init__(self, s: str) -> None:
+    void init_(snakehead::str s)
+    {
+        this->s = snakehead::shaded(s);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -227,7 +252,12 @@ template <class T> const snakehead::Descriptor Mark<T>::descriptor{"Mark", nullp
                                                                snakehead::type_id("__main__", "Mark"),
                                                                snakehead::Kind::Value};
 
-template <class T> Tagged<T>::Tagged(T v) : tag(snakehead::make<Tag>("x")), v(v) {}
+// L100: def __init__(self, v: T) -> None:
+template <class T> void Tagged<T>::init_(T v)
+{
+    tag = snakehead::init(snakehead::make<Tag>(), "x");
+    this->v = snakehead::shaded(v);
+}
 
 // L57: def unbox[T](b: Box[T]) -> T:
 template <class T> T unbox(Box<T>* b)
@@ -262,40 +292,39 @@ void main()
     snakehead::stack<Pair<snakehead::str, snakehead::list<snakehead::Int>>> pair_obj_1;
     snakehead::stack<Tagged<snakehead::Int>> tagged_obj;
     snakehead::stack<Stack<snakehead::str>> stack_obj_1;
-    Box<snakehead::Int>* b = box_obj.make(3);
+    Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     b->put(4);
     b->apply(lambda_closure_70_12{});
     snakehead::print(b->get(), b->history, unbox<snakehead::Int>(b));
-    Box<snakehead::str>* s = box_obj_1.make("hi");
+    Box<snakehead::str>* s = snakehead::init(box_obj_1.make(), "hi");
     s->put(s->get() + "!");
     snakehead::print(s->get(), s->history, s->pair_with<double>(2.5), b->pair_with<snakehead::str>("z"));
     Box<snakehead::Int>* c = b->copy();
     c->put(1);
     snakehead::print(b->get(), c->get());
-    Box<Unit*>* u = box_obj_2.make(snakehead::make<Unit>("orc"));
+    Box<Unit*>* u = snakehead::init(box_obj_2.make(), snakehead::init(snakehead::make<Unit>(), "orc"));
     snakehead::print(u->get()->name, u->get());
-    Stack<double>* st = stack_obj.make();
+    Stack<double>* st = snakehead::init(stack_obj.make());
     st->push(1.5);
     st->push(2.5);
     // L83: print(st.size(), st.pop(), st.size())
     snakehead::Int size_1 = st->size();
     double pop_1 = st->pop();
     snakehead::print(size_1, pop_1, st->size());
-    Stack<snakehead::Int>* ints = fill<snakehead::Int>(snakehead::make<Stack<snakehead::Int>>(),
+    Stack<snakehead::Int>* ints = fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
                                                snakehead::list<snakehead::Int>{1, 2, 3});
     // L85: print(ints.pop(), ints.items)
     snakehead::Int pop_2 = ints->pop();
     snakehead::print(pop_2, ints->items);
-    Pair<snakehead::str, snakehead::Int>* p = pair_obj.make("a", 1, 0);
-    Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = pair_obj_1.make("xs",
-                                                                   snakehead::list<snakehead::Int>{1, 2},
-                                                                   5);
+    Pair<snakehead::str, snakehead::Int>* p = snakehead::init(pair_obj.make(), "a", 1, 0);
+    Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = snakehead::init(pair_obj_1.make(), "xs",
+                                                               snakehead::list<snakehead::Int>{1, 2}, 5);
     q->value.append(3);
     snakehead::print(p, q, p->key, q->value, q->count);
-    snakehead::print(tagged_obj.make(3)->tag->s);
+    snakehead::print(snakehead::init(tagged_obj.make(), 3)->tag->s);
     Mark<snakehead::str> mark{3};
     snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
-    Stack<snakehead::str>* empty = stack_obj_1.make();
+    Stack<snakehead::str>* empty = snakehead::init(stack_obj_1.make());
     snakehead::print(empty->pop());
 }
 

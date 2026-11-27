@@ -28,7 +28,13 @@ struct Unit : snakehead::Object {
     snakehead::Int hp;
     double speed;
 
-    Unit(snakehead::str name, snakehead::Int hp, double speed) : name(name), hp(hp), speed(speed) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int hp, double speed)
+    {
+        this->name = snakehead::shaded(name);
+        this->hp = hp;
+        this->speed = speed;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -195,8 +201,10 @@ void main()
     snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(words, by_len, false);
     snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(words, lambda_closure_52_69{}, true);
     snakehead::print(tmp_1, tmp_2, words);
-    snakehead::list<Unit*> units{snakehead::make<Unit>("a", 5, 1.5), snakehead::make<Unit>("b", 3, 2.5),
-                             snakehead::make<Unit>("c", 5, 0.5), snakehead::make<Unit>("d", 1, 2.5)};
+    snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "a", 5, 1.5),
+                             snakehead::init(snakehead::make<Unit>(), "b", 3, 2.5),
+                             snakehead::init(snakehead::make<Unit>(), "c", 5, 0.5),
+                             snakehead::init(snakehead::make<Unit>(), "d", 1, 2.5)};
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
     snakehead::list<snakehead::str> _comp_54_10;
     for (Unit* u_54_10 : snakehead::sorted_by(units, lambda_closure_54_45{}, false)) {

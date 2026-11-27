@@ -46,10 +46,11 @@ struct Counter : snakehead::Object {
     std::uint64_t hits;
     std::uint64_t misses;
 
-    Counter(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0))
-        : hits(hits),
-          misses(misses)
+    // (the __init__ @dataclass generates)
+    void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0))
     {
+        this->hits = hits;
+        this->misses = misses;
     }
 
     // (the __repr__ @dataclass generates)
@@ -93,7 +94,8 @@ void bump(Counter* c, snakehead::Int n)
 void main()
 {
     snakehead::stack<Counter> counter_obj;
-    Counter* c = counter_obj.make(static_cast<std::uint64_t>(5), static_cast<std::uint64_t>(0));
+    Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
+                             static_cast<std::uint64_t>(0));
     bump(c, 10);
     // L28: c.misses = u64(2**40)
     std::int64_t value_1 = snakehead::ipow(snakehead::Int(2), 40).value();

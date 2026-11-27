@@ -1,7 +1,8 @@
 (* The whole-program passes after the checker, in their order. Each reads what the ones
    before it left in the HIR (or in their tables):
 
-   1. definite assignment (Defassign), each function and method on its own;
+   1. definite assignment (Defassign), each function and method on its own; the fields that may
+      be read before they are set (Unset.classes), which the effects and the lowering read;
    2. raises and faults (Effects.raises_and_faults): what each function may raise, whether it
       may fault, which functions are recursive, which classes are made in two phases;
    3. escapes (Escape.run): which objects live in their function's frame; it needs the
@@ -87,6 +88,7 @@ let check_hashed (p : program) =
 let analyse (p : program) =
   check_hashed p;
   definite_assignment p;
+  Unset.classes p;
   Effects.raises_and_faults p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
   Effects.realtime_and_rules p;

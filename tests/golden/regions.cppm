@@ -30,7 +30,7 @@ struct Payload : snakehead::Object {
     snakehead::str name;
 
     // L15: def __init__(self, seed: int) -> None:
-    explicit Payload(snakehead::Int seed)
+    void init_(snakehead::Int seed)
     {
         snakehead::list<snakehead::Int> _comp_16_22;
         for (std::int64_t k_16_22 = 0; k_16_22 < 6; k_16_22++) {
@@ -62,7 +62,11 @@ struct Boom : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::member<Payload> payload;
 
-    explicit Boom(Payload* payload) : payload(payload) {}
+    // L24: def __init__(self, payload: Payload) -> None:
+    void init_(Payload* payload)
+    {
+        this->payload = payload;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -82,7 +86,11 @@ struct Scope : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::member<Payload> payload;
 
-    explicit Scope(Payload* payload) : payload(payload) {}
+    // L30: def __init__(self, payload: Payload) -> None:
+    void init_(Payload* payload)
+    {
+        this->payload = payload;
+    }
 
     // L33: def __enter__(self) -> None:
     void enter_()
@@ -169,7 +177,8 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
         switch (tstate_2) {
         case 0:
             // L47: raise Boom(Payload(seed))
-            snakehead::raise(snakehead::make<Boom>(snakehead::make<Payload>(seed)));
+            snakehead::raise(snakehead::init(snakehead::make<Boom>(),
+                                     snakehead::init(snakehead::make<Payload>(), seed)));
             tstate_2 = 0;
             return false;
         }
@@ -280,7 +289,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         switch (resume) {
         case 0:
             // L58: with Scope(Payload(seed)):
-            with_1 = snakehead::make<Scope>(snakehead::make<Payload>(seed));
+            with_1 = snakehead::init(snakehead::make<Scope>(), snakehead::init(snakehead::make<Payload>(), seed));
             with_1->enter_();
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
@@ -374,7 +383,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         state = -1;
         switch (resume) {
         case 0:
-            p = snakehead::make<Payload>(seed);
+            p = snakehead::init(snakehead::make<Payload>(), seed);
             // L66: try:
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {

@@ -1,60 +1,60 @@
 snakehead-sourcemap 1
 file literals.cppm literals.py
 93 68 class Job:
-120 20 def speed(m: Literal["fast", "slow"]) -> int:
-122 21 if m == "fast":
-123 22 return 10
-124 23 elif m == "slow":
-125 24 return 1
-127 26 assert_never(m)
-133 29 def pick(n: int) -> Literal["fast", "slow"]:
-135 30 if n > 2:
-136 31 return "fast"
-138 32 return "slow"
-142 35 def shade(c: Color) -> str:
-144 36 if c == Color.RED:
-145 37 return "warm"
-146 38 elif c is Color.GREEN:
-147 39 return "fresh"
-148 40 elif c == Color.BLUE:
-149 41 return "cool"
-151 43 assert_never(c)
-157 46 def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
-159 47 if d in (1, 2, 3):
-160 48 return "low " + str(d)
-162 49 return "high " + str(d + 0)
-166 52 def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
-168 53 return c == Color.RED
-172 56 def flag(on: Literal[True]) -> str:
-174 57 return "on" if on else "off"
-178 60 def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-180 61 if w not in ("a", "b"):
-181 62 return "a"
-183 64 return w
-188 73 def main() -> None:
-190 74 m: Mode = "fast"
-191 75 print(m, speed(m), speed("slow"))
-192 76 x = pick(5)
-193 77 print(x, speed(x))
-194 78 x = pick(1)
-195 79 print(x, len(x), x.upper())
-196 80 for c in Color:
-197 81 print(shade(c))
-199 82 for d in [1, 4]:
-200 83 print(dice(1) if d == 1 else dice(6))
-202 84 print(warm(Color.RED), warm(Color.GREEN), flag(True))
-203 85 print(first_word("b"), first_word("c"))
-204 86 j = Job("build")
-205 87 print(j)
-206 88 j.mode = "fast"
-207 89 print(j.mode, speed(j.mode))
-208 90 modes: list[Literal["fast", "slow"]] = ["fast", "slow"]
-209 91 modes.append("fast")
-211 92 print(modes, [speed(k) for k in modes])
-216 93 counts: dict[Mode, int] = {"fast": 0}
-217 94 counts["slow"] = LIMIT
-218 95 print(counts)
-219 96 level: Literal[1, 2, 3] = 2
-220 97 print(level * 10, level == 2)
-221 98 choice = "slow" if level > 1 else "fast"
-222 99 print(choice)
+125 20 def speed(m: Literal["fast", "slow"]) -> int:
+127 21 if m == "fast":
+128 22 return 10
+129 23 elif m == "slow":
+130 24 return 1
+132 26 assert_never(m)
+138 29 def pick(n: int) -> Literal["fast", "slow"]:
+140 30 if n > 2:
+141 31 return "fast"
+143 32 return "slow"
+147 35 def shade(c: Color) -> str:
+149 36 if c == Color.RED:
+150 37 return "warm"
+151 38 elif c is Color.GREEN:
+152 39 return "fresh"
+153 40 elif c == Color.BLUE:
+154 41 return "cool"
+156 43 assert_never(c)
+162 46 def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
+164 47 if d in (1, 2, 3):
+165 48 return "low " + str(d)
+167 49 return "high " + str(d + 0)
+171 52 def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
+173 53 return c == Color.RED
+177 56 def flag(on: Literal[True]) -> str:
+179 57 return "on" if on else "off"
+183 60 def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
+185 61 if w not in ("a", "b"):
+186 62 return "a"
+188 64 return w
+193 73 def main() -> None:
+195 74 m: Mode = "fast"
+196 75 print(m, speed(m), speed("slow"))
+197 76 x = pick(5)
+198 77 print(x, speed(x))
+199 78 x = pick(1)
+200 79 print(x, len(x), x.upper())
+201 80 for c in Color:
+202 81 print(shade(c))
+204 82 for d in [1, 4]:
+205 83 print(dice(1) if d == 1 else dice(6))
+207 84 print(warm(Color.RED), warm(Color.GREEN), flag(True))
+208 85 print(first_word("b"), first_word("c"))
+209 86 j = Job("build")
+210 87 print(j)
+211 88 j.mode = "fast"
+212 89 print(j.mode, speed(j.mode))
+213 90 modes: list[Literal["fast", "slow"]] = ["fast", "slow"]
+214 91 modes.append("fast")
+216 92 print(modes, [speed(k) for k in modes])
+221 93 counts: dict[Mode, int] = {"fast": 0}
+222 94 counts["slow"] = LIMIT
+223 95 print(counts)
+224 96 level: Literal[1, 2, 3] = 2
+225 97 print(level * 10, level == 2)
+226 98 choice = "slow" if level > 1 else "fast"
+227 99 print(choice)

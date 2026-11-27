@@ -18,7 +18,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L7: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L10: def area(self) -> float:
     virtual double area() { return 0.0; }
@@ -40,7 +44,12 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
     double side;
 
-    explicit Square(double side) : Shape("square"), side(side) {}
+    // L15: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        Shape::init_("square");
+        this->side = side;
+    }
 
     // L19: def area(self) -> float:
     double area() override { return side * side; }
@@ -64,7 +73,11 @@ struct Slot : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Any value;
 
-    explicit Slot(snakehead::Any value) : value(value) {}
+    // L24: def __init__(self, value: Any) -> None:
+    void init_(snakehead::Any value)
+    {
+        this->value = snakehead::shaded(value);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -154,7 +167,7 @@ snakehead::Any bump(snakehead::Any v)
 void main()
 {
     snakehead::stack<Slot> slot_obj;
-    Square* sq = snakehead::make<Square>(3.0);
+    Square* sq = snakehead::init(snakehead::make<Square>(), 3.0);
     snakehead::list<snakehead::Any> xs{snakehead::box(snakehead::Int(1)), snakehead::box(2.5),
                                snakehead::box(snakehead::str("two")), snakehead::box(true), snakehead::Any(),
                                snakehead::box(sq),
@@ -170,7 +183,7 @@ void main()
                                                                                      {"title", snakehead::box(snakehead::str("game"))},
                                                                                      {"scale", snakehead::box(1.5)},
                                                                                      {"fullscreen", snakehead::box(false)}};
-    config.set("shape", snakehead::box(snakehead::make<Shape>("circle")));
+    config.set("shape", snakehead::box(snakehead::init(snakehead::make<Shape>(), "circle")));
     snakehead::Any w = config["width"];
     if (snakehead::any_is_int(w)) {
         snakehead::print("width", snakehead::unbox_int(w) * 2);
@@ -184,7 +197,7 @@ void main()
     for (auto [key, value] : config.items()) {
         snakehead::print(key, describe(value));
     }
-    Slot* s = slot_obj.make(snakehead::box(snakehead::Int(5)));
+    Slot* s = snakehead::init(slot_obj.make(), snakehead::box(snakehead::Int(5)));
     if (snakehead::any_is_int(s->value)) {
         snakehead::print("slot", snakehead::unbox_int(s->value) + 1);
     }

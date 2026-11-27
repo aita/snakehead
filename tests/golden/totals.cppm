@@ -20,9 +20,14 @@ struct Tally : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
-    snakehead::Int added = 0;
+    snakehead::Int added;
 
-    explicit Tally(snakehead::str name) : name(name) {}
+    // L6: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+        added = 0;
+    }
 
     // L10: def add_all(self, xs: list[int]) -> int:
     snakehead::Int add_all(snakehead::list<snakehead::Int> xs)

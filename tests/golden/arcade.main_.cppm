@@ -19,7 +19,7 @@ export namespace arcade::main_ {
 void main()
 {
     snakehead::stack<::arcade::board::Board> board_obj;
-    ::arcade::board::Board* b = board_obj.make();
+    ::arcade::board::Board* b = snakehead::init(board_obj.make());
     snakehead::print(::arcade::rules::walk(b,
                                        snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT}));
     snakehead::print(b->get(0, 1), b->get(2, 2), b->score());

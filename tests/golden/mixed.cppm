@@ -30,11 +30,12 @@ struct Item : snakehead::Object {
     double weight;
     snakehead::Int tag;
 
-    Item(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
-        : name_len(name_len),
-          weight(weight),
-          tag(tag)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
     {
+        this->name_len = name_len;
+        this->weight = weight;
+        this->tag = tag;
     }
 
     // (the __repr__ @dataclass generates)
@@ -61,9 +62,14 @@ struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
-    snakehead::member<Node> next = nullptr;
+    snakehead::member<Node> next;
 
-    explicit Node(snakehead::Int value) : value(value) {}
+    // L21: def __init__(self, value: int) -> None:
+    void init_(snakehead::Int value)
+    {
+        this->value = value;
+        next = nullptr;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -137,16 +143,16 @@ snakehead::Int tick(snakehead::str label, snakehead::Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7)
 {
-    return snakehead::make<Item>(n, weight, tag);
+    return snakehead::init(snakehead::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n)
 {
-    Node* head = snakehead::make<Node>(0);
+    Node* head = snakehead::init(snakehead::make<Node>(), 0);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::make<Node>(snakehead::Int(i) * i);
+        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * i);
         cur->next = nxt;
         cur = nxt;
     }
@@ -217,7 +223,7 @@ void main()
         if (snakehead::Int(i) % 4 == 1) {
             continue;
         }
-        items.append(snakehead::make<Item>(i, static_cast<double>(i) * SCALE, -1));
+        items.append(snakehead::init(snakehead::make<Item>(), i, static_cast<double>(i) * SCALE, -1));
         if (snakehead::len(items) > 6) {
             break;
         }

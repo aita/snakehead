@@ -271,7 +271,11 @@ struct Item : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
-    explicit Item(snakehead::Int v) : v(v) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int v)
+    {
+        this->v = v;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* other) const { return this == other || v == other->v; }
@@ -294,7 +298,12 @@ struct Perms : snakehead::Object {
     Perm p;
     snakehead::list<Perm> all;
 
-    Perms() : p(Perm::R), all(snakehead::list<Perm>{Perm::R, Perm::W}) {}
+    // L101: def __init__(self) -> None:
+    void init_()
+    {
+        p = Perm::R;
+        all = snakehead::shaded(snakehead::list<Perm>{Perm::R, Perm::W});
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -316,7 +325,12 @@ struct Link : snakehead::Object {
     snakehead::Int v;
     snakehead::member<Link> nxt;
 
-    Link(snakehead::Int v, Link* nxt = nullptr) : v(v), nxt(nxt) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int v, Link* nxt = nullptr)
+    {
+        this->v = v;
+        this->nxt = nxt;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -390,12 +404,14 @@ struct Tree : snakehead::Object {
     std::variant<snakehead::list<Tree*>, std::monostate> kids;
     std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags;
 
-    explicit Tree(snakehead::str name)
-        : name(name),
-          kids(std::variant<snakehead::list<Tree*>, std::monostate>{std::in_place_index<1>}),
-          tags(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-               std::monostate>{std::in_place_index<1>})
+    // L188: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
     {
+        this->name = snakehead::shaded(name);
+        kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
+                             std::monostate>{std::in_place_index<1>});
+        tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                             std::monostate>{std::in_place_index<1>});
     }
 
     // L193: def reset(self) -> None:
@@ -428,7 +444,12 @@ struct Twig : snakehead::Object {
     snakehead::Int v;
     snakehead::list<Twig*> kids;
 
-    Twig(snakehead::Int v, snakehead::list<Twig*> kids) : v(v), kids(kids) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int v, snakehead::list<Twig*> kids)
+    {
+        this->v = v;
+        this->kids = snakehead::shaded(kids);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Twig(v=", v, ", kids=", kids, ")"); }
@@ -602,18 +623,18 @@ snakehead::Int drop(snakehead::list<Item*> xs, Item* x)
 // L59: def removed_between_reads() -> None:
 void removed_between_reads()
 {
-    snakehead::list<Item*> xs{snakehead::make<Item>(1), snakehead::make<Item>(2), snakehead::make<Item>(3),
-                          snakehead::make<Item>(4)};
+    snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1), snakehead::init(snakehead::make<Item>(), 2),
+                          snakehead::init(snakehead::make<Item>(), 3), snakehead::init(snakehead::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
-    snakehead::Int drop_1 = drop(xs, snakehead::make<Item>(2));
+    snakehead::Int drop_1 = drop(xs, snakehead::init(snakehead::make<Item>(), 2));
     snakehead::print(tmp_1, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     snakehead::Int tmp_2 = xs[-1]->v;
-    snakehead::Int tmp_3 = drop(xs, snakehead::make<Item>(4)) * 100;
+    snakehead::Int tmp_3 = drop(xs, snakehead::init(snakehead::make<Item>(), 4)) * 100;
     snakehead::Int t = tmp_2 + tmp_3 + xs[-1]->v * 10000;
-    snakehead::print(t, snakehead::py_index(xs, snakehead::make<Item>(3)),
-                 snakehead::py_count(xs, snakehead::make<Item>(1)));
+    snakehead::print(t, snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3)),
+                 snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
 }
 
 // L69: def repeated_text() -> None:
@@ -664,7 +685,7 @@ void flag_updates()
     x = (x | Perm::X);
     x = (x & enum_invert_(Perm::R));
     x = (x ^ Perm::W);
-    Perms* o = perms_obj.make();
+    Perms* o = snakehead::init(perms_obj.make());
     o->p = (o->p | Perm::W);
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
@@ -683,7 +704,8 @@ void flag_updates()
 // L128: def narrowed_in_values() -> None:
 void narrowed_in_values()
 {
-    Link* lst = snakehead::make<Link>(1, snakehead::make<Link>(2, snakehead::make<Link>(3, nullptr)));
+    Link* lst = snakehead::init(snakehead::make<Link>(), 1,
+                            snakehead::init(snakehead::make<Link>(), 2, snakehead::init(snakehead::make<Link>(), 3, nullptr)));
     bool a = lst->nxt != nullptr && snakehead::not_none(lst->nxt)->v == 2;
     std::variant<snakehead::Int, snakehead::str> m = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                                   "x"};
@@ -751,7 +773,7 @@ void empty_strs()
 // L198: def empty_into_unions() -> None:
 void empty_into_unions()
 {
-    Tree* t = snakehead::make<Tree>("r");
+    Tree* t = snakehead::init(snakehead::make<Tree>(), "r");
     t->reset();
     std::variant<snakehead::list<snakehead::Int>, std::monostate> xs = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
                                                                                                                      snakehead::list<snakehead::Int>()};
@@ -793,12 +815,12 @@ void self_holding_dataclass()
 {
     snakehead::stack<Twig> twig_obj;
     snakehead::stack<Twig> twig_obj_1;
-    Twig* a = twig_obj.make(0,
-                            snakehead::list<Twig*>{snakehead::make<Twig>(1, snakehead::list<Twig*>()), snakehead::make<Twig>(2, snakehead::list<Twig*>{snakehead::make<Twig>(3, snakehead::list<Twig*>())})});
-    Twig* b = twig_obj_1.make(0,
-                              snakehead::list<Twig*>{snakehead::make<Twig>(1, snakehead::list<Twig*>()), snakehead::make<Twig>(2, snakehead::list<Twig*>{snakehead::make<Twig>(3, snakehead::list<Twig*>())})});
+    Twig* a = snakehead::init(twig_obj.make(), 0,
+                          snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
+    Twig* b = snakehead::init(twig_obj_1.make(), 0,
+                          snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
     snakehead::print(a, a->eq_(b), snakehead::py_contains(b->kids, a->kids[1]),
-                 snakehead::py_count(b->kids, snakehead::make<Twig>(1, snakehead::list<Twig*>())));
+                 snakehead::py_count(b->kids, snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>())));
     b->kids[1]->kids[0]->v = 4;
     snakehead::print(a->eq_(b), !a->eq_(b));
 }

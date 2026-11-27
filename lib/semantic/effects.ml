@@ -130,6 +130,10 @@ and stmt_raises (s : stmt) =
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
+(* A field read through a check: it may be read before it is set (Unset). *)
+let checked (o : expr) (f : field) =
+  match o.ty with TClass c when not c.value -> checked_field c f.fname <> None | _ -> false
+
 let rec expr_faults (e : expr) =
   let any = List.exists expr_faults in
   match e.e with
@@ -146,6 +150,7 @@ let rec expr_faults (e : expr) =
   | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fault *)
   | NotNone _ -> true   (* None again: AttributeError *)
+  | Field (o, _, f) when checked o f -> true   (* not set yet: AttributeError *)
   | NarrowedAs _ -> true   (* another object again: TypeError; no such attribute: AttributeError *)
   | Comp (b, _) -> block_faults b
   | _ -> any (children e)
@@ -161,6 +166,7 @@ and stmt_faults (s : stmt) =
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
   | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
   | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfaults | None -> false)
+  | AugField (o, _, f, _, _) when checked o f -> true
   | _ -> List.exists block_faults (stmt_blocks s)
 
 (* `except Exception` (or BaseException) around a body that can fault: rejected. *)
@@ -392,48 +398,6 @@ let raises_and_faults (p : program) =
     List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
         let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
         if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
-  done;
-  (* two-phase construction (4.2): a class whose __init__ (or __post_init__) may raise, or whose
-     subclass calls its __init__ with arguments that may raise; and the base of a two-phase class
-     with an __init__, whose init_ the subclass's calls *)
-  let classes = program_classes p in
-  List.iter (fun c ->
-      match ctor_meth c with
-      | Some me when me.mcls == c && me.mraises <> [] -> c.two_phase <- true
-      | Some me when c.dataclass && me.mraises <> [] -> c.two_phase <- true   (* a __post_init__ it inherits *)
-      | _ -> ()) classes;
-  List.iter (fun c ->
-      match find_method c "__init__" with
-      | Some me when me.mcls == c ->
-        List.iter (fun (s : stmt) ->
-            match s.s with
-            | BaseInit (bm, xs, _) when List.exists (fun x -> expr_raises x <> []) xs -> bm.mcls.two_phase <- true
-            | _ -> ()) me.mbody
-      | _ -> ()) classes;
-  let changed = ref true in
-  while !changed do
-    changed := false;
-    List.iter (fun c ->
-        (if c.two_phase then
-          let base_ctor b = match init_source b with `Own m -> Some m | `Gen d -> d.dinit | `None -> None in
-          match Option.bind c.base base_ctor with
-          | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not bm.mcls.two_phase ->
-            bm.mcls.two_phase <- true; changed := true
-          | Some bm when bm.mcls.chost <> None ->
-            Syntax.Diag.error c.cloc "%s is made in two phases (its __init__ may raise), which a host base class does not support yet" c.cname
-          | _ -> ());
-        (* a dataclass below one made in two phases: its constructor would need the base's
-           (which has none then), so it is made in two phases too *)
-        if c.dataclass && not c.two_phase then begin
-          let rec dc_base = function
-            | Some (b : cls) when b.cbuiltin || b.chost <> None -> None
-            | Some b when b.dataclass -> Some b
-            | Some b -> dc_base b.base
-            | None -> None in
-          match dc_base c.base with
-          | Some b when b.two_phase -> c.two_phase <- true; changed := true
-          | _ -> ()
-        end) classes
   done;
   ()
 

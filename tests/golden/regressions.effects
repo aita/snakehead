@@ -28,7 +28,7 @@ Bag.items: may fault; not realtime: line 178 allocates a list
 checked_once: may fault; not realtime: line 185 makes a function value, which allocates
 Grabber.grab: may fault; not realtime: line 202 makes a function value, which allocates
 Runner.run: realtime
-Relay.__init__: may fault; not realtime: line 216 calls a function value, which may do anything
+Relay.__init__: may fault; not realtime: line 215 calls a function value, which may do anything
 lambda (line 165): may fault; realtime
 lambda (line 185): may fault; realtime
 lambda (line 186): may fault; realtime

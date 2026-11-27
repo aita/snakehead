@@ -19,7 +19,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
-    explicit Box(snakehead::Int v) : v(v) {}
+    // L8: def __init__(self, v: int) -> None:
+    void init_(snakehead::Int v)
+    {
+        this->v = v;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -69,9 +73,10 @@ void main()
         s = s_item_2;
         snakehead::print(snakehead::repr(s), snakehead::parse_float(s));
     }
-    Box* b = biggest(snakehead::list<Box*>{snakehead::make<Box>(3), snakehead::make<Box>(9),
-                                       snakehead::make<Box>(4)});
-    snakehead::print(describe(b), describe(nullptr), describe(box_obj.make(-1)));
+    Box* b = biggest(snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
+                                       snakehead::init(snakehead::make<Box>(), 9),
+                                       snakehead::init(snakehead::make<Box>(), 4)});
+    snakehead::print(describe(b), describe(nullptr), describe(snakehead::init(box_obj.make(), -1)));
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     snakehead::print(snakehead::parse_int(words[0]) + snakehead::parse_int(words[2]),
                  snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]));

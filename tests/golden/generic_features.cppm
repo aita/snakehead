@@ -25,7 +25,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L9: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L12: def area(self) -> float:
     virtual double area() { return 0.0; }
@@ -47,7 +51,12 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
     double side;
 
-    explicit Square(double side) : Shape("square"), side(side) {}
+    // L17: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        Shape::init_("square");
+        this->side = side;
+    }
 
     // L21: def area(self) -> float:
     double area() override { return side * side; }
@@ -71,7 +80,12 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
     double r;
 
-    explicit Circle(double r) : Shape("circle"), r(r) {}
+    // L26: def __init__(self, r: float) -> None:
+    void init_(double r)
+    {
+        Shape::init_("circle");
+        this->r = r;
+    }
 
     // L30: def area(self) -> float:
     double area() override { return 3.0 * r * r; }
@@ -94,9 +108,14 @@ struct Labeler : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str prefix;
-    snakehead::Int count = 0;
+    snakehead::Int count;
 
-    explicit Labeler(snakehead::str prefix) : prefix(prefix) {}
+    // L96: def __init__(self, prefix: str) -> None:
+    void init_(snakehead::str prefix)
+    {
+        this->prefix = snakehead::shaded(prefix);
+        count = 0;
+    }
 
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
     template <class T> std::pair<snakehead::str, T> tag(T x)
@@ -262,14 +281,16 @@ void main()
 {
     snakehead::stack<Circle> circle_obj;
     snakehead::stack<Labeler> labeler_obj;
-    snakehead::list<Square*> sq{snakehead::make<Square>(2.0), snakehead::make<Square>(3.0),
-                            snakehead::make<Square>(1.5)};
+    snakehead::list<Square*> sq{snakehead::init(snakehead::make<Square>(), 2.0),
+                            snakehead::init(snakehead::make<Square>(), 3.0),
+                            snakehead::init(snakehead::make<Square>(), 1.5)};
     Square* big = largest<Square*>(sq);
     snakehead::print(big->side, big->area());
-    snakehead::list<Shape*> mixed{snakehead::make<Circle>(1.0), snakehead::make<Square>(2.0)};
+    snakehead::list<Shape*> mixed{snakehead::init(snakehead::make<Circle>(), 1.0),
+                              snakehead::init(snakehead::make<Square>(), 2.0)};
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
     snakehead::str tmp_1 = largest<Shape*>(mixed)->name;
-    snakehead::str describe_1 = describe<Circle*>(circle_obj.make(2.0));
+    snakehead::str describe_1 = describe<Circle*>(snakehead::init(circle_obj.make(), 2.0));
     snakehead::str describe_2 = describe<Square*>(big);
     snakehead::print(tmp_1, describe_1, describe_2);
     snakehead::print(total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3, 4}));
@@ -300,7 +321,7 @@ void main()
     snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_125_64{};
     snakehead::list<snakehead::str> map_with_2 = map_with<snakehead::str>(xs_1, f_1, 3);
     snakehead::print(map_with_1, map_with_2);
-    Labeler* lab = labeler_obj.make("#");
+    Labeler* lab = snakehead::init(labeler_obj.make(), "#");
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
     std::pair<snakehead::str, double> tag_1 = lab->tag<double>(3.5);
     std::pair<snakehead::str, snakehead::str> tag_2 = lab->tag<snakehead::str>("s");

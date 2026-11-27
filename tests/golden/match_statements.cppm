@@ -98,7 +98,12 @@ struct Point : snakehead::Object {
     snakehead::Int x;
     snakehead::Int y;
 
-    Point(snakehead::Int x, snakehead::Int y) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -120,7 +125,12 @@ struct Line : snakehead::Object {
     snakehead::member<Point> start;
     snakehead::member<Point> end;
 
-    Line(Point* start, Point* end) : start(start), end(end) {}
+    // (the __init__ @dataclass generates)
+    void init_(Point* start, Point* end)
+    {
+        this->start = start;
+        this->end = end;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -142,7 +152,12 @@ struct Circle : snakehead::Object {
     snakehead::member<Point> center;
     double r;
 
-    Circle(Point* center, double r) : center(center), r(r) {}
+    // (the __init__ @dataclass generates)
+    void init_(Point* center, double r)
+    {
+        this->center = center;
+        this->r = r;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -163,7 +178,12 @@ struct Box : snakehead::Object {
     snakehead::Int w;
     snakehead::Int h;
 
-    Box(snakehead::Int w, snakehead::Int h) : w(w), h(h) {}
+    // L35: def __init__(self, w: int, h: int) -> None:
+    void init_(snakehead::Int w, snakehead::Int h)
+    {
+        this->w = w;
+        this->h = h;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -566,9 +586,11 @@ void main()
     for (Color c : enum_members_(Color{})) {
         snakehead::print(color_name(c), warm(c));
     }
-    for (Point* p : snakehead::list<Point*>{snakehead::make<Point>(0, 0), snakehead::make<Point>(0, 5),
-                                        snakehead::make<Point>(3, 0), snakehead::make<Point>(4, 4),
-                                        snakehead::make<Point>(1, 2)}) {
+    for (Point* p : snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
+                                        snakehead::init(snakehead::make<Point>(), 0, 5),
+                                        snakehead::init(snakehead::make<Point>(), 3, 0),
+                                        snakehead::init(snakehead::make<Point>(), 4, 4),
+                                        snakehead::init(snakehead::make<Point>(), 1, 2)}) {
         snakehead::print(where(p));
     }
     snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{std::variant<Box*,
@@ -578,31 +600,31 @@ void main()
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<3>, snakehead::make<Point>(1, 2)},
+                                                                                   std::monostate>{std::in_place_index<3>, snakehead::init(snakehead::make<Point>(), 1, 2)},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<2>, snakehead::make<Line>(snakehead::make<Point>(0, 0), snakehead::make<Point>(3, 4))},
+                                                                                   std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 0, 0), snakehead::init(snakehead::make<Point>(), 3, 4))},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<2>, snakehead::make<Line>(snakehead::make<Point>(2, 1), snakehead::make<Point>(2, 9))},
+                                                                                   std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 2, 1), snakehead::init(snakehead::make<Point>(), 2, 9))},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<2>, snakehead::make<Line>(snakehead::make<Point>(1, 1), snakehead::make<Point>(2, 2))},
+                                                                                   std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 1, 1), snakehead::init(snakehead::make<Point>(), 2, 2))},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<1>, snakehead::make<Circle>(snakehead::make<Point>(1, 1), 7.5)},
+                                                                                   std::monostate>{std::in_place_index<1>, snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 1, 1), 7.5)},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<1>, snakehead::make<Circle>(snakehead::make<Point>(0, 0), 1.0)},
+                                                                                   std::monostate>{std::in_place_index<1>, snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 0, 0), 1.0)},
                                                                                    std::variant<Box*,
                                                                                    Circle*, Line*,
                                                                                    Point*,
-                                                                                   std::monostate>{std::in_place_index<0>, snakehead::make<Box>(3, 4)}};
+                                                                                   std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<Box>(), 3, 4)}};
     for (std::variant<Box*, Circle*, Line*, Point*, std::monostate> sh : shapes) {
         snakehead::print(shape(sh));
     }
@@ -666,10 +688,12 @@ void main()
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 3}, std::pair<snakehead::Int, snakehead::Int>{5, 0}, std::pair<snakehead::Int, snakehead::Int>{-5, 0}, std::pair<snakehead::Int, snakehead::Int>{2, 3}}) {
         snakehead::print(pair(t));
     }
-    snakehead::print(nested(snakehead::list<Point*>{snakehead::make<Point>(0, 0), snakehead::make<Point>(1, 1),
-                                            snakehead::make<Point>(2, 2)}));
-    snakehead::print(nested(snakehead::list<Point*>{snakehead::make<Point>(3, 1), snakehead::make<Point>(3, 7)}));
-    snakehead::print(nested(snakehead::list<Point*>{snakehead::make<Point>(3, 1)}));
+    snakehead::print(nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
+                                            snakehead::init(snakehead::make<Point>(), 1, 1),
+                                            snakehead::init(snakehead::make<Point>(), 2, 2)}));
+    snakehead::print(nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 3, 1),
+                                            snakehead::init(snakehead::make<Point>(), 3, 7)}));
+    snakehead::print(nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 3, 1)}));
     snakehead::print(nested(snakehead::list<Point*>()));
     for (auto [x, y] : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 2}, std::pair<snakehead::Int, snakehead::Int>{2, 0}, std::pair<snakehead::Int, snakehead::Int>{3, 3}, std::pair<snakehead::Int, snakehead::Int>{1, 2}}) {

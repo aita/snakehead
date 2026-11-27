@@ -5673,6 +5673,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   check_bases classes;
   overrides classes;
   value_structs classes;
+  two_phase_classes classes;
   resolve_tags menv classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in
   declare_overloads menv ~const:const_expr m.body;

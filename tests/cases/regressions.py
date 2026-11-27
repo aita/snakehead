@@ -210,8 +210,7 @@ class Runner:
 
 class Relay:
     def __init__(self, cb: Callable[[int], int], v: int) -> None:
-        # a check (i32) inside a call of a function value: the field is set in the body, not
-        # in a member initialiser
+        # a check (i32) inside a call of a function value, in init_
         self.cb = cb
         self.y = cb(i32(v))
         self.z = self.cb(3)

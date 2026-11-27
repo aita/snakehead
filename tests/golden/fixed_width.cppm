@@ -50,12 +50,14 @@ struct Pixel : snakehead::Object {
     std::uint8_t b;
     float alpha;
 
-    Pixel(std::uint8_t r, std::uint8_t g, std::uint8_t b, float alpha = static_cast<float>(1.0))
-        : r(r),
-          g(g),
-          b(b),
-          alpha(alpha)
+    // (the __init__ @dataclass generates)
+    void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
+               float alpha = static_cast<float>(1.0))
     {
+        this->r = r;
+        this->g = g;
+        this->b = b;
+        this->alpha = alpha;
     }
 
     // (the __repr__ @dataclass generates)
@@ -103,7 +105,7 @@ struct Unit : snakehead::Object {
     double mass;
 
     // L30: def __init__(self, hp: int) -> None:
-    explicit Unit(snakehead::Int hp)
+    void init_(snakehead::Int hp)
     {
         // L31: self.hp = i32(hp)
         std::int64_t value_1 = hp.value();
@@ -161,7 +163,8 @@ std::uint8_t channel(std::uint8_t v, snakehead::Int by)
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
 Pixel* brighter(Pixel* p, snakehead::Int by)
 {
-    return snakehead::make<Pixel>(channel(p->r, by), channel(p->g, by), channel(p->b, by), p->alpha);
+    return snakehead::init(snakehead::make<Pixel>(), channel(p->r, by), channel(p->g, by),
+                       channel(p->b, by), p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
@@ -197,13 +200,13 @@ void main()
 {
     snakehead::stack<Unit> unit_obj;
     snakehead::stack<Pixel> pixel_obj;
-    Unit* u = unit_obj.make(10);
+    Unit* u = snakehead::init(unit_obj.make(), 10);
     u->hit(3);
     snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
                  snakehead::Int(static_cast<std::int64_t>(u->hp)) * 2 + 1,
                  snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
                  snakehead::Int(static_cast<std::int64_t>(LIMIT)) - static_cast<std::int64_t>(u->hp));
-    Pixel* p = brighter(pixel_obj.make(static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
+    Pixel* p = brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
                         10);
     snakehead::print(p, snakehead::Int(static_cast<std::int64_t>(p->r)) + static_cast<std::int64_t>(p->g),
                  static_cast<double>(p->alpha));

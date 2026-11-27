@@ -25,7 +25,12 @@ struct Vec : snakehead::Object {
     double x;
     double y;
 
-    Vec(double x, double y) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(double x, double y)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     // L14: def length2(self) -> float:
     double length2() { return x * x + y * y; }
@@ -48,7 +53,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     double w;
 
-    explicit Shape(double w) : w(w) {}
+    // L19: def __init__(self, w: float) -> None:
+    void init_(double w)
+    {
+        this->w = w;
+    }
 
     // L22: def area(self) -> float:
     virtual double area() { return w * w; }
@@ -68,8 +77,6 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-
-    using Shape::Shape;
 
     // L27: def area(self) -> float:
     double area() override { return 3.0 * w * w; }
@@ -104,7 +111,7 @@ double total_area(Shape* s)
 double dist2(double ax, double ay, double bx, double by)
 {
     snakehead::stack<Vec> vec_obj;
-    Vec* d = vec_obj.make(bx - ax, by - ay);
+    Vec* d = snakehead::init(vec_obj.make(), bx - ax, by - ay);
     return d->length2();
 }
 
@@ -113,7 +120,7 @@ snakehead::Int depth(snakehead::Int n)
 {
     snakehead::recursion_guard depth_1;
     snakehead::stack<Vec> vec_obj;
-    Vec* v = vec_obj.make(snakehead::to_float(n), 1.0);
+    Vec* v = snakehead::init(vec_obj.make(), snakehead::to_float(n), 1.0);
     if (n == 0) {
         return snakehead::to_int(v->x);
     }
@@ -130,27 +137,27 @@ void main()
     snakehead::stack<Vec> vec_obj_2;
     double acc = 0.0;
     for (std::int64_t i = 0; i < 5; i++) {
-        Vec* v = vec_obj.make(static_cast<double>(i), 2.0);
+        Vec* v = snakehead::init(vec_obj.make(), static_cast<double>(i), 2.0);
         scale(v, 0.5);
         acc += v->length2();
     }
     snakehead::print(acc);
-    Vec* a = vec_obj_1.make(1.0, 1.0);
+    Vec* a = snakehead::init(vec_obj_1.make(), 1.0, 1.0);
     Vec* b = a;
     scale(b, 3.0);
     snakehead::print(a->x, b->y);
     double shapes = 0.0;
     for (std::int64_t k = 0; k < 3; k++) {
-        Shape* s = shape_obj.make(static_cast<double>(k));
+        Shape* s = snakehead::init(shape_obj.make(), static_cast<double>(k));
         if (snakehead::Int(k) % 2 == 0) {
-            s = circle_obj.make(static_cast<double>(k));
+            s = snakehead::init(circle_obj.make(), static_cast<double>(k));
         }
         shapes += total_area(s);
         snakehead::print(k, s->area());
     }
     snakehead::print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5));
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    Vec* w = vec_obj_2.make(7.0, 8.0);
+    Vec* w = snakehead::init(vec_obj_2.make(), 7.0, 8.0);
     snakehead::print(w->x, w->length2());
     snakehead::print(xs[snakehead::to_int(w->y)]);
 }

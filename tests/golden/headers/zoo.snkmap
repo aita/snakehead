@@ -12,15 +12,19 @@ file geometry.vec.cpp geometry/vec.py
 24 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
 file geometry.shapes.hpp geometry/shapes.py
 16 5 class Shape:
-22 6 def __init__(self, name: str, at: Vec) -> None:
-25 10 def area(self) -> float:
-25 11 return 0.0
-28 13 def describe(self) -> str:
-31 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-47 17 class Square(Shape):
-52 18 def __init__(self, at: Vec, side: float) -> None:
-55 22 def area(self) -> float:
-55 23 return self.side * self.side
+23 6 def __init__(self, name: str, at: Vec) -> None:
+25 7 self.name = name
+26 8 self.at = at
+30 10 def area(self) -> float:
+30 11 return 0.0
+33 13 def describe(self) -> str:
+36 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
+52 17 class Square(Shape):
+58 18 def __init__(self, at: Vec, side: float) -> None:
+60 19 super().__init__("square", at)
+61 20 self.side = side
+65 22 def area(self) -> float:
+65 23 return self.side * self.side
 file geometry.shapes.cpp geometry/shapes.py
 28 26 def total_area(shapes: list[Shape]) -> float:
 30 27 total = 0.0
@@ -36,22 +40,24 @@ file geometry.shapes.cpp geometry/shapes.py
 file inventory.hpp inventory.py
 156 25 class StockError(Exception):
 164 29 class Stock:
-170 30 def __init__(self, kind: Kind, count: int) -> None:
-173 34 def take(self, n: int) -> int:
-175 35 if n > self.count:
-177 36 raise StockError()
-180 37 self.count -= n
-181 38 return self.count
-193 41 def counts(stocks: list[Stock]) -> Iterator[int]:
-211 42 for s in stocks:
-217 43 yield s.count
-244 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-261 49 for s in stocks:
-267 50 yield s.count
-284 52 print("guarded done")
-297 48 try:
-325 55 def pick[T](xs: list[T], i: int) -> T:
-327 56 return xs[i % len(xs)]
+171 30 def __init__(self, kind: Kind, count: int) -> None:
+173 31 self.kind = kind
+174 32 self.count = count
+178 34 def take(self, n: int) -> int:
+180 35 if n > self.count:
+182 36 raise StockError()
+185 37 self.count -= n
+186 38 return self.count
+198 41 def counts(stocks: list[Stock]) -> Iterator[int]:
+216 42 for s in stocks:
+222 43 yield s.count
+249 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
+266 49 for s in stocks:
+272 50 yield s.count
+289 52 print("guarded done")
+302 48 try:
+330 55 def pick[T](xs: list[T], i: int) -> T:
+332 56 return xs[i % len(xs)]
 file inventory.cpp inventory.py
 43 60 def clamp(n: int) -> int:
 45 61 return min(n, LIMIT)
@@ -63,12 +69,14 @@ file geometry.cpp geometry/__init__.py
 15 8 return Vec(1.0, 0.0)
 file zoo.hpp zoo.py
 25 20 class Circle(Shape):
-30 21 def __init__(self, at: Vec, radius: float) -> None:
-37 25 def area(self) -> float:
-37 26 return 3.0 * self.radius * self.radius
-48 69 def guarded(stocks: list[Stock]) -> Iterator[int]:
-65 73 yield c * 10
-88 72 for c in inventory.guarded(stocks):
+31 21 def __init__(self, at: Vec, radius: float) -> None:
+33 22 super().__init__("circle", at)
+34 23 self.radius = radius
+38 25 def area(self) -> float:
+38 26 return 3.0 * self.radius * self.radius
+49 69 def guarded(stocks: list[Stock]) -> Iterator[int]:
+66 73 yield c * 10
+89 72 for c in inventory.guarded(stocks):
 file zoo.cpp zoo.py
 35 30 def capped(n: int) -> int:
 37 31 return clamp(n) + inventory.clamp(n - 1)

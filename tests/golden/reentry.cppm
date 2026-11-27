@@ -25,15 +25,18 @@ struct Mover : host::Node {
     double y;
     double vx;
     double vy;
-    snakehead::Int hits = 0;
-    snakehead::list<snakehead::Int> slots{0, 0, 0};
+    snakehead::Int hits;
+    snakehead::list<snakehead::Int> slots;
 
-    explicit Mover(snakehead::Int i)
-        : x(snakehead::to_float(i % 100)),
-          y(snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100)),
-          vx(snakehead::to_float(i % 13) * 6.0 - 36.0),
-          vy(snakehead::to_float(i % 11) * 3.0 - 15.0)
+    // L12: def __init__(self, i: int) -> None:
+    void init_(snakehead::Int i)
     {
+        x = snakehead::to_float(i % 100);
+        y = snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100);
+        vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
+        vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
+        hits = 0;
+        slots = snakehead::shaded(snakehead::list<snakehead::Int>{0, 0, 0});
     }
 
     // L21: def update(self, dt: float) -> None:

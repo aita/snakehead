@@ -1,101 +1,107 @@
 snakehead-sourcemap 1
 file generator_expressions.cppm generator_expressions.py
 26 10 class Box:
-47 17 class Shout(Exception):
-52 18 def __init__(self, text: str) -> None:
-67 23 class Manager:
-72 24 def __init__(self, name: str) -> None:
-75 27 def __enter__(self) -> str:
-77 28 print("enter", self.name)
-78 29 return self.name
-82 31 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-84 33 print("exit", self.name)
-102 40 def summer(box: Box) -> Generator[int, int, int]:
-139 41 total = 0
-141 43 total += (yield 1) * 2
-152 44 print("total", total)
-153 46 s = show(box.n, (yield 2), box.n)
-166 47 print(s)
-167 49 xs = [box.n, (yield 3), 10]
-181 50 d = {"a": (yield 4), "b": box.n}
-193 51 print(xs, d, f"got {(yield 5)} with {box.label}")
-204 53 box.n += yield 6
-218 54 box.items[0] += yield 7
-233 55 print("box", box.n, box.items)
-235 57 box.label = f"label{(yield 8)}"
-246 58 print(box.label)
-248 60 if (yield 9) > 5:
-259 61 print("big")
-261 63 print("small")
-263 65 while (yield 10) != 0:
-279 66 print("again")
-282 68 for v in range((yield 11)):
-293 69 print("v", v)
-296 70 return total + (yield 12)
-350 73 def inner(n: int) -> Generator[int, int, int]:
-367 74 got = yield n
-378 75 return got * 10
-400 78 def outer() -> Generator[int, int, str]:
-421 80 a = 1 + (yield from inner(7))
-436 81 b = str((yield from inner(8)))
-450 82 print("outer", a, b)
-452 83 return f"{a}:{b}"
-478 86 def with_raise() -> Generator[str, str, None]:
-495 90 raise Shout((yield "text"))
-523 87 with Manager((yield "name")) as m:
-534 88 print("in", m)
-538 89 try:
-545 92 print("caught", e.text)
-546 89 try:
-573 95 def calls(box: Box) -> Generator[int, int, None]:
-592 97 box.items.append((yield 1))
-605 98 print(box.items)
-607 99 print(len([(yield 2), (yield 3)]))
-650 36 def show(a: int, b: int, c: int) -> str:
-652 37 return f"show({a}, {b}, {c})"
-656 102 def main() -> None:
-658 103 box = Box()
-659 104 box.items.append(100)
-660 105 g = summer(box)
-662 106 print(next(g))
-667 107 print(g.send(4))
-671 108 box.n = 1
-673 109 print(g.send(50))
-677 110 box.n = 2
-679 111 print(g.send(60))
-683 112 box.n = 3
-685 113 print(g.send(70))
-690 114 print(g.send(80))
-694 115 box.n = 40
-696 116 print(g.send(5))
-700 117 box.n = 1000
-702 118 print(g.send(3))
-706 119 box.items[0] = 500
-708 120 print(g.send(9))
-713 121 print(g.send(7))
-718 122 print(g.send(2))
-723 123 print(g.send(1))
-728 124 print(g.send(0))
-733 125 print(g.send(3))
-737 126 try:
-739 127 g.send(1)
-744 129 print("done")
-746 131 o = outer()
-748 132 print(next(o))
-753 133 print(o.send(3))
-757 134 try:
-759 135 o.send(4)
-764 137 print("outer done")
-766 139 w = with_raise()
-768 140 print(next(w))
-773 141 print(w.send("cm"))
-777 142 try:
-779 143 w.send("loud")
-784 145 print("with done")
-786 147 c = calls(Box())
-788 148 print(next(c))
-793 149 print(c.send(5))
-798 150 print(c.send(6))
-802 151 try:
-804 152 c.send(7)
-809 154 print("calls done")
+34 11 def __init__(self) -> None:
+36 12 self.n = 0
+37 13 self.items: list[int] = []
+38 14 self.label = "box"
+55 17 class Shout(Exception):
+61 18 def __init__(self, text: str) -> None:
+63 20 self.text = text
+79 23 class Manager:
+85 24 def __init__(self, name: str) -> None:
+87 25 self.name = name
+91 27 def __enter__(self) -> str:
+93 28 print("enter", self.name)
+94 29 return self.name
+98 31 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+100 33 print("exit", self.name)
+118 40 def summer(box: Box) -> Generator[int, int, int]:
+155 41 total = 0
+157 43 total += (yield 1) * 2
+168 44 print("total", total)
+169 46 s = show(box.n, (yield 2), box.n)
+182 47 print(s)
+183 49 xs = [box.n, (yield 3), 10]
+197 50 d = {"a": (yield 4), "b": box.n}
+209 51 print(xs, d, f"got {(yield 5)} with {box.label}")
+220 53 box.n += yield 6
+234 54 box.items[0] += yield 7
+249 55 print("box", box.n, box.items)
+251 57 box.label = f"label{(yield 8)}"
+262 58 print(box.label)
+264 60 if (yield 9) > 5:
+275 61 print("big")
+277 63 print("small")
+279 65 while (yield 10) != 0:
+295 66 print("again")
+298 68 for v in range((yield 11)):
+309 69 print("v", v)
+312 70 return total + (yield 12)
+366 73 def inner(n: int) -> Generator[int, int, int]:
+383 74 got = yield n
+394 75 return got * 10
+416 78 def outer() -> Generator[int, int, str]:
+437 80 a = 1 + (yield from inner(7))
+452 81 b = str((yield from inner(8)))
+466 82 print("outer", a, b)
+468 83 return f"{a}:{b}"
+494 86 def with_raise() -> Generator[str, str, None]:
+511 90 raise Shout((yield "text"))
+539 87 with Manager((yield "name")) as m:
+550 88 print("in", m)
+554 89 try:
+561 92 print("caught", e.text)
+562 89 try:
+589 95 def calls(box: Box) -> Generator[int, int, None]:
+608 97 box.items.append((yield 1))
+621 98 print(box.items)
+623 99 print(len([(yield 2), (yield 3)]))
+666 36 def show(a: int, b: int, c: int) -> str:
+668 37 return f"show({a}, {b}, {c})"
+672 102 def main() -> None:
+674 103 box = Box()
+675 104 box.items.append(100)
+676 105 g = summer(box)
+678 106 print(next(g))
+683 107 print(g.send(4))
+687 108 box.n = 1
+689 109 print(g.send(50))
+693 110 box.n = 2
+695 111 print(g.send(60))
+699 112 box.n = 3
+701 113 print(g.send(70))
+706 114 print(g.send(80))
+710 115 box.n = 40
+712 116 print(g.send(5))
+716 117 box.n = 1000
+718 118 print(g.send(3))
+722 119 box.items[0] = 500
+724 120 print(g.send(9))
+729 121 print(g.send(7))
+734 122 print(g.send(2))
+739 123 print(g.send(1))
+744 124 print(g.send(0))
+749 125 print(g.send(3))
+753 126 try:
+755 127 g.send(1)
+760 129 print("done")
+762 131 o = outer()
+764 132 print(next(o))
+769 133 print(o.send(3))
+773 134 try:
+775 135 o.send(4)
+780 137 print("outer done")
+782 139 w = with_raise()
+784 140 print(next(w))
+789 141 print(w.send("cm"))
+793 142 try:
+795 143 w.send("loud")
+800 145 print("with done")
+802 147 c = calls(Box())
+804 148 print(next(c))
+809 149 print(c.send(5))
+814 150 print(c.send(6))
+818 151 try:
+820 152 c.send(7)
+825 154 print("calls done")

@@ -8,11 +8,11 @@
 //
 // - a frozen dataclass of values is a value struct (an aggregate, operators as
 // member operators, passed as const&);
-// - a dataclass is a heap object with a constructor from its fields and the
-// repr_() @dataclass generates when it is printed;
-// - __init__ assignments become default member initialisers and member
-// initialisers; an __init__ that does more keeps a constructor body;
-// - a subclass without __init__ inherits its base's constructor;
+// - a dataclass is a heap object whose generated __init__ is its init_ (setting
+// its fields), with the repr_() @dataclass generates when it is printed;
+// - every class with an __init__ is made in two phases: allocated whole, then
+// its __init__ runs as the member init_ (snakehead::init(snakehead::make<Box>(), 3));
+// - a subclass without __init__ inherits its base's init_;
 // - a parameter named like a field: the field is this->x.
 module;
 
@@ -54,7 +54,12 @@ struct Item : snakehead::Object {
     snakehead::Int count;
     double weight;
 
-    Item(snakehead::Int count, double weight = 1.0) : count(count), weight(weight) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int count, double weight = 1.0)
+    {
+        this->count = count;
+        this->weight = weight;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -80,9 +85,15 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int size;
     snakehead::list<Item*> items;
-    bool opened = false;
+    bool opened;
 
-    explicit Box(snakehead::Int size) : size(size) {}
+    // L34: def __init__(self, size: int) -> None:
+    void init_(snakehead::Int size)
+    {
+        this->size = size;
+        items = snakehead::shaded(snakehead::list<Item*>());
+        opened = false;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -105,11 +116,11 @@ struct Shelf : snakehead::Object {
     snakehead::Int total;
 
     // L41: def __init__(self, n: int) -> None:
-    explicit Shelf(snakehead::Int n)
+    void init_(snakehead::Int n)
     {
         boxes = snakehead::shaded(snakehead::list<Box*>());
         for (std::int64_t i = 0; i < n; i++) {
-            boxes.append(snakehead::make<Box>(snakehead::Int(i) + 1));
+            boxes.append(snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1));
         }
         total = n;
     }
@@ -132,7 +143,11 @@ struct Base : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int tag;
 
-    explicit Base(snakehead::Int tag) : tag(tag) {}
+    // L49: def __init__(self, tag: int) -> None:
+    void init_(snakehead::Int tag)
+    {
+        this->tag = tag;
+    }
 
     // L52: def describe(self) -> int:
     snakehead::Int describe() { return tag * 10; }
@@ -153,8 +168,6 @@ struct Derived : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    using Base::Base;
-
     // L57: def twice(self) -> int:
     snakehead::Int twice() { return describe() * 2; }
 
@@ -174,7 +187,13 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 struct Cursor : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x = 0;
+    snakehead::Int x;
+
+    // L62: def __init__(self) -> None:
+    void init_()
+    {
+        x = 0;
+    }
 
     // L65: def move(self, x: int) -> int:
     snakehead::Int move(snakehead::Int x)
@@ -203,14 +222,14 @@ void main()
     snakehead::stack<Cursor> cursor_obj;
     P p = P{1.0, -2.0} + P{0.5, 0.5};
     snakehead::print(p.x, p.y, p.norm1());
-    Box* b = box_obj.make(3);
-    b->items.append(snakehead::make<Item>(2, 1.0));
-    b->items.append(snakehead::make<Item>(5, 0.25));
+    Box* b = snakehead::init(box_obj.make(), 3);
+    b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
+    b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
     snakehead::print(b->size, snakehead::len(b->items), b->items[1], b->opened);
-    Shelf* s = shelf_obj.make(3);
+    Shelf* s = snakehead::init(shelf_obj.make(), 3);
     snakehead::print(s->total, s->boxes[2]->size);
-    snakehead::print(derived_obj.make(4)->twice());
-    Cursor* c = cursor_obj.make();
+    snakehead::print(snakehead::init(derived_obj.make(), 4)->twice());
+    Cursor* c = snakehead::init(cursor_obj.make());
     c->move(3);
     snakehead::print(c->move(4));
 }

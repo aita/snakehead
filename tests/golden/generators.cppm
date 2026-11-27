@@ -28,7 +28,11 @@ struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Stop(snakehead::Int code) : code(code) {}
+    // L10: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -48,7 +52,11 @@ struct Scope : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Scope(snakehead::str name) : name(name) {}
+    // L16: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L19: def __enter__(self) -> "Scope":
     Scope* enter_()
@@ -868,7 +876,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         switch (resume) {
         case 0:
             for (i = 0; i < n; i++) {
-                snakehead::with_(snakehead::make<Scope>("step"), [&](Scope* sc) {
+                snakehead::with_(snakehead::init(snakehead::make<Scope>(), "step"), [&](Scope* sc) {
                     v = snakehead::Int(i) * 3;
                     snakehead::print("in", sc->name, v);
                 });
@@ -1051,7 +1059,7 @@ snakehead::Int check(snakehead::Int x)
 {
     if (x < 0) {
         // L76: raise Stop(x)
-        snakehead::raise(snakehead::make<Stop>(x));
+        snakehead::raise(snakehead::init(snakehead::make<Stop>(), x));
         return 0;
     }
     return x * 2;

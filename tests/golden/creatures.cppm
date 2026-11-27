@@ -23,7 +23,11 @@ struct Animal : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Animal(snakehead::str name) : name(name) {}
+    // L8: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L11: def sound(self) -> str:
     virtual snakehead::str sound() { return "..."; }
@@ -45,7 +49,12 @@ struct Dog : Animal {
     static const snakehead::Descriptor descriptor;
     snakehead::Int tricks;
 
-    Dog(snakehead::str name, snakehead::Int tricks) : Animal(name), tricks(tricks) {}
+    // L16: def __init__(self, name: str, tricks: int) -> None:
+    void init_(snakehead::str name, snakehead::Int tricks)
+    {
+        Animal::init_(name);
+        this->tricks = tricks;
+    }
 
     // L20: def sound(self) -> str:
     snakehead::str sound() override { return "woof"; }
@@ -67,9 +76,14 @@ const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor
 struct Puppy : Dog {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int age_weeks = 8;
+    snakehead::Int age_weeks;
 
-    explicit Puppy(snakehead::str name) : Dog(name, 0) {}
+    // L25: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        Dog::init_(name, 0);
+        age_weeks = 8;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -92,7 +106,11 @@ struct Tag : snakehead::Object {
     static constexpr std::int64_t KIND = 4;
     snakehead::str label;
 
-    explicit Tag(snakehead::str label) : label(label) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label)
+    {
+        this->label = snakehead::shaded(label);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
@@ -124,7 +142,12 @@ struct Badge : Tag {
     static const snakehead::Descriptor descriptor;
     snakehead::Int level;
 
-    Badge(snakehead::str label, snakehead::Int level = 1) : Tag(label), level(level) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label, snakehead::Int level = 1)
+    {
+        this->label = snakehead::shaded(label);
+        this->level = level;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const override

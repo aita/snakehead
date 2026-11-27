@@ -66,7 +66,11 @@ struct Leaf : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
-    explicit Leaf(snakehead::Int v) : v(v) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int v)
+    {
+        this->v = v;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -99,12 +103,16 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::list<snakehead::Int>, std::monostate> kids;
     std::variant<snakehead::Int, snakehead::str, std::monostate> val;
-    snakehead::member<Leaf> leaf = nullptr;
+    snakehead::member<Leaf> leaf;
 
-    Box()
-        : kids(std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}),
-          val(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>})
+    // L22: def __init__(self) -> None:
+    void init_()
     {
+        kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
+                             std::monostate>{std::in_place_index<1>});
+        val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
+                            std::monostate>{std::in_place_index<2>});
+        leaf = nullptr;
     }
 
     // L27: def reset(self) -> None:
@@ -145,7 +153,7 @@ struct Box : snakehead::Object {
     // L48: def refill(self) -> int:
     snakehead::Int refill()
     {
-        leaf = snakehead::make<Leaf>(5);
+        leaf = snakehead::init(snakehead::make<Leaf>(), 5);
         reset();
         return snakehead::not_none(leaf)->v;
     }
@@ -156,7 +164,7 @@ struct Box : snakehead::Object {
         snakehead::Int n;
         snakehead::try_(
             [&] {
-                leaf = snakehead::make<Leaf>(4);
+                leaf = snakehead::init(snakehead::make<Leaf>(), 4);
                 // L57: n = self.leaf.v + step(fail)
                 snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
                 snakehead::Int step_1 = step(fail);
@@ -191,7 +199,12 @@ struct Tree : snakehead::Object {
     snakehead::Int v;
     snakehead::member<Tree> parent;
 
-    Tree(snakehead::Int v, Tree* parent = nullptr) : v(v), parent(parent) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int v, Tree* parent = nullptr)
+    {
+        this->v = v;
+        this->parent = parent;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -221,7 +234,13 @@ struct Pair : snakehead::Object {
     snakehead::member<Pair> right;
     snakehead::list<Tree*> kids;
 
-    Pair(Tree* left, Pair* right, snakehead::list<Tree*> kids) : left(left), right(right), kids(kids) {}
+    // (the __init__ @dataclass generates)
+    void init_(Tree* left, Pair* right, snakehead::list<Tree*> kids)
+    {
+        this->left = left;
+        this->right = right;
+        this->kids = snakehead::shaded(kids);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -249,7 +268,11 @@ struct Named : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str n;
 
-    explicit Named(snakehead::str n) : n(n) {}
+    // L124: def __init__(self, n: str) -> None:
+    void init_(snakehead::str n)
+    {
+        this->n = snakehead::shaded(n);
+    }
 
     // L127: def __repr__(self) -> str:
     snakehead::str repr_() { return "Named(" + n + ")"; }
@@ -272,7 +295,11 @@ struct Holder : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::member<Named> named;
 
-    explicit Holder(Named* named) : named(named) {}
+    // (the __init__ @dataclass generates)
+    void init_(Named* named)
+    {
+        this->named = named;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -305,9 +332,9 @@ snakehead::Int step(bool fail)
 // L63: def link(a: Box, b: Box) -> int:
 snakehead::Int link(Box* a, Box* b)
 {
-    a->leaf = snakehead::make<Leaf>(1);
+    a->leaf = snakehead::init(snakehead::make<Leaf>(), 1);
     snakehead::Int x = snakehead::not_none(a->leaf)->v;
-    b->leaf = snakehead::make<Leaf>(2);
+    b->leaf = snakehead::init(snakehead::make<Leaf>(), 2);
     return x * 10 + snakehead::not_none(b->leaf)->v;
 }
 
@@ -315,7 +342,7 @@ snakehead::Int link(Box* a, Box* b)
 snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n, std::variant<snakehead::Int,
                         snakehead::str, std::monostate> u)
 {
-    b->leaf = snakehead::make<Leaf>(3);
+    b->leaf = snakehead::init(snakehead::make<Leaf>(), 3);
     snakehead::str s = b->leaf != nullptr ? snakehead::str("set") : snakehead::str("unset");
     if (n.index() != 1 && u.index() != 2 && u.index() == 0) {
         if (n.index() == 1 || u.index() == 2) {
@@ -329,7 +356,7 @@ snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate>
 // L82: def assigned_fields() -> None:
 void assigned_fields()
 {
-    Box* b = snakehead::make<Box>();
+    Box* b = snakehead::init(snakehead::make<Box>());
     // L84: print(b.fill(3), b.fill(2), b.kids)
     snakehead::Int fill_1 = b->fill(3);
     snakehead::Int fill_2 = b->fill(2);
@@ -344,7 +371,7 @@ void assigned_fields()
     snakehead::Int guarded_2 = b->guarded(true);
     snakehead::print(refill_1, guarded_1, guarded_2);
     // L87: print(link(b, Box()), link(b, b))
-    snakehead::Int link_1 = link(b, snakehead::make<Box>());
+    snakehead::Int link_1 = link(b, snakehead::init(snakehead::make<Box>()));
     snakehead::Int link_2 = link(b, b);
     snakehead::print(link_1, link_2);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
@@ -419,19 +446,21 @@ void optional_fields_printed()
     snakehead::stack<Pair> pair_obj;
     snakehead::stack<Holder> holder_obj;
     snakehead::stack<Holder> holder_obj_1;
-    Tree* a = snakehead::make<Tree>(1, nullptr);
-    Tree* b = snakehead::make<Tree>(2, a);
+    Tree* a = snakehead::init(snakehead::make<Tree>(), 1, nullptr);
+    Tree* b = snakehead::init(snakehead::make<Tree>(), 2, a);
     snakehead::print(a);
     snakehead::print(b);
     snakehead::print(snakehead::str(repr_text(b)), snakehead::str(repr_text(b)));
     snakehead::print(snakehead::format(b, " ", snakehead::str(repr_text(b)), " ", b->parent));
     snakehead::print(b->parent, a->parent, snakehead::str(repr_text(a->parent)),
                  snakehead::str(repr_text(b->parent)));
-    Pair* p = pair_obj.make(a, snakehead::make<Pair>(nullptr, nullptr, snakehead::list<Tree*>{nullptr, b}),
-                            snakehead::list<Tree*>());
+    Pair* p = snakehead::init(pair_obj.make(), a,
+                          snakehead::init(snakehead::make<Pair>(), nullptr, nullptr, snakehead::list<Tree*>{nullptr, b}),
+                          snakehead::list<Tree*>());
     snakehead::print(p);
     snakehead::print(snakehead::list<Tree*>{a->parent, b->parent}, p->kids);
-    snakehead::print(holder_obj.make(snakehead::make<Named>("x")), holder_obj_1.make(nullptr));
+    snakehead::print(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Named>(), "x")),
+                 snakehead::init(holder_obj_1.make(), nullptr));
     snakehead::list<Tree*> xs{nullptr, a};
     snakehead::print(xs, std::pair<Tree*, snakehead::Int>{a->parent, 3});
 }

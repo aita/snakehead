@@ -45,9 +45,15 @@ struct Body : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     Vec pos;
     Vec vel;
-    snakehead::Int steps = 0;
+    snakehead::Int steps;
 
-    Body(const Vec& pos, const Vec& vel) : pos(pos), vel(vel) {}
+    // L22: def __init__(self, pos: Vec, vel: Vec) -> None:
+    void init_(const Vec& pos, const Vec& vel)
+    {
+        this->pos = pos;
+        this->vel = vel;
+        steps = 0;
+    }
 
     // L27: @realtime
     // L28: def step(self, dt: float) -> None:
@@ -122,7 +128,7 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d, snake
 void main()
 {
     snakehead::stack<Body> body_obj;
-    Body* b = body_obj.make(Vec{0.0, 0.0}, Vec{1.5, -0.5});
+    Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
     for (std::int64_t _ = 0; _ < 4; _++) {
         b->step(0.25);
     }

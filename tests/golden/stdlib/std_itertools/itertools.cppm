@@ -45,9 +45,9 @@ struct TeeData_ : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Iterator<T>* it;
     snakehead::list<T> values;
-    bool done = false;
+    bool done;
 
-    explicit TeeData_(snakehead::Iterator<T>* it) : it(it) {}
+    void init_(snakehead::Iterator<T>* it);
 
     bool fill(snakehead::Int i);
 
@@ -1896,6 +1896,14 @@ template <class T> const snakehead::Descriptor TeeData_reader_<T>::descriptor{"_
 
 namespace itertools {
 
+// L228: def __init__(self, it: Iterator[T]) -> None:
+template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
+{
+    this->it = snakehead::shaded(it);
+    values = snakehead::shaded(snakehead::list<T>());
+    done = false;
+}
+
 // L233: def fill(self, i: int) -> bool:
 template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 {
@@ -2013,7 +2021,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     if (n < 0) {
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("n must be >= 0");
     }
-    TeeData_<T>* shared = snakehead::make<TeeData_<T>>(iterable);
+    TeeData_<T>* shared = snakehead::init(snakehead::make<TeeData_<T>>(), iterable);
     snakehead::list<snakehead::Iterator<T>*> its;
     for (std::int64_t _ = 0; _ < n; _++) {
         its.append(shared->reader());

@@ -19,7 +19,12 @@ struct Shape : snakehead::Object {
     snakehead::str name;
     ::geometry::vec::Vec at;
 
-    Shape(snakehead::str name, const ::geometry::vec::Vec& at) : name(name), at(at) {}
+    // L6: def __init__(self, name: str, at: Vec) -> None:
+    void init_(snakehead::str name, const ::geometry::vec::Vec& at)
+    {
+        this->name = snakehead::shaded(name);
+        this->at = at;
+    }
 
     // L10: def area(self) -> float:
     virtual double area() { return 0.0; }
@@ -49,7 +54,12 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
     double side;
 
-    Square(const ::geometry::vec::Vec& at, double side) : Shape("square", at), side(side) {}
+    // L18: def __init__(self, at: Vec, side: float) -> None:
+    void init_(const ::geometry::vec::Vec& at, double side)
+    {
+        Shape::init_("square", at);
+        this->side = side;
+    }
 
     // L22: def area(self) -> float:
     double area() override { return side * side; }

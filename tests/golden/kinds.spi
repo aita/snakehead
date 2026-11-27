@@ -15,4 +15,4 @@ class Medal(creatures.Badge): heap dataclass
   dataclass eq repr; init(label: str, level: int = 1, metal: str = "gold")
 def tags() -> None: may fault; not realtime
 def main() -> None: may fault; not realtime
-cpp-interface ece2e1158cb5a777b3958d2b2f0779a9
+cpp-interface cde23f785fa19c9478fe14c2b922ff12

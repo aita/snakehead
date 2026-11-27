@@ -148,15 +148,16 @@ struct Drone : snakehead::Object {
     std::int32_t armour;
     snakehead::list<snakehead::Any> cargo;
 
-    Drone(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
-          snakehead::list<snakehead::Any> cargo)
-        : speed(speed),
-          label(label),
-          hp(hp),
-          team(team),
-          armour(armour),
-          cargo(cargo)
+    // (the __init__ @dataclass generates)
+    void init_(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
+               snakehead::list<snakehead::Any> cargo)
     {
+        this->speed = speed;
+        this->label = snakehead::shaded(label);
+        this->hp = hp;
+        this->team = team;
+        this->armour = armour;
+        this->cargo = snakehead::shaded(cargo);
     }
 
     // L32: def describe(self) -> str:
@@ -224,12 +225,18 @@ struct Scout : Drone {
     double range_km;
     snakehead::member<Drone> target;
 
-    Scout(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
-          snakehead::list<snakehead::Any> cargo, double range_km = 2.5, Drone* target = nullptr)
-        : Drone(speed, label, hp, team, armour, cargo),
-          range_km(range_km),
-          target(target)
+    // (the __init__ @dataclass generates)
+    void init_(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
+               snakehead::list<snakehead::Any> cargo, double range_km = 2.5, Drone* target = nullptr)
     {
+        this->speed = speed;
+        this->label = snakehead::shaded(label);
+        this->hp = hp;
+        this->team = team;
+        this->armour = armour;
+        this->cargo = snakehead::shaded(cargo);
+        this->range_km = range_km;
+        this->target = target;
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -324,7 +331,7 @@ struct Point3 : Point {
     snakehead::str tag;
 
     // L50: def __init__(self, x: int, y: int, z: int) -> None:
-    Point3(snakehead::Int x, snakehead::Int y, snakehead::Int z)
+    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
     {
         this->z = z;
         Point::init_(x, y);
@@ -367,8 +374,15 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
 struct Secret : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int pin__ = 7;
-    snakehead::str _hint = "h";
+    snakehead::Int pin__;
+    snakehead::str _hint;
+
+    // L57: def __init__(self) -> None:
+    void init_()
+    {
+        pin__ = 7;
+        _hint = snakehead::shaded("h");
+    }
 
     // L61: def pin(self) -> int:
     snakehead::Int pin() { return pin__; }
@@ -466,8 +480,8 @@ void names(Point* p)
 // L100: def main() -> None:
 void main()
 {
-    Drone* d = snakehead::make<Drone>(100.0, "drone", 3, Team::RED, static_cast<std::int32_t>(5),
-                                  snakehead::list<snakehead::Any>());
+    Drone* d = snakehead::init(snakehead::make<Drone>(), 100.0, "drone", 3, Team::RED,
+                           static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>());
     inspect_rows(d);
     load(d, snakehead::dict<snakehead::str,
          snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
@@ -499,8 +513,8 @@ void main()
                          snakehead::unbox_str(doc));
         }
     }
-    Scout* s = snakehead::make<Scout>(100.0, "drone", 3, Team::RED, static_cast<std::int32_t>(5),
-                                  snakehead::list<snakehead::Any>(), 2.5, d);
+    Scout* s = snakehead::init(snakehead::make<Scout>(), 100.0, "drone", 3, Team::RED,
+                           static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>(), 2.5, d);
     // L129: print([f.name for f in fields(s)])
     snakehead::list<snakehead::str> _comp_129_10;
     for (snakehead::reflect::DcField* f_129_10 : snakehead::reflect::dc_fields(s)) {
@@ -538,8 +552,8 @@ void main()
     snakehead::print("Point");
     names(snakehead::init(snakehead::make<Point>(), 1, 2));
     snakehead::print("Point3");
-    names(snakehead::make<Point3>(1, 2, 3));
-    Secret* sc = snakehead::make<Secret>();
+    names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
+    Secret* sc = snakehead::init(snakehead::make<Secret>());
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
     snakehead::list<bool> _comp_154_10;
     for (snakehead::str n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin", "_hint", "pin"}) {

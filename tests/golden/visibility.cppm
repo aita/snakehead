@@ -30,7 +30,11 @@ struct Helper_ : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int base;
 
-    explicit Helper_(snakehead::Int base) : base(base) {}
+    // L10: def __init__(self, base: int) -> None:
+    void init_(snakehead::Int base)
+    {
+        this->base = base;
+    }
 
     // L13: def apply(self, x: int) -> int:
     snakehead::Int apply(snakehead::Int x) { return base + x * SCALE; }
@@ -61,7 +65,7 @@ export namespace visibility {
 snakehead::Int compute(snakehead::Int x)
 {
     snakehead::stack<Helper_> _helper_obj;
-    return _helper_obj.make(_shifted(x))->apply(x);
+    return snakehead::init(_helper_obj.make(), _shifted(x))->apply(x);
 }
 
 // L25: def main() -> None:

@@ -26,7 +26,7 @@ type menv = { globals : (string, global) Hashtbl.t }
 let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; tparams = []; targs = []; origin = None;
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; maybe_unset = []; tparams = []; targs = []; origin = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
     ordered = false; hashed = false;
     ckind = CKPlain; dslots = false }

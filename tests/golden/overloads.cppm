@@ -56,7 +56,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
-    explicit Box(snakehead::str label) : label(label) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label)
+    {
+        this->label = snakehead::shaded(label);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Box(label=", snakehead::repr(label), ")"); }
@@ -89,7 +93,7 @@ Box* find(snakehead::str name, bool missing_ok = false)
     if (name == "" && missing_ok) {
         return nullptr;
     }
-    return snakehead::make<Box>(name.upper());
+    return snakehead::init(snakehead::make<Box>(), name.upper());
 }
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:

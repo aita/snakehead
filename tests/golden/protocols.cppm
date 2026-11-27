@@ -103,10 +103,15 @@ concept Named_protocol = requires(T x) { x->name; };
 struct Square : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name = "square";
+    snakehead::str name;
     double side;
 
-    explicit Square(double side) : side(side) {}
+    // L24: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        name = snakehead::shaded("square");
+        this->side = side;
+    }
 
     // L28: def area(self) -> float:
     virtual double area() { return side * side; }
@@ -137,7 +142,12 @@ struct Circle : snakehead::Object {
     snakehead::str name;
     double r;
 
-    Circle(snakehead::str name, double r) : name(name), r(r) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, double r)
+    {
+        this->name = snakehead::shaded(name);
+        this->r = r;
+    }
 
     // L40: def area(self) -> float:
     double area() { return 3.0 * r * r; }
@@ -164,8 +174,6 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 struct Ring : Square {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-
-    using Square::Square;
 
     // L48: def area(self) -> float:
     double area() override { return 1.0; }
@@ -202,7 +210,13 @@ const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::
 struct Fragile : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name = "fragile";
+    snakehead::str name;
+
+    // L57: def __init__(self) -> None:
+    void init_()
+    {
+        name = snakehead::shaded("fragile");
+    }
 
     // L60: def area(self) -> float:
     double area()
@@ -234,7 +248,12 @@ struct Scene : snakehead::Object {
     snakehead::member<Shape> main;
     snakehead::list<Shape*> all;
 
-    explicit Scene(Shape* main) : main(main), all(snakehead::list<Shape*>{main}) {}
+    // L68: def __init__(self, main: Shape) -> None:
+    void init_(Shape* main)
+    {
+        this->main = main;
+        all = snakehead::shaded(snakehead::list<Shape*>{main});
+    }
 
     // L72: def add(self, s: Shape) -> None:
     void add(Shape* s)
@@ -317,8 +336,8 @@ void main()
 {
     snakehead::stack<Scene> scene_obj;
     snakehead::stack<Fragile> fragile_obj;
-    Square* sq = snakehead::make<Square>(2.0);
-    Circle* c = snakehead::make<Circle>("circle", 1.0);
+    Square* sq = snakehead::init(snakehead::make<Square>(), 2.0);
+    Circle* c = snakehead::init(snakehead::make<Circle>(), "circle", 1.0);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
     snakehead::str describe_1 = describe<Square*>(sq);
     if (snakehead::raised())
@@ -327,9 +346,9 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(describe_1, describe_2, label<Square*>(sq), label<Circle*>(c));
-    Scene* scene = scene_obj.make(snakehead::make<Shape_of<Square*>>(sq));
+    Scene* scene = snakehead::init(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
     scene->add(snakehead::make<Shape_of<Circle*>>(c));
-    scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::make<Ring>(5.0)));
+    scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::init(snakehead::make<Ring>(), 5.0)));
     // L111: print(total(scene.all), describe(scene.main))
     double total_1 = total(scene->all);
     if (snakehead::raised())
@@ -355,11 +374,11 @@ void main()
         return;
     snakehead::print(label_1, describe_4);
     // L116: print(safe_area(Fragile()), safe_area(sq))
-    double safe_area_1 = safe_area<Fragile*>(fragile_obj.make());
+    double safe_area_1 = safe_area<Fragile*>(snakehead::init(fragile_obj.make()));
     double safe_area_2 = safe_area<Square*>(sq);
     snakehead::print(safe_area_1, safe_area_2);
-    snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(snakehead::make<Square>(1.0)),
-                               snakehead::make<Shape_of<Fragile*>>(snakehead::make<Fragile>())};
+    snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 1.0)),
+                               snakehead::make<Shape_of<Fragile*>>(snakehead::init(snakehead::make<Fragile>()))};
     // L118: print(safe_area(shapes[1]), len(shapes))
     double safe_area_3 = safe_area<Shape*>(shapes[1]);
     snakehead::print(safe_area_3, snakehead::len(shapes));

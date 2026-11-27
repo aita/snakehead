@@ -34,7 +34,7 @@ struct Payload : snakehead::Object {
     snakehead::str label;
 
     // L18: def __init__(self, seed: int) -> None:
-    explicit Payload(snakehead::Int seed)
+    void init_(snakehead::Int seed)
     {
         snakehead::list<snakehead::Int> _comp_19_22;
         for (std::int64_t k_19_22 = 0; k_19_22 < 8; k_19_22++) {
@@ -65,11 +65,13 @@ struct Item : tree::TreeNode {
     snakehead::list<snakehead::str> tags;
     snakehead::member<Payload> payload;
 
-    Item(snakehead::str name, snakehead::Int seed)
-        : name(name),
-          tags(snakehead::list<snakehead::str>{snakehead::format("t", seed % 5), snakehead::format("u", seed % 3)}),
-          payload(snakehead::make<Payload>(seed))
+    // L24: def __init__(self, name: str, seed: int) -> None:
+    void init_(snakehead::str name, snakehead::Int seed)
     {
+        this->name = snakehead::shaded(name);
+        tags = snakehead::shaded(snakehead::list<snakehead::str>{snakehead::format("t", seed % 5),
+                                                     snakehead::format("u", seed % 3)});
+        payload = snakehead::init(snakehead::make<Payload>(), seed);
     }
 
     // L30: def weight(self) -> float:
@@ -109,6 +111,9 @@ struct Marker : tree::TreeNode {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
+    // L40: def __init__(self) -> None:
+    void init_() {}
+
     // L43: def weight(self) -> float:
     double weight() override { return 0.0; }
 
@@ -136,8 +141,15 @@ const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descri
 struct Log : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int count = 0;
-    double weight = 0.0;
+    snakehead::Int count;
+    double weight;
+
+    // L51: def __init__(self) -> None:
+    void init_()
+    {
+        count = 0;
+        weight = 0.0;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -189,7 +201,7 @@ struct on_linked_closure_67_4 {
 void install()
 {
     snakehead::host_call(tree::on_link, snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)>(check_link));
-    Log* log = snakehead::make<Log>();
+    Log* log = snakehead::init(snakehead::make<Log>());
     snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_67_4{log};
     snakehead::host_call(tree::on_link, on_linked);
 }
@@ -214,10 +226,10 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
 // L91: def build(count: int) -> TreeNode:
 tree::TreeNode* build(snakehead::Int count)
 {
-    Item* root = snakehead::make<Item>("root", 0);
+    Item* root = snakehead::init(snakehead::make<Item>(), "root", 0);
     snakehead::list<tree::TreeNode*> made{root};
     for (std::int64_t i = 1; i < count; i++) {
-        Item* it = snakehead::make<Item>(snakehead::format("n", i), i);
+        Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
         snakehead::host_call_allocating(tree::link, made[snakehead::Int(i) * 7 % snakehead::len(made)], it);
         made.append(it);
     }
@@ -258,7 +270,7 @@ void step(tree::TreeNode* root, snakehead::Int i)
     }
     snakehead::list<tree::TreeNode*> fresh;
     for (std::int64_t k = 0; k < 2 + i % 3; k++) {
-        fresh.append(snakehead::make<Item>(snakehead::format("s", i, ".", k), i * 3 + k));
+        fresh.append(snakehead::init(snakehead::make<Item>(), snakehead::format("s", i, ".", k), i * 3 + k));
     }
     snakehead::host_call_allocating(tree::adopt_all, pick(root, i * 3 + 1), fresh);
     snakehead::list<snakehead::str> junk;
@@ -307,7 +319,7 @@ void report(tree::TreeNode* root)
 // hasattr()), through their descriptors, as the host's snakehead::as<T> narrows them.
 void downcasts(tree::TreeNode* root)
 {
-    Marker* m = snakehead::make<Marker>();
+    Marker* m = snakehead::init(snakehead::make<Marker>());
     snakehead::host_call_allocating(tree::link, root, m);
     snakehead::Int items = 0;
     snakehead::Int names = 0;

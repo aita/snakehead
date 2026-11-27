@@ -97,11 +97,12 @@ struct Item : snakehead::Object {
     Kind kind;
     double weight;
 
-    Item(snakehead::str name, Kind kind = Kind::TOOL, double weight = 1.0)
-        : name(name),
-          kind(kind),
-          weight(weight)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, Kind kind = Kind::TOOL, double weight = 1.0)
     {
+        this->name = snakehead::shaded(name);
+        this->kind = kind;
+        this->weight = weight;
     }
 
     // (the __repr__ @dataclass generates)
@@ -145,18 +146,19 @@ struct Inventory : snakehead::Object {
     snakehead::list<snakehead::str> log;
     snakehead::Int version;
 
-    Inventory(snakehead::str owner, snakehead::list<Item*> items, snakehead::set<snakehead::str> tags,
-              snakehead::dict<snakehead::str, snakehead::Int> counts, snakehead::list<Item*> starters,
-              snakehead::list<snakehead::Int> slots)
-        : owner(owner),
-          items(items),
-          tags(tags),
-          counts(counts),
-          starters(starters),
-          slots(slots),
-          log(snakehead::list<snakehead::str>()),
-          version(1)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str owner, snakehead::list<Item*> items, snakehead::set<snakehead::str> tags,
+               snakehead::dict<snakehead::str, snakehead::Int> counts, snakehead::list<Item*> starters,
+               snakehead::list<snakehead::Int> slots)
     {
+        this->owner = snakehead::shaded(owner);
+        this->items = snakehead::shaded(items);
+        this->tags = snakehead::shaded(tags);
+        this->counts = snakehead::shaded(counts);
+        this->starters = snakehead::shaded(starters);
+        this->slots = snakehead::shaded(slots);
+        this->log = snakehead::shaded(snakehead::list<snakehead::str>());
+        this->version = 1;
     }
 
     // (the __repr__ @dataclass generates)
@@ -215,11 +217,12 @@ struct Options : snakehead::Object {
     snakehead::Int height;
     snakehead::str title;
 
-    Options(snakehead::Int width, snakehead::Int height, snakehead::str title)
-        : width(width),
-          height(height),
-          title(title)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int width, snakehead::Int height, snakehead::str title)
     {
+        this->width = width;
+        this->height = height;
+        this->title = snakehead::shaded(title);
     }
 
     // (the __repr__ @dataclass generates)
@@ -253,12 +256,13 @@ struct Window : snakehead::Object {
     snakehead::Int y;
     bool visible;
 
-    Window(snakehead::str name, snakehead::Int x = 0, snakehead::Int y = 0, bool visible = true)
-        : name(name),
-          x(x),
-          y(y),
-          visible(visible)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int x = 0, snakehead::Int y = 0, bool visible = true)
     {
+        this->name = snakehead::shaded(name);
+        this->x = x;
+        this->y = y;
+        this->visible = visible;
     }
 
     // (the __repr__ @dataclass generates)
@@ -291,12 +295,13 @@ struct Account : snakehead::Object {
     snakehead::Int cents;
     snakehead::str secret;
 
-    Account(snakehead::str owner, snakehead::Int cents, snakehead::str secret = "", double rate = 0.0,
-            snakehead::Int bonus = 0)
-        : owner(owner),
-          cents(cents),
-          secret(secret)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str owner, snakehead::Int cents, snakehead::str secret = "", double rate = 0.0,
+               snakehead::Int bonus = 0)
     {
+        this->owner = snakehead::shaded(owner);
+        this->cents = cents;
+        this->secret = snakehead::shaded(secret);
         post_init_(rate, bonus);
     }
 
@@ -342,7 +347,13 @@ struct Size : snakehead::Object {
     snakehead::Int h;
     snakehead::str unit;
 
-    Size(snakehead::Int w, snakehead::Int h, snakehead::str unit = "px") : w(w), h(h), unit(unit) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int w, snakehead::Int h, snakehead::str unit = "px")
+    {
+        this->w = w;
+        this->h = h;
+        this->unit = snakehead::shaded(unit);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -402,7 +413,13 @@ struct Rgb : snakehead::Object {
     snakehead::Int g;
     snakehead::Int b;
 
-    Rgb(snakehead::Int r, snakehead::Int g, snakehead::Int b) : r(r), g(g), b(b) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int r, snakehead::Int g, snakehead::Int b)
+    {
+        this->r = r;
+        this->g = g;
+        this->b = b;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Rgb(r=", r, ", g=", g, ", b=", b, ")"); }
@@ -440,8 +457,8 @@ const snakehead::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
 snakehead::list<Item*> starter_items()
 {
     snakehead::print("starter_items runs");
-    return snakehead::list<Item*>{snakehead::make<Item>("knife", Kind::TOOL, 1.0),
-                              snakehead::make<Item>("bread", Kind::FOOD, 0.5)};
+    return snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "knife", Kind::TOOL, 1.0),
+                              snakehead::init(snakehead::make<Item>(), "bread", Kind::FOOD, 0.5)};
 }
 
 // L109: def main() -> None:
@@ -464,13 +481,13 @@ void main()
     snakehead::stack<Size> size_obj_2;
     snakehead::stack<Account> account_obj_4;
     snakehead::stack<Rgb> rgb_obj;
-    Inventory* a = inventory_obj.make("ann", snakehead::list<Item*>(), snakehead::set<snakehead::str>(),
-                                      snakehead::dict<snakehead::str, snakehead::Int>(), starter_items(),
-                                      snakehead::list<snakehead::Int>{0, 0, 0});
-    Inventory* b = inventory_obj_1.make("bob", snakehead::list<Item*>(), snakehead::set<snakehead::str>(),
-                                        snakehead::dict<snakehead::str, snakehead::Int>(), starter_items(),
-                                        snakehead::list<snakehead::Int>{0, 0, 0});
-    a->add(snakehead::make<Item>("rope", Kind::TOOL, 1.0));
+    Inventory* a = snakehead::init(inventory_obj.make(), "ann", snakehead::list<Item*>(),
+                               snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str, snakehead::Int>(),
+                               starter_items(), snakehead::list<snakehead::Int>{0, 0, 0});
+    Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", snakehead::list<Item*>(),
+                               snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str, snakehead::Int>(),
+                               starter_items(), snakehead::list<snakehead::Int>{0, 0, 0});
+    a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     a->items[0]->weight = 2.5;
     a->slots.store(0) = 5;
     a->tags.add("red");
@@ -478,35 +495,35 @@ void main()
     snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),
                  a->counts, b->counts);
     for (snakehead::str name : snakehead::list<snakehead::str>{"axe", "saw", "pin"}) {
-        a->add(snakehead::make<Item>(name, Kind::TOOL, 1.0));
+        a->add(snakehead::init(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
     }
     snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);
     snakehead::print(a);
-    snakehead::print(a->eq_(inventory_obj_2.make("ann", a->items, a->tags, snakehead::dict<snakehead::str,
-                                             snakehead::Int>(), a->starters,
-                                             snakehead::list<snakehead::Int>{0, 0, 0})));
-    Inventory* c = inventory_obj_3.make("cy",
-                                        snakehead::list<Item*>{snakehead::make<Item>("cup", Kind::FOOD, 1.0)},
-                                        snakehead::set<snakehead::str>{"blue"}, snakehead::dict<snakehead::str,
-                                        snakehead::Int>{{"x", 1}}, starter_items(),
-                                        snakehead::list<snakehead::Int>{0, 0, 0});
+    snakehead::print(a->eq_(snakehead::init(inventory_obj_2.make(), "ann", a->items, a->tags,
+                                    snakehead::dict<snakehead::str, snakehead::Int>(), a->starters,
+                                    snakehead::list<snakehead::Int>{0, 0, 0})));
+    Inventory* c = snakehead::init(inventory_obj_3.make(), "cy",
+                               snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "cup", Kind::FOOD, 1.0)},
+                               snakehead::set<snakehead::str>{"blue"}, snakehead::dict<snakehead::str,
+                               snakehead::Int>{{"x", 1}}, starter_items(),
+                               snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
                  c->slots);
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
-    Options* o = options_obj.make(80, 24, "main");
-    snakehead::print(o, options_obj_1.make(5, 10, "t"));
-    Window* w = window_obj.make("w", 3, 0, false);
-    snakehead::print(w, window_obj_1.make("v", 0, 7, true));
-    Account* acc = account_obj.make("ann", 1000, "pw", 0.5, 7);
+    Options* o = snakehead::init(options_obj.make(), 80, 24, "main");
+    snakehead::print(o, snakehead::init(options_obj_1.make(), 5, 10, "t"));
+    Window* w = snakehead::init(window_obj.make(), "w", 3, 0, false);
+    snakehead::print(w, snakehead::init(window_obj_1.make(), "v", 0, 7, true));
+    Account* acc = snakehead::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
     snakehead::print(acc, acc->cents);
-    snakehead::print(account_obj_1.make("bob", 200, "", 0.0, 0),
-                 account_obj_2.make("bob", 200, "", 0.0, 1));
-    snakehead::print(acc->eq_(account_obj_3.make("ann", 1507, "other", 0.0, 0)));
-    Size* s = size_obj.make(3, 4, "px");
+    snakehead::print(snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0),
+                 snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1));
+    snakehead::print(acc->eq_(snakehead::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0)));
+    Size* s = snakehead::init(size_obj.make(), 3, 4, "px");
     snakehead::print(s->scaled(), Size::SCALE, s);
-    Size* t = size_obj_1.make(s->w, 10, s->unit);
-    snakehead::print(t, s, size_obj_2.make(1, t->h, "em"));
-    Account* acc2 = account_obj_4.make(acc->owner, 5, acc->secret, 0.0, 2);
+    Size* t = snakehead::init(size_obj_1.make(), s->w, 10, s->unit);
+    snakehead::print(t, s, snakehead::init(size_obj_2.make(), 1, t->h, "em"));
+    Account* acc2 = snakehead::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
     snakehead::print(acc2, acc2->secret);
     Point p{1, 2, 9};
     Point q{p.x, 5, p.label};
@@ -520,7 +537,7 @@ void main()
                  std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{s->w, s->h, s->unit},
                  std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
                  bool>{w->name, w->x, w->y, w->visible});
-    Rgb* rgb = rgb_obj.make(10, 20, 30);
+    Rgb* rgb = snakehead::init(rgb_obj.make(), 10, 20, 30);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r},
                                                                                 {"g", rgb->g},
                                                                                 {"b", rgb->b}};

@@ -32,7 +32,11 @@ struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Stop(snakehead::Int code) : code(code) {}
+    // L11: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -53,7 +57,7 @@ struct Tree : snakehead::Object {
     snakehead::Int value;
     snakehead::list<Tree*> kids;
 
-    Tree(snakehead::Int value, snakehead::list<Tree*> kids) : value(value), kids(kids) {}
+    void init_(snakehead::Int value, snakehead::list<Tree*> kids);
 
     snakehead::Iterator<snakehead::Int>* walk();
 
@@ -1230,6 +1234,13 @@ const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr
                                                    snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<Square_corners>};
 
+// L103: def __init__(self, value: int, kids: list["Tree"]) -> None:
+void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
+{
+    this->value = value;
+    this->kids = snakehead::shaded(kids);
+}
+
 // L107: def walk(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Tree::walk()
 {
@@ -1327,7 +1338,7 @@ void main()
         return;
     snakehead::print(tmp_7);
     // L166: print(gd.throw(Stop(7)))
-    snakehead::str tmp_8 = snakehead::throw_into(gd, snakehead::make<Stop>(7));
+    snakehead::str tmp_8 = snakehead::throw_into(gd, snakehead::init(snakehead::make<Stop>(), 7));
     if (snakehead::raised())
         return;
     snakehead::print(tmp_8);
@@ -1341,7 +1352,7 @@ void main()
         [&] {
             // L170: guarded().throw(Stop(1))
             snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* guarded_1 = snakehead::make<guarded>();
-            snakehead::throw_into(guarded_1, snakehead::make<Stop>(1));
+            snakehead::throw_into(guarded_1, snakehead::init(snakehead::make<Stop>(), 1));
             if (snakehead::raised())
                 return;
         },
@@ -1370,7 +1381,7 @@ void main()
         return;
     snakehead::try_(
         [&] {
-            snakehead::throw_into(done, snakehead::make<Stop>(2));
+            snakehead::throw_into(done, snakehead::init(snakehead::make<Stop>(), 2));
             if (snakehead::raised())
                 return;
         },
@@ -1414,7 +1425,7 @@ void main()
         return;
     snakehead::print(tmp_14);
     // L196: print(o.throw(Stop(2)))
-    snakehead::Int tmp_15 = snakehead::throw_into(o, snakehead::make<Stop>(2));
+    snakehead::Int tmp_15 = snakehead::throw_into(o, snakehead::init(snakehead::make<Stop>(), 2));
     if (snakehead::raised())
         return;
     snakehead::print(tmp_15);
@@ -1447,8 +1458,8 @@ void main()
     while (leaves_1->next(leaf)) {
         snakehead::print("leaves", leaf);
     }
-    Tree* t = snakehead::make<Tree>(1,
-                                snakehead::list<Tree*>{snakehead::make<Tree>(2, snakehead::list<Tree*>{snakehead::make<Tree>(3, snakehead::list<Tree*>())}), snakehead::make<Tree>(4, snakehead::list<Tree*>())});
+    Tree* t = snakehead::init(snakehead::make<Tree>(), 1,
+                          snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>())}), snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>())});
     Tree_walk* Tree_walk_1 = snakehead::make<Tree_walk>(t);
     while (Tree_walk_1->next(v)) {
         snakehead::print("walk", v);

@@ -16,4 +16,4 @@ def guarded(stocks: list[Stock]) -> Iterator[int]: generator; realtime; escapes 
 def pick[T](xs: list[T], i: int) -> T: may fault; realtime
 def clamp(n: int) -> int: realtime; escapes n
 def Kind_label(self: Kind) -> str: not realtime; escapes self
-cpp-interface fb211e6a85ca000549e2c65c71f6eeac
+cpp-interface f6115d0e62f8022cd4cca50ead6b501d

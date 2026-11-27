@@ -26,7 +26,12 @@ struct Event : snakehead::Object {
     snakehead::str kind;
     snakehead::Any payload;
 
-    Event(snakehead::str kind, snakehead::Any payload = snakehead::Any()) : kind(kind), payload(payload) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str kind, snakehead::Any payload = snakehead::Any())
+    {
+        this->kind = snakehead::shaded(kind);
+        this->payload = snakehead::shaded(payload);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -47,7 +52,12 @@ struct Node : snakehead::Object {
     snakehead::str label;
     snakehead::Any data;
 
-    explicit Node(snakehead::str label) : label(label), data(snakehead::Any()) {}
+    // L18: def __init__(self, label: str) -> None:
+    void init_(snakehead::str label)
+    {
+        this->label = snakehead::shaded(label);
+        data = snakehead::shaded(snakehead::Any());
+    }
 
     // L22: def take(self, v: Any) -> None:
     void take(snakehead::Any v)
@@ -83,7 +93,11 @@ struct Holder : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     T v;
 
-    explicit Holder(T v) : v(v) {}
+    // L62: def __init__(self, v: T) -> None:
+    void init_(T v)
+    {
+        this->v = snakehead::shaded(v);
+    }
 
     // L65: def get(self) -> T:
     T get() { return v; }
@@ -250,17 +264,17 @@ void main()
     snakehead::stack<Event> event_obj_1;
     snakehead::stack<Node> node_obj;
     snakehead::stack<Holder<snakehead::Any>> holder_obj;
-    Event* e = event_obj.make("click", snakehead::box(snakehead::Int(3)));
+    Event* e = snakehead::init(event_obj.make(), "click", snakehead::box(snakehead::Int(3)));
     snakehead::print(e->kind, kind_of(e->payload),
-                 kind_of(event_obj_1.make("none", snakehead::Any())->payload));
+                 kind_of(snakehead::init(event_obj_1.make(), "none", snakehead::Any())->payload));
     if (snakehead::any_is_int(e->payload)) {
         snakehead::print("payload", snakehead::unbox_int(e->payload) * 7);
     }
-    Node* n = node_obj.make("root");
+    Node* n = snakehead::init(node_obj.make(), "root");
     snakehead::print(n->data_or(-1));
     n->take(snakehead::box(snakehead::Int(41)));
     snakehead::print(n->data_or(-1));
-    n->take(snakehead::box(snakehead::make<Node>("child")));
+    n->take(snakehead::box(snakehead::init(snakehead::make<Node>(), "child")));
     if (snakehead::any_is_object<Node>(n->data)) {
         snakehead::print("child", snakehead::unbox_object<Node>(n->data)->label);
     }
@@ -291,7 +305,7 @@ void main()
     if (snakehead::any_is_int(k)) {
         snakehead::print("kept", snakehead::unbox_int(k));
     }
-    Holder<snakehead::Any>* h = holder_obj.make(snakehead::box(snakehead::str("held")));
+    Holder<snakehead::Any>* h = snakehead::init(holder_obj.make(), snakehead::box(snakehead::str("held")));
     snakehead::Any held = h->get();
     if (snakehead::any_is_str(held)) {
         snakehead::print(snakehead::unbox_str(held));

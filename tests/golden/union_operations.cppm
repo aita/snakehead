@@ -127,11 +127,12 @@ struct Tagged : snakehead::Object {
     std::variant<snakehead::Int, snakehead::str, std::monostate> tag;
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> items;
 
-    Tagged(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
-           snakehead::list<std::variant<snakehead::Int, snakehead::str>> items)
-        : tag(tag),
-          items(items)
+    // (the __init__ @dataclass generates)
+    void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
+               snakehead::list<std::variant<snakehead::Int, snakehead::str>> items)
     {
+        this->tag = snakehead::shaded(tag);
+        this->items = snakehead::shaded(items);
     }
 
     // (the __eq__ @dataclass generates)
@@ -159,7 +160,12 @@ struct Node : snakehead::Object {
     snakehead::str name;
     snakehead::member<Node> next;
 
-    Node(snakehead::str name, Node* next) : name(name), next(next) {}
+    // L20: def __init__(self, name: str, next: "Node | None") -> None:
+    void init_(snakehead::str name, Node* next)
+    {
+        this->name = snakehead::shaded(name);
+        this->next = next;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -179,12 +185,14 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::Int, std::monostate> count;
     std::variant<snakehead::Int, snakehead::str> label;
-    snakehead::member<Node> head = nullptr;
+    snakehead::member<Node> head;
 
-    Counter()
-        : count(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-          label(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0})
+    // L26: def __init__(self) -> None:
+    void init_()
     {
+        count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+        label = snakehead::shaded(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+        head = nullptr;
     }
 
     // L31: def bump(self) -> None:
@@ -301,7 +309,7 @@ void main()
     snakehead::print(flag == std::variant<bool, snakehead::str>{std::in_place_index<0>, true},
                  flag == std::variant<bool, snakehead::str>{std::in_place_index<1>, "True"},
                  flag != std::variant<bool, snakehead::str>{std::in_place_index<1>, "x"});
-    Counter* c = snakehead::make<Counter>();
+    Counter* c = snakehead::init(snakehead::make<Counter>());
     c->bump();
     c->bump();
     snakehead::print(union_text_(c->count));
@@ -311,20 +319,20 @@ void main()
     c->relabel();
     c->relabel();
     snakehead::print(snakehead::narrowed_member<1>(c->label));
-    c->head = snakehead::make<Node>("a", snakehead::make<Node>("b", nullptr));
+    c->head = snakehead::init(snakehead::make<Node>(), "a", snakehead::init(snakehead::make<Node>(), "b", nullptr));
     // L84: print(c.drop_first(), c.drop_first(), c.drop_first())
     snakehead::str drop_first_1 = c->drop_first();
     snakehead::str drop_first_2 = c->drop_first();
     snakehead::str drop_first_3 = c->drop_first();
     snakehead::print(drop_first_1, drop_first_2, drop_first_3);
-    Tagged* a = snakehead::make<Tagged>(std::variant<snakehead::Int, snakehead::str,
-                                    std::monostate>{std::in_place_index<0>, 1},
-                                    snakehead::list<std::variant<snakehead::Int,
-                                    snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}});
-    snakehead::print(a->eq_(snakehead::make<Tagged>(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                 a->eq_(snakehead::make<Tagged>(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "1"}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                 a->eq_(snakehead::make<Tagged>(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                 !a->eq_(snakehead::make<Tagged>(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>())));
+    Tagged* a = snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str,
+                            std::monostate>{std::in_place_index<0>, 1},
+                            snakehead::list<std::variant<snakehead::Int,
+                            snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}});
+    snakehead::print(a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                 a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "1"}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                 a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                 !a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>())));
 }
 
 }  // namespace union_operations

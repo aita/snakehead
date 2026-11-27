@@ -22,7 +22,13 @@ export namespace order {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n = 0;
+    snakehead::Int n;
+
+    // L13: def __init__(self) -> None:
+    void init_()
+    {
+        n = 0;
+    }
 
     // L16: def bump(self, by: int) -> int:
     snakehead::Int bump(snakehead::Int by)
@@ -98,7 +104,7 @@ void main()
     snakehead::Int trace_2 = trace("f", 6);
     snakehead::Int trace_3 = trace("g", 7);
     snakehead::print(trace_1 - trace_2 * trace_3);
-    Counter* c = counter_obj.make();
+    Counter* c = snakehead::init(counter_obj.make());
     // L45: c.n += c.bump(5)
     snakehead::Int old_1 = c->n;
     c->n = old_1 + c->bump(5);

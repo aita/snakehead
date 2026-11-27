@@ -1,28 +1,30 @@
 snakehead-sourcemap 1
 file order.cppm order.py
 22 12 class Counter:
-28 16 def bump(self, by: int) -> int:
-30 17 self.n += by
-31 18 return self.n
-47 21 class Empty(Exception):
-61 25 def trace(label: str, v: int) -> int:
-63 26 print("eval", label)
-64 27 return v
-68 30 def pair(first: int, second: int) -> int:
-70 31 return first * 10 + second
-74 34 def must(v: int) -> int:
-76 35 if v == 0:
-78 36 raise Empty()
-81 37 return v
-85 40 def main() -> None:
-89 41 print(pair(trace("a", 1), trace("b", 2)))
-93 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
-97 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-101 44 c = Counter()
-103 45 c.n += c.bump(5)
-105 46 print("counter", c.n)
-107 47 print(0 < c.bump(1) < 20, c.n)
-109 48 try:
-112 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-120 50 print("ok", ok)
-123 52 print("empty")
+28 13 def __init__(self) -> None:
+30 14 self.n = 0
+34 16 def bump(self, by: int) -> int:
+36 17 self.n += by
+37 18 return self.n
+53 21 class Empty(Exception):
+67 25 def trace(label: str, v: int) -> int:
+69 26 print("eval", label)
+70 27 return v
+74 30 def pair(first: int, second: int) -> int:
+76 31 return first * 10 + second
+80 34 def must(v: int) -> int:
+82 35 if v == 0:
+84 36 raise Empty()
+87 37 return v
+91 40 def main() -> None:
+95 41 print(pair(trace("a", 1), trace("b", 2)))
+99 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
+103 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
+107 44 c = Counter()
+109 45 c.n += c.bump(5)
+111 46 print("counter", c.n)
+113 47 print(0 < c.bump(1) < 20, c.n)
+115 48 try:
+118 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+126 50 print("ok", ok)
+129 52 print("empty")

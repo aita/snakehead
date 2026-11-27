@@ -104,7 +104,11 @@ struct Later : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
 
-    explicit Later(snakehead::Int v) : v(v) {}
+    // L28: def __init__(self, v: int) -> None:
+    void init_(snakehead::Int v)
+    {
+        this->v = v;
+    }
 
     // L31: def twice(self) -> int:
     snakehead::Int twice() { return v * 2; }
@@ -125,7 +129,13 @@ const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type,
 struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth = 0;
+    snakehead::Int depth;
+
+    // L109: def __init__(self) -> None:
+    void init_()
+    {
+        depth = 0;
+    }
 
     // L112: def __enter__(self) -> None:
     void enter_()
@@ -158,7 +168,12 @@ struct Link : snakehead::Object {
     snakehead::Int n;
     snakehead::member<Link> prev;
 
-    Link(snakehead::Int n, Link* prev) : n(n), prev(prev) {}
+    // L125: def __init__(self, n: int, prev: "Link | None") -> None:
+    void init_(snakehead::Int n, Link* prev)
+    {
+        this->n = n;
+        this->prev = prev;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -178,7 +193,11 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
-    explicit Bag(snakehead::Int n) : n(n) {}
+    // L174: def __init__(self, n: int) -> None:
+    void init_(snakehead::Int n)
+    {
+        this->n = n;
+    }
 
     // L177: def items(self) -> list[int]:
     snakehead::list<snakehead::Int> items() { return snakehead::list<snakehead::Int>{n, n + 1}; }
@@ -235,13 +254,13 @@ struct Relay : snakehead::Object {
     snakehead::Int z;
 
     // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
-    Relay(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
+    void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
     {
         this->cb = snakehead::shaded(cb);
-        // L216: self.y = cb(i32(v))
+        // L215: self.y = cb(i32(v))
         std::int64_t value_1 = v.value();
         if (value_1 < (-2147483648) || value_1 > 2147483647) {
-            snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "i32", 216));
+            snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "i32", 215));
         }
         y = cb(snakehead::Int(static_cast<std::int64_t>(static_cast<std::int32_t>(value_1))));
         z = this->cb(snakehead::Int(3));
@@ -323,7 +342,7 @@ const snakehead::Descriptor generator_with_check::descriptor{"generator_with_che
 snakehead::Int uses_later()
 {
     snakehead::stack<Later> later_obj;
-    return later_obj.make(4)->twice();
+    return snakehead::init(later_obj.make(), 4)->twice();
 }
 
 // L35: def trace(label: str, v: int) -> int:
@@ -456,7 +475,7 @@ snakehead::str narrowed_branch(B* b)
 snakehead::Int field_or_local(Link* head, bool fresh)
 {
     snakehead::stack<Link> link_obj;
-    Link* other = link_obj.make(9, nullptr);
+    Link* other = snakehead::init(link_obj.make(), 9, nullptr);
     Link* pick = fresh ? other : static_cast<Link*>(head->prev);
     return pick != nullptr ? pick->n : snakehead::Int(-1);
 }
@@ -465,7 +484,7 @@ snakehead::Int field_or_local(Link* head, bool fresh)
 snakehead::Int with_plain()
 {
     snakehead::stack<Plain> plain_obj;
-    Plain* p = plain_obj.make();
+    Plain* p = snakehead::init(plain_obj.make());
     snakehead::Int inside;
     snakehead::with_(p, [&](void) {
         inside = p->depth;
@@ -494,7 +513,7 @@ void main()
     snakehead::str narrowed_branch_2 = narrowed_branch(nullptr);
     snakehead::Int with_plain_1 = with_plain();
     snakehead::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
-    Link* chain = link_obj.make(2, snakehead::make<Link>(1, nullptr));
+    Link* chain = snakehead::init(link_obj.make(), 2, snakehead::init(snakehead::make<Link>(), 1, nullptr));
     snakehead::print(field_or_local(chain, true), field_or_local(chain, false));
     snakehead::try_(
         [&] {
@@ -520,7 +539,7 @@ void main()
     snakehead::print(literal_choice(true), literal_choice(false));
     checked_once();
     snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
-    Relay* relay = relay_obj.make(lambda_closure_165_18{}, 4);
+    Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
     snakehead::print(relay->y, relay->z);
 }
 
@@ -596,7 +615,8 @@ void checked_once()
          snakehead::Int>{{apply_int(lambda_closure_190_27{}, 1), 2}}.items()) {
         total += k + v;
     }
-    for (snakehead::Int n : bag_obj.make(apply_int(lambda_closure_192_27{}, 1))->items()) {
+    for (snakehead::Int n : snakehead::init(bag_obj.make(),
+                                    apply_int(lambda_closure_192_27{}, 1))->items()) {
         total += n;
     }
     snakehead::Int a = 1;

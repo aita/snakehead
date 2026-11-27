@@ -35,7 +35,11 @@ struct Oops : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Oops(snakehead::Int code) : code(code) {}
+    // L19: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -55,7 +59,11 @@ struct Span : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Span(snakehead::str name) : name(name) {}
+    // L25: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L28: def __enter__(self) -> None:
     void enter_()
@@ -93,6 +101,8 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> ticks;
 
+    void init_();
+
     snakehead::Coroutine<snakehead::Int>* tick(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const
@@ -111,8 +121,15 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 struct Score : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int points = 0;
+    snakehead::Int points;
     snakehead::list<snakehead::str> log;
+
+    // L153: def __init__(self) -> None:
+    void init_()
+    {
+        points = 0;
+        log = snakehead::shaded(snakehead::list<snakehead::str>());
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -458,7 +475,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
             texts = awaited_2->returned;
             snakehead::print("walker loaded", texts, snakehead::host_call(mockcore::frame));
             // L72: with Span("walk"):
-            with_1 = snakehead::make<Span>("walk");
+            with_1 = snakehead::init(snakehead::make<Span>(), "walk");
             with_1->enter_();
         case 3:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
@@ -470,7 +487,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
                 state = -1;
                 return false;
             }
-            c = snakehead::make<Counter>();
+            c = snakehead::init(snakehead::make<Counter>());
             // L75: n = await c.tick(2)
             awaited_3 = snakehead::make<Counter_tick>(c, 2);
         case 4:;
@@ -546,7 +563,7 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
                 return false;
             }
             // L83: raise Oops(code)
-            snakehead::raise(snakehead::make<Oops>(code));
+            snakehead::raise(snakehead::init(snakehead::make<Oops>(), code));
             state = -1;
             return false;
         }
@@ -1604,6 +1621,12 @@ const snakehead::Descriptor meddler::descriptor{"meddler", nullptr, &meddler::gc
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<meddler>};
 
+// L37: def __init__(self) -> None:
+void Counter::init_()
+{
+    ticks = snakehead::shaded(snakehead::list<snakehead::Int>());
+}
+
 // L40: async def tick(self, n: int) -> int:
 snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 {
@@ -1629,7 +1652,7 @@ void setup()
     snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-quick", q));
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<spawner>());
-    Score* sc = snakehead::make<Score>();
+    Score* sc = snakehead::init(snakehead::make<Score>());
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<scorer>(sc));
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<meddler>(sc));
 }

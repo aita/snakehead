@@ -96,7 +96,12 @@ struct Job : snakehead::Object {
     snakehead::str name;
     snakehead::str mode;
 
-    Job(snakehead::str name, snakehead::str mode = "slow") : name(name), mode(mode) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::str mode = "slow")
+    {
+        this->name = snakehead::shaded(name);
+        this->mode = snakehead::shaded(mode);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -201,7 +206,7 @@ void main()
     }
     snakehead::print(warm(Color::RED), warm(Color::GREEN), flag(true));
     snakehead::print(first_word("b"), first_word("c"));
-    Job* j = snakehead::make<Job>("build", "slow");
+    Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
     snakehead::print(j);
     j->mode = snakehead::shaded("fast");
     snakehead::print(j->mode, speed(j->mode));

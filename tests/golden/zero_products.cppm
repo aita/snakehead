@@ -18,7 +18,11 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
-    explicit Counter(snakehead::Int n) : n(n) {}
+    // L6: def __init__(self, n: int) -> None:
+    void init_(snakehead::Int n)
+    {
+        this->n = n;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -48,7 +52,7 @@ void main()
     snakehead::stack<Counter> counter_obj;
     snakehead::list<snakehead::Int> xs{3, 4, 5};
     snakehead::Int n = 7;
-    Counter* c = counter_obj.make(9);
+    Counter* c = snakehead::init(counter_obj.make(), 9);
     snakehead::print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
     snakehead::print(snakehead::str("ab") * 0 == "", snakehead::len(snakehead::list<snakehead::Int>{1} * 0));
 }

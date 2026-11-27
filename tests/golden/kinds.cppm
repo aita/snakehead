@@ -23,7 +23,12 @@ struct Cat : ::creatures::Animal {
     static const snakehead::Descriptor descriptor;
     snakehead::Int lives;
 
-    Cat(snakehead::str name, snakehead::Int lives) : ::creatures::Animal(name), lives(lives) {}
+    // L14: def __init__(self, name: str, lives: int) -> None:
+    void init_(snakehead::str name, snakehead::Int lives)
+    {
+        ::creatures::Animal::init_(name);
+        this->lives = lives;
+    }
 
     // L18: def sound(self) -> str:
     snakehead::str sound() override { return "meow"; }
@@ -45,9 +50,14 @@ const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descrip
 struct Lion : Cat {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool mane = true;
+    bool mane;
 
-    explicit Lion(snakehead::str name) : Cat(name, 9) {}
+    // L23: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        Cat::init_(name, 9);
+        mane = true;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -69,10 +79,12 @@ struct Medal : ::creatures::Badge {
     static const snakehead::Descriptor descriptor;
     snakehead::str metal;
 
-    Medal(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold")
-        : ::creatures::Badge(label, level),
-          metal(metal)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold")
     {
+        this->label = snakehead::shaded(label);
+        this->level = level;
+        this->metal = snakehead::shaded(metal);
     }
 
     // (the __repr__ @dataclass generates)
@@ -148,12 +160,12 @@ void attributes(::creatures::Animal* a)
 void tags()
 {
     snakehead::stack<::creatures::Badge> badge_obj;
-    snakehead::list<::creatures::Tag*> all_tags{snakehead::make<::creatures::Tag>("a"),
-                                            snakehead::make<::creatures::Badge>("b", 2),
-                                            snakehead::make<Medal>("c", 3, "silver")};
+    snakehead::list<::creatures::Tag*> all_tags{snakehead::init(snakehead::make<::creatures::Tag>(), "a"),
+                                            snakehead::init(snakehead::make<::creatures::Badge>(), "b", 2),
+                                            snakehead::init(snakehead::make<Medal>(), "c", 3, "silver")};
     for (::creatures::Tag* t : all_tags) {
-        snakehead::print(t, snakehead::type_repr(snakehead::type_of(t)), t->eq_(badge_obj.make("b", 2)), true,
-                     ::creatures::Tag::KIND);
+        snakehead::print(t, snakehead::type_repr(snakehead::type_of(t)),
+                     t->eq_(snakehead::init(badge_obj.make(), "b", 2)), true, ::creatures::Tag::KIND);
         if (snakehead::is<Medal>(t)) {
             snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
         } else if (snakehead::is<::creatures::Badge>(t)) {
@@ -172,10 +184,11 @@ void tags()
 // L71: def main() -> None:
 void main()
 {
-    snakehead::list<::creatures::Animal*> zoo{snakehead::make<::creatures::Dog>("rex", 3),
-                                          snakehead::make<::creatures::Puppy>("bit"),
-                                          snakehead::make<Cat>("tom", 7), snakehead::make<Lion>("leo"),
-                                          snakehead::make<::creatures::Animal>("blob")};
+    snakehead::list<::creatures::Animal*> zoo{snakehead::init(snakehead::make<::creatures::Dog>(), "rex", 3),
+                                          snakehead::init(snakehead::make<::creatures::Puppy>(), "bit"),
+                                          snakehead::init(snakehead::make<Cat>(), "tom", 7),
+                                          snakehead::init(snakehead::make<Lion>(), "leo"),
+                                          snakehead::init(snakehead::make<::creatures::Animal>(), "blob")};
     for (::creatures::Animal* a : zoo) {
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
         snakehead::str describe_1 = describe(a);

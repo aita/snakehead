@@ -27,10 +27,11 @@ struct Circle : ::geometry::shapes::Shape {
     static const snakehead::Descriptor descriptor;
     double radius;
 
-    Circle(const ::geometry::vec::Vec& at, double radius)
-        : ::geometry::shapes::Shape("circle", at),
-          radius(radius)
+    // L21: def __init__(self, at: Vec, radius: float) -> None:
+    void init_(const ::geometry::vec::Vec& at, double radius)
     {
+        ::geometry::shapes::Shape::init_("circle", at);
+        this->radius = radius;
     }
 
     // L25: def area(self) -> float:

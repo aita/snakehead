@@ -20,10 +20,16 @@ struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth;
-    snakehead::member<Tree> left = nullptr;
-    snakehead::member<Tree> right = nullptr;
+    snakehead::member<Tree> left;
+    snakehead::member<Tree> right;
 
-    explicit Tree(snakehead::Int depth) : depth(depth) {}
+    // L6: def __init__(self, depth: int) -> None:
+    void init_(snakehead::Int depth)
+    {
+        this->depth = depth;
+        left = nullptr;
+        right = nullptr;
+    }
 
     // L11: def size(self) -> int:
     snakehead::Int size()
@@ -58,7 +64,7 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 Tree* build(snakehead::Int depth)
 {
     snakehead::recursion_guard depth_1;
-    Tree* t = snakehead::make<Tree>(depth);
+    Tree* t = snakehead::init(snakehead::make<Tree>(), depth);
     if (depth > 0) {
         t->left = build(depth - 1);
         t->right = build(depth - 1);

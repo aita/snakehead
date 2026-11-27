@@ -20,7 +20,11 @@ struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::str why;
 
-    explicit Stop(snakehead::str why) : why(why) {}
+    // L9: def __init__(self, why: str) -> None:
+    void init_(snakehead::str why)
+    {
+        this->why = snakehead::shaded(why);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -54,14 +58,18 @@ struct Gate : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int limit;
 
-    explicit Gate(snakehead::Int limit) : limit(limit) {}
+    // L55: def __init__(self, limit: int) -> None:
+    void init_(snakehead::Int limit)
+    {
+        this->limit = limit;
+    }
 
     // L58: def pass_(self, x: int) -> int:
     snakehead::Int pass_(snakehead::Int x)
     {
         if (x > limit) {
             // L60: raise Stop("over the limit")
-            snakehead::raise(snakehead::make<Stop>("over the limit"));
+            snakehead::raise(snakehead::init(snakehead::make<Stop>(), "over the limit"));
             return 0;
         }
         return x;
@@ -83,7 +91,7 @@ snakehead::Int check_positive(snakehead::Int x)
 {
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
-        snakehead::raise(snakehead::make<Stop>("not positive: " + snakehead::to_str(x)));
+        snakehead::raise(snakehead::init(snakehead::make<Stop>(), "not positive: " + snakehead::to_str(x)));
         return 0;
     }
     return x * 2;
@@ -146,7 +154,7 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
         }
     }
     // L51: raise Stop("none matched")
-    snakehead::raise(snakehead::make<Stop>("none matched"));
+    snakehead::raise(snakehead::init(snakehead::make<Stop>(), "none matched"));
     return {};
 }
 
@@ -157,7 +165,7 @@ struct capped_closure_72_4 {
     {
         if (x > limit) {
             // L74: raise Stop("too big")
-            snakehead::raise(snakehead::make<Stop>("too big"));
+            snakehead::raise(snakehead::init(snakehead::make<Stop>(), "too big"));
             return 0;
         }
         return x;
@@ -244,7 +252,7 @@ void main()
     snakehead::str run_1 = run(flaky);
     snakehead::str run_2 = run(flaky);
     snakehead::print(run_1, run_2, attempts->value);
-    Gate* g = snakehead::make<Gate>(5);
+    Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
     snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
     // L88: print(check(4), apply(g.pass_, 5))
     snakehead::Int result_1 = check(snakehead::Int(4));

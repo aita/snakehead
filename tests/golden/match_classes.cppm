@@ -25,7 +25,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -44,7 +48,12 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
     double r;
 
-    explicit Circle(double r) : Shape("circle"), r(r) {}
+    // L14: def __init__(self, r: float) -> None:
+    void init_(double r)
+    {
+        Shape::init_("circle");
+        this->r = r;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -67,7 +76,13 @@ struct Rect : Shape {
     double w;
     double h;
 
-    Rect(snakehead::str name, double w, double h) : Shape(name), w(w), h(h) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, double w, double h)
+    {
+        this->name = snakehead::shaded(name);
+        this->w = w;
+        this->h = h;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -87,7 +102,11 @@ struct Square : Rect {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    explicit Square(double side) : Rect("square", side, side) {}
+    // L26: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        Rect::init_("square", side, side);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -108,7 +127,12 @@ struct Pair : snakehead::Object {
     snakehead::Int left;
     snakehead::str right;
 
-    Pair(snakehead::Int left, snakehead::str right) : left(left), right(right) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int left, snakehead::str right)
+    {
+        this->left = left;
+        this->right = snakehead::shaded(right);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -244,11 +268,12 @@ snakehead::str describe(snakehead::Any x)
 void main()
 {
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-    Circle* circle_1 = snakehead::make<Circle>(1.0);
-    Rect* rect_1 = snakehead::make<Rect>("rect", 2.0, 3.0);
-    Square* square_1 = snakehead::make<Square>(4.0);
-    snakehead::list<Shape*> shapes{circle_1, rect_1, square_1, snakehead::make<Rect>("wide", 200.0, 1.0),
-                               snakehead::make<Shape>("blob")};
+    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
+    Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), "rect", 2.0, 3.0);
+    Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
+    snakehead::list<Shape*> shapes{circle_1, rect_1, square_1,
+                               snakehead::init(snakehead::make<Rect>(), "wide", 200.0, 1.0),
+                               snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
         snakehead::print(s->name, area(s));
     }
@@ -264,15 +289,17 @@ void main()
                                                           snakehead::box(snakehead::str("a"))});
     snakehead::Any tmp_9 = snakehead::box(snakehead::dict<snakehead::str,
                                   snakehead::Any>{{"k", snakehead::box(snakehead::Int(2))}});
-    snakehead::Any tmp_10 = snakehead::box(snakehead::make<Circle>(2.0));
-    snakehead::Any tmp_11 = snakehead::box(snakehead::make<Square>(1.0));
+    snakehead::Any tmp_10 = snakehead::box(snakehead::init(snakehead::make<Circle>(), 2.0));
+    snakehead::Any tmp_11 = snakehead::box(snakehead::init(snakehead::make<Square>(), 1.0));
     snakehead::list<snakehead::Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
-                                   tmp_10, tmp_11, snakehead::box(snakehead::make<Shape>("x"))};
+                                   tmp_10, tmp_11,
+                                   snakehead::box(snakehead::init(snakehead::make<Shape>(), "x"))};
     for (snakehead::Any v : values) {
         snakehead::print(describe(v));
     }
-    for (Pair* p : snakehead::list<Pair*>{snakehead::make<Pair>(0, "a"), snakehead::make<Pair>(9, "x"),
-                                      snakehead::make<Pair>(2, "x")}) {
+    for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),
+                                      snakehead::init(snakehead::make<Pair>(), 9, "x"),
+                                      snakehead::init(snakehead::make<Pair>(), 2, "x")}) {
         snakehead::print(pair_text(p));
     }
 }

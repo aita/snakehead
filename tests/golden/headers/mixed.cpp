@@ -38,16 +38,16 @@ snakehead::Int tick(snakehead::str label, snakehead::Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
-    return snakehead::make<Item>(n, weight, tag);
+    return snakehead::init(snakehead::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n)
 {
-    Node* head = snakehead::make<Node>(0);
+    Node* head = snakehead::init(snakehead::make<Node>(), 0);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::make<Node>(snakehead::Int(i) * i);
+        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * i);
         cur->next = nxt;
         cur = nxt;
     }
@@ -118,7 +118,7 @@ void main()
         if (snakehead::Int(i) % 4 == 1) {
             continue;
         }
-        items.append(snakehead::make<Item>(i, static_cast<double>(i) * SCALE, -1));
+        items.append(snakehead::init(snakehead::make<Item>(), i, static_cast<double>(i) * SCALE, -1));
         if (snakehead::len(items) > 6) {
             break;
         }

@@ -57,7 +57,11 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
     double side;
 
-    explicit Square(double side) : side(side) {}
+    // L22: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        this->side = side;
+    }
 
     // L25: def area(self) -> float:
     double area() override { return side * side; }
@@ -85,7 +89,11 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
     double r;
 
-    explicit Circle(double r) : r(r) {}
+    // (the __init__ @dataclass generates)
+    void init_(double r)
+    {
+        this->r = r;
+    }
 
     // L36: def area(self) -> float:
     double area() override { return 3.14159 * r * r; }
@@ -153,7 +161,8 @@ const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_
 void main()
 {
     snakehead::stack<Tag> tag_obj;
-    snakehead::list<Shape*> shapes{snakehead::make<Square>(2.0), snakehead::make<Circle>(1.0)};
+    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
+                               snakehead::init(snakehead::make<Circle>(), 1.0)};
     for (Shape* s : shapes) {
         snakehead::print(s->describe());
     }

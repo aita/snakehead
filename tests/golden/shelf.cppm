@@ -86,7 +86,7 @@ void main()
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
     snakehead::Int double_1 = ::tools::double_(4);
     snakehead::Int triple_1 = ::tools::triple(2);
-    snakehead::Int bump_1 = counter_obj.make(3)->bump();
+    snakehead::Int bump_1 = snakehead::init(counter_obj.make(), 3)->bump();
     snakehead::Int double_2 = ::tools::double_(5);
     snakehead::print(double_1, triple_1, bump_1, double_2);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))

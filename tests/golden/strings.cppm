@@ -24,7 +24,12 @@ struct Named : snakehead::Object {
     snakehead::str name;
     snakehead::Int size;
 
-    Named(snakehead::str name, snakehead::Int size) : name(name), size(size) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int size)
+    {
+        this->name = snakehead::shaded(name);
+        this->size = size;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -62,7 +67,8 @@ void main()
     snakehead::print(snakehead::to_str(snakehead::Int(42)), snakehead::to_str(2.5), snakehead::to_str(true),
                  snakehead::parse_float("1.25") * 2.0, snakehead::ord("A"), snakehead::chr(66),
                  snakehead::repr("it's"));
-    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ", named_obj.make("box", 3)));
+    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
+                               snakehead::init(named_obj.make(), "box", 3)));
     snakehead::str t = "";
     if (snakehead::len(t) == 0) {
         snakehead::print("empty");

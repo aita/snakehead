@@ -183,11 +183,12 @@ struct Tag : snakehead::Object {
     snakehead::str color;
     snakehead::Int uses;
 
-    Tag(snakehead::str name, snakehead::str color = "", snakehead::Int uses = 0)
-        : name(name),
-          color(color),
-          uses(uses)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::str color = "", snakehead::Int uses = 0)
     {
+        this->name = snakehead::shaded(name);
+        this->color = snakehead::shaded(color);
+        this->uses = uses;
     }
 
     // (the __repr__ @dataclass generates)
@@ -228,11 +229,12 @@ struct Version : snakehead::Object {
     snakehead::Int minor;
     snakehead::str label;
 
-    Version(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "")
-        : major(major),
-          minor(minor),
-          label(label)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "")
     {
+        this->major = major;
+        this->minor = minor;
+        this->label = snakehead::shaded(label);
     }
 
     // (the __eq__ @dataclass generates)
@@ -323,7 +325,12 @@ struct Release : snakehead::Object {
     snakehead::member<Version> version;
     double when;
 
-    Release(Version* version, double when) : version(version), when(when) {}
+    // (the __init__ @dataclass generates)
+    void init_(Version* version, double when)
+    {
+        this->version = version;
+        this->when = when;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Release* other) const
@@ -478,7 +485,11 @@ struct Handle : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
-    explicit Handle(snakehead::Int n) : n(n) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int n)
+    {
+        this->n = n;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -500,12 +511,13 @@ struct Group : snakehead::Object {
     std::variant<snakehead::Int, snakehead::str> owner;
     snakehead::member<Group> parent;
 
-    Group(snakehead::set<snakehead::str> members, std::variant<snakehead::Int, snakehead::str> owner,
-          Group* parent = nullptr)
-        : members(members),
-          owner(owner),
-          parent(parent)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::set<snakehead::str> members, std::variant<snakehead::Int, snakehead::str> owner,
+               Group* parent = nullptr)
     {
+        this->members = snakehead::shaded(members);
+        this->owner = snakehead::shaded(owner);
+        this->parent = parent;
     }
 
     // (the __eq__ @dataclass generates)
@@ -554,45 +566,52 @@ void main()
                                                                          1}};
     moves[Move{Cell{0, 0, 5}, Cell{0, 1, 0}}] += 1;
     snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
-    snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::make<Tag>("a", "red", 0),
-                                             snakehead::make<Tag>("a", "blue", 0),
-                                             snakehead::make<Tag>("b", "", 0)};
-    snakehead::print(snakehead::len(tags), tags.contains(tag_obj.make("a", "green", 0)),
-                 tags.contains(tag_obj_1.make("a", "red", 3)),
-                 !tags.contains(tag_obj_2.make("c", "", 0)));
+    snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init(snakehead::make<Tag>(), "a", "red", 0),
+                                             snakehead::init(snakehead::make<Tag>(), "a", "blue", 0),
+                                             snakehead::init(snakehead::make<Tag>(), "b", "", 0)};
+    snakehead::print(snakehead::len(tags), tags.contains(snakehead::init(tag_obj.make(), "a", "green", 0)),
+                 tags.contains(snakehead::init(tag_obj_1.make(), "a", "red", 3)),
+                 !tags.contains(snakehead::init(tag_obj_2.make(), "c", "", 0)));
     snakehead::dict<Tag*, snakehead::Int> by_tag;
-    for (Tag* t : snakehead::list<Tag*>{snakehead::make<Tag>("x", "", 0), snakehead::make<Tag>("y", "", 0),
-                                    snakehead::make<Tag>("x", "", 4)}) {
+    for (Tag* t : snakehead::list<Tag*>{snakehead::init(snakehead::make<Tag>(), "x", "", 0),
+                                    snakehead::init(snakehead::make<Tag>(), "y", "", 0),
+                                    snakehead::init(snakehead::make<Tag>(), "x", "", 4)}) {
         by_tag.set(t, by_tag.get(t, 0) + 1);
     }
     snakehead::print(by_tag);
-    Version* v1 = snakehead::make<Version>(1, 2, "beta");
-    Version* v2 = version_obj.make(1, 10, "");
+    Version* v1 = snakehead::init(snakehead::make<Version>(), 1, 2, "beta");
+    Version* v2 = snakehead::init(version_obj.make(), 1, 10, "");
     snakehead::print(v1->lt_(v2), v1->le_(v2), v1->gt_(v2), v1->ge_(v2),
-                 v1->eq_(version_obj_1.make(1, 2, "")), v1->le_(version_obj_2.make(1, 2, "")),
-                 v1->lt_(version_obj_3.make(1, 2, "")));
-    Release* r1 = release_obj.make(v1, 0.5);
-    Release* r2 = release_obj_1.make(snakehead::make<Version>(1, 2, "rc"), 0.25);
+                 v1->eq_(snakehead::init(version_obj_1.make(), 1, 2, "")),
+                 v1->le_(snakehead::init(version_obj_2.make(), 1, 2, "")),
+                 v1->lt_(snakehead::init(version_obj_3.make(), 1, 2, "")));
+    Release* r1 = snakehead::init(release_obj.make(), v1, 0.5);
+    Release* r2 = snakehead::init(release_obj_1.make(), snakehead::init(snakehead::make<Version>(), 1, 2, "rc"),
+                              0.25);
     snakehead::print(r1->lt_(r2), r1->gt_(r2),
-                 r1->ge_(release_obj_2.make(snakehead::make<Version>(1, 2, ""), 0.5)),
-                 release_obj_3.make(snakehead::make<Version>(0, 9, ""), 9.0)->lt_(r1), r1->le_(r1));
+                 r1->ge_(snakehead::init(release_obj_2.make(), snakehead::init(snakehead::make<Version>(), 1, 2, ""), 0.5)),
+                 snakehead::init(release_obj_3.make(), snakehead::init(snakehead::make<Version>(), 0, 9, ""), 9.0)->lt_(r1),
+                 r1->le_(r1));
     Stamp s1{1, 0.5};
     double nan = snakehead::parse_float("nan");
     snakehead::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
                  Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
-    Handle* h1 = snakehead::make<Handle>(1);
-    Handle* h2 = snakehead::make<Handle>(1);
+    Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);
+    Handle* h2 = snakehead::init(snakehead::make<Handle>(), 1);
     snakehead::print(h1 == h2, h1 == h1, h1 != h2, snakehead::py_contains(snakehead::list<Handle*>{h2}, h1),
                  snakehead::py_contains(snakehead::list<Handle*>{h2, h1}, h1));
-    Group* g1 = snakehead::make<Group>(snakehead::set<snakehead::str>{"ann", "bob"}, std::variant<snakehead::Int,
-                                   snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g2 = snakehead::make<Group>(snakehead::set<snakehead::str>{"bob", "ann"}, std::variant<snakehead::Int,
-                                   snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g3 = snakehead::make<Group>(snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int,
-                                   snakehead::str>{std::in_place_index<1>, "1"}, nullptr);
+    Group* g1 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann", "bob"},
+                            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
+                            nullptr);
+    Group* g2 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"bob", "ann"},
+                            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
+                            nullptr);
+    Group* g3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
+                            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"},
+                            nullptr);
     snakehead::print(g1->eq_(g2), g1->eq_(g3),
-                 snakehead::make<Group>(snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g1)->eq_(snakehead::make<Group>(snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2)),
-                 snakehead::make<Group>(snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g3)->eq_(snakehead::make<Group>(snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1)));
+                 snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g1)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2)),
+                 snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1)));
 }
 
 }  // namespace dataclass_compare

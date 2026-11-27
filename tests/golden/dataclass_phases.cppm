@@ -21,7 +21,11 @@ struct BadValue : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::str what;
 
-    explicit BadValue(snakehead::str what) : what(what) {}
+    // L10: def __init__(self, what: str) -> None:
+    void init_(snakehead::str what)
+    {
+        this->what = snakehead::shaded(what);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -47,7 +51,7 @@ struct Meter : snakehead::Object {
     double value;
     snakehead::list<double> history;
 
-    // (the __init__ @dataclass generates; __post_init__ may raise: made in two phases)
+    // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value)
     {
         this->name = snakehead::shaded(name);
@@ -61,7 +65,7 @@ struct Meter : snakehead::Object {
     {
         if (value < 0) {
             // L23: raise BadValue(self.name + " is negative")
-            snakehead::raise(snakehead::make<BadValue>(name + " is negative"));
+            snakehead::raise(snakehead::init(snakehead::make<BadValue>(), name + " is negative"));
             return;
         }
         history.append(value);
@@ -87,7 +91,7 @@ struct Gauge : Meter {
     static const snakehead::Descriptor descriptor;
     snakehead::str unit;
 
-    // (the __init__ @dataclass generates; __post_init__ may raise: made in two phases)
+    // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value, snakehead::str unit = "V")
     {
         this->name = snakehead::shaded(name);
@@ -124,7 +128,7 @@ struct Dial : Meter {
     static const snakehead::Descriptor descriptor;
     snakehead::Int ticks;
 
-    // (the __init__ @dataclass generates; __post_init__ may raise: made in two phases)
+    // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value, snakehead::Int ticks = 10)
     {
         this->name = snakehead::shaded(name);

@@ -93,8 +93,13 @@ and cls = {
   mutable host_export : bool;
   mutable cmod : string;  (** the C++ module defining it; empty for built-in and host classes *)
   mutable two_phase : bool;
-      (** made in two phases (specification 4.2): allocated, then its __init__ (init_) runs, which
-          may raise; or a subclass calls its __init__ late, or with arguments that use self *)
+      (** made in two phases (specification 4.2): allocated whole, then its __init__ runs as
+          the member init_; every class with an __init__ but a value struct (Decl.two_phase_classes) *)
+  mutable maybe_unset : string list;
+      (** its own fields that may be read before they are set (Unset.classes), in field order: one
+          assigned after super().__init__() where the base's __init__ lets `self` be seen, or
+          after a `return`. Each has a bit in the class's fields_set_, which a write sets and a
+          read checks (CPython's AttributeError as a fault) *)
   mutable tparams : Syntax.Ast.type_param list;  (** a generic class's type parameters (class Box[T]) *)
   mutable targs : ty list;  (** an instance of a generic class (Box[int]): its type arguments *)
   mutable origin : cls option;
@@ -446,9 +451,10 @@ and sdesc =
   | Await of expr * var option
       (** in an async def: a coroutine (run inside this one, as yield from) or a host awaitable;
           the local taking the result *)
-  | SuperInit  (** super().__init__() of a built-in base: nothing to do *)
+  | SuperInit  (** super().__init__() of a built-in or host base: nothing to do *)
   | BaseInit of meth * expr list * int list
-      (** super().__init__(args) of a user base class, first in __init__: the C++ base initialiser *)
+      (** super().__init__(args) of a user base class: a call of the base's init_ on self, where it
+          is (two-phase construction) *)
 
 and handler = { htype : cls; hvar : var option; hbody : stmt list; hloc : loc }
 
@@ -800,6 +806,42 @@ let ctor_meth c =
   | `Own m -> Some m
   | `Gen d -> find_method d "__post_init__"
   | `None -> None
+
+(* Whether making an object of [c] runs an init_ after allocating it (two-phase construction,
+   specification 4.2): the class whose __init__ makes it, its own, inherited or generated, is
+   made in two phases. *)
+let init_two_phase c =
+  match init_source c with
+  | `Own m -> (generic_of m.mcls).two_phase
+  | `Gen d -> (generic_of d).two_phase
+  | `None -> false
+
+(* A private name as CPython stores it: `__x` declared in class C is `_C__x` (name mangling). *)
+let mangle_private (owner : cls) n =
+  let dunder = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__" in
+  if String.length n > 2 && String.sub n 0 2 = "__" && not dunder then begin
+    let k = ref 0 in
+    while !k < String.length owner.cname && owner.cname.[!k] = '_' do incr k done;
+    let stripped = String.sub owner.cname !k (String.length owner.cname - !k) in
+    if stripped = "" then n else "_" ^ stripped ^ n
+  end else n
+
+(* The class that declares field [name] of [c] (a field of a base is its base's). *)
+let rec field_owner c name =
+  let g = generic_of c in
+  if List.exists (fun f -> f.fname = name) g.fields then Some g
+  else match g.base with Some b when not b.cbuiltin && b.chost = None -> field_owner b name | _ -> None
+
+(* A field whose reads are checked: it may be read before it is set (cls.maybe_unset). The class
+   that declares it and the field's bit in that class's fields_set_. *)
+let checked_field c name =
+  match field_owner c name with
+  | Some g when List.mem name g.maybe_unset ->
+    let rec index i = function
+      | [] -> None
+      | n :: rest -> if n = name then Some (g, i) else index (i + 1) rest in
+    index 0 g.maybe_unset
+  | _ -> None
 
 let mk e ty loc = { e; ty; loc }
 

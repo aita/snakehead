@@ -24,7 +24,11 @@ struct Stop : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Stop(snakehead::Int code) : code(code) {}
+    // L11: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -59,7 +63,12 @@ struct Scope : snakehead::Object {
     snakehead::str name;
     bool swallow;
 
-    Scope(snakehead::str name, bool swallow) : name(name), swallow(swallow) {}
+    // L21: def __init__(self, name: str, swallow: bool) -> None:
+    void init_(snakehead::str name, bool swallow)
+    {
+        this->name = snakehead::shaded(name);
+        this->swallow = swallow;
+    }
 
     // L25: def __enter__(self) -> "Scope":
     Scope* enter_()
@@ -439,7 +448,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
                 }
             }
             // L75: with Scope("b", False):
-            with_2 = snakehead::make<Scope>("b", false);
+            with_2 = snakehead::init(snakehead::make<Scope>(), "b", false);
             with_2->enter_();
         case 2:;
             if (snakehead::cleanup_on_fault([&] { return body_2(out); },
@@ -484,7 +493,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         switch (resume) {
         case 0:
             // L71: with Scope("a", swallow) as sc:
-            with_1 = snakehead::make<Scope>("a", swallow);
+            with_1 = snakehead::init(snakehead::make<Scope>(), "a", swallow);
             sc = with_1->enter_();
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
@@ -1151,7 +1160,7 @@ struct with_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
                 ++x_it_1;
                 breaking = false;
                 // L147: with Scope(str(x), False):
-                with_1 = snakehead::make<Scope>(snakehead::to_str(x), false);
+                with_1 = snakehead::init(snakehead::make<Scope>(), snakehead::to_str(x), false);
                 with_1->enter_();
             case 1:;
                 if (snakehead::cleanup_on_fault([&] { return body_1(out); },
@@ -1594,7 +1603,7 @@ snakehead::Int check(snakehead::Int x)
 {
     if (x < 0) {
         // L37: raise Stop(x)
-        snakehead::raise(snakehead::make<Stop>(x));
+        snakehead::raise(snakehead::init(snakehead::make<Stop>(), x));
         return 0;
     }
     return x;

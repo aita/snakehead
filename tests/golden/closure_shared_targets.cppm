@@ -23,7 +23,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
-    explicit Box(snakehead::str label) : label(label) {}
+    // L60: def __init__(self, label: str) -> None:
+    void init_(snakehead::str label)
+    {
+        this->label = snakehead::shaded(label);
+    }
 
     // L63: def __enter__(self) -> "Box":
     Box* enter_()
@@ -56,7 +60,11 @@ struct Oops : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Oops(snakehead::Int code) : code(code) {}
+    // L81: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -274,7 +282,7 @@ snakehead::fn<snakehead::str()> with_targets()
     snakehead::Cell<Box*>* b = snakehead::make<snakehead::Cell<Box*>>();
     snakehead::fn<snakehead::str()> get = lambda_closure_73_29{};
     for (snakehead::str label : snakehead::list<snakehead::str>{"a", "b"}) {
-        snakehead::with_(snakehead::make<Box>(label), [&](Box* b_value) {
+        snakehead::with_(snakehead::init(snakehead::make<Box>(), label), [&](Box* b_value) {
             b->value = snakehead::shaded(b_value);
             get = lambda_closure_76_18{b};
         });
@@ -286,7 +294,7 @@ snakehead::fn<snakehead::str()> with_targets()
 void fail(snakehead::Int code)
 {
     // L87: raise Oops(code)
-    snakehead::raise(snakehead::make<Oops>(code));
+    snakehead::raise(snakehead::init(snakehead::make<Oops>(), code));
 }
 
 // L96: lambda:

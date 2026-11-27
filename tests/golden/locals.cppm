@@ -27,9 +27,14 @@ struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
-    snakehead::member<Node> next = nullptr;
+    snakehead::member<Node> next;
 
-    explicit Node(snakehead::Int value) : value(value) {}
+    // L12: def __init__(self, value: int) -> None:
+    void init_(snakehead::Int value)
+    {
+        this->value = value;
+        next = nullptr;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -89,10 +94,10 @@ snakehead::Int last_even(snakehead::list<snakehead::Int> xs)
 // L46: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n)
 {
-    Node* head = snakehead::make<Node>(0);
+    Node* head = snakehead::init(snakehead::make<Node>(), 0);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::make<Node>(i);
+        Node* nxt = snakehead::init(snakehead::make<Node>(), i);
         cur->next = nxt;
         cur = nxt;
     }

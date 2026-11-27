@@ -20,4 +20,4 @@ class Named(abc.ABC): heap
 class Tag(Named): heap
   def label() -> str: realtime
 def main() -> None: may fault; not realtime
-cpp-interface 10189c83263a1498ad1f98108797ec5a
+cpp-interface 738b607a3815249326b49ad701d88b21

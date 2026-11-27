@@ -91,6 +91,11 @@ struct Member {
     std::uint16_t first_tag, ntags;
     std::uint16_t first_meta, nmeta;
     const void* value;   // ClassVar: its constant
+    // A field that may be read before it is set (its class's fields_set_): the offset of
+    // fields_set_ from the object's snakehead::Object part and the field's bit there, which a write
+    // sets; -1 for every other member.
+    std::uint32_t set_offset = 0;
+    std::int16_t set_bit = -1;
 };
 
 // A member of the class at `depth` in a descriptor's display (the class itself at its own

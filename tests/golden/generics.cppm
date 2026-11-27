@@ -27,7 +27,12 @@ struct Unit : snakehead::Object {
     snakehead::str name;
     snakehead::Int hp;
 
-    Unit(snakehead::str name, snakehead::Int hp) : name(name), hp(hp) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int hp)
+    {
+        this->name = snakehead::shaded(name);
+        this->hp = hp;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -184,8 +189,9 @@ void main()
     snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{"ab", "cde"};
     snakehead::fn<snakehead::Int(snakehead::str)> f = lambda_closure_74_34{};
     snakehead::print(map_list<snakehead::str, snakehead::Int>(xs, f));
-    snakehead::list<Unit*> units{snakehead::make<Unit>("orc", 3), snakehead::make<Unit>("elf", 0),
-                             snakehead::make<Unit>("imp", 7)};
+    snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "orc", 3),
+                             snakehead::init(snakehead::make<Unit>(), "elf", 0),
+                             snakehead::init(snakehead::make<Unit>(), "imp", 7)};
     snakehead::list<Unit*> alive = keep<Unit*>(units, lambda_closure_76_24{});
     // L77: print(len(alive), map_list(alive, lambda u: u.name))
     snakehead::Int tmp_1 = snakehead::len(alive);

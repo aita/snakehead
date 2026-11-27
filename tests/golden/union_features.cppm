@@ -127,13 +127,16 @@ struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
-    snakehead::member<Node> next = nullptr;
+    snakehead::member<Node> next;
     std::variant<snakehead::Int, snakehead::str, std::monostate> value;
 
-    explicit Node(snakehead::str name)
-        : name(name),
-          value(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>})
+    // L16: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
     {
+        this->name = snakehead::shaded(name);
+        next = nullptr;
+        value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
+                              std::monostate>{std::in_place_index<2>});
     }
 
     // L21: def describe(self) -> str:
@@ -198,7 +201,11 @@ struct Holder : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<Spot, snakehead::Int> p;
 
-    explicit Holder(std::variant<Spot, snakehead::Int> p) : p(p) {}
+    // L99: def __init__(self, p: "Spot | int") -> None:
+    void init_(std::variant<Spot, snakehead::Int> p)
+    {
+        this->p = p;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -257,8 +264,8 @@ snakehead::str first_word(Node* n)
 // L66: def main() -> None:
 void main()
 {
-    Node* a = snakehead::make<Node>("a");
-    Node* b = snakehead::make<Node>("b");
+    Node* a = snakehead::init(snakehead::make<Node>(), "a");
+    Node* b = snakehead::init(snakehead::make<Node>(), "b");
     snakehead::print(a->describe(), b->describe());
     a->next = b;
     snakehead::print(a->describe());
@@ -266,11 +273,12 @@ void main()
                              std::monostate>{std::in_place_index<0>, 41});
     b->value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
                              std::monostate>{std::in_place_index<1>, "hi"});
-    snakehead::print(a->value_text(), b->value_text(), snakehead::make<Node>("c")->value_text());
+    snakehead::print(a->value_text(), b->value_text(),
+                 snakehead::init(snakehead::make<Node>(), "c")->value_text());
     if (a->next != nullptr && snakehead::not_none(a->next)->value.index() != 2) {
         snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
     }
-    snakehead::print(first_word(a), first_word(b), first_word(snakehead::make<Node>("z")));
+    snakehead::print(first_word(a), first_word(b), first_word(snakehead::init(snakehead::make<Node>(), "z")));
     snakehead::print(kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, 3}),
                  kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 2.5}),
                  kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>, "s"}),
@@ -311,10 +319,10 @@ void main()
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "a"}),
                  seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 2}));
-    Holder* h = snakehead::make<Holder>(std::variant<Spot,
-                                    snakehead::Int>{std::in_place_index<0>, Spot{1}});
+    Holder* h = snakehead::init(snakehead::make<Holder>(), std::variant<Spot,
+                            snakehead::Int>{std::in_place_index<0>, Spot{1}});
     snakehead::print(h->p.index() == 1,
-                 union_text_(snakehead::make<Holder>(std::variant<Spot, snakehead::Int>{std::in_place_index<1>, 2})->p));
+                 union_text_(snakehead::init(snakehead::make<Holder>(), std::variant<Spot, snakehead::Int>{std::in_place_index<1>, 2})->p));
     if (a->next != nullptr) {
         a->unlink();
         snakehead::print(snakehead::not_none(a->next)->name);

@@ -19,7 +19,11 @@ struct Scope : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Scope(snakehead::str name) : name(name) {}
+    // L9: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L12: def __enter__(self) -> "Scope":
     Scope* enter_()
@@ -204,7 +208,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         case 0:
             while (leaf_1->next(v)) {
                 // L33: with Scope("stack"):
-                with_4 = snakehead::make<Scope>("stack");
+                with_4 = snakehead::init(snakehead::make<Scope>(), "stack");
                 with_4->enter_();
             case 1:;
                 if (snakehead::cleanup_on_fault([&] { return body_4(out); },

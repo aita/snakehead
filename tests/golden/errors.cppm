@@ -22,7 +22,11 @@ struct Oops : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Oops(snakehead::Int code) : code(code) {}
+    // L7: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -40,8 +44,6 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 struct Worse : Oops {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-
-    using Oops::Oops;
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -61,9 +63,14 @@ struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
-    snakehead::Int depth = 0;
+    snakehead::Int depth;
 
-    explicit Scope(snakehead::str name) : name(name) {}
+    // L17: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+        depth = 0;
+    }
 
     // L21: def __enter__(self) -> "Scope":
     Scope* enter_()
@@ -97,12 +104,12 @@ snakehead::Int check(snakehead::Int n)
 {
     if (n % 3 == 0) {
         // L33: raise Oops(n)
-        snakehead::raise(snakehead::make<Oops>(n));
+        snakehead::raise(snakehead::init(snakehead::make<Oops>(), n));
         return 0;
     }
     if (n % 5 == 0) {
         // L35: raise Worse(n)
-        snakehead::raise(snakehead::make<Worse>(n));
+        snakehead::raise(snakehead::init(snakehead::make<Worse>(), n));
         return 0;
     }
     return n * 2;
@@ -153,7 +160,7 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
 {
     snakehead::Int result = 0;
     bool returning = false;
-    snakehead::with_(snakehead::make<Scope>("search"), [&](Scope* sc) {
+    snakehead::with_(snakehead::init(snakehead::make<Scope>(), "search"), [&](Scope* sc) {
         for (snakehead::Int x : xs) {
             if (x > bound) {
                 result = x * sc->depth;
@@ -246,7 +253,7 @@ void main()
     snakehead::print("count_down", count_down(17));
     snakehead::try_(
         [&] {
-            snakehead::with_(snakehead::make<Scope>("fails"), [&](Scope*) {
+            snakehead::with_(snakehead::init(snakehead::make<Scope>(), "fails"), [&](Scope*) {
                 check(3);
                 if (snakehead::raised())
                     return;

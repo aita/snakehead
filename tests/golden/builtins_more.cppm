@@ -195,7 +195,11 @@ struct Feed : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Iterator<snakehead::Int>* items;
 
-    explicit Feed(snakehead::Iterator<snakehead::Int>* items) : items(items) {}
+    // L52: def __init__(self, items: Iterator[int]) -> None:
+    void init_(snakehead::Iterator<snakehead::Int>* items)
+    {
+        this->items = snakehead::shaded(items);
+    }
 
     // L55: def drain(self) -> list[int]:
     snakehead::list<snakehead::Int> drain()
@@ -439,7 +443,7 @@ void generator_values()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_2, tmp_3, tmp_4, tmp_5, _comp_65_91);
-    Feed* feed = snakehead::make<Feed>(snakehead::make<numbers>(3));
+    Feed* feed = snakehead::init(snakehead::make<Feed>(), snakehead::make<numbers>(3));
     // L67: print(feed.drain(), list(feed.items))
     snakehead::list<snakehead::Int> drain_1 = feed->drain();
     snakehead::list<snakehead::Int> _comp_67_29;
@@ -452,7 +456,7 @@ void generator_values()
     if (snakehead::raised())
         return;
     snakehead::print(drain_1, _comp_67_29);
-    Feed* other = snakehead::make<Feed>(snakehead::make<numbers>(2));
+    Feed* other = snakehead::init(snakehead::make<Feed>(), snakehead::make<numbers>(2));
     // L69: print(list(other.items))
     snakehead::list<snakehead::Int> _comp_69_15;
     snakehead::Int _elt_69_15;

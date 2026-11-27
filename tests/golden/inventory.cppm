@@ -179,7 +179,12 @@ struct Stock : snakehead::Object {
     Kind kind;
     snakehead::Int count;
 
-    Stock(Kind kind, snakehead::Int count) : kind(kind), count(count) {}
+    // L30: def __init__(self, kind: Kind, count: int) -> None:
+    void init_(Kind kind, snakehead::Int count)
+    {
+        this->kind = kind;
+        this->count = count;
+    }
 
     // L34: def take(self, n: int) -> int:
     snakehead::Int take(snakehead::Int n)

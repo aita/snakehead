@@ -23,7 +23,7 @@ struct Board : snakehead::Object {
     snakehead::list<snakehead::Int> cells;
 
     // L6: def __init__(self) -> None:
-    Board()
+    void init_()
     {
         cells = snakehead::shaded(snakehead::list<snakehead::Int>());
         for (std::int64_t _ = 0; _ < ::arcade::SIZE * ::arcade::SIZE; _++) {

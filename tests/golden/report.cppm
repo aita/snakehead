@@ -21,7 +21,7 @@ export namespace report {
 void main()
 {
     snakehead::stack<::totals::Tally> tally_obj;
-    ::totals::Tally* t = tally_obj.make("report");
+    ::totals::Tally* t = snakehead::init(tally_obj.make(), "report");
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});
     snakehead::Int add_all_2 = t->add_all(snakehead::list<snakehead::Int>{10});

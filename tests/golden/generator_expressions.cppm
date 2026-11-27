@@ -26,9 +26,17 @@ snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n = 0;
+    snakehead::Int n;
     snakehead::list<snakehead::Int> items;
-    snakehead::str label = "box";
+    snakehead::str label;
+
+    // L11: def __init__(self) -> None:
+    void init_()
+    {
+        n = 0;
+        items = snakehead::shaded(snakehead::list<snakehead::Int>());
+        label = snakehead::shaded("box");
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -49,7 +57,11 @@ struct Shout : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
 
-    explicit Shout(snakehead::str text) : text(text) {}
+    // L18: def __init__(self, text: str) -> None:
+    void init_(snakehead::str text)
+    {
+        this->text = snakehead::shaded(text);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -69,7 +81,11 @@ struct Manager : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Manager(snakehead::str name) : name(name) {}
+    // L24: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L27: def __enter__(self) -> str:
     snakehead::str enter_()
@@ -503,7 +519,7 @@ struct with_raise final : snakehead::Generator<snakehead::str, snakehead::str, s
             sent_2 = sent;
             sent = snakehead::nothing_sent<decltype(sent)>();
             // L90: raise Shout((yield "text"))
-            snakehead::raise(snakehead::make<Shout>(sent_2));
+            snakehead::raise(snakehead::init(snakehead::make<Shout>(), sent_2));
             tstate_1 = 0;
             return false;
         }
@@ -530,7 +546,7 @@ struct with_raise final : snakehead::Generator<snakehead::str, snakehead::str, s
             }
             sent_1 = sent;
             sent = snakehead::nothing_sent<decltype(sent)>();
-            snakehead::with_(snakehead::make<Manager>(sent_1), [&](snakehead::str m) {
+            snakehead::with_(snakehead::init(snakehead::make<Manager>(), sent_1), [&](snakehead::str m) {
                 snakehead::print("in", m);
             });
             // L89: try:
@@ -655,7 +671,7 @@ snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 // L102: def main() -> None:
 void main()
 {
-    Box* box = snakehead::make<Box>();
+    Box* box = snakehead::init(snakehead::make<Box>());
     box->items.append(100);
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<summer>(box);
     // L106: print(next(g))
@@ -783,7 +799,7 @@ void main()
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("with done");
         }));
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<calls>(snakehead::make<Box>());
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<calls>(snakehead::init(snakehead::make<Box>()));
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
     if (snakehead::raised())

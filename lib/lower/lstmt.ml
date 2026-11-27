@@ -76,15 +76,16 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   decls_before
   @
   match s.s with
-  | BaseInit (bm, xs, order) when bm.mcls.two_phase ->
-    (* the base made in two phases: its init_, where super().__init__ is *)
+  | BaseInit (bm, xs, order) ->
+    (* super().__init__(...): the base's init_ on self, where the call is (every class with an
+       __init__ is made in two phases) *)
     let arr = Array.of_list xs in
     let pre, cs = seq fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
     let call = C.Call (C.Id (cls_cpp bm.mcls ^ "::init_"), Array.to_list by_param) in
     split pre (C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
-  | Pass | SuperInit | BaseInit _ -> []   (* BaseInit: the constructor's base initialiser *)
+  | Pass | SuperInit -> []
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
@@ -106,7 +107,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let cx, co = (List.nth xs 0, List.nth xs 1) in
     (* the write barrier for a reference not in a member<T> (which shades by itself) *)
     let cx = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
-    split pre [ C.s (C.ExprS (C.Bin ("=", field_cpp fx co obj f, cx))) ]
+    split pre [ C.s (C.ExprS (C.Bin ("=", field_cpp ~write:true fx co obj f, cx))) ]
   | SetIndex (l, i, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in

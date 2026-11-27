@@ -55,7 +55,11 @@ struct Animal : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Animal(snakehead::str name) : name(name) {}
+    // L18: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L21: def sound(self) -> str:
     virtual snakehead::str sound() { return "..."; }
@@ -75,8 +79,6 @@ const snakehead::Descriptor Animal::descriptor{"Animal", nullptr, &Animal::gc_ty
 struct Dog : Animal {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-
-    using Animal::Animal;
 
     // L26: def sound(self) -> str:
     snakehead::str sound() override { return "woof"; }
@@ -195,7 +197,7 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
         switch (resume) {
         case 0:
             // L31: yield Dog("rex")
-            out = snakehead::make<Dog>("rex");
+            out = snakehead::init(snakehead::make<Dog>(), "rex");
             state = 1;
             return true;
         case 1:;
@@ -204,7 +206,7 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
                 return false;
             }
             // L32: yield Dog("fido")
-            out = snakehead::make<Dog>("fido");
+            out = snakehead::init(snakehead::make<Dog>(), "fido");
             state = 2;
             return true;
         case 2:;
@@ -250,7 +252,7 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
         switch (resume) {
         case 0:
             // L37: yield Animal("cat")
-            out = snakehead::make<Animal>("cat");
+            out = snakehead::init(snakehead::make<Animal>(), "cat");
             state = 1;
             return true;
         case 1:;
@@ -424,7 +426,7 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
         switch (tstate_1) {
         case 0:
             // L55: yield Dog("a")
-            out = snakehead::make<Dog>("a");
+            out = snakehead::init(snakehead::make<Dog>(), "a");
             tstate_1 = 1;
             return true;
         case 1:;
@@ -433,7 +435,7 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
                 return false;
             }
             // L56: yield Dog("b")
-            out = snakehead::make<Dog>("b");
+            out = snakehead::init(snakehead::make<Dog>(), "b");
             tstate_1 = 2;
             return true;
         case 2:;
@@ -695,12 +697,12 @@ void main()
         return;
     snakehead::print(tmp_4);
     // L96: print(dg.send(Dog("rex")))
-    snakehead::str tmp_5 = snakehead::send(dg, snakehead::make<Dog>("rex"));
+    snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
     if (snakehead::raised())
         return;
     snakehead::print(tmp_5);
     // L97: print(dg.send(Dog("max")))
-    snakehead::str tmp_6 = snakehead::send(dg, snakehead::make<Dog>("max"));
+    snakehead::str tmp_6 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
     if (snakehead::raised())
         return;
     snakehead::print(tmp_6);

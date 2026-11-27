@@ -94,7 +94,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L12: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L15: def area(self) -> float:
     virtual double area() { return 0.0; }
@@ -116,7 +120,12 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
     double r;
 
-    explicit Circle(double r) : Shape("circle"), r(r) {}
+    // L20: def __init__(self, r: float) -> None:
+    void init_(double r)
+    {
+        Shape::init_("circle");
+        this->r = r;
+    }
 
     // L24: def area(self) -> float:
     double area() override { return 3.0 * r * r; }
@@ -140,7 +149,12 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
     double side;
 
-    explicit Square(double side) : Shape("square"), side(side) {}
+    // L29: def __init__(self, side: float) -> None:
+    void init_(double side)
+    {
+        Shape::init_("square");
+        this->side = side;
+    }
 
     // L33: def area(self) -> float:
     double area() override { return side * side; }
@@ -164,7 +178,12 @@ struct Cube : Square {
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth;
 
-    Cube(double side, snakehead::Int depth) : Square(side), depth(depth) {}
+    // L38: def __init__(self, side: float, depth: int) -> None:
+    void init_(double side, snakehead::Int depth)
+    {
+        Square::init_(side);
+        this->depth = depth;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -185,7 +204,11 @@ struct Holder : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::member<Shape> item;
 
-    explicit Holder(Shape* item) : item(item) {}
+    // L44: def __init__(self, item: Shape | None) -> None:
+    void init_(Shape* item)
+    {
+        this->item = item;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -243,7 +266,11 @@ struct Unit : snakehead::Object {
     static constexpr std::int64_t LIMIT = 3;
     snakehead::str name;
 
-    explicit Unit(snakehead::str name) : name(name) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
@@ -275,7 +302,12 @@ struct Tank : Unit {
     static const snakehead::Descriptor descriptor;
     snakehead::Int armor;
 
-    Tank(snakehead::str name, snakehead::Int armor = 5) : Unit(name), armor(armor) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int armor = 5)
+    {
+        this->name = snakehead::shaded(name);
+        this->armor = armor;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const override
@@ -313,10 +345,12 @@ void structural()
     snakehead::print(snakehead::type_repr(&snakehead::dict_type), &snakehead::dict_type == &snakehead::dict_type,
                  snakehead::type_repr(&snakehead::StrObject::descriptor),
                  &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor);
-    snakehead::list<Unit*> units{snakehead::make<Unit>("u"), snakehead::make<Tank>("t", 9)};
+    snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "u"),
+                             snakehead::init(snakehead::make<Tank>(), "t", 9)};
     for (Unit* u : units) {
-        snakehead::print(u, snakehead::type_attr_name(snakehead::type_of(u)), u->eq_(tank_obj.make("t", 9)),
-                     true, Unit::LIMIT, snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
+        snakehead::print(u, snakehead::type_attr_name(snakehead::type_of(u)),
+                     u->eq_(snakehead::init(tank_obj.make(), "t", 9)), true, Unit::LIMIT,
+                     snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
                      Unit>(u, "armor")->armor : snakehead::Int(-1));
         if (snakehead::type_of(u) == &Tank::descriptor) {
             snakehead::print("armor", static_cast<Tank*>(u)->armor);
@@ -402,8 +436,10 @@ void main()
     snakehead::stack<Holder> holder_obj_1;
     snakehead::stack<Holder> holder_obj_2;
     snakehead::stack<Holder> holder_obj_3;
-    snakehead::list<Shape*> shapes{snakehead::make<Circle>(2.0), snakehead::make<Square>(3.0),
-                               snakehead::make<Cube>(4.0, 5), snakehead::make<Shape>("blob")};
+    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Circle>(), 2.0),
+                               snakehead::init(snakehead::make<Square>(), 3.0),
+                               snakehead::init(snakehead::make<Cube>(), 4.0, 5),
+                               snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
         snakehead::print(describe(s), "|", exact(s), "|", either(s));
         attributes(s);
@@ -419,10 +455,10 @@ void main()
     const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
     snakehead::print(t == &Square::descriptor, t == &Shape::descriptor, t == snakehead::type_of(shapes[2]),
                  snakehead::type_repr(t), snakehead::type_repr(t));
-    snakehead::print(held(holder_obj.make(snakehead::make<Square>(7.0))),
-                 held(holder_obj_1.make(snakehead::make<Circle>(2.5))),
-                 held(holder_obj_2.make(snakehead::make<Circle>(0.5))),
-                 held(holder_obj_3.make(nullptr)));
+    snakehead::print(held(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Square>(), 7.0))),
+                 held(snakehead::init(holder_obj_1.make(), snakehead::init(snakehead::make<Circle>(), 2.5))),
+                 held(snakehead::init(holder_obj_2.make(), snakehead::init(snakehead::make<Circle>(), 0.5))),
+                 held(snakehead::init(holder_obj_3.make(), nullptr)));
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
     Point p{1, 2};
     Color c = Color::GREEN;

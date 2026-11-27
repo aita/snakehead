@@ -89,6 +89,18 @@ Status absent(const Descriptor* d) { return (d->flags & DescFlags::closed) != 0 
 const char* at(const Object* o, const Member& m) { return reinterpret_cast<const char*>(o) + m.offset; }
 char* at(Object* o, const Member& m) { return reinterpret_cast<char*>(o) + m.offset; }
 
+// A write of a field that may be read before it is set records it, as snakehead::set_field does.
+void mark_set(Object* o, const Member& m)
+{
+    if (m.set_bit < 0)
+        return;
+    std::uint64_t bits;
+    char* at_bits = reinterpret_cast<char*>(o) + m.set_offset;
+    std::memcpy(&bits, at_bits, sizeof bits);
+    bits |= std::uint64_t(1) << m.set_bit;
+    std::memcpy(at_bits, &bits, sizeof bits);
+}
+
 constexpr std::int64_t fixed_min[] = {INT8_MIN, INT16_MIN, INT32_MIN, INT64_MIN, 0, 0, 0, 0};
 constexpr std::int64_t fixed_max[] = {INT8_MAX, INT16_MAX, INT32_MAX, INT64_MAX, UINT8_MAX, UINT16_MAX, UINT32_MAX, INT64_MAX};
 
@@ -336,7 +348,12 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
             return Status::frozen;
         if (convert && (f.m->flags & MemberFlags::annotated) == 0)
             return Status::unannotated;
-        return write_value(f.m->type, at(o, *f.m), v, convert);
+        {
+            const Status s = write_value(f.m->type, at(o, *f.m), v, convert);
+            if (s == Status::ok)
+                mark_set(o, *f.m);
+            return s;
+        }
     case MemberKind::ClassVar: return convert ? Status::not_field : Status::classvar_write;
     case MemberKind::Property: return Status::property;
     case MemberKind::Method: return convert ? Status::not_field : Status::method_write;

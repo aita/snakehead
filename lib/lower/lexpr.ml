@@ -53,11 +53,23 @@ let self_member fx n =
   | Some v, _ -> C.Arrow (C.Id v, n)
   | None, _ -> if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
 
-let field_cpp fx (obj : C.expr) (objh : expr) (f : field) =
+(* A field of an object, to read or to write ([write]). A field that may be read before it is
+   set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
+   it is set (CPython's AttributeError as a fault), snakehead::set_field records that it is. *)
+let field_cpp ?(write = false) fx (obj : C.expr) (objh : expr) (f : field) =
   let n = Semantic.Names.cpp f.fname in
-  match objh.e with
-  | Self -> self_member fx n
-  | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
+  let checked = match objh.ty with TClass c when not c.value -> checked_field c f.fname | _ -> None in
+  match checked with
+  | Some (g, bit) ->
+    (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
+    let cn = match objh.ty with TClass c when generic_of c == g -> cls_cpp c | _ -> cls_cpp g in
+    let member = C.Id ("&" ^ cn ^ "::" ^ n) and bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
+    if write then C.Call (C.Id "snakehead::set_field", [ obj; member; bits; bit ])
+    else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; C.Id (c_string (Hir.mangle_private g f.fname)) ])
+  | None ->
+    match objh.e with
+    | Self -> self_member fx n
+    | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
 (* The C++ type an int expression was printed with: it decides where
    snakehead::Int(...), .value() or static_cast<double> is needed, and the type of a
@@ -181,7 +193,7 @@ let ctor_call fx (c : cls) (site : int) (cargs : C.expr list) =
   (* a host class by its C++ name (host::Resource) *)
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
-  let two_phase = match ctor_meth c with Some me -> me.mcls.two_phase | None -> false in
+  let two_phase = init_two_phase c in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
   if c.value then begin
     (* in the order of its members: by name where __init__ takes them in another order

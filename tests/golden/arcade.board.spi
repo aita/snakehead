@@ -7,4 +7,4 @@ class Board: heap
   def put(row: int, col: int, value: int) -> None: may fault; realtime; escapes value
   def get(row: int, col: int) -> int: may fault; realtime
   def score() -> int: may fault; realtime
-cpp-interface 931031625ff4d4ca0fc2ebc2acded414
+cpp-interface 50d1189ca9c92f03c5b543c269d3e828

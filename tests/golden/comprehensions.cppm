@@ -38,7 +38,11 @@ struct P : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
 
-    explicit P(snakehead::Int x) : x(x) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x)
+    {
+        this->x = x;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -57,7 +61,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
 
-    explicit Box(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+    // L35: def __init__(self, xs: list[int]) -> None:
+    void init_(snakehead::list<snakehead::Int> xs)
+    {
+        this->xs = snakehead::shaded(xs);
+    }
 
     // L38: def big(self) -> list[int]:
     snakehead::list<snakehead::Int> big()
@@ -162,7 +170,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
                 while (y_31_18_it_1 != y_31_18_seq_1.end()) {
                     y_31_18 = *y_31_18_it_1;
                     ++y_31_18_it_1;
-                    _comp_31_18.append(snakehead::make<P>(y_31_18));
+                    _comp_31_18.append(snakehead::init(snakehead::make<P>(), y_31_18));
                 }
                 out = snakehead::len(_comp_31_18);
                 state = 2;
@@ -520,7 +528,7 @@ void main()
         _comp_80_16.append(g_80_16);
     }
     snakehead::print(tmp_11, _comp_80_16);
-    Box* b = box_obj.make(ws);
+    Box* b = snakehead::init(box_obj.make(), ws);
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     snakehead::list<snakehead::Int> big_1 = b->big();
     snakehead::Int count_1 = b->count(2);
@@ -528,7 +536,7 @@ void main()
     // L82: [p.x for p in [P(x) for x in ws]])
     snakehead::list<P*> _comp_82_45;
     for (snakehead::Int x_82_45 : ws) {
-        _comp_82_45.append(snakehead::make<P>(x_82_45));
+        _comp_82_45.append(snakehead::init(snakehead::make<P>(), x_82_45));
     }
     for (P* p_82_31 : _comp_82_45) {
         _comp_82_31.append(p_82_31->x);

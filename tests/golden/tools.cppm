@@ -23,7 +23,11 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
-    explicit Counter(snakehead::Int n) : n(n) {}
+    // L18: def __init__(self, n: int) -> None:
+    void init_(snakehead::Int n)
+    {
+        this->n = n;
+    }
 
     // L21: def bump(self) -> int:
     snakehead::Int bump()

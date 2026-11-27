@@ -129,7 +129,12 @@ struct Point : snakehead::Object {
     snakehead::Int x;
     snakehead::Int y;
 
-    Point(snakehead::Int x, snakehead::Int y) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -149,7 +154,11 @@ struct Circle : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     double r;
 
-    explicit Circle(double r) : r(r) {}
+    // L22: def __init__(self, r: float) -> None:
+    void init_(double r)
+    {
+        this->r = r;
+    }
 
     // L25: def area(self) -> float:
     double area() { return 3.0 * r * r; }
@@ -171,7 +180,11 @@ struct Slot : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<double, snakehead::Int, std::monostate> held;
 
-    Slot() : held(std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>}) {}
+    // L57: def __init__(self) -> None:
+    void init_()
+    {
+        held = std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>};
+    }
 
     // L60: def put(self, v: int | float) -> None:
     void put(std::variant<double, snakehead::Int> v)
@@ -239,8 +252,8 @@ void main()
     snakehead::print(describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
                  describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 41}),
                  describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "hi"}));
-    snakehead::print(size(std::variant<Circle*, Point*>{std::in_place_index<1>, point_obj.make(2, 3)}),
-                 size(std::variant<Circle*, Point*>{std::in_place_index<0>, circle_obj.make(1.0)}));
+    snakehead::print(size(std::variant<Circle*, Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)}),
+                 size(std::variant<Circle*, Point*>{std::in_place_index<0>, snakehead::init(circle_obj.make(), 1.0)}));
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
         std::variant<snakehead::Int, snakehead::str> p = parse(t);
         snakehead::print(union_text_(p), snakehead::str(union_repr_(p)), snakehead::str(union_text_(p)),
@@ -254,7 +267,7 @@ void main()
         snakehead::print(snakehead::len(*std::get_if<0>(&w)), *std::get_if<0>(&w));
     }
     snakehead::print(union_text_(first_word(snakehead::list<snakehead::str>())));
-    Slot* s = snakehead::make<Slot>();
+    Slot* s = snakehead::init(snakehead::make<Slot>());
     snakehead::print(union_text_(s->held));
     s->put(std::variant<double, snakehead::Int>{std::in_place_index<1>, 3});
     snakehead::print(union_text_(s->held));

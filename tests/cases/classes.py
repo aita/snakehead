@@ -2,11 +2,11 @@
 
 - a frozen dataclass of values is a value struct (an aggregate, operators as
   member operators, passed as const&);
-- a dataclass is a heap object with a constructor from its fields and the
-  repr_() @dataclass generates when it is printed;
-- __init__ assignments become default member initialisers and member
-  initialisers; an __init__ that does more keeps a constructor body;
-- a subclass without __init__ inherits its base's constructor;
+- a dataclass is a heap object whose generated __init__ is its init_ (setting
+  its fields), with the repr_() @dataclass generates when it is printed;
+- every class with an __init__ is made in two phases: allocated whole, then
+  its __init__ runs as the member init_ (snakehead::init(snakehead::make<Box>(), 3));
+- a subclass without __init__ inherits its base's init_;
 - a parameter named like a field: the field is this->x.
 """
 from dataclasses import dataclass

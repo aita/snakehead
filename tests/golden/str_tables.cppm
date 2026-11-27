@@ -28,7 +28,13 @@ struct Point : snakehead::Object {
     double y;
     snakehead::str name;
 
-    Point(snakehead::Int x, double y, snakehead::str name) : x(x), y(y), name(name) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, double y, snakehead::str name)
+    {
+        this->x = x;
+        this->y = y;
+        this->name = snakehead::shaded(name);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -100,7 +106,7 @@ void mapping()
     snakehead::print(snakehead::format("hello ", names["who"], "! ", snakehead::format_str(names["who"], "^9"),
                                "|"));
     snakehead::dict<snakehead::str, Point*> pts = snakehead::dict<snakehead::str, Point*>{{"p",
-                                                                           snakehead::make<Point>(3, 1.5, "pt")}};
+                                                                           snakehead::init(snakehead::make<Point>(), 3, 1.5, "pt")}};
     snakehead::print(snakehead::format(pts["p"]->x, " ", snakehead::fixed(pts["p"]->y, 2), " ",
                                snakehead::repr(pts["p"]->name)));
     snakehead::Int w = 3;
@@ -116,7 +122,7 @@ void mapping()
 void lookups()
 {
     snakehead::stack<Point> point_obj;
-    Point* p = point_obj.make(3, 2.5, "q");
+    Point* p = snakehead::init(point_obj.make(), 3, 2.5, "q");
     snakehead::list<snakehead::Int> xs{10, 20, 30};
     std::pair<snakehead::Int, snakehead::str> t = std::pair<snakehead::Int, snakehead::str>{7, "seven"};
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"k", 5}};
@@ -126,7 +132,8 @@ void lookups()
     snakehead::print(snakehead::format(std::get<0>(t), " ", snakehead::repr(std::get<1>(t)), " ", d["k"], " ",
                                n[1]));
     snakehead::print(snakehead::format(p->name[0], " ", std::get<1>(t)[2]));
-    snakehead::list<Point*> pts{snakehead::make<Point>(1, 0.5, "a"), snakehead::make<Point>(2, 1.5, "b")};
+    snakehead::list<Point*> pts{snakehead::init(snakehead::make<Point>(), 1, 0.5, "a"),
+                            snakehead::init(snakehead::make<Point>(), 2, 1.5, "b")};
     snakehead::print(snakehead::format(pts[1]->name, " ", pts[0]->x));
 }
 

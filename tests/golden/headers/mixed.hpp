@@ -28,11 +28,12 @@ struct Item : snakehead::Object {
     double weight;
     snakehead::Int tag;
 
-    Item(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
-        : name_len(name_len),
-          weight(weight),
-          tag(tag)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
     {
+        this->name_len = name_len;
+        this->weight = weight;
+        this->tag = tag;
     }
 
     // (the __repr__ @dataclass generates)
@@ -54,9 +55,14 @@ struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int value;
-    snakehead::member<Node> next = nullptr;
+    snakehead::member<Node> next;
 
-    explicit Node(snakehead::Int value) : value(value) {}
+    // L21: def __init__(self, value: int) -> None:
+    void init_(snakehead::Int value)
+    {
+        this->value = value;
+        next = nullptr;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {

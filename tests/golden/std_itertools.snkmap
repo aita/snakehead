@@ -1,7 +1,6 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
 42 224 class _TeeData[T]:
-50 228 def __init__(self, it: Iterator[T]) -> None:
 81 35 def count(start: int = 0, step: int = 1) -> Iterator[int]:
 98 37 n = start
 99 38 while True:
@@ -183,73 +182,77 @@ file itertools.cppm ../../stdlib/itertools.py
 1860 244 while self.fill(i):
 1862 245 yield self.values[i]
 1870 246 i += 1
-1900 233 def fill(self, i: int) -> bool:
-1902 234 while len(self.values) <= i and not self.done:
-1903 235 got = _take(self.it)
-1904 236 if len(got) == 0:
-1905 237 self.done = True
-1907 239 self.values.append(got[0])
-1910 240 return i < len(self.values)
-1914 242 def reader(self) -> Iterator[T]:
-1920 28 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-1922 29 return items
-1931 84 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-1934 86 if n < 1:
-1935 87 raise ValueError("n must be at least one")
-1937 88 return _batched(iter(iterable), n, strict)
-1943 140 def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:
-1951 143 if stop == _MISSING:
-1952 144 stop = start
-1953 145 start = None
-1955 146 if stop is not None and stop < 0:
-1956 147 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1958 148 first = 0 if start is None else start
-1959 149 by = 1 if step is None else step
-1960 150 if first < 0:
-1961 151 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1963 152 if by < 1:
-1964 153 raise ValueError("Step for islice() must be a positive integer or None.")
-1966 154 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1975 180 def _advance[T](it: Iterator[T]) -> bool:
-1980 181 for _ in it:
-1982 182 return True
-1984 181 for _ in it:
-1986 183 return False
-1990 186 def _take[T](it: Iterator[T]) -> list[T]:
-1995 187 for x in it:
-1997 188 return [x]
-1999 187 for x in it:
-2001 189 return []
-2010 213 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-2013 215 if n < 0:
-2014 216 raise ValueError("n must be >= 0")
-2016 217 shared = _TeeData(iter(iterable))
-2017 218 its: list[Iterator[T]] = []
-2018 219 for _ in range(n):
-2019 220 its.append(shared.reader())
-2021 221 return _as_tuple(*its)
-2026 252 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-2029 254 if repeat < 0:
-2030 255 raise ValueError("repeat argument cannot be negative")
-2032 256 pools: list[list[T]] = []
-2033 257 for it in iterables:
-2035 258 pools.append([x for x in it])
-2046 259 return _product(pools, repeat)
-2051 278 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-2056 280 pool = [x for x in iterable]
-2066 281 n = len(pool)
-2067 282 k = n if r is None else r
-2068 283 if k < 0:
-2069 284 raise ValueError("r must be non-negative")
-2071 285 return _permutations(pool, k)
-2076 318 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-2079 320 if r < 0:
-2080 321 raise ValueError("r must be non-negative")
-2083 322 return _combinations([x for x in iterable], r)
-2097 345 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-2100 347 if r < 0:
-2101 348 raise ValueError("r must be non-negative")
-2104 349 return _combinations_with_replacement([x for x in iterable], r)
+1900 228 def __init__(self, it: Iterator[T]) -> None:
+1902 229 self.it = it
+1903 230 self.values: list[T] = []
+1904 231 self.done = False
+1908 233 def fill(self, i: int) -> bool:
+1910 234 while len(self.values) <= i and not self.done:
+1911 235 got = _take(self.it)
+1912 236 if len(got) == 0:
+1913 237 self.done = True
+1915 239 self.values.append(got[0])
+1918 240 return i < len(self.values)
+1922 242 def reader(self) -> Iterator[T]:
+1928 28 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+1930 29 return items
+1939 84 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+1942 86 if n < 1:
+1943 87 raise ValueError("n must be at least one")
+1945 88 return _batched(iter(iterable), n, strict)
+1951 140 def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:
+1959 143 if stop == _MISSING:
+1960 144 stop = start
+1961 145 start = None
+1963 146 if stop is not None and stop < 0:
+1964 147 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1966 148 first = 0 if start is None else start
+1967 149 by = 1 if step is None else step
+1968 150 if first < 0:
+1969 151 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1971 152 if by < 1:
+1972 153 raise ValueError("Step for islice() must be a positive integer or None.")
+1974 154 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1983 180 def _advance[T](it: Iterator[T]) -> bool:
+1988 181 for _ in it:
+1990 182 return True
+1992 181 for _ in it:
+1994 183 return False
+1998 186 def _take[T](it: Iterator[T]) -> list[T]:
+2003 187 for x in it:
+2005 188 return [x]
+2007 187 for x in it:
+2009 189 return []
+2018 213 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+2021 215 if n < 0:
+2022 216 raise ValueError("n must be >= 0")
+2024 217 shared = _TeeData(iter(iterable))
+2025 218 its: list[Iterator[T]] = []
+2026 219 for _ in range(n):
+2027 220 its.append(shared.reader())
+2029 221 return _as_tuple(*its)
+2034 252 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+2037 254 if repeat < 0:
+2038 255 raise ValueError("repeat argument cannot be negative")
+2040 256 pools: list[list[T]] = []
+2041 257 for it in iterables:
+2043 258 pools.append([x for x in it])
+2054 259 return _product(pools, repeat)
+2059 278 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+2064 280 pool = [x for x in iterable]
+2074 281 n = len(pool)
+2075 282 k = n if r is None else r
+2076 283 if k < 0:
+2077 284 raise ValueError("r must be non-negative")
+2079 285 return _permutations(pool, k)
+2084 318 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+2087 320 if r < 0:
+2088 321 raise ValueError("r must be non-negative")
+2091 322 return _combinations([x for x in iterable], r)
+2105 345 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+2108 347 if r < 0:
+2109 348 raise ValueError("r must be non-negative")
+2112 349 return _combinations_with_replacement([x for x in iterable], r)
 file std_itertools.cppm std_itertools.py
 27 8 def squares() -> Iterator[int]:
 42 9 n = 0

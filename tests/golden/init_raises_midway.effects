@@ -1,0 +1,7 @@
+Refused.__init__: realtime
+Part.__init__: may raise Refused; may fault; not realtime: line 19 allocates a list
+Part.check: may raise Refused; not realtime: line 27 raises Refused, which allocates the exception
+Strict.__init__: may raise Refused; may fault; not realtime: line 34 calls Part.__init__, which allocates a list (line 19)
+Strict.check: may raise Refused; may fault; not realtime: line 39 raises Refused, which allocates the exception
+build: may raise Refused; may fault; not realtime: line 45 allocates a Strict object (its __init__ keeps self)
+main: may fault; not realtime: line 50 allocates a list

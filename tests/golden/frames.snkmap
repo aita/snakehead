@@ -1,48 +1,49 @@
 snakehead-sourcemap 1
 file frames.cppm frames.py
 22 10 class Vec:
-31 14 def length2(self) -> float:
-31 15 return self.x * self.x + self.y * self.y
-46 18 class Shape:
-51 19 def __init__(self, w: float) -> None:
-54 22 def area(self) -> float:
-54 23 return self.w * self.w
-68 26 class Circle(Shape):
-75 27 def area(self) -> float:
-75 28 return 3.0 * self.w * self.w
-90 31 def scale(v: Vec, k: float) -> None:
-92 32 v.x *= k
-93 33 v.y *= k
-97 36 def total_area(s: Shape) -> float:
-99 37 return s.area()
-104 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-107 42 d = Vec(bx - ax, by - ay)
-108 43 return d.length2()
-112 46 def depth(n: int) -> int:
-116 47 v = Vec(float(n), 1.0)
-117 48 if n == 0:
-118 49 return int(v.x)
-120 50 return depth(n - 1) + int(v.y)
-124 53 def main() -> None:
-131 54 acc = 0.0
-132 55 for i in range(5):
-133 56 v = Vec(float(i), 2.0)
-134 57 scale(v, 0.5)
-135 58 acc += v.length2()
-137 59 print(acc)
-138 60 a = Vec(1.0, 1.0)
-139 61 b = a
-140 62 scale(b, 3.0)
-141 63 print(a.x, b.y)
-142 64 shapes = 0.0
-143 65 for k in range(3):
-144 66 s: Shape = Shape(float(k))
-145 67 if k % 2 == 0:
-146 68 s = Circle(float(k))
-148 69 shapes += total_area(s)
-149 70 print(k, s.area())
-151 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-152 72 xs = [1, 2, 3]
-153 73 w = Vec(7.0, 8.0)
-154 74 print(w.x, w.length2())
-155 75 print(xs[int(w.y)])
+36 14 def length2(self) -> float:
+36 15 return self.x * self.x + self.y * self.y
+51 18 class Shape:
+57 19 def __init__(self, w: float) -> None:
+59 20 self.w = w
+63 22 def area(self) -> float:
+63 23 return self.w * self.w
+77 26 class Circle(Shape):
+82 27 def area(self) -> float:
+82 28 return 3.0 * self.w * self.w
+97 31 def scale(v: Vec, k: float) -> None:
+99 32 v.x *= k
+100 33 v.y *= k
+104 36 def total_area(s: Shape) -> float:
+106 37 return s.area()
+111 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
+114 42 d = Vec(bx - ax, by - ay)
+115 43 return d.length2()
+119 46 def depth(n: int) -> int:
+123 47 v = Vec(float(n), 1.0)
+124 48 if n == 0:
+125 49 return int(v.x)
+127 50 return depth(n - 1) + int(v.y)
+131 53 def main() -> None:
+138 54 acc = 0.0
+139 55 for i in range(5):
+140 56 v = Vec(float(i), 2.0)
+141 57 scale(v, 0.5)
+142 58 acc += v.length2()
+144 59 print(acc)
+145 60 a = Vec(1.0, 1.0)
+146 61 b = a
+147 62 scale(b, 3.0)
+148 63 print(a.x, b.y)
+149 64 shapes = 0.0
+150 65 for k in range(3):
+151 66 s: Shape = Shape(float(k))
+152 67 if k % 2 == 0:
+153 68 s = Circle(float(k))
+155 69 shapes += total_area(s)
+156 70 print(k, s.area())
+158 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+159 72 xs = [1, 2, 3]
+160 73 w = Vec(7.0, 8.0)
+161 74 print(w.x, w.length2())
+162 75 print(xs[int(w.y)])

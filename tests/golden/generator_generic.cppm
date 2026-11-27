@@ -29,7 +29,11 @@ struct Point : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
 
-    explicit Point(snakehead::Int x) : x(x) {}
+    // L10: def __init__(self, x: int) -> None:
+    void init_(snakehead::Int x)
+    {
+        this->x = x;
+    }
 
     // L13: def __repr__(self) -> str:
     snakehead::str repr_() { return snakehead::format("Point(", x, ")"); }
@@ -52,7 +56,7 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<T> items;
 
-    explicit Bag(snakehead::list<T> items) : items(items) {}
+    void init_(snakehead::list<T> items);
 
     snakehead::Iterator<T>* each();
 
@@ -534,6 +538,12 @@ template <class T> const snakehead::Descriptor Bag_twice<T>::descriptor{"Bag_twi
                                                                     0, snakehead::Kind::Class, 0,
                                                                     snakehead::object_offset_of<Bag_twice<T>>};
 
+// L42: def __init__(self, items: list[T]) -> None:
+template <class T> void Bag<T>::init_(snakehead::list<T> items)
+{
+    this->items = snakehead::shaded(items);
+}
+
 // L45: def each(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::each()
 {
@@ -560,8 +570,8 @@ void main()
         snakehead::print(s);
     }
     Point* p;
-    each<Point*>* each_3 = snakehead::make<each<Point*>>(snakehead::list<Point*>{snakehead::make<Point>(1),
-                                                                         snakehead::make<Point>(2)});
+    each<Point*>* each_3 = snakehead::make<each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
+                                                                         snakehead::init(snakehead::make<Point>(), 2)});
     while (each_3->next(p)) {
         snakehead::print(p, p->x);
     }
@@ -595,8 +605,8 @@ void main()
     snakehead::str w;
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
-    snakehead::Iterator<snakehead::str>* generator_1 = snakehead::make<Bag<snakehead::str>>(snakehead::list<snakehead::str>{"p",
-                                                                                                    "q"})->twice(2);
+    snakehead::Iterator<snakehead::str>* generator_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
+                                                           snakehead::list<snakehead::str>{"p", "q"})->twice(2);
     snakehead::try_(
         [&] {
             while (generator_1->next(w)) {
@@ -608,7 +618,8 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    Bag<snakehead::Int>* bag = snakehead::make<Bag<snakehead::Int>>(snakehead::list<snakehead::Int>{1, 2});
+    Bag<snakehead::Int>* bag = snakehead::init(snakehead::make<Bag<snakehead::Int>>(),
+                                       snakehead::list<snakehead::Int>{1, 2});
     snakehead::Iterator<snakehead::Int>* it = bag->each();
     // L79: print("bag next", next(it), next(it), next(it, 0))
     snakehead::Int tmp_1 = snakehead::next_or_stop(it);

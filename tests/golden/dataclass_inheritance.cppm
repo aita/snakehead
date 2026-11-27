@@ -9,6 +9,10 @@
 // unless keyword-only), __post_init__ inherited and overridden, a dataclass deriving from an
 // ordinary class (without an __init__) and an ordinary class deriving from a dataclass, with
 // and without an __init__ of its own. Printing and == go by the object's own class.
+module;
+
+#include <cstdint>
+
 export module dataclass_inheritance;
 
 import snakehead;
@@ -39,11 +43,11 @@ struct Shape : Named {
     snakehead::str name;
     snakehead::Int sides;
 
-    // (the fields alone: what a dataclass deriving from it sets)
-    Shape(snakehead::fields_init_t, snakehead::str name, snakehead::Int sides) : name(name), sides(sides) {}
-
-    Shape(snakehead::str name, snakehead::Int sides = 0) : name(name), sides(sides)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int sides = 0)
     {
+        this->name = snakehead::shaded(name);
+        this->sides = sides;
         post_init_();
     }
 
@@ -91,17 +95,12 @@ struct Polygon : Shape {
     static const snakehead::Descriptor descriptor;
     snakehead::str color;
 
-    // (the fields alone: what a dataclass deriving from it sets)
-    Polygon(snakehead::fields_init_t, snakehead::str name, snakehead::Int sides, snakehead::str color)
-        : Shape(snakehead::fields_init, name, sides),
-          color(color)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red")
     {
-    }
-
-    Polygon(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red")
-        : Shape(snakehead::fields_init, name, sides),
-          color(color)
-    {
+        this->name = snakehead::shaded(name);
+        this->sides = sides;
+        this->color = snakehead::shaded(color);
         post_init_();
     }
 
@@ -140,11 +139,14 @@ struct Square : Polygon {
     static const snakehead::Descriptor descriptor;
     double size;
 
-    Square(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red", double size = 1.0,
-           double scale = 1.0)
-        : Polygon(snakehead::fields_init, name, sides, color),
-          size(size)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red", double size = 1.0,
+               double scale = 1.0)
     {
+        this->name = snakehead::shaded(name);
+        this->sides = sides;
+        this->color = snakehead::shaded(color);
+        this->size = size;
         post_init_(scale);
     }
 
@@ -192,11 +194,14 @@ struct Tagged : Shape {
     snakehead::list<snakehead::str> tags;
     snakehead::Int hidden;
 
-    Tagged(snakehead::str name, snakehead::Int sides, snakehead::list<snakehead::str> tags, snakehead::Int hidden = 0)
-        : Shape(snakehead::fields_init, name, sides),
-          tags(tags),
-          hidden(hidden)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int sides, snakehead::list<snakehead::str> tags,
+               snakehead::Int hidden = 0)
     {
+        this->name = snakehead::shaded(name);
+        this->sides = sides;
+        this->tags = snakehead::shaded(tags);
+        this->hidden = hidden;
         post_init_();
     }
 
@@ -236,10 +241,12 @@ struct Labeled : Shape {
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
-    Labeled(snakehead::str name, snakehead::Int sides, snakehead::str label)
-        : Shape(snakehead::fields_init, name, sides),
-          label(label)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int sides, snakehead::str label)
     {
+        this->name = snakehead::shaded(name);
+        this->sides = sides;
+        this->label = snakehead::shaded(label);
         post_init_();
     }
 
@@ -277,8 +284,6 @@ struct Plain : Square {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    using Square::Square;
-
     // L57: def area(self) -> float:
     double area() { return size * size; }
 
@@ -299,8 +304,14 @@ struct Custom : Polygon {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int depth;
+    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
 
-    Custom(snakehead::str name, snakehead::Int depth) : Polygon(name, 5, "blue"), depth(depth) {}
+    // L62: def __init__(self, name: str, depth: int) -> None:
+    void init_(snakehead::str name, snakehead::Int depth)
+    {
+        Polygon::init_(name, 5, "blue");
+        snakehead::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = depth;
+    }
 
     // L66: def describe(self) -> str:
     snakehead::str describe() override { return "custom " + name; }
@@ -326,7 +337,12 @@ struct Base : snakehead::Object {
     snakehead::Int x;
     snakehead::Int y;
 
-    Base(snakehead::Int x, snakehead::Int y = 0) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y = 0)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Base* other) const
@@ -353,7 +369,13 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
     snakehead::Int z;
 
-    Derived(snakehead::Int x, snakehead::Int y = 0, snakehead::Int z = 0) : Base(x, y), z(z) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y = 0, snakehead::Int z = 0)
+    {
+        this->x = x;
+        this->y = y;
+        this->z = z;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Derived(x=", x, ", y=", y, ", z=", z, ")"); }
@@ -387,7 +409,12 @@ struct Node : snakehead::Object {
     snakehead::Int value;
     snakehead::member<Node> parent;
 
-    Node(snakehead::Int value, Node* parent = nullptr) : value(value), parent(parent) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int value, Node* parent = nullptr)
+    {
+        this->value = value;
+        this->parent = parent;
+    }
 
     // (the __repr__ @dataclass generates)
     virtual snakehead::str repr_() const
@@ -415,10 +442,12 @@ struct Leaf : Node {
     static const snakehead::Descriptor descriptor;
     double weight;
 
-    Leaf(snakehead::Int value, Node* parent = nullptr, double weight = 0.0)
-        : Node(value, parent),
-          weight(weight)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int value, Node* parent = nullptr, double weight = 0.0)
     {
+        this->value = value;
+        this->parent = parent;
+        this->weight = weight;
     }
 
     // (the __repr__ @dataclass generates)
@@ -460,41 +489,42 @@ void main()
     snakehead::stack<Shape> shape_obj;
     snakehead::stack<Polygon> polygon_obj;
     snakehead::stack<Leaf> leaf_obj;
-    Shape* s = snakehead::make<Shape>("blob", 0);
-    Polygon* p = snakehead::make<Polygon>("tri", 3, "red");
-    Square* q = snakehead::make<Square>("sq", 4, "green", 2.0, 3.0);
-    Tagged* t = snakehead::make<Tagged>("tag", 1, snakehead::list<snakehead::str>{"a"}, 5);
-    Labeled* lab = snakehead::make<Labeled>("lab", 0, "L");
+    Shape* s = snakehead::init(snakehead::make<Shape>(), "blob", 0);
+    Polygon* p = snakehead::init(snakehead::make<Polygon>(), "tri", 3, "red");
+    Square* q = snakehead::init(snakehead::make<Square>(), "sq", 4, "green", 2.0, 3.0);
+    Tagged* t = snakehead::init(snakehead::make<Tagged>(), "tag", 1, snakehead::list<snakehead::str>{"a"}, 5);
+    Labeled* lab = snakehead::init(snakehead::make<Labeled>(), "lab", 0, "L");
     for (Shape* x : snakehead::list<Shape*>{s, p, q, t, lab}) {
         show(x);
     }
-    Plain* pl = plain_obj.make("plain", 3, "red", 2.0, 1.0);
+    Plain* pl = snakehead::init(plain_obj.make(), "plain", 3, "red", 2.0, 1.0);
     // L105: print(pl, pl.area(), pl.describe())
     double area_1 = pl->area();
     snakehead::str describe_1 = pl->describe();
     snakehead::print(pl, area_1, describe_1);
-    Custom* c = custom_obj.make("cu", 7);
-    snakehead::print(c, c->depth, c->describe());
-    snakehead::print(base_obj.make(1, 0)->eq_(base_obj_1.make(1, 0)),
-                 derived_obj.make(1, 0, 0)->eq_(derived_obj_1.make(1, 0, 0)),
-                 derived_obj_2.make(1, 2, 3));
+    Custom* c = snakehead::init(custom_obj.make(), "cu", 7);
+    snakehead::print(c, snakehead::get_field(c, &Custom::depth, &Custom::fields_set_, 0, "depth"),
+                 c->describe());
+    snakehead::print(snakehead::init(base_obj.make(), 1, 0)->eq_(snakehead::init(base_obj_1.make(), 1, 0)),
+                 snakehead::init(derived_obj.make(), 1, 0, 0)->eq_(snakehead::init(derived_obj_1.make(), 1, 0, 0)),
+                 snakehead::init(derived_obj_2.make(), 1, 2, 3));
     // L109: shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-    Shape* shape_1 = snakehead::make<Shape>("a", 3);
-    Polygon* polygon_1 = snakehead::make<Polygon>("a", 3, "red");
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "a", 3);
+    Polygon* polygon_1 = snakehead::init(snakehead::make<Polygon>(), "a", 3, "red");
     snakehead::list<Shape*> shapes{shape_1, polygon_1};
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
     bool tmp_1 = shapes[0]->eq_(shapes[1]);
     Shape* tmp_2 = shapes[0];
-    Shape* shape_2 = shape_obj.make("a", 3);
+    Shape* shape_2 = snakehead::init(shape_obj.make(), "a", 3);
     bool tmp_3 = tmp_2->eq_(shape_2);
     Shape* tmp_4 = shapes[1];
-    Shape* polygon_2 = polygon_obj.make("a", 3, "red");
+    Shape* polygon_2 = snakehead::init(polygon_obj.make(), "a", 3, "red");
     bool tmp_5 = tmp_4->eq_(polygon_2);
     snakehead::print(tmp_1, tmp_3, tmp_5);
-    snakehead::print(snakehead::py_contains(shapes, snakehead::make<Shape>("a", 3)));
-    Node* root = snakehead::make<Node>(1, nullptr);
-    Leaf* leaf = snakehead::make<Leaf>(2, root, 0.5);
-    snakehead::print(leaf, leaf->parent, leaf_obj.make(3, leaf, 0.0));
+    snakehead::print(snakehead::py_contains(shapes, snakehead::init(snakehead::make<Shape>(), "a", 3)));
+    Node* root = snakehead::init(snakehead::make<Node>(), 1, nullptr);
+    Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), 2, root, 0.5);
+    snakehead::print(leaf, leaf->parent, snakehead::init(leaf_obj.make(), 3, leaf, 0.0));
 }
 
 }  // namespace dataclass_inheritance

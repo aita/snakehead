@@ -40,10 +40,16 @@ struct Button : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
-    snakehead::Int clicks = 0;
+    snakehead::Int clicks;
     snakehead::fn<snakehead::str()> on_click;
 
-    explicit Button(snakehead::str label) : label(label), on_click(lambda_closure_82_43{this}) {}
+    // L79: def __init__(self, label: str) -> None:
+    void init_(snakehead::str label)
+    {
+        this->label = snakehead::shaded(label);
+        clicks = 0;
+        on_click = snakehead::shaded(lambda_closure_82_43{this});
+    }
 
     // L84: def click(self) -> str:
     snakehead::str click()
@@ -104,9 +110,14 @@ struct Account : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str owner;
-    snakehead::Int balance = 0;
+    snakehead::Int balance;
 
-    explicit Account(snakehead::str owner) : owner(owner) {}
+    // L102: def __init__(self, owner: str) -> None:
+    void init_(snakehead::str owner)
+    {
+        this->owner = snakehead::shaded(owner);
+        balance = 0;
+    }
 
     // L106: def deposit(self, n: int) -> int:
     virtual snakehead::Int deposit(snakehead::Int n)
@@ -132,8 +143,6 @@ const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc
 struct Savings : Account {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-
-    using Account::Account;
 
     // L112: def deposit(self, n: int) -> int:
     snakehead::Int deposit(snakehead::Int n) override
@@ -407,7 +416,7 @@ void main()
     snakehead::Int fib_memo_1 = fib_memo(30);
     snakehead::print(late_binding_1, factorial_1, fib_memo_1);
     snakehead::print(greet_all(snakehead::list<snakehead::str>{"ann"}));
-    Button* b = snakehead::make<Button>("ok");
+    Button* b = snakehead::init(snakehead::make<Button>(), "ok");
     b->click();
     snakehead::print(b->click());
     Vec v{1.0, 2.0};
@@ -416,13 +425,13 @@ void main()
     Vec tmp_7 = s(3.0);
     double dot_1 = s(0.5).dot(v);
     snakehead::print(tmp_7, dot_1);
-    Account* acct = snakehead::make<Account>("ann");
+    Account* acct = snakehead::init(snakehead::make<Account>(), "ann");
     snakehead::fn<snakehead::Int(snakehead::Int)> dep = snakehead::bind_method(acct, &Account::deposit);
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
     snakehead::Int tmp_8 = dep(snakehead::Int(5));
     snakehead::Int apply_twice_1 = apply_twice(snakehead::bind_method(acct, &Account::deposit), 10);
     snakehead::print(tmp_8, apply_twice_1, acct->balance);
-    Account* sav = snakehead::make<Savings>("bob");
+    Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
     snakehead::print(apply_twice(snakehead::bind_method(sav, &Account::deposit), 1));
     snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
     snakehead::print(dot_v(Vec{3.0, 4.0}));

@@ -32,7 +32,11 @@ struct Part : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
 
-    explicit Part(snakehead::str text) : text(text) {}
+    // L64: def __init__(self, text: str) -> None:
+    void init_(snakehead::str text)
+    {
+        this->text = snakehead::shaded(text);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -52,7 +56,7 @@ struct Logger : snakehead::Object {
     snakehead::str prefix;
     snakehead::tuple_of<snakehead::str> tags;
 
-    Logger(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags) : prefix(prefix), tags(tags) {}
+    void init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags);
 
     void log(snakehead::tuple_of<Part*> parts, snakehead::Int level = 0);
 
@@ -219,6 +223,13 @@ const snakehead::Descriptor Logger_numbers::descriptor{"Logger_numbers", nullptr
                                                    &Logger_numbers::gc_type, nullptr, 0,
                                                    snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<Logger_numbers>};
+
+// L69: def __init__(self, prefix: str, *tags: str) -> None:
+void Logger::init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags)
+{
+    this->prefix = snakehead::shaded(prefix);
+    this->tags = snakehead::shaded(tags);
+}
 
 // L73: def log(self, *parts: Part, level: int = 0) -> None:
 void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
@@ -436,11 +447,14 @@ void main()
         _comp_147_64.append(x_147_64 * 2);
     }
     snakehead::print(t, tmp_1, tmp_2, tmp_3, tmp_4, _comp_147_64);
-    Logger* lg = snakehead::make<Logger>("[x]", snakehead::tuple_of<snakehead::str>{"net", "io"});
-    lg->log(snakehead::tuple_of<Part*>{snakehead::make<Part>("hello"), snakehead::make<Part>("world")}, 2);
+    Logger* lg = snakehead::init(snakehead::make<Logger>(), "[x]",
+                             snakehead::tuple_of<snakehead::str>{"net", "io"});
+    lg->log(snakehead::tuple_of<Part*>{snakehead::init(snakehead::make<Part>(), "hello"), snakehead::init(snakehead::make<Part>(), "world")},
+            2);
     lg->log(snakehead::tuple_of<Part*>(), 0);
     // L151: print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
-    snakehead::tuple_of<snakehead::str> tmp_5 = logger_obj.make("[y]", snakehead::tuple_of<snakehead::str>())->tags;
+    snakehead::tuple_of<snakehead::str> tmp_5 = snakehead::init(logger_obj.make(), "[y]",
+                                                    snakehead::tuple_of<snakehead::str>())->tags;
     snakehead::list<snakehead::str> _comp_151_30;
     snakehead::str s_151_30;
     Logger_numbers* Logger_numbers_1 = snakehead::make<Logger_numbers>(lg,

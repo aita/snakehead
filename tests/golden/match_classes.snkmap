@@ -1,71 +1,74 @@
 snakehead-sourcemap 1
 file match_classes.cppm match_classes.py
 23 9 class Shape:
-42 13 class Circle(Shape):
-47 14 def __init__(self, r: float) -> None:
-64 20 class Rect(Shape):
-86 25 class Square(Rect):
-90 26 def __init__(self, side: float) -> None:
-105 30 class Pair(NamedTuple):
-130 35 def pair_text(p: Pair) -> str:
-132 36 match p:
-134 37 case Pair(0, r):
-136 38 return "zero " + r
-138 39 case Pair(n, "x") if n > 5:
-142 40 return f"big x {n}"
-145 39 case Pair(n, "x") if n > 5:
-146 41 case Pair(right=r):
-147 42 return "other " + r
-150 36 match p:
-154 45 def area(s: Shape) -> float:
-156 46 match s:
-157 47 case Circle(r=r):
-159 48 return 3.0 * r * r
-162 49 case Square(w=w):
-164 50 print("a square of", w)
-165 51 return w * w
-168 52 case Rect(_, w, h) if w > 100.0:
-173 53 print("too wide")
-174 54 return 0.0
-177 52 case Rect(_, w, h) if w > 100.0:
-178 55 case Rect(name, w, h):
-182 56 print("a", name)
-183 57 return w * h
-185 59 return -1.0
-190 46 match s:
-194 62 def describe(x: Any) -> str:
-196 63 match x:
-197 64 case None:
-198 65 return "nothing"
-199 66 case True:
-200 67 return "yes"
-201 68 case bool(b):
-203 69 return f"bool {b}"
-206 70 case int(n) if n < 0:
-210 71 return f"negative {n}"
-213 70 case int(n) if n < 0:
-214 72 case int(n):
-216 73 return f"int {n + 1}"
-217 74 case float(v):
-219 75 return f"float {v * 2}"
-220 76 case str(t):
-222 77 return f"str {t.upper()}"
-223 78 case list(xs):
-225 79 return f"list of {len(xs)}"
-226 80 case dict(d):
-228 81 return f"dict of {len(d)}"
-229 82 case Circle(r=r):
-231 83 return f"circle {r}"
-232 84 case Shape(name=nm):
-234 85 return f"shape {nm}"
-236 87 return "something else"
-240 63 match x:
-244 90 def main() -> None:
-247 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-252 92 for s in shapes:
-253 93 print(s.name, area(s))
-256 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-271 95 for v in values:
-272 96 print(describe(v))
-274 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-276 98 print(pair_text(p))
+46 13 class Circle(Shape):
+52 14 def __init__(self, r: float) -> None:
+54 15 super().__init__("circle")
+55 16 self.r = r
+73 20 class Rect(Shape):
+101 25 class Square(Rect):
+106 26 def __init__(self, side: float) -> None:
+108 27 super().__init__("square", side, side)
+124 30 class Pair(NamedTuple):
+154 35 def pair_text(p: Pair) -> str:
+156 36 match p:
+158 37 case Pair(0, r):
+160 38 return "zero " + r
+162 39 case Pair(n, "x") if n > 5:
+166 40 return f"big x {n}"
+169 39 case Pair(n, "x") if n > 5:
+170 41 case Pair(right=r):
+171 42 return "other " + r
+174 36 match p:
+178 45 def area(s: Shape) -> float:
+180 46 match s:
+181 47 case Circle(r=r):
+183 48 return 3.0 * r * r
+186 49 case Square(w=w):
+188 50 print("a square of", w)
+189 51 return w * w
+192 52 case Rect(_, w, h) if w > 100.0:
+197 53 print("too wide")
+198 54 return 0.0
+201 52 case Rect(_, w, h) if w > 100.0:
+202 55 case Rect(name, w, h):
+206 56 print("a", name)
+207 57 return w * h
+209 59 return -1.0
+214 46 match s:
+218 62 def describe(x: Any) -> str:
+220 63 match x:
+221 64 case None:
+222 65 return "nothing"
+223 66 case True:
+224 67 return "yes"
+225 68 case bool(b):
+227 69 return f"bool {b}"
+230 70 case int(n) if n < 0:
+234 71 return f"negative {n}"
+237 70 case int(n) if n < 0:
+238 72 case int(n):
+240 73 return f"int {n + 1}"
+241 74 case float(v):
+243 75 return f"float {v * 2}"
+244 76 case str(t):
+246 77 return f"str {t.upper()}"
+247 78 case list(xs):
+249 79 return f"list of {len(xs)}"
+250 80 case dict(d):
+252 81 return f"dict of {len(d)}"
+253 82 case Circle(r=r):
+255 83 return f"circle {r}"
+256 84 case Shape(name=nm):
+258 85 return f"shape {nm}"
+260 87 return "something else"
+264 63 match x:
+268 90 def main() -> None:
+271 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
+277 92 for s in shapes:
+278 93 print(s.name, area(s))
+281 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+297 95 for v in values:
+298 96 print(describe(v))
+300 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+303 98 print(pair_text(p))

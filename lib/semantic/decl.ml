@@ -616,22 +616,16 @@ let base_ctor (b : cls) =
   | `None -> None
 
 (* A subclass's __init__ calls its base's (a script class's) once, at the top level, so that
-   every object has the base's fields. Called first with arguments that do not use self, it
-   is the C++ base initialiser; otherwise the base is made in two phases and its init_ is
-   called where the call is. *)
+   every object has the base's fields. The base is made in two phases as every class with an
+   __init__ is (two_phase_classes): the call is a call of its init_ on self, where it is. *)
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
     match (List.find_opt (fun m -> m.mname = "__init__") cls.methods, base_ctor b) with
-    | Some own, Some bm ->
+    | Some own, Some _ ->
       let body = List.filter (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _); _ } -> false | _ -> true) own.mast.body in
       (match List.filter W.is_super_init body with
-       | [ st ] ->
-         let mentions_self = W.exists_expr (fun e -> match e.desc with A.Name "self" -> true | _ -> false) in
-         let args_use_self = match st.s with
-           | A.Expr { desc = A.Call (_, args, kws); _ } -> List.exists mentions_self (args @ List.map (fun (k : A.keyword) -> k.value) kws)
-           | _ -> false in
-         if List.hd body != st || args_use_self then bm.mcls.two_phase <- true
+       | [ _ ] -> ()
        | [] -> error own.mloc "%s.__init__ must call super().__init__(...) at its top level, as %s has an __init__" cls.cname b.cname
        | _ :: st :: _ -> error st.sloc "super().__init__(...) is called twice");
       let rec nested (st : A.stmt) =
@@ -953,6 +947,20 @@ let value_structs classes =
   done
   (* the others (reference fields, a base class, type parameters) are heap objects whose fields
      the checker does not let anything assign *)
+
+(* Two-phase construction (specification 4.2): every class with an __init__, its own or
+   the one a dataclass generates, is allocated whole and then its __init__ runs as the member
+   init_ on the finished object. The object has its final C++ dynamic type while __init__
+   runs, so a method a subclass overrides, called from a base's __init__ (on self, through a
+   function self is passed to, a closure or an implicit dunder call), runs the override, as
+   CPython runs it. Not a value struct (an aggregate built with braces, which no class derives
+   from and which has no __post_init__ yet), a TypedDict or a Protocol; a class with no
+   __init__ of its own inherits its base's init_. *)
+let two_phase_classes classes =
+  List.iter (fun (cls, _, _) ->
+      let kind_ok = match cls.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false in
+      if kind_ok && (not cls.value) && (cls.dataclass || List.exists (fun m -> m.mname = "__init__") cls.methods) then
+        cls.two_phase <- true) classes
 
 (* A module function's parameters of a Protocol type, each a type parameter of its own bounded by
    the Protocol: the function is a template, which a call instantiates with the argument's class

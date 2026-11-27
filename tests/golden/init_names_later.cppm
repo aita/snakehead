@@ -26,7 +26,7 @@ struct Bag : snakehead::Object {
     snakehead::Iterator<snakehead::Int>* items;
     snakehead::member<Tag> tag;
 
-    Bag(snakehead::Int n, snakehead::Int step = 10);
+    void init_(snakehead::Int n, snakehead::Int step = 10);
 
     snakehead::Int take();
 
@@ -47,9 +47,14 @@ struct Shelf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<Bag> bag;
-    snakehead::Int count = 0;
+    snakehead::Int count;
 
-    Shelf() : bag(snakehead::make<Bag>(2, 10)) {}
+    // L16: def __init__(self) -> None:
+    void init_()
+    {
+        bag = snakehead::init(snakehead::make<Bag>(), 2, 10);
+        count = 0;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -69,7 +74,11 @@ struct Tag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Tag(snakehead::str name) : name(name) {}
+    // L27: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -131,10 +140,11 @@ const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<numbers>};
 
-Bag::Bag(snakehead::Int n, snakehead::Int step)
-    : items(snakehead::make<numbers>(n, step)),
-      tag(snakehead::make<Tag>("bag"))
+// L7: def __init__(self, n: int, step: int = 10) -> None:
+void Bag::init_(snakehead::Int n, snakehead::Int step)
 {
+    items = snakehead::shaded(snakehead::make<numbers>(n, step));
+    tag = snakehead::init(snakehead::make<Tag>(), "bag");
 }
 
 // L11: def take(self) -> int:
@@ -147,7 +157,7 @@ snakehead::Int Bag::take()
 void main()
 {
     snakehead::stack<Shelf> shelf_obj;
-    Bag* b = snakehead::make<Bag>(3, 10);
+    Bag* b = snakehead::init(snakehead::make<Bag>(), 3, 10);
     // L33: print(b.take(), b.take(), b.tag.name)
     snakehead::Int take_1 = b->take();
     if (snakehead::raised())
@@ -156,7 +166,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(take_1, take_2, b->tag->name);
-    Bag* c = snakehead::make<Bag>(2, 7);
+    Bag* c = snakehead::init(snakehead::make<Bag>(), 2, 7);
     // L35: print(c.take(), c.take())
     snakehead::Int take_3 = c->take();
     if (snakehead::raised())
@@ -165,7 +175,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(take_3, take_4);
-    Shelf* s = shelf_obj.make();
+    Shelf* s = snakehead::init(shelf_obj.make());
     // L37: print(s.bag.take(), s.count)
     snakehead::Int take_5 = s->bag->take();
     if (snakehead::raised())

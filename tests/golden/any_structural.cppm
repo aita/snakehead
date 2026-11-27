@@ -24,7 +24,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L10: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -43,7 +47,12 @@ struct Polygon : Shape {
     static const snakehead::Descriptor descriptor;
     snakehead::Int sides;
 
-    Polygon(snakehead::str name, snakehead::Int sides) : Shape(name), sides(sides) {}
+    // L15: def __init__(self, name: str, sides: int) -> None:
+    void init_(snakehead::str name, snakehead::Int sides)
+    {
+        Shape::init_(name);
+        this->sides = sides;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -63,7 +72,11 @@ struct Square : Polygon {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    Square() : Polygon("square", 4) {}
+    // L21: def __init__(self) -> None:
+    void init_()
+    {
+        Polygon::init_("square", 4);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -86,11 +99,12 @@ struct Version : snakehead::Object {
     snakehead::Int minor;
     snakehead::list<snakehead::str> tags;
 
-    Version(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags)
-        : major(major),
-          minor(minor),
-          tags(tags)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags)
     {
+        this->major = major;
+        this->minor = minor;
+        this->tags = snakehead::shaded(tags);
     }
 
     // (the __eq__ @dataclass generates)
@@ -121,10 +135,14 @@ struct Release : Version {
     static const snakehead::Descriptor descriptor;
     snakehead::str title;
 
-    Release(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags, snakehead::str title = "")
-        : Version(major, minor, tags),
-          title(title)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags,
+               snakehead::str title = "")
     {
+        this->major = major;
+        this->minor = minor;
+        this->tags = snakehead::shaded(tags);
+        this->title = snakehead::shaded(title);
     }
 
     // (the __eq__ @dataclass generates)
@@ -155,7 +173,12 @@ struct Span : snakehead::Object {
     snakehead::str label;
     snakehead::list<snakehead::Int> parts;
 
-    Span(snakehead::str label, snakehead::list<snakehead::Int> parts) : label(label), parts(parts) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label, snakehead::list<snakehead::Int> parts)
+    {
+        this->label = snakehead::shaded(label);
+        this->parts = snakehead::shaded(parts);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -250,12 +273,12 @@ void main()
 {
     snakehead::stack<Release> release_obj;
     snakehead::stack<Release> release_obj_1;
-    snakehead::list<snakehead::Any> things{snakehead::box(snakehead::make<Square>()),
-                                   snakehead::box(snakehead::make<Polygon>("tri", 3)),
-                                   snakehead::box(snakehead::make<Shape>("dot")),
-                                   snakehead::box(snakehead::make<Version>(1, 2, snakehead::list<snakehead::str>())),
-                                   snakehead::box(snakehead::make<Release>(2, 0, snakehead::list<snakehead::str>{"x"}, "big")),
-                                   snakehead::box(snakehead::make<Span>("s", snakehead::list<snakehead::Int>{1, 2, 3})),
+    snakehead::list<snakehead::Any> things{snakehead::box(snakehead::init(snakehead::make<Square>())),
+                                   snakehead::box(snakehead::init(snakehead::make<Polygon>(), "tri", 3)),
+                                   snakehead::box(snakehead::init(snakehead::make<Shape>(), "dot")),
+                                   snakehead::box(snakehead::init(snakehead::make<Version>(), 1, 2, snakehead::list<snakehead::str>())),
+                                   snakehead::box(snakehead::init(snakehead::make<Release>(), 2, 0, snakehead::list<snakehead::str>{"x"}, "big")),
+                                   snakehead::box(snakehead::init(snakehead::make<Span>(), "s", snakehead::list<snakehead::Int>{1, 2, 3})),
                                    snakehead::box(snakehead::make<Oops>()), snakehead::box(snakehead::str("text")),
                                    snakehead::box(snakehead::Int(4))};
     for (snakehead::Any t : things) {
@@ -269,10 +292,10 @@ void main()
         keep = first;
     }
     snakehead::print(classify(keep));
-    snakehead::Any v = snakehead::box(release_obj.make(3, 1, snakehead::list<snakehead::str>(), ""));
+    snakehead::Any v = snakehead::box(snakehead::init(release_obj.make(), 3, 1, snakehead::list<snakehead::str>(), ""));
     if (snakehead::any_is_object<Version>(v)) {
         snakehead::print(snakehead::unbox_object<Version>(v)->major, snakehead::unbox_object<Version>(v)->tags,
-                     snakehead::unbox_object<Version>(v)->eq_(release_obj_1.make(3, 1, snakehead::list<snakehead::str>(), "")));
+                     snakehead::unbox_object<Version>(v)->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
     snakehead::Any m = mode_of("w");
     if (snakehead::any_is_str(m)) {

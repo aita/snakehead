@@ -22,7 +22,12 @@ struct Item : snakehead::Object {
     snakehead::str name;
     snakehead::Int price;
 
-    Item(snakehead::str name, snakehead::Int price) : name(name), price(price) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int price)
+    {
+        this->name = snakehead::shaded(name);
+        this->price = price;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -43,7 +48,12 @@ struct Button : snakehead::Object {
     snakehead::str label;
     snakehead::fn<void()> on_click;
 
-    Button(snakehead::str label, snakehead::fn<void()> on_click) : label(label), on_click(on_click) {}
+    // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
+    void init_(snakehead::str label, snakehead::fn<void()> on_click)
+    {
+        this->label = snakehead::shaded(label);
+        this->on_click = snakehead::shaded(on_click);
+    }
 
     // L64: def click(self) -> None:
     void click()
@@ -117,9 +127,14 @@ struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int step;
-    snakehead::Int total = 0;
+    snakehead::Int total;
 
-    explicit Counter(snakehead::Int step) : step(step) {}
+    // L70: def __init__(self, step: int) -> None:
+    void init_(snakehead::Int step)
+    {
+        this->step = step;
+        total = 0;
+    }
 
     // L74: def adder(self) -> Callable[[int], int]:
     snakehead::fn<snakehead::Int(snakehead::Int)> adder() { return lambda_closure_76_15{this}; }
@@ -386,8 +401,9 @@ void main()
     snakehead::Int tmp_5 = both(snakehead::Int(4));
     snakehead::Int tmp_6 = compose(add5, double_)(snakehead::Int(4));
     snakehead::print(tmp_5, tmp_6);
-    snakehead::list<Item*> items{snakehead::make<Item>("apple", 120), snakehead::make<Item>("pear", 80),
-                             snakehead::make<Item>("fig", 300)};
+    snakehead::list<Item*> items{snakehead::init(snakehead::make<Item>(), "apple", 120),
+                             snakehead::init(snakehead::make<Item>(), "pear", 80),
+                             snakehead::init(snakehead::make<Item>(), "fig", 300)};
     snakehead::Int limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
     snakehead::Int count_if_1 = count_if(items, lambda_closure_111_26{limit});
@@ -395,14 +411,14 @@ void main()
     snakehead::print(count_if_1, count_if_2);
     snakehead::fn<snakehead::str(snakehead::Int)> t = make_counter_text("row");
     snakehead::print(t(snakehead::Int(3)));
-    Button* b = button_obj.make("ok", say_hello);
+    Button* b = snakehead::init(button_obj.make(), "ok", say_hello);
     b->click();
     snakehead::str greeting = "bye";
-    Button* b2 = button_obj_1.make("quit", lambda_closure_117_24{greeting});
+    Button* b2 = snakehead::init(button_obj_1.make(), "quit", lambda_closure_117_24{greeting});
     b2->click();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
     snakehead::print(f(snakehead::Int(9)));
-    Counter* c = snakehead::make<Counter>(3);
+    Counter* c = snakehead::init(snakehead::make<Counter>(), 3);
     snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
     snakehead::print(add(snakehead::Int(2)));
     c->bump_all(snakehead::list<snakehead::Int>{1, 2});

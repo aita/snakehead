@@ -105,11 +105,12 @@ struct Person : snakehead::Object {
     snakehead::Int age;
     snakehead::list<snakehead::str> tags;
 
-    Person(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
-        : name(name),
-          age(age),
-          tags(tags)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
     {
+        this->name = snakehead::shaded(name);
+        this->age = age;
+        this->tags = snakehead::shaded(tags);
     }
 
     // (the __repr__ @dataclass generates)
@@ -149,7 +150,12 @@ struct Grade : snakehead::Object {
     snakehead::str subject;
     snakehead::Int score;
 
-    Grade(snakehead::str subject, snakehead::Int score) : subject(subject), score(score) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str subject, snakehead::Int score)
+    {
+        this->subject = snakehead::shaded(subject);
+        this->score = score;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -305,19 +311,20 @@ void main()
         auto [a, b] = as_tuple_(_item50_8);
         total += a * b;
     }
-    snakehead::print(total, grade_obj.make("math", 3)->lt_(grade_obj_1.make("math", 4)),
-                 grade_obj_2.make("art", 9)->gt_(grade_obj_3.make("math", 1)));
+    snakehead::print(total,
+                 snakehead::init(grade_obj.make(), "math", 3)->lt_(snakehead::init(grade_obj_1.make(), "math", 4)),
+                 snakehead::init(grade_obj_2.make(), "art", 9)->gt_(snakehead::init(grade_obj_3.make(), "math", 1)));
     snakehead::set<Point> seen = snakehead::set<Point>{p, Point{3, -4}, q};
     snakehead::print(snakehead::len(seen), seen.contains(Point{1, 0}));
-    snakehead::dict<Grade*, snakehead::str> best = snakehead::dict<Grade*, snakehead::str>{{snakehead::make<Grade>("art", 9),
+    snakehead::dict<Grade*, snakehead::str> best = snakehead::dict<Grade*, snakehead::str>{{snakehead::init(snakehead::make<Grade>(), "art", 9),
                                                                             "top"}};
-    best.set(snakehead::make<Grade>("art", 9), "still top");
+    best.set(snakehead::init(snakehead::make<Grade>(), "art", 9), "still top");
     snakehead::print(best);
-    Person* ann = person_obj.make("Ann", 31, snakehead::list<snakehead::str>{"a"});
+    Person* ann = snakehead::init(person_obj.make(), "Ann", 31, snakehead::list<snakehead::str>{"a"});
     ann->tags.append("b");
     snakehead::print(ann, ann->name,
-                 ann->eq_(person_obj_1.make("Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
-    Person* older = person_obj_2.make(ann->name, 32, ann->tags);
+                 ann->eq_(snakehead::init(person_obj_1.make(), "Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
+    Person* older = snakehead::init(person_obj_2.make(), ann->name, 32, ann->tags);
     snakehead::print(older->age, snakehead::len(older->tags), older->eq_(ann));
     Marked m{Point{1, 2}, 1};
     snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),

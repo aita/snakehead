@@ -25,7 +25,7 @@ struct Group : snakehead::Object {
     snakehead::str name;
     snakehead::list<Item*> items;
 
-    Group(snakehead::str name, snakehead::list<Item*> items);
+    void init_(snakehead::str name, snakehead::list<Item*> items);
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -46,7 +46,12 @@ struct Item : snakehead::Object {
     snakehead::str name;
     snakehead::list<Group*> groups;
 
-    Item(snakehead::str name, snakehead::list<Group*> groups) : name(name), groups(groups) {}
+    // L25: def __init__(self, name: str, groups: list[Group]) -> None:
+    void init_(snakehead::str name, snakehead::list<Group*> groups)
+    {
+        this->name = snakehead::shaded(name);
+        this->groups = snakehead::shaded(groups);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -60,7 +65,12 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                          snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
                                          snakehead::object_offset_of<Item>};
 
-Group::Group(snakehead::str name, snakehead::list<Item*> items) : name(name), items(items) {}
+// L19: def __init__(self, name: str, items: list[Item]) -> None:
+void Group::init_(snakehead::str name, snakehead::list<Item*> items)
+{
+    this->name = snakehead::shaded(name);
+    this->items = snakehead::shaded(items);
+}
 
 struct ping;
 struct walk_group;
@@ -381,10 +391,10 @@ void main()
     while (ping_1->next(x)) {
         snakehead::print(x);
     }
-    Group* leaf = snakehead::make<Group>("leaf",
-                                     snakehead::list<Item*>{snakehead::make<Item>("a", snakehead::list<Group*>()), snakehead::make<Item>("b", snakehead::list<Group*>())});
-    Group* root = snakehead::make<Group>("root",
-                                     snakehead::list<Item*>{snakehead::make<Item>("c", snakehead::list<Group*>{leaf}), snakehead::make<Item>("d", snakehead::list<Group*>())});
+    Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
+                              snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
+    Group* root = snakehead::init(snakehead::make<Group>(), "root",
+                              snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf}), snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>())});
     snakehead::str line;
     walk_group* walk_group_1 = snakehead::make<walk_group>(root, 0);
     snakehead::try_(

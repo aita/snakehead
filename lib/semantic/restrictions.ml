@@ -80,8 +80,8 @@ and stmt ctx (s : stmt) =
   let raising_call (x : expr) = match x.e with Call (c, _, _) -> Effects.callee_raises c <> [] | _ -> false in
   let region = { ctx with in_lambda = false } and guarded = { ctx with in_lambda = true } in
   match s.s with
-  | BaseInit (bm, xs, _) when bm.mcls.two_phase -> List.iter v xs
-  | Pass | SuperInit | BaseInit _ | Break | Continue -> ()   (* BaseInit: the constructor's, below *)
+  | BaseInit (_, xs, _) -> List.iter v xs   (* a call of the base's init_ *)
+  | Pass | SuperInit | Break | Continue -> ()
   | Assign (var, x) -> v ~top:((not var.boxed) && is_call x) x
   | SetField (o, _, _, x) -> v x; v o
   | SetIndex (l, i, x) -> v x; v l; v i
@@ -181,35 +181,10 @@ let method_ (me : meth) =
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
   end
 
-(* A class's constructor: a base initialiser and member initialisers take no statements before
-   their values. *)
-let ctor (c : cls) =
-  match Cpp_shape.ctor_init c with
-  | None -> ()
-  | Some init ->
-    (match Cpp_shape.base_init init with
-     | Some (_, xs) ->
-       List.iter (fun (x : expr) ->
-           if Cpp_shape.reads_self x || Cpp_shape.has_raising_call x || Cpp_shape.checked_in_place x then
-             error x.loc "super().__init__ arguments that use self or can raise are not supported yet";
-           outside ~top:false x;
-           if Cpp_shape.needs_pre x then error x.loc "this super().__init__ argument is not supported yet") xs
-     | None -> ());
-    if Cpp_shape.simple_init c init then
-      List.iter (fun (s : stmt) ->
-          match s.s with
-          | SetField ({ e = Self; _ }, _, _, x) ->
-            let constant = Cpp_shape.constant_init x in
-            outside ~top:(constant && is_call x) x;
-            if (if constant then Cpp_shape.value_needs_pre x else Cpp_shape.needs_pre x) then
-              error x.loc "this initial value is not supported yet"
-          | _ -> ()) init.mbody
-    else body ~gen:false ~params:init.msig.params init.mbody
-
 let cls (c : cls) =
-  ctor c;
   List.iter (fun f -> match f.fdefault with Some d -> outside ~top:false d | None -> ()) c.fields;
-  (* a class made in two phases has its __init__ as the method init_ *)
+  (* a class made in two phases has its __init__ as the method init_ (every class with one but a
+     value struct, which has none of its own) *)
   List.iter method_ (List.filter (fun me -> me.mname <> "__init__" || c.two_phase) c.methods)
 
 let const (k : const) =

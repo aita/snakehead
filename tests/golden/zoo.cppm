@@ -27,10 +27,11 @@ struct Circle : ::geometry::shapes::Shape {
     static const snakehead::Descriptor descriptor;
     double radius;
 
-    Circle(const ::geometry::vec::Vec& at, double radius)
-        : ::geometry::shapes::Shape("circle", at),
-          radius(radius)
+    // L21: def __init__(self, at: Vec, radius: float) -> None:
+    void init_(const ::geometry::vec::Vec& at, double radius)
     {
+        ::geometry::shapes::Shape::init_("circle", at);
+        this->radius = radius;
     }
 
     // L25: def area(self) -> float:
@@ -155,17 +156,17 @@ void main()
     snakehead::print(b.x, b.y, ::geometry::vec::dot(a, b),
                  ::geometry::vec::is_zero(::geometry::vec::Vec{0.0, 0.0}),
                  ::geometry::vec::DIMENSIONS);
-    snakehead::list<::geometry::shapes::Shape*> shapes{snakehead::make<::geometry::shapes::Square>(a, 2.0),
-                                                   snakehead::make<Circle>(b, 1.0),
-                                                   snakehead::make<::geometry::shapes::Square>(::geometry::vec::Vec{0.0, 0.0}, 0.5)};
+    snakehead::list<::geometry::shapes::Shape*> shapes{snakehead::init(snakehead::make<::geometry::shapes::Square>(), a, 2.0),
+                                                   snakehead::init(snakehead::make<Circle>(), b, 1.0),
+                                                   snakehead::init(snakehead::make<::geometry::shapes::Square>(), ::geometry::vec::Vec{0.0, 0.0}, 0.5)};
     for (::geometry::shapes::Shape* s : shapes) {
         snakehead::print(s->describe());
     }
     // L51: print(total_area(shapes), geometry.shapes.spread(shapes))
     double total_area_1 = ::geometry::shapes::total_area(shapes);
     snakehead::print(total_area_1, ::geometry::shapes::spread(shapes));
-    snakehead::list<::inventory::Stock*> stocks{snakehead::make<::inventory::Stock>(::inventory::Kind::FOOD, 3),
-                                            snakehead::make<::inventory::Stock>(::inventory::Kind::TOY, 1)};
+    snakehead::list<::inventory::Stock*> stocks{snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::FOOD, 3),
+                                            snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::TOY, 1)};
     snakehead::list<snakehead::Int> _comp_53_11;
     snakehead::Int c_53_11;
     ::inventory::counts* counts_1 = snakehead::make<::inventory::counts>(stocks);
@@ -224,7 +225,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_3);
         }));
-    stock_obj.make(::inventory::Kind::TOY, 0)->take(1);
+    snakehead::init(stock_obj.make(), ::inventory::Kind::TOY, 0)->take(1);
     if (snakehead::raised())
         return;
 }

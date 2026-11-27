@@ -844,22 +844,46 @@ SNAKEHEAD_INLINE void adopt(void* p, Object* o)
 }  // namespace detail
 
 
-// `T(args...)` on the script heap.
+namespace detail {
+
+// A class whose __init__ runs as the member init_ (two-phase construction, specification 4.2):
+// every script class with an __init__, its own, inherited or generated.
+template <class T>
+concept has_init = requires { &T::init_; };
+
+}  // namespace detail
+
+// An object of a class with an __init__, allocated but not initialised yet: what make<T>()
+// gives for such a class. Only snakehead::init takes it, which runs the __init__ and gives the T*,
+// so host code cannot use an object whose __init__ never ran (snakehead::make<T>() alone does not
+// convert to a T*).
+template <class T>
+struct unbuilt {
+    T* object;
+};
+
+// `T(args...)` on the script heap; for a class with an __init__ (detail::has_init), the object
+// before it runs, which snakehead::init(snakehead::make<T>(), args...) then initialises.
 //
 // The object is complete for the collector before its constructor runs (specification 5.2
 // A1): a zeroed cell with its type, recorded for rescans and finalizers and born grey during a
 // mark. A fault inside the constructor leaves it so; unreached, the next collection finalizes
 // and frees it like any other object.
 template <class T, class... Args>
-T* make(Args&&... args)
+std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
+    static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
+                  "a class with an __init__ is made in two phases: snakehead::init(snakehead::make<T>(), args...)");
     void* p = allocate(sizeof(T));
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(p, base);
     T* o = detail::construct_typed<T>(p, std::forward<Args>(args)...);
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
-    return o;
+    if constexpr (detail::has_init<T>)
+        return unbuilt<T>{o};
+    else
+        return o;
 }
 
 // -- the collector -----------------------------------------------------------------------
@@ -1195,13 +1219,19 @@ template <class T>
 class stack {
 public:
     template <class... Args>
-    T* make(Args&&... args)
+    std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
     {
         static_assert(std::is_trivially_destructible_v<T>, "an object in the frame has no destructor");
+        static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
+                      "a class with an __init__ is made in two phases: snakehead::init(x_obj.make(), args...)");
         // as snakehead::make: zeroed, its type in before the constructor runs (5.2 A1)
         std::memset(storage_, 0, sizeof storage_);
         detail::typed_cell<T>(storage_);
-        return detail::construct_typed<T>(static_cast<void*>(storage_), std::forward<Args>(args)...);
+        T* o = detail::construct_typed<T>(static_cast<void*>(storage_), std::forward<Args>(args)...);
+        if constexpr (detail::has_init<T>)
+            return unbuilt<T>{o};
+        else
+            return o;
     }
 
 private:
@@ -1217,13 +1247,14 @@ SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
     return static_cast<std::int64_t>(v);
 }
 
-// Two-phase construction (specification 4.2): a class whose __init__ may raise is allocated
-// first and then its init_ runs; the caller checks snakehead::raised() after, as for any call.
+// Two-phase construction (specification 4.2): an object of a class with an
+// __init__, allocated by make<T>(), then its init_ runs; the caller checks snakehead::raised()
+// after, as for any call.
 template <class T, class... A>
-SNAKEHEAD_INLINE T* init(T* object, A&&... args)
+SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
 {
-    object->init_(std::forward<A>(args)...);
-    return object;
+    u.object->init_(std::forward<A>(args)...);
+    return u.object;
 }
 
 // -- function values ----------------------------------------------------------------------
@@ -1424,6 +1455,26 @@ SNAKEHEAD_INLINE T* attr_as(U* o, const char* attr)
     if (!is<T>(o)) [[unlikely]]
         detail::narrowed_fault(o, &T::descriptor, attr);
     return static_cast<T*>(o);
+}
+
+// A field that may be read before it is set: assigned after
+// super().__init__(), whose __init__ lets self be seen, or after a return. It has a bit in its
+// class's fields_set_ that a write sets. get_field reads field m of o, or, not set yet, faults
+// with CPython's AttributeError ('Child' object has no attribute 'x'); inlined where the field
+// is read, so the fault is reported there.
+template <class O, class C, class T>
+SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, std::uint64_t C::* bits, int bit, const char* attr)
+{
+    if ((o->*bits & (std::uint64_t(1) << bit)) == 0) [[unlikely]]
+        detail::narrowed_fault(o, nullptr, attr);
+    return (o->*m);
+}
+// set_field: field m of o to assign, recorded as set.
+template <class O, class C, class T>
+SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, std::uint64_t C::* bits, int bit)
+{
+    o->*bits |= std::uint64_t(1) << bit;
+    return o->*m;
 }
 
 // The types conforming to a runtime-checkable Protocol: their ids, sorted. The compiler makes

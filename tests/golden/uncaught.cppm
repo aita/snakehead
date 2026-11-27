@@ -17,9 +17,14 @@ struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
-    snakehead::Int sides = 0;
+    snakehead::Int sides;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L6: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+        sides = 0;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -40,8 +45,9 @@ struct Square : Shape {
     snakehead::Int size;
 
     // L12: def __init__(self, size: int) -> None:
-    explicit Square(snakehead::Int size) : Shape("rect")
+    void init_(snakehead::Int size)
     {
+        Shape::init_("rect");
         name = snakehead::shaded("square");
         sides = 4;
         this->size = size;
@@ -66,7 +72,11 @@ struct Boom : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Boom(snakehead::Int code) : code(code) {}
+    // L20: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -85,7 +95,7 @@ snakehead::Int inner(snakehead::Int n)
 {
     if (n > 2) {
         // L27: raise Boom(n)
-        snakehead::raise(snakehead::make<Boom>(n));
+        snakehead::raise(snakehead::init(snakehead::make<Boom>(), n));
         return 0;
     }
     return n;
@@ -117,7 +127,7 @@ snakehead::Int middle(snakehead::Int n)
 void main()
 {
     snakehead::stack<Square> square_obj;
-    Square* s = square_obj.make(3);
+    Square* s = snakehead::init(square_obj.make(), 3);
     snakehead::print(s->name, s->sides, s->size);
     snakehead::try_(
         [&] {

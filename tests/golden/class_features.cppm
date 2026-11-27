@@ -27,11 +27,12 @@ struct Item : snakehead::Object {
     snakehead::list<snakehead::str> tags;
     snakehead::Int qty;
 
-    Item(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty = 1)
-        : name(name),
-          tags(tags),
-          qty(qty)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty = 1)
     {
+        this->name = snakehead::shaded(name);
+        this->tags = snakehead::shaded(tags);
+        this->qty = qty;
         post_init_();
     }
 
@@ -79,11 +80,13 @@ struct Bag : snakehead::Object {
     snakehead::dict<snakehead::str, snakehead::Int> counts;
     snakehead::member<Item> owner;
 
-    Bag(snakehead::list<Item*> items, snakehead::dict<snakehead::str, snakehead::Int> counts, Item* owner = nullptr)
-        : items(items),
-          counts(counts),
-          owner(owner)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str, snakehead::Int> counts,
+               Item* owner = nullptr)
     {
+        this->items = snakehead::shaded(items);
+        this->counts = snakehead::shaded(counts);
+        this->owner = owner;
     }
 
     // (the __eq__ @dataclass generates)
@@ -113,7 +116,12 @@ struct Key : snakehead::Object {
     snakehead::Int a;
     snakehead::str b;
 
-    Key(snakehead::Int a, snakehead::str b) : a(a), b(b) {}
+    // L28: def __init__(self, a: int, b: str) -> None:
+    void init_(snakehead::Int a, snakehead::str b)
+    {
+        this->a = a;
+        this->b = snakehead::shaded(b);
+    }
 
     // L32: def __eq__(self, other: object) -> bool:
     bool eq_(Key* other)
@@ -149,7 +157,12 @@ struct Point : snakehead::Object {
     snakehead::Int x;
     snakehead::Int y;
 
-    Point(snakehead::Int x, snakehead::Int y) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     // L46: def __eq__(self, other: object) -> bool:
     bool eq_(Point* other)
@@ -217,45 +230,49 @@ void main()
     snakehead::stack<Point> point_obj_1;
     snakehead::stack<Point> point_obj_2;
     snakehead::stack<Point> point_obj_3;
-    Item* a = snakehead::make<Item>("  Apple ", snakehead::list<snakehead::str>{"red"}, 0);
+    Item* a = snakehead::init(snakehead::make<Item>(), "  Apple ", snakehead::list<snakehead::str>{"red"}, 0);
     snakehead::print(a, a->name, a->qty);
-    Item* b = snakehead::make<Item>("apple", snakehead::list<snakehead::str>{"red"}, 1);
-    Item* c = snakehead::make<Item>("apple", snakehead::list<snakehead::str>{"green"}, 1);
+    Item* b = snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1);
+    Item* c = snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1);
     snakehead::print(a->eq_(b), a->eq_(c), !a->eq_(c));
-    Bag* bag1 = bag_obj.make(snakehead::list<Item*>{a, c}, snakehead::dict<snakehead::str,
-                             snakehead::Int>{{"x", 1}}, nullptr);
-    Bag* bag2 = bag_obj_1.make(snakehead::list<Item*>{b, snakehead::make<Item>("APPLE", snakehead::list<snakehead::str>{"green"}, 1)},
-                               snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, nullptr);
-    Bag* bag3 = bag_obj_2.make(snakehead::list<Item*>{b}, snakehead::dict<snakehead::str, snakehead::Int>{{"x", 2}},
-                               nullptr);
+    Bag* bag1 = snakehead::init(bag_obj.make(), snakehead::list<Item*>{a, c}, snakehead::dict<snakehead::str,
+                            snakehead::Int>{{"x", 1}}, nullptr);
+    Bag* bag2 = snakehead::init(bag_obj_1.make(),
+                            snakehead::list<Item*>{b, snakehead::init(snakehead::make<Item>(), "APPLE", snakehead::list<snakehead::str>{"green"}, 1)},
+                            snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, nullptr);
+    Bag* bag3 = snakehead::init(bag_obj_2.make(), snakehead::list<Item*>{b}, snakehead::dict<snakehead::str,
+                            snakehead::Int>{{"x", 2}}, nullptr);
     snakehead::print(bag1->eq_(bag2), bag1->eq_(bag3),
-                 bag1->eq_(bag_obj_3.make(snakehead::list<Item*>{a, c}, snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, a)));
+                 bag1->eq_(snakehead::init(bag_obj_3.make(), snakehead::list<Item*>{a, c}, snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, a)));
     snakehead::list<Item*> items{a, c};
     snakehead::print(snakehead::py_contains(items, b),
-                 snakehead::py_contains(items, snakehead::make<Item>("pear", snakehead::list<snakehead::str>(), 1)),
-                 !snakehead::py_contains(items, snakehead::make<Item>("pear", snakehead::list<snakehead::str>(), 1)));
-    snakehead::print(snakehead::py_index(items, snakehead::make<Item>("apple", snakehead::list<snakehead::str>{"green"}, 1)),
+                 snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)),
+                 !snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)));
+    snakehead::print(snakehead::py_index(items, snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1)),
                  snakehead::py_count(items, b),
-                 snakehead::py_count(items, snakehead::make<Item>("x", snakehead::list<snakehead::str>(), 1)));
-    snakehead::py_remove(items, snakehead::make<Item>("apple", snakehead::list<snakehead::str>{"red"}, 1));
+                 snakehead::py_count(items, snakehead::init(snakehead::make<Item>(), "x", snakehead::list<snakehead::str>(), 1)));
+    snakehead::py_remove(items,
+                     snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1));
     snakehead::print(items);
-    Key* k1 = snakehead::make<Key>(1, "a");
-    snakehead::print(k1->eq_(key_obj.make(1, "a")), k1->eq_(key_obj_1.make(2, "a")),
-                 !k1->eq_(key_obj_2.make(1, "b")));
+    Key* k1 = snakehead::init(snakehead::make<Key>(), 1, "a");
+    snakehead::print(k1->eq_(snakehead::init(key_obj.make(), 1, "a")),
+                 k1->eq_(snakehead::init(key_obj_1.make(), 2, "a")),
+                 !k1->eq_(snakehead::init(key_obj_2.make(), 1, "b")));
     snakehead::dict<Key*, snakehead::str> seen = snakehead::dict<Key*, snakehead::str>{{k1, "first"}};
-    seen.set(snakehead::make<Key>(1, "a"), "again");
-    seen.set(snakehead::make<Key>(2, "b"), "other");
-    snakehead::print(snakehead::len(seen), seen[key_obj_3.make(1, "a")],
-                 seen.contains(key_obj_4.make(2, "b")));
-    snakehead::set<Point*> pts = snakehead::set<Point*>{snakehead::make<Point>(1, 2), snakehead::make<Point>(2, 1),
-                                                snakehead::make<Point>(0, 5)};
-    snakehead::print(snakehead::len(pts), pts.contains(point_obj.make(3, 0)),
-                 pts.contains(point_obj_1.make(1, 1)),
-                 point_obj_2.make(1, 2)->eq_(point_obj_3.make(3, 0)));
+    seen.set(snakehead::init(snakehead::make<Key>(), 1, "a"), "again");
+    seen.set(snakehead::init(snakehead::make<Key>(), 2, "b"), "other");
+    snakehead::print(snakehead::len(seen), seen[snakehead::init(key_obj_3.make(), 1, "a")],
+                 seen.contains(snakehead::init(key_obj_4.make(), 2, "b")));
+    snakehead::set<Point*> pts = snakehead::set<Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
+                                                snakehead::init(snakehead::make<Point>(), 2, 1),
+                                                snakehead::init(snakehead::make<Point>(), 0, 5)};
+    snakehead::print(snakehead::len(pts), pts.contains(snakehead::init(point_obj.make(), 3, 0)),
+                 pts.contains(snakehead::init(point_obj_1.make(), 1, 1)),
+                 snakehead::init(point_obj_2.make(), 1, 2)->eq_(snakehead::init(point_obj_3.make(), 3, 0)));
     Money m{1234};
     snakehead::print(m.str_(), snakehead::str(snakehead::repr_text(m)), m.str_(), snakehead::format(m.str_()),
                  snakehead::list<Money>{m, Money{5}});
-    snakehead::py_remove(items, snakehead::make<Item>("pear", snakehead::list<snakehead::str>(), 1));
+    snakehead::py_remove(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1));
 }
 
 }  // namespace class_features

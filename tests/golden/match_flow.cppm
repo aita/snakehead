@@ -164,7 +164,12 @@ struct Move : snakehead::Object {
     snakehead::Int dx;
     snakehead::Int dy;
 
-    Move(snakehead::Int dx, snakehead::Int dy) : dx(dx), dy(dy) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int dx, snakehead::Int dy)
+    {
+        this->dx = dx;
+        this->dy = dy;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -185,7 +190,11 @@ struct Say : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
 
-    explicit Say(snakehead::str text) : text(text) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str text)
+    {
+        this->text = snakehead::shaded(text);
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -205,7 +214,11 @@ struct Quit : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
 
-    explicit Quit(snakehead::Int code) : code(code) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int code)
+    {
+        this->code = code;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -223,9 +236,14 @@ struct Machine : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     State state_;
-    snakehead::Int steps = 0;
+    snakehead::Int steps;
 
-    Machine() : state_(State::IDLE) {}
+    // L43: def __init__(self) -> None:
+    void init_()
+    {
+        state_ = State::IDLE;
+        steps = 0;
+    }
 
     // L47: def step(self) -> str:
     snakehead::str step()
@@ -459,7 +477,7 @@ snakehead::str level(Level lv)
 void main()
 {
     snakehead::stack<Machine> machine_obj;
-    Machine* m = machine_obj.make();
+    Machine* m = snakehead::init(machine_obj.make());
     for (std::int64_t _ = 0; _ < 6; _++) {
         snakehead::print(m->step());
     }
@@ -470,9 +488,9 @@ void main()
     snakehead::str evaluated_once_3 = evaluated_once(3);
     snakehead::print(evaluated_once_1, evaluated_once_2, evaluated_once_3);
     snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                     Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::make<Move>(1, 2)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::make<Move>(0, 0)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::make<Say>("")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::make<Say>("hi")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::make<Move>(3, 3)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, snakehead::make<Quit>(4)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::make<Move>(100, 100)}}));
+                     Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 2)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 0, 0)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "hi")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 3, 3)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, snakehead::init(snakehead::make<Quit>(), 4)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 100, 100)}}));
     snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                     Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::make<Move>(1, 1)}}));
+                     Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 1)}}));
     snakehead::list<snakehead::str> out_;
     snakehead::str t;
     tokens* tokens_1 = snakehead::make<tokens>(snakehead::list<snakehead::str>{"(", "a", "+", "12", ")", "-"});

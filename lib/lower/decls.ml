@@ -421,23 +421,6 @@ let dc_base (c : cls) =
 let rec chain_members (c : cls) =
   (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ c.fields
 
-(* Whether a dataclass derives from [c] (through ordinary classes) and takes [c]'s fields. *)
-let has_dc_child (c : cls) =
-  let rec below (k : cls) =
-    (k.dataclass && (match dc_base k with Some b -> b == c | None -> false)) || ((not k.dataclass) && List.exists below k.subclasses) in
-  List.exists below c.subclasses
-
-(* Whether the constructor of dataclass [c] takes every member, in order, and does nothing else:
-   a dataclass deriving from it calls it for its base. *)
-let fields_only_ctor (c : cls) =
-  find_method c "__post_init__" = None
-  && List.map (fun (f : field) -> f.fname) (Semantic.Decl.dc_init_fields c) = List.map (fun (f : field) -> f.fname) (chain_members c)
-
-(* A dataclass a dataclass derives from, whose constructor does more than set the fields: it
-   gets a second one that only sets them (tagged snakehead::fields_init). *)
-let needs_fields_ctor (c : cls) =
-  c.dataclass && (not c.value) && (not c.two_phase) && has_dc_child c && not (fields_only_ctor c)
-
 (* The C++ of a field's default where the constructor sets it: its constant, or the value its
    default_factory makes (a field outside __init__). *)
 let dc_default (f : field) =
@@ -456,13 +439,6 @@ let dc_value (c : cls) name =
   | Some f when f.fopts.finit -> C.Id (Semantic.Names.cpp name)
   | Some f -> dc_default f
   | None -> internal "the member %s of dataclass %s is not among its fields" name c.cname
-
-(* The base initialiser of a dataclass deriving from dataclass [b] through its direct base
-   [direct]: every member of [b] and above, from [value]. *)
-let dc_base_init (direct : cls) (b : cls) value =
-  let vals = List.map (fun (f : field) -> value f.fname) (chain_members b) in
-  let tag = if needs_fields_ctor b then [ C.Id "snakehead::fields_init" ] else [] in
-  (cls_cpp direct, C.Id (String.concat ", " (List.map Cppgen.Emit.expr (tag @ vals))))
 
 (* The parameters of the __init__ dataclass [c] generates; C++ default arguments only for the
    last ones with constant defaults (C++ wants them last; a call passes every argument anyway). *)
@@ -486,36 +462,15 @@ let post_init_call (c : cls) =
     [ C.s (C.ExprS (C.Call (C.Id "post_init_", List.map (fun (f : field) -> C.Id (Semantic.Names.cpp f.fname)) initvars))) ]
   | None -> []
 
-(* The constructor a dataclass generates: its __init__ (fields set, then __post_init__). *)
-let dc_ctor (c : cls) =
-  let base = match (dc_base c, c.base) with
-    | Some b, Some direct -> [ dc_base_init direct b (dc_value c) ]
-    | _ -> [] in
-  let nparams = List.length (Semantic.Decl.dc_init_fields c) in
-  { C.comment = []; ret = ""; name = cls_name c; params = dc_params c; qual = "";
-    inits = base @ List.map (fun (f : field) -> (Semantic.Names.cpp f.fname, dc_value c f.fname)) c.fields;
-    body = post_init_call c; fsrc = None; prefix = (if nparams = 1 then "explicit " else "") }
-
-(* The constructor that only sets the members, for a dataclass deriving from it. *)
-let dc_fields_ctor (c : cls) =
-  let base = match (dc_base c, c.base) with
-    | Some b, Some direct -> [ dc_base_init direct b (fun n -> C.Id (Semantic.Names.cpp n)) ]
-    | _ -> [] in
-  { C.comment = [ "(the fields alone: what a dataclass deriving from it sets)" ]; ret = ""; name = cls_name c;
-    params = "snakehead::fields_init_t" :: List.map (fun (f : field) -> param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname) (chain_members c);
-    qual = ""; inits = base @ List.map (fun (f : field) -> let n = Semantic.Names.cpp f.fname in (n, C.Id n)) c.fields;
-    body = []; fsrc = None; prefix = "" }
-
-(* The __init__ of a dataclass whose __post_init__ may raise, as init_ (made in two phases):
-   every member set (its bases' too, which are made in two phases as well), then
-   __post_init__. *)
+(* The __init__ a dataclass generates, as init_ (made in two phases, as every class with an
+   __init__ is): every member set (its bases' too), then __post_init__. *)
 let dc_init_method (c : cls) =
   let set (f : field) =
     let n = Semantic.Names.cpp f.fname in
     let v = dc_value c f.fname in
     let v = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ v ]) else v in
     C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id "this", n), v))) in
-  { C.comment = [ "(the __init__ @dataclass generates; __post_init__ may raise: made in two phases)" ]; ret = "void"; name = "init_";
+  { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
     params = dc_params c; qual = ""; inits = []; body = List.map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
 
 (* Whether [c] generates its repr_, and whether a class above it does (its repr_ overrides it).
@@ -635,100 +590,43 @@ let classvar_member (k : const) : C.member =
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
   C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
-let rec lower_class ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
-  if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line ~ctor_out_of_line m src c
+let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+  if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
 
-and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   let comment = header_comment src ~decorators:c.decorators c.cloc @ doc_comment c.doc in
-  let field_inits = Hashtbl.create 8 in
-  (* an __init__'s parameters without their defaults, for a constructor defined out of line *)
-  let ctor_params_def = ref [] in
+  (* a class with an __init__ has no C++ constructor: it is made in two phases (Decl.two_phase_classes),
+     its __init__ the method init_; a TypedDict's is a dict's *)
   let ctor =
     if c.value then None   (* an aggregate: built with braces *)
     else if is_typeddict c then Some (Structural.td_ctor c)
-    else if c.dataclass && c.two_phase then None   (* init_, below *)
-    else if c.dataclass then Some (dc_ctor c)
-    else
-      (* an __init__ of its own, unless the class is made in two phases (init_, a method) *)
-      match Semantic.Cpp_shape.ctor_init c with
-      | Some init ->
-        let fx = make_fctx m src ~ret:TNone ~self_cls:(Some c) ~params:init.msig.params ~body:init.mbody ~gen:None ~is_exit:false in
-        (* an __init__ that can raise made the class two-phase (Effects.run): not here *)
-        let simple = Semantic.Cpp_shape.simple_init c init in
-        (* super().__init__(args): the base initialiser, before the fields; its arguments are
-           the parameters' values, as nothing else of the object exists yet *)
-        let base_init = Option.map (fun ((bm : meth), xs) ->
-            let args = List.map (fun (x : expr) ->
-                if reads_self x || An.has_raising_call x || checked_in_place x then
-                  internal "line %d: a base initialiser's argument that uses self or can raise (Restrictions rejects it)" x.loc.line;
-                let pre, ce = lexpr fx top_sx x in
-                no_pre x "a base initialiser's argument" pre;
-                Cppgen.Emit.expr ce) xs in
-            (cls_cpp bm.mcls, C.Id (String.concat ", " args))) (Semantic.Cpp_shape.base_init init) in
-        ctor_params_def := List.map (param_decl ~defaults:false) init.msig.params;
-        let inits = ref (Option.to_list base_init) and body = ref [] in
-        if simple then
-          List.iter (fun (s : stmt) ->
-              match s.s with
-              | SetField ({ e = Self; _ }, _, f, x) ->
-                if constant_init x then Hashtbl.replace field_inits f.fname (init_of fx x)
-                else begin
-                  let pre, ce = lexpr fx top_sx x in
-                  no_pre x "a member initialiser" pre;
-                  inits := !inits @ [ (Semantic.Names.cpp f.fname, ce) ]
-                end
-              | _ -> ()) init.mbody
-        else body := finish_body fx (lblock fx top_sx init.mbody);
-        (* no parameters and every field in a default member initialiser: the implicit constructor does *)
-        if init.msig.params = [] && !inits = [] && !body = [] then None
-        else
-          Some { C.comment = (if simple then [] else header_comment src ~decorators:[] init.mloc); ret = ""; name = cls_name c;
-                 params = param_decls init.msig.params; qual = ""; inits = !inits; body = !body;
-                 fsrc = Some (def_id m init.mloc); prefix = (if List.length init.msig.params = 1 then "explicit " else "") }
-      | _ -> None
+    else if c.dataclass && c.two_phase then Some (dc_init_method c)   (* a method: init_ *)
+    else None
   in
   let fields = List.map (fun (f : field) ->
-      let init = match Hashtbl.find_opt field_inits f.fname with
-        | Some i -> i
-        | None -> (match f.fdefault with
-            | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
-            | _ -> C.NoInit) in
+      let init = match f.fdefault with
+        | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
+        | _ -> C.NoInit in
       C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+  (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the
+     field is written and tested where it is read (Lexpr.field_cpp) *)
+  let set_bits =
+    if c.maybe_unset = [] then []
+    else begin
+      need "cstdint";
+      [ C.MText "std::uint64_t fields_set_;   // a bit for each field that may be read before it is set" ]
+    end in
   let classvars = List.map classvar_member c.classvars in
   (* a two-phase class's __init__ is its method init_ *)
   let methods = List.filter (fun me -> me.mname <> "__init__" || c.two_phase) c.methods in
-  let ctor = match ctor with
-    | None when c.two_phase && c.dataclass ->
-      (* a dataclass whose __post_init__ may raise: init_ sets the fields, then calls it *)
-      Some (dc_init_method c)
-    | k -> k in
-  (* a constructor that names a class or a generator defined later: declared in the struct,
-     defined with the out-of-line methods, after them *)
-  let ctor, ctor_def = match ctor with
-    | Some k when ctor_out_of_line && k.ret = "" ->
-      (Some k,
-       [ C.DBlank;
-         C.DFunc { k with name = cls_cpp c ^ "::" ^ k.name; params = !ctor_params_def; prefix = template_head c.tparams } ])
-    | k -> (k, []) in
   let members =
     (if c.value then [ C.MText "static const snakehead::Descriptor descriptor;" ]
      else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
     @ classvars
     @ fields
-    @ (if needs_fields_ctor c then [ C.MBlank; C.MFunc (dc_fields_ctor c) ] else [])
+    @ set_bits
     @ Structural.extra_fields c
-    @ (match ctor with
-        | Some k when ctor_def <> [] ->
-          [ C.MBlank; C.MText (Printf.sprintf "%s%s(%s);" k.prefix k.name (String.concat ", " k.params)) ]
-        | Some k -> [ C.MBlank; C.MFunc k ]
-        | None -> (
-          (* no __init__ of its own: the base class's constructor, as Python inherits it *)
-          match c.base with
-          | Some b when (not b.cbuiltin) && b.chost = None && Semantic.Check.ctor_params c <> []
-                        && not (List.exists (fun me -> me.mname = "__init__") c.methods) ->
-            (* the constructor's name is the class's own, unqualified *)
-            [ C.MBlank; C.MText (let n = cls_cpp b in Printf.sprintf "using %s::%s;" n (Semantic.Names.cpp b.cname)) ]
-          | _ -> []))
+    @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
     @ (if gen_repr c then [ C.MBlank; repr_method c ] else [])
     @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
     @ (if c.ordered then order_methods c else [])
@@ -771,7 +669,7 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
         C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_fields(%s); }" head t (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
-  let defs = ctor_def @ (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
+  let defs = (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
   (* reflection's member table (step 1b), once the program reflects: before the
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in
@@ -853,7 +751,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in
   let m = { m with items = order.ordered } in
-  let out_of_line = order.out_of_line and ctor_out_of_line = order.ctor_out_of_line and gens_in_body = order.gens_in_body in
+  let out_of_line = order.out_of_line and gens_in_body = order.gens_in_body in
   let used_early = order.used_early and forward = order.forward in
   (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
   let prev_const = ref false in
@@ -896,7 +794,7 @@ let lower_module ?entry ?(hand_written_main = false) (m : module_) : output =
             ds @ List.concat_map (fun d -> [ C.DBlank; d ]) closures
           end else
           let closures = List.map (fun f -> lower_closure ~out_of_line:true m src f) mine in
-          let ds, defs = lower_class ~out_of_line:(out_of_line c) ~ctor_out_of_line:(ctor_out_of_line c) m src c in
+          let ds, defs = lower_class ~out_of_line:(out_of_line c) m src c in
           pending := !pending @ List.map (fun d -> (exported, d)) (defs @ List.concat_map snd closures);
           let fwd = if closures = [] then [] else [ C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)); C.DBlank ] in
           fwd @ List.concat_map (fun (d, _) -> [ d; C.DBlank ]) closures @ ds

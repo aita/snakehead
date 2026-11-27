@@ -1,23 +1,24 @@
 snakehead-sourcemap 1
 file parsing.cppm parsing.py
 17 7 class Box:
-22 8 def __init__(self, v: int) -> None:
-36 12 def biggest(boxes: list[Box]) -> Box | None:
-38 13 best: Box | None = None
-39 14 for b in boxes:
-40 15 if best is None or b.v > best.v:
-41 16 best = b
-44 17 return best
-48 20 def describe(b: Box | None) -> str:
-50 21 if b is None or b.v < 0:
-51 22 return "none or negative"
-53 23 return "box " + str(b.v)
-57 26 def main() -> None:
-61 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-65 28 print(repr(s), int(s))
-67 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-70 30 print(repr(s), float(s))
-72 31 b = biggest([Box(3), Box(9), Box(4)])
-74 32 print(describe(b), describe(None), describe(Box(-1)))
-75 33 words = ["12", "x", "34"]
-76 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+23 8 def __init__(self, v: int) -> None:
+25 9 self.v = v
+40 12 def biggest(boxes: list[Box]) -> Box | None:
+42 13 best: Box | None = None
+43 14 for b in boxes:
+44 15 if best is None or b.v > best.v:
+45 16 best = b
+48 17 return best
+52 20 def describe(b: Box | None) -> str:
+54 21 if b is None or b.v < 0:
+55 22 return "none or negative"
+57 23 return "box " + str(b.v)
+61 26 def main() -> None:
+65 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
+69 28 print(repr(s), int(s))
+71 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+74 30 print(repr(s), float(s))
+76 31 b = biggest([Box(3), Box(9), Box(4)])
+79 32 print(describe(b), describe(None), describe(Box(-1)))
+80 33 words = ["12", "x", "34"]
+81 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))

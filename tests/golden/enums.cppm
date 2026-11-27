@@ -372,7 +372,12 @@ struct Order : snakehead::Object {
     snakehead::Int target;
     Mode mode;
 
-    Order(snakehead::Int target, Mode mode) : target(target), mode(mode) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int target, Mode mode)
+    {
+        this->target = target;
+        this->mode = mode;
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -413,10 +418,16 @@ struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
-    State state_ = START;
-    snakehead::Int hp = 3;
+    State state_;
+    snakehead::Int hp;
 
-    explicit Unit(snakehead::str name) : name(name) {}
+    // L84: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+        state_ = START;
+        hp = 3;
+    }
 
     // L89: def hit(self) -> None:
     void hit()
@@ -485,7 +496,7 @@ void main()
     snakehead::print(4, 2, enum_value_(State::DEAD));
     snakehead::print(next_state(State::IDLE), next_state(State::WALKING), next_state(State::DEAD));
     snakehead::print(describe(State::WALKING, Mode::SAFE), describe(State::DEAD, Mode::FAST));
-    Unit* u = unit_obj.make("orc");
+    Unit* u = snakehead::init(unit_obj.make(), "orc");
     for (std::int64_t _ = 0; _ < 4; _++) {
         u->hit();
         snakehead::print(u->name, u->state_, u->hp);
@@ -501,7 +512,7 @@ void main()
     snakehead::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), snakehead::len(seen));
     snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
                  snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
-    Order* o = order_obj.make(7, Mode::FAST);
+    Order* o = snakehead::init(order_obj.make(), 7, Mode::FAST);
     snakehead::print(o, o->mode == Mode::FAST, o->mode != Mode::SAFE);
     Tile t{2, Mode::SAFE};
     snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);

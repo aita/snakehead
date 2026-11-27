@@ -18,7 +18,11 @@ struct Shape : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Shape(snakehead::str name) : name(name) {}
+    // L6: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L9: def area(self) -> float:
     virtual double area() { return 0.0; }
@@ -41,7 +45,13 @@ struct Rect : Shape {
     double w;
     double h;
 
-    Rect(double w, double h) : Shape("rect"), w(w), h(h) {}
+    // L14: def __init__(self, w: float, h: float) -> None:
+    void init_(double w, double h)
+    {
+        Shape::init_("rect");
+        this->w = w;
+        this->h = h;
+    }
 
     // L19: def area(self) -> float:
     double area() override { return w * h; }
@@ -66,7 +76,11 @@ struct Gallery : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<S> items;
 
-    explicit Gallery(S first) : items(snakehead::list<S>{first}) {}
+    // L24: def __init__(self, first: S) -> None:
+    void init_(S first)
+    {
+        items = snakehead::shaded(snakehead::list<S>{first});
+    }
 
     // L27: def add(self, s: S) -> None:
     void add(S s)
@@ -133,7 +147,11 @@ struct Tally : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     N total;
 
-    explicit Tally(N start) : total(start) {}
+    // L48: def __init__(self, start: N) -> None:
+    void init_(N start)
+    {
+        total = snakehead::shaded(start);
+    }
 
     // L51: def add(self, n: N) -> None:
     void add(N n)
@@ -165,23 +183,24 @@ void main()
     snakehead::stack<Gallery<Shape*>> gallery_obj_1;
     snakehead::stack<Tally<snakehead::Int>> tally_obj;
     snakehead::stack<Tally<double>> tally_obj_1;
-    Gallery<Rect*>* g = gallery_obj.make(snakehead::make<Rect>(1.0, 2.0));
-    g->add(snakehead::make<Rect>(3.0, 1.5));
+    Gallery<Rect*>* g = snakehead::init(gallery_obj.make(), snakehead::init(snakehead::make<Rect>(), 1.0, 2.0));
+    g->add(snakehead::init(snakehead::make<Rect>(), 3.0, 1.5));
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();
     snakehead::str names_1 = g->names();
     double tmp_1 = g->biggest()->w;
     snakehead::print(total_1, names_1, tmp_1);
-    Gallery<Shape*>* shapes = gallery_obj_1.make(snakehead::make<Shape>("dot"));
-    shapes->add(snakehead::make<Rect>(2.0, 2.0));
+    Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(),
+                                          snakehead::init(snakehead::make<Shape>(), "dot"));
+    shapes->add(snakehead::init(snakehead::make<Rect>(), 2.0, 2.0));
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();
     snakehead::str names_2 = shapes->names();
     snakehead::str tmp_2 = shapes->biggest()->name;
     snakehead::print(total_2, names_2, tmp_2);
-    Tally<snakehead::Int>* ints = tally_obj.make(3);
+    Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
     ints->add(4);
-    Tally<double>* floats = tally_obj_1.make(0.5);
+    Tally<double>* floats = snakehead::init(tally_obj_1.make(), 0.5);
     floats->add(0.25);
     snakehead::print(ints->total, ints->over(5), floats->total, floats->over(1.0));
 }

@@ -20,7 +20,11 @@ struct BadSize : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::Int size;
 
-    explicit BadSize(snakehead::Int size) : size(size) {}
+    // L9: def __init__(self, size: int) -> None:
+    void init_(snakehead::Int size)
+    {
+        this->size = size;
+    }
 
     void trace_fields(snakehead::Tracer& t) const
     {
@@ -49,7 +53,7 @@ struct Grid : snakehead::Object {
     {
         if (w <= 0 || h <= 0) {
             // L17: raise BadSize(w * h)
-            snakehead::raise(snakehead::make<BadSize>(w * h));
+            snakehead::raise(snakehead::init(snakehead::make<BadSize>(), w * h));
             return;
         }
         this->w = w;
@@ -140,7 +144,7 @@ struct Square : Shape {
     double size;
 
     // L40: def __init__(self, size: float) -> None:
-    explicit Square(double size)
+    void init_(double size)
     {
         this->size = size;
         Shape::init_("square of " + snakehead::to_str(this->size), 4);
@@ -166,7 +170,7 @@ struct Polygon : Shape {
     snakehead::Int extra;
 
     // L46: def __init__(self, sides: int) -> None:
-    explicit Polygon(snakehead::Int sides)
+    void init_(snakehead::Int sides)
     {
         extra = sides * 2;
         Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
@@ -193,7 +197,7 @@ struct Range : snakehead::Object {
     snakehead::Int lo;
     snakehead::Int hi;
 
-    // (the __init__ @dataclass generates; __post_init__ may raise: made in two phases)
+    // (the __init__ @dataclass generates)
     void init_(snakehead::Int lo, snakehead::Int hi)
     {
         this->lo = lo;
@@ -209,7 +213,7 @@ struct Range : snakehead::Object {
     {
         if (lo > hi) {
             // L58: raise BadSize(self.lo - self.hi)
-            snakehead::raise(snakehead::make<BadSize>(lo - hi));
+            snakehead::raise(snakehead::init(snakehead::make<BadSize>(), lo - hi));
             return;
         }
     }
@@ -280,9 +284,9 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad labelled size", e->size);
         }));
-    Square* sq = square_obj.make(2.5);
+    Square* sq = snakehead::init(square_obj.make(), 2.5);
     snakehead::print(sq->name, sq->sides, sq->size);
-    Polygon* p = polygon_obj.make(6);
+    Polygon* p = snakehead::init(polygon_obj.make(), 6);
     snakehead::print(p->name, p->sides, p->extra);
     Range* r = snakehead::init(range_obj.make(), 1, 5);
     if (snakehead::raised())

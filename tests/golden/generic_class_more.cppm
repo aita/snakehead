@@ -26,7 +26,12 @@ struct Pair : snakehead::Object {
     A first;
     B second;
 
-    Pair(A first, B second) : first(first), second(second) {}
+    // (the __init__ @dataclass generates)
+    void init_(A first, B second)
+    {
+        this->first = snakehead::shaded(first);
+        this->second = snakehead::shaded(second);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pair<A, B>* other) const
@@ -61,7 +66,12 @@ struct Point : snakehead::Object {
     T x;
     T y;
 
-    Point(T x, T y) : x(x), y(y) {}
+    // (the __init__ @dataclass generates)
+    void init_(T x, T y)
+    {
+        this->x = snakehead::shaded(x);
+        this->y = snakehead::shaded(y);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -98,7 +108,11 @@ struct Leaf : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Leaf(snakehead::str name) : name(name) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const { return snakehead::format("Leaf(name=", snakehead::repr(name), ")"); }
@@ -125,7 +139,12 @@ struct Branch : snakehead::Object {
     snakehead::str label;
     snakehead::list<Leaf*> leaves;
 
-    Branch(snakehead::str label, snakehead::list<Leaf*> leaves) : label(label), leaves(leaves) {}
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::str label, snakehead::list<Leaf*> leaves)
+    {
+        this->label = snakehead::shaded(label);
+        this->leaves = snakehead::shaded(leaves);
+    }
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
@@ -192,7 +211,13 @@ struct bump_closure_45_8 {
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n = 1;
+    snakehead::Int n;
+
+    // L33: def __init__(self) -> None:
+    void init_()
+    {
+        n = 1;
+    }
 
     // L36: def apply[T](self, x: T) -> T:
     template <class T> T apply(T x)
@@ -259,7 +284,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     T item;
 
-    explicit Box(T item) : item(item) {}
+    // L52: def __init__(self, item: T) -> None:
+    void init_(T item)
+    {
+        this->item = snakehead::shaded(item);
+    }
 
     // L55: def getter(self) -> Callable[[], T]:
     snakehead::fn<T()> getter() { return lambda_closure_56_15<T>{this}; }
@@ -324,23 +353,25 @@ void main()
     snakehead::stack<Point<snakehead::str>> point_obj_2;
     snakehead::stack<Branch> branch_obj;
     snakehead::stack<Branch> branch_obj_1;
-    Pair<snakehead::Int, snakehead::str>* a = pair_obj.make(1, "a");
-    snakehead::print(a->eq_(pair_obj_1.make(1, "a")), a->eq_(pair_obj_2.make(2, "a")),
-                 !a->eq_(pair_obj_3.make(1, "b")));
-    Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested = pair_obj_4.make(snakehead::list<snakehead::Int>{1, 2},
-                                                                                       snakehead::make<Pair<snakehead::str,
-                                                                                       double>>("x", 2.5));
-    snakehead::print(nested->eq_(pair_obj_5.make(snakehead::list<snakehead::Int>{1, 2}, snakehead::make<Pair<snakehead::str, double>>("x", 2.5))),
-                 nested->eq_(pair_obj_6.make(snakehead::list<snakehead::Int>{1}, snakehead::make<Pair<snakehead::str, double>>("x", 2.5))));
-    Point<double>* p = point_obj.make(1.5, 2.5);
-    snakehead::print(p, p->eq_(point_obj_1.make(1.5, 2.5)), p->x + p->y);
-    Point<snakehead::str>* q = point_obj_2.make("a", "b");
+    Pair<snakehead::Int, snakehead::str>* a = snakehead::init(pair_obj.make(), 1, "a");
+    snakehead::print(a->eq_(snakehead::init(pair_obj_1.make(), 1, "a")),
+                 a->eq_(snakehead::init(pair_obj_2.make(), 2, "a")),
+                 !a->eq_(snakehead::init(pair_obj_3.make(), 1, "b")));
+    Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested = snakehead::init(pair_obj_4.make(),
+                                                                                   snakehead::list<snakehead::Int>{1, 2},
+                                                                                   snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5));
+    snakehead::print(nested->eq_(snakehead::init(pair_obj_5.make(), snakehead::list<snakehead::Int>{1, 2}, snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))),
+                 nested->eq_(snakehead::init(pair_obj_6.make(), snakehead::list<snakehead::Int>{1}, snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))));
+    Point<double>* p = snakehead::init(point_obj.make(), 1.5, 2.5);
+    snakehead::print(p, p->eq_(snakehead::init(point_obj_1.make(), 1.5, 2.5)), p->x + p->y);
+    Point<snakehead::str>* q = snakehead::init(point_obj_2.make(), "a", "b");
     snakehead::print(q, q->y);
-    Branch* br = branch_obj.make("top", snakehead::list<Leaf*>{snakehead::make<Leaf>("l1")});
-    br->leaves.append(snakehead::make<Leaf>("l2"));
+    Branch* br = snakehead::init(branch_obj.make(), "top",
+                             snakehead::list<Leaf*>{snakehead::init(snakehead::make<Leaf>(), "l1")});
+    br->leaves.append(snakehead::init(snakehead::make<Leaf>(), "l2"));
     snakehead::print(br,
-                 br->eq_(branch_obj_1.make("top", snakehead::list<Leaf*>{snakehead::make<Leaf>("l1"), snakehead::make<Leaf>("l2")})));
-    Holder* h = snakehead::make<Holder>();
+                 br->eq_(snakehead::init(branch_obj_1.make(), "top", snakehead::list<Leaf*>{snakehead::init(snakehead::make<Leaf>(), "l1"), snakehead::init(snakehead::make<Leaf>(), "l2")})));
+    Holder* h = snakehead::init(snakehead::make<Holder>());
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
     snakehead::Int apply_1 = h->apply<snakehead::Int>(3);
     snakehead::str apply_2 = h->apply<snakehead::str>("s");
@@ -348,7 +379,7 @@ void main()
     snakehead::Int counted_1 = h->counted<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
     snakehead::Int counted_2 = h->counted<snakehead::str>(snakehead::list<snakehead::str>{"a"});
     snakehead::print(apply_1, apply_2, tmp_1, counted_1, counted_2);
-    Box<snakehead::str>* b = snakehead::make<Box<snakehead::str>>("x");
+    Box<snakehead::str>* b = snakehead::init(snakehead::make<Box<snakehead::str>>(), "x");
     snakehead::fn<snakehead::str()> g = b->getter();
     b->item = snakehead::shaded("y");
     // L81: print(g(), b.pair_with(3)())

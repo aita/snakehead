@@ -7,19 +7,20 @@ file measures.cppm ../shared/measures.py
 37 10 return w * h * UNIT
 file tools.cppm tools.py
 21 17 class Counter:
-26 18 def __init__(self, n: int) -> None:
-29 21 def bump(self) -> int:
-31 22 self.n = helper(self.n)
-32 23 return self.n
-47 5 def double(n: int) -> int:
-49 6 return n * 2
-53 9 def triple(n: int) -> int:
-55 10 return n * 3
-63 13 def helper(n: int) -> int:
-65 14 return n + 1
-73 26 def lookup(key: str) -> int:
-75 27 table = {"one": 1, "two": 2}
-77 28 return table[key]
+27 18 def __init__(self, n: int) -> None:
+29 19 self.n = n
+33 21 def bump(self) -> int:
+35 22 self.n = helper(self.n)
+36 23 return self.n
+51 5 def double(n: int) -> int:
+53 6 return n * 2
+57 9 def triple(n: int) -> int:
+59 10 return n * 3
+67 13 def helper(n: int) -> int:
+69 14 return n + 1
+77 26 def lookup(key: str) -> int:
+79 27 table = {"one": 1, "two": 2}
+81 28 return table[key]
 file colors.cppm colors.py
 101 15 def mix(a: int, b: int) -> int:
 103 16 return a * _BASE + b

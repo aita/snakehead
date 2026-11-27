@@ -23,7 +23,11 @@ struct Scope : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name;
 
-    explicit Scope(snakehead::str name) : name(name) {}
+    // L9: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name)
+    {
+        this->name = snakehead::shaded(name);
+    }
 
     // L12: def __enter__(self) -> "Scope":
     Scope* enter_()
@@ -72,7 +76,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
         switch (tstate_1) {
         case 0:
             // L23: with Scope("inner"):
-            with_2 = snakehead::make<Scope>("inner");
+            with_2 = snakehead::init(snakehead::make<Scope>(), "inner");
             with_2->enter_();
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_2(out); },
@@ -235,7 +239,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         case 0:
             while (inner_1->next(v)) {
                 // L36: with Scope("middle"):
-                with_3 = snakehead::make<Scope>("middle");
+                with_3 = snakehead::init(snakehead::make<Scope>(), "middle");
                 with_3->enter_();
             case 1:;
                 if (snakehead::cleanup_on_fault([&] { return body_3(out); },

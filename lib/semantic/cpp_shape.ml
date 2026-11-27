@@ -421,40 +421,6 @@ let rec checked_in_place (x : expr) =
   | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _; _ }, _, _) | Comp _ -> true
   | _ -> List.exists checked_in_place (Hir.children x)
 
-(* A class's own __init__ that is its C++ constructor (not a value struct's, a dataclass's or
-   a class made in two phases, whose __init__ is the method init_). *)
-let ctor_init (c : cls) =
-  if c.value || c.dataclass then None
-  else match find_method c "__init__" with
-    | Some init when init.mcls == c && not c.two_phase -> Some init
-    | _ -> None
-
-(* That constructor's super().__init__(args), its base initialiser: the base class and the
-   arguments (a base made in two phases is initialised in the body instead). *)
-let base_init (init : meth) =
-  List.find_map (fun (s : stmt) ->
-      match s.s with
-      | BaseInit (bm, xs, _) when not bm.mcls.two_phase -> Some (bm, xs)
-      | _ -> None) init.mbody
-
-(* Whether that constructor's body is only its base initialiser and member initialisers: each
-   of the class's own fields set once from a value with no call that can raise, no check in
-   place, and no reading of self (unless it is a constant). *)
-let simple_init (c : cls) (init : meth) =
-  let assigned = Hashtbl.create 8 in
-  List.for_all (fun (s : stmt) ->
-      match s.s with
-      | SetField ({ e = Self; _ }, _, f, x) ->
-        (* a field of a base class is set in the body, after the base initialiser: it has
-           no member initialiser here *)
-        let own = List.exists (fun g -> g.fname = f.fname) c.fields in
-        let ok = own && not (Hashtbl.mem assigned f.fname) && not (has_raising_call x) && not (checked_in_place x) in
-        Hashtbl.replace assigned f.fname ();
-        ok && (constant_init x || not (reads_self x))
-      | SuperInit | Pass -> true
-      | BaseInit (bm, _, _) -> not bm.mcls.two_phase   (* else a statement: the base's init_ *)
-      | _ -> false) init.mbody
-
 (* -- other modules' names --------------------------------------------------------- *)
 
 (* Whether module [md] does not export the definition the C++ names [name] (Names.cpp of a

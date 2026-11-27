@@ -1,74 +1,77 @@
 snakehead-sourcemap 1
 file errors.cppm errors.py
 20 6 class Oops(Exception):
-25 7 def __init__(self, code: int) -> None:
-40 12 class Worse(Oops):
-60 16 class Scope:
-66 17 def __init__(self, name: str) -> None:
-69 21 def __enter__(self) -> "Scope":
-71 22 print("enter", self.name)
-72 23 self.depth += 1
-73 24 return self
-77 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-79 28 print("exit", self.name, exc is not None)
-96 31 def check(n: int) -> int:
-98 32 if n % 3 == 0:
-100 33 raise Oops(n)
-103 34 if n % 5 == 0:
-105 35 raise Worse(n)
-108 36 return n * 2
-112 39 def total(limit: int) -> int:
-114 40 s = 0
-115 41 for i in range(limit):
-118 42 try:
-121 43 s += check(i)
-127 45 print("worse", e.code)
-128 46 if e.code > 10:
-129 47 break
-132 48 continue
-135 50 print("oops", e.code)
-138 52 print("fine", i)
-141 54 s += 1
-143 42 try:
-148 55 return s
-152 58 def first_big(xs: list[int], bound: int) -> int:
-156 59 with Scope("search") as sc:
-157 60 for x in xs:
-158 61 if x > bound:
-159 62 return x * sc.depth
-165 59 with Scope("search") as sc:
-167 63 return -1
-171 66 def relay(n: int) -> int:
-174 67 try:
-177 68 return check(n) + check(n + 1)
-186 70 print("relay caught", e.code)
-188 71 raise
-190 67 try:
-196 74 def outer(n: int) -> int:
-199 75 try:
-202 76 return relay(n)
-208 78 return -2
-211 80 return -1
-213 75 try:
-217 83 def count_down(n: int) -> int:
-219 84 steps = 0
-220 85 while n > 0:
-221 86 try:
-224 87 n = n - check(n) // 2 - 1
-230 89 n -= 1
-232 90 steps += 1
-234 91 return steps
-238 94 def main() -> None:
-240 95 print("total", total(20))
-241 96 print("first_big", first_big([1, 5, 9, 12], 8))
-242 97 print("first_big", first_big([1, 2], 8))
-243 98 for n in [1, 2, 4, 6, 9]:
-244 99 print("outer", n, outer(n))
-246 100 print("count_down", count_down(17))
-247 101 try:
-249 102 with Scope("fails"):
-250 103 check(3)
-253 104 print("not reached")
-255 102 with Scope("fails"):
-259 106 print("after with", e.code)
-261 107 print("done")
+26 7 def __init__(self, code: int) -> None:
+28 9 self.code = code
+44 12 class Worse(Oops):
+62 16 class Scope:
+69 17 def __init__(self, name: str) -> None:
+71 18 self.name = name
+72 19 self.depth = 0
+76 21 def __enter__(self) -> "Scope":
+78 22 print("enter", self.name)
+79 23 self.depth += 1
+80 24 return self
+84 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+86 28 print("exit", self.name, exc is not None)
+103 31 def check(n: int) -> int:
+105 32 if n % 3 == 0:
+107 33 raise Oops(n)
+110 34 if n % 5 == 0:
+112 35 raise Worse(n)
+115 36 return n * 2
+119 39 def total(limit: int) -> int:
+121 40 s = 0
+122 41 for i in range(limit):
+125 42 try:
+128 43 s += check(i)
+134 45 print("worse", e.code)
+135 46 if e.code > 10:
+136 47 break
+139 48 continue
+142 50 print("oops", e.code)
+145 52 print("fine", i)
+148 54 s += 1
+150 42 try:
+155 55 return s
+159 58 def first_big(xs: list[int], bound: int) -> int:
+163 59 with Scope("search") as sc:
+164 60 for x in xs:
+165 61 if x > bound:
+166 62 return x * sc.depth
+172 59 with Scope("search") as sc:
+174 63 return -1
+178 66 def relay(n: int) -> int:
+181 67 try:
+184 68 return check(n) + check(n + 1)
+193 70 print("relay caught", e.code)
+195 71 raise
+197 67 try:
+203 74 def outer(n: int) -> int:
+206 75 try:
+209 76 return relay(n)
+215 78 return -2
+218 80 return -1
+220 75 try:
+224 83 def count_down(n: int) -> int:
+226 84 steps = 0
+227 85 while n > 0:
+228 86 try:
+231 87 n = n - check(n) // 2 - 1
+237 89 n -= 1
+239 90 steps += 1
+241 91 return steps
+245 94 def main() -> None:
+247 95 print("total", total(20))
+248 96 print("first_big", first_big([1, 5, 9, 12], 8))
+249 97 print("first_big", first_big([1, 2], 8))
+250 98 for n in [1, 2, 4, 6, 9]:
+251 99 print("outer", n, outer(n))
+253 100 print("count_down", count_down(17))
+254 101 try:
+256 102 with Scope("fails"):
+257 103 check(3)
+260 104 print("not reached")
+262 102 with Scope("fails"):
+266 106 print("after with", e.code)
+268 107 print("done")
