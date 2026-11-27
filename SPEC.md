@@ -306,10 +306,40 @@ sequenceDiagram
 - **B6.** Host functions callable from script are `noexcept`; stubgen leaves out the others.
 - **B7.** A host function that allocates script values is declared `@allocates`, besides what its return type implies. `host_call` compares the allocation count around an undeclared call and stops on a difference. A host function returning `str` is not realtime. A host writes into script objects only through `member<T>` or container operations.
 - **B8.** A string view passed to a host lives for the call and is not kept; one a host returns lives until the stub copies it. `str` keeps its trailing NUL for C APIs. (Implemented: `snakehead::str` from and to `std::string_view`, no `std::string` in between.)
-- **B9.** Once containers cross the boundary, the compiler treats every container as possibly changed by each host call. (Lists cross now; the compiler already assumed it: a loop's `len()` stays inline only when its body calls nothing, and `for x in xs` rereads the length each step.)
+- **B9.** Once containers cross the boundary, the compiler treats every container as possibly changed by each host call. (Lists, dicts and sets cross now; the compiler already assumed it: a loop's `len()` stays inline only when its body calls nothing, and `for x in xs` rereads the length each step.)
 - **B10.** Every host module has a CPython twin for comparison tests.
 - **B11.** Nodes are script-heap objects kept alive through a root tracer (section 5, above).
 - **B12.** (Later) A generated module is not unloaded while one of its objects is alive; `finalize` lives in the host binary.
+
+**Dicts and sets at the boundary** (items 13 and 14 of the decisions, implemented against the mock host `tests/hosts/tables`)
+
+- **B13.** `dict[K, V]` and `set[T]` cross as themselves, both ways, as arguments and results: the C++ type is `snakehead::dict<K, V>` / `snakehead::set<T>`, a handle to the script's own table, which is an object of the collector's heap (with, of the one heap script and engine objects share). Nothing is copied, so a change either side makes is the other's, during the call and after it. K, V and T are spelled as generated code spells them (`snakehead::Int`, `double`, `snakehead::str`, `std::int32_t`, `std::pair<snakehead::Int, snakehead::Int>`, a host class pointer as a value...), since nothing converts inside a container; an alias (`using Counts = snakehead::dict<snakehead::str, snakehead::Int>;`) is read through. A host function that makes a dict or set, or adds a key or an element to one, is `@allocates` (B7); replacing a value, removing and reading allocate nothing.
+- **B14.** A key or element that crosses is one the language hashes: an int, a float, a str, a bool, a fixed-width number, or a tuple of them. A host class has no `__hash__`, so its objects are values only; a `frozenset`, a `std::map`, `std::unordered_map`, `std::set` or `std::vector` does not cross (the stub's closing comment says why, with the type to take instead).
+- **B15.** Host code uses a dict or set only through operations that cannot fault: `size()`, `find(key)` (a pointer to the value or null; a nan is never found), `get(key, otherwise)`, `pop(key, otherwise)`, `set`, `add`, `discard`, `clear`, and iteration. `d[key]`, `pop(key)`, `erase`, `remove`, a nan key in `contains`/`get`/`set`/`add`, and a change to a dict while host code iterates it fault by `longjmp`, which host code must never do (B4); a host that needs one of those faults reports it (`snakehead_host_fault("KeyError", ...)`), and one that escapes stops the program (I3). (So does heap exhaustion while host code grows a table, as when it grows a list.) Host code walks a set in no defined order: a host whose result depends on the order sorts, as script code does (3.1).
+- **B16.** B9 covers them: a dict or set may change in any host call. A script loop over a dict the host grows faults at its next step with CPython's `RuntimeError` ("dictionary changed size during iteration"), as CPython raises. A host keeps a dict or set past the call through a `Handle` or a root tracer (B2).
+
+```python
+counts = tally(["fir", "oak", "fir"])   # snakehead::dict<snakehead::str, snakehead::Int> tables::tally(...) @allocates
+counts["ash"] = 4                        # the host's dict, changed by the script
+bump(counts, "oak", 10)                  # the script's dict, changed in place by the host
+for k in counts:
+    bump(counts, k + k, 1)               # RuntimeError fault at the loop's next step, as in CPython
+```
+
+**Host classes' methods** (same decision)
+
+- **B17.** A non-virtual method of a host class is called as a host function is: through `snakehead::host_call`, with a function that calls the method on its receiver, so the receiver and the arguments are evaluated first and the call is counted (I3); a fault the host reports with `snakehead_host_fault` is raised at the line of the call (B4); the allocation count is compared around the call unless the stub marks the method `@allocates` (B7; stubgen: `function(allocates=True)` under the method's qualified name, `ns::Class::method`); a `str` passes as a `std::string_view` valid for the call and a returned `std::string_view` is copied into a new `str` (B8). The method is `noexcept` (B6). Realtime code may call it unless it is `@allocates` or returns a `str`.
+- **B18.** A virtual method may land in a script class's override, which may fault and allocate, so the call (`snakehead::host_method_virtual`) is neither counted nor checked for allocations; a fault the host's own implementation reports is still raised at the call. Its parameters and result are spelled as a script override's C++ is (`snakehead::Int`, `double`, `snakehead::str`...), since they pass unconverted; stubgen leaves out a virtual method spelled otherwise. A virtual host method that allocates must be declared `@allocates` (not checked at run time); realtime follows the overrides as it does for script methods.
+- **B19.** A host method cannot re-enter script code: one marked `@reenters` is left out by stubgen and rejected in a hand-written stub (a re-entering call is a host function). Static methods are left out (they are functions), as are methods that are not `noexcept` (B6) and a method taken as a value.
+
+```cpp
+struct Shelf : snakehead::Object {
+    void put(std::int64_t n) noexcept;          // host_call; ValueError reported when full
+    std::string_view label() const noexcept;    // copied into a new str
+    snakehead::dict<snakehead::str, snakehead::Int> contents() noexcept;   // @allocates in the .snkstub
+    virtual snakehead::Int audit();                 // host_method_virtual: a script override may run
+};
+```
 
 **Bugs found with the rules**, all fixed (A1, an object without a type while its constructor ran, too): a `std::string` live across a fault; `guarded_call` leaving a pending user exception; the first fault lost when a cleanup faults (now the later fault is reported, with the first as its context).
 

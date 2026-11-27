@@ -136,8 +136,8 @@ let method_cpp_name (m : meth) =
 (* A call of a host function: a str crosses as UTF-8 text (std::string_view), valid for the
    call; a returned one is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value
    crosses as itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
-let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
-  let cargs = List.map2 (fun ((p : param), (h : expr)) (a, k) ->
+let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
+  List.map2 (fun ((p : param), (h : expr)) (a, k) ->
       match (p.pty, h.e) with
       | TStr, Str s when String.contains s '\000' -> text_with_nul s
       (* a function made into a snakehead::fn here, before the host call: making it allocates *)
@@ -146,13 +146,34 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
       | TStr, Str s -> C.Id (c_string s)              (* a literal is already UTF-8 text *)
       | TStr, _ -> C.Call (C.Dot (a, "view"), [])
       | TInt, _ when k = KInt -> C.Call (C.Dot (a, "value"), [])   (* snakehead::Int -> std::int64_t *)
-      | _ -> a) (List.combine f.fsig.params args) kargs in
+      | _ -> a) (List.combine params args) kargs
+
+let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
+  let cargs = host_args f.fsig.params args kargs in
   (* through snakehead::host_call: a fault in script code the host function calls must not
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
   let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else call
+
+(* A call of a host class's method (SPEC.md 5.2 B17, B18): a function that calls the method
+   on its first argument, then the receiver and the arguments, which are evaluated before the
+   call is counted, as a host function's are. A non-virtual one goes through host_call, as a
+   host function does (counted, checked for allocations, str as std::string_view both ways).
+   A virtual one may land in a script override, whose C++ signature is the host's: its
+   arguments pass as they are, through snakehead::host_method_virtual, which only raises a fault
+   the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
+   another module.) *)
+let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
+  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" m.mname) in
+  if m.mvirtual then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
+  else begin
+    let cargs = host_args m.msig.params args kargs in
+    let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
+    let call = C.Call (C.Id via, target :: recv :: cargs) in
+    if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ]) else call
+  end
 
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
@@ -826,12 +847,15 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         | Method m -> (m, "")
         | _ -> assert false in
       let r, cr = Option.get recv in
-      let name = method_cpp_name m ^ targs in
-      let target = match r.e with
-        | Self -> self_member fx name
-        | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
-      in
-      C.Call (target, List.tl cargs)
+      (match m.mhost with
+       | Some x -> host_method_call m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)
+       | None ->
+         let name = method_cpp_name m ^ targs in
+         let target = match r.e with
+           | Self -> self_member fx name
+           | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
+         in
+         C.Call (target, List.tl cargs))
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     | Ctor (c, site) -> ctor_call fx c site cargs
     | Builtin b -> builtin_call e b args cargs kargs

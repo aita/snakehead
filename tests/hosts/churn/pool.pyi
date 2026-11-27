@@ -12,4 +12,4 @@ class Resource:
 
 
 # Not in this stub (no Python form yet):
-#   pool::Resource::finalize (o: snakehead::Object is not a type of this API)
+#   pool::Resource::finalize (a static method: make it a function)

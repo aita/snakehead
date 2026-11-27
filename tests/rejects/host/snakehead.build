@@ -1,2 +1,3 @@
-"""Rejects that need a host API: the entries, nodes and tasks tests' stubs (tests/hosts)."""
-stubgen_files("tasks.snkstub", "host.snkstub", "mockcore.snkstub")
+"""Rejects that need a host API: the entries, nodes, tasks and tables tests' stubs (tests/hosts),
+and a stub written by hand (handmade.pyi)."""
+stubgen_files("tasks.snkstub", "host.snkstub", "mockcore.snkstub", "tables.snkstub", "handmade.snkstub")

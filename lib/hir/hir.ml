@@ -182,6 +182,9 @@ and meth = {
   mutable moverrides : meth list;  (** the methods of subclasses that override it *)
   mrealtime : loc option;  (** claimed @realtime *)
   mutable munsafe : unsafe option;  (** why it is not realtime *)
+  mhost : extern option;
+      (** a host class's method (from a stub): its C++ name (Class::name) and @allocates, called
+          through snakehead::host_call, or host_method_virtual (specification 5.2 B17, B18) *)
 }
 
 and signature = { params : param list; ret : ty }

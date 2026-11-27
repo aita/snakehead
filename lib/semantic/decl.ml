@@ -603,7 +603,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfaults = false; mvirtual = false; moverrides = [];
-            mrealtime; munsafe = None } in
+            mrealtime; munsafe = None; mhost = None } in
   cls.methods <- cls.methods @ [ m ];
   !gen
 
@@ -811,7 +811,7 @@ let dc_init_meth (cls : cls) =
   let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   { mname = "__init__"; mcls = cls; msig = { params = dc_init_params cls; ret = TNone }; mbody = []; mloc = cls.cloc; mdoc = None;
     mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-    mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None }
+    mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
 
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a

@@ -12,4 +12,4 @@ class Greedy:
 
 
 # Not in this stub (no Python form yet):
-#   greedy::Greedy::finalize (o: snakehead::Object is not a type of this API)
+#   greedy::Greedy::finalize (a static method: make it a function)

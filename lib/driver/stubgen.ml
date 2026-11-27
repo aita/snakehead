@@ -95,9 +95,57 @@ let rec value_type ~classes (t : string) : (string, string) result =
   | "std::uint32_t" -> Ok "snakehead.u32"
   | _ -> container_type ~classes t ~inner:true
 
-(* snakehead::list<T> and snakehead::fn<R(A...)>, or a pointer to a class of this API. *)
+(* A dict's key or a set's element (SPEC.md 5.2 B14): a value the language hashes (an int, a
+   float, a str, a bool, a fixed-width number, a tuple of them); a host class has no __hash__. *)
+and key_type ~classes (t : string) : (string, string) result =
+  match value_type ~classes t with
+  | Ok p ->
+    let rec hashable p =
+      List.mem p [ "int"; "float"; "str"; "bool" ]
+      || (String.length p > 6 && String.sub p 0 6 = "snakehead.")
+      || (let n = String.length p in
+          n > 7 && String.sub p 0 6 = "tuple[" && p.[n - 1] = ']'
+          && List.for_all hashable (split_top (String.sub p 6 (n - 7)))) in
+    if hashable p then Ok p
+    else if api_class ~classes (strip (String.concat "" (String.split_on_char '*' (strip t)))) <> None then
+      Error (Printf.sprintf "%s: a host class has no __hash__, so its objects are not keys (key them by a number or a str)" p)
+    else Error (Printf.sprintf "%s is not hashable" p)
+  | Error e -> Error e
+
+(* snakehead::list<T>, snakehead::dict<K, V>, snakehead::set<T> (handles to the script's own containers,
+   which cross without a copy), std::pair and std::tuple (a tuple), snakehead::fn<R(A...)>, or a
+   pointer to a class of this API. *)
 and container_type ~classes t ~inner =
   let inside what r = match r with Ok p -> Ok p | Error e -> Error (what ^ ": " ^ e) in
+  let all what parts =
+    let rs = List.map (value_type ~classes) parts in
+    match List.find_opt Result.is_error rs with
+    | Some (Error e) -> Error (what ^ ": " ^ e)
+    | _ -> Ok (List.map Result.get_ok rs) in
+  let std_container = List.find_opt (fun (c, _) -> template_arg c t <> None)
+      [ ("std::map", "snakehead::dict<K, V>"); ("std::unordered_map", "snakehead::dict<K, V>");
+        ("std::set", "snakehead::set<T>"); ("std::unordered_set", "snakehead::set<T>");
+        ("std::vector", "snakehead::list<T>") ] in
+  match std_container with
+  | Some (c, ours) ->
+    Error (Printf.sprintf "a %s is not a script container: take or return %s, which crosses without a copy" c ours)
+  | None when template_arg "snakehead::frozenset" t <> None -> Error "a frozenset does not cross the boundary yet"
+  | None ->
+  match template_arg "snakehead::dict" t, template_arg "snakehead::set" t with
+  | Some kv, _ -> (
+    match split_top kv with
+    | [ k; v ] -> (
+      match inside "a dict's key" (key_type ~classes k), inside "a dict's value" (value_type ~classes v) with
+      | Ok k, Ok v -> Ok ("dict[" ^ k ^ ", " ^ v ^ "]")
+      | (Error e, _) | (_, Error e) -> Error e)
+    | _ -> Error (t ^ ": a dict takes two type arguments"))
+  | None, Some e -> Result.map (fun p -> "set[" ^ p ^ "]") (inside "a set's element" (key_type ~classes e))
+  | None, None ->
+  match template_arg "std::pair" t, template_arg "std::tuple" t with
+  | None, Some parts when List.length (split_top parts) = 2 ->
+    Error (t ^ ": generated code holds a tuple of two as a std::pair")
+  | Some parts, _ | None, Some parts -> Result.map (fun ps -> "tuple[" ^ String.concat ", " ps ^ "]") (all "a tuple's item" (split_top parts))
+  | None, None ->
   match template_arg "snakehead::list" t, fn_signature t with
   | Some e, _ -> Result.map (fun p -> "list[" ^ p ^ "]") (inside "a list's element" (value_type ~classes e))
   | None, Some (r, ps) -> (
@@ -108,8 +156,9 @@ and container_type ~classes t ~inner =
     | _, Error e -> inside "a function's result" (Error e)
     | _, Ok r -> Ok ("Callable[[" ^ String.concat ", " (List.map Result.get_ok ps) ^ "], " ^ r ^ "]"))
   | None, None ->
-    if inner && List.mem_assoc t fixed_width then
-      Error (Printf.sprintf "%s inside a list or a function type: write the type generated code uses (snakehead::Int, std::int32_t...)" t)
+    if inner && (List.mem_assoc t fixed_width
+                 || List.mem t [ "std::int64_t"; "int64_t"; "long long"; "std::string_view"; "string_view" ]) then
+      Error (Printf.sprintf "%s inside a container or a function type: write the type generated code uses (snakehead::Int, snakehead::str, std::int32_t...)" t)
     else class_pointer ~classes t
 
 (* The Python type of a C++ type, or the reason it has none. *)
@@ -164,7 +213,8 @@ let field_kind ~classes (t : string) =
 
 (* -- reading the AST ---------------------------------------------------------------- *)
 
-type cmethod = { m_name : string; m_ret : string; m_params : (string * string) list; m_virtual : bool }
+type cmethod = { m_name : string; m_ret : string; m_params : (string * string) list; m_virtual : bool;
+                 m_noexcept : bool; m_static : bool; m_allocates_attr : bool; m_reenters_attr : bool }
 
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
@@ -194,8 +244,33 @@ let has_reenters_attr = has_annotation "snakehead::reenters"
 
 (* Declarations: those inside an `export` (module interface), or inside the
    namespace given (header). *)
+(* A type with each alias of [aliases] (name, what it stands for) replaced, inside template
+   arguments too, until none is left. *)
+let resolve_aliases (aliases : (string * string) list) (t : string) =
+  let is_id c = match c with 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' | '_' | ':' -> true | _ -> false in
+  let rec go depth t =
+    let b = Buffer.create (String.length t) and changed = ref false and i = ref 0 in
+    let n = String.length t in
+    while !i < n do
+      if is_id t.[!i] then begin
+        let j = ref !i in
+        while !j < n && is_id t.[!j] do incr j done;
+        let tok = String.sub t !i (!j - !i) in
+        (match List.assoc_opt tok aliases with
+         | Some r -> Buffer.add_string b r; changed := true
+         | None -> Buffer.add_string b tok);
+        i := !j
+      end else begin
+        Buffer.add_char b t.[!i];
+        incr i
+      end
+    done;
+    if !changed && depth < 8 then go (depth + 1) (Buffer.contents b) else Buffer.contents b in
+  if aliases = [] then t else go 0 t
+
 let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string option) : decl list =
   let out = ref [] in
+  let aliases = ref [] in
   let rec walk path exported j =
     let kind = str_field j "kind" in
     if bool_field j "isImplicit" then ()
@@ -204,6 +279,8 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | "NamespaceDecl" -> List.iter (walk (path @ [ str_field j "name" ]) exported) (inner j)
       | "ExportDecl" -> List.iter (walk path true) (inner j)
       | "LinkageSpecDecl" -> List.iter (walk path exported) (inner j)
+      | "TypeAliasDecl" | "TypedefDecl" when path <> [] ->
+        aliases := (path, str_field j "name", qual_type j) :: !aliases
       | "FunctionDecl" | "CXXRecordDecl" ->
         let wanted =
           if module_mode then exported
@@ -229,7 +306,9 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                 | "CXXMethodDecl" when !public && not (bool_field m "isImplicit") ->
                   let n = str_field m "name" in
                   if (String.length n >= 8 && String.sub n 0 8 = "operator") || n = "trace_fields" then None
-                  else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual" }
+                  else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual";
+                              m_noexcept = contains (qual_type m) "noexcept"; m_static = str_field m "storageClass" = "static";
+                              m_allocates_attr = has_annotation "snakehead::allocates" m; m_reenters_attr = has_reenters_attr m }
                 | _ -> None) (inner j) in
             let fields = List.filter_map (fun f ->
                 if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
@@ -249,7 +328,21 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | _ -> ()
   in
   List.iter (walk [] false) (inner root);
-  List.rev !out
+  (* the aliases of the API's own namespaces (`using Counts = snakehead::dict<...>`), by their
+     qualified and unqualified names: clang prints a type as it was written *)
+  let spaces = List.sort_uniq compare (List.filter_map (fun d ->
+      let q = match d with Fn f -> f.qname | Class c -> c.qname in
+      match String.index_opt q ':' with Some k -> Some (String.sub q 0 k) | None -> None) !out) in
+  let table = List.concat_map (fun (path, name, target) ->
+      if List.mem (List.hd path) spaces then [ (String.concat "::" (path @ [ name ]), target); (name, target) ] else [])
+      !aliases in
+  let ty t = resolve_aliases table t in
+  let decls = List.map (function
+      | Fn f -> Fn { f with ret = ty f.ret; params = List.map (fun (n, t) -> (n, ty t)) f.params }
+      | Class c ->
+        Class { c with methods = List.map (fun m -> { m with m_ret = ty m.m_ret; m_params = List.map (fun (n, t) -> (n, ty t)) m.m_params }) c.methods;
+                       fields = List.map (fun (n, t) -> (n, ty t)) c.fields }) !out in
+  List.rev decls
 
 (* -- writing the stub --------------------------------------------------------------- *)
 
@@ -369,10 +462,32 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               | Ok r -> Hashtbl.replace uses "Generator" (); [ Printf.sprintf "    def __await__(self) -> Generator[None, None, %s]: ...\n" r ]
               | Error e -> skipped := Printf.sprintf "%s::__await__ (%s)" c.qname e :: !skipped; []) in
         let own = List.filter (fun m -> not (awaitable && List.mem m.m_name [ "ready"; "result" ])) c.methods in
+        (* methods are called through snakehead::host_call (SPEC.md 5.2 B17-B19): noexcept,
+           @allocates as host functions are; a virtual one is spelled as a script override's
+           C++ is, since its arguments pass unconverted *)
         let methods = await_method @ List.filter_map (fun m ->
-            match signature ~self:true m.m_params m.m_ret with
-            | Ok s -> Some ((if m.m_virtual then "    @virtual\n" else "") ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
-            | Error e -> skipped := Printf.sprintf "%s::%s (%s)" c.qname m.m_name e :: !skipped; None) own in
+            let mq = c.qname ^ "::" ^ m.m_name in
+            let spec_fn = List.assoc_opt mq spec.functions in
+            let allocates = m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
+            let reenters = m.m_reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
+            let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
+            let override_spelling () =
+              List.find_opt (fun t -> strip t <> "void" && Result.is_error (value_type ~classes t))
+                (m.m_ret :: List.map snd m.m_params) in
+            if m.m_static then skip "a static method: make it a function"
+            else if reenters then
+              skip "a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19)"
+            else
+              match signature ~self:true m.m_params m.m_ret with
+              | Ok _ when m.m_virtual && override_spelling () <> None ->
+                skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, double, snakehead::str...)"
+                        (strip (Option.get (override_spelling ()))))
+              | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
+                skip "not noexcept: an exception would pass through generated code, which has none"
+              | Ok s ->
+                Some ((if allocates then "    @allocates\n" else "") ^ (if m.m_virtual then "    @virtual\n" else "")
+                      ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
+              | Error e -> skip e) own in
         if methods = [] then Buffer.add_string body "    ...\n"
         else Buffer.add_string body (String.concat "\n" methods)
       | Fn f ->

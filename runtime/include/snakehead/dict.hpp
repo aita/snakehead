@@ -188,6 +188,15 @@ public:
         return o_->table.find(key) >= 0;
     }
 
+    // The value at key, or null when it is absent; never a fault, so host code can look a key up
+    // (specification 5.2 B15; a nan key is never found). Valid until the next insertion of a new
+    // key; a store through it is a store into the dict, so it goes through snakehead::shaded.
+    V* find(const K& key) const
+    {
+        const std::int64_t at = o_->table.find(key);
+        return at < 0 ? nullptr : &o_->table.entries[static_cast<std::size_t>(at)].value;
+    }
+
     SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
     {
         check_key(key);

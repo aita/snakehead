@@ -50,6 +50,8 @@ PROGRAMS = [
     # coroutines as tasks against a mock of the core's scheduler, while the collector runs
     # (tests/hosts/tasks)
     ("tasks", "tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py", []),
+    # dicts and sets across the boundary both ways, and a host class's methods (tests/hosts/tables)
+    ("ledger", "tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py", []),
     # reflective writes moving objects between fields while the collector marks, in its test mode
     # (tests/hosts/reflect_gc: step 1b)
     ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
@@ -79,7 +81,7 @@ PROGRAMS += [
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)

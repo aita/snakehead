@@ -75,10 +75,17 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
               | exception Syntax.Diag.Error _ -> ()   (* types snakehead does not support yet *)
               | msig when not (plain msig) -> ()
               | msig ->
+                (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot
+                   re-enter script code (B19: stubgen leaves such a method out) *)
+                if has_decorator "reenters" f.decorators then
+                  error A.no_loc "%s:%d: %s.%s: a host method cannot be @reenters: make it a host function (SPEC.md 5.2 B19)"
+                    (Filename.basename file) st.sloc.line c.cname f.fname;
+                let mhost = Some { cpp = Option.get cls.chost ^ "::" ^ f.fname; reenters = false;
+                                   allocates = has_decorator "allocates" f.decorators } in
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfaults = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
-                                                 mrealtime = None; munsafe = None } ])
+                                                 mrealtime = None; munsafe = None; mhost } ])
             | _ -> ()) c.cbody
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with

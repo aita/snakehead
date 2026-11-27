@@ -25,7 +25,7 @@ let signature = { params = []; ret = TNone }
 
 let meth =
   { mname = "m"; mcls = cls; msig = signature; mbody = []; mloc = loc; mdoc = None; mast = funcdef; mraises = [];
-    mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None }
+    mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
 
 let func =
   { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;

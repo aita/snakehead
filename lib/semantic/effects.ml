@@ -239,6 +239,12 @@ let rec expr_unsafe (e : expr) : unsafe option =
       | Func { extern = Some _; fsig = { ret = TStr; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
       | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
+      (* a host class's method (SPEC.md 5.2 B17, B18): what its stub says, then the overrides
+         of a virtual one *)
+      | Method ({ mhost = Some { allocates = true; _ }; _ } as m) ->
+        here (Some (Printf.sprintf "calls the host method %s, which allocates (@allocates)" (meth_name m)))
+      | Method ({ mhost = Some _; mvirtual = false; msig = { ret = TStr; _ }; _ } as m) ->
+        here (Some (Printf.sprintf "calls the host method %s, whose str result is copied into a new str" (meth_name m)))
       | Method m | GenericMethod (m, _) -> meth_unsafe e.loc m
       | Ctor (c, site) when not c.value && not (Escape.is_frame site) ->
         here (Some (match Escape.heap_reason site with

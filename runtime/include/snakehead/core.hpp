@@ -561,6 +561,27 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
     }
 }
 
+// A host class's virtual method, called from script code (specification 5.2 B18) as
+// `host_method_virtual([](const auto& o, auto... a) { return o->name(a...); }, receiver, args...)`:
+// the call may land in a script class's override, which may fault or allocate, so it is neither
+// counted nor checked for allocations; a fault the host's own implementation reported is raised
+// when it returns, at the line of the call. (A non-virtual method goes through host_call, with
+// the same kind of function: B17.)
+template <class F, class... A>
+SNAKEHEAD_INLINE decltype(auto) host_method_virtual(F&& f, A&&... a)
+{
+    Context& c = ctx();
+    if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
+        f(std::forward<A>(a)...);
+        if (c.host_fault) [[unlikely]]
+            fault_from_host();
+    } else {
+        decltype(auto) result = f(std::forward<A>(a)...);
+        if (c.host_fault) [[unlikely]]
+            fault_from_host();
+        return result;
+    }
+}
 inline void pop_recovery(Recovery* r)
 {
     ctx().recovery = r->outer;

@@ -168,11 +168,12 @@ struct on_linked_closure_67_4 {
         log->count += 1;
         // L69: log.weight += c.weight()
         double old_1 = log->weight;
-        log->weight = old_1 + c->weight();
+        log->weight = old_1 + snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
+                                                         c);
         if (log->count % 60 == 0) {
             snakehead::print("links", log->count, "weight", log->weight);
-            p->show();
-            c->show();
+            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, p);
+            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, c);
         }
     }
 
@@ -289,11 +290,13 @@ void report(tree::TreeNode* root)
         }
         depth_sum += d;
         linked += snakehead::host_call(tree::times_linked, n);
-        total += n->weight();
+        total += snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
+                                            n);
         if (snakehead::host_call(tree::child_count, n) > 0 && shown < 6) {
             shown += 1;
-            n->show();
-            snakehead::host_call(tree::child, n, 0)->show();
+            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, n);
+            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
+                                       snakehead::host_call(tree::child, n, 0));
         }
     }
     snakehead::print(snakehead::format("weight ", total, ", depth ", depth_sum, ", links ", linked));

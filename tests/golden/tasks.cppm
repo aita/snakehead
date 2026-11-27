@@ -874,12 +874,14 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
                 return false;
             }
             // L117: print("cancelling", t.number(), frame())
-            number_1 = t->number();
+            number_1 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
+                                        t);
             frame_1 = snakehead::host_call(mockcore::frame);
             snakehead::print("cancelling", number_1, frame_1);
-            t->cancel();
+            snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
             // L119: print("cancel asked", t.number(), frame())
-            number_2 = t->number();
+            number_2 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
+                                        t);
             frame_2 = snakehead::host_call(mockcore::frame);
             snakehead::print("cancel asked", number_2, frame_2);
         }
@@ -1133,7 +1135,7 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
         switch (resume) {
         case 0:
             t = snakehead::host_call_allocating(mockcore::spawn, snakehead::make<quick>("never"));
-            t->cancel();
+            snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
             snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-never", t));
             // L148: await sleep(1)
             awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
@@ -1624,7 +1626,7 @@ void setup()
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<canceller>(st, 1));
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<bad_fetch>());
     mockcore::Task* q = snakehead::host_call_allocating(mockcore::spawn, snakehead::make<quick>("first"));
-    q->cancel();
+    snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-quick", q));
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<spawner>());
     Score* sc = snakehead::make<Score>();

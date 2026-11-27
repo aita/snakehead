@@ -1,0 +1,4 @@
+"""How the tables test is built: the script, its host module (tables) and the driver."""
+build(main="tables_run.cpp")
+sources("tables.cppm")
+stubgen_files("tables.snkstub")
