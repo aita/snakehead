@@ -53,7 +53,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L20: class Node:
 struct Node : snakehead::Object {
@@ -73,7 +74,8 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -122,7 +124,8 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr, true, 0,
                                    &evens::descriptor};
-const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type};
+const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<evens>};
 
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)

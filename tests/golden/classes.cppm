@@ -27,6 +27,7 @@ export namespace classes {
 // L15: @dataclass(frozen=True)
 // L16: class P:
 struct P {
+    static const snakehead::Descriptor descriptor;
     double x;
     double y;
 
@@ -42,6 +43,8 @@ struct P {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
+                                      snakehead::type_id("__main__", "P"), snakehead::Kind::Value};
 
 // L27: @dataclass
 // L28: class Item:
@@ -68,7 +71,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L33: class Box:
 struct Box : snakehead::Object {
@@ -90,7 +94,8 @@ struct Box : snakehead::Object {
 const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
                                  &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Box")};
+                                        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Box>};
 
 // L40: class Shelf:
 struct Shelf : snakehead::Object {
@@ -118,7 +123,8 @@ struct Shelf : snakehead::Object {
 const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr, false, 0,
                                    &Shelf::descriptor};
 const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shelf")};
+                                          snakehead::type_id("__main__", "Shelf"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shelf>};
 
 // L48: class Base:
 struct Base : snakehead::Object {
@@ -139,7 +145,8 @@ struct Base : snakehead::Object {
 const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false, 0,
                                   &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Base")};
+                                         snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Base>};
 
 // L56: class Derived(Base):
 struct Derived : Base {
@@ -159,8 +166,9 @@ struct Derived : Base {
 const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
                                      Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Derived"), 1,
-                                            snakehead::ancestors<Base>};
+                                            "__main__", snakehead::type_id("__main__", "Derived"),
+                                            snakehead::Kind::Class, 0, snakehead::object_offset_of<Derived>,
+                                            1, snakehead::ancestors<Base>};
 
 // L61: class Cursor:
 struct Cursor : snakehead::Object {
@@ -183,7 +191,8 @@ struct Cursor : snakehead::Object {
 const snakehead::GcType Cursor::gc_type{sizeof(Cursor), &snakehead::trace_object<Cursor>, nullptr, false, 0,
                                     &Cursor::descriptor};
 const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, &Cursor::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Cursor")};
+                                           snakehead::type_id("__main__", "Cursor"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Cursor>};
 
 // L70: def main() -> None:
 void main()

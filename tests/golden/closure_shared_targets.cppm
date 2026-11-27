@@ -47,7 +47,8 @@ struct Box : snakehead::Object {
 const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
                                  &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Box")};
+                                        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Box>};
 
 // L80: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -65,7 +66,8 @@ struct Oops : snakehead::Exception {
 const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
                                   &Oops::descriptor};
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Oops"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Oops>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L11: lambda:

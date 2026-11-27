@@ -101,7 +101,7 @@ snakehead/
 
 ### 3.6 Reflection
 
-**[Decided]** (revision 2 and the decisions N1–N10) Compiled programs get the runtime type information C# (`System.Reflection`, attributes) and Go (`reflect`, struct tags) give: fields, tags, Enum names, properties, methods and construction by name. Rule 3.1 holds for all of it: the same source runs on CPython, and compiled it gives the same answer or stops with a documented fault. The design, its examples and its size estimates are; COMPILER.md (Reflection) records what is implemented. **No reflective construct is implemented yet:** a computed name is still rejected.
+**[Decided]** (revision 2 and the decisions N1–N10) Compiled programs get the runtime type information C# (`System.Reflection`, attributes) and Go (`reflect`, struct tags) give: fields, tags, Enum names, properties, methods and construction by name. Rule 3.1 holds for all of it: the same source runs on CPython, and compiled it gives the same answer or stops with a documented fault. The design, its examples and its size estimates are; COMPILER.md (Reflection) records what is implemented. **Step 1a is implemented** (the descriptors below); **no reflective construct is yet:** a computed name is still rejected.
 
 **The parity rules.** Every reflective feature follows these.
 
@@ -333,7 +333,7 @@ flowchart LR
   - its names (`__name__`, `__qualname__`, `__module__`), a **type id** (FNV-1a, 64 bits, of the fully qualified name `module.name`; the compiler checks the whole program's for collisions), and its ancestors as a **display** (depth plus an array, root first), so "is D a subtype of C" is `d == c || (c.depth < d.depth && d.display[c.depth] == c)`, constant time, across modules and for host classes;
   - `isinstance(x, C)`, `isinstance(x, (C, D))` and `type(x) is C` on an object test its descriptor and narrow `x` to the subclass, which the C++ then reads through a `static_cast`; `type(x)` is a type object (a descriptor pointer) with its names and CPython's text (`<class 'mod.C'>`);
   - host code has `snakehead::is<T>`, `snakehead::as<T>` (null when it is not one), `snakehead::type_of` and `snakehead::type_name`; a host class's collector type by `snakehead::heap_type<T>` and its descriptor by `snakehead::describe<T, Ancestors...>`, which gives its display at compile time;
-  - values of value structs and Enums carry no descriptor (they are never behind a base-class type, so `isinstance` on them is decided when compiling); `type()` of one is its type's descriptor, for its names and identity. It is made on first use today; from reflection's step 1a it is a constant the compiler generates (3.6, N10);
+  - values of value structs and Enums carry no descriptor (they are never behind a base-class type, so `isinstance` on them is decided when compiling); `type()` of one is its type's descriptor, for its names and identity: a constant the compiler generates (3.6, N10);
   - `hasattr`, `getattr` and `setattr` with constant names are answered statically where the class has the attribute and from the descriptor where only subclasses do: the compiler knows every class of the program (closed world). So will runtime-checkable Protocols: a table of the conforming types' ids per protocol tested. A mod (9.1), whose classes load later, breaks that assumption: the VM must extend those answers (or refuse them) for the classes it loads.
   - The descriptor's `members` slot is where reflection's member table goes (3.6). It stays null until step 1b fills it.
 

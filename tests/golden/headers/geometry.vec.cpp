@@ -9,6 +9,9 @@
 
 namespace geometry::vec {
 
+const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
+                                        snakehead::type_id("geometry.vec", "Vec"), snakehead::Kind::Value};
+
 // L21: def dot(a: Vec, b: Vec) -> float:
 double dot(const Vec& a, const Vec& b)
 {

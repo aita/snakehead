@@ -82,7 +82,9 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>, nullptr, true,
                                      0, &counter::descriptor};
-const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc_type};
+const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<counter>};
 
 // L21: lambda:
 struct lambda_closure_21_30 {
@@ -150,7 +152,9 @@ struct watcher final : snakehead::Generator<snakehead::fn<snakehead::Int()>, sna
 };
 const snakehead::GcType watcher::gc_type{sizeof(watcher), &snakehead::trace_object<watcher>, nullptr, true,
                                      0, &watcher::descriptor};
-const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc_type};
+const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<watcher>};
 
 // L28: def main() -> None:
 void main()

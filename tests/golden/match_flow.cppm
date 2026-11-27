@@ -24,6 +24,9 @@ export namespace match_flow {
 
 // L10: class Level(IntEnum):
 enum class Level { LOW, HIGH };
+inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Level"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -88,6 +91,9 @@ inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L15: class State(Enum):
 enum class State { IDLE, RUNNING, DONE };
+inline constexpr snakehead::Descriptor State_type_{"State", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "State"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<State, 3> enum_members_(State)
 {
@@ -169,7 +175,8 @@ struct Move : snakehead::Object {
 const snakehead::GcType Move::gc_type{sizeof(Move), &snakehead::trace_object<Move>, nullptr, false, 0,
                                   &Move::descriptor};
 const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Move")};
+                                         snakehead::type_id("__main__", "Move"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Move>};
 
 // L27: @dataclass
 // L28: class Say:
@@ -188,7 +195,8 @@ struct Say : snakehead::Object {
 const snakehead::GcType Say::gc_type{sizeof(Say), &snakehead::trace_object<Say>, nullptr, false, 0,
                                  &Say::descriptor};
 const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Say")};
+                                        snakehead::type_id("__main__", "Say"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Say>};
 
 // L32: @dataclass
 // L33: class Quit:
@@ -207,7 +215,8 @@ struct Quit : snakehead::Object {
 const snakehead::GcType Quit::gc_type{sizeof(Quit), &snakehead::trace_object<Quit>, nullptr, false, 0,
                                   &Quit::descriptor};
 const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Quit")};
+                                         snakehead::type_id("__main__", "Quit"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Quit>};
 
 // L42: class Machine:
 struct Machine : snakehead::Object {
@@ -245,7 +254,9 @@ struct Machine : snakehead::Object {
 const snakehead::GcType Machine::gc_type{sizeof(Machine), &snakehead::trace_object<Machine>, nullptr, false,
                                      0, &Machine::descriptor};
 const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, &Machine::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Machine")};
+                                            snakehead::type_id("__main__", "Machine"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Machine>};
 
 // L102: def tokens(words: list[str]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -330,7 +341,8 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
 };
 const snakehead::GcType tokens::gc_type{sizeof(tokens), &snakehead::trace_object<tokens>, nullptr, true, 0,
                                     &tokens::descriptor};
-const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, &tokens::gc_type};
+const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, &tokens::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<tokens>};
 
 // L37: def next_value(n: int) -> int:
 snakehead::Int next_value(snakehead::Int n)

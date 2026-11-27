@@ -17,6 +17,7 @@ constexpr double UNIT = 1.5;
 // L13: @dataclass(frozen=True)
 // L14: class Box:
 struct Box {
+    static const snakehead::Descriptor descriptor;
     double side;
 
     // L17: def volume(self) -> float:
@@ -27,6 +28,8 @@ struct Box {
         snakehead::trace(t, this->side);
     }
 };
+const snakehead::Descriptor Box::descriptor{"measures.Box", nullptr, nullptr, "measures",
+                                        snakehead::type_id("measures", "Box"), snakehead::Kind::Value};
 
 // L9: def area(w: float, h: float) -> float:
 double area(double w, double h)

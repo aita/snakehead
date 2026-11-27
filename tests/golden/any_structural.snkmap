@@ -2,59 +2,59 @@ snakehead-sourcemap 1
 file any_structural.cppm any_structural.py
 22 9 class Shape:
 27 10 def __init__(self, name: str) -> None:
-40 14 class Polygon(Shape):
-45 15 def __init__(self, name: str, sides: int) -> None:
-60 20 class Square(Polygon):
-64 21 def __init__(self) -> None:
-79 26 class Version:
-114 33 class Release(Version):
-146 37 class Span(NamedTuple):
-168 42 class Oops(Exception):
-181 49 def classify(v: Any) -> str:
-183 51 if isinstance(v, Square):
-184 52 return f"Square({v.sides})"
-186 53 if isinstance(v, Polygon):
-187 54 return f"Polygon({v.name}, {v.sides})"
-190 55 if isinstance(v, Shape):
-191 56 return f"Shape({v.name})"
-193 57 if isinstance(v, Release):
-194 58 return f"Release({v.title}, {v.major}.{v.minor})"
-198 59 if isinstance(v, Version):
-199 60 return f"Version({v.major}.{v.minor})"
-202 61 if isinstance(v, Span):
-203 62 return f"Span({v.label}, {len(v.parts)})"
-206 63 if isinstance(v, Oops):
-207 64 return "Oops"
-209 65 if isinstance(v, str):
-210 66 return "str " + v
-212 67 return "other"
-216 70 def shape_name(v: Any) -> str:
-218 71 if isinstance(v, Shape):
-219 72 return type(v).__name__ + " " + v.name
-222 73 return "-"
-226 80 def parse(text: str, as_int: bool) -> Any:
-228 81 if as_int:
-229 82 return int(text)
-231 83 return text
-235 86 def mode_of(m: Mode) -> Any:
-237 87 return m
-241 90 def main() -> None:
-245 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
-253 93 for t in things:
-254 94 print(classify(t))
-256 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-257 97 keep: Any = None
-258 98 first = things[0]
-259 99 if isinstance(first, Polygon):
-260 100 print("a polygon of", first.sides)
-261 101 keep = first   # a narrowed Any stored as Any again: still a Square
-263 102 print(classify(keep))
-264 104 v: Any = Release(3, 1)
-265 105 if isinstance(v, Version):
-266 106 print(v.major, v.tags, v == Release(3, 1))
-269 108 m = mode_of("w")
-270 109 if isinstance(m, str):
-271 110 print("mode", m)
-273 112 n = parse("41", True)
-274 113 s = parse("41", False)
-275 114 print(n + 1, s + "!")
+41 14 class Polygon(Shape):
+46 15 def __init__(self, name: str, sides: int) -> None:
+62 20 class Square(Polygon):
+66 21 def __init__(self) -> None:
+82 26 class Version:
+119 33 class Release(Version):
+152 37 class Span(NamedTuple):
+175 42 class Oops(Exception):
+189 49 def classify(v: Any) -> str:
+191 51 if isinstance(v, Square):
+192 52 return f"Square({v.sides})"
+194 53 if isinstance(v, Polygon):
+195 54 return f"Polygon({v.name}, {v.sides})"
+198 55 if isinstance(v, Shape):
+199 56 return f"Shape({v.name})"
+201 57 if isinstance(v, Release):
+202 58 return f"Release({v.title}, {v.major}.{v.minor})"
+206 59 if isinstance(v, Version):
+207 60 return f"Version({v.major}.{v.minor})"
+210 61 if isinstance(v, Span):
+211 62 return f"Span({v.label}, {len(v.parts)})"
+214 63 if isinstance(v, Oops):
+215 64 return "Oops"
+217 65 if isinstance(v, str):
+218 66 return "str " + v
+220 67 return "other"
+224 70 def shape_name(v: Any) -> str:
+226 71 if isinstance(v, Shape):
+227 72 return type(v).__name__ + " " + v.name
+230 73 return "-"
+234 80 def parse(text: str, as_int: bool) -> Any:
+236 81 if as_int:
+237 82 return int(text)
+239 83 return text
+243 86 def mode_of(m: Mode) -> Any:
+245 87 return m
+249 90 def main() -> None:
+253 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+261 93 for t in things:
+262 94 print(classify(t))
+264 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+265 97 keep: Any = None
+266 98 first = things[0]
+267 99 if isinstance(first, Polygon):
+268 100 print("a polygon of", first.sides)
+269 101 keep = first   # a narrowed Any stored as Any again: still a Square
+271 102 print(classify(keep))
+272 104 v: Any = Release(3, 1)
+273 105 if isinstance(v, Version):
+274 106 print(v.major, v.tags, v == Release(3, 1))
+277 108 m = mode_of("w")
+278 109 if isinstance(m, str):
+279 110 print("mode", m)
+281 112 n = parse("41", True)
+282 113 s = parse("41", False)
+283 114 print(n + 1, s + "!")

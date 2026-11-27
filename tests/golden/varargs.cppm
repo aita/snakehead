@@ -42,7 +42,8 @@ struct Part : snakehead::Object {
 const snakehead::GcType Part::gc_type{sizeof(Part), &snakehead::trace_object<Part>, nullptr, false, 0,
                                   &Part::descriptor};
 const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Part")};
+                                         snakehead::type_id("__main__", "Part"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Part>};
 
 // L68: class Logger:
 struct Logger : snakehead::Object {
@@ -66,7 +67,8 @@ struct Logger : snakehead::Object {
 const snakehead::GcType Logger::gc_type{sizeof(Logger), &snakehead::trace_object<Logger>, nullptr, false, 0,
                                     &Logger::descriptor};
 const snakehead::Descriptor Logger::descriptor{"Logger", nullptr, &Logger::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Logger")};
+                                           snakehead::type_id("__main__", "Logger"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Logger>};
 
 // L106: class Base:
 struct Base : snakehead::Object {
@@ -81,7 +83,8 @@ struct Base : snakehead::Object {
 const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false, 0,
                                   &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Base")};
+                                         snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Base>};
 
 // L111: class Child(Base):
 struct Child : Base {
@@ -99,7 +102,8 @@ struct Child : Base {
 const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
                                    Base::gc_type.finalize, false, 0, &Child::descriptor};
 const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Child"), 1,
+                                          snakehead::type_id("__main__", "Child"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Child>, 1,
                                           snakehead::ancestors<Base>};
 
 // L81: def squares(*ns: int) -> Iterator[int]:
@@ -153,7 +157,9 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType squares::gc_type{sizeof(squares), &snakehead::trace_object<squares>, nullptr, true,
                                      0, &squares::descriptor};
-const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc_type};
+const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<squares>};
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -210,7 +216,9 @@ const snakehead::GcType Logger_numbers::gc_type{sizeof(Logger_numbers),
                                             &snakehead::trace_object<Logger_numbers>, nullptr, true, 0,
                                             &Logger_numbers::descriptor};
 const snakehead::Descriptor Logger_numbers::descriptor{"Logger_numbers", nullptr,
-                                                   &Logger_numbers::gc_type};
+                                                   &Logger_numbers::gc_type, nullptr, 0,
+                                                   snakehead::Kind::Class, 0,
+                                                   snakehead::object_offset_of<Logger_numbers>};
 
 // L73: def log(self, *parts: Part, level: int = 0) -> None:
 void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)

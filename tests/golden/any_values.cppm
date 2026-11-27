@@ -31,7 +31,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L14: class Square(Shape):
 struct Square : Shape {
@@ -53,8 +54,9 @@ struct Square : Shape {
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
                                     Shape::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Square"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L23: class Slot:
 struct Slot : snakehead::Object {
@@ -72,7 +74,8 @@ struct Slot : snakehead::Object {
 const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false, 0,
                                   &Slot::descriptor};
 const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Slot")};
+                                         snakehead::type_id("__main__", "Slot"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Slot>};
 
 // L28: def describe(v: Any) -> str:
 snakehead::str describe(snakehead::Any v)

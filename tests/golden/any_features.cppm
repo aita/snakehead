@@ -37,7 +37,8 @@ struct Event : snakehead::Object {
 const snakehead::GcType Event::gc_type{sizeof(Event), &snakehead::trace_object<Event>, nullptr, false, 0,
                                    &Event::descriptor};
 const snakehead::Descriptor Event::descriptor{"Event", nullptr, &Event::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Event")};
+                                          snakehead::type_id("__main__", "Event"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Event>};
 
 // L17: class Node:
 struct Node : snakehead::Object {
@@ -72,7 +73,8 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L61: class Holder[T]:
 template <class T>
@@ -96,7 +98,9 @@ template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
                                                           false, 0, &Holder<T>::descriptor};
 template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
                                                                  &Holder<T>::gc_type, "__main__",
-                                                                 snakehead::type_id("__main__", "Holder")};
+                                                                 snakehead::type_id("__main__", "Holder"),
+                                                                 snakehead::Kind::Class, 0,
+                                                                 snakehead::object_offset_of<Holder<T>>};
 
 // L51: def values() -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -153,7 +157,8 @@ struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 };
 const snakehead::GcType values::gc_type{sizeof(values), &snakehead::trace_object<values>, nullptr, true, 0,
                                     &values::descriptor};
-const snakehead::Descriptor values::descriptor{"values", nullptr, &values::gc_type};
+const snakehead::Descriptor values::descriptor{"values", nullptr, &values::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<values>};
 
 // L31: def kind_of(v: Any = None) -> str:
 snakehead::str kind_of(snakehead::Any v = snakehead::Any())

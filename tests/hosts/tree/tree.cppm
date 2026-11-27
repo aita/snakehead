@@ -1,7 +1,8 @@
 // The tree test's host (hand-written host code): host nodes with parent and child links into
 // the script heap, declared as fields of reference types (SPEC.md 5.2 B3, decision D2, as
 // Unreal declares UPROPERTY fields). `snakehead stubgen` (tree.snkstub) generates TreeNode's trace
-// function from those declarations into tree_trace.cpp; every store through them shades (the
+// function from those declarations into tree_trace.cpp, and its collector type and descriptor
+// there too (descriptors=True); every store through them shades (the
 // write barrier). Also callbacks, lists and strings across the boundary (SPEC.md 9.5 S5): a
 // signal handler the host keeps in a Handle and calls later inside a host entry, lists both
 // ways, and str as std::string_view.
@@ -123,8 +124,8 @@ std::int64_t queued() noexcept;
 
 }  // namespace tree
 
-const snakehead::GcType tree::TreeNode::gc_type = snakehead::heap_type<tree::TreeNode>();
-const snakehead::Descriptor tree::TreeNode::descriptor = snakehead::describe<tree::TreeNode>("TreeNode", "tree");
+// (TreeNode's collector type and descriptor are generated into tree_trace.cpp; the classes the
+// stub leaves out keep hand-written ones)
 const snakehead::GcType tree::Cache::gc_type = snakehead::heap_type<tree::Cache>();
 const snakehead::Descriptor tree::Cache::descriptor = snakehead::describe<tree::Cache>("Cache", "tree");
 const snakehead::GcType tree::Loose::gc_type = snakehead::heap_type<tree::Loose>();

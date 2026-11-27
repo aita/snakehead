@@ -25,6 +25,9 @@ export namespace union_features {
 
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -169,11 +172,13 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L103: @dataclass(frozen=True)
 // L104: class Spot:
 struct Spot {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
 
     // (the __repr__ @dataclass generates)
@@ -184,6 +189,8 @@ struct Spot {
         snakehead::trace(t, this->x);
     }
 };
+const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__",
+                                         snakehead::type_id("__main__", "Spot"), snakehead::Kind::Value};
 
 // L97: class Holder:
 struct Holder : snakehead::Object {
@@ -201,7 +208,8 @@ struct Holder : snakehead::Object {
 const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr, false, 0,
                                     &Holder::descriptor};
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Holder")};
+                                           snakehead::type_id("__main__", "Holder"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Holder>};
 
 // L37: def show(x: int | str) -> str:
 snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)

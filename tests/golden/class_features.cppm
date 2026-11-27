@@ -67,7 +67,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L20: @dataclass
 // L21: class Bag:
@@ -102,7 +103,8 @@ struct Bag : snakehead::Object {
 const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
                                  &Bag::descriptor};
 const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Bag")};
+                                        snakehead::type_id("__main__", "Bag"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Bag>};
 
 // L27: class Key:
 struct Key : snakehead::Object {
@@ -134,7 +136,8 @@ struct Key : snakehead::Object {
 const snakehead::GcType Key::gc_type{sizeof(Key), &snakehead::trace_object<Key>, nullptr, false, 0,
                                  &Key::descriptor};
 const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Key")};
+                                        snakehead::type_id("__main__", "Key"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Key>};
 inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
@@ -169,13 +172,15 @@ struct Point : snakehead::Object {
 const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
                                    &Point::descriptor};
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Point")};
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Point>};
 inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
 
 // L55: @dataclass(frozen=True)
 // L56: class Money:
 struct Money {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int cents;
 
     // L59: def __str__(self) -> str:
@@ -193,6 +198,8 @@ struct Money {
         snakehead::trace(t, this->cents);
     }
 };
+const snakehead::Descriptor Money::descriptor{"Money", nullptr, nullptr, "__main__",
+                                          snakehead::type_id("__main__", "Money"), snakehead::Kind::Value};
 
 // L66: def main() -> None:
 void main()

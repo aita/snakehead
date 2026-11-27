@@ -20,7 +20,8 @@
 namespace snakehead {
 
 const GcType StrObject::gc_type = heap_type<StrObject>();
-const Descriptor StrObject::descriptor = describe<StrObject>("str", "builtins");
+const Descriptor StrObject::descriptor{"str", nullptr, &StrObject::gc_type, "builtins", type_id("builtins", "str"),
+                                       Kind::Str, 0, object_offset_of<StrObject>};
 
 str type_attr_name(const Descriptor* d) { return str(type_short_name(d)); }
 
@@ -28,8 +29,9 @@ str type_attr_module(const Descriptor* d) { return str(d->module != nullptr ? d-
 
 str type_repr(const Descriptor* d)
 {
-    std::string out = d->is_enum ? "<enum '" : "<class '";
-    if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !d->is_enum) {
+    const bool enum_ = d->kind == Kind::Enum;
+    std::string out = enum_ ? "<enum '" : "<class '";
+    if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !enum_) {
         out += d->module;
         out += '.';
     }

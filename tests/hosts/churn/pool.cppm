@@ -40,4 +40,4 @@ std::int64_t released() noexcept { return released_count; }
 }  // namespace pool
 
 const snakehead::GcType pool::Resource::gc_type = snakehead::heap_type<pool::Resource, &pool::Resource::finalize>();
-const snakehead::Descriptor pool::Resource::descriptor{"Resource", nullptr, &pool::Resource::gc_type};
+const snakehead::Descriptor pool::Resource::descriptor = snakehead::describe<pool::Resource>("Resource", "pool");

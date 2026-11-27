@@ -39,7 +39,9 @@ struct Counter : snakehead::Object {
 const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
                                      0, &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Counter")};
+                                            snakehead::type_id("__main__", "Counter"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Counter>};
 
 // L21: class Empty(Exception):
 struct Empty : snakehead::Exception {
@@ -51,7 +53,8 @@ struct Empty : snakehead::Exception {
 const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr, false, 0,
                                    &Empty::descriptor};
 const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor, &Empty::gc_type,
-                                          "__main__", snakehead::type_id("__main__", "Empty"), 2,
+                                          "__main__", snakehead::type_id("__main__", "Empty"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Empty>, 2,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def trace(label: str, v: int) -> int:

@@ -39,7 +39,8 @@ struct Vec : snakehead::Object {
 const snakehead::GcType Vec::gc_type{sizeof(Vec), &snakehead::trace_object<Vec>, nullptr, false, 0,
                                  &Vec::descriptor};
 const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Vec")};
+                                        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Vec>};
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -60,7 +61,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
@@ -80,8 +82,9 @@ struct Circle : Shape {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
                                     Shape::gc_type.finalize, false, 0, &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Circle"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Circle>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L31: def scale(v: Vec, k: float) -> None:
 void scale(Vec* v, double k)

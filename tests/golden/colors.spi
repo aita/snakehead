@@ -6,4 +6,4 @@ const GREEN: int = 2
 const _BASE: int = 10
 enum Shade(Enum): LIGHT = 1, DARK = 2
 def mix(a: int, b: int) -> int: may fault; realtime
-cpp-interface abe38cb2fcc86280a9e271d8ddec4186
+cpp-interface 0668a4a7fb4d4524e523f7ddd44098bc

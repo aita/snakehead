@@ -56,7 +56,9 @@ template <class T> const snakehead::GcType Shape_of<T>::gc_type{sizeof(Shape_of<
                                                             nullptr, false, 0,
                                                             &Shape_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Shape_of<T>::descriptor{"Shape", nullptr,
-                                                                   &Shape_of<T>::gc_type};
+                                                                   &Shape_of<T>::gc_type, nullptr,
+                                                                   0, snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Shape_of<T>>};
 
 // what Shape asks of a class (the checker has checked the types)
 template <class T>
@@ -89,7 +91,9 @@ template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<
                                                             nullptr, false, 0,
                                                             &Named_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-                                                                   &Named_of<T>::gc_type};
+                                                                   &Named_of<T>::gc_type, nullptr,
+                                                                   0, snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
@@ -122,7 +126,8 @@ struct Square : snakehead::Object {
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>, nullptr, false, 0,
                                     &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Square")};
+                                           snakehead::type_id("__main__", "Square"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Square>};
 
 // L35: @dataclass
 // L36: class Circle:
@@ -152,7 +157,8 @@ struct Circle : snakehead::Object {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr, false, 0,
                                     &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Circle")};
+                                           snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Circle>};
 
 // L47: class Ring(Square):
 struct Ring : Square {
@@ -172,7 +178,8 @@ struct Ring : Square {
 const snakehead::GcType Ring::gc_type{sizeof(Ring), &snakehead::trace_object<Ring>,
                                   Square::gc_type.finalize, false, 0, &Ring::descriptor};
 const snakehead::Descriptor Ring::descriptor{"Ring", &Square::descriptor, &Ring::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Ring"), 1,
+                                         snakehead::type_id("__main__", "Ring"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Ring>, 1,
                                          snakehead::ancestors<Square>};
 
 // L52: class TooBig(Exception):
@@ -186,7 +193,8 @@ const snakehead::GcType TooBig::gc_type{sizeof(TooBig), &snakehead::trace_object
                                     &TooBig::descriptor};
 const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::descriptor,
                                            &TooBig::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "TooBig"), 2,
+                                           snakehead::type_id("__main__", "TooBig"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<TooBig>, 2,
                                            snakehead::ancestors<snakehead::BaseException,
                                            snakehead::Exception>};
 
@@ -215,7 +223,9 @@ struct Fragile : snakehead::Object {
 const snakehead::GcType Fragile::gc_type{sizeof(Fragile), &snakehead::trace_object<Fragile>, nullptr, false,
                                      0, &Fragile::descriptor};
 const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, &Fragile::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Fragile")};
+                                            snakehead::type_id("__main__", "Fragile"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Fragile>};
 
 // L67: class Scene:
 struct Scene : snakehead::Object {
@@ -241,7 +251,8 @@ struct Scene : snakehead::Object {
 const snakehead::GcType Scene::gc_type{sizeof(Scene), &snakehead::trace_object<Scene>, nullptr, false, 0,
                                    &Scene::descriptor};
 const snakehead::Descriptor Scene::descriptor{"Scene", nullptr, &Scene::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Scene")};
+                                          snakehead::type_id("__main__", "Scene"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Scene>};
 
 // L76: def describe(s: Shape) -> str:
 template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)

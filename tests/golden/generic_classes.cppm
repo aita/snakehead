@@ -63,7 +63,9 @@ template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>), &snak
                                                        nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
                                                               "__main__",
-                                                              snakehead::type_id("__main__", "Box")};
+                                                              snakehead::type_id("__main__", "Box"),
+                                                              snakehead::Kind::Class, 0,
+                                                              snakehead::object_offset_of<Box<T>>};
 
 // L31: class Stack[T]:
 template <class T>
@@ -94,7 +96,9 @@ template <class T> const snakehead::GcType Stack<T>::gc_type{sizeof(Stack<T>),
                                                          false, 0, &Stack<T>::descriptor};
 template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", nullptr,
                                                                 &Stack<T>::gc_type, "__main__",
-                                                                snakehead::type_id("__main__", "Stack")};
+                                                                snakehead::type_id("__main__", "Stack"),
+                                                                snakehead::Kind::Class, 0,
+                                                                snakehead::object_offset_of<Stack<T>>};
 
 // L45: @dataclass
 // L46: class Pair[K, V]:
@@ -129,7 +133,10 @@ template <class K, class V> const snakehead::GcType Pair<K, V>::gc_type{sizeof(P
                                                                     V>::descriptor};
 template <class K, class V> const snakehead::Descriptor Pair<K, V>::descriptor{"Pair", nullptr, &Pair<K,
                                                                            V>::gc_type, "__main__",
-                                                                           snakehead::type_id("__main__", "Pair")};
+                                                                           snakehead::type_id("__main__", "Pair"),
+                                                                           snakehead::Kind::Class, 0,
+                                                                           snakehead::object_offset_of<Pair<K,
+                                                                           V>>};
 
 // L52: @dataclass
 // L53: class Unit:
@@ -151,7 +158,8 @@ struct Unit : snakehead::Object {
 const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
                                   &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Unit")};
+                                         snakehead::type_id("__main__", "Unit"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Unit>};
 
 // L97: class Tagged[T]:
 template <class T>
@@ -174,7 +182,9 @@ template <class T> const snakehead::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
                                                           false, 0, &Tagged<T>::descriptor};
 template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
                                                                  &Tagged<T>::gc_type, "__main__",
-                                                                 snakehead::type_id("__main__", "Tagged")};
+                                                                 snakehead::type_id("__main__", "Tagged"),
+                                                                 snakehead::Kind::Class, 0,
+                                                                 snakehead::object_offset_of<Tagged<T>>};
 
 // L105: class Tag:
 struct Tag : snakehead::Object {
@@ -192,12 +202,14 @@ struct Tag : snakehead::Object {
 const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
                                  &Tag::descriptor};
 const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Tag")};
+                                        snakehead::type_id("__main__", "Tag"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Tag>};
 
 // L111: @dataclass(frozen=True)
 // L112: class Mark[T]:
 template <class T>
 struct Mark {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int n;
 
     // (the __repr__ @dataclass generates)
@@ -211,6 +223,9 @@ struct Mark {
         snakehead::trace(t, this->n);
     }
 };
+template <class T> const snakehead::Descriptor Mark<T>::descriptor{"Mark", nullptr, nullptr, "__main__",
+                                                               snakehead::type_id("__main__", "Mark"),
+                                                               snakehead::Kind::Value};
 
 template <class T> Tagged<T>::Tagged(T v) : tag(snakehead::make<Tag>("x")), v(v) {}
 

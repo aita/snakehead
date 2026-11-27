@@ -43,7 +43,8 @@ struct Scope : snakehead::Object {
 const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
                                    &Scope::descriptor};
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Scope")};
+                                          snakehead::type_id("__main__", "Scope"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Scope>};
 
 // L21: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -123,7 +124,8 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 };
 const snakehead::GcType leaf::gc_type{sizeof(leaf), &snakehead::trace_object<leaf>, nullptr, true, 0,
                                   &leaf::descriptor};
-const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, &leaf::gc_type};
+const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, &leaf::gc_type, nullptr, 0,
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<leaf>};
 
 // L29: def stack() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -280,7 +282,8 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType stack::gc_type{sizeof(stack), &snakehead::trace_object<stack>, nullptr, true, 0,
                                    &stack::descriptor};
-const snakehead::Descriptor stack::descriptor{"stack", nullptr, &stack::gc_type};
+const snakehead::Descriptor stack::descriptor{"stack", nullptr, &stack::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<stack>};
 
 // L42: def main() -> None:
 void main()

@@ -51,7 +51,8 @@ struct Tree : snakehead::Object {
 const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false, 0,
                                   &Tree::descriptor};
 const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Tree")};
+                                         snakehead::type_id("__main__", "Tree"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Tree>};
 
 // L22: def build(depth: int) -> Tree:
 Tree* build(snakehead::Int depth)

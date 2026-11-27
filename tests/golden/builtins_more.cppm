@@ -27,6 +27,9 @@ export namespace builtins_more {
 
 // L20: class Color(Enum):
 enum class Color { RED, GREEN };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -91,6 +94,9 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L25: class Level(IntEnum):
 enum class Level { LOW, HIGH };
+inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Level"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -163,7 +169,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L16: class Circle(Shape):
 struct Circle : Shape {
@@ -178,8 +185,9 @@ struct Circle : Shape {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
                                     Shape::gc_type.finalize, false, 0, &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Circle"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Circle>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L51: class Feed:
 struct Feed : snakehead::Object {
@@ -213,7 +221,8 @@ struct Feed : snakehead::Object {
 const snakehead::GcType Feed::gc_type{sizeof(Feed), &snakehead::trace_object<Feed>, nullptr, false, 0,
                                   &Feed::descriptor};
 const snakehead::Descriptor Feed::descriptor{"Feed", nullptr, &Feed::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Feed")};
+                                         snakehead::type_id("__main__", "Feed"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Feed>};
 
 // L43: def numbers(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -290,7 +299,9 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>, nullptr, true,
                                      0, &numbers::descriptor};
-const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type};
+const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<numbers>};
 
 // L30: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x)

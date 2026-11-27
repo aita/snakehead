@@ -15,22 +15,28 @@ const snakehead::GcType StockError::gc_type{sizeof(StockError), &snakehead::trac
 const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
                                                &snakehead::Exception::descriptor, &StockError::gc_type,
                                                "inventory",
-                                               snakehead::type_id("inventory", "StockError"), 2,
+                                               snakehead::type_id("inventory", "StockError"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<StockError>, 2,
                                                snakehead::ancestors<snakehead::BaseException,
                                                snakehead::Exception>};
 
 const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr, false, 0,
                                    &Stock::descriptor};
 const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type, "inventory",
-                                          snakehead::type_id("inventory", "Stock")};
+                                          snakehead::type_id("inventory", "Stock"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Stock>};
 
 const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr, true, 0,
                                     &counts::descriptor};
-const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type};
+const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<counts>};
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>, nullptr, true,
                                      0, &guarded::descriptor};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<guarded>};
 
 // L59: @realtime
 // L60: def clamp(n: int) -> int:

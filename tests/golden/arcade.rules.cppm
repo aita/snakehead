@@ -21,6 +21,9 @@ export namespace arcade::rules {
 
 // L9: class Move(Enum):
 enum class Move { RIGHT, DOWN };
+inline constexpr snakehead::Descriptor Move_type_{"Move", nullptr, nullptr, "arcade.rules",
+                                              snakehead::type_id("arcade.rules", "Move"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Move, 2> enum_members_(Move)
 {

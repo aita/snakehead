@@ -29,7 +29,8 @@ struct Box : snakehead::Object {
 const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
                                  &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Box")};
+                                        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Box>};
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
 Box* biggest(snakehead::list<Box*> boxes)

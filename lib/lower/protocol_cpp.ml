@@ -57,8 +57,8 @@ let lower_protocol src (p : cls) : C.decl list =
                         "template <class T> " ^ wrapper ^ " final", Some name, wmembers, None) in
   let gc_type = C.DText (Printf.sprintf "template <class T> const snakehead::GcType %s<T>::gc_type{sizeof(%s<T>), &snakehead::trace_object<%s<T>>, nullptr, false, 0, &%s<T>::descriptor};"
                            wrapper wrapper wrapper wrapper) in
-  let desc = C.DText (Printf.sprintf "template <class T> const snakehead::Descriptor %s<T>::descriptor{\"%s\", nullptr, &%s<T>::gc_type};"
-                        wrapper p.cname wrapper) in
+  let desc = C.DText (Printf.sprintf "template <class T> const snakehead::Descriptor %s<T>::descriptor{\"%s\", nullptr, &%s<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<%s<T>>};"
+                        wrapper p.cname wrapper wrapper) in
   (* the concept *)
   let k = ref 0 in
   let req_params = ref [] in

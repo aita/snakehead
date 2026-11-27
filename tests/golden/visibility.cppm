@@ -43,7 +43,9 @@ struct Helper_ : snakehead::Object {
 const snakehead::GcType Helper_::gc_type{sizeof(Helper_), &snakehead::trace_object<Helper_>, nullptr, false,
                                      0, &Helper_::descriptor};
 const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "_Helper")};
+                                            snakehead::type_id("__main__", "_Helper"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Helper_>};
 
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x)

@@ -66,6 +66,7 @@ type stubspec = {
   module_interface : string option;
   output : string;
   trace_output : string option;  (** the generated trace functions (SPEC.md 5.2 B3), which the build compiles *)
+  descriptors : bool;  (** the classes' gc_type and descriptor are generated too, into trace_output *)
   module_name : string;
   namespace : string option;
   clang_args : string list;
@@ -80,8 +81,8 @@ let read_snkstub path : stubspec =
     let get k = List.assoc_opt k kws in
     let req k = match get k with Some v -> v | None -> error loc "stubgen(...) needs %s=" k in
     List.iter (fun (k, _) ->
-        if not (List.mem k [ "header"; "module_interface"; "output"; "trace_output"; "module"; "namespace"; "clang_args"; "exclude";
-                         "functions" ])
+        if not (List.mem k [ "header"; "module_interface"; "output"; "trace_output"; "descriptors"; "module"; "namespace";
+                             "clang_args"; "exclude"; "functions" ])
         then error loc "unknown stubgen argument %s" k) kws;
     let header = Option.map (fun v -> resolve dir (str loc "header" v)) (get "header") in
     let module_interface = Option.map (fun v -> resolve dir (str loc "module_interface" v)) (get "module_interface") in
@@ -103,6 +104,13 @@ let read_snkstub path : stubspec =
     { spfile = path; header; module_interface;
       output = resolve dir (str loc "output" (req "output"));
       trace_output = Option.map (fun v -> resolve dir (str loc "trace_output" v)) (get "trace_output");
+      descriptors =
+        (match get "descriptors" with
+         | Some v ->
+           let d = bool_ loc "descriptors" v in
+           if d && get "trace_output" = None then error loc "descriptors=True needs trace_output=, the file they are written to";
+           d
+         | None -> false);
       module_name = str loc "module" (req "module");
       namespace = Option.map (str loc "namespace") (get "namespace");
       clang_args = (match get "clang_args" with Some v -> strs loc "clang_args" v | None -> []);

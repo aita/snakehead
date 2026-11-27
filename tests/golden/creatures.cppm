@@ -36,7 +36,8 @@ struct Animal : snakehead::Object {
 const snakehead::GcType Animal::gc_type{sizeof(Animal), &snakehead::trace_object<Animal>, nullptr, false, 0,
                                     &Animal::descriptor};
 const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type,
-                                           "creatures", snakehead::type_id("creatures", "Animal")};
+                                           "creatures", snakehead::type_id("creatures", "Animal"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Animal>};
 
 // L15: class Dog(Animal):
 struct Dog : Animal {
@@ -58,7 +59,8 @@ struct Dog : Animal {
 const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>, Animal::gc_type.finalize,
                                  false, 0, &Dog::descriptor};
 const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
-                                        "creatures", snakehead::type_id("creatures", "Dog"), 1,
+                                        "creatures", snakehead::type_id("creatures", "Dog"),
+                                        snakehead::Kind::Class, 0, snakehead::object_offset_of<Dog>, 1,
                                         snakehead::ancestors<Animal>};
 
 // L24: class Puppy(Dog):
@@ -78,7 +80,8 @@ struct Puppy : Dog {
 const snakehead::GcType Puppy::gc_type{sizeof(Puppy), &snakehead::trace_object<Puppy>,
                                    Dog::gc_type.finalize, false, 0, &Puppy::descriptor};
 const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
-                                          "creatures", snakehead::type_id("creatures", "Puppy"), 2,
+                                          "creatures", snakehead::type_id("creatures", "Puppy"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Puppy>, 2,
                                           snakehead::ancestors<Animal, Dog>};
 
 // L30: @dataclass
@@ -111,7 +114,8 @@ struct Tag : snakehead::Object {
 const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
                                  &Tag::descriptor};
 const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_type, "creatures",
-                                        snakehead::type_id("creatures", "Tag")};
+                                        snakehead::type_id("creatures", "Tag"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Tag>};
 
 // L36: @dataclass
 // L37: class Badge(Tag):
@@ -146,11 +150,13 @@ struct Badge : Tag {
 const snakehead::GcType Badge::gc_type{sizeof(Badge), &snakehead::trace_object<Badge>,
                                    Tag::gc_type.finalize, false, 0, &Badge::descriptor};
 const snakehead::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, &Badge::gc_type,
-                                          "creatures", snakehead::type_id("creatures", "Badge"), 1,
+                                          "creatures", snakehead::type_id("creatures", "Badge"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Badge>, 1,
                                           snakehead::ancestors<Tag>};
 
 // L41: class Spot(NamedTuple):
 struct Spot {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
 
@@ -163,6 +169,8 @@ struct Spot {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr, "creatures",
+                                         snakehead::type_id("creatures", "Spot"), snakehead::Kind::Value};
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Spot& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Spot& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Spot& a,

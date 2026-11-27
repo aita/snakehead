@@ -53,33 +53,33 @@
 namespace snakehead {
 
 const GcType BaseException::gc_type = heap_type<BaseException>();
-const Descriptor BaseException::descriptor = describe<BaseException>("BaseException", "builtins");
+const Descriptor BaseException::descriptor = describe<BaseException>("BaseException", "builtins", 0);
 const GcType Exception::gc_type = heap_type<Exception>();
-const Descriptor Exception::descriptor = describe<Exception, BaseException>("Exception", "builtins");
+const Descriptor Exception::descriptor = describe<Exception, BaseException>("Exception", "builtins", 0);
 const GcType GeneratorExit::gc_type = heap_type<GeneratorExit>();
-const Descriptor GeneratorExit::descriptor = describe<GeneratorExit, BaseException>("GeneratorExit", "builtins");
+const Descriptor GeneratorExit::descriptor = describe<GeneratorExit, BaseException>("GeneratorExit", "builtins", 0);
 const GcType StopIteration::gc_type = heap_type<StopIteration>();
-const Descriptor StopIteration::descriptor = describe<StopIteration, BaseException, Exception>("StopIteration", "builtins");
+const Descriptor StopIteration::descriptor = describe<StopIteration, BaseException, Exception>("StopIteration", "builtins", 0);
 const GcType TaskFailed::gc_type = heap_type<TaskFailed>();
-const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "snakehead");
+const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "snakehead", 0);
 const GcType TaskCancelled::gc_type = heap_type<TaskCancelled>();
-const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "snakehead");
+const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "snakehead", 0);
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
 namespace {
-constexpr Descriptor builtin_type(const char* name)
+constexpr Descriptor builtin_type(const char* name, Kind kind)
 {
-    return Descriptor{name, nullptr, nullptr, "builtins", type_id("builtins", name)};
+    return Descriptor{name, nullptr, nullptr, "builtins", type_id("builtins", name), kind};
 }
 }  // namespace
-const Descriptor none_type = builtin_type("NoneType");
-const Descriptor int_type = builtin_type("int");
-const Descriptor float_type = builtin_type("float");
-const Descriptor bool_type = builtin_type("bool");
-const Descriptor list_type = builtin_type("list");
-const Descriptor dict_type = builtin_type("dict");
-const Descriptor set_type = builtin_type("set");
-const Descriptor tuple_type = builtin_type("tuple");
+const Descriptor none_type = builtin_type("NoneType", Kind::None);
+const Descriptor int_type = builtin_type("int", Kind::Int);
+const Descriptor float_type = builtin_type("float", Kind::Float);
+const Descriptor bool_type = builtin_type("bool", Kind::Bool);
+const Descriptor list_type = builtin_type("list", Kind::List);
+const Descriptor dict_type = builtin_type("dict", Kind::Dict);
+const Descriptor set_type = builtin_type("set", Kind::Set);
+const Descriptor tuple_type = builtin_type("tuple", Kind::Tuple);
 
 void detail::descriptor_without_display(const Descriptor* d)
 {
@@ -148,7 +148,7 @@ void gc_failed(snakehead::gc::Status status)
 }
 
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
-const Descriptor detail::Buffer::descriptor{"buffer", nullptr, &detail::Buffer::gc_type};
+const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
 void* detail::new_buffer(std::size_t bytes)
 {

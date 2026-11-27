@@ -24,6 +24,9 @@ export namespace enum_features {
 
 // L8: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4, RW = 3 };
+inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Perm"),
+                                              snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -128,6 +131,9 @@ inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L15: class Mode(IntFlag):
 enum class Mode : std::int64_t { A = 1, B = 2, C = 8 };
+inline constexpr snakehead::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Mode"),
+                                              snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Mode, 3> enum_members_(Mode)
@@ -231,6 +237,9 @@ inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L21: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 3> enum_members_(Color)
 {
@@ -299,6 +308,9 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L50: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
+inline constexpr snakehead::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Suit"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Suit, 2> enum_members_(Suit)
 {

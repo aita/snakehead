@@ -31,7 +31,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L13: class Rect(Shape):
 struct Rect : Shape {
@@ -55,8 +56,8 @@ struct Rect : Shape {
 const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>, Shape::gc_type.finalize,
                                   false, 0, &Rect::descriptor};
 const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Rect"), 1,
-                                         snakehead::ancestors<Shape>};
+                                         snakehead::type_id("__main__", "Rect"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Rect>, 1, snakehead::ancestors<Shape>};
 
 // L23: class Gallery[S: Shape]:
 template <class S>
@@ -121,7 +122,9 @@ template <class S> const snakehead::GcType Gallery<S>::gc_type{sizeof(Gallery<S>
                                                            &Gallery<S>::descriptor};
 template <class S> const snakehead::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
                                                                   &Gallery<S>::gc_type, "__main__",
-                                                                  snakehead::type_id("__main__", "Gallery")};
+                                                                  snakehead::type_id("__main__", "Gallery"),
+                                                                  snakehead::Kind::Class, 0,
+                                                                  snakehead::object_offset_of<Gallery<S>>};
 
 // L47: class Tally[N: (int, float)]:
 template <class N>
@@ -151,7 +154,9 @@ template <class N> const snakehead::GcType Tally<N>::gc_type{sizeof(Tally<N>),
                                                          false, 0, &Tally<N>::descriptor};
 template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nullptr,
                                                                 &Tally<N>::gc_type, "__main__",
-                                                                snakehead::type_id("__main__", "Tally")};
+                                                                snakehead::type_id("__main__", "Tally"),
+                                                                snakehead::Kind::Class, 0,
+                                                                snakehead::object_offset_of<Tally<N>>};
 
 // L58: def main() -> None:
 void main()

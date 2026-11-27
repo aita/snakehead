@@ -20,6 +20,7 @@ export namespace realtime {
 // L9: @dataclass(frozen=True)
 // L10: class Vec:
 struct Vec {
+    static const snakehead::Descriptor descriptor;
     double x;
     double y;
 
@@ -35,6 +36,8 @@ struct Vec {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+                                        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
 
 // L21: class Body:
 struct Body : snakehead::Object {
@@ -64,7 +67,8 @@ struct Body : snakehead::Object {
 const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false, 0,
                                   &Body::descriptor};
 const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Body")};
+                                         snakehead::type_id("__main__", "Body"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Body>};
 
 // L33: @realtime
 // L34: def clamp(v: float, lo: float, hi: float) -> float:

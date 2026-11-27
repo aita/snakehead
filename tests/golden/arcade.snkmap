@@ -13,17 +13,17 @@ file arcade.board.cppm arcade/board.py
 44 17 def score(self) -> int:
 44 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
-87 14 def walk(b: Board, moves: list[Move]) -> int:
-89 15 row = 0
-90 16 col = 0
-91 17 step = 1
-92 18 for m in moves:
-93 19 if m == Move.RIGHT:
-94 20 col += 1
-96 22 row += 1
-98 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-99 24 step += 1
-101 25 return b.score()
+90 14 def walk(b: Board, moves: list[Move]) -> int:
+92 15 row = 0
+93 16 col = 0
+94 17 step = 1
+95 18 for m in moves:
+96 19 if m == Move.RIGHT:
+97 20 col += 1
+99 22 row += 1
+101 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+102 24 step += 1
+104 25 return b.score()
 file arcade.main_.cppm arcade/__main__.py
 19 9 def main() -> None:
 22 10 b = Board()

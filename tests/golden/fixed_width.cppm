@@ -75,11 +75,13 @@ struct Pixel : snakehead::Object {
 const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>, nullptr, false, 0,
                                    &Pixel::descriptor};
 const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Pixel")};
+                                          snakehead::type_id("__main__", "Pixel"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Pixel>};
 
 // L23: @dataclass(frozen=True)
 // L24: class Cell:
 struct Cell {
+    static const snakehead::Descriptor descriptor;
     std::int16_t x;
     std::int16_t y;
 
@@ -89,6 +91,8 @@ struct Cell {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
+                                         snakehead::type_id("__main__", "Cell"), snakehead::Kind::Value};
 
 // L29: class Unit:
 struct Unit : snakehead::Object {
@@ -139,7 +143,8 @@ struct Unit : snakehead::Object {
 const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
                                   &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Unit")};
+                                         snakehead::type_id("__main__", "Unit"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Unit>};
 
 // L40: def channel(v: u8, by: int) -> u8:
 std::uint8_t channel(std::uint8_t v, snakehead::Int by)

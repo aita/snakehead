@@ -53,7 +53,9 @@ struct Payload : snakehead::Object {
 const snakehead::GcType Payload::gc_type{sizeof(Payload), &snakehead::trace_object<Payload>, nullptr, false,
                                      0, &Payload::descriptor};
 const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Payload")};
+                                            snakehead::type_id("__main__", "Payload"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Payload>};
 
 // L23: class Item(TreeNode):
 struct Item : tree::TreeNode {
@@ -96,7 +98,9 @@ struct Item : tree::TreeNode {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>,
                                   tree::TreeNode::gc_type.finalize, false, 0, &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, &Item::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Item"), 1,
+                                         "__main__", snakehead::type_id("__main__", "Item"),
+                                         snakehead::Kind::Class, snakehead::DescFlags::host,
+                                         snakehead::object_offset_of<Item>, 1,
                                          snakehead::ancestors<tree::TreeNode>};
 
 // L37: class Marker(TreeNode):
@@ -123,7 +127,9 @@ const snakehead::GcType Marker::gc_type{sizeof(Marker), &snakehead::trace_object
                                     tree::TreeNode::gc_type.finalize, false, 0,
                                     &Marker::descriptor};
 const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor, &Marker::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Marker"), 1,
+                                           "__main__", snakehead::type_id("__main__", "Marker"),
+                                           snakehead::Kind::Class, snakehead::DescFlags::host,
+                                           snakehead::object_offset_of<Marker>, 1,
                                            snakehead::ancestors<tree::TreeNode>};
 
 // L50: class Log:
@@ -142,7 +148,8 @@ struct Log : snakehead::Object {
 const snakehead::GcType Log::gc_type{sizeof(Log), &snakehead::trace_object<Log>, nullptr, false, 0,
                                  &Log::descriptor};
 const snakehead::Descriptor Log::descriptor{"Log", nullptr, &Log::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Log")};
+                                        snakehead::type_id("__main__", "Log"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Log>};
 
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:
 void check_link(tree::TreeNode* p, tree::TreeNode* c)

@@ -47,7 +47,10 @@ template <class A, class B> const snakehead::GcType Pair<A, B>::gc_type{sizeof(P
                                                                     B>::descriptor};
 template <class A, class B> const snakehead::Descriptor Pair<A, B>::descriptor{"Pair", nullptr, &Pair<A,
                                                                            B>::gc_type, "__main__",
-                                                                           snakehead::type_id("__main__", "Pair")};
+                                                                           snakehead::type_id("__main__", "Pair"),
+                                                                           snakehead::Kind::Class, 0,
+                                                                           snakehead::object_offset_of<Pair<A,
+                                                                           B>>};
 
 // L15: @dataclass(frozen=True)
 // L16: class Point[T]:
@@ -84,7 +87,9 @@ template <class T> const snakehead::GcType Point<T>::gc_type{sizeof(Point<T>),
                                                          false, 0, &Point<T>::descriptor};
 template <class T> const snakehead::Descriptor Point<T>::descriptor{"Point", nullptr,
                                                                 &Point<T>::gc_type, "__main__",
-                                                                snakehead::type_id("__main__", "Point")};
+                                                                snakehead::type_id("__main__", "Point"),
+                                                                snakehead::Kind::Class, 0,
+                                                                snakehead::object_offset_of<Point<T>>};
 
 // L21: @dataclass
 // L22: class Leaf:
@@ -109,7 +114,8 @@ struct Leaf : snakehead::Object {
 const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>, nullptr, false, 0,
                                   &Leaf::descriptor};
 const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Leaf")};
+                                         snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Leaf>};
 
 // L26: @dataclass(frozen=True)
 // L27: class Branch:
@@ -142,7 +148,8 @@ struct Branch : snakehead::Object {
 const snakehead::GcType Branch::gc_type{sizeof(Branch), &snakehead::trace_object<Branch>, nullptr, false, 0,
                                     &Branch::descriptor};
 const snakehead::Descriptor Branch::descriptor{"Branch", nullptr, &Branch::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Branch")};
+                                           snakehead::type_id("__main__", "Branch"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Branch>};
 
 struct Holder;
 
@@ -216,7 +223,8 @@ struct Holder : snakehead::Object {
 const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr, false, 0,
                                     &Holder::descriptor};
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Holder")};
+                                           snakehead::type_id("__main__", "Holder"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Holder>};
 
 template <class T> struct Box;
 
@@ -272,7 +280,9 @@ template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>), &snak
                                                        nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
                                                               "__main__",
-                                                              snakehead::type_id("__main__", "Box")};
+                                                              snakehead::type_id("__main__", "Box"),
+                                                              snakehead::Kind::Class, 0,
+                                                              snakehead::object_offset_of<Box<T>>};
 // L37: def same() -> T:
 template <class T> T same_closure_37_8<T>::operator()()
 {

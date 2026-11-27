@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file typed_dicts.cppm typed_dicts.py
 53 9 class Movie(TypedDict):
-105 14 class Options(TypedDict, total=False):
-156 20 class Shelf(TypedDict):
-201 25 def describe(m: Movie) -> str:
-203 26 if "year" in m:
-204 27 return m["title"] + " (" + str(m["year"]) + ")"
-206 28 return m["title"]
-210 31 def make(title: str) -> Movie:
-212 32 return {"title": title}
-216 35 def main() -> None:
-222 36 m: Movie = {"title": "Alien", "year": 1979}
-223 37 print(m, describe(m), len(m))
-224 38 n = make("Heat")
-225 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-228 40 n["year"] = 1995
-229 41 print(n, n.get("year"), n["year"] + 1)
-232 42 del n["year"]
-233 43 print(n, len(n))
-234 44 late: Movie = {"year": 2001, "title": "Late"}
-235 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
-237 46 alias = late
-238 47 alias["title"] = "Later"
-239 48 print(late["title"], late.get("title"))
-240 49 o = Options(name="run", level=2)
-241 50 print(o, "verbose" in o)
-242 51 o["verbose"] = True
-243 52 print(o)
-244 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-246 54 shelf["movies"].append(make("Moon"))
-247 55 print(shelf, len(shelf["movies"]))
-248 56 print(n["year"])
+106 14 class Options(TypedDict, total=False):
+159 20 class Shelf(TypedDict):
+205 25 def describe(m: Movie) -> str:
+207 26 if "year" in m:
+208 27 return m["title"] + " (" + str(m["year"]) + ")"
+210 28 return m["title"]
+214 31 def make(title: str) -> Movie:
+216 32 return {"title": title}
+220 35 def main() -> None:
+226 36 m: Movie = {"title": "Alien", "year": 1979}
+227 37 print(m, describe(m), len(m))
+228 38 n = make("Heat")
+229 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
+232 40 n["year"] = 1995
+233 41 print(n, n.get("year"), n["year"] + 1)
+236 42 del n["year"]
+237 43 print(n, len(n))
+238 44 late: Movie = {"year": 2001, "title": "Late"}
+239 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
+241 46 alias = late
+242 47 alias["title"] = "Later"
+243 48 print(late["title"], late.get("title"))
+244 49 o = Options(name="run", level=2)
+245 50 print(o, "verbose" in o)
+246 51 o["verbose"] = True
+247 52 print(o)
+248 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+250 54 shelf["movies"].append(make("Moon"))
+251 55 print(shelf, len(shelf["movies"]))
+252 56 print(n["year"])

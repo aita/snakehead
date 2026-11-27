@@ -96,7 +96,7 @@ struct ListObject : Object {
 template <class T>
 const GcType ListObject<T>::gc_type = heap_type<ListObject<T>>();
 template <class T>
-const Descriptor ListObject<T>::descriptor{"list", nullptr, &ListObject<T>::gc_type};
+const Descriptor ListObject<T>::descriptor = detail::runtime_descriptor<ListObject<T>>("list", Kind::List);
 
 template <class T>
 class list {

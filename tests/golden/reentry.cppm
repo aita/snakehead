@@ -73,7 +73,9 @@ struct Mover : host::Node {
 const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
                                    host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
 const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
-                                          "__main__", snakehead::type_id("__main__", "Mover"), 1,
+                                          "__main__", snakehead::type_id("__main__", "Mover"),
+                                          snakehead::Kind::Class, snakehead::DescFlags::host,
+                                          snakehead::object_offset_of<Mover>, 1,
                                           snakehead::ancestors<host::Node>};
 
 }  // namespace reentry

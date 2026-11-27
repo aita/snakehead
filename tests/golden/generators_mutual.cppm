@@ -36,7 +36,8 @@ struct Group : snakehead::Object {
 const snakehead::GcType Group::gc_type{sizeof(Group), &snakehead::trace_object<Group>, nullptr, false, 0,
                                    &Group::descriptor};
 const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Group")};
+                                          snakehead::type_id("__main__", "Group"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Group>};
 
 // L24: class Item:
 struct Item : snakehead::Object {
@@ -56,7 +57,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 Group::Group(snakehead::str name, snakehead::list<Item*> items) : name(name), items(items) {}
 
@@ -78,7 +80,8 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 };
 const snakehead::GcType pong::gc_type{sizeof(pong), &snakehead::trace_object<pong>, nullptr, true, 0,
                                   &pong::descriptor};
-const snakehead::Descriptor pong::descriptor{"pong", nullptr, &pong::gc_type};
+const snakehead::Descriptor pong::descriptor{"pong", nullptr, &pong::gc_type, nullptr, 0,
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<pong>};
 
 // L8: def ping(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -126,7 +129,8 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 };
 const snakehead::GcType ping::gc_type{sizeof(ping), &snakehead::trace_object<ping>, nullptr, true, 0,
                                   &ping::descriptor};
-const snakehead::Descriptor ping::descriptor{"ping", nullptr, &ping::gc_type};
+const snakehead::Descriptor ping::descriptor{"ping", nullptr, &ping::gc_type, nullptr, 0,
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<ping>};
 
 // L40: def walk_item(it: Item, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -147,7 +151,9 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 };
 const snakehead::GcType walk_item::gc_type{sizeof(walk_item), &snakehead::trace_object<walk_item>, nullptr,
                                        true, 0, &walk_item::descriptor};
-const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, &walk_item::gc_type};
+const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, &walk_item::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<walk_item>};
 
 // L30: def walk_group(g: Group, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -271,7 +277,9 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
 };
 const snakehead::GcType walk_group::gc_type{sizeof(walk_group), &snakehead::trace_object<walk_group>,
                                         nullptr, true, 0, &walk_group::descriptor};
-const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_group::gc_type};
+const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_group::gc_type, nullptr,
+                                               0, snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<walk_group>};
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: a fault leaves it so.

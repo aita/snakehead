@@ -38,7 +38,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L16: class Square(Shape):
 struct Square : Shape {
@@ -60,8 +61,9 @@ struct Square : Shape {
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
                                     Shape::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Square"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L25: class Circle(Shape):
 struct Circle : Shape {
@@ -83,8 +85,9 @@ struct Circle : Shape {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
                                     Shape::gc_type.finalize, false, 0, &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Circle"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Circle"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Circle>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L95: class Labeler:
 struct Labeler : snakehead::Object {
@@ -118,7 +121,9 @@ struct Labeler : snakehead::Object {
 const snakehead::GcType Labeler::gc_type{sizeof(Labeler), &snakehead::trace_object<Labeler>, nullptr, false,
                                      0, &Labeler::descriptor};
 const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, &Labeler::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Labeler")};
+                                            snakehead::type_id("__main__", "Labeler"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Labeler>};
 
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
 template <class S> S largest(snakehead::list<S> shapes)

@@ -18,6 +18,9 @@ namespace inventory {
 
 // L12: class Kind(Enum):
 enum class Kind { FOOD, TOY };
+inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "inventory",
+                                              snakehead::type_id("inventory", "Kind"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -82,6 +85,9 @@ inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 // L20: class Priority(IntEnum):
 enum class Priority { LOW, HIGH };
+inline constexpr snakehead::Descriptor Priority_type_{"Priority", nullptr, nullptr, "inventory",
+                                                  snakehead::type_id("inventory", "Priority"),
+                                                  snakehead::Kind::Enum};
 
 inline constexpr std::array<Priority, 2> enum_members_(Priority)
 {

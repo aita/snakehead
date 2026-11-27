@@ -47,7 +47,8 @@ const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object
                                     &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
                                            &Circle::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Circle"), 1,
+                                           snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Circle>, 1,
                                            snakehead::ancestors<::geometry::shapes::Shape>};
 
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
@@ -116,7 +117,9 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>, nullptr, true,
                                      0, &guarded::descriptor};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type};
+const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<guarded>};
 
 // L29: @realtime
 // L30: def capped(n: int) -> int:

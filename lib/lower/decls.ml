@@ -345,8 +345,8 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
        at its end *)
     C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor};"
                head gtype gtype gtype gtype);
-    C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type};"
-               head gtype f.name gtype) ], defs)
+    C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type, nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<%s>};"
+               head gtype f.name gtype gtype) ], defs)
 
 (* -- classes ---------------------------------------------------------------------- *)
 
@@ -711,7 +711,8 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
          C.DFunc { k with name = cls_cpp c ^ "::" ^ k.name; params = !ctor_params_def; prefix = template_head c.tparams } ])
     | k -> (k, []) in
   let members =
-    (if c.value then [] else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
+    (if c.value then [ C.MText "static const snakehead::Descriptor descriptor;" ]
+     else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
     @ classvars
     @ fields
     @ (if needs_fields_ctor c then [ C.MBlank; C.MFunc (dc_fields_ctor c) ] else [])
@@ -772,7 +773,12 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
     | _ -> [] in
   let defs = ctor_def @ (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
   (C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc))
-   :: (if c.value then []
+   :: (if c.value then
+         (* a value struct's descriptor: a constant, for type() and reflection; its values carry
+            no header (N10) *)
+         let md = Hir.py_module_of c in
+         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Value};"
+                      head cn (exc_type_name c) md md c.cname) ]
        else
          (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
          let finalize = match c.base with
@@ -785,13 +791,17 @@ and lower_class_ ?(out_of_line = false) ?(ctor_out_of_line = false) (m : module_
          let display = match ancestors with
            | [] -> ""
            | xs -> Printf.sprintf ", %d, snakehead::ancestors<%s>" (List.length xs) (String.concat ", " xs) in
+         (* its kind and flags, and where its Object part sits: `host` when it derives
+            from a host class; `closed` and `complete` are not computed yet (unset: reflection
+            faults rather than answer wrongly) *)
+         let flags = if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then "snakehead::DescFlags::host" else "0" in
          let md = Hir.py_module_of c in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
          [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, %s, false, 0, &%s::descriptor};"
                       head cn cn cn finalize cn);
-           C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\")%s};"
-                      head cn (exc_type_name c) base_desc cn md md c.cname display) ])
+           C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
+                      head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
    @ hashing @ Structural.class_decls c,
    defs)
 

@@ -42,7 +42,8 @@ struct Point : snakehead::Object {
 const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
                                    &Point::descriptor};
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Point")};
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Point>};
 
 // L41: class Bag[T]:
 template <class T>
@@ -66,7 +67,9 @@ template <class T> const snakehead::GcType Bag<T>::gc_type{sizeof(Bag<T>), &snak
                                                        nullptr, false, 0, &Bag<T>::descriptor};
 template <class T> const snakehead::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
                                                               "__main__",
-                                                              snakehead::type_id("__main__", "Bag")};
+                                                              snakehead::type_id("__main__", "Bag"),
+                                                              snakehead::Kind::Class, 0,
+                                                              snakehead::object_offset_of<Bag<T>>};
 
 // L17: def each[T](xs: list[T]) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -124,7 +127,9 @@ struct each final : snakehead::Generator<T, snakehead::NoneType, snakehead::None
 template <class T> const snakehead::GcType each<T>::gc_type{sizeof(each<T>),
                                                         &snakehead::trace_object<each<T>>, nullptr,
                                                         true, 0, &each<T>::descriptor};
-template <class T> const snakehead::Descriptor each<T>::descriptor{"each", nullptr, &each<T>::gc_type};
+template <class T> const snakehead::Descriptor each<T>::descriptor{"each", nullptr, &each<T>::gc_type,
+                                                               nullptr, 0, snakehead::Kind::Class, 0,
+                                                               snakehead::object_offset_of<each<T>>};
 
 // L22: def last_of[T](xs: list[T]) -> Generator[T, None, T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -188,7 +193,9 @@ template <class T> const snakehead::GcType last_of<T>::gc_type{sizeof(last_of<T>
                                                            nullptr, true, 0,
                                                            &last_of<T>::descriptor};
 template <class T> const snakehead::Descriptor last_of<T>::descriptor{"last_of", nullptr,
-                                                                  &last_of<T>::gc_type};
+                                                                  &last_of<T>::gc_type, nullptr, 0,
+                                                                  snakehead::Kind::Class, 0,
+                                                                  snakehead::object_offset_of<last_of<T>>};
 
 // L28: def tagged[T](xs: list[T]) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -279,7 +286,9 @@ template <class T> const snakehead::GcType tagged<T>::gc_type{sizeof(tagged<T>),
                                                           &snakehead::trace_object<tagged<T>>, nullptr,
                                                           true, 0, &tagged<T>::descriptor};
 template <class T> const snakehead::Descriptor tagged<T>::descriptor{"tagged", nullptr,
-                                                                 &tagged<T>::gc_type};
+                                                                 &tagged<T>::gc_type, nullptr, 0,
+                                                                 snakehead::Kind::Class, 0,
+                                                                 snakehead::object_offset_of<tagged<T>>};
 
 // L36: def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -338,7 +347,11 @@ template <class K, class V> const snakehead::GcType pairs<K, V>::gc_type{sizeof(
                                                                      V>>, nullptr, true, 0,
                                                                      &pairs<K, V>::descriptor};
 template <class K, class V> const snakehead::Descriptor pairs<K, V>::descriptor{"pairs", nullptr,
-                                                                            &pairs<K, V>::gc_type};
+                                                                            &pairs<K, V>::gc_type,
+                                                                            nullptr, 0,
+                                                                            snakehead::Kind::Class, 0,
+                                                                            snakehead::object_offset_of<pairs<K,
+                                                                            V>>};
 
 // L54: def again(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -396,7 +409,8 @@ struct again final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType again::gc_type{sizeof(again), &snakehead::trace_object<again>, nullptr, true, 0,
                                    &again::descriptor};
-const snakehead::Descriptor again::descriptor{"again", nullptr, &again::gc_type};
+const snakehead::Descriptor again::descriptor{"again", nullptr, &again::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<again>};
 
 // L45: def each(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -456,7 +470,9 @@ template <class T> const snakehead::GcType Bag_each<T>::gc_type{sizeof(Bag_each<
                                                             nullptr, true, 0,
                                                             &Bag_each<T>::descriptor};
 template <class T> const snakehead::Descriptor Bag_each<T>::descriptor{"Bag_each", nullptr,
-                                                                   &Bag_each<T>::gc_type};
+                                                                   &Bag_each<T>::gc_type, nullptr,
+                                                                   0, snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Bag_each<T>>};
 
 // L49: def twice(self, n: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -514,7 +530,9 @@ template <class T> const snakehead::GcType Bag_twice<T>::gc_type{sizeof(Bag_twic
                                                              nullptr, true, 0,
                                                              &Bag_twice<T>::descriptor};
 template <class T> const snakehead::Descriptor Bag_twice<T>::descriptor{"Bag_twice", nullptr,
-                                                                    &Bag_twice<T>::gc_type};
+                                                                    &Bag_twice<T>::gc_type, nullptr,
+                                                                    0, snakehead::Kind::Class, 0,
+                                                                    snakehead::object_offset_of<Bag_twice<T>>};
 
 // L45: def each(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::each()

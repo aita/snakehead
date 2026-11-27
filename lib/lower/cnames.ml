@@ -132,12 +132,13 @@ let narrowed_class vty ty =
   | (TClass b | TOptional (TClass b)), TClass d when d != b && not d.value -> Some d
   | _ -> None
 
+(* The C++ name of an Enum's descriptor, a constant next to it (Enum_cpp): Color_type_. *)
+let enum_desc (en : enum_) = qualify en.emod (Semantic.Names.cpp en.ename ^ "_type_")
+
 (* The descriptor of a type (type(x) and a class named as a value): a heap class's own; the
-   runtime's for the built-in types; one made on first use for a value struct or an Enum, which
-   carry none (snakehead::value_type). *)
+   runtime's for the built-in types; the constant the compiler generates for a value struct
+   (its static `descriptor`) or an Enum (enum_desc), whose values carry none (N10). *)
 let type_desc (t : ty) =
-  let made name md ~enum cpp =
-    Printf.sprintf "snakehead::value_type<%s>(\"%s\", \"%s\"%s)" cpp name md (if enum then ", true" else "") in
   match t with
   | TInt | TFixed _ -> "&snakehead::int_type"
   | TFloat -> "&snakehead::float_type"
@@ -148,11 +149,9 @@ let type_desc (t : ty) =
   | TDict _ -> "&snakehead::dict_type"
   | TSet _ -> "&snakehead::set_type"
   | TTuple _ -> "&snakehead::tuple_type"
-  | TClass c when c.value -> made (exc_type_name c) (py_module_of c) ~enum:false (cls_cpp c)
+  | TClass c when c.value -> "&" ^ cls_cpp c ^ "::descriptor"
   | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
-  | TEnum en ->
-    let md = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
-    made en.ename md ~enum:true (enum_cpp en)
+  | TEnum en -> "&" ^ enum_desc en
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =

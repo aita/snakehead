@@ -37,7 +37,8 @@ struct Cat : ::creatures::Animal {
 const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
                                  ::creatures::Animal::gc_type.finalize, false, 0, &Cat::descriptor};
 const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descriptor, &Cat::gc_type,
-                                        "__main__", snakehead::type_id("__main__", "Cat"), 1,
+                                        "__main__", snakehead::type_id("__main__", "Cat"),
+                                        snakehead::Kind::Class, 0, snakehead::object_offset_of<Cat>, 1,
                                         snakehead::ancestors<::creatures::Animal>};
 
 // L22: class Lion(Cat):
@@ -57,7 +58,8 @@ struct Lion : Cat {
 const snakehead::GcType Lion::gc_type{sizeof(Lion), &snakehead::trace_object<Lion>, Cat::gc_type.finalize,
                                   false, 0, &Lion::descriptor};
 const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Lion"), 2,
+                                         snakehead::type_id("__main__", "Lion"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Lion>, 2,
                                          snakehead::ancestors<::creatures::Animal, Cat>};
 
 // L53: @dataclass
@@ -98,7 +100,8 @@ const snakehead::GcType Medal::gc_type{sizeof(Medal), &snakehead::trace_object<M
                                    ::creatures::Badge::gc_type.finalize, false, 0,
                                    &Medal::descriptor};
 const snakehead::Descriptor Medal::descriptor{"Medal", &::creatures::Badge::descriptor, &Medal::gc_type,
-                                          "__main__", snakehead::type_id("__main__", "Medal"), 2,
+                                          "__main__", snakehead::type_id("__main__", "Medal"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Medal>, 2,
                                           snakehead::ancestors<::creatures::Tag, ::creatures::Badge>};
 
 // L28: def describe(a: Animal) -> str:
@@ -161,10 +164,9 @@ void tags()
                      ::creatures::Tag>(t, "level")->level : snakehead::Int(0), snakehead::is<Medal>(t));
     }
     ::creatures::Spot s{1, 2};
-    snakehead::print(s,
-                 snakehead::type_repr(snakehead::value_type<::creatures::Spot>("creatures.Spot", "creatures")),
-                 snakehead::value_type<::creatures::Spot>("creatures.Spot", "creatures") == snakehead::value_type<::creatures::Spot>("creatures.Spot", "creatures"),
-                 true, s.x, "creatures");
+    snakehead::print(s, snakehead::type_repr(&::creatures::Spot::descriptor),
+                 &::creatures::Spot::descriptor == &::creatures::Spot::descriptor, true, s.x,
+                 "creatures");
 }
 
 // L71: def main() -> None:

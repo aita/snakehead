@@ -51,6 +51,7 @@ struct Board : snakehead::Object {
 const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr, false, 0,
                                    &Board::descriptor};
 const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, &Board::gc_type,
-                                          "arcade.board", snakehead::type_id("arcade.board", "Board")};
+                                          "arcade.board", snakehead::type_id("arcade.board", "Board"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Board>};
 
 }  // namespace arcade::board

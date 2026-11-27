@@ -31,7 +31,8 @@ struct Stop : snakehead::Exception {
 const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
                                   &Stop::descriptor};
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Stop"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Stop>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L72: class Swallow:
@@ -54,7 +55,9 @@ struct Swallow : snakehead::Object {
 const snakehead::GcType Swallow::gc_type{sizeof(Swallow), &snakehead::trace_object<Swallow>, nullptr, false,
                                      0, &Swallow::descriptor};
 const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Swallow")};
+                                            snakehead::type_id("__main__", "Swallow"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Swallow>};
 
 // L17: def gen() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -180,7 +183,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
                                  &gen::descriptor};
-const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type};
+const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0,
+                                        snakehead::Kind::Class, 0, snakehead::object_offset_of<gen>};
 
 // L30: def gen_continue() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -307,7 +311,9 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
 };
 const snakehead::GcType gen_continue::gc_type{sizeof(gen_continue), &snakehead::trace_object<gen_continue>,
                                           nullptr, true, 0, &gen_continue::descriptor};
-const snakehead::Descriptor gen_continue::descriptor{"gen_continue", nullptr, &gen_continue::gc_type};
+const snakehead::Descriptor gen_continue::descriptor{"gen_continue", nullptr, &gen_continue::gc_type,
+                                                 nullptr, 0, snakehead::Kind::Class, 0,
+                                                 snakehead::object_offset_of<gen_continue>};
 
 // L107: def gen_with() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -441,7 +447,9 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 };
 const snakehead::GcType gen_with::gc_type{sizeof(gen_with), &snakehead::trace_object<gen_with>, nullptr,
                                       true, 0, &gen_with::descriptor};
-const snakehead::Descriptor gen_with::descriptor{"gen_with", nullptr, &gen_with::gc_type};
+const snakehead::Descriptor gen_with::descriptor{"gen_with", nullptr, &gen_with::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<gen_with>};
 
 // L120: def gen_with_continue() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -573,7 +581,9 @@ const snakehead::GcType gen_with_continue::gc_type{sizeof(gen_with_continue),
                                                &snakehead::trace_object<gen_with_continue>, nullptr,
                                                true, 0, &gen_with_continue::descriptor};
 const snakehead::Descriptor gen_with_continue::descriptor{"gen_with_continue", nullptr,
-                                                      &gen_with_continue::gc_type};
+                                                      &gen_with_continue::gc_type, nullptr, 0,
+                                                      snakehead::Kind::Class, 0,
+                                                      snakehead::object_offset_of<gen_with_continue>};
 
 // L13: def fail() -> None:
 void fail()

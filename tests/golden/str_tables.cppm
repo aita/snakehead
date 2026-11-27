@@ -40,7 +40,8 @@ struct Point : snakehead::Object {
 const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
                                    &Point::descriptor};
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Point")};
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Point>};
 
 // L13: def label(n: int) -> str:
 snakehead::str label(snakehead::Int n)

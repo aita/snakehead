@@ -1,0 +1,3 @@
+"""The unseen-type check: its host module and stub."""
+sources("hidden.cppm")
+stubgen_files("hidden.snkstub")

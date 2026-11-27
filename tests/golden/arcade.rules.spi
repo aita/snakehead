@@ -3,4 +3,4 @@ module arcade.rules (arcade/rules.py)
 imports arcade arcade.board
 enum Move(Enum): RIGHT = 1, DOWN = 2
 def walk(b: Board, moves: list[Move]) -> int: may fault; realtime
-cpp-interface 1891743528e86cff0f223f3a62905a54
+cpp-interface a9aa31e03eb1e35d5df8e05e97002b20

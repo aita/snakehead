@@ -24,6 +24,9 @@ export namespace unions {
 
 // L10: class Kind(Enum):
 enum class Kind { RED, BLUE };
+inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Kind"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -137,7 +140,8 @@ struct Point : snakehead::Object {
 const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
                                    &Point::descriptor};
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Point")};
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Point>};
 
 // L21: class Circle:
 struct Circle : snakehead::Object {
@@ -158,7 +162,8 @@ struct Circle : snakehead::Object {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr, false, 0,
                                     &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Circle")};
+                                           snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Circle>};
 
 // L56: class Slot:
 struct Slot : snakehead::Object {
@@ -183,7 +188,8 @@ struct Slot : snakehead::Object {
 const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false, 0,
                                   &Slot::descriptor};
 const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Slot")};
+                                         snakehead::type_id("__main__", "Slot"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Slot>};
 
 // L29: def describe(v: int | str | None) -> str:
 snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)

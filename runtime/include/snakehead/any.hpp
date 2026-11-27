@@ -1,10 +1,11 @@
 // snakehead::Any: an explicit `Any` of the program (specification 3.2). A tagged box of 16 bytes,
 // a value: None, an int, a float, a bool, or a heap object (a str, a list[Any], a dict[str, Any],
-// an object of a class), with the object's type. The tag is a Descriptor, the type identity
-// isinstance already uses: an object's own (StrObject's, ListObject<Any>'s, a class's), or one
-// of the built-in number types' (int_type, float_type, bool_type: what type(x) gives for a
-// number, which no object has). Boxing allocates nothing; the collector traces the object a
-// box holds.
+// an object of a class), with the object's type. The tag is the boxed value's own Descriptor,
+// the type identity isinstance already uses: an object's own (StrObject's, ListObject<Any>'s, a
+// class's), or one of the built-in number types' (int_type, float_type, bool_type: what type(x)
+// gives for a number, which no object has). isinstance(v, list) and the other built-in types
+// read the tag's kind; reading the value back checks the tag itself. Boxing allocates
+// nothing; the collector traces the object a box holds.
 //
 // The compiler uses a box only through these functions: box() stores a value, any_is_*()
 // test what it holds (isinstance), unbox_*() read it back as the type a test narrowed it to.
@@ -30,6 +31,8 @@ public:
 
     bool is_none() const { return type_ == nullptr; }
     const Descriptor* type() const { return type_; }
+    // What kind of value it holds: its tag's (Kind::None for None).
+    Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
     Object* object() const { return holds_object() ? p_ : nullptr; }
 
@@ -74,7 +77,11 @@ public:
     bool bool_value() const { return b_; }
 
 private:
-    bool holds_object() const { return type_ != nullptr && type_ != &int_type && type_ != &bool_type && type_ != &float_type; }
+    bool holds_object() const
+    {
+        const Kind k = kind();
+        return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float;
+    }
 
     const Descriptor* type_ = nullptr;
     union {
@@ -107,12 +114,14 @@ inline bool any_is(const Any& a, const Any& b) { return a.type() == b.type() && 
 
 // -- isinstance --------------------------------------------------------------------------
 
-inline bool any_is_int(const Any& a) { return a.type() == &int_type || a.type() == &bool_type; }
-inline bool any_is_float(const Any& a) { return a.type() == &float_type; }
-inline bool any_is_bool(const Any& a) { return a.type() == &bool_type; }
-inline bool any_is_str(const Any& a) { return a.type() == &StrObject::descriptor; }
-inline bool any_is_list(const Any& a) { return a.type() == &ListObject<Any>::descriptor; }
-inline bool any_is_dict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor; }
+// The built-in types by the tag's kind: a box holds a list[Any] or a dict[str, Any] only, but
+// isinstance(v, list) is true of any list, as in CPython (unbox_list reads only a list[Any]).
+inline bool any_is_int(const Any& a) { return a.kind() == Kind::Int || a.kind() == Kind::Bool; }
+inline bool any_is_float(const Any& a) { return a.kind() == Kind::Float; }
+inline bool any_is_bool(const Any& a) { return a.kind() == Kind::Bool; }
+inline bool any_is_str(const Any& a) { return a.kind() == Kind::Str; }
+inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
+inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
 template <class T>
 bool any_is_object(const Any& a)
 {
@@ -152,19 +161,19 @@ SNAKEHEAD_INLINE bool unbox_bool(const Any& a)
 }
 SNAKEHEAD_INLINE str unbox_str(const Any& a)
 {
-    if (!any_is_str(a)) [[unlikely]]
+    if (a.type() != &StrObject::descriptor) [[unlikely]]
         detail::unbox_fault(a);
     return str::of_object(static_cast<StrObject*>(a.object()));
 }
 SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a)
 {
-    if (!any_is_list(a)) [[unlikely]]
+    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
         detail::unbox_fault(a);
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
 SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a)
 {
-    if (!any_is_dict(a)) [[unlikely]]
+    if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         detail::unbox_fault(a);
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }

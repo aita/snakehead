@@ -28,6 +28,7 @@ namespace geometry::vec {
 // L9: @dataclass(frozen=True)
 // L10: class Vec:
 struct Vec {
+    static const snakehead::Descriptor descriptor;
     double x;
     double y;
 

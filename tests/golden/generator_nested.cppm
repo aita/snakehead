@@ -81,7 +81,9 @@ struct each_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 };
 const snakehead::GcType each_gen::gc_type{sizeof(each_gen), &snakehead::trace_object<each_gen>, nullptr,
                                       true, 0, &each_gen::descriptor};
-const snakehead::Descriptor each_gen::descriptor{"each_gen", nullptr, &each_gen::gc_type};
+const snakehead::Descriptor each_gen::descriptor{"each_gen", nullptr, &each_gen::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<each_gen>};
 
 // L21: def walk() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -168,7 +170,9 @@ struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType
 };
 const snakehead::GcType walk_gen::gc_type{sizeof(walk_gen), &snakehead::trace_object<walk_gen>, nullptr,
                                       true, 0, &walk_gen::descriptor};
-const snakehead::Descriptor walk_gen::descriptor{"walk_gen", nullptr, &walk_gen::gc_type};
+const snakehead::Descriptor walk_gen::descriptor{"walk_gen", nullptr, &walk_gen::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<walk_gen>};
 
 // L37: def count(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -215,7 +219,9 @@ struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
 };
 const snakehead::GcType count_gen::gc_type{sizeof(count_gen), &snakehead::trace_object<count_gen>, nullptr,
                                        true, 0, &count_gen::descriptor};
-const snakehead::Descriptor count_gen::descriptor{"count_gen", nullptr, &count_gen::gc_type};
+const snakehead::Descriptor count_gen::descriptor{"count_gen", nullptr, &count_gen::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<count_gen>};
 
 // L48: def inner() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -270,7 +276,9 @@ struct inner_gen final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 };
 const snakehead::GcType inner_gen::gc_type{sizeof(inner_gen), &snakehead::trace_object<inner_gen>, nullptr,
                                        true, 0, &inner_gen::descriptor};
-const snakehead::Descriptor inner_gen::descriptor{"inner_gen", nullptr, &inner_gen::gc_type};
+const snakehead::Descriptor inner_gen::descriptor{"inner_gen", nullptr, &inner_gen::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<inner_gen>};
 
 // L61: def avg() -> Generator[float, float, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -325,7 +333,9 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
 };
 const snakehead::GcType avg_gen::gc_type{sizeof(avg_gen), &snakehead::trace_object<avg_gen>, nullptr, true,
                                      0, &avg_gen::descriptor};
-const snakehead::Descriptor avg_gen::descriptor{"avg_gen", nullptr, &avg_gen::gc_type};
+const snakehead::Descriptor avg_gen::descriptor{"avg_gen", nullptr, &avg_gen::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<avg_gen>};
 
 }  // namespace generator_nested
 

@@ -40,7 +40,8 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L17: def sign(x: int) -> str:
 snakehead::str sign(snakehead::Int x)

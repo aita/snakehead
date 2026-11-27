@@ -52,7 +52,9 @@ struct Payload : snakehead::Object {
 const snakehead::GcType Payload::gc_type{sizeof(Payload), &snakehead::trace_object<Payload>, nullptr, false,
                                      0, &Payload::descriptor};
 const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Payload")};
+                                            snakehead::type_id("__main__", "Payload"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Payload>};
 
 // L23: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -70,7 +72,8 @@ struct Boom : snakehead::Exception {
 const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false, 0,
                                   &Boom::descriptor};
 const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, &Boom::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Boom"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Boom"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Boom>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L29: class Scope:
@@ -102,7 +105,8 @@ struct Scope : snakehead::Object {
 const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
                                    &Scope::descriptor};
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Scope")};
+                                          snakehead::type_id("__main__", "Scope"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Scope>};
 
 // L42: def held(seed: int) -> Iterator[int]:
 // Suspended in a finally while a Boom is pending: the Boom, and its payload, are held only
@@ -230,7 +234,8 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 };
 const snakehead::GcType held::gc_type{sizeof(held), &snakehead::trace_object<held>, nullptr, true, 0,
                                   &held::descriptor};
-const snakehead::Descriptor held::descriptor{"held", nullptr, &held::gc_type};
+const snakehead::Descriptor held::descriptor{"held", nullptr, &held::gc_type, nullptr, 0,
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<held>};
 
 // L56: def scoped(seed: int) -> Iterator[int]:
 // Suspended inside a with block whose manager is held only by the with field.
@@ -312,7 +317,8 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 };
 const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr, true, 0,
                                     &scoped::descriptor};
-const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type};
+const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<scoped>};
 
 // L64: def inner(seed: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -400,7 +406,8 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr, true, 0,
                                    &inner::descriptor};
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type};
+const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<inner>};
 
 // L73: def outer(seed: int) -> Iterator[int]:
 // Iterating a closing generator: the inner generator (and the Payload in its locals) is
@@ -514,7 +521,8 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType outer::gc_type{sizeof(outer), &snakehead::trace_object<outer>, nullptr, true, 0,
                                    &outer::descriptor};
-const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type};
+const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<outer>};
 
 // L86: def churn(r: int) -> int:
 // Garbage for the collector.

@@ -23,6 +23,9 @@ export namespace enums {
 // L11: class State(Enum):
 // What a unit is doing.
 enum class State { IDLE, WALKING, ATTACKING, DEAD };
+inline constexpr snakehead::Descriptor State_type_{"State", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "State"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<State, 4> enum_members_(State)
 {
@@ -87,6 +90,9 @@ inline bool key_equal(State a, State b) { return a == b; }
 
 // L19: class Mode(Enum):
 enum class Mode { FAST, SAFE };
+inline constexpr snakehead::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Mode"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Mode, 2> enum_members_(Mode)
 {
@@ -151,6 +157,9 @@ inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L24: class Level(IntEnum):
 enum class Level { LOW, MID, HIGH };
+inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Level"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 3> enum_members_(Level)
 {
@@ -215,6 +224,9 @@ inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L36: class Color(StrEnum):
 enum class Color { RED, GREEN };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -279,6 +291,8 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L44: class Dir(Enum):
 enum class Dir { NORTH, EAST, SOUTH, WEST };
+inline constexpr snakehead::Descriptor Dir_type_{"Dir", nullptr, nullptr, "__main__",
+                                             snakehead::type_id("__main__", "Dir"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Dir, 4> enum_members_(Dir)
 {
@@ -375,11 +389,13 @@ struct Order : snakehead::Object {
 const snakehead::GcType Order::gc_type{sizeof(Order), &snakehead::trace_object<Order>, nullptr, false, 0,
                                    &Order::descriptor};
 const snakehead::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Order")};
+                                          snakehead::type_id("__main__", "Order"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Order>};
 
 // L77: @dataclass(frozen=True)
 // L78: class Tile:
 struct Tile {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     Mode kind;
 
@@ -389,6 +405,8 @@ struct Tile {
         snakehead::trace(t, this->kind);
     }
 };
+const snakehead::Descriptor Tile::descriptor{"Tile", nullptr, nullptr, "__main__",
+                                         snakehead::type_id("__main__", "Tile"), snakehead::Kind::Value};
 
 // L83: class Unit:
 struct Unit : snakehead::Object {
@@ -420,7 +438,8 @@ struct Unit : snakehead::Object {
 const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
                                   &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Unit")};
+                                         snakehead::type_id("__main__", "Unit"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Unit>};
 
 // L60: def weight(n: int) -> int:
 snakehead::Int weight(snakehead::Int n)

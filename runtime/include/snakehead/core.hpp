@@ -601,7 +601,25 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
     return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
 }
 
-struct MemberTable;   // reserved: a generated table of fields and methods (reflection, later)
+struct TypeTable;   // a type's members by name (reflection, step 1b: null until then)
+
+// What kind of value a type's values are: what isinstance(v, list) of an Any and
+// reflection read from a descriptor. Class is a heap class (a generated, host or runtime one);
+// Value a value struct (a frozen value dataclass, a value NamedTuple); Fixed a fixed-width type.
+enum class Kind : std::uint8_t {
+    None, Bool, Int, Float, Str, Fixed, Enum, Class, Value, List, Dict, Set, Tuple, Type, Function, Any
+};
+
+// A descriptor's flags. Unset is the answer that is never wrong: reflection faults on a
+// question only a set flag would let it answer.
+struct DescFlags {
+    // the member table lists every non-dunder attribute CPython would find on its instances
+    static constexpr std::uint16_t closed = 1 << 0;
+    // a host or engine class, or one deriving from one
+    static constexpr std::uint16_t host = 1 << 1;
+    // every field is assigned before self can be seen
+    static constexpr std::uint16_t complete = 1 << 2;
+};
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
 // namespace snakehead, so that a call in generated code finds the runtime's functions for a heap
@@ -628,20 +646,25 @@ using FinalizeFn = void (*)(Object*) noexcept;
 //
 // An aggregate, built from the fields in this order (generated code writes them positionally);
 // those after `base` have defaults, so a descriptor of a root type may leave them out (its
-// module then reads as unknown and its id as 0). A type with a base must give its depth and
-// display: snakehead::describe<T, Ancestors...> does for a host class, the compiler for a generated
-// one.
+// module then reads as unknown, its id as 0, its kind as Class). A type with a base must give
+// its depth and display: snakehead::describe<T, Ancestors...> does for a host class, the compiler
+// for a generated one. Every descriptor is a constant (no initialization at run time): those of
+// value structs and Enums too, which the compiler generates (N10).
 struct Descriptor {
     const char* name;   // as an uncaught exception of it is reported ("inventory.StockError")
     const Descriptor* base;
     const snakehead::gc::Type* type = nullptr;   // the collector's type of its objects (null: no heap type)
     const char* module = nullptr;   // __module__: "__main__", "inventory", "builtins"
     std::uint64_t id = 0;           // type_id(module, __name__): a protocol table's key
+    Kind kind = Kind::Class;        // an Enum's prints as <enum 'Color'>, as CPython prints it
+    std::uint16_t flags = 0;        // DescFlags
+    // where the snakehead::Object part sits in the C++ object: after the vtable pointer in a class
+    // with virtual functions (detail::object_offset<T>), 0 otherwise and for what is no object
+    std::uint32_t object_offset = 0;
     std::uint32_t depth = 0;        // the number of its ancestors (0: a root)
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
-    const MemberTable* members = nullptr;   // reserved for reflection (null: none yet)
-    bool is_enum = false;   // an Enum class's (printed <enum 'Color'>, as CPython prints it)
+    const TypeTable* members = nullptr;   // its members by name (step 1b; null: none yet)
 };
 
 namespace detail {
@@ -741,6 +764,23 @@ namespace detail {
 // occurs, and make<T> that the constructed object agrees.
 template <class T>
 inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(void*) : 0;
+
+}  // namespace detail
+
+// Where a T keeps its Object part, as its descriptor's object_offset holds it (generated
+// descriptors write snakehead::object_offset_of<C>).
+template <class T>
+inline constexpr std::uint32_t object_offset_of = static_cast<std::uint32_t>(detail::object_offset<T>);
+
+namespace detail {
+
+// The descriptor of one of the runtime's own heap types (a list's storage, an iterator, a
+// function object): its name, its collector type, its kind and where its Object part sits.
+template <class T>
+constexpr Descriptor runtime_descriptor(const char* name, Kind kind = Kind::Class)
+{
+    return Descriptor{name, nullptr, &T::gc_type, nullptr, 0, kind, 0, object_offset_of<T>};
+}
 
 // A zeroed cell for a T with its type written in, before any constructor runs (5.2 A1): the
 // Object part T's construction will make.
@@ -1186,7 +1226,7 @@ struct FnImpl final : FnObject<R, A...> {
 template <class F, class R, class... A>
 const GcType FnImpl<F, R, A...>::gc_type = heap_type<FnImpl<F, R, A...>>();
 template <class F, class R, class... A>
-const Descriptor FnImpl<F, R, A...>::descriptor{"function", nullptr, &FnImpl<F, R, A...>::gc_type};
+const Descriptor FnImpl<F, R, A...>::descriptor = detail::runtime_descriptor<FnImpl<F, R, A...>>("function", Kind::Function);
 
 // A local variable a closure shares with its function (one that a closure assigns, by
 // `nonlocal`, or reads after it changes): a heap cell, made once per call, that both refer to.
@@ -1201,7 +1241,7 @@ struct Cell final : Object {
 template <class T>
 const GcType Cell<T>::gc_type = heap_type<Cell<T>>();
 template <class T>
-const Descriptor Cell<T>::descriptor{"cell", nullptr, &Cell<T>::gc_type};
+const Descriptor Cell<T>::descriptor = detail::runtime_descriptor<Cell<T>>("cell");
 
 // obj.method as a value: the object, read when the value is made, and the method, called
 // through its pointer (virtually, as Python looks it up on the object). A frozen value
@@ -1331,16 +1371,6 @@ extern const Descriptor none_type, int_type, float_type, bool_type, list_type, d
 
 SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullptr ? descriptor_of(o) : &none_type; }
 inline const char* type_name(const Object* o) { return type_short_name(type_of(o)); }
-
-// type(x) of a value struct or an Enum, which carry no descriptor (COMPILER.md, "Runtime type
-// information"): one made when first asked for, per C++ type, with the names the compiler
-// passes (always the same for a T). `enum_` prints it as CPython prints an Enum class.
-template <class T>
-const Descriptor* value_type(const char* name, const char* module, bool enum_ = false)
-{
-    static const Descriptor d{name, nullptr, nullptr, module, type_id(module, name), 0, nullptr, nullptr, enum_};
-    return &d;
-}
 
 namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void narrowed_fault(const Object* o, const Descriptor* to, const char* attr);
@@ -1585,9 +1615,11 @@ void trace_base(const B* self, Tracer& t)
 // A host class's descriptor: its collector's type (T::gc_type, snakehead::heap_type<T>) and its
 // runtime type information: its Python module (the stub's module, as scripts import it), its
 // id, and its ancestors, root first, given as C++ types, from which its base, depth and display
-// follow at compile time (a constant: no initialization order between translation units).
+// follow at compile time (a constant: no initialization order between translation units). Its
+// kind is Class, its flags `host` (the runtime's own classes pass 0), and its Object part's
+// offset T's.
 template <class T, class... Ancestors>
-constexpr Descriptor describe(const char* name, const char* module = nullptr)
+constexpr Descriptor describe(const char* name, const char* module = nullptr, std::uint16_t flags = DescFlags::host)
 {
     static_assert((std::is_base_of_v<Ancestors, T> && ...), "describe<T, Ancestors...>: T must derive from each ancestor");
     const Descriptor* base = nullptr;
@@ -1598,7 +1630,8 @@ constexpr Descriptor describe(const char* name, const char* module = nullptr)
         depth = sizeof...(Ancestors);
         display = ancestors<Ancestors...>;
     }
-    return Descriptor{name, base, &T::gc_type, module, type_id(module != nullptr ? module : "", name), depth, display};
+    return Descriptor{name, base, &T::gc_type, module, type_id(module != nullptr ? module : "", name),
+                      Kind::Class, flags, object_offset_of<T>, depth, display};
 }
 
 // -- user exceptions ---------------------------------------------------------------------

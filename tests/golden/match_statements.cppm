@@ -25,6 +25,9 @@ export namespace match_statements {
 
 // L10: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 3> enum_members_(Color)
 {
@@ -106,7 +109,8 @@ struct Point : snakehead::Object {
 const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr, false, 0,
                                    &Point::descriptor};
 const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Point")};
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Point>};
 
 // L22: @dataclass
 // L23: class Line:
@@ -127,7 +131,8 @@ struct Line : snakehead::Object {
 const snakehead::GcType Line::gc_type{sizeof(Line), &snakehead::trace_object<Line>, nullptr, false, 0,
                                   &Line::descriptor};
 const snakehead::Descriptor Line::descriptor{"Line", nullptr, &Line::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Line")};
+                                         snakehead::type_id("__main__", "Line"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Line>};
 
 // L28: @dataclass
 // L29: class Circle:
@@ -148,7 +153,8 @@ struct Circle : snakehead::Object {
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr, false, 0,
                                     &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Circle")};
+                                           snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Circle>};
 
 // L34: class Box:
 struct Box : snakehead::Object {
@@ -168,7 +174,8 @@ struct Box : snakehead::Object {
 const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
                                  &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Box")};
+                                        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Box>};
 
 // L40: def http(status: int) -> str:
 snakehead::str http(snakehead::Int status)

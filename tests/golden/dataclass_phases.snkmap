@@ -2,37 +2,37 @@ snakehead-sourcemap 1
 file dataclass_phases.cppm dataclass_phases.py
 19 9 class BadValue(Exception):
 24 10 def __init__(self, what: str) -> None:
-41 16 class Meter:
-58 21 def __post_init__(self) -> None:
-60 22 if self.value < 0:
-62 23 raise BadValue(self.name + " is negative")
-65 24 self.history.append(self.value)
-82 28 class Gauge(Meter):
-118 33 class Dial(Meter):
-141 36 def __post_init__(self) -> None:
-143 37 self.history.append(float(self.ticks))
-159 40 class Panel(Gauge):
-165 41 def __init__(self, name: str, value: float) -> None:
-167 42 self.label = name.upper()
-168 43 super().__init__(name, value, "A")
-185 47 class Box:
-212 55 class Spot:
-232 61 def make(name: str, value: float) -> None:
-235 62 try:
-237 63 g = Gauge(name, value)
-240 64 print(g, g.history)
-243 66 print("error:", e.what)
-248 69 def main() -> None:
-253 70 make("v", 1.5)
-254 71 make("w", -1.0)
-255 72 d = Dial("d", -5.0, 3)
-256 73 print(d, d.history)
-257 74 try:
-259 75 p = Panel("p", 2.0)
-262 76 print(p, p.label, p.history)
-263 77 Panel("q", -2.0)
-268 79 print("error:", e.what)
-270 80 b = Box(2, h=3)
-271 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-272 82 s = Spot(1, 2)
-273 83 print(s, s.z, s == Spot(1, 2))
+43 16 class Meter:
+60 21 def __post_init__(self) -> None:
+62 22 if self.value < 0:
+64 23 raise BadValue(self.name + " is negative")
+67 24 self.history.append(self.value)
+85 28 class Gauge(Meter):
+122 33 class Dial(Meter):
+145 36 def __post_init__(self) -> None:
+147 37 self.history.append(float(self.ticks))
+163 40 class Panel(Gauge):
+169 41 def __init__(self, name: str, value: float) -> None:
+171 42 self.label = name.upper()
+172 43 super().__init__(name, value, "A")
+190 47 class Box:
+220 55 class Spot:
+243 61 def make(name: str, value: float) -> None:
+246 62 try:
+248 63 g = Gauge(name, value)
+251 64 print(g, g.history)
+254 66 print("error:", e.what)
+259 69 def main() -> None:
+264 70 make("v", 1.5)
+265 71 make("w", -1.0)
+266 72 d = Dial("d", -5.0, 3)
+267 73 print(d, d.history)
+268 74 try:
+270 75 p = Panel("p", 2.0)
+273 76 print(p, p.label, p.history)
+274 77 Panel("q", -2.0)
+279 79 print("error:", e.what)
+281 80 b = Box(2, h=3)
+282 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+283 82 s = Spot(1, 2)
+284 83 print(s, s.z, s == Spot(1, 2))

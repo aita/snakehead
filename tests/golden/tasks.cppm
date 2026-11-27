@@ -45,7 +45,8 @@ struct Oops : snakehead::Exception {
 const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
                                   &Oops::descriptor};
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Oops"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Oops>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L24: class Span:
@@ -83,7 +84,8 @@ struct Span : snakehead::Object {
 const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false, 0,
                                   &Span::descriptor};
 const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Span")};
+                                         snakehead::type_id("__main__", "Span"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Span>};
 
 // L36: class Counter:
 struct Counter : snakehead::Object {
@@ -101,7 +103,9 @@ struct Counter : snakehead::Object {
 const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
                                      0, &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Counter")};
+                                            snakehead::type_id("__main__", "Counter"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Counter>};
 
 // L152: class Score:
 struct Score : snakehead::Object {
@@ -119,7 +123,8 @@ struct Score : snakehead::Object {
 const snakehead::GcType Score::gc_type{sizeof(Score), &snakehead::trace_object<Score>, nullptr, false, 0,
                                    &Score::descriptor};
 const snakehead::Descriptor Score::descriptor{"Score", nullptr, &Score::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Score")};
+                                          snakehead::type_id("__main__", "Score"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Score>};
 
 // L47: async def nap(n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -176,7 +181,8 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
 };
 const snakehead::GcType nap::gc_type{sizeof(nap), &snakehead::trace_object<nap>, nullptr, true, 0,
                                  &nap::descriptor};
-const snakehead::Descriptor nap::descriptor{"nap", nullptr, &nap::gc_type};
+const snakehead::Descriptor nap::descriptor{"nap", nullptr, &nap::gc_type, nullptr, 0,
+                                        snakehead::Kind::Class, 0, snakehead::object_offset_of<nap>};
 
 // L52: async def load_all(names: list[str]) -> list[str]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -249,7 +255,9 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 const snakehead::GcType load_all::gc_type{sizeof(load_all), &snakehead::trace_object<load_all>, nullptr,
                                       true, 0, &load_all::descriptor};
-const snakehead::Descriptor load_all::descriptor{"load_all", nullptr, &load_all::gc_type};
+const snakehead::Descriptor load_all::descriptor{"load_all", nullptr, &load_all::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<load_all>};
 
 // L60: async def child(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -301,7 +309,8 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 };
 const snakehead::GcType child::gc_type{sizeof(child), &snakehead::trace_object<child>, nullptr, true, 0,
                                    &child::descriptor};
-const snakehead::Descriptor child::descriptor{"child", nullptr, &child::gc_type};
+const snakehead::Descriptor child::descriptor{"child", nullptr, &child::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<child>};
 
 // L40: async def tick(self, n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -365,7 +374,9 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
 };
 const snakehead::GcType Counter_tick::gc_type{sizeof(Counter_tick), &snakehead::trace_object<Counter_tick>,
                                           nullptr, true, 0, &Counter_tick::descriptor};
-const snakehead::Descriptor Counter_tick::descriptor{"Counter_tick", nullptr, &Counter_tick::gc_type};
+const snakehead::Descriptor Counter_tick::descriptor{"Counter_tick", nullptr, &Counter_tick::gc_type,
+                                                 nullptr, 0, snakehead::Kind::Class, 0,
+                                                 snakehead::object_offset_of<Counter_tick>};
 
 // L66: async def walker() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -497,7 +508,8 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 const snakehead::GcType walker::gc_type{sizeof(walker), &snakehead::trace_object<walker>, nullptr, true, 0,
                                     &walker::descriptor};
-const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_type};
+const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<walker>};
 
 // L81: async def failing(code: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -551,7 +563,9 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 const snakehead::GcType failing::gc_type{sizeof(failing), &snakehead::trace_object<failing>, nullptr, true,
                                      0, &failing::descriptor};
-const snakehead::Descriptor failing::descriptor{"failing", nullptr, &failing::gc_type};
+const snakehead::Descriptor failing::descriptor{"failing", nullptr, &failing::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<failing>};
 
 // L86: async def faulting(xs: list[int]) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -634,7 +648,9 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 const snakehead::GcType faulting::gc_type{sizeof(faulting), &snakehead::trace_object<faulting>, nullptr,
                                       true, 0, &faulting::descriptor};
-const snakehead::Descriptor faulting::descriptor{"faulting", nullptr, &faulting::gc_type};
+const snakehead::Descriptor faulting::descriptor{"faulting", nullptr, &faulting::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<faulting>};
 
 // L94: async def waiter(name: str, t: Task) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -730,7 +746,8 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 const snakehead::GcType waiter::gc_type{sizeof(waiter), &snakehead::trace_object<waiter>, nullptr, true, 0,
                                     &waiter::descriptor};
-const snakehead::Descriptor waiter::descriptor{"waiter", nullptr, &waiter::gc_type};
+const snakehead::Descriptor waiter::descriptor{"waiter", nullptr, &waiter::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<waiter>};
 
 // L106: async def sleeper() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -813,7 +830,9 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 const snakehead::GcType sleeper::gc_type{sizeof(sleeper), &snakehead::trace_object<sleeper>, nullptr, true,
                                      0, &sleeper::descriptor};
-const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc_type};
+const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<sleeper>};
 
 // L115: async def canceller(t: Task, after: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -882,7 +901,9 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 };
 const snakehead::GcType canceller::gc_type{sizeof(canceller), &snakehead::trace_object<canceller>, nullptr,
                                        true, 0, &canceller::descriptor};
-const snakehead::Descriptor canceller::descriptor{"canceller", nullptr, &canceller::gc_type};
+const snakehead::Descriptor canceller::descriptor{"canceller", nullptr, &canceller::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<canceller>};
 
 // L122: async def stubborn() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -975,7 +996,9 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>, nullptr,
                                       true, 0, &stubborn::descriptor};
-const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type};
+const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<stubborn>};
 
 // L131: async def bad_fetch() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1053,7 +1076,9 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 };
 const snakehead::GcType bad_fetch::gc_type{sizeof(bad_fetch), &snakehead::trace_object<bad_fetch>, nullptr,
                                        true, 0, &bad_fetch::descriptor};
-const snakehead::Descriptor bad_fetch::descriptor{"bad_fetch", nullptr, &bad_fetch::gc_type};
+const snakehead::Descriptor bad_fetch::descriptor{"bad_fetch", nullptr, &bad_fetch::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<bad_fetch>};
 
 // L139: async def quick(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1086,7 +1111,8 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 };
 const snakehead::GcType quick::gc_type{sizeof(quick), &snakehead::trace_object<quick>, nullptr, true, 0,
                                    &quick::descriptor};
-const snakehead::Descriptor quick::descriptor{"quick", nullptr, &quick::gc_type};
+const snakehead::Descriptor quick::descriptor{"quick", nullptr, &quick::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<quick>};
 
 // L143: async def spawner() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1140,7 +1166,9 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 const snakehead::GcType spawner::gc_type{sizeof(spawner), &snakehead::trace_object<spawner>, nullptr, true,
                                      0, &spawner::descriptor};
-const snakehead::Descriptor spawner::descriptor{"spawner", nullptr, &spawner::gc_type};
+const snakehead::Descriptor spawner::descriptor{"spawner", nullptr, &spawner::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<spawner>};
 
 // L158: async def twice[T](x: T) -> list[T]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1200,7 +1228,9 @@ template <class T> const snakehead::GcType twice<T>::gc_type{sizeof(twice<T>),
                                                          &snakehead::trace_object<twice<T>>, nullptr,
                                                          true, 0, &twice<T>::descriptor};
 template <class T> const snakehead::Descriptor twice<T>::descriptor{"twice", nullptr,
-                                                                &twice<T>::gc_type};
+                                                                &twice<T>::gc_type, nullptr, 0,
+                                                                snakehead::Kind::Class, 0,
+                                                                snakehead::object_offset_of<twice<T>>};
 
 // L164: async def scorer(sc: Score) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1515,7 +1545,8 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 const snakehead::GcType scorer::gc_type{sizeof(scorer), &snakehead::trace_object<scorer>, nullptr, true, 0,
                                     &scorer::descriptor};
-const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_type};
+const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<scorer>};
 
 // L187: async def meddler(sc: Score) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1567,7 +1598,9 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 const snakehead::GcType meddler::gc_type{sizeof(meddler), &snakehead::trace_object<meddler>, nullptr, true,
                                      0, &meddler::descriptor};
-const snakehead::Descriptor meddler::descriptor{"meddler", nullptr, &meddler::gc_type};
+const snakehead::Descriptor meddler::descriptor{"meddler", nullptr, &meddler::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<meddler>};
 
 // L40: async def tick(self, n: int) -> int:
 snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)

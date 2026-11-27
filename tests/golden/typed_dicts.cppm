@@ -99,7 +99,8 @@ struct Movie : snakehead::Object {
 const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr, false, 0,
                                    &Movie::descriptor};
 const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Movie")};
+                                          snakehead::type_id("__main__", "Movie"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Movie>};
 
 // L14: class Options(TypedDict, total=False):
 struct Options : snakehead::Object {
@@ -150,7 +151,9 @@ struct Options : snakehead::Object {
 const snakehead::GcType Options::gc_type{sizeof(Options), &snakehead::trace_object<Options>, nullptr, false,
                                      0, &Options::descriptor};
 const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Options")};
+                                            snakehead::type_id("__main__", "Options"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Options>};
 
 // L20: class Shelf(TypedDict):
 struct Shelf : snakehead::Object {
@@ -195,7 +198,8 @@ struct Shelf : snakehead::Object {
 const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr, false, 0,
                                    &Shelf::descriptor};
 const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shelf")};
+                                          snakehead::type_id("__main__", "Shelf"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shelf>};
 
 // L25: def describe(m: Movie) -> str:
 snakehead::str describe(Movie* m)

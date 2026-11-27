@@ -149,7 +149,7 @@ struct DictObject : Object {
 template <class K, class V>
 const GcType DictObject<K, V>::gc_type = heap_type<DictObject<K, V>>();
 template <class K, class V>
-const Descriptor DictObject<K, V>::descriptor{"dict", nullptr, &DictObject<K, V>::gc_type};
+const Descriptor DictObject<K, V>::descriptor = detail::runtime_descriptor<DictObject<K, V>>("dict", Kind::Dict);
 
 template <class K, class V>
 class dict {
@@ -353,7 +353,7 @@ struct SetObject : Object {
 template <class T>
 const GcType SetObject<T>::gc_type = heap_type<SetObject<T>>();
 template <class T>
-const Descriptor SetObject<T>::descriptor{"set", nullptr, &SetObject<T>::gc_type};
+const Descriptor SetObject<T>::descriptor = detail::runtime_descriptor<SetObject<T>>("set", Kind::Set);
 
 template <class T>
 class set {

@@ -1,9 +1,11 @@
 """The tree test's host API (tree.cppm) as the stub tree.pyi, and TreeNode's trace function
-(generated from its member and member_vec fields) as tree_trace.cpp."""
+(generated from its member and member_vec fields), collector type and descriptor as
+tree_trace.cpp."""
 stubgen(
     module_interface="tree.cppm",
     output="tree.pyi",
     trace_output="tree_trace.cpp",
+    descriptors=True,
     module="tree",
     exclude=["tree::install", "tree::dispatch", "tree::queued"],
     functions={

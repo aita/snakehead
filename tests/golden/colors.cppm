@@ -19,6 +19,9 @@ export namespace colors {
 
 // L10: class Shade(Enum):
 enum class Shade { LIGHT, DARK };
+inline constexpr snakehead::Descriptor Shade_type_{"Shade", nullptr, nullptr, "colors",
+                                               snakehead::type_id("colors", "Shade"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Shade, 2> enum_members_(Shade)
 {

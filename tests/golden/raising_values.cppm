@@ -30,7 +30,8 @@ struct Stop : snakehead::Exception {
 const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
                                   &Stop::descriptor};
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Stop"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Stop>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L14: class Retry(Exception):
@@ -43,7 +44,8 @@ struct Retry : snakehead::Exception {
 const snakehead::GcType Retry::gc_type{sizeof(Retry), &snakehead::trace_object<Retry>, nullptr, false, 0,
                                    &Retry::descriptor};
 const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor, &Retry::gc_type,
-                                          "__main__", snakehead::type_id("__main__", "Retry"), 2,
+                                          "__main__", snakehead::type_id("__main__", "Retry"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Retry>, 2,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L54: class Gate:
@@ -73,7 +75,8 @@ struct Gate : snakehead::Object {
 const snakehead::GcType Gate::gc_type{sizeof(Gate), &snakehead::trace_object<Gate>, nullptr, false, 0,
                                   &Gate::descriptor};
 const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Gate")};
+                                         snakehead::type_id("__main__", "Gate"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Gate>};
 
 // L18: def check_positive(x: int) -> int:
 snakehead::Int check_positive(snakehead::Int x)

@@ -23,4 +23,4 @@ void greedy::Greedy::finalize(snakehead::Object*) noexcept
 }
 
 const snakehead::GcType greedy::Greedy::gc_type = snakehead::heap_type<greedy::Greedy, &greedy::Greedy::finalize>();
-const snakehead::Descriptor greedy::Greedy::descriptor{"Greedy", nullptr, &greedy::Greedy::gc_type};
+const snakehead::Descriptor greedy::Greedy::descriptor = snakehead::describe<greedy::Greedy>("Greedy", "greedy");

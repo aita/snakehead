@@ -23,6 +23,7 @@ export namespace named_tuples {
 
 // L10: class Point(NamedTuple):
 struct Point {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y = 0;
 
@@ -89,6 +90,8 @@ struct Point {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
@@ -133,7 +136,8 @@ struct Person : snakehead::Object {
 const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr, false, 0,
                                     &Person::descriptor};
 const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Person")};
+                                           snakehead::type_id("__main__", "Person"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Person>};
 inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
                                                                                                         o->age,
                                                                                                         o->tags}; }
@@ -186,7 +190,8 @@ struct Grade : snakehead::Object {
 const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr, false, 0,
                                    &Grade::descriptor};
 const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Grade")};
+                                          snakehead::type_id("__main__", "Grade"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Grade>};
 inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
                                                                              o->score}; }
 inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tuple_(o)); }
@@ -196,6 +201,7 @@ inline bool key_equal(const Grade* a,
 // L29: @dataclass(frozen=True, order=True)
 // L30: class Marked:
 struct Marked {
+    static const snakehead::Descriptor descriptor;
     Point at;
     snakehead::Int rank = 0;
 
@@ -262,6 +268,9 @@ struct Marked {
         snakehead::trace(t, this->rank);
     }
 };
+const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
+                                           snakehead::type_id("__main__", "Marked"),
+                                           snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
 inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }

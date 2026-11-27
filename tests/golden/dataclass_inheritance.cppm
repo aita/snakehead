@@ -28,7 +28,8 @@ struct Named : snakehead::Object {
 const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr, false, 0,
                                    &Named::descriptor};
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Named")};
+                                          snakehead::type_id("__main__", "Named"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Named>};
 
 // L14: @dataclass
 // L15: class Shape(Named):
@@ -79,7 +80,8 @@ struct Shape : Named {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>,
                                    Named::gc_type.finalize, false, 0, &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", &Named::descriptor, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape"), 1,
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>, 1,
                                           snakehead::ancestors<Named>};
 
 // L26: @dataclass
@@ -127,8 +129,9 @@ struct Polygon : Shape {
 const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
                                      Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
 const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Polygon"), 2,
-                                            snakehead::ancestors<Named, Shape>};
+                                            "__main__", snakehead::type_id("__main__", "Polygon"),
+                                            snakehead::Kind::Class, 0, snakehead::object_offset_of<Polygon>,
+                                            2, snakehead::ancestors<Named, Shape>};
 
 // L32: @dataclass
 // L33: class Square(Polygon):
@@ -177,8 +180,9 @@ struct Square : Polygon {
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
                                     Polygon::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Square"), 3,
-                                           snakehead::ancestors<Named, Shape, Polygon>};
+                                           "__main__", snakehead::type_id("__main__", "Square"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>,
+                                           3, snakehead::ancestors<Named, Shape, Polygon>};
 
 // L43: @dataclass
 // L44: class Tagged(Shape):
@@ -221,8 +225,9 @@ struct Tagged : Shape {
 const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>,
                                     Shape::gc_type.finalize, false, 0, &Tagged::descriptor};
 const snakehead::Descriptor Tagged::descriptor{"Tagged", &Shape::descriptor, &Tagged::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Tagged"), 2,
-                                           snakehead::ancestors<Named, Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Tagged"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Tagged>,
+                                           2, snakehead::ancestors<Named, Shape>};
 
 // L49: @dataclass(kw_only=True)
 // L50: class Labeled(Shape):
@@ -262,8 +267,9 @@ struct Labeled : Shape {
 const snakehead::GcType Labeled::gc_type{sizeof(Labeled), &snakehead::trace_object<Labeled>,
                                      Shape::gc_type.finalize, false, 0, &Labeled::descriptor};
 const snakehead::Descriptor Labeled::descriptor{"Labeled", &Shape::descriptor, &Labeled::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Labeled"), 2,
-                                            snakehead::ancestors<Named, Shape>};
+                                            "__main__", snakehead::type_id("__main__", "Labeled"),
+                                            snakehead::Kind::Class, 0, snakehead::object_offset_of<Labeled>,
+                                            2, snakehead::ancestors<Named, Shape>};
 
 // L54: class Plain(Square):
 // An ordinary class deriving from a dataclass: its generated __init__ and __repr__.
@@ -284,7 +290,8 @@ struct Plain : Square {
 const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>,
                                    Square::gc_type.finalize, false, 0, &Plain::descriptor};
 const snakehead::Descriptor Plain::descriptor{"Plain", &Square::descriptor, &Plain::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Plain"), 4,
+                                          snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Plain>, 4,
                                           snakehead::ancestors<Named, Shape, Polygon, Square>};
 
 // L61: class Custom(Polygon):
@@ -307,8 +314,9 @@ struct Custom : Polygon {
 const snakehead::GcType Custom::gc_type{sizeof(Custom), &snakehead::trace_object<Custom>,
                                     Polygon::gc_type.finalize, false, 0, &Custom::descriptor};
 const snakehead::Descriptor Custom::descriptor{"Custom", &Polygon::descriptor, &Custom::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Custom"), 3,
-                                           snakehead::ancestors<Named, Shape, Polygon>};
+                                           "__main__", snakehead::type_id("__main__", "Custom"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Custom>,
+                                           3, snakehead::ancestors<Named, Shape, Polygon>};
 
 // L70: @dataclass
 // L71: class Base:
@@ -335,7 +343,8 @@ struct Base : snakehead::Object {
 const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false, 0,
                                   &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Base")};
+                                         snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Base>};
 
 // L76: @dataclass
 // L77: class Derived(Base):
@@ -366,8 +375,9 @@ struct Derived : Base {
 const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
                                      Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Derived"), 1,
-                                            snakehead::ancestors<Base>};
+                                            "__main__", snakehead::type_id("__main__", "Derived"),
+                                            snakehead::Kind::Class, 0, snakehead::object_offset_of<Derived>,
+                                            1, snakehead::ancestors<Base>};
 
 // L81: @dataclass
 // L82: class Node:
@@ -395,7 +405,8 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L87: @dataclass
 // L88: class Leaf(Node):
@@ -427,8 +438,8 @@ struct Leaf : Node {
 const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>, Node::gc_type.finalize,
                                   false, 0, &Leaf::descriptor};
 const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Leaf"), 1,
-                                         snakehead::ancestors<Node>};
+                                         snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Leaf>, 1, snakehead::ancestors<Node>};
 
 // L92: def show(s: Shape) -> None:
 void show(Shape* s)

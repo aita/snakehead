@@ -22,6 +22,9 @@ export namespace keys {
 
 // L6: class Side(Enum):
 enum class Side { LEFT, RIGHT };
+inline constexpr snakehead::Descriptor Side_type_{"Side", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Side"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Side, 2> enum_members_(Side)
 {

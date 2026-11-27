@@ -23,7 +23,8 @@ struct Oops : snakehead::Exception {
 const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
                                   &Oops::descriptor};
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Oops"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Oops>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L11: class Stop(Exception):
@@ -36,7 +37,8 @@ struct Stop : snakehead::Exception {
 const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false, 0,
                                   &Stop::descriptor};
 const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor, &Stop::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Stop"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Stop"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Stop>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L15: def fragile() -> Iterator[int]:
@@ -120,7 +122,9 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType fragile::gc_type{sizeof(fragile), &snakehead::trace_object<fragile>, nullptr, true,
                                      0, &fragile::descriptor};
-const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type};
+const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<fragile>};
 
 // L24: def main() -> None:
 void main()

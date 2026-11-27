@@ -22,6 +22,9 @@ export namespace union_operations {
 
 // L8: class Color(Enum):
 enum class Color { RED, BLUE };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -146,7 +149,8 @@ struct Tagged : snakehead::Object {
 const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>, nullptr, false, 0,
                                     &Tagged::descriptor};
 const snakehead::Descriptor Tagged::descriptor{"Tagged", nullptr, &Tagged::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Tagged")};
+                                           snakehead::type_id("__main__", "Tagged"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Tagged>};
 
 // L19: class Node:
 struct Node : snakehead::Object {
@@ -166,7 +170,8 @@ struct Node : snakehead::Object {
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false, 0,
                                   &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Node")};
+                                         snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Node>};
 
 // L25: class Counter:
 struct Counter : snakehead::Object {
@@ -227,7 +232,9 @@ struct Counter : snakehead::Object {
 const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
                                      0, &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Counter")};
+                                            snakehead::type_id("__main__", "Counter"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Counter>};
 
 // L51: def same(a: int | str, b: int | str) -> bool:
 bool same(std::variant<snakehead::Int, snakehead::str> a, std::variant<snakehead::Int, snakehead::str> b)

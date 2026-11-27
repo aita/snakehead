@@ -30,6 +30,7 @@ export namespace geometry::vec {
 // L9: @dataclass(frozen=True)
 // L10: class Vec:
 struct Vec {
+    static const snakehead::Descriptor descriptor;
     double x;
     double y;
 
@@ -45,6 +46,8 @@ struct Vec {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
+                                        snakehead::type_id("geometry.vec", "Vec"), snakehead::Kind::Value};
 
 // L21: def dot(a: Vec, b: Vec) -> float:
 double dot(const Vec& a, const Vec& b)

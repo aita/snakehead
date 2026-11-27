@@ -39,6 +39,6 @@ Task* sneaky_task() noexcept { return snakehead::make<Task>(); }
 }  // namespace tasks
 
 const snakehead::GcType tasks::Task::gc_type = snakehead::heap_type<tasks::Task>();
-const snakehead::Descriptor tasks::Task::descriptor{"Task", nullptr, &tasks::Task::gc_type};
+const snakehead::Descriptor tasks::Task::descriptor = snakehead::describe<tasks::Task>("Task", "tasks");
 const snakehead::GcType tasks::Holder::gc_type = snakehead::heap_type<tasks::Holder>();
-const snakehead::Descriptor tasks::Holder::descriptor{"Holder", nullptr, &tasks::Holder::gc_type};
+const snakehead::Descriptor tasks::Holder::descriptor = snakehead::describe<tasks::Holder>("Holder", "tasks");

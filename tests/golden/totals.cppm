@@ -43,6 +43,7 @@ struct Tally : snakehead::Object {
 const snakehead::GcType Tally::gc_type{sizeof(Tally), &snakehead::trace_object<Tally>, nullptr, false, 0,
                                    &Tally::descriptor};
 const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
-                                          snakehead::type_id("totals", "Tally")};
+                                          snakehead::type_id("totals", "Tally"), snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<Tally>};
 
 }  // namespace totals

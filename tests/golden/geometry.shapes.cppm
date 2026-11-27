@@ -46,7 +46,8 @@ const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<S
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
                                           "geometry.shapes",
-                                          snakehead::type_id("geometry.shapes", "Shape")};
+                                          snakehead::type_id("geometry.shapes", "Shape"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Shape>};
 
 // L17: class Square(Shape):
 struct Square : Shape {
@@ -69,8 +70,9 @@ const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object
                                     Shape::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
                                            &Square::gc_type, "geometry.shapes",
-                                           snakehead::type_id("geometry.shapes", "Square"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           snakehead::type_id("geometry.shapes", "Square"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L26: def total_area(shapes: list[Shape]) -> float:
 double total_area(snakehead::list<Shape*> shapes)

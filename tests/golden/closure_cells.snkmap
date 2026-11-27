@@ -6,131 +6,131 @@ file closure_cells.cppm closure_cells.py
 49 84 def click(self) -> str:
 51 85 self.clicks += 1
 52 86 return self.on_click()
-69 90 class Vec:
-88 95 return lambda k: Vec(self.x * k, self.y * k)
-99 101 class Account:
-105 102 def __init__(self, owner: str) -> None:
-108 106 def deposit(self, n: int) -> int:
-110 107 self.balance += n
-111 108 return self.balance
-126 111 class Savings(Account):
-133 112 def deposit(self, n: int) -> int:
-135 113 self.balance += n * 2
-136 114 return self.balance
-150 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
-156 94 def scaler(self) -> Callable[[float], Vec]:
-158 95 return lambda k: Vec(self.x * k, self.y * k)
-162 97 def dot(self, other: Vec) -> float:
-164 98 return self.x * other.x + self.y * other.y
-168 13 def bump() -> int:
-172 15 count += 1
-173 16 return count
-183 18 def peek() -> int:
-185 19 return count
-194 10 def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-197 11 count = start
-198 13 def bump() -> int:
-199 18 def peek() -> int:
-200 20 return (bump, peek)
-204 26 def add(s: str) -> str:
-208 28 if text:
-209 29 text = text + "," + s
-211 31 text = s
-213 32 return text
-223 23 def running_text() -> Callable[[str], str]:
-226 24 text = ""
-227 26 def add(s: str) -> str:
-228 33 return add
-232 38 f: Callable[[], int] = lambda: x * 10
-243 36 def late_binding() -> list[int]:
-246 37 x = 1
-247 38 f: Callable[[], int] = lambda: x * 10
-248 39 first = f()
-249 40 x = 2
-250 41 return [first, f()]
-254 45 def fact(k: int) -> int:
-258 46 if k <= 1:
-259 47 return 1
-261 48 return k * fact(k - 1)
-271 44 def factorial(n: int) -> int:
-274 45 def fact(k: int) -> int:
-275 49 return fact(n)
-279 55 def fib(k: int) -> int:
-284 56 if k < 2:
-285 57 return k
-287 58 if k in memo:
-288 59 return memo[k]
-291 60 r = fib(k - 1) + fib(k - 2)
-294 61 memo[k] = r
-295 62 return r
-306 52 def fib_memo(n: int) -> int:
-309 53 memo: dict[int, int] = {}
-310 55 def fib(k: int) -> int:
-311 63 return fib(n)
-315 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
-318 68 return (greeting + " " + name + "! ") * times
-325 66 def greet_all(names: list[str]) -> list[str]:
-327 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
-328 69 out: list[str] = []
-329 70 for n in names:
-330 71 out.append(greet(n))
-332 72 out.append(greet("bob", "hi"))
-333 73 out.append(greet("cy", times=2))
-334 74 out.append(greet("dee", greeting="yo", times=3))
-335 75 return out
-339 117 def apply_twice(f: Callable[[int], int], x: int) -> int:
-341 118 f(x)
-342 119 return f(x)
-346 148 def remember(k: int) -> None:
-350 149 seen.append(k)
-360 154 def add_seen() -> None:
-365 156 for k in seen:
-366 157 total += k
-378 122 def main() -> None:
-381 123 bump, peek = make_counter(10)
-383 124 print(bump(), bump(), peek())
-387 125 bump2, peek2 = make_counter(0)
-389 126 print(bump2(), peek(), peek2())
-393 127 add = running_text()
-394 128 add("a")
-395 129 add("b")
-396 130 print(add("c"))
-398 131 print(late_binding(), factorial(10), fib_memo(30))
-402 132 print(greet_all(["ann"]))
-403 133 b = Button("ok")
-404 134 b.click()
-405 135 print(b.click())
-406 136 v = Vec(1.0, 2.0)
-407 137 s = v.scaler()
-409 138 print(s(3.0), s(0.5).dot(v))
-412 139 acct = Account("ann")
-413 140 dep = acct.deposit
-415 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-418 142 sav: Account = Savings("bob")
-419 143 print(apply_twice(sav.deposit, 1))
-420 144 dot_v: Callable[[Vec], float] = v.dot
-421 145 print(dot_v(Vec(3.0, 4.0)))
-422 146 seen: list[int] = []
-423 148 def remember(k: int) -> None:
-424 150 for i in range(3):
-425 151 remember(i * i)
-427 152 total = 0
-428 154 def add_seen() -> None:
-429 158 add_seen()
-430 159 print(assigned_inside())
-431 160 print(seen, total, seen[total])
-435 169 def setk(v: int) -> None:
-439 171 k = v
-449 174 def deep() -> None:
-453 176 total = 7
-463 173 def outer() -> int:
-467 174 def deep() -> None:
-468 177 deep()
-469 178 return total
-479 163 def assigned_inside() -> tuple[int, int]:
-483 166 k = 1
-484 167 total = 0
-485 169 def setk(v: int) -> None:
-486 173 def outer() -> int:
-487 179 setk(5)
-489 180 return (k, outer() + total)
+70 90 class Vec:
+92 95 return lambda k: Vec(self.x * k, self.y * k)
+103 101 class Account:
+109 102 def __init__(self, owner: str) -> None:
+112 106 def deposit(self, n: int) -> int:
+114 107 self.balance += n
+115 108 return self.balance
+132 111 class Savings(Account):
+139 112 def deposit(self, n: int) -> int:
+141 113 self.balance += n * 2
+142 114 return self.balance
+157 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
+163 94 def scaler(self) -> Callable[[float], Vec]:
+165 95 return lambda k: Vec(self.x * k, self.y * k)
+169 97 def dot(self, other: Vec) -> float:
+171 98 return self.x * other.x + self.y * other.y
+175 13 def bump() -> int:
+179 15 count += 1
+180 16 return count
+190 18 def peek() -> int:
+192 19 return count
+201 10 def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
+204 11 count = start
+205 13 def bump() -> int:
+206 18 def peek() -> int:
+207 20 return (bump, peek)
+211 26 def add(s: str) -> str:
+215 28 if text:
+216 29 text = text + "," + s
+218 31 text = s
+220 32 return text
+230 23 def running_text() -> Callable[[str], str]:
+233 24 text = ""
+234 26 def add(s: str) -> str:
+235 33 return add
+239 38 f: Callable[[], int] = lambda: x * 10
+250 36 def late_binding() -> list[int]:
+253 37 x = 1
+254 38 f: Callable[[], int] = lambda: x * 10
+255 39 first = f()
+256 40 x = 2
+257 41 return [first, f()]
+261 45 def fact(k: int) -> int:
+265 46 if k <= 1:
+266 47 return 1
+268 48 return k * fact(k - 1)
+278 44 def factorial(n: int) -> int:
+281 45 def fact(k: int) -> int:
+282 49 return fact(n)
+286 55 def fib(k: int) -> int:
+291 56 if k < 2:
+292 57 return k
+294 58 if k in memo:
+295 59 return memo[k]
+298 60 r = fib(k - 1) + fib(k - 2)
+301 61 memo[k] = r
+302 62 return r
+313 52 def fib_memo(n: int) -> int:
+316 53 memo: dict[int, int] = {}
+317 55 def fib(k: int) -> int:
+318 63 return fib(n)
+322 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
+325 68 return (greeting + " " + name + "! ") * times
+332 66 def greet_all(names: list[str]) -> list[str]:
+334 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
+335 69 out: list[str] = []
+336 70 for n in names:
+337 71 out.append(greet(n))
+339 72 out.append(greet("bob", "hi"))
+340 73 out.append(greet("cy", times=2))
+341 74 out.append(greet("dee", greeting="yo", times=3))
+342 75 return out
+346 117 def apply_twice(f: Callable[[int], int], x: int) -> int:
+348 118 f(x)
+349 119 return f(x)
+353 148 def remember(k: int) -> None:
+357 149 seen.append(k)
+367 154 def add_seen() -> None:
+372 156 for k in seen:
+373 157 total += k
+385 122 def main() -> None:
+388 123 bump, peek = make_counter(10)
+390 124 print(bump(), bump(), peek())
+394 125 bump2, peek2 = make_counter(0)
+396 126 print(bump2(), peek(), peek2())
+400 127 add = running_text()
+401 128 add("a")
+402 129 add("b")
+403 130 print(add("c"))
+405 131 print(late_binding(), factorial(10), fib_memo(30))
+409 132 print(greet_all(["ann"]))
+410 133 b = Button("ok")
+411 134 b.click()
+412 135 print(b.click())
+413 136 v = Vec(1.0, 2.0)
+414 137 s = v.scaler()
+416 138 print(s(3.0), s(0.5).dot(v))
+419 139 acct = Account("ann")
+420 140 dep = acct.deposit
+422 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
+425 142 sav: Account = Savings("bob")
+426 143 print(apply_twice(sav.deposit, 1))
+427 144 dot_v: Callable[[Vec], float] = v.dot
+428 145 print(dot_v(Vec(3.0, 4.0)))
+429 146 seen: list[int] = []
+430 148 def remember(k: int) -> None:
+431 150 for i in range(3):
+432 151 remember(i * i)
+434 152 total = 0
+435 154 def add_seen() -> None:
+436 158 add_seen()
+437 159 print(assigned_inside())
+438 160 print(seen, total, seen[total])
+442 169 def setk(v: int) -> None:
+446 171 k = v
+456 174 def deep() -> None:
+460 176 total = 7
+470 173 def outer() -> int:
+474 174 def deep() -> None:
+475 177 deep()
+476 178 return total
+486 163 def assigned_inside() -> tuple[int, int]:
+490 166 k = 1
+491 167 total = 0
+492 169 def setk(v: int) -> None:
+493 173 def outer() -> int:
+494 179 setk(5)
+496 180 return (k, outer() + total)

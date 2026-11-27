@@ -21,6 +21,9 @@ export namespace literals {
 
 // L11: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 3> enum_members_(Color)
 {
@@ -110,7 +113,8 @@ struct Job : snakehead::Object {
 const snakehead::GcType Job::gc_type{sizeof(Job), &snakehead::trace_object<Job>, nullptr, false, 0,
                                  &Job::descriptor};
 const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Job")};
+                                        snakehead::type_id("__main__", "Job"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Job>};
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
 snakehead::Int speed(snakehead::str m)

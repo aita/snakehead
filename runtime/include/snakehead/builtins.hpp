@@ -479,7 +479,7 @@ struct ListIter final : Iterator<T> {
 template <class T>
 const GcType ListIter<T>::gc_type = heap_type<ListIter<T>>();
 template <class T>
-const Descriptor ListIter<T>::descriptor{"list_iterator", nullptr, &ListIter<T>::gc_type};
+const Descriptor ListIter<T>::descriptor = detail::runtime_descriptor<ListIter<T>>("list_iterator");
 
 // reversed(xs) of a list: CPython's reverse iterator, from the last index down, stopping
 // where the index is no longer in the list (one that shrank).
@@ -508,7 +508,7 @@ struct ReversedIter final : Iterator<T> {
 template <class T>
 const GcType ReversedIter<T>::gc_type = heap_type<ReversedIter<T>>();
 template <class T>
-const Descriptor ReversedIter<T>::descriptor{"list_reverseiterator", nullptr, &ReversedIter<T>::gc_type};
+const Descriptor ReversedIter<T>::descriptor = detail::runtime_descriptor<ReversedIter<T>>("list_reverseiterator");
 
 template <class T>
 Iterator<T>* iter_list(const list<T>& xs)
@@ -567,7 +567,7 @@ private:
 template <class F, class R, class... S>
 const GcType MapIter<F, R, S...>::gc_type = heap_type<MapIter<F, R, S...>>();
 template <class F, class R, class... S>
-const Descriptor MapIter<F, R, S...>::descriptor{"map", nullptr, &MapIter<F, R, S...>::gc_type};
+const Descriptor MapIter<F, R, S...>::descriptor = detail::runtime_descriptor<MapIter<F, R, S...>>("map");
 
 template <class F, class... S>
 auto map_iter(F f, S... sources)
@@ -621,7 +621,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
 template <class F, class S>
 const GcType FilterIter<F, S>::gc_type = heap_type<FilterIter<F, S>>();
 template <class F, class S>
-const Descriptor FilterIter<F, S>::descriptor{"filter", nullptr, &FilterIter<F, S>::gc_type};
+const Descriptor FilterIter<F, S>::descriptor = detail::runtime_descriptor<FilterIter<F, S>>("filter");
 
 template <class F, class S>
 Iterator<detail::source_t<S>>* filter_iter(F f, S source)

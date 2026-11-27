@@ -2,146 +2,146 @@ snakehead-sourcemap 1
 file generators.cppm generators.py
 26 9 class Stop(Exception):
 31 10 def __init__(self, code: int) -> None:
-45 15 class Scope:
-50 16 def __init__(self, name: str) -> None:
-53 19 def __enter__(self) -> "Scope":
-55 20 print("enter", self.name)
-56 21 return self
-60 23 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-62 25 print("exit", self.name, exc is not None)
-78 28 def squares(n: int) -> Iterator[int]:
-94 29 for i in range(n):
-96 30 yield i * i
-123 33 def collatz(n: int) -> Iterator[int]:
-138 34 while n != 1:
-140 35 yield n
-148 36 if n % 2 == 0:
-149 37 n = n // 2
-151 39 n = 3 * n + 1
-155 40 yield 1
-180 43 def framed(n: int) -> Iterator[int]:
-197 44 yield -1
-205 45 for i in range(n):
-206 46 if i % 2 == 1:
-207 47 continue
-210 48 yield i
-220 49 yield -2
-246 52 def loud(words: list[str]) -> Iterator[str]:
-264 53 for w in words:
-269 54 if w == "":
-270 55 continue
-273 56 yield w.upper()
-281 57 if w == "end":
-282 58 break
-285 59 words.append("late")
-306 62 def values(d: dict[str, int]) -> Iterator[int]:
-329 63 for k, v in d.items():
-339 64 yield v * 10
-348 65 for k in d:
-354 66 yield len(k)
-388 69 def shifted(n: int) -> Iterator[int]:
-405 70 for s in squares(n):
-408 71 yield s + 1
-436 80 def positives(xs: list[int]) -> Iterator[int]:
-457 81 for x in xs:
-463 82 try:
-465 83 y = check(x)
-470 85 print("skip", e.code)
-471 86 continue
-474 88 print("ok", x)
-476 82 try:
-479 89 yield y
-511 92 def until_zero(xs: list[int]) -> Iterator[int]:
-531 93 for x in xs:
-537 94 try:
-539 95 if x == 0:
-540 96 return
-543 97 if x > 50:
-544 98 break
-549 100 print("checked", x)
-551 94 try:
-558 101 yield x
-568 102 yield -1
-598 105 def guarded(xs: list[int]) -> Iterator[int]:
-619 106 try:
-626 110 print("stopped", e.code)
-627 106 try:
-632 112 print("all done")
-642 114 print("finally")
-650 107 for x in xs:
-656 108 yield check(x)
-685 106 try:
-696 115 yield 0
-729 118 def caught(xs: list[int]) -> Iterator[int]:
-747 121 yield 1
-755 122 for x in xs:
-761 123 yield check(x)
-788 119 print("start")
-791 120 try:
-798 125 print("caught")
-799 120 try:
-804 126 yield 2
-834 129 def scoped(n: int) -> Iterator[int]:
-852 130 for i in range(n):
-853 131 with Scope("step") as sc:
-854 132 v = i * 3
-855 133 print("in", sc.name, v)
-858 134 yield v
-887 137 def indexed(xs: list[int]) -> Iterator[int]:
-910 138 for i in range(len(xs)):
-912 139 xs.append(i)
-914 140 yield xs[i]
-923 141 last = 0
-924 142 for j in range(3):
-926 143 j = j * 10
-927 144 last = j
-929 145 yield j
-939 146 yield last + 1
-969 149 def leaky(xs: list[int]) -> Iterator[int]:
-988 150 for x in xs:
-994 151 yield check(x)
-1028 74 def check(x: int) -> int:
-1030 75 if x < 0:
-1032 76 raise Stop(x)
-1035 77 return x * 2
-1039 154 def main() -> None:
-1041 155 total = 0
-1043 156 for s in squares(5):
-1045 157 total += s
-1047 158 print("squares", total)
-1049 159 for c in collatz(6):
-1051 160 print("collatz", c)
-1054 161 for f in framed(5):
-1056 162 print("framed", f)
-1058 163 ws = ["a", "", "end", "b"]
-1060 164 for w in loud(ws):
-1062 165 print("loud", w)
-1064 166 print(ws)
-1066 167 for v in values({"one": 1, "three": 3}):
-1069 168 print("value", v)
-1071 169 for s in shifted(4):
-1073 170 print("shifted", s)
-1076 171 for p in positives([3, -1, 4]):
-1078 172 print("positive", p)
-1081 173 for u in until_zero([5, 7, 0, 9]):
-1083 174 print("until", u)
-1085 175 for u in until_zero([1, 80, 2]):
-1087 176 print("until", u)
-1090 177 for g in guarded([1, 2]):
-1094 178 print("guarded", g)
-1100 179 for g in guarded([1, -2, 3]):
-1104 180 print("guarded", g)
-1110 181 for g in guarded([4, 5]):
-1114 182 print("guarded", g)
-1115 183 break
-1122 184 for k in caught([7, -7, 8]):
-1124 185 print("caught", k)
-1126 186 for k in scoped(2):
-1128 187 print("scoped", k)
-1130 188 for k in indexed([5, 6]):
-1132 189 print("indexed", k)
-1134 190 try:
-1136 191 for k in leaky([1, -5, 2]):
-1138 192 print("leaky", k)
-1140 191 for k in leaky([1, -5, 2]):
-1144 194 print("leaked", e.code)
+46 15 class Scope:
+51 16 def __init__(self, name: str) -> None:
+54 19 def __enter__(self) -> "Scope":
+56 20 print("enter", self.name)
+57 21 return self
+61 23 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+63 25 print("exit", self.name, exc is not None)
+80 28 def squares(n: int) -> Iterator[int]:
+96 29 for i in range(n):
+98 30 yield i * i
+127 33 def collatz(n: int) -> Iterator[int]:
+142 34 while n != 1:
+144 35 yield n
+152 36 if n % 2 == 0:
+153 37 n = n // 2
+155 39 n = 3 * n + 1
+159 40 yield 1
+186 43 def framed(n: int) -> Iterator[int]:
+203 44 yield -1
+211 45 for i in range(n):
+212 46 if i % 2 == 1:
+213 47 continue
+216 48 yield i
+226 49 yield -2
+253 52 def loud(words: list[str]) -> Iterator[str]:
+271 53 for w in words:
+276 54 if w == "":
+277 55 continue
+280 56 yield w.upper()
+288 57 if w == "end":
+289 58 break
+292 59 words.append("late")
+314 62 def values(d: dict[str, int]) -> Iterator[int]:
+337 63 for k, v in d.items():
+347 64 yield v * 10
+356 65 for k in d:
+362 66 yield len(k)
+397 69 def shifted(n: int) -> Iterator[int]:
+414 70 for s in squares(n):
+417 71 yield s + 1
+447 80 def positives(xs: list[int]) -> Iterator[int]:
+468 81 for x in xs:
+474 82 try:
+476 83 y = check(x)
+481 85 print("skip", e.code)
+482 86 continue
+485 88 print("ok", x)
+487 82 try:
+490 89 yield y
+524 92 def until_zero(xs: list[int]) -> Iterator[int]:
+544 93 for x in xs:
+550 94 try:
+552 95 if x == 0:
+553 96 return
+556 97 if x > 50:
+557 98 break
+562 100 print("checked", x)
+564 94 try:
+571 101 yield x
+581 102 yield -1
+613 105 def guarded(xs: list[int]) -> Iterator[int]:
+634 106 try:
+641 110 print("stopped", e.code)
+642 106 try:
+647 112 print("all done")
+657 114 print("finally")
+665 107 for x in xs:
+671 108 yield check(x)
+700 106 try:
+711 115 yield 0
+746 118 def caught(xs: list[int]) -> Iterator[int]:
+764 121 yield 1
+772 122 for x in xs:
+778 123 yield check(x)
+805 119 print("start")
+808 120 try:
+815 125 print("caught")
+816 120 try:
+821 126 yield 2
+852 129 def scoped(n: int) -> Iterator[int]:
+870 130 for i in range(n):
+871 131 with Scope("step") as sc:
+872 132 v = i * 3
+873 133 print("in", sc.name, v)
+876 134 yield v
+906 137 def indexed(xs: list[int]) -> Iterator[int]:
+929 138 for i in range(len(xs)):
+931 139 xs.append(i)
+933 140 yield xs[i]
+942 141 last = 0
+943 142 for j in range(3):
+945 143 j = j * 10
+946 144 last = j
+948 145 yield j
+958 146 yield last + 1
+990 149 def leaky(xs: list[int]) -> Iterator[int]:
+1009 150 for x in xs:
+1015 151 yield check(x)
+1050 74 def check(x: int) -> int:
+1052 75 if x < 0:
+1054 76 raise Stop(x)
+1057 77 return x * 2
+1061 154 def main() -> None:
+1063 155 total = 0
+1065 156 for s in squares(5):
+1067 157 total += s
+1069 158 print("squares", total)
+1071 159 for c in collatz(6):
+1073 160 print("collatz", c)
+1076 161 for f in framed(5):
+1078 162 print("framed", f)
+1080 163 ws = ["a", "", "end", "b"]
+1082 164 for w in loud(ws):
+1084 165 print("loud", w)
+1086 166 print(ws)
+1088 167 for v in values({"one": 1, "three": 3}):
+1091 168 print("value", v)
+1093 169 for s in shifted(4):
+1095 170 print("shifted", s)
+1098 171 for p in positives([3, -1, 4]):
+1100 172 print("positive", p)
+1103 173 for u in until_zero([5, 7, 0, 9]):
+1105 174 print("until", u)
+1107 175 for u in until_zero([1, 80, 2]):
+1109 176 print("until", u)
+1112 177 for g in guarded([1, 2]):
+1116 178 print("guarded", g)
+1122 179 for g in guarded([1, -2, 3]):
+1126 180 print("guarded", g)
+1132 181 for g in guarded([4, 5]):
+1136 182 print("guarded", g)
+1137 183 break
+1144 184 for k in caught([7, -7, 8]):
+1146 185 print("caught", k)
+1148 186 for k in scoped(2):
+1150 187 print("scoped", k)
+1152 188 for k in indexed([5, 6]):
+1154 189 print("indexed", k)
+1156 190 try:
+1158 191 for k in leaky([1, -5, 2]):
+1160 192 print("leaky", k)
+1162 191 for k in leaky([1, -5, 2]):
+1166 194 print("leaked", e.code)

@@ -69,7 +69,8 @@ struct Box : snakehead::Object {
 const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
                                  &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Box")};
+                                        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Box>};
 
 // L19: def double(x: int | str) -> int | str:
 std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)

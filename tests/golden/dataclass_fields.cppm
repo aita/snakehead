@@ -23,6 +23,9 @@ export namespace dataclass_fields {
 
 // L9: class Kind(Enum):
 enum class Kind { TOOL, FOOD };
+inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Kind"),
+                                              snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -124,7 +127,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L26: @dataclass
 // L27: class Inventory:
@@ -198,7 +202,9 @@ struct Inventory : snakehead::Object {
 const snakehead::GcType Inventory::gc_type{sizeof(Inventory), &snakehead::trace_object<Inventory>, nullptr,
                                        false, 0, &Inventory::descriptor};
 const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, &Inventory::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Inventory")};
+                                              snakehead::type_id("__main__", "Inventory"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Inventory>};
 
 // L50: @dataclass(kw_only=True)
 // L51: class Options:
@@ -233,7 +239,9 @@ struct Options : snakehead::Object {
 const snakehead::GcType Options::gc_type{sizeof(Options), &snakehead::trace_object<Options>, nullptr, false,
                                      0, &Options::descriptor};
 const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Options")};
+                                            snakehead::type_id("__main__", "Options"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Options>};
 
 // L57: @dataclass
 // L58: class Window:
@@ -271,7 +279,8 @@ struct Window : snakehead::Object {
 const snakehead::GcType Window::gc_type{sizeof(Window), &snakehead::trace_object<Window>, nullptr, false, 0,
                                     &Window::descriptor};
 const snakehead::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Window")};
+                                           snakehead::type_id("__main__", "Window"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Window>};
 
 // L66: @dataclass
 // L67: class Account:
@@ -319,7 +328,9 @@ struct Account : snakehead::Object {
 const snakehead::GcType Account::gc_type{sizeof(Account), &snakehead::trace_object<Account>, nullptr, false,
                                      0, &Account::descriptor};
 const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Account")};
+                                            snakehead::type_id("__main__", "Account"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Account>};
 
 // L78: @dataclass
 // L79: class Size:
@@ -352,11 +363,13 @@ struct Size : snakehead::Object {
 const snakehead::GcType Size::gc_type{sizeof(Size), &snakehead::trace_object<Size>, nullptr, false, 0,
                                   &Size::descriptor};
 const snakehead::Descriptor Size::descriptor{"Size", nullptr, &Size::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Size")};
+                                         snakehead::type_id("__main__", "Size"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Size>};
 
 // L89: @dataclass(frozen=True)
 // L90: class Point:
 struct Point {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
     snakehead::Int label = 0;
@@ -377,6 +390,8 @@ struct Point {
         snakehead::trace(t, this->label);
     }
 };
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+                                          snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
 
 // L96: @dataclass
 // L97: class Rgb:
@@ -402,11 +417,13 @@ struct Rgb : snakehead::Object {
 const snakehead::GcType Rgb::gc_type{sizeof(Rgb), &snakehead::trace_object<Rgb>, nullptr, false, 0,
                                  &Rgb::descriptor};
 const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, &Rgb::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Rgb")};
+                                        snakehead::type_id("__main__", "Rgb"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Rgb>};
 
 // L103: @dataclass(frozen=True)
 // L104: class Seg:
 struct Seg {
+    static const snakehead::Descriptor descriptor;
     Point a;
     Point b;
 
@@ -416,6 +433,8 @@ struct Seg {
         snakehead::trace(t, this->b);
     }
 };
+const snakehead::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
+                                        snakehead::type_id("__main__", "Seg"), snakehead::Kind::Value};
 
 // L21: def starter_items() -> list[Item]:
 snakehead::list<Item*> starter_items()

@@ -47,7 +47,8 @@ struct Scope : snakehead::Object {
 const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
                                    &Scope::descriptor};
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Scope")};
+                                          snakehead::type_id("__main__", "Scope"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Scope>};
 
 // L21: def inner(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -183,7 +184,8 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr, true, 0,
                                    &inner::descriptor};
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type};
+const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<inner>};
 
 // L33: def middle(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -310,7 +312,8 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 };
 const snakehead::GcType middle::gc_type{sizeof(middle), &snakehead::trace_object<middle>, nullptr, true, 0,
                                     &middle::descriptor};
-const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_type};
+const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_type, nullptr, 0,
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<middle>};
 
 // L42: def main() -> None:
 void main()

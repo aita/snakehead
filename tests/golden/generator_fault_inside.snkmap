@@ -7,22 +7,22 @@ file generator_fault_inside.cppm generator_fault_inside.py
 32 14 return self
 36 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 38 18 print("exit", self.name)
-54 21 def inner(xs: list[int]) -> Iterator[int]:
-74 23 with Scope("inner"):
-94 30 print("inner finally")
-102 24 for i in range(4):
-105 25 try:
-127 26 yield xs[i]
-143 28 print("inner step", i)
-156 22 try:
-190 33 def middle(xs: list[int]) -> Iterator[int]:
-210 35 for v in inner(xs):
-226 39 print("middle finally")
-236 36 with Scope("middle"):
-260 37 yield v * 10
-283 34 try:
-316 42 def main() -> None:
-318 43 try:
-321 44 for m in middle([1, 2]):
-325 45 print("got", m)
-333 47 print("main finally")
+55 21 def inner(xs: list[int]) -> Iterator[int]:
+75 23 with Scope("inner"):
+95 30 print("inner finally")
+103 24 for i in range(4):
+106 25 try:
+128 26 yield xs[i]
+144 28 print("inner step", i)
+157 22 try:
+192 33 def middle(xs: list[int]) -> Iterator[int]:
+212 35 for v in inner(xs):
+228 39 print("middle finally")
+238 36 with Scope("middle"):
+262 37 yield v * 10
+285 34 try:
+319 42 def main() -> None:
+321 43 try:
+324 44 for m in middle([1, 2]):
+328 45 print("got", m)
+336 47 print("main finally")

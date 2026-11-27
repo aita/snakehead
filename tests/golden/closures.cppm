@@ -33,7 +33,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L59: class Button:
 struct Button : snakehead::Object {
@@ -60,7 +61,8 @@ struct Button : snakehead::Object {
 const snakehead::GcType Button::gc_type{sizeof(Button), &snakehead::trace_object<Button>, nullptr, false, 0,
                                     &Button::descriptor};
 const snakehead::Descriptor Button::descriptor{"Button", nullptr, &Button::gc_type, "__main__",
-                                           snakehead::type_id("__main__", "Button")};
+                                           snakehead::type_id("__main__", "Button"), snakehead::Kind::Class,
+                                           0, snakehead::object_offset_of<Button>};
 
 struct Counter;
 
@@ -148,7 +150,9 @@ struct Counter : snakehead::Object {
 const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>, nullptr, false,
                                      0, &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Counter")};
+                                            snakehead::type_id("__main__", "Counter"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Counter>};
 // L76: lambda x:
 snakehead::Int lambda_closure_76_15::operator()(snakehead::Int x)
 {

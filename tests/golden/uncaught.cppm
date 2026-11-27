@@ -30,7 +30,8 @@ struct Shape : snakehead::Object {
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr, false, 0,
                                    &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shape")};
+                                          snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shape>};
 
 // L11: class Square(Shape):
 struct Square : Shape {
@@ -55,8 +56,9 @@ struct Square : Shape {
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
                                     Shape::gc_type.finalize, false, 0, &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                           "__main__", snakehead::type_id("__main__", "Square"), 1,
-                                           snakehead::ancestors<Shape>};
+                                           "__main__", snakehead::type_id("__main__", "Square"),
+                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>,
+                                           1, snakehead::ancestors<Shape>};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -74,7 +76,8 @@ struct Boom : snakehead::Exception {
 const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false, 0,
                                   &Boom::descriptor};
 const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor, &Boom::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Boom"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Boom"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Boom>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L25: def inner(n: int) -> int:

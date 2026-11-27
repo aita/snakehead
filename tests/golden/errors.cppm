@@ -32,7 +32,8 @@ struct Oops : snakehead::Exception {
 const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
                                   &Oops::descriptor};
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Oops"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Oops>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L12: class Worse(Oops):
@@ -50,7 +51,8 @@ struct Worse : Oops {
 const snakehead::GcType Worse::gc_type{sizeof(Worse), &snakehead::trace_object<Worse>,
                                    Oops::gc_type.finalize, false, 0, &Worse::descriptor};
 const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Worse"), 3,
+                                          snakehead::type_id("__main__", "Worse"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Worse>, 3,
                                           snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
                                           Oops>};
 
@@ -87,7 +89,8 @@ struct Scope : snakehead::Object {
 const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr, false, 0,
                                    &Scope::descriptor};
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Scope")};
+                                          snakehead::type_id("__main__", "Scope"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Scope>};
 
 // L31: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)

@@ -5,7 +5,14 @@ open Hir
 open Cnames
 open Comments
 
-(* An Enum: a C++ enum class of its members in order, and next to it the helpers
+(* An Enum's descriptor (N10): a constant next to it, which type() of a member gives and
+   reflection reads; the members themselves carry no header. *)
+let descriptor_line (en : enum_) =
+  let md = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
+  Printf.sprintf "inline constexpr snakehead::Descriptor %s{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Enum};"
+    (Semantic.Names.cpp en.ename ^ "_type_") en.ename md md en.ename
+
+(* An Enum: a C++ enum class of its members in order, its descriptor, and next to it the helpers
    generated code calls (they take the enum type, so Color{} picks the overload)
    and the ones the runtime finds by argument-dependent lookup: to_text (print,
    f-strings), repr_text (in containers, repr()), hash_key and key_equal (dict
@@ -24,6 +31,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
   let value_text v = if is_str then "snakehead::repr(" ^ v ^ ").text()" else "snakehead::to_text(" ^ v ^ ")" in
   let lines = [
     Printf.sprintf "enum class %s { %s };" n (String.concat ", " (List.map (fun (m, _) -> Semantic.Names.cpp m) en.members));
+    descriptor_line en;
     "";
     Printf.sprintf "inline constexpr std::array<%s, %d> enum_members_(%s)" n (List.length members) n;
     "{";
@@ -130,6 +138,7 @@ and lower_flag src (en : enum_) : C.decl list =
   let lines = [
     Printf.sprintf "enum class %s : std::int64_t { %s };" n
       (String.concat ", " (List.mapi (fun k (m, _) -> Semantic.Names.cpp m ^ " = " ^ Int64.to_string (value k)) en.members));
+    descriptor_line en;
     "";
     "// the members of one bit, which iteration and len() count";
     Printf.sprintf "inline constexpr std::array<%s, %d> enum_members_(%s)" n (List.length canonical) n;

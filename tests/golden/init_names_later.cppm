@@ -39,7 +39,8 @@ struct Bag : snakehead::Object {
 const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
                                  &Bag::descriptor};
 const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Bag")};
+                                        snakehead::type_id("__main__", "Bag"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Bag>};
 
 // L15: class Shelf:
 struct Shelf : snakehead::Object {
@@ -59,7 +60,8 @@ struct Shelf : snakehead::Object {
 const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr, false, 0,
                                    &Shelf::descriptor};
 const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shelf")};
+                                          snakehead::type_id("__main__", "Shelf"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shelf>};
 
 // L26: class Tag:
 struct Tag : snakehead::Object {
@@ -77,7 +79,8 @@ struct Tag : snakehead::Object {
 const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
                                  &Tag::descriptor};
 const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
-                                        snakehead::type_id("__main__", "Tag")};
+                                        snakehead::type_id("__main__", "Tag"), snakehead::Kind::Class, 0,
+                                        snakehead::object_offset_of<Tag>};
 
 // L21: def numbers(n: int, step: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -124,7 +127,9 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>, nullptr, true,
                                      0, &numbers::descriptor};
-const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type};
+const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<numbers>};
 
 Bag::Bag(snakehead::Int n, snakehead::Int step)
     : items(snakehead::make<numbers>(n, step)),

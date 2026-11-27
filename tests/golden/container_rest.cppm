@@ -24,6 +24,9 @@ export namespace container_rest {
 
 // L28: class Color(Flag):
 enum class Color : std::int64_t { BLUE = 4, RED = 1, GREEN = 2, PURPLE = 5 };
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                               snakehead::type_id("__main__", "Color"),
+                                               snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Color, 3> enum_members_(Color)
@@ -128,6 +131,9 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L35: class Perm(IntFlag):
 enum class Perm : std::int64_t { R = 4, W = 2, X = 1 };
+inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Perm"),
+                                              snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -236,6 +242,7 @@ constexpr std::int16_t SMALL = static_cast<std::int16_t>(120);
 // L15: @dataclass(frozen=True)
 // L16: class Cell:
 struct Cell {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int x;
     snakehead::Int y;
 
@@ -251,6 +258,8 @@ struct Cell {
         snakehead::trace(t, this->y);
     }
 };
+const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
+                                         snakehead::type_id("__main__", "Cell"), snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.x, o.y); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
@@ -258,6 +267,7 @@ inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a,
 // L21: @dataclass(frozen=True)
 // L22: class Tag:
 struct Tag {
+    static const snakehead::Descriptor descriptor;
     snakehead::Int rank;
     Cell cell;
     snakehead::Int weight;
@@ -281,6 +291,8 @@ struct Tag {
         snakehead::trace(t, this->weight);
     }
 };
+const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, nullptr, "__main__",
+                                        snakehead::type_id("__main__", "Tag"), snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Tag& o) { return snakehead::hash_fields(o.rank, o.cell, o.weight); }
 inline bool key_equal(const Tag& a, const Tag& b) { return snakehead::py_eq(a, b); }
@@ -295,7 +307,8 @@ struct Oops : snakehead::Exception {
 const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false, 0,
                                   &Oops::descriptor};
 const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor, &Oops::gc_type,
-                                         "__main__", snakehead::type_id("__main__", "Oops"), 2,
+                                         "__main__", snakehead::type_id("__main__", "Oops"),
+                                         snakehead::Kind::Class, 0, snakehead::object_offset_of<Oops>, 2,
                                          snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 // L45: def middle(n: int) -> int:

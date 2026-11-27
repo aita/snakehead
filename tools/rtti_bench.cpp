@@ -25,19 +25,19 @@ struct D7 { static const Descriptor descriptor; };
 
 // as the compiler writes them (a generated class's descriptor)
 const Descriptor D0::descriptor{"D0", nullptr, nullptr, "bench", snakehead::type_id("bench", "D0")};
-const Descriptor D1::descriptor{"D1", &D0::descriptor, nullptr, "bench", snakehead::type_id("bench", "D1"), 1,
+const Descriptor D1::descriptor{"D1", &D0::descriptor, nullptr, "bench", snakehead::type_id("bench", "D1"), snakehead::Kind::Class, 0, 0, 1,
                                 snakehead::ancestors<D0>};
-const Descriptor D2::descriptor{"D2", &D1::descriptor, nullptr, "bench", snakehead::type_id("bench", "D2"), 2,
+const Descriptor D2::descriptor{"D2", &D1::descriptor, nullptr, "bench", snakehead::type_id("bench", "D2"), snakehead::Kind::Class, 0, 0, 2,
                                 snakehead::ancestors<D0, D1>};
-const Descriptor D3::descriptor{"D3", &D2::descriptor, nullptr, "bench", snakehead::type_id("bench", "D3"), 3,
+const Descriptor D3::descriptor{"D3", &D2::descriptor, nullptr, "bench", snakehead::type_id("bench", "D3"), snakehead::Kind::Class, 0, 0, 3,
                                 snakehead::ancestors<D0, D1, D2>};
-const Descriptor D4::descriptor{"D4", &D3::descriptor, nullptr, "bench", snakehead::type_id("bench", "D4"), 4,
+const Descriptor D4::descriptor{"D4", &D3::descriptor, nullptr, "bench", snakehead::type_id("bench", "D4"), snakehead::Kind::Class, 0, 0, 4,
                                 snakehead::ancestors<D0, D1, D2, D3>};
-const Descriptor D5::descriptor{"D5", &D4::descriptor, nullptr, "bench", snakehead::type_id("bench", "D5"), 5,
+const Descriptor D5::descriptor{"D5", &D4::descriptor, nullptr, "bench", snakehead::type_id("bench", "D5"), snakehead::Kind::Class, 0, 0, 5,
                                 snakehead::ancestors<D0, D1, D2, D3, D4>};
-const Descriptor D6::descriptor{"D6", &D5::descriptor, nullptr, "bench", snakehead::type_id("bench", "D6"), 6,
+const Descriptor D6::descriptor{"D6", &D5::descriptor, nullptr, "bench", snakehead::type_id("bench", "D6"), snakehead::Kind::Class, 0, 0, 6,
                                 snakehead::ancestors<D0, D1, D2, D3, D4, D5>};
-const Descriptor D7::descriptor{"D7", &D6::descriptor, nullptr, "bench", snakehead::type_id("bench", "D7"), 7,
+const Descriptor D7::descriptor{"D7", &D6::descriptor, nullptr, "bench", snakehead::type_id("bench", "D7"), snakehead::Kind::Class, 0, 0, 7,
                                 snakehead::ancestors<D0, D1, D2, D3, D4, D5, D6>};
 
 const Descriptor* const all[8] = {&D0::descriptor, &D1::descriptor, &D2::descriptor, &D3::descriptor,

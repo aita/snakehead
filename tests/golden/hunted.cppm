@@ -23,6 +23,9 @@ export namespace hunted {
 
 // L12: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4 };
+inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Perm"),
+                                              snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -125,6 +128,9 @@ inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L18: class Bits(IntFlag):
 enum class Bits : std::int64_t { ONE = 1, TWO = 2 };
+inline constexpr snakehead::Descriptor Bits_type_{"Bits", nullptr, nullptr, "__main__",
+                                              snakehead::type_id("__main__", "Bits"),
+                                              snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Bits, 2> enum_members_(Bits)
@@ -278,7 +284,8 @@ struct Item : snakehead::Object {
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false, 0,
                                   &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Item")};
+                                         snakehead::type_id("__main__", "Item"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Item>};
 
 // L100: class Perms:
 struct Perms : snakehead::Object {
@@ -298,7 +305,8 @@ struct Perms : snakehead::Object {
 const snakehead::GcType Perms::gc_type{sizeof(Perms), &snakehead::trace_object<Perms>, nullptr, false, 0,
                                    &Perms::descriptor};
 const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Perms")};
+                                          snakehead::type_id("__main__", "Perms"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Perms>};
 
 // L122: @dataclass
 // L123: class Link:
@@ -319,7 +327,8 @@ struct Link : snakehead::Object {
 const snakehead::GcType Link::gc_type{sizeof(Link), &snakehead::trace_object<Link>, nullptr, false, 0,
                                   &Link::descriptor};
 const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Link")};
+                                         snakehead::type_id("__main__", "Link"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Link>};
 
 // L140: class Shade:
 struct Shade : snakehead::Object {
@@ -334,7 +343,8 @@ struct Shade : snakehead::Object {
 const snakehead::GcType Shade::gc_type{sizeof(Shade), &snakehead::trace_object<Shade>, nullptr, false, 0,
                                    &Shade::descriptor};
 const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Shade")};
+                                          snakehead::type_id("__main__", "Shade"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Shade>};
 
 // L145: class Light(Shade):
 struct Light : Shade {
@@ -352,7 +362,8 @@ struct Light : Shade {
 const snakehead::GcType Light::gc_type{sizeof(Light), &snakehead::trace_object<Light>,
                                    Shade::gc_type.finalize, false, 0, &Light::descriptor};
 const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, &Light::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Light"), 1,
+                                          snakehead::type_id("__main__", "Light"), snakehead::Kind::Class,
+                                          0, snakehead::object_offset_of<Light>, 1,
                                           snakehead::ancestors<Shade>};
 
 // L150: class Dark(Shade):
@@ -368,8 +379,8 @@ struct Dark : Shade {
 const snakehead::GcType Dark::gc_type{sizeof(Dark), &snakehead::trace_object<Dark>, Shade::gc_type.finalize,
                                   false, 0, &Dark::descriptor};
 const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Dark"), 1,
-                                         snakehead::ancestors<Shade>};
+                                         snakehead::type_id("__main__", "Dark"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Dark>, 1, snakehead::ancestors<Shade>};
 
 // L187: class Tree:
 struct Tree : snakehead::Object {
@@ -406,7 +417,8 @@ struct Tree : snakehead::Object {
 const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false, 0,
                                   &Tree::descriptor};
 const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Tree")};
+                                         snakehead::type_id("__main__", "Tree"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Tree>};
 
 // L226: @dataclass
 // L227: class Twig:
@@ -436,7 +448,8 @@ struct Twig : snakehead::Object {
 const snakehead::GcType Twig::gc_type{sizeof(Twig), &snakehead::trace_object<Twig>, nullptr, false, 0,
                                   &Twig::descriptor};
 const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Twig")};
+                                         snakehead::type_id("__main__", "Twig"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Twig>};
 
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -489,7 +502,9 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
 };
 const snakehead::GcType accumulate::gc_type{sizeof(accumulate), &snakehead::trace_object<accumulate>,
                                         nullptr, true, 0, &accumulate::descriptor};
-const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accumulate::gc_type};
+const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accumulate::gc_type, nullptr,
+                                               0, snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<accumulate>};
 
 // L252: def accumulate_twice() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -536,7 +551,9 @@ const snakehead::GcType accumulate_twice::gc_type{sizeof(accumulate_twice),
                                               &snakehead::trace_object<accumulate_twice>, nullptr, true,
                                               0, &accumulate_twice::descriptor};
 const snakehead::Descriptor accumulate_twice::descriptor{"accumulate_twice", nullptr,
-                                                     &accumulate_twice::gc_type};
+                                                     &accumulate_twice::gc_type, nullptr, 0,
+                                                     snakehead::Kind::Class, 0,
+                                                     snakehead::object_offset_of<accumulate_twice>};
 
 // L28: def narrowed_updates() -> None:
 void narrowed_updates()

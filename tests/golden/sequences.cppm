@@ -40,7 +40,8 @@ struct Unit : snakehead::Object {
 const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false, 0,
                                   &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                         snakehead::type_id("__main__", "Unit")};
+                                         snakehead::type_id("__main__", "Unit"), snakehead::Kind::Class, 0,
+                                         snakehead::object_offset_of<Unit>};
 
 // L16: def score(u: Unit) -> int:
 snakehead::Int score(Unit* u)

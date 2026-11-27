@@ -37,7 +37,7 @@ std::string first_fault() noexcept;
 }  // namespace host
 
 const snakehead::GcType host::Node::gc_type = snakehead::heap_type<host::Node>();
-const snakehead::Descriptor host::Node::descriptor{"Node", nullptr, &host::Node::gc_type};
+const snakehead::Descriptor host::Node::descriptor = snakehead::describe<host::Node>("Node", "host");
 
 namespace host {
 
