@@ -1,0 +1,35 @@
+Shape.area: realtime
+Circle.__init__: realtime
+Circle.area: realtime
+Leaf.__init__: realtime
+Mid.__init__: realtime
+Body.__init__: realtime
+Config.__init__: realtime
+Top.__init__: not realtime: line 50 allocates a Mid object (its field tag is a int | str)
+Top.leaf_value: may fault; realtime
+Top.leaf_or_zero: may fault; realtime
+Top.radius: may fault; realtime
+Top.tag_length: may fault; realtime
+Top.speed: may fault; realtime
+Top.deep_speed: may fault; realtime
+Top.gear_name: not realtime: line 92 calls low_name, which allocates a str (line 110)
+Top.not_swimming: not realtime: line 97 calls land_name, which allocates a str (line 114)
+walk_speed: realtime
+on_land: may fault; realtime
+low_name: not realtime: line 110 allocates a str
+land_name: not realtime: line 114 allocates a str
+early: not realtime: line 120 calls land_name, which allocates a str (line 114)
+through_union: may fault; realtime
+chained: may fault; realtime
+Node.__init__: realtime
+Cursor.__init__: realtime
+Cursor.walk_to_end: may fault; realtime
+leaf_else: may fault; realtime
+assigned_path: may fault; not realtime: line 165 allocates a Leaf object (it escapes: stored in a field at line 165)
+survives_plain_code: may fault; not realtime: line 174 allocates a str
+one_constant: realtime
+leaving_branch_runs_code: may fault; not realtime: line 190 calls land_name, which allocates a str (line 114)
+elif_after_call: may fault; realtime
+show: may fault; not realtime: line 206 calls Top.gear_name, which calls low_name, which allocates a str (line 110)
+more: may fault; not realtime: line 214 allocates a list
+main: may fault; not realtime: line 219 allocates a Leaf object (it escapes: passed to Top(), which keeps it at line 219)

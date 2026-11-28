@@ -499,6 +499,8 @@ and check_cond fs (e : A.expr) : expr =
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool e.loc
   | _ -> (
     let x = as_bound (check_expr fs e) in
+    (* the test's code runs before what it guards (Narrow.code_ran) *)
+    count_expr x;
     match x.ty with
     | TBool -> x
     | TEnum en when is_flag en ->
@@ -785,11 +787,11 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
 
 (* `x in (a, b)` of constants: `x == a or x == b`, which narrows a Literal (`not in`: `x != a
-   and x != b`); x read again for each, so it must be a name or a field of one. *)
+   and x != b`); x read again for each, so it must be a name or a field path from one
+   (`self.cfg.mode`). *)
 and in_tuple fs loc op (a : A.expr) (elts : A.expr list) =
-  (match a.desc with
-   | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
-   | _ -> error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet");
+  let rec path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> path b | _ -> false in
+  if not (path a) then error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet";
   List.iter (fun (x : A.expr) ->
       match x.desc with
       | A.Constant (A.Int _ | A.Str _ | A.Bool _) | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _); _ }) | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
@@ -3744,6 +3746,29 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
   | _ -> None
 
 and check_stmt fs (st : A.stmt) : stmt list =
+  (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
+     one's head (its blocks are units of their own, counted as they are checked) *)
+  let head = match st.s with
+    | A.If (c, _, _) | A.While (c, _, _) -> Some [ c ]
+    | A.For (_, it, _, _) -> Some [ it ]
+    | A.With (items, _) -> Some (List.map (fun (it : A.withitem) -> it.context_expr) items)
+    | A.Match (x, _) -> Some [ x ]
+    | A.Try _ | A.FunctionDef _ | A.ClassDef _ -> Some []
+    | _ -> None in
+  let saved = !current_unit in
+  current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
+  let ss = Fun.protect ~finally:(fun () -> current_unit := saved) (fun () -> check_stmt_counted fs st) in
+  if head = None then count_stmts ss;
+  (* an exit: the count goes to its targets (Narrow.frames) *)
+  (match st.s with
+   | A.Raise _ -> exit_raise ()
+   | A.Return _ -> exit_return ()
+   | A.Break -> exit_loop true
+   | A.Continue -> exit_loop false
+   | _ -> ());
+  ss
+
+and check_stmt_counted fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
   else
     try check_stmt_ fs st with
@@ -4024,11 +4049,21 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> n @ then_n | None -> then_n in
   let saved = fs.narrowed in
   fs.narrowed <- then_n @ saved;
+  (* the else branch does not run after the body: it starts from the count of code run before
+     (Narrow.code_ran), and after the if the count is the larger of the branches that run on *)
+  let ran = !code_ran in
   let b = check_block fs body in
+  let then_ran = !code_ran in
+  code_ran := ran;
   let then_end = fs.narrowed in
   fs.narrowed <- else_n @ saved;
   let o = check_block fs orelse in
   let else_end = fs.narrowed in
+  let else_ran = !code_ran in
+  code_ran := (match (exits body, exits orelse) with
+      | true, false -> else_ran
+      | false, true -> then_ran
+      | _ -> max then_ran else_ran);
   (* after `if x is None: return`, what the other branch narrows holds on *)
   let kept =
     match (exits body, exits orelse) with
@@ -4045,15 +4080,22 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
 and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) =
   let one s = [ mk_stmt s loc ] in
   if orelse <> [] then error loc "while ... else is not supported yet";
-  (* the condition and the body run again after the body: no narrowing the body may undo *)
-  fs.narrowed <- kill_assigned fs fs.narrowed body;
-  let c = check_cond fs test in
-  let saved = fs.narrowed in
-  fs.narrowed <- fst (narrowings fs c) @ saved;
-  fs.loops <- fs.loops + 1;
-  let b = check_block fs body in
-  fs.loops <- fs.loops - 1;
-  fs.narrowed <- kill_assigned fs saved body;
+  (* the condition and the body run again after the body: no narrowing the body may undo (nor
+     a Literal field's, which a call in the body could) *)
+  fs.narrowed <- drop_lit_fields (kill_assigned fs fs.narrowed body);
+  (* the test runs again after any pass: anything may have run before it (Narrow.frames) *)
+  bump ();
+  let brk = ref !code_ran and cont = ref !code_ran in
+  let c, b = within (FLoop { brk; cont }) (fun () ->
+      let c = check_cond fs test in
+      let saved = fs.narrowed in
+      fs.narrowed <- fst (narrowings fs c) @ saved;
+      fs.loops <- fs.loops + 1;
+      let b = check_block fs body in
+      fs.loops <- fs.loops - 1;
+      fs.narrowed <- kill_assigned fs saved body;
+      (c, b)) in
+  join [ !brk; !cont ];
   one (While (c, b))
 
 (* A for loop: over a range, an Enum, a generator, a dict's view, or a value of another type *)
@@ -4137,10 +4179,14 @@ and loop_target fs loc (target : A.expr) (body : A.stmt list) =
 (* A for loop's body, and the loop [make] makes of it: the body runs again after itself, so no
    narrowing it may undo holds in it or after it. *)
 and loop_body fs loc (body : A.stmt list) make =
-  fs.narrowed <- kill_assigned fs fs.narrowed body;
+  fs.narrowed <- drop_lit_fields (kill_assigned fs fs.narrowed body);
   let saved = fs.narrowed in
+  (* each pass may follow another: anything may have run before it (Narrow.frames) *)
+  bump ();
+  let brk = ref !code_ran and cont = ref !code_ran in
   fs.loops <- fs.loops + 1;
-  let b = check_block fs body in
+  let b = within (FLoop { brk; cont }) (fun () -> check_block fs body) in
+  join [ !brk; !cont ];
   fs.loops <- fs.loops - 1;
   fs.narrowed <- kill_assigned fs saved body;
   [ mk_stmt (make b) loc ]
@@ -4236,7 +4282,15 @@ and check_raise fs loc (e : A.expr) =
 and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : A.stmt list) (final : A.stmt list) =
   let one s = [ mk_stmt s loc ] in
   let start = fs.narrowed in
-  let b = check_block fs body in
+  (* the count (Narrow.frames): what leaves the body reaches the handlers and the finally;
+     what leaves a handler or the else reaches the finally *)
+  let start_ran = !code_ran in
+  let exc = ref start_ran and fin = ref start_ran in
+  let b = within (FTry { exc; fin }) (fun () -> check_block fs body) in
+  let body_ran = !code_ran in
+  let handler_ran = List.fold_left max start_ran [ !exc; body_ran ] in
+  let fin2 = ref start_ran in
+  let ends_ran = ref [] in
   let body_end = fs.narrowed in
   (* a handler may start anywhere in the body: nothing the body may undo holds in it *)
   let handler_start = kill_assigned fs start body in
@@ -4267,22 +4321,33 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
         fs.narrowed <- handler_start;
-        let body = check_block fs h.hbody in
-        if not (exits h.hbody) then handler_ends := fs.narrowed :: !handler_ends;
+        code_ran := handler_ran;
+        let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
+        if not (exits h.hbody) then begin
+          handler_ends := fs.narrowed :: !handler_ends;
+          ends_ran := !code_ran :: !ends_ran
+        end;
         fs.handler <- List.tl fs.handler;
         fs.scoped <- saved;
         { htype = cls; hvar = var; hbody = body; hloc = h.hloc }) handlers
   in
   fs.narrowed <- body_end;
-  let o = check_block fs orelse in
+  code_ran := body_ran;
+  let o = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs orelse) in
+  if not (exits body || exits orelse) then ends_ran := !code_ran :: !ends_ran;
+  (* after the statement: the largest count of the paths that fall out of it *)
+  code_ran := List.fold_left max start_ran !ends_ran;
   (* after the statement: what the body (and else) and every handler that runs on end with *)
   if hs <> [] then fs.narrowed <- meet (fs.narrowed :: !handler_ends);
   let after = fs.narrowed in
   let saved = fs.in_finally in
   fs.in_finally <- true;
   (* finally may start anywhere in the body, a handler or else (a return, a raise) *)
-  if final <> [] then
+  if final <> [] then begin
     fs.narrowed <- meet [ after; kill_assigned fs start (body @ List.concat_map (fun (h : A.handler) -> h.hbody) handlers @ orelse) ];
+    (* the finally: from everything that reaches it, the falling-out paths and every exit *)
+    join [ handler_ran; !fin; !fin2 ]
+  end;
   let f = check_block fs final in
   if final <> [] then fs.narrowed <- add_missing fs.narrowed (kill_assigned fs after final);
   fs.in_finally <- saved;
@@ -4294,6 +4359,9 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
     | [] -> check_block fs body
     | (it : A.withitem) :: rest -> (
       let m = check_expr fs it.context_expr in
+      (* the manager's code and __enter__ run before the body, __exit__ after it, and what
+         leaves the body reaches __exit__, which may swallow an exception (Narrow.frames) *)
+      bump ();
       match m.ty with
       | TClass c -> (
         match (find_method c "__enter__", find_method c "__exit__") with
@@ -4304,7 +4372,10 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
             | Some { desc = A.Name n; loc } -> Some (declare_var fs loc n (member_ty c enter.msig.ret))
             | Some { loc; _ } -> error loc "only a name is supported after `as`"
           in
-          let inner = nest rest in
+          let exc = ref !code_ran and fin = ref !code_ran in
+          let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
+          join [ !exc; !fin ];
+          bump ();
           [ mk_stmt (With (m, var, enter, exit, inner)) loc ]
         | _ -> error it.context_expr.loc "%s is not a context manager (__enter__ and __exit__)" c.cname)
       | t -> error it.context_expr.loc "a %s is not a context manager" (ty_name t))

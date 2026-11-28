@@ -7,39 +7,315 @@ module W = Syntax.Ast_walk
 open Hir
 open Context
 
-(* Narrowings of fields (`if self.target is not None`, `isinstance(p.value, int)`) are kept
-   with those of locals, under negative ids: one per base (a local's id, 0 for self) and
-   field name, for the whole program (as variable ids are). *)
+(* Narrowings of fields (`if self.target is not None`, `isinstance(p.value, int)`,
+   `self.cfg.mode == Mode.FAST`) are kept with those of locals, under negative ids: one per base
+   and field name, for the whole program (as variable ids are). A base is a local's id, 0 for
+   self, or the negative id of a field path itself (`self.mid.leaf`: leaf of self.mid). *)
 let path_ids : (int * string, int) Hashtbl.t = Hashtbl.create 16
 
 let path_info : (int, int * string) Hashtbl.t = Hashtbl.create 16
+
+(* the last negative id given out (by path_id or lit_key) *)
+let last_neg = ref 0
+
+let fresh_neg () = decr last_neg; !last_neg
 
 let path_id base f =
   match Hashtbl.find_opt path_ids (base, f) with
   | Some id -> id
   | None ->
-    let id = -(Hashtbl.length path_ids + 1) in
+    let id = fresh_neg () in
     Hashtbl.replace path_ids (base, f) id;
     Hashtbl.replace path_info id (base, f);
     id
 
-(* The narrowing key of a local or of a field of a local or self. *)
+(* The narrowing key of a local or of a field path from a local or self: `x.f`, `self.a.b`
+   (each object on the way a field read, narrowed or not). *)
 let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
-  | Field ({ e = Local v; _ }, _, f) -> Some (path_id v.vid f.fname)
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
+  | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | NarrowedAs (y, _, None) | NotNone y -> narrow_key y   (* a narrowed field, tested again *)
   | _ -> None
 
-(* Narrowings without those of a local [vid] and of its fields. *)
-let drop_var vid narrowed =
-  List.filter (fun (id, _) -> id <> vid && (match Hashtbl.find_opt path_info id with Some (b, _) -> b <> vid | None -> true)) narrowed
+(* the key of an object a path goes through: also a union narrowed to one member (`x.f` of an
+   `x: A | B` narrowed to A), which is not itself a key (the union's narrowings are its own) *)
+and base_key (b : expr) =
+  match b.e with
+  | UnionGet (({ e = Local _ | Field _; _ } as y), _) -> narrow_key y
+  | _ -> narrow_key b
 
-(* Narrowings without those of fields named [f], of any object (an assignment to one may
-   change another's, through another name). *)
+(* The local (or 0 for self) a key starts from, and whether field [f] is on its path. *)
+let rec key_root id =
+  match Hashtbl.find_opt path_info id with
+  | Some (b, _) when b < 0 -> key_root b
+  | Some (b, _) -> b
+  | None -> id
+
+let rec key_mentions f id =
+  match Hashtbl.find_opt path_info id with
+  | Some (b, g) -> g = f || (b < 0 && key_mentions f b)
+  | None -> false
+
+(* Narrowings without those of a local [vid] and of field paths from it. *)
+let drop_var vid narrowed =
+  List.filter (fun (id, _) -> id <> vid && (id >= 0 || key_root id <> vid)) narrowed
+
+(* Narrowings without those of field paths through a field named [f], of any object (an
+   assignment to one may change another's, through another name; `self.mid = m` changes what
+   `self.mid.leaf` is). *)
 let drop_field f narrowed =
-  List.filter (fun (id, _) -> match Hashtbl.find_opt path_info id with Some (_, g) -> g <> f | None -> true) narrowed
+  List.filter (fun (id, _) -> not (key_mentions f id)) narrowed
+
+(* -- Literal and Enum values of fields -------------------------------------------------
+   A field of a Literal or Enum type narrowed by `==` (`if self.mode == Mode.FAST`) is held as
+   its value, and nothing reads it again: so the narrowing holds only as long as no code that
+   could change the field may have run between the test and the read (the owner's rule for item
+   3: no assignment or call between the test and the use). Two rules make sure of it.
+
+   Between units. A unit is a simple statement, or the head of a compound one (an if's or a
+   while's test, a with's manager, a for's iterable, a match's subject). The checker meets the
+   units in the order they run: a statement's blocks after its head; an else branch from the
+   count before the body (check_if); a loop's body without these narrowings, as the next pass
+   runs after the body. Once a unit is checked, its whole HIR is searched for what may run code
+   of the program's ([runs_code], each constructor named, reached through Hir.children whatever
+   wraps it), and [code_ran] counts one if it holds anything; a `with` counts for __enter__
+   before its body and for __exit__ after it. A narrowing remembers the count when it is made,
+   and a read finds it only while the count is still that.
+
+   Within the read's own unit. The checker does not check a unit in the order it runs (a binary
+   operator's right operand first, an assignment's target before its value), so a read is
+   narrowed only if nothing in its unit may run code ([ast_runs_code]), except an operation the
+   read is an operand of whose own code runs after its operands ([runs_after_operands]: a call
+   of a function or method, an operator, an index, one comparison). This looks at the unit's
+   source, so the order the checker takes it in does not matter. *)
+let code_ran = ref 0
+
+(* such a narrowing's own id (each test gets one, so paths that tested it apart never meet as
+   one), to its field path's key and the count when it was made *)
+let lit_ids : (int, int * int) Hashtbl.t = Hashtbl.create 16
+
+(* the expressions of the unit being checked (Check.check_stmt sets it) *)
+let current_unit : A.expr list ref = ref []
+
+(* The key a Literal narrowing of key [key] is kept under: a local's own, or for a field a new
+   id with its path's info (so what drops the path drops it) and the count now. *)
+let lit_key key is_field =
+  if is_field && key < 0 then begin
+    let id = fresh_neg () in
+    (match Hashtbl.find_opt path_info key with Some i -> Hashtbl.replace path_info id i | None -> ());
+    Hashtbl.replace lit_ids id (key, !code_ran);
+    id
+  end
+  else key
+
+let is_lit_field id = Hashtbl.mem lit_ids id
+
+(* Narrowings without those of Literal fields (at the start of a loop: a call in one pass runs
+   before the next pass's reads). *)
+let drop_lit_fields narrowed = List.filter (fun (id, _) -> not (is_lit_field id)) narrowed
+
+(* Types whose comparisons and hashing run no code of the program's. *)
+let rec plain_ty = function
+  | TInt | TFloat | TBool | TStr | TNone | TLiteral _ | TEnum _ | TFixed _ -> true
+  | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t -> plain_ty t
+  | TDict (k, v) -> plain_ty k && plain_ty v
+  | TTuple ts | TUnion ts -> List.for_all plain_ty ts
+  | _ -> false
+
+(* Whether an expression's own operation (not its operands') may run code of the program's. *)
+let runs_code (x : expr) =
+  let obj (y : expr) = not (plain_ty y.ty) in
+  match x.e with
+  | Call (Builtin b, xs, _) -> b.info.level = Heap || List.exists obj xs
+  | Call _ | CallValue _ | Operator _ | Comp _ -> true
+  | Compare (_, a, b) | Index (a, b) -> obj a || obj b
+  | Chain (xs, _) -> List.exists obj xs
+  | Truth y -> obj y
+  | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> obj y) ps
+  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _
+  | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | Pack _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _
+  | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _
+  | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | IsNone _ | EnumMember _ -> false
+
+(* Whether a statement's own operation (not its expressions', not its blocks') may run code of
+   the program's. Each constructor is named. *)
+let stmt_own_code (s : stmt) =
+  match s.s with
+  | Raise _ -> true   (* making the exception may run its __init__; a handler runs next *)
+  | With _ -> true   (* __enter__ and __exit__ *)
+  | Yield _ | YieldFrom _ | Await _ -> true   (* the caller (or the awaited code) runs meanwhile *)
+  | SuperInit | BaseInit _ -> true   (* a base's __init__ (a host's, for SuperInit) *)
+  | ForIter _ -> true   (* resuming the generator each pass *)
+  | SetIndex (l, _, _) -> not (plain_ty l.ty)   (* a key's __hash__ and __eq__ *)
+  | AugIndex (l, _, _, x) -> not (plain_ty l.ty && plain_ty x.ty)   (* and the operator *)
+  | AugLocal (v, _, x) -> not (plain_ty v.vty && plain_ty x.ty)   (* v += h: a written __add__ (no Operator node) *)
+  | AugField (_, _, f, _, x) -> not (plain_ty f.fty && plain_ty x.ty)
+  | Assign _ | SetField _ -> false   (* storing runs nothing: no __setattr__, no descriptors *)
+  | Unpack _ -> false   (* of a tuple or a list: no iterator protocol of the program's *)
+  | ExprStmt _ | If _ | While _ | ForRange _ | ForList _ | Try _ -> false   (* their expressions and blocks are searched *)
+  | Return _ | Break | Continue | Pass -> false   (* jumps: what they reach is counted where it is (see frames) *)
+
+(* Whether a statement (or what it holds, its comprehensions' statements included) may run code
+   of the program's. *)
+let stmt_runs_code (s : stmt) =
+  exists_stmt (fun s -> stmt_own_code s || List.exists (exists_expr runs_code) (stmt_exprs s)) s
+
+(* -- paths: the count along every path, exits to their targets --
+   The count only goes up along a path; where paths meet it is the largest of them. An exit
+   (raise, return, break, continue, and any code that may raise) goes to its targets, which
+   keep the largest count that reached them: each enclosing try's handlers and finally (a
+   with's __exit__, which may swallow the exception, likewise), each enclosing loop's exit and
+   next pass. A handler starts from the largest of the try body's start, end and what reached
+   its handlers; a finally from all that reached it. *)
+type frame =
+  | FTry of { exc : int ref; fin : int ref }   (* the handlers (and what follows a with); the finally *)
+  | FLoop of { brk : int ref; cont : int ref }   (* after the loop; the next pass *)
+
+let frames : frame list ref = ref []
+
+let reach (r : int ref) = if !code_ran > !r then r := !code_ran
+
+(* code that may run: and so may raise, to every enclosing try *)
+let bump () =
+  incr code_ran;
+  List.iter (function FTry t -> reach t.exc; reach t.fin | FLoop _ -> ()) !frames
+
+let exit_raise () = List.iter (function FTry t -> reach t.exc; reach t.fin | FLoop _ -> ()) !frames
+
+let exit_return () = List.iter (function FTry t -> reach t.fin | FLoop _ -> ()) !frames
+
+(* break / continue: the finally clauses up to the innermost loop, then that loop's target *)
+let exit_loop brk =
+  let rec go = function
+    | FTry t :: rest -> reach t.fin; go rest
+    | FLoop l :: _ -> reach (if brk then l.brk else l.cont)
+    | [] -> () in
+  go !frames
+
+(* [f ()] inside frame [fr] *)
+let within fr f =
+  let saved = !frames in
+  frames := fr :: saved;
+  Fun.protect ~finally:(fun () -> frames := saved) f
+
+let join ns = code_ran := List.fold_left max !code_ran ns
+
+(* Count a unit's code (see above). *)
+let count_expr (x : expr) = if exists_expr runs_code x then bump ()
+
+let count_stmts (ss : stmt list) = if List.exists stmt_runs_code ss then bump ()
+
+(* -- within a unit, from its source -- *)
+
+(* a local's type, without recording a closure's capture as lookup_local does *)
+let rec peek_local fs name =
+  match List.assoc_opt name fs.scoped with
+  | Some v -> Some v
+  | None -> (
+    match Hashtbl.find_opt fs.vars name with
+    | Some v -> Some v
+    | None when Hashtbl.mem fs.local_names name -> None
+    | None -> match fs.outer with Some o -> peek_local o name | None -> None)
+
+(* Whether a name is a local (or self), not a module's constant, class, function or builtin. *)
+let rec is_local fs n =
+  n = "self" || Hashtbl.mem fs.vars n || Hashtbl.mem fs.local_names n || List.mem_assoc n fs.scoped
+  || (match fs.outer with Some o -> is_local o n | None -> false)
+
+(* The type of a name or a field path from one, where it is known: a local's, a field's, a
+   module constant's, an Enum member's (Color.RED), a standard module's constant (math.pi). *)
+let rec path_ty fs (e : A.expr) =
+  match e.desc with
+  | A.Name "self" -> Option.map (fun c -> TClass c) fs.self_cls
+  | A.Name n when is_local fs n -> Option.map (fun (v : var) -> v.vty) (peek_local fs n)
+  | A.Name n -> (match Hashtbl.find_opt fs.menv.globals n with Some (GConst k) -> Some k.kty | _ -> None)
+  | A.Attribute ({ desc = A.Name n; _ }, _) when not (is_local fs n) -> (
+    match Hashtbl.find_opt fs.menv.globals n with
+    | Some (GEnum en) -> Some (TEnum en)
+    | Some (GModule _) -> Some TFloat
+    | _ -> None)
+  | A.Attribute (b, f) -> (
+    match path_ty fs b with
+    | Some (TClass c) -> Option.map (fun (fl : field) -> fl.fty) (find_field c f)
+    | _ -> None)
+  | _ -> None
+
+(* A call of a builtin (a name neither local nor the module's): print(), len(), str() ... *)
+let builtin_call fs (e : A.expr) =
+  match e.desc with
+  | A.Call ({ desc = A.Name n; _ }, _, _) -> not (is_local fs n) && not (Hashtbl.mem fs.menv.globals n)
+  | _ -> false
+
+let call_args (e : A.expr) =
+  match e.desc with A.Call (_, args, kws) -> args @ List.map (fun (k : A.keyword) -> k.value) kws | _ -> []
+
+(* Whether an expression's value is of a type whose operations run no code of the program's
+   (an int, a str, a Literal, an Enum member, a list of them ...; what a builtin makes of such
+   values), as far as the source tells. *)
+let rec plain_value fs (e : A.expr) =
+  match e.desc with
+  | A.Call _ when builtin_call fs e -> List.for_all (plain_value fs) (call_args e)
+  | A.Constant _ | A.Compare _ | A.JoinedStr _ -> true   (* a comparison gives a bool *)
+  | A.Name _ | A.Attribute _ -> (match path_ty fs e with Some t -> plain_ty t | None -> false)
+  | A.BinOp (a, _, b) -> plain_value fs a && plain_value fs b
+  | A.UnaryOp (_, a) -> plain_value fs a
+  | A.BoolOp (_, xs) | A.Tuple xs | A.List xs -> List.for_all (plain_value fs) xs
+  | A.IfExp (_, b, c) -> plain_value fs b && plain_value fs c
+  | A.Subscript (v, i) -> plain_value fs v && plain_value fs i
+  | _ -> false
+
+(* Whether an expression's own operation may run code of the program's (each constructor
+   named, so a new one must be decided here). A builtin given only plain values runs none
+   (print("text"), len(xs) of a list of ints); one given an object may (its __str__, __len__,
+   __hash__ ...), and so may one given a function (sorted(xs, key=f)). *)
+let ast_runs_code fs (e : A.expr) =
+  let plain = plain_value fs in
+  match e.desc with
+  | A.Call _ when builtin_call fs e -> not (List.for_all plain (call_args e))
+  | A.Call _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Yield _ | A.YieldFrom _ | A.Await _
+  | A.Lambda _ -> true   (* a lambda's body runs later, when anything may have run *)
+  | A.BinOp (a, _, b) -> not (plain a && plain b)
+  | A.UnaryOp (_, a) -> not (plain a)
+  | A.Compare (a, _, cs) -> not (List.for_all plain (a :: cs))
+  | A.BoolOp (_, xs) -> not (List.for_all plain xs)   (* the truth of each operand *)
+  | A.IfExp (c, _, _) -> not (plain c)
+  | A.Subscript (v, i) -> not (plain v && plain i)
+  | A.Dict (ks, _) -> not (List.for_all (function Some k -> plain k | None -> false) ks)   (* hashing the keys *)
+  | A.Set xs -> not (List.for_all plain xs)
+  | A.FormattedValue (v, _, _) -> not (plain v)
+  | A.NamedExpr _ | A.JoinedStr _ | A.Constant _ | A.Attribute _ | A.Starred _ | A.Name _ | A.List _ | A.Tuple _
+  | A.Slice _ -> false
+
+(* Whether an operation the read is an operand of runs its own code only after all its operands
+   are evaluated: a call of a function or a method (not a builtin's: print() of an object may
+   format it before a later argument is read), an operator, an index, one comparison, a
+   display, a formatted value. Not a chained comparison, `and`/`or`, a conditional expression,
+   a lambda or a comprehension, whose code may run before the read. *)
+let runs_after_operands fs (e : A.expr) =
+  match e.desc with
+  | A.BinOp _ | A.UnaryOp _ | A.Subscript _ | A.Dict _ | A.Set _ | A.FormattedValue _ | A.NamedExpr _ -> true
+  | A.Compare (_, [ _ ], _) -> true
+  | A.Call _ -> not (builtin_call fs e)
+  | _ -> false
+
+(* Whether nothing in the current unit may run code before the read at [loc] (a field read:
+   its attribute expression's place). False where the read is not in the unit. *)
+let unit_allows fs (loc : A.loc) =
+  let is_read (e : A.expr) = e.loc = loc && (match e.desc with A.Attribute _ -> true | _ -> false) in
+  let rec has (e : A.expr) = is_read e || List.exists has (W.children e) in
+  let found = ref false in
+  let rec ok (e : A.expr) =
+    if is_read e then (found := true; true)
+    else
+      let around = List.exists has (W.children e) in
+      (not (ast_runs_code fs e)
+       || (around && runs_after_operands fs e)
+       (* a builtin around the read, given plain values otherwise: print(label(t.mode)) *)
+       || (around && builtin_call fs e && List.for_all (fun a -> has a || plain_value fs a) (call_args e)))
+      && List.for_all ok (W.children e) in
+  List.for_all ok !current_unit && !found
 
 (* The place of member [t] among a union's members [ts]. *)
 let member_index ts t =
@@ -67,8 +343,17 @@ let local_expr fs (v : var) loc =
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked
    again, a union one's member checked again: a call since the test may have changed it). *)
 let narrowed_field fs (x : expr) =
-  match narrow_key x with
-  | Some id when id < 0 -> (
+  let lit_narrowed id =
+    (* the latest Literal narrowing of the path, while nothing may have changed it since *)
+    match List.find_opt (fun (n, _) -> match Hashtbl.find_opt lit_ids n with Some (k, _) -> k = id | None -> false) fs.narrowed with
+    | Some (n, t) when snd (Hashtbl.find lit_ids n) = !code_ran && unit_allows fs x.loc -> Some t
+    | _ -> None in
+  let x =
+    match narrow_key x with
+    | Some id when id < 0 -> (
+    match (x.ty, lit_narrowed id) with
+    | (TLiteral _ | TEnum _), Some t -> { x with ty = t }
+    | _ ->
     match (List.assoc_opt id fs.narrowed, x.ty) with
     | Some (TClass d), (TClass b | TOptional (TClass b)) when d != b && not d.value ->
       (* narrowed to a subclass by isinstance() or `type(x) is C`: checked again where it is read *)
@@ -79,17 +364,23 @@ let narrowed_field fs (x : expr) =
       mk (UnionGet (x, member_index ts t)) t x.loc
     | Some t, TAny when t <> TAny -> any_get x t   (* checked again: a call may have changed the field *)
     | _ -> x)
-  | _ -> x
+    | _ -> x in
+  x
 
 (* `x == v` of a local x of a Literal type, or of an Enum (whose members are its Literal
    values, as mypy reads it), and a constant v: x's id, its type, the values it may hold and v. *)
 let lit_test (a : expr) (b : expr) =
   let side (x : expr) (k : expr) =
     let inner = match x.e with Widen y -> y | _ -> x in
-    match (inner.e, inner.ty, Types.lit_of_expr k) with
-    | Local v, TLiteral (base, ls), Some (t, l) when equal_ty t base -> Some (v.vid, base, ls, l)
-    | Local v, (TEnum en as base), Some (_, (LEnum _ as l)) when not (is_flag en) ->
-      Some (v.vid, base, List.init (List.length en.members) (fun i -> LEnum i), l)
+    (* a local's id; a field's path key, and the count when it was read (lit_key) *)
+    let key = match inner.e with
+      | Local v -> Some (v.vid, false)
+      | Field _ -> Option.map (fun id -> (id, true)) (narrow_key inner)
+      | _ -> None in
+    match (key, inner.ty, Types.lit_of_expr k) with
+    | Some (id, ep), TLiteral (base, ls), Some (t, l) when equal_ty t base -> Some ((id, ep), base, ls, l)
+    | Some (id, ep), (TEnum en as base), Some (_, (LEnum _ as l)) when not (is_flag en) ->
+      Some ((id, ep), base, List.init (List.length en.members) (fun i -> LEnum i), l)
     | _ -> None in
   match side a b with Some r -> Some r | None -> side b a
 
@@ -99,10 +390,11 @@ let lit_group op (xs : expr list) =
   let tests = List.map (fun (x : expr) ->
       match x.e with Compare (o, a, b) when o = op -> lit_test a b | _ -> None) xs in
   match tests with
-  | Some (id, base, ps, _) :: _ when List.for_all (function Some (id', _, _, _) -> id' = id | None -> false) tests ->
+  | Some (id, base, ps, _) :: _ when List.for_all (function Some (id', _, _, _) -> fst id' = fst id | None -> false) tests ->
     let vs = List.filter_map (Option.map (fun (_, _, _, l) -> l)) tests in
     let inn = List.filter (fun p -> List.mem p vs) ps and out = List.filter (fun p -> not (List.mem p vs)) ps in
-    Some ([ (id, TLiteral (base, inn)) ], [ (id, TLiteral (base, out)) ])
+    let key, f = id in
+    Some ([ (lit_key key f, TLiteral (base, inn)) ], [ (lit_key key f, TLiteral (base, out)) ])
   | _ -> None
 
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
@@ -156,8 +448,9 @@ let rec narrowings fs (c : expr) =
     if op = Syntax.Ast.Eq then ([ (id, TClass d) ], []) else ([], [ (id, TClass d) ])
   | Compare ((A.Eq | A.NotEq) as op, a, b) when lit_test a b <> None ->
     (* a Literal's (an Enum's) value compared with one of them *)
-    let id, base, ps, l = Option.get (lit_test a b) in
-    let yes = [ (id, TLiteral (base, List.filter (( = ) l) ps)) ] and no = [ (id, TLiteral (base, List.filter (( <> ) l) ps)) ] in
+    let (key, f), base, ps, l = Option.get (lit_test a b) in
+    let yes = [ (lit_key key f, TLiteral (base, List.filter (( = ) l) ps)) ]
+    and no = [ (lit_key key f, TLiteral (base, List.filter (( <> ) l) ps)) ] in
     if op = A.Eq then (yes, no) else (no, yes)
   | Or xs when lit_group A.Eq xs <> None -> Option.get (lit_group A.Eq xs)
   | And xs when lit_group A.NotEq xs <> None ->
@@ -184,7 +477,15 @@ and type_test (a : expr) (b : expr) =
 
 and in_turn fs side xs =
   let saved = fs.narrowed in
-  let all = List.fold_left (fun acc x -> fs.narrowed <- acc @ saved; side (narrowings fs x) @ acc) [] xs in
+  let rec go acc = function
+    | [] -> acc
+    | x :: later ->
+      fs.narrowed <- acc @ saved;
+      let n = side (narrowings fs x) in
+      (* a Literal field's narrowing does not hold past a later operand that may run code *)
+      let n = if List.exists (exists_expr runs_code) later then drop_lit_fields n else n in
+      go (n @ acc) later in
+  let all = go [] xs in
   fs.narrowed <- saved;
   all
 
