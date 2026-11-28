@@ -206,6 +206,32 @@ let up_to_date obj key =
 
 let mark_built obj key = Toolchain.write_file (obj ^ ".key") key
 
+(* The headers a unit read (the compiler's dependency file, beside the object), kept as
+   "DIGEST PATH" lines in <object>.deps: an object is also rebuilt when one of them changed
+   (a header in a subdirectory of an include directory is in no directory listing). *)
+let deps_file obj = obj ^ ".deps"
+
+(* [obj]'s directory is the build directory: what it holds (the modules' BMIs, the generated
+   headers of the header form) is keyed by the summaries, not here. *)
+let write_deps t obj =
+  let norm p =
+    let p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p in
+    String.lowercase_ascii (String.map (fun c -> if c = Char.chr 92 then '/' else c) p) in
+  let build_dir = norm (Filename.dirname obj) ^ "/" in
+  let files = List.sort_uniq compare
+      (List.filter (fun f -> not (String.starts_with ~prefix:build_dir (norm f)))
+         (Toolchain.read_deps t (obj ^ ".d"))) in
+  Toolchain.write_file (deps_file obj) (String.concat "\n" (List.map (fun f -> file_digest f ^ " " ^ f) files))
+
+let dep_files obj =
+  if not (Sys.file_exists (deps_file obj)) then []
+  else
+    List.filter_map (fun l ->
+        if String.length l > 33 then Some (String.sub l 33 (String.length l - 33), String.sub l 0 32) else None)
+      (String.split_on_char '\n' (Syntax.Parse.read_file (deps_file obj)))
+
+let deps_current obj = Sys.file_exists (deps_file obj) && List.for_all (fun (f, d) -> file_digest f = d) (dep_files obj)
+
 (* What a build of the program read: its modules' files, the project's files and the
    listings of the directories modules are found in (a new file there may shadow one), with
    the build's options. A build whose inputs are all as the last one recorded them skips the
@@ -255,6 +281,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;
+               "include_dirs " ^ String.concat " " project.include_dirs;
+               "defines " ^ String.concat " " project.defines;
+               "libraries " ^ String.concat " " project.libraries;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
@@ -269,28 +298,33 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
     let runtime_objs = build_runtime ~modules t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
-    let extra_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
+    let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
                                                      Option.map Filename.dirname sp.trace_output) project.stubs) in
+    (* the project's include directories are not listed here: the headers a unit read are tracked
+       one by one (<object>.deps) *)
+    let extra_includes = host_includes @ List.filter (fun d -> not (List.mem d host_includes)) project.include_dirs in
     (* the header form: the generated headers too (keyed by the summaries, not as host C++) *)
-    let host_includes = extra_includes in
     let extra_includes = if modules then extra_includes else dir :: extra_includes in
     (* the collector's headers, which the runtime's include *)
     let extra_includes = extra_includes @ [ gc_root runtime ] in
     let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in
+    let all_objs = ref [] in
     let compile ~key ?interface src obj =
-      if not (up_to_date obj key) then begin
+      all_objs := obj :: !all_objs;
+      if not (up_to_date obj key && deps_current obj) then begin
         if explain then print_endline ("compile " ^ Filename.basename src);
-        Toolchain.compile t ~include_dir ~extra_includes ~bmi:dir ?interface ~modules src obj;
+        Toolchain.compile t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?interface ~modules src obj;
+        write_deps t obj;
         mark_built obj key;
         compiled := true
       end;
       obj in
     (* what every object depends on: the toolchain, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 4) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
+    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 6) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
@@ -326,10 +360,11 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
       | None, None -> failwith "no main"
     in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ runtime_objs in
-    let link_key = Summary.digest (String.concat "\n" (List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs)) in
+    let link_key = Summary.digest (String.concat "\n" (List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
+                                                         @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
     if !compiled || not (up_to_date exe link_key) then begin
       if explain then print_endline ("link " ^ Filename.basename exe);
-      Toolchain.link t objs exe;
+      Toolchain.link t ~libraries:project.libraries objs exe;
       mark_built exe link_key
     end;
     (* what this build read, for the next one *)
@@ -338,6 +373,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
         (module_files @ Option.to_list project.pfile @ project.sources @ traces @ Option.to_list project.main
          @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs
          (* the record of written hints: which of them are inferred again *)
+         @ List.filter Sys.file_exists project.libraries
+         @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
     Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);

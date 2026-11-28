@@ -203,39 +203,106 @@ let extra_clang_flags () =
 (* [modules]: false in the header form (snakehead build --no-modules), which reads no BMI and
    defines SNAKEHEAD_NO_MODULES, so that a hand-written main can include the generated headers
    instead of importing the modules. *)
-let compile t ~include_dir ?(extra_includes = []) ~bmi ?(interface = false) ?(modules = true) src obj =
+let compile t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(interface = false) ?(modules = true) src obj =
   let clang_modules () =
     if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
     else ("-fprebuilt-module-path=" ^ bmi)
          :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
+  (* the headers the unit read, written beside the object: clang's, gcc's and em++'s make rules
+     (without the system headers), MSVC's JSON *)
+  let dep_args = match (deps, t.kind) with
+    | None, _ -> []
+    | Some f, (Clang _ | Gcc _ | Emscripten _) -> [ "-MMD"; "-MF"; f ]
+    | Some f, Msvc _ -> [ "/sourceDependencies"; f ] in
   match t.kind with
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the fault report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
-    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
-                 @ [ "-c"; src; "-o"; obj ])
+    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+                 @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
-    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
-                 @ [ "-c"; src; "-o"; obj ])
+    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+                 @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
-    run_exn exe (clang_flags @ emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes)
-                 @ [ "-c"; src; "-o"; obj ])
+    run_exn exe (clang_flags @ emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+                 @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     run_exn ~env ~quiet:true cl (msvc_flags @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
-                                 @ [ "/c"; src; "/Fo" ^ obj ])
+                                 @ List.map (fun d -> "/D" ^ d) defines
+                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ])
 
-let link t objs exe =
+(* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
+   lists them, those under its INCLUDE are left out). *)
+let read_deps t path =
+  if not (Sys.file_exists path) then []
+  else
+    let text = Syntax.Parse.read_file path in
+    let bs = Char.chr 92 in
+    let norm p = String.lowercase_ascii (String.map (fun c -> if c = bs then '/' else c) p) in
+    match t.kind with
+    | Msvc { env; _ } ->
+      let sys_dirs = Array.fold_left (fun acc l ->
+          match String.index_opt l '=' with
+          | Some k when String.uppercase_ascii (String.sub l 0 k) = "INCLUDE" ->
+            List.filter (fun d -> d <> "") (String.split_on_char ';' (String.sub l (k + 1) (String.length l - k - 1)))
+          | _ -> acc) [] env in
+      let sys_dirs = List.map (fun d -> let d = norm d in if String.ends_with ~suffix:"/" d then d else d ^ "/") sys_dirs in
+      (* the strings of "Includes": [ ... ], with JSON's escapes *)
+      (match Str.search_forward (Str.regexp "\"Includes\"") text 0 with
+       | exception Not_found -> []
+       | start ->
+         let n = String.length text in
+         let i = ref (String.index_from text start '[' + 1) in
+         let out = ref [] in
+         while !i < n && text.[!i] <> ']' do
+           if text.[!i] = '"' then begin
+             let b = Buffer.create 64 in
+             incr i;
+             while !i < n && text.[!i] <> '"' do
+               if text.[!i] = bs && !i + 1 < n then incr i;
+               Buffer.add_char b text.[!i];
+               incr i
+             done;
+             out := Buffer.contents b :: !out
+           end;
+           incr i
+         done;
+         List.filter (fun f -> not (List.exists (fun d -> String.starts_with ~prefix:d (norm f)) sys_dirs)) (List.rev !out))
+    | Clang _ | Gcc _ | Emscripten _ ->
+      (* "obj.o: a.cpp b.hpp <backslash><newline> c.hpp": the target dropped, the words split on
+         white space, a space escaped by a backslash kept, a line continuation a space *)
+      let after = match Str.search_forward (Str.regexp ": ") text 0 with
+        | k -> String.sub text (k + 2) (String.length text - k - 2)
+        | exception Not_found -> "" in
+      let toks = ref [] and b = Buffer.create 64 in
+      let flush () = if Buffer.length b > 0 then (toks := Buffer.contents b :: !toks; Buffer.clear b) in
+      let n = String.length after in
+      let i = ref 0 in
+      while !i < n do
+        let c = after.[!i] in
+        if c = bs && !i + 1 < n && after.[!i + 1] = ' ' then (Buffer.add_char b ' '; incr i)
+        else if c = bs && !i + 1 < n && (after.[!i + 1] = '\n' || after.[!i + 1] = '\r') then flush ()
+        else if c = ' ' || c = '\n' || c = '\r' || c = '\t' then flush ()
+        else Buffer.add_char b c;
+        incr i
+      done;
+      flush ();
+      List.rev !toks
+
+(* [libraries]: the project's (snakehead.build libraries=), after the objects: files, or names for the
+   linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
+let link t ?(libraries = []) objs exe =
   match t.kind with
-  | Clang c | Gcc c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
-  | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ [ "-o"; exe ])
+  | Clang c | Gcc c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ libraries @ [ "-o"; exe ])
+  | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
-    run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))
+    run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))

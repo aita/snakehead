@@ -130,9 +130,13 @@ type t = {
   paths : string list;
       (** more directories to find the program's modules in, after its own; the standard modules' last (Stdmods) *)
   modules : bool;  (** C++20 modules (the default), or headers and sources: build(modules=False) *)
+  include_dirs : string list;  (** more directories the program's C++ is compiled with: -I (/I) *)
+  defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
+  libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
 }
 
-let empty = { pfile = None; entry = None; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true }
+let empty = { pfile = None; entry = None; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
+          include_dirs = []; defines = []; libraries = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -150,6 +154,20 @@ let read path : t =
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
+            | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
+            | "defines" ->
+              let ds = strs loc "defines" v in
+              List.iter (fun d ->
+                  let name = match String.index_opt d '=' with Some k -> String.sub d 0 k | None -> d in
+                  let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9')
+                              && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) name in
+                  if not ident then error loc "defines= takes NAME or NAME=VALUE, not %S" d) ds;
+              p := { !p with defines = ds }
+            | "libraries" ->
+              (* an entry with a directory part is a file of the project's; any other (m, ws2_32.lib)
+                 is a name for the linker, passed as written *)
+              let is_path l = String.contains l '/' || String.contains l (Char.chr 92) in
+              p := { !p with libraries = List.map (fun l -> if is_path l then resolve dir l else l) (strs loc "libraries" v) }
             | _ -> error loc "unknown build argument %s" k) kws;
         if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both"
       | "sources" ->
