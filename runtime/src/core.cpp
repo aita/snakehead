@@ -21,6 +21,7 @@
 #include <emscripten.h>
 #elif defined(__linux__)
 #include <dlfcn.h>
+#include <execinfo.h>
 #include <unistd.h>
 #endif
 #if defined(_WIN32)
@@ -247,6 +248,10 @@ namespace {
 std::string wasm_file;   // the generated function's name
 unsigned long wasm_line = 0;   // unused: no line without a symboliser
 std::string wasm_offset;
+// Set by unset_fault_in_caller: the fault's location lists the offset of every frame outside the
+// runtime, innermost first ("0x1,0x2,..."), for the driver to pass the methods CPython generates
+// (Driver.Wasm, the source map's `g` records), as the native walk does.
+bool wasm_all_frames = false;
 
 void wasm_location()
 {
@@ -274,18 +279,25 @@ void wasm_location()
         if (runtime_frame || function.find("emscripten") != std::string::npos ||
             function.find("$") == 0)
             continue;   // the runtime's own frames
-        wasm_file = function;
+        if (wasm_file.empty())
+            wasm_file = function;
         const auto off = text.find(":0x", wasm);
-        if (off != std::string::npos)
-            wasm_offset = text.substr(off + 1, text.find(')', off) - off - 1);
-        return;
+        if (off != std::string::npos) {
+            if (!wasm_offset.empty())
+                wasm_offset += ",";
+            wasm_offset += text.substr(off + 1, text.find(')', off) - off - 1);
+        }
+        if (!wasm_all_frames)
+            return;
     }
 }
 #endif
 
 // The generated C++ line of the fault being unwound, from debug information:
-// false without it.
-bool cpp_line(void* address, std::string& file, unsigned long& line_number)
+// false without it. With [accept], the innermost inline frame outside the runtime's headers that
+// it accepts (none: false).
+bool cpp_line(void* address, std::string& file, unsigned long& line_number,
+              bool (*accept)(const std::string&, unsigned long) = nullptr)
 {
 #if defined(_WIN32)
     static bool ready = false;
@@ -313,6 +325,8 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number)
             if (std::strstr(line.FileName, "include\\snakehead\\") != nullptr ||
                 std::strstr(line.FileName, "include/snakehead/") != nullptr)
                 continue;
+            if (accept != nullptr && !accept(line.FileName, line.LineNumber))
+                continue;
             file = line.FileName;
             line_number = line.LineNumber;
             return true;
@@ -321,7 +335,8 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number)
     IMAGEHLP_LINE64 line{};
     line.SizeOfStruct = sizeof line;
     DWORD displacement = 0;
-    if (SymGetLineFromAddr64(process, pc, &displacement, &line)) {
+    if (SymGetLineFromAddr64(process, pc, &displacement, &line) &&
+        (accept == nullptr || accept(line.FileName, line.LineNumber))) {
         file = line.FileName;
         line_number = line.LineNumber;
         return true;
@@ -364,12 +379,12 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number)
             colon = before;   // skip the column
         file = text.substr(0, colon);
         line_number = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
-        found = line_number != 0;
+        found = line_number != 0 && (accept == nullptr || accept(file, line_number));
     }
     pclose(pipe);
     return found;
 #else
-    (void)file, (void)line_number;
+    (void)file, (void)line_number, (void)accept;
 #endif
     return false;
 }
@@ -380,6 +395,7 @@ struct MapRecord {
     unsigned long cpp_line;
     unsigned long py_line;
     std::string text;
+    bool generated = false;   // a `g` record: a method CPython generates, no line of the program
 };
 
 struct MapFile {
@@ -437,6 +453,12 @@ const std::vector<MapFile>& source_map()
             const unsigned long cpp = std::strtoul(line.c_str(), &rest, 10);
             const unsigned long py = std::strtoul(rest, &rest, 10);
             files.back().records.push_back({cpp, py, std::string(*rest == ' ' ? rest + 1 : rest)});
+        } else if (!files.empty() && line.rfind("g ", 0) == 0) {
+            // reads as the record before it (the class's line), marked generated
+            MapRecord r = files.back().records.empty() ? MapRecord{0, 0, ""} : files.back().records.back();
+            r.cpp_line = std::strtoul(line.c_str() + 2, nullptr, 10);
+            r.generated = true;
+            files.back().records.push_back(r);
         }
     }
     std::fclose(f);
@@ -449,6 +471,27 @@ const char* base_name(const std::string& path)
     return path.c_str() + (slash == std::string::npos ? 0 : slash + 1);
 }
 
+// Whether a C++ line is the program's own: in a generated file the source map covers, and not in
+// a method CPython generates (a `g` record: a dataclass's __repr__ or __eq__, object's __str__).
+bool program_line(const std::string& file, unsigned long line)
+{
+    const char* name = base_name(file);
+    for (const MapFile& m : source_map()) {
+        if (m.cpp_name != name)
+            continue;
+        const MapRecord* best = nullptr;
+        for (const MapRecord& r : m.records)
+            if (r.cpp_line <= line)
+                best = &r;
+        return best != nullptr && !best->generated;
+    }
+    return false;
+}
+
+// The address unset_fault_in_caller reports at: its frames' lines are read past the methods
+// CPython generates too (program_line), as the walk that found it read them.
+void* past_generated_at = nullptr;
+
 }  // namespace
 
 // The traceback's frame for a return address in the generated code: the Python line (and
@@ -458,7 +501,8 @@ std::string location_lines(void* address)
     char out[1024];
     std::string file;
     unsigned long line = 0;
-    if (!cpp_line(address, file, line)) {
+    if (!(address != nullptr && address == past_generated_at && cpp_line(address, file, line, program_line)) &&
+        !cpp_line(address, file, line)) {
         std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
         return out;
     }
@@ -627,6 +671,7 @@ namespace {
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
     wasm_location();
+    wasm_all_frames = false;
 #endif
     unwind();
 }
@@ -710,6 +755,58 @@ void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* a
         staged_text.assign(message);
     }
     fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+// The return address where the program's own code called the generated method calling
+// unset_fault_in_caller: the first frame out from it, inline frames included, that is the
+// program's line (program_line), passing the runtime's templates (to_text for repr()) and the
+// other generated methods between (object's __str__ for print(x), a dataclass's __repr__ of a
+// field). Where the stack cannot be walked, or no frame qualifies, the generated method itself
+// (fallback): its class's line.
+namespace {
+#if defined(_MSC_VER) && !defined(__clang__)
+__declspec(noinline)
+#else
+[[gnu::noinline]]
+#endif
+void* caller_of_caller(void* fallback)
+{
+    // [0] here, [1] unset_fault_in_caller, [2] the generated method (with what it is inlined
+    // into), [3] ...
+    void* frames[16] = {};
+#if defined(_WIN32)
+    const int n = CaptureStackBackTrace(0, 16, frames, nullptr);
+#elif defined(__linux__) && !defined(__EMSCRIPTEN__)
+    const int n = backtrace(frames, 16);
+#else
+    const int n = 0;
+#endif
+    for (int i = 2; i < n; ++i) {
+        std::string file;
+        unsigned long line = 0;
+        if (cpp_line(frames[i], file, line, program_line))
+            return frames[i];
+    }
+    return fallback;
+}
+}  // namespace
+
+void detail::unset_fault_in_caller(const Object* o, const char* attr)
+{
+#if defined(__EMSCRIPTEN__)
+    wasm_all_frames = true;   // cleared once fault_at has taken the location
+#endif
+    void* at = caller_of_caller(SNAKEHEAD_RETURN_ADDRESS());
+    past_generated_at = at;
+    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
+        std::string message = "'";
+        message += type_name(o);
+        message += "' object has no attribute '";
+        message += attr;
+        message += "'";
+        staged_text.assign(message);
+    }
+    fault_at(FaultKind::AttributeError, staged_text.c_str(), at, true);
 }
 
 void fault_slice_size(std::int64_t given, std::int64_t positions)

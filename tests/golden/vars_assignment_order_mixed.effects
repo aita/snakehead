@@ -1,0 +1,9 @@
+Root.__init__: realtime
+Root.ping: realtime
+Mid.__init__: realtime
+Leaf.__init__: realtime
+Leaf.ping: realtime
+retag: realtime
+names: may fault; not realtime: line 45 allocates a list
+Skips.__init__: realtime
+main: may fault; not realtime: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)

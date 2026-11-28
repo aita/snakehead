@@ -25,7 +25,7 @@ namespace zoo {
 struct Circle : ::geometry::shapes::Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double radius;
+    double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
     void init_(const ::geometry::vec::Vec& at, double radius)

@@ -872,9 +872,9 @@ let rec field_owner c name =
   if List.exists (fun f -> f.fname = name) g.fields then Some g
   else match g.base with Some b when not b.cbuiltin && b.chost = None -> field_owner b name | _ -> None
 
-(* A field whose reads are checked: it may be read before it is set (cls.maybe_unset). The class
-   that declares it and the field's bit in that class's fields_set_. *)
-let checked_field c name =
+(* A field with a set bit (cls.maybe_unset): the class that declares it and the field's bit in
+   that class's fields_set_. A write sets the bit; whether a read tests it is checked_field. *)
+let bit_field c name =
   match field_owner c name with
   | Some g when List.mem name g.maybe_unset ->
     let rec index i = function
@@ -882,6 +882,57 @@ let checked_field c name =
       | n :: rest -> if n = name then Some (g, i) else index (i + 1) rest in
     index 0 g.maybe_unset
   | _ -> None
+
+(* What class [k] itself says about the class attribute a read of field [name] finds on an
+   object of [k] or of a class below it that has not set the field (review, round 2; as
+   CPython 3.14's attribute lookup, probed in tests/cases/super_init_skipped_class_default*.py):
+   - a slots=True dataclass that lists the field: no class attribute (its slot descriptor takes
+     the name, and an empty slot raises AttributeError);
+   - a dataclass that declares the field in its own body with a constant default (init=False
+     with default= too): that default;
+   - anything else (a redeclaration without a default or with a default_factory, an inherited
+     field, a plain class): nothing of its own; the class above decides. *)
+let default_decision (k : cls) name =
+  let g = generic_of k in
+  match List.find_opt (fun f -> f.fname = name && not f.fopts.finitvar) g.dfields with
+  | Some _ when g.dataclass && g.dslots -> `Nothing
+  | Some f when g.dataclass ->
+    let inherited = match g.base with
+      | Some b -> List.exists (fun h -> h == f) (generic_of b).dfields
+      | None -> false in
+    if (not inherited) && f.fdefault <> None && f.fopts.ffactory = None then `Value f else `Pass
+  | _ -> `Pass
+
+(* The class attribute a read of field [name] finds on an object whose class is [k], searching
+   [k] and then its bases: the field record holding the default, or none. *)
+let rec class_default_of (k : cls) name =
+  match default_decision k name with
+  | `Value f -> Some f
+  | `Nothing -> None
+  | `Pass -> (
+    match (generic_of k).base with
+    | Some b when not b.cbuiltin && b.chost = None -> class_default_of b name
+    | _ -> None)
+
+(* The fields with a set bit that some class of the program gives a class default
+   (Unset.classes): the class that declares the field and its name. Each object records, beside
+   the field's set bit, whether its own class gives one (its "default" bit, set by the class's
+   C++ constructor, which also stores the default in the member): a read tests both bits. *)
+let defaultable : (cls * string) list ref = ref []
+
+let is_defaultable (g : cls) name = List.exists (fun ((h : cls), n) -> h == generic_of g && n = name) !defaultable
+
+(* A field whose reads are checked: every field with a set bit (a read tests its set bit, and
+   its default bit where it is defaultable). The class that declares it and its bit. *)
+let checked_field c name = bit_field c name
+
+(* The u64 words of [c]'s fields_set_: one bit for each field of its maybe_unset, one word up
+   to 64 of them, an array of them past that. *)
+let set_words (c : cls) = (List.length c.maybe_unset + 63) / 64
+
+(* The words of [c]'s default bits, after its set words in the same array (fields_set_): as many
+   as the set words where a field of [c] is defaultable, else none. *)
+let default_words (c : cls) = if List.exists (fun ((h : cls), _) -> h == generic_of c) !defaultable then set_words c else 0
 
 (* The Protocols whose attribute a bound class may leave unset (item 6):
    the Protocol and the attribute, read through a set bit (Unset.protocol_bindings). *)

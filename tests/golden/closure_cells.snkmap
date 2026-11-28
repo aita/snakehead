@@ -10,6 +10,7 @@ file closure_cells.cppm closure_cells.py
 57 85 self.clicks += 1
 58 86 return self.on_click()
 76 90 class Vec:
+g 82
 98 95 return lambda k: Vec(self.x * k, self.y * k)
 109 101 class Account:
 116 102 def __init__(self, owner: str) -> None:

@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file mixed.hpp mixed.py
 24 14 class Item:
+g 40
+g 46
 57 20 class Node:
 64 21 def __init__(self, value: int) -> None:
 66 22 self.value = value

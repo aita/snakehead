@@ -25,12 +25,17 @@ file generic_classes.cppm generic_classes.py
 98 41 def size(self) -> int:
 98 42 return len(self.items)
 116 46 class Pair[K, V]:
+g 133
+g 141
 163 53 class Unit:
+g 175
+g 178
 192 97 class Tagged[T]:
 217 105 class Tag:
 223 106 def __init__(self, s: str) -> None:
 225 107 self.s = s
 241 112 class Mark[T]:
+g 247
 250 115 def same(self, x: T) -> T:
 250 116 return x
 262 100 def __init__(self, v: T) -> None:

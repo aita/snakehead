@@ -43,8 +43,8 @@ export namespace fixed_u64 {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::uint64_t hits;
-    std::uint64_t misses;
+    std::uint64_t hits{};
+    std::uint64_t misses{};
 
     // (the __init__ @dataclass generates)
     void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0))

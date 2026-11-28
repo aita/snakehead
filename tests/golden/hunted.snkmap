@@ -1,6 +1,7 @@
 snakehead-sourcemap 1
 file hunted.cppm hunted.py
 269 24 class Item:
+g 281
 295 100 class Perms:
 302 101 def __init__(self) -> None:
 304 102 self.p = Perm.R
@@ -22,6 +23,9 @@ file hunted.cppm hunted.py
 420 194 self.kids = []
 422 195 self.tags = {}
 441 227 class Twig:
+g 455
+g 458
+g 461
 480 242 def accumulate() -> Generator[int, int | None, None]:
 496 243 total = 0
 497 244 while True:

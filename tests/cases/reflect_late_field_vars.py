@@ -1,14 +1,10 @@
-# expect: TypeError: vars() of a 'Child', some of whose fields may not be set yet where reflection reads it
-# expect-line: 30
 """4.4: a field an instance may lack when reflection reads it. Base.__init__ calls
 announce() on self before Child's __init__ has assigned `late` (after super().__init__()), so
 the override runs (the object has its own class's type while a base's __init__ runs).
 hasattr() and getattr() of the field answer from the object's own bit (item 6): False
-here, as CPython says. vars() would need the order CPython's __dict__ has the set fields in,
-which the compiled class does not know for an object of a class with a late field (an override
-may set it before the base's fields): it faults, the same fault every run, whether or not the
-fields happen to be set. (An object of a class whose construction may skip a base's __init__
-lists its set fields instead: tests/cases/super_init_skipped_vars.py.)"""
+there, as CPython says. vars() lists the fields set on the object, in the order they were first
+assigned, there and once
+the object is made."""
 
 
 class Base:
@@ -33,7 +29,9 @@ class Child(Base):
 
 def main() -> None:
     Base()
-    Child()
+    c = Child()
+    for k, v in vars(c).items():
+        print(k)
 
 
 if __name__ == "__main__":

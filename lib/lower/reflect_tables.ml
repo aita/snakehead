@@ -79,6 +79,24 @@ let maybe_unset (c : cls) = List.filter (fun (f : field) -> List.mem f.fname (ge
 (* every object of [c] has each of its fields once made (Semantic.Unset.complete) *)
 let complete (c : cls) = Semantic.Unset.complete c
 
+(* A field's index in the record of first assignments of an object of [c] (Semantic.Unset): for
+   every field of a class that an order root is, or derives from, as the runtime reads it through
+   the object's own table. *)
+let order_index (c : cls) name =
+  let g = generic_of c in
+  if Semantic.Unset.order_root c <> None || List.exists (fun ((l : cls), _) -> List.memq g (Semantic.Unset.chain l)) !Semantic.Unset.order_caps
+  then Semantic.Unset.layout_index c name
+  else None
+
+(* The class whose fields_order_ an object of [c] holds its record in (the order root, as [c]'s
+   chain names it: an instance of a generic one), or none. *)
+let order_holder (c : cls) =
+  match Semantic.Unset.order_root c with
+  | None -> None
+  | Some l ->
+    let rec find (k : cls) = if generic_of k == l then Some k else match k.base with Some b -> find b | None -> None in
+    find c
+
 (* The class whose C++ struct holds field [f] of [c] (a redefined dataclass field stays its
    base's member). *)
 let rec owner_of (c : cls) name =
@@ -89,7 +107,8 @@ let rec owner_of (c : cls) name =
    Where that leaves some out, a construction that may skip a base's __init__ (item 6): its
    super().__init__() and its writes of a base's fields under an `if`, a loop or the like count
    too, where they first come, so a path that runs them has them in its order, a field no path
-   sets comes last, and vars() leaves out the ones an object has not set (vars_by_bits). *)
+   sets comes last, and vars() leaves out the ones an object has not set. An object that is not
+   complete lists its set fields in the order it records instead (Semantic.Unset.order_root). *)
 let rec vars_order ?(nested = false) (c : cls) : string list =
   let add acc n = if List.mem n acc then acc else acc @ [ n ] in
   let base_order acc = match c.base with Some b -> List.fold_left add acc (vars_order ~nested b) | None -> acc in
@@ -201,7 +220,9 @@ let tag_text ~value_name (v : tagv) =
 let depth (c : cls) = List.length (strict_ancestors c)
 
 type member = { mname_ : string; mkind : string; mflags : int; mtype : ty option; moffset : string; mtags : tagv list;
-                mmeta : (string * tagv) list; mvalue : string; mset : string option   (* a maybe_unset field: its set bit *) }
+                mmeta : (string * tagv) list; mvalue : string; mset : string option   (* a maybe_unset field: its set bit *);
+                morder : int option   (* a field of a class an order root derives from: its index in the record *);
+                mdef : int   (* a field some class gives a class default: how many words after its set bit its default bit is *) }
 
 (* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
    its InitVars), its ClassVars, its methods. *)
@@ -223,13 +244,16 @@ let members (c : cls) =
       lor (if List.memq f unset then mf_maybe_unset else 0) in
     let owner = Option.value (owner_of c f.fname) ~default:c in
     (* the field's bit in fields_set_, which a reflective write sets as a direct one does *)
-    let mset = match checked_field c f.fname with
+    let mset = match bit_field c f.fname with
       | Some (g, bit) ->
         let gn = cls_cpp g in
-        Some (Printf.sprintf "static_cast<std::uint32_t>(offsetof(%s, fields_set_) - snakehead::object_offset_of<%s>), %d" gn gn bit)
+        (* the word that holds it, past 64 fields an element of the array *)
+        Some (Printf.sprintf "static_cast<std::uint32_t>(offsetof(%s, fields_set_) - snakehead::object_offset_of<%s>%s), %d" gn gn
+                (if bit < 64 then "" else Printf.sprintf " + %d" (8 * (bit / 64))) (bit mod 64))
       | None -> None in
     { mname_ = mangle c f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
-      mvalue = "nullptr"; mset } in
+      mvalue = "nullptr"; mset; morder = order_index c f.fname;
+      mdef = (match bit_field c f.fname with Some (g, _) when is_defaultable g f.fname -> default_words g | _ -> 0) } in
   let own_fields =
     if c.dataclass then
       (* in the dataclass's order: new fields and redefinitions, then InitVars of its own *)
@@ -238,16 +262,16 @@ let members (c : cls) =
           if inherited then None
           else if f.fopts.finitvar then
             Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = 0; mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
-                   mvalue = "nullptr"; mset = None }
+                   mvalue = "nullptr"; mset = None; morder = None; mdef = 0 }
           else Some (field_member f)) c.dfields
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
       { mname_ = mangle c k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
-        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None }) c.classvars in
+        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0 }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
-      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None })
+      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0 })
       c.methods in
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
 
@@ -291,7 +315,12 @@ let class_decls (c : cls) : C.decl list =
       Printf.sprintf "{%d, snakehead::MemberKind::%s, %d, %s, %s, %d, %d, %d, %d, %s%s}" (intern m.mname_) m.mkind m.mflags
         (match m.mtype with Some _ -> Printf.sprintf "&%s[%d]" types (type_index m) | None -> "nullptr")
         m.moffset ft (List.length m.mtags) fm (List.length m.mmeta) m.mvalue
-        (match m.mset with Some b -> ", " ^ b | None -> "") in
+        (match (m.mset, m.morder, m.mdef) with
+         | None, None, 0 -> ""
+         | Some b, None, 0 -> ", " ^ b
+         | b, o, d ->
+           Printf.sprintf ", %s, %d%s" (Option.value b ~default:"0, -1") (Option.value o ~default:65535)
+             (if d > 0 then Printf.sprintf ", %d" d else "")) in
     let members_n, members_decl = arr "snakehead::Member" (p ^ "_members_") (List.map member_text ms_idx) in
     let sorted = List.sort (fun (_, a) (_, b) -> compare a.mname_ b.mname_) (List.mapi (fun i m -> (i, m)) ms) in
     let by_name_n, by_name_decl = arr "std::uint16_t" (p ^ "_by_name_") (List.map (fun (i, _) -> string_of_int i) sorted) in
@@ -312,6 +341,10 @@ let class_decls (c : cls) : C.decl list =
     let is_dc = List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) in
     let rec slots (k : cls) = k.dslots || (match k.base with Some b -> slots b | None -> false) in
     let tflags = (if ordered then tt_vars_ordered else 0) lor (if slots c then tt_slots else 0) lor (if is_dc then tt_dataclass else 0) in
+    (* an object that records the order its fields were first set in: where its record is *)
+    let order_offset = match order_holder c with
+      | Some l -> let ln = cls_cpp l in Printf.sprintf ", static_cast<std::int32_t>(offsetof(%s, fields_order_) - snakehead::object_offset_of<%s>)" ln ln
+      | None -> "" in
     let value_decls = List.map (fun (n, v) ->
         let ty = match v with TagValue (k, _) -> cls_cpp k | _ -> assert false in
         C.DText (Printf.sprintf "inline constexpr %s %s = %s;" ty n (tag_cpp v))) !values in
@@ -321,9 +354,9 @@ let class_decls (c : cls) : C.decl list =
       C.DText "#pragma GCC diagnostic ignored \"-Winvalid-offsetof\"";
       C.DText "#endif" ]
     @ value_decls @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
-    @ [ C.DText (Printf.sprintf "inline constexpr snakehead::TypeTable %s{%s, %s, %s, %d, %s, %s, %s, %d, %s, %d, %d};" (table_name c) pool_name
+    @ [ C.DText (Printf.sprintf "inline constexpr snakehead::TypeTable %s{%s, %s, %s, %d, %s, %s, %s, %d, %s, %d, %d%s};" (table_name c) pool_name
                    members_n by_name_n (List.length ms) tags_n meta_n fields_n (List.length (refs annotated)) vars_n
-                   (if ordered then List.length order else 0) tflags);
+                   (if ordered then List.length order else 0) tflags order_offset);
         C.DText "#if defined(__GNUC__) || defined(__clang__)";
         C.DText "#pragma GCC diagnostic pop";
         C.DText "#endif" ]
@@ -334,6 +367,5 @@ let class_decls (c : cls) : C.decl list =
 let desc_flags (c : cls) =
   if not (!program_reflects && has_table c) then []
   else (if closed c then [ "snakehead::DescFlags::closed" ] else []) @ (if complete c then [ "snakehead::DescFlags::complete" ] else [])
-       @ (if Semantic.Unset.vars_by_bits c then [ "snakehead::DescFlags::vars_by_bits" ] else [])
 
 let members_arg (c : cls) = if !program_reflects && has_table c then Some ("&" ^ table_name c) else None

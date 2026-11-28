@@ -45,10 +45,10 @@ constexpr std::int32_t LIMIT = static_cast<std::int32_t>(1000);
 struct Pixel : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::uint8_t r;
-    std::uint8_t g;
-    std::uint8_t b;
-    float alpha;
+    std::uint8_t r{};
+    std::uint8_t g{};
+    std::uint8_t b{};
+    float alpha{};
 
     // (the __init__ @dataclass generates)
     void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
@@ -103,9 +103,9 @@ const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__
 struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::int32_t hp;
-    float speed;
-    double mass;
+    std::int32_t hp{};
+    float speed{};
+    double mass{};
 
     // L30: def __init__(self, hp: int) -> None:
     void init_(snakehead::Int hp)

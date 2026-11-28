@@ -20,9 +20,9 @@ export namespace parts {
 struct Part : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::str label;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    snakehead::str label{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)

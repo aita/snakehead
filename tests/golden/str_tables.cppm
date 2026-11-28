@@ -24,9 +24,9 @@ export namespace str_tables {
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    double y;
-    snakehead::str name;
+    snakehead::Int x{};
+    double y{};
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, double y, snakehead::str name)

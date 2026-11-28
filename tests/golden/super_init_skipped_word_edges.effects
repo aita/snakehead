@@ -1,0 +1,14 @@
+W64.__init__: realtime
+LazyW64.__init__: realtime
+W65.__init__: realtime
+LazyW65.__init__: realtime
+W128.__init__: realtime
+LazyW128.__init__: realtime
+W129.__init__: realtime
+LazyW129.__init__: realtime
+Base.__init__: realtime
+Base.peek: realtime
+Late65.__init__: realtime
+Late65.peek: realtime
+count: may fault; not realtime: line 521 allocates a list
+main: may fault; not realtime: line 541 allocates a LazyW64 object (it escapes: passed to count, which keeps it at line 552)

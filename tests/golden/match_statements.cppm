@@ -95,8 +95,8 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y)
@@ -122,8 +122,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 struct Line : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Point> start;
-    snakehead::member<Point> end;
+    snakehead::member<Point> start{};
+    snakehead::member<Point> end{};
 
     // (the __init__ @dataclass generates)
     void init_(Point* start, Point* end)
@@ -149,8 +149,8 @@ const snakehead::Descriptor Line::descriptor{"Line", nullptr, &Line::gc_type, "_
 struct Circle : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Point> center;
-    double r;
+    snakehead::member<Point> center{};
+    double r{};
 
     // (the __init__ @dataclass generates)
     void init_(Point* center, double r)
@@ -175,8 +175,8 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int w;
-    snakehead::Int h;
+    snakehead::Int w{};
+    snakehead::Int h{};
 
     // L35: def __init__(self, w: int, h: int) -> None:
     void init_(snakehead::Int w, snakehead::Int h)

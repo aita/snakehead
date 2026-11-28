@@ -8,4 +8,4 @@ class Maybe(parts.Part): heap
 class Own(parts.Part): heap
   def __init__() -> None: realtime
 def main() -> None: may fault; not realtime
-cpp-interface 5e67c6c5d8611679026d554adeb62dc1
+cpp-interface 2e09074bc6ce234be4c63e52c0986404

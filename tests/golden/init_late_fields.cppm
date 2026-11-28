@@ -45,7 +45,7 @@ const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L19: def __init__(self, seen: list["Base"], fail: bool) -> None:
     void init_(snakehead::list<Base*> seen, bool fail)
@@ -81,10 +81,10 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Child : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int early;
-    snakehead::Int late;
-    snakehead::list<snakehead::Int> items;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int early{};
+    snakehead::Int late{};
+    snakehead::list<snakehead::Int> items{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L31: def __init__(self, seen: list[Base], fail: bool) -> None:
     void init_(snakehead::list<Base*> seen, bool fail)
@@ -132,8 +132,8 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 struct Shortened : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int extra;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int extra{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L47: def __init__(self, seen: list[Base], short: bool) -> None:
     void init_(snakehead::list<Base*> seen, bool short_)
@@ -171,8 +171,8 @@ const snakehead::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor
 struct Grand : Child {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int depth{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L58: def __init__(self, seen: list[Base]) -> None:
     void init_(snakehead::list<Base*> seen)

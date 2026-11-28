@@ -18,7 +18,7 @@ export namespace two_phase {
 struct BadSize : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int size;
+    snakehead::Int size{};
 
     // L9: def __init__(self, size: int) -> None:
     void init_(snakehead::Int size)
@@ -44,9 +44,9 @@ const snakehead::Descriptor BadSize::descriptor{"BadSize", &snakehead::Exception
 struct Grid : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int w;
-    snakehead::Int h;
-    snakehead::list<snakehead::Int> cells;
+    snakehead::Int w{};
+    snakehead::Int h{};
+    snakehead::list<snakehead::Int> cells{};
 
     // L15: def __init__(self, w: int, h: int) -> None:
     void init_(snakehead::Int w, snakehead::Int h)
@@ -81,8 +81,8 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "_
 struct LabelledGrid : Grid {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::str title;
+    snakehead::str label{};
+    snakehead::str title{};
 
     // L27: def __init__(self, label: str, side: int) -> None:
     void init_(snakehead::str label, snakehead::Int side)
@@ -115,8 +115,8 @@ const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::desc
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int sides;
+    snakehead::str name{};
+    snakehead::Int sides{};
 
     // L34: def __init__(self, name: str, sides: int) -> None:
     void init_(snakehead::str name, snakehead::Int sides)
@@ -141,7 +141,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double size;
+    double size{};
 
     // L40: def __init__(self, size: float) -> None:
     void init_(double size)
@@ -167,7 +167,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Polygon : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int extra;
+    snakehead::Int extra{};
 
     // L46: def __init__(self, sides: int) -> None:
     void init_(snakehead::Int sides)
@@ -194,8 +194,8 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
 struct Range : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int lo;
-    snakehead::Int hi;
+    snakehead::Int lo{};
+    snakehead::Int hi{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int lo, snakehead::Int hi)

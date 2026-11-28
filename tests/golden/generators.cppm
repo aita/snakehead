@@ -26,7 +26,7 @@ snakehead::Int check(snakehead::Int x);
 struct Stop : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L10: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)
@@ -50,7 +50,7 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L16: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

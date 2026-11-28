@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file literals.cppm literals.py
 93 68 class Job:
+g 107
+g 113
 128 20 def speed(m: Literal["fast", "slow"]) -> int:
 130 21 if m == "fast":
 131 22 return 10

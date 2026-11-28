@@ -20,7 +20,7 @@ export namespace skipped {
 struct Maybe : ::parts::Part {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ready;
+    bool ready{};
 
     // L10: def __init__(self, n: int, ready: bool) -> None:
     void init_(snakehead::Int n, bool ready)

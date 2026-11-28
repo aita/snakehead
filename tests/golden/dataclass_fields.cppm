@@ -93,9 +93,9 @@ inline bool key_equal(Kind a, Kind b) { return a == b; }
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    Kind kind;
-    double weight;
+    snakehead::str name{};
+    Kind kind{};
+    double weight{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, Kind kind = Kind::TOOL, double weight = 1.0)
@@ -137,14 +137,14 @@ struct Inventory : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
-    snakehead::str owner;
-    snakehead::list<Item*> items;
-    snakehead::set<snakehead::str> tags;
-    snakehead::dict<snakehead::str, snakehead::Int> counts;
-    snakehead::list<Item*> starters;
-    snakehead::list<snakehead::Int> slots;
-    snakehead::list<snakehead::str> log;
-    snakehead::Int version;
+    snakehead::str owner{};
+    snakehead::list<Item*> items{};
+    snakehead::set<snakehead::str> tags{};
+    snakehead::dict<snakehead::str, snakehead::Int> counts{};
+    snakehead::list<Item*> starters{};
+    snakehead::list<snakehead::Int> slots{};
+    snakehead::list<snakehead::str> log{};
+    snakehead::Int version{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str owner, snakehead::list<Item*> items, snakehead::set<snakehead::str> tags,
@@ -216,9 +216,9 @@ const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, &Invento
 struct Options : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int width;
-    snakehead::Int height;
-    snakehead::str title;
+    snakehead::Int width{};
+    snakehead::Int height{};
+    snakehead::str title{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int width, snakehead::Int height, snakehead::str title)
@@ -257,10 +257,10 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
 struct Window : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int x;
-    snakehead::Int y;
-    bool visible;
+    snakehead::str name{};
+    snakehead::Int x{};
+    snakehead::Int y{};
+    bool visible{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int x = 0, snakehead::Int y = 0, bool visible = true)
@@ -300,9 +300,9 @@ const snakehead::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_ty
 struct Account : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str owner;
-    snakehead::Int cents;
-    snakehead::str secret;
+    snakehead::str owner{};
+    snakehead::Int cents{};
+    snakehead::str secret{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str owner, snakehead::Int cents, snakehead::str secret = "", double rate = 0.0,
@@ -355,9 +355,9 @@ struct Size : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr double SCALE = 2.0;
-    snakehead::Int w;
-    snakehead::Int h;
-    snakehead::str unit;
+    snakehead::Int w{};
+    snakehead::Int h{};
+    snakehead::str unit{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int w, snakehead::Int h, snakehead::str unit = "px")
@@ -424,9 +424,9 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 struct Rgb : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int r;
-    snakehead::Int g;
-    snakehead::Int b;
+    snakehead::Int r{};
+    snakehead::Int g{};
+    snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int r, snakehead::Int g, snakehead::Int b)

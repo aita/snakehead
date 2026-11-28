@@ -96,6 +96,15 @@ struct Member {
     // sets; -1 for every other member.
     std::uint32_t set_offset = 0;
     std::int16_t set_bit = -1;
+    // A field of an object that records the order its fields were first set in (snakehead::FieldOrder):
+    // its index there (below 65534, the record's limit); no_order for every
+    // other member.
+    static constexpr std::uint16_t no_order = 0xFFFF;
+    std::uint16_t order = no_order;
+    // A field some class gives a class default: how many words after its set
+    // bit's word its default bit is (set where the object's own class gives one); 0 for every
+    // other member. A read finds the field where either bit is set; vars() reads the set bit.
+    std::uint16_t default_words = 0;
 };
 
 // A member of the class at `depth` in a descriptor's display (the class itself at its own
@@ -119,6 +128,10 @@ struct TypeTable {
     const MemberRef* vars;     // vars(): every field, as __init__ first assigns them
     std::uint16_t nvars;
     std::uint16_t flags;
+    // Where an object of the class holds the order its fields were first set in (its order root's
+    // fields_order_, from the object's snakehead::Object part), or -1: vars() of an object not
+    // complete lists its set fields in that order.
+    std::int32_t order_offset = -1;
 };
 
 namespace reflect {

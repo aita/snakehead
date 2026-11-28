@@ -76,6 +76,7 @@ NARROWED_UNIONS = "a union, Optional or object hint the body narrows (isinstance
 PARTIAL_TYPES = "a partial local or field (None, an empty container) that no later use settles as the hint did"
 PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bound or constraints (heapq, bisect, functools.reduce): the bound is checked while the element type is still partial"
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
+LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -364,6 +365,11 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
     "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+    "tests/cases/super_init_skipped_class_default.py::Point.__post_init__": POST_INIT,
+    "tests/cases/super_init_skipped_class_default_mro.py::y_of": BY_DESIGN_PROTOCOL,
+    "tests/cases/super_init_skipped_wide.py::f100_of": BY_DESIGN_PROTOCOL,
+    "tests/cases/vars_assignment_order_mixed.py::retag": BY_DESIGN_PROTOCOL,
+    "tests/cases/vars_assignment_order_mixed.py": LATE_FIELD_IN_OVERRIDE,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

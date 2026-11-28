@@ -31,15 +31,17 @@ export namespace super_init_skipped_vars {
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::str label;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    snakehead::str label{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // L9: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
     {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
-        snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("b");
+        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
+        snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
+                         1) = snakehead::shaded("b");
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -55,12 +57,13 @@ struct Base : snakehead::Object {
 #endif
 inline constexpr snakehead::FieldType Base_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
                                                    {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Base_members_[] = {{0, snakehead::MemberKind::Field, 1166, &Base_types_[0], static_cast<std::uint32_t>(offsetof(Base, n) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>), 0},
-                                                  {2, snakehead::MemberKind::Field, 1166, &Base_types_[1], static_cast<std::uint32_t>(offsetof(Base, label) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>), 1}};
+inline constexpr snakehead::Member Base_members_[] = {{0, snakehead::MemberKind::Field, 1166, &Base_types_[0], static_cast<std::uint32_t>(offsetof(Base, n) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>), 0, 0},
+                                                  {2, snakehead::MemberKind::Field, 1166, &Base_types_[1], static_cast<std::uint32_t>(offsetof(Base, label) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>), 1, 1}};
 inline constexpr std::uint16_t Base_by_name_[] = {1, 0};
 inline constexpr snakehead::MemberRef Base_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2,
-                                              nullptr, nullptr, nullptr, 0, Base_vars_, 2, 1};
+                                              nullptr, nullptr, nullptr, 0, Base_vars_, 2, 1,
+                                              static_cast<std::int32_t>(offsetof(Base, fields_order_) - snakehead::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -75,12 +78,12 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Lazy : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ready;
+    bool ready{};
 
     // L15: def __init__(self, ready: bool) -> None:
     void init_(bool ready)
     {
-        this->ready = ready;
+        snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
         if (ready) {
             Base::init_(4);
         }
@@ -102,11 +105,12 @@ inline constexpr snakehead::FieldType Lazy_types_[] = {{snakehead::Kind::Bool, 0
 inline constexpr snakehead::Member Lazy_members_[] = {{8, snakehead::MemberKind::Field, 1038,
                                                    &Lazy_types_[0],
                                                    static_cast<std::uint32_t>(offsetof(Lazy, ready) - snakehead::object_offset_of<Lazy>),
-                                                   0, 0, 0, 0, nullptr}};
+                                                   0, 0, 0, 0, nullptr, 0, -1, 2}};
 inline constexpr std::uint16_t Lazy_by_name_[] = {0};
 inline constexpr snakehead::MemberRef Lazy_vars_[] = {{1, 0}, {0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by_name_, 1,
-                                              nullptr, nullptr, nullptr, 0, Lazy_vars_, 3, 1};
+                                              nullptr, nullptr, nullptr, 0, Lazy_vars_, 3, 1,
+                                              static_cast<std::int32_t>(offsetof(Base, fields_order_) - snakehead::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -114,22 +118,21 @@ const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Laz
                                   false, 0, &Lazy::descriptor};
 const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
                                          snakehead::type_id("__main__", "Lazy"), snakehead::Kind::Class,
-                                         snakehead::DescFlags::closed | snakehead::DescFlags::vars_by_bits,
-                                         snakehead::object_offset_of<Lazy>, 1, snakehead::ancestors<Base>,
-                                         &Lazy_table_};
+                                         snakehead::DescFlags::closed, snakehead::object_offset_of<Lazy>, 1,
+                                         snakehead::ancestors<Base>, &Lazy_table_};
 
 // L21: class Patch(Base):
 struct Patch : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int k;
+    snakehead::Int k{};
 
     // L22: def __init__(self, k: int) -> None:
     void init_(snakehead::Int k)
     {
-        this->k = k;
+        snakehead::stamp_field(this->k, this->fields_order_, 2) = k;
         if (k == 1) {
-            snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 8;
+            snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
         }
     }
 
@@ -149,11 +152,12 @@ inline constexpr snakehead::FieldType Patch_types_[] = {{snakehead::Kind::Int, 0
 inline constexpr snakehead::Member Patch_members_[] = {{14, snakehead::MemberKind::Field, 1038,
                                                     &Patch_types_[0],
                                                     static_cast<std::uint32_t>(offsetof(Patch, k) - snakehead::object_offset_of<Patch>),
-                                                    0, 0, 0, 0, nullptr}};
+                                                    0, 0, 0, 0, nullptr, 0, -1, 2}};
 inline constexpr std::uint16_t Patch_by_name_[] = {0};
 inline constexpr snakehead::MemberRef Patch_vars_[] = {{1, 0}, {0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Patch_table_{reflect_pool_, Patch_members_, Patch_by_name_, 1,
-                                               nullptr, nullptr, nullptr, 0, Patch_vars_, 3, 1};
+                                               nullptr, nullptr, nullptr, 0, Patch_vars_, 3, 1,
+                                               static_cast<std::int32_t>(offsetof(Base, fields_order_) - snakehead::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -161,21 +165,20 @@ const snakehead::GcType Patch::gc_type{sizeof(Patch), &snakehead::trace_object<P
                                    Base::gc_type.finalize, false, 0, &Patch::descriptor};
 const snakehead::Descriptor Patch::descriptor{"Patch", &Base::descriptor, &Patch::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Patch"), snakehead::Kind::Class,
-                                          snakehead::DescFlags::closed | snakehead::DescFlags::vars_by_bits,
-                                          snakehead::object_offset_of<Patch>, 1, snakehead::ancestors<Base>,
-                                          &Patch_table_};
+                                          snakehead::DescFlags::closed, snakehead::object_offset_of<Patch>,
+                                          1, snakehead::ancestors<Base>, &Patch_table_};
 
 // L28: class Top(Lazy):
 struct Top : Lazy {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool top;
+    bool top{};
 
     // L29: def __init__(self) -> None:
     void init_()
     {
         Lazy::init_(false);
-        top = true;
+        snakehead::stamp_field(top, this->fields_order_, 3) = true;
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -194,11 +197,12 @@ inline constexpr snakehead::FieldType Top_types_[] = {{snakehead::Kind::Bool, 0,
 inline constexpr snakehead::Member Top_members_[] = {{16, snakehead::MemberKind::Field, 1038,
                                                   &Top_types_[0],
                                                   static_cast<std::uint32_t>(offsetof(Top, top) - snakehead::object_offset_of<Top>),
-                                                  0, 0, 0, 0, nullptr}};
+                                                  0, 0, 0, 0, nullptr, 0, -1, 3}};
 inline constexpr std::uint16_t Top_by_name_[] = {0};
 inline constexpr snakehead::MemberRef Top_vars_[] = {{1, 0}, {0, 0}, {0, 1}, {2, 0}};
 inline constexpr snakehead::TypeTable Top_table_{reflect_pool_, Top_members_, Top_by_name_, 1, nullptr,
-                                             nullptr, nullptr, 0, Top_vars_, 4, 1};
+                                             nullptr, nullptr, 0, Top_vars_, 4, 1,
+                                             static_cast<std::int32_t>(offsetof(Base, fields_order_) - snakehead::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -206,9 +210,8 @@ const snakehead::GcType Top::gc_type{sizeof(Top), &snakehead::trace_object<Top>,
                                  false, 0, &Top::descriptor};
 const snakehead::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_type, "__main__",
                                         snakehead::type_id("__main__", "Top"), snakehead::Kind::Class,
-                                        snakehead::DescFlags::closed | snakehead::DescFlags::vars_by_bits,
-                                        snakehead::object_offset_of<Top>, 2, snakehead::ancestors<Base,
-                                        Lazy>, &Top_table_};
+                                        snakehead::DescFlags::closed, snakehead::object_offset_of<Top>, 2,
+                                        snakehead::ancestors<Base, Lazy>, &Top_table_};
 
 // L34: def show(o: Base) -> None:
 void show(Base* o)
@@ -227,10 +230,11 @@ void main()
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     show(a);
     show(b);
-    snakehead::set_field(b, &Base::n, &Base::fields_set_, 0) = 9;
+    snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     show(b);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
-    snakehead::set_field(c, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("direct");
+    snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
+                     1) = snakehead::shaded("direct");
     show(c);
     show(snakehead::init(snakehead::make<Patch>(), 1));
     show(snakehead::init(snakehead::make<Patch>(), 0));

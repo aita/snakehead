@@ -269,7 +269,7 @@ constexpr std::int64_t LOWEST = (-std::int64_t{9223372036854775807} - 1);
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
+    snakehead::Int v{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int v)
@@ -295,8 +295,8 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 struct Perms : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    Perm p;
-    snakehead::list<Perm> all;
+    Perm p{};
+    snakehead::list<Perm> all{};
 
     // L101: def __init__(self) -> None:
     void init_()
@@ -322,8 +322,8 @@ const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type,
 struct Link : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
-    snakehead::member<Link> nxt;
+    snakehead::Int v{};
+    snakehead::member<Link> nxt{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int v, Link* nxt = nullptr)
@@ -400,9 +400,9 @@ const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::
 struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    std::variant<snakehead::list<Tree*>, std::monostate> kids;
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags;
+    snakehead::str name{};
+    std::variant<snakehead::list<Tree*>, std::monostate> kids{};
+    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags{};
 
     // L188: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -441,8 +441,8 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 struct Twig : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
-    snakehead::list<Twig*> kids;
+    snakehead::Int v{};
+    snakehead::list<Twig*> kids{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int v, snakehead::list<Twig*> kids)

@@ -33,7 +33,7 @@ struct Counter;
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L19: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)
@@ -57,7 +57,7 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 struct Span : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L25: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -99,7 +99,7 @@ const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "_
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> ticks;
+    snakehead::list<snakehead::Int> ticks{};
 
     void init_();
 
@@ -121,8 +121,8 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 struct Score : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int points;
-    snakehead::list<snakehead::str> log;
+    snakehead::Int points{};
+    snakehead::list<snakehead::str> log{};
 
     // L153: def __init__(self) -> None:
     void init_()

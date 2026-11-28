@@ -1,0 +1,85 @@
+snakehead-sourcemap 1
+file vars_assignment_order.cppm vars_assignment_order.py
+37 12 class Base:
+43 13 def __init__(self) -> None:
+45 14 self.first = 1
+46 15 self.hook()
+50 17 def hook(self) -> None:
+81 21 class Child(Base):
+90 22 def __init__(self) -> None:
+92 23 super().__init__()
+94 24 self.late = 2
+95 25 self.after = 3
+99 27 def hook(self) -> None:
+101 28 self.after = 30
+103 29 names: list[str] = []
+104 30 for k, v in vars(self).items():
+105 31 names.append(k)
+107 32 print("in hook", names)
+143 35 class Point:
+153 36 def __init__(self, x: int) -> None:
+155 37 self.x = x
+156 38 self.label = "p"
+158 39 self.y = 0
+196 42 class Lazy(Point):
+202 43 def __init__(self, ready: bool) -> None:
+204 44 self.ready = ready
+205 45 if ready:
+206 46 super().__init__(1)
+243 49 class Twice(Point):
+249 50 def __init__(self, k: int) -> None:
+251 51 self.k = k
+252 52 if k == 0:
+253 53 self.y = 0
+254 54 super().__init__(5)
+256 56 super().__init__(6)
+257 57 self.y = 1
+294 60 class Early(Point):
+300 61 def __init__(self) -> None:
+302 62 self.y = 9
+303 63 self.mine = True
+304 64 super().__init__(2)
+341 67 class Root:
+349 68 def __init__(self) -> None:
+351 69 self.r = 0
+388 72 class Mid(Root):
+395 73 def __init__(self) -> None:
+397 74 self.m = 1
+398 75 super().__init__()
+437 78 class Leaf(Mid):
+443 79 def __init__(self, go: bool) -> None:
+445 80 if go:
+446 81 super().__init__()
+448 82 self.leaf = 2
+484 85 def names(o: Base | Point | Root) -> list[str]:
+486 86 out: list[str] = []
+489 87 if isinstance(o, Base):
+490 88 for k, v in vars(o).items():
+496 89 out.append(k)
+498 90 elif isinstance(o, Point):
+499 91 for k, v in vars(o).items():
+505 92 out.append(k)
+508 94 for k, v in vars(o).items():
+514 95 out.append(k)
+517 96 return out
+521 99 def show(name: str, o: Base | Point | Root) -> None:
+523 100 print(name, names(o))
+527 103 def main() -> None:
+529 104 show("Child", Child())
+531 105 show("Lazy", Lazy(True))
+533 106 b = Lazy(False)
+534 107 show("Lazy", b)
+535 108 setattr(b, "y", 7)
+536 109 b.label = "late"
+538 110 show("Lazy", b)
+539 111 setattr(b, ["x"][0], 3)
+540 112 show("Lazy", b)
+541 113 b.y = 8
+542 114 show("Lazy", b)
+543 115 show("Twice", Twice(0))
+545 116 show("Twice", Twice(1))
+547 117 show("Early", Early())
+549 118 show("Point", Point(4))
+551 119 show("Leaf", Leaf(True))
+553 120 show("Leaf", Leaf(False))
+555 121 show("Mid", Mid())

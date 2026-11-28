@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file fixed_width.cppm fixed_width.py
 45 16 class Pixel:
+g 64
+g 70
 88 24 class Cell:
 103 29 class Unit:
 111 30 def __init__(self, hp: int) -> None:

@@ -23,8 +23,8 @@ template <class A, class B>
 struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    A first;
-    B second;
+    A first{};
+    B second{};
 
     // (the __init__ @dataclass generates)
     void init_(A first, B second)
@@ -63,8 +63,8 @@ template <class T>
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    T x;
-    T y;
+    T x{};
+    T y{};
 
     // (the __init__ @dataclass generates)
     void init_(T x, T y)
@@ -106,7 +106,7 @@ template <class T> const snakehead::Descriptor Point<T>::descriptor{"Point", nul
 struct Leaf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name)
@@ -136,8 +136,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "_
 struct Branch : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::list<Leaf*> leaves;
+    snakehead::str label{};
+    snakehead::list<Leaf*> leaves{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label, snakehead::list<Leaf*> leaves)
@@ -211,7 +211,7 @@ struct bump_closure_45_8 {
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L33: def __init__(self) -> None:
     void init_()
@@ -282,7 +282,7 @@ template <class T>
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    T item;
+    T item{};
 
     // L52: def __init__(self, item: T) -> None:
     void init_(T item)

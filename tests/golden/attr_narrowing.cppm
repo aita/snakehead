@@ -113,7 +113,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // L19: def __init__(self, r: float) -> None:
     void init_(double r)
@@ -141,7 +141,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Leaf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
+    snakehead::Int v{};
 
     // L27: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v)
@@ -164,8 +164,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "_
 struct Mid : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Leaf> leaf;
-    std::variant<snakehead::Int, snakehead::str> tag;
+    snakehead::member<Leaf> leaf{};
+    std::variant<snakehead::Int, snakehead::str> tag{};
 
     // L32: def __init__(self, leaf: Leaf | None) -> None:
     void init_(Leaf* leaf)
@@ -190,7 +190,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", nullptr, &Mid::gc_type, "__ma
 struct Body : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Shape> shape;
+    snakehead::member<Shape> shape{};
 
     // L38: def __init__(self, shape: Shape) -> None:
     void init_(Shape* shape)
@@ -213,8 +213,8 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
 struct Config : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str mode;
-    Gear gear;
+    snakehead::str mode{};
+    Gear gear{};
 
     // L43: def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
     void init_(snakehead::str mode, Gear gear)
@@ -239,10 +239,10 @@ const snakehead::Descriptor Config::descriptor{"Config", nullptr, &Config::gc_ty
 struct Top : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Mid> mid;
-    snakehead::member<Body> body;
-    snakehead::member<Config> cfg;
-    snakehead::str mode;
+    snakehead::member<Mid> mid{};
+    snakehead::member<Body> body{};
+    snakehead::member<Config> cfg{};
+    snakehead::str mode{};
 
     // L49: def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
     void init_(Leaf* leaf, snakehead::str mode)
@@ -349,8 +349,8 @@ const snakehead::Descriptor Top::descriptor{"Top", nullptr, &Top::gc_type, "__ma
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
-    snakehead::member<Node> next;
+    snakehead::Int v{};
+    snakehead::member<Node> next{};
 
     // L140: def __init__(self, v: int, next: "Node | None") -> None:
     void init_(snakehead::Int v, Node* next)
@@ -375,7 +375,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 struct Cursor : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> at;
+    snakehead::member<Node> at{};
 
     // L146: def __init__(self, at: Node) -> None:
     void init_(Node* at)

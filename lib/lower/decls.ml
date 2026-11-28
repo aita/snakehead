@@ -373,7 +373,8 @@ let overrides_host (c : cls) (me : meth) =
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   let is_exit = me.mname = "__exit__" in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
-  let body = finish_body fx (lblock fx top_sx me.mbody) in
+  in_init := me.mname = "__init__";
+  let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let body = if Semantic.Effects.is_recursive_meth me then depth_guard fx :: body else body in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
@@ -462,6 +463,26 @@ let post_init_call (c : cls) =
     [ C.s (C.ExprS (C.Call (C.Id "post_init_", List.map (fun (f : field) -> C.Id (Semantic.Names.cpp f.fname)) initvars))) ]
   | None -> []
 
+(* A dataclass's generated method reading field [f] of [obj] ("this", "other", "o"), which a
+   subclass's __init__ may leave unset: the test that it is set
+   (snakehead::require_set, CPython's AttributeError where it is not), or none for a field always
+   set. *)
+let require_set (c : cls) obj (f : field) =
+  match checked_field c f.fname with
+  | Some (g, bit) ->
+    let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+    let bits = C.Id ("&" ^ cn ^ "::fields_set_") and attr = C.Id (c_string (Hir.mangle_private g f.fname)) in
+    (* a field some class gives a class default: either bit (Hir.defaultable) *)
+    if is_defaultable g f.fname then
+      Some (C.Call (C.Id "snakehead::require_readable", [ C.Id obj; bits; C.Id (string_of_int bit); C.Id (string_of_int (default_words g)); attr ]))
+    else Some (C.Call (C.Id "snakehead::require_set", [ C.Id obj; bits; C.Id (string_of_int bit); attr ]))
+  | None -> None
+
+(* The tests of the fields [fs] of [obj] that may be unset, in order, as statements: before a
+   generated method reads them all at once, so the first unset one CPython reads is the one the
+   fault names. *)
+let require_all (c : cls) obj fs = List.filter_map (fun f -> Option.map (fun t -> C.s (C.ExprS t)) (require_set c obj f)) fs
+
 (* The __init__ a dataclass generates, as init_ (made in two phases, as every class with an
    __init__ is): every member set (its bases' too), then __post_init__. *)
 let dc_init_method (c : cls) =
@@ -469,9 +490,27 @@ let dc_init_method (c : cls) =
     let n = Semantic.Names.cpp f.fname in
     let v = dc_value c f.fname in
     let v = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ v ]) else v in
-    C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id "this", n), v))) in
+    (* a field that may be read before it is set (a subclass's __init__ may skip this one):
+       its bit set, as every write of it does (Lexpr.field_cpp) *)
+    let target = match bit_field c f.fname with
+      | Some (g, bit) ->
+        let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+        C.Call (C.Id "snakehead::set_field",
+                [ C.Id "this"; C.Id ("&" ^ cn ^ "::" ^ n); C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ])
+      | None -> C.Arrow (C.Id "this", n) in
+    C.s (C.ExprS (C.Bin ("=", target, v))) in
+  (* a field outside __init__ with a constant default: CPython's __init__ does not assign it
+     (the class attribute serves), so where it has a set bit it is left unset, its member already
+     holding the default (lower_class_), and vars() leaves it out until something assigns it *)
+  let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) in
+  let set (f : field) = if assigned f || bit_field c f.fname = None then [ set f ] else [] in
+  (* an object that records the order its fields are first set in: the dataclass's fields' order,
+     as CPython's generated __init__ assigns them (Semantic.Unset) *)
+  let order = match List.filter_map (fun (f : field) -> if assigned f then Semantic.Unset.order_index c f.fname else None) (dc_fields c) with
+    | [] -> []
+    | is -> [ C.s (C.ExprS (C.Call (C.Arrow (C.Id "this", "fields_order_.mark_each"), [ C.Braced (None, List.map (fun i -> C.Id (string_of_int i)) is) ]))) ] in
   { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
-    params = dc_params c; qual = ""; inits = []; body = List.map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
+    params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
 
 (* Whether [c] generates its repr_, and whether a class above it does (its repr_ overrides it).
    A TypedDict's is a dict's (Structural.td_repr). *)
@@ -511,7 +550,7 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = using @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
+            body = using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
             fsrc = None; prefix }
 
 (* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:
@@ -550,7 +589,14 @@ let other_param (c : cls) =
    so that a nan field equals itself, as CPython's identity check gives); an object of a class
    with subclasses only equals one of its own class, as CPython compares classes first. *)
 let eq_method (c : cls) : C.member =
-  let fields = match List.map (field_eq c) (List.filter (fun (f : field) -> f.fopts.fcompare) (dc_fields c)) with
+  (* a field that may be unset: tested on both objects before it is compared, as CPython's
+     `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
+  let field_eq c (f : field) =
+    match (require_set c "this" f, require_set c "other" f) with
+    | Some a, Some b -> C.Bin ("&&", C.Bin ("&&", a, b), field_eq c f)
+    | _ -> field_eq c f in
+  let compared = List.filter (fun (f : field) -> f.fopts.fcompare) (dc_fields c) in
+  let fields = match List.map (field_eq c) compared with
     | [] -> C.Id "true"
     | e :: rest -> List.fold_left (fun acc x -> C.Bin ("&&", acc, x)) e rest in
   let root = Semantic.Types.eq_root c in
@@ -604,6 +650,21 @@ let classvar_member (k : const) : C.member =
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
   C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
+(* The methods CPython generates or inherits from object (a dataclass's __repr__, __eq__ and
+   ordering, object's __str__ and __format__): no line of the program is theirs, so CPython's
+   traceback through them ends at their caller. Their C++ is marked in the source map (a `g`
+   record, source_map), and a fault reported at the caller (snakehead::detail::unset_fault_in_caller)
+   passes their frames. *)
+let generated_srcs : (int, unit) Hashtbl.t = Hashtbl.create 16
+
+let generated_method (m : C.member) =
+  match m with
+  | C.MFunc f ->
+    let id = fresh_id () in
+    Hashtbl.replace generated_srcs id ();
+    C.MFunc { f with fsrc = Some id }
+  | x -> x
+
 let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
   if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
 
@@ -617,10 +678,14 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     else if c.dataclass && c.two_phase then Some (dc_init_method c)   (* a method: init_ *)
     else None
   in
+  (* a script class's field zeroes itself ({}): its cell's zeroing before the constructor is
+     not its value in C++ (GCC dropped a frame object's), and trace_fields reads every
+     field, a pointer an __init__ that raised left unset included *)
   let fields = List.map (fun (f : field) ->
       let init = match f.fdefault with
         | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
-        | _ -> C.NoInit in
+        | _ when c.value -> C.NoInit
+        | _ -> C.Brace [] in
       C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the
      field is written and tested where it is read (Lexpr.field_cpp) *)
@@ -628,14 +693,65 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     if c.maybe_unset = [] then []
     else begin
       need "cstdint";
-      [ C.MText "std::uint64_t fields_set_;   // a bit for each field that may be read before it is set" ]
+      (* one u64, or an array of them past 64 fields (bit i is word i / 64's bit i % 64); zeroed
+         by its own initializer ({}), not by the zeroed cell the object is built in: storage
+         before a constructor runs is not the object's value in C++, and GCC (-flifetime-dse)
+         drops the memset of a frame object (snakehead::stack) whose class has a constructor *)
+      let words = Hir.set_words c + Hir.default_words c in
+      [ C.MText (if words = 1 then "std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set"
+                 else if Hir.default_words c > 0 then
+                   Printf.sprintf "std::uint64_t fields_set_[%d]{};   // a bit for each field that may be read before it is set, then its default bits" words
+                 else Printf.sprintf "std::uint64_t fields_set_[%d]{};   // a bit for each field that may be read before it is set" words) ]
       (* a field a Protocol reads (Hir.bits_exposed): its bit, which the Protocol tests *)
       @ List.concat (List.mapi (fun i n ->
           if List.exists (fun (g, m) -> g == c && m = n) !bits_exposed then
-            [ C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() { return {&fields_set_, %d, this}; }   // read through a Protocol (item 6)"
-                         (Semantic.Names.cpp n) i) ]
+            (* the word, the object, where its order record is and the field's place there (or
+               -1), the bit, and whether a read tests it (not for a class default) *)
+            let order, index = match Semantic.Unset.order_index c n with
+              | Some k -> ("static_cast<std::int32_t>(reinterpret_cast<const char*>(this->fields_order_.words) - reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(this)))", k)
+              | None -> ("-1", 0) in
+            [ C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() { return {&fields_set_%s, this, %s, %d, %d, %d}; }   // read through a Protocol (item 6)"
+                         (Semantic.Names.cpp n) (if words = 1 then "" else Printf.sprintf "[%d]" (i / 64)) order index (i mod 64)
+                         (if is_defaultable c n then Hir.default_words c else 0)) ]
           else []) c.maybe_unset)
     end in
+  (* the class defaults its objects read where they have not set a field (Hir.defaultable): its
+     C++ constructor, which runs after its bases', stores its own default and sets the default
+     bit, or clears the bit where it hides its base's (a slots=True dataclass), wherever its answer
+     differs from its base's (review, round 2) *)
+  let defaults_ctor =
+    if c.value || c.ckind <> CKPlain || is_typeddict c then []
+    else begin
+      let rec chain_inst (k : cls) = k :: (match k.base with Some b when not b.cbuiltin && b.chost = None -> chain_inst b | _ -> []) in
+      let parent = match c.base with Some b when not b.cbuiltin && b.chost = None -> Some b | _ -> None in
+      let body = List.concat_map (fun (gi : cls) ->
+          let g = generic_of gi in
+          List.concat_map (fun n ->
+              if not (is_defaultable g n) then []
+              else
+                let mine = class_default_of c n in
+                let above = if generic_of c == g then None else Option.bind parent (fun b -> class_default_of b n) in
+                let same = match (mine, above) with Some a, Some b -> a == b | None, None -> true | _ -> false in
+                if same then []
+                else
+                  let gn = cls_cpp gi and bit = snd (Option.get (bit_field g n)) in
+                  let bits = Printf.sprintf "this->%s::fields_set_" gn in
+                  match mine with
+                  | Some d ->
+                    [ C.s (C.ExprS (C.Bin ("=", C.Id (Printf.sprintf "this->%s::%s" gn (Semantic.Names.cpp n)), dc_default d)));
+                      C.s (C.ExprS (C.Call (C.Id "snakehead::give_default", [ C.Id bits; C.Id (string_of_int bit); C.Id (string_of_int (default_words g)) ]))) ]
+                  | None -> [ C.s (C.ExprS (C.Call (C.Id "snakehead::drop_default", [ C.Id bits; C.Id (string_of_int bit); C.Id (string_of_int (default_words g)) ]))) ])
+            g.maybe_unset) (chain_inst c) in
+      if body = [] then []
+      else [ C.MBlank; C.MFunc { C.comment = [ "(the class defaults an object of this class reads where it has not set the field)" ];
+                                 ret = ""; name = Semantic.Names.cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
+    end in
+  (* the order root of its chain: the record of the order its objects' fields were first set in,
+     which vars() lists them in (Semantic.Unset.order_root) *)
+  let order =
+    match Semantic.Unset.order_cap c with
+    | 0 -> []
+    | n -> [ C.MText (Printf.sprintf "snakehead::FieldOrder<%d> fields_order_;   // the order of first assignments, for vars()" n) ] in
   let classvars = List.map classvar_member c.classvars in
   (* a two-phase class's __init__ is its method init_ *)
   let methods = List.filter (fun me -> me.mname <> "__init__" || c.two_phase) c.methods in
@@ -645,12 +761,15 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ classvars
     @ fields
     @ set_bits
+    @ order
     @ Structural.extra_fields c
+    @ defaults_ctor
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
-    @ (if gen_repr c then [ C.MBlank; repr_method c ] else [])
-    @ default_text_methods c
-    @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
-    @ (if c.ordered then order_methods c else [])
+    @ List.map generated_method
+        ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
+         @ default_text_methods c
+         @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
+         @ (if c.ordered then order_methods c else []))
     @ Structural.class_members c
     @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
     @ [ C.MBlank;
@@ -955,6 +1074,13 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
   Buffer.add_string b (Printf.sprintf "file %s %s\n" cpp_name m.file);
   let last = ref (-1) in
   List.iter (fun (cpp_line, id) ->
+      if Hashtbl.mem generated_srcs id then begin
+        (* a generated method from here (generated_method): the runtime's record reads as the
+           one before it, and a fault reported at the caller passes it *)
+        Buffer.add_string b (Printf.sprintf "g %d
+" cpp_line);
+        last := -1
+      end else
       match Hashtbl.find_opt m.stmt_locs id with
       | Some (loc : Syntax.Ast.loc) when loc.line <> !last ->
         last := loc.line;

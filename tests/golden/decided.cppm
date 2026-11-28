@@ -64,7 +64,7 @@ export namespace decided {
 struct Leaf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
+    snakehead::Int v{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int v)
@@ -101,9 +101,9 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> kids;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> val;
-    snakehead::member<Leaf> leaf;
+    std::variant<snakehead::list<snakehead::Int>, std::monostate> kids{};
+    std::variant<snakehead::Int, snakehead::str, std::monostate> val{};
+    snakehead::member<Leaf> leaf{};
 
     // L22: def __init__(self) -> None:
     void init_()
@@ -196,8 +196,8 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
-    snakehead::member<Tree> parent;
+    snakehead::Int v{};
+    snakehead::member<Tree> parent{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int v, Tree* parent = nullptr)
@@ -236,9 +236,9 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Tree> left;
-    snakehead::member<Pair> right;
-    snakehead::list<Tree*> kids;
+    snakehead::member<Tree> left{};
+    snakehead::member<Pair> right{};
+    snakehead::list<Tree*> kids{};
 
     // (the __init__ @dataclass generates)
     void init_(Tree* left, Pair* right, snakehead::list<Tree*> kids)
@@ -275,7 +275,7 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str n;
+    snakehead::str n{};
 
     // L124: def __init__(self, n: str) -> None:
     void init_(snakehead::str n)
@@ -302,7 +302,7 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type,
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Named> named;
+    snakehead::member<Named> named{};
 
     // (the __init__ @dataclass generates)
     void init_(Named* named)

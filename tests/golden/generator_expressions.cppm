@@ -26,9 +26,9 @@ snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::list<snakehead::Int> items;
-    snakehead::str label;
+    snakehead::Int n{};
+    snakehead::list<snakehead::Int> items{};
+    snakehead::str label{};
 
     // L11: def __init__(self) -> None:
     void init_()
@@ -55,7 +55,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 struct Shout : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str text;
+    snakehead::str text{};
 
     // L18: def __init__(self, text: str) -> None:
     void init_(snakehead::str text)
@@ -79,7 +79,7 @@ const snakehead::Descriptor Shout::descriptor{"Shout", &snakehead::Exception::de
 struct Manager : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L24: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

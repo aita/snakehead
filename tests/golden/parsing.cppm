@@ -17,7 +17,7 @@ export namespace parsing {
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
+    snakehead::Int v{};
 
     // L8: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v)

@@ -86,7 +86,16 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
     let call = C.Call (C.Id (cls_cpp bm.mcls ^ "::init_"), Array.to_list by_param) in
-    split pre (C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
+    (* the order root's __init__: the fields of the classes above it come first in the object's
+       order of first assignments, in the order their __init__s assign them (Semantic.Unset) *)
+    let above = match fx.self_cls with
+      | Some k when Semantic.Unset.order_cap k > 0 -> (
+        match Semantic.Unset.above_root_order k with
+        | [] -> []
+        | is -> [ C.s (C.ExprS (C.Call (C.Arrow (C.Id "this", "fields_order_.mark_each"),
+                                        [ C.Braced (None, List.map (fun i -> C.Id (string_of_int i)) is) ]))) ])
+      | _ -> [] in
+    split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
@@ -109,7 +118,16 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let cx, co = (List.nth xs 0, List.nth xs 1) in
     (* the write barrier for a reference not in a member<T> (which shades by itself) *)
     let cx = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
-    split pre [ C.s (C.ExprS (C.Bin ("=", field_cpp ~write:true fx co obj f, cx))) ]
+    let target = field_cpp ~write:true fx co obj f in
+    (* in an __init__, a field of self without a set bit: its first write stamps it in the
+       object's order of first assignments, where the class keeps one (Semantic.Unset) *)
+    let target = match (obj.e, fx.self_cls) with
+      | Self, Some k when !in_init && (not k.value) && bit_field k f.fname = None -> (
+        match Semantic.Unset.order_index k f.fname with
+        | Some i -> C.Call (C.Id "snakehead::stamp_field", [ target; C.Arrow (co, "fields_order_"); C.Id (string_of_int i) ])
+        | None -> target)
+      | _ -> target in
+    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
   | SetIndex (l, i, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
@@ -126,7 +144,9 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let pre, co, ko = lexpr_k fx sx obj in
     (* a target written as `t = t op v` names its object twice: evaluate it once *)
     let pre', co = if aug_twice op target_h x then once fx obj ko co else ([], co) in
-    aug fx sx s (field_cpp fx co obj f) target_h op x (pre @ pre') split
+    (* a field some class gives a class default: read (the default where it is not set), then
+       recorded as set (snakehead::touch_field) *)
+    aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre') split
   | AugIndex (l, i, op, x) ->
     let target_h = mk (Index (l, i)) x.ty s.sloc in
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in

@@ -30,8 +30,8 @@ export namespace forest {
 struct Payload : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> values;
-    snakehead::str label;
+    snakehead::list<snakehead::Int> values{};
+    snakehead::str label{};
 
     // L18: def __init__(self, seed: int) -> None:
     void init_(snakehead::Int seed)
@@ -61,9 +61,9 @@ const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc
 struct Item : tree::TreeNode {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::list<snakehead::str> tags;
-    snakehead::member<Payload> payload;
+    snakehead::str name{};
+    snakehead::list<snakehead::str> tags{};
+    snakehead::member<Payload> payload{};
 
     // L24: def __init__(self, name: str, seed: int) -> None:
     void init_(snakehead::str name, snakehead::Int seed)
@@ -141,8 +141,8 @@ const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descri
 struct Log : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int count;
-    double weight;
+    snakehead::Int count{};
+    double weight{};
 
     // L51: def __init__(self) -> None:
     void init_()

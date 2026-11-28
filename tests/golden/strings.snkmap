@@ -1,6 +1,9 @@
 snakehead-sourcemap 1
 file strings.cppm strings.py
 21 7 class Named:
+g 35
+g 41
+g 44
 59 12 def main() -> None:
 62 13 s = "héllo, world"
 63 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])

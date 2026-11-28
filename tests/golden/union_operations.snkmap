@@ -1,6 +1,7 @@
 snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
 124 14 class Tagged:
+g 139
 157 19 class Node:
 164 20 def __init__(self, name: str, next: "Node | None") -> None:
 166 21 self.name = name

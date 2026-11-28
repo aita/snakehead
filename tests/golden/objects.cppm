@@ -23,8 +23,8 @@ export namespace objects {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int sides;
+    snakehead::str name{};
+    snakehead::Int sides{};
 
     // L10: def __init__(self, name: str, sides: int) -> None:
     void init_(snakehead::str name, snakehead::Int sides)
@@ -52,7 +52,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double size;
+    double size{};
 
     // L19: def __init__(self, size: float) -> None:
     void init_(double size)
@@ -81,7 +81,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Labelled : Square {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str) { return str_(); }
@@ -118,8 +118,8 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y)
@@ -154,9 +154,9 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 struct Segment : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Point> a;
-    snakehead::member<Point> b;
-    double weight;
+    snakehead::member<Point> a{};
+    snakehead::member<Point> b{};
+    double weight{};
 
     // (the __init__ @dataclass generates)
     void init_(Point* a, Point* b, double weight = 1.0)
@@ -201,8 +201,8 @@ const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, &Segment::gc
 struct Team : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<Point*> members;
-    std::pair<snakehead::Int, snakehead::str> tag;
+    snakehead::list<Point*> members{};
+    std::pair<snakehead::Int, snakehead::str> tag{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::list<Point*> members, std::pair<snakehead::Int, snakehead::str> tag)

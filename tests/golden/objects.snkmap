@@ -13,6 +13,7 @@ file objects.cppm objects.py
 65 23 def area(self) -> float:
 65 24 return self.size * self.size
 81 27 class Labelled(Square):
+g 87
 90 28 def __init__(self, size: float, label: str) -> None:
 92 29 super().__init__(size)
 93 30 self.label = label
@@ -21,11 +22,20 @@ file objects.cppm objects.py
 100 35 def __repr__(self) -> str:
 100 36 return "Labelled(" + repr(self.label) + ")"
 118 40 class Point:
+g 132
+g 135
+g 138
 154 46 class Segment:
+g 170
+g 177
 183 51 def __str__(self) -> str:
 183 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
 201 56 class Team:
+g 215
+g 221
 237 62 class Vec:
+g 243
+g 246
 258 67 def main() -> None:
 266 68 s = Square(3.0)
 267 69 print(s.describe(), s.area())

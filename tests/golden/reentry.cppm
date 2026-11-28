@@ -21,12 +21,12 @@ export namespace reentry {
 struct Mover : host::Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double x;
-    double y;
-    double vx;
-    double vy;
-    snakehead::Int hits;
-    snakehead::list<snakehead::Int> slots;
+    double x{};
+    double y{};
+    double vx{};
+    double vy{};
+    snakehead::Int hits{};
+    snakehead::list<snakehead::Int> slots{};
 
     // L12: def __init__(self, i: int) -> None:
     void init_(snakehead::Int i)

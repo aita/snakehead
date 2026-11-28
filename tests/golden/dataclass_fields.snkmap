@@ -1,7 +1,12 @@
 snakehead-sourcemap 1
 file dataclass_fields.cppm dataclass_fields.py
 93 15 class Item:
+g 109
+g 115
 136 27 class Inventory:
+g 165
+g 173
+g 176
 183 40 def add(self, item: Item) -> bool:
 185 41 if len(self.items) >= Inventory.LIMIT:
 186 42 self.log.append("full: " + item.name)
@@ -11,15 +16,28 @@ file dataclass_fields.cppm dataclass_fields.py
 191 46 self.version += 1
 192 47 return True
 216 51 class Options:
+g 232
+g 239
 257 58 class Window:
+g 275
+g 282
 300 67 class Account:
+g 318
+g 324
+g 327
 333 74 def __post_init__(self, rate: float, bonus: int) -> None:
 335 75 self.cents = self.cents + int(self.cents * rate) + bonus
 354 79 class Size:
+g 371
+g 377
 380 85 def scaled(self) -> float:
 380 86 return self.w * self.SCALE
 397 90 class Point:
+g 404
+g 410
 424 97 class Rgb:
+g 440
+g 443
 460 104 class Seg:
 475 21 def starter_items() -> list[Item]:
 477 22 print("starter_items runs")

@@ -200,7 +200,7 @@ export namespace str_repr_family {
 struct Shown : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str s;
+    snakehead::str s{};
 
     // (object.__str__: its __repr__)
     virtual snakehead::str str_() { return repr_(); }
@@ -375,7 +375,7 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf:
 struct Money : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int cents;
+    snakehead::Int cents{};
 
     // (object.__str__: its __repr__)
     virtual snakehead::str str_() { return repr_(); }
@@ -438,8 +438,8 @@ const snakehead::Descriptor Euros::descriptor{"Euros", &Money::descriptor, &Euro
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y)

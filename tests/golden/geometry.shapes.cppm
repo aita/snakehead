@@ -16,8 +16,8 @@ export namespace geometry::shapes {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    ::geometry::vec::Vec at;
+    snakehead::str name{};
+    ::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
     void init_(snakehead::str name, const ::geometry::vec::Vec& at)
@@ -58,7 +58,7 @@ const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, 
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
     void init_(const ::geometry::vec::Vec& at, double side)

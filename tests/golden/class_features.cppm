@@ -23,9 +23,9 @@ export namespace class_features {
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::list<snakehead::str> tags;
-    snakehead::Int qty;
+    snakehead::str name{};
+    snakehead::list<snakehead::str> tags{};
+    snakehead::Int qty{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty = 1)
@@ -79,9 +79,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> items;
-    snakehead::dict<snakehead::str, snakehead::Int> counts;
-    snakehead::member<Item> owner;
+    snakehead::list<Item*> items{};
+    snakehead::dict<snakehead::str, snakehead::Int> counts{};
+    snakehead::member<Item> owner{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str, snakehead::Int> counts,
@@ -116,8 +116,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 struct Key : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int a;
-    snakehead::str b;
+    snakehead::Int a{};
+    snakehead::str b{};
 
     // L28: def __init__(self, a: int, b: str) -> None:
     void init_(snakehead::Int a, snakehead::str b)
@@ -157,8 +157,8 @@ inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y)

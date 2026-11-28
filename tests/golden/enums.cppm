@@ -369,8 +369,8 @@ constexpr State START = State::IDLE;
 struct Order : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int target;
-    Mode mode;
+    snakehead::Int target{};
+    Mode mode{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int target, Mode mode)
@@ -420,9 +420,9 @@ const snakehead::Descriptor Tile::descriptor{"Tile", nullptr, nullptr, "__main__
 struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    State state_;
-    snakehead::Int hp;
+    snakehead::str name{};
+    State state_{};
+    snakehead::Int hp{};
 
     // L84: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

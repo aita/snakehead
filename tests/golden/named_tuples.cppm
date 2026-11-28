@@ -101,9 +101,9 @@ inline bool key_equal(const Point& a,
 struct Person : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int age;
-    snakehead::list<snakehead::str> tags;
+    snakehead::str name{};
+    snakehead::Int age{};
+    snakehead::list<snakehead::str> tags{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
@@ -147,8 +147,8 @@ inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str
 struct Grade : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str subject;
-    snakehead::Int score;
+    snakehead::str subject{};
+    snakehead::Int score{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str subject, snakehead::Int score)

@@ -20,7 +20,7 @@ export namespace arcade::board {
 struct Board : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> cells;
+    snakehead::list<snakehead::Int> cells{};
 
     // L6: def __init__(self) -> None:
     void init_()

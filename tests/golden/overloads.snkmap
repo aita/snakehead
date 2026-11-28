@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file overloads.cppm overloads.py
 54 11 class Box:
+g 66
+g 69
 83 19 def double(x: int | str) -> int | str:
 85 20 if isinstance(x, int):
 86 21 return x * 2

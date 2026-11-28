@@ -19,7 +19,7 @@ export namespace dataclass_phases {
 struct BadValue : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str what;
+    snakehead::str what{};
 
     // L10: def __init__(self, what: str) -> None:
     void init_(snakehead::str what)
@@ -47,9 +47,9 @@ const snakehead::Descriptor BadValue::descriptor{"BadValue", &snakehead::Excepti
 struct Meter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    double value;
-    snakehead::list<double> history;
+    snakehead::str name{};
+    double value{};
+    snakehead::list<double> history{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value)
@@ -99,7 +99,7 @@ const snakehead::Descriptor Meter::descriptor{"Meter", nullptr, &Meter::gc_type,
 struct Gauge : Meter {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str unit;
+    snakehead::str unit{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value, snakehead::str unit = "V")
@@ -136,7 +136,7 @@ const snakehead::Descriptor Gauge::descriptor{"Gauge", &Meter::descriptor, &Gaug
 struct Dial : Meter {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int ticks;
+    snakehead::Int ticks{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double value, snakehead::Int ticks = 10)
@@ -177,7 +177,7 @@ const snakehead::Descriptor Dial::descriptor{"Dial", &Meter::descriptor, &Dial::
 struct Panel : Gauge {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // L41: def __init__(self, name: str, value: float) -> None:
     void init_(snakehead::str name, double value)

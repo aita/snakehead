@@ -124,8 +124,8 @@ export namespace union_operations {
 struct Tagged : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> tag;
-    snakehead::list<std::variant<snakehead::Int, snakehead::str>> items;
+    std::variant<snakehead::Int, snakehead::str, std::monostate> tag{};
+    snakehead::list<std::variant<snakehead::Int, snakehead::str>> items{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
@@ -157,8 +157,8 @@ const snakehead::Descriptor Tagged::descriptor{"Tagged", nullptr, &Tagged::gc_ty
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::member<Node> next;
+    snakehead::str name{};
+    snakehead::member<Node> next{};
 
     // L20: def __init__(self, name: str, next: "Node | None") -> None:
     void init_(snakehead::str name, Node* next)
@@ -183,9 +183,9 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> count;
-    std::variant<snakehead::Int, snakehead::str> label;
-    snakehead::member<Node> head;
+    std::variant<snakehead::Int, std::monostate> count{};
+    std::variant<snakehead::Int, snakehead::str> label{};
+    snakehead::member<Node> head{};
 
     // L26: def __init__(self) -> None:
     void init_()

@@ -43,9 +43,9 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
 struct Body : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    Vec pos;
-    Vec vel;
-    snakehead::Int steps;
+    Vec pos{};
+    Vec vel{};
+    snakehead::Int steps{};
 
     // L22: def __init__(self, pos: Vec, vel: Vec) -> None:
     void init_(const Vec& pos, const Vec& vel)

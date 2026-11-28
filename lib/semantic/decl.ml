@@ -642,12 +642,11 @@ let base_init_shape cls =
         | _ :: st :: _ -> error st.sloc "super().__init__(...) is called twice" in
       if not top then begin
         cls.skips_base_init <- true;
-        (* a dataclass's generated methods read its fields without the check; the flag is the
-           generic class's, which Hir.checked_field reads (a base given as Base[int]) *)
+        (* the flag is the generic class's, which Hir.checked_field reads (a base given as
+           Base[int]); a dataclass's generated methods read its fields through their bits too
+           *)
         let rec skip (k : cls) =
           let k = generic_of k in
-          if k.dataclass then
-            error own.mloc "%s.__init__ calls super().__init__(...) only on some paths or not at all, which the dataclass %s above it does not support yet: call it once at the top level" cls.cname k.cname;
           k.init_skipped <- true;
           match k.base with Some kb when kb.chost = None && not kb.cbuiltin -> skip kb | _ -> () in
         skip b

@@ -16,7 +16,7 @@ export namespace zero_products {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)

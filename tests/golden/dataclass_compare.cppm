@@ -179,9 +179,9 @@ inline bool key_equal(const Move& a, const Move& b) { return snakehead::py_eq(a,
 struct Tag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::str color;
-    snakehead::Int uses;
+    snakehead::str name{};
+    snakehead::str color{};
+    snakehead::Int uses{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::str color = "", snakehead::Int uses = 0)
@@ -225,9 +225,9 @@ inline bool key_equal(Tag* a, Tag* b) { return snakehead::py_eq(a, b); }
 struct Version : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int major;
-    snakehead::Int minor;
-    snakehead::str label;
+    snakehead::Int major{};
+    snakehead::Int minor{};
+    snakehead::str label{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "")
@@ -322,8 +322,8 @@ const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc
 struct Release : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Version> version;
-    double when;
+    snakehead::member<Version> version{};
+    double when{};
 
     // (the __init__ @dataclass generates)
     void init_(Version* version, double when)
@@ -483,7 +483,7 @@ const snakehead::Descriptor Stamp::descriptor{"Stamp", nullptr, nullptr, "__main
 struct Handle : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int n)
@@ -507,9 +507,9 @@ const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_ty
 struct Group : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::set<snakehead::str> members;
-    std::variant<snakehead::Int, snakehead::str> owner;
-    snakehead::member<Group> parent;
+    snakehead::set<snakehead::str> members{};
+    std::variant<snakehead::Int, snakehead::str> owner{};
+    snakehead::member<Group> parent{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::set<snakehead::str> members, std::variant<snakehead::Int, snakehead::str> owner,

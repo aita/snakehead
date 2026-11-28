@@ -164,8 +164,8 @@ struct StockError : snakehead::Exception {
 struct Stock : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    Kind kind;
-    snakehead::Int count;
+    Kind kind{};
+    snakehead::Int count{};
 
     // L30: def __init__(self, kind: Kind, count: int) -> None:
     void init_(Kind kind, snakehead::Int count)

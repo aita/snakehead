@@ -23,8 +23,8 @@ export namespace any_features {
 struct Event : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str kind;
-    snakehead::Any payload;
+    snakehead::str kind{};
+    snakehead::Any payload{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str kind, snakehead::Any payload = snakehead::Any())
@@ -49,8 +49,8 @@ const snakehead::Descriptor Event::descriptor{"Event", nullptr, &Event::gc_type,
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::Any data;
+    snakehead::str label{};
+    snakehead::Any data{};
 
     // L18: def __init__(self, label: str) -> None:
     void init_(snakehead::str label)
@@ -91,7 +91,7 @@ template <class T>
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    T v;
+    T v{};
 
     // L62: def __init__(self, v: T) -> None:
     void init_(T v)

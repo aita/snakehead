@@ -20,7 +20,7 @@ export namespace errors {
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L7: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)
@@ -62,8 +62,8 @@ const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int depth;
+    snakehead::str name{};
+    snakehead::Int depth{};
 
     // L17: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

@@ -22,7 +22,7 @@ export namespace order {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L13: def __init__(self) -> None:
     void init_()

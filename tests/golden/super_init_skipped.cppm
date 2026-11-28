@@ -23,9 +23,9 @@ export namespace super_init_skipped {
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::str label;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    snakehead::str label{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -58,7 +58,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Maybe : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ready;
+    bool ready{};
 
     // L19: def __init__(self, n: int, ready: bool) -> None:
     void init_(snakehead::Int n, bool ready)
@@ -93,7 +93,7 @@ const snakehead::Descriptor Maybe::descriptor{"Maybe", &Base::descriptor, &Maybe
 struct Retry : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int tries;
+    snakehead::Int tries{};
 
     // L29: def __init__(self, tries: int) -> None:
     void init_(snakehead::Int tries)
@@ -150,7 +150,7 @@ const snakehead::Descriptor Bare::descriptor{"Bare", &Base::descriptor, &Bare::g
 struct Never : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int extra;
+    snakehead::Int extra{};
 
     // L44: def __init__(self) -> None:
     void init_()

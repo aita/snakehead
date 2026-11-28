@@ -16,7 +16,7 @@ export namespace generic_class_bounds {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L6: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -42,8 +42,8 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Rect : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double w;
-    double h;
+    double w{};
+    double h{};
 
     // L14: def __init__(self, w: float, h: float) -> None:
     void init_(double w, double h)
@@ -74,7 +74,7 @@ template <class S>
 struct Gallery : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<S> items;
+    snakehead::list<S> items{};
 
     // L24: def __init__(self, first: S) -> None:
     void init_(S first)
@@ -145,7 +145,7 @@ template <class N>
 struct Tally : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    N total;
+    N total{};
 
     // L48: def __init__(self, start: N) -> None:
     void init_(N start)

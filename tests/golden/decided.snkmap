@@ -33,13 +33,20 @@ file decided.cppm decided.py
 176 59 n = -1
 178 60 return n
 196 111 class Tree:
+g 210
+g 217
+g 220
 236 117 class Pair:
+g 252
+g 259
 275 123 class Named:
 281 124 def __init__(self, n: str) -> None:
 283 125 self.n = n
 287 127 def __repr__(self) -> str:
 287 128 return "Named(" + self.n + ")"
 302 132 class Holder:
+g 314
+g 320
 334 15 def step(fail: bool) -> int:
 336 16 if fail:
 338 17 raise Oops()

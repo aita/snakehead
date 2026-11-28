@@ -21,8 +21,8 @@ export namespace strings {
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int size;
+    snakehead::str name{};
+    snakehead::Int size{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int size)

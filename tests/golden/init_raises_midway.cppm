@@ -25,7 +25,7 @@ export namespace init_raises_midway {
 struct Refused : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str why;
+    snakehead::str why{};
 
     // L10: def __init__(self, why: str) -> None:
     void init_(snakehead::str why)
@@ -51,9 +51,9 @@ const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception
 struct Part : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int size;
-    snakehead::list<snakehead::Int> parts;
+    snakehead::str name{};
+    snakehead::Int size{};
+    snakehead::list<snakehead::Int> parts{};
 
     // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
     void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
@@ -99,7 +99,7 @@ const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "_
 struct Strict : Part {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int limit;
+    snakehead::Int limit{};
 
     // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
     void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)

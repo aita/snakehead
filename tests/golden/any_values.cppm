@@ -16,7 +16,7 @@ export namespace any_values {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L7: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -42,7 +42,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // L15: def __init__(self, side: float) -> None:
     void init_(double side)
@@ -71,7 +71,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Slot : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any value;
+    snakehead::Any value{};
 
     // L24: def __init__(self, value: Any) -> None:
     void init_(snakehead::Any value)

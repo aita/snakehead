@@ -19,9 +19,9 @@ bool is_odd(snakehead::Int n);
 struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth;
-    snakehead::member<Tree> left;
-    snakehead::member<Tree> right;
+    snakehead::Int depth{};
+    snakehead::member<Tree> left{};
+    snakehead::member<Tree> right{};
 
     // L6: def __init__(self, depth: int) -> None:
     void init_(snakehead::Int depth)

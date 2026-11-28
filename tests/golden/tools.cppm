@@ -21,7 +21,7 @@ export namespace tools {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L18: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)

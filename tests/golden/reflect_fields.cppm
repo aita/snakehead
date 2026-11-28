@@ -141,12 +141,12 @@ struct Drone : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 9;
-    double speed;
-    snakehead::str label;
-    snakehead::Int hp;
-    Team team;
-    std::int32_t armour;
-    snakehead::list<snakehead::Any> cargo;
+    double speed{};
+    snakehead::str label{};
+    snakehead::Int hp{};
+    Team team{};
+    std::int32_t armour{};
+    snakehead::list<snakehead::Any> cargo{};
 
     // (the __init__ @dataclass generates)
     void init_(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
@@ -222,8 +222,8 @@ const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type,
 struct Scout : Drone {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double range_km;
-    snakehead::member<Drone> target;
+    double range_km{};
+    snakehead::member<Drone> target{};
 
     // (the __init__ @dataclass generates)
     void init_(double speed, snakehead::str label, snakehead::Int hp, Team team, std::int32_t armour,
@@ -278,9 +278,9 @@ const snakehead::Descriptor Scout::descriptor{"Scout", &Drone::descriptor, &Scou
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
-    snakehead::str note;
+    snakehead::Int x{};
+    snakehead::Int y{};
+    snakehead::str note{};
 
     // L43: def __init__(self, x: int, y: int) -> None:
     void init_(snakehead::Int x, snakehead::Int y)
@@ -327,8 +327,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 struct Point3 : Point {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int z;
-    snakehead::str tag;
+    snakehead::Int z{};
+    snakehead::str tag{};
 
     // L50: def __init__(self, x: int, y: int, z: int) -> None:
     void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
@@ -374,8 +374,8 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
 struct Secret : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int pin__;
-    snakehead::str _hint;
+    snakehead::Int pin__{};
+    snakehead::str _hint{};
 
     // L57: def __init__(self) -> None:
     void init_()

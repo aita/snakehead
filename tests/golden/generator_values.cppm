@@ -30,7 +30,7 @@ struct Shape;
 struct Stop : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L11: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)
@@ -54,8 +54,8 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
 struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int value;
-    snakehead::list<Tree*> kids;
+    snakehead::Int value{};
+    snakehead::list<Tree*> kids{};
 
     void init_(snakehead::Int value, snakehead::list<Tree*> kids);
 

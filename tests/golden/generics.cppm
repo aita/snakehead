@@ -24,8 +24,8 @@ export namespace generics {
 struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int hp;
+    snakehead::str name{};
+    snakehead::Int hp{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int hp)

@@ -1,0 +1,18 @@
+SkipOverride.__init__: realtime
+SkipAdd.__init__: realtime
+SkipRedeclare.__init__: realtime
+SkipFactory.__init__: realtime
+SkipInitFalse.__init__: realtime
+SkipLevel2.__init__: realtime
+SkipLevel3.__init__: realtime
+SkipPlain.__init__: realtime
+SkipOverPlain.__init__: realtime
+SkipSlots.__init__: realtime
+SkipSlotsOverB.__init__: realtime
+SkipOverSlots.__init__: realtime
+SkipOverSlotsAgain.__init__: realtime
+names_b: may fault; not realtime: line 169 allocates a list
+shape: may fault; not realtime: line 178 allocates a str
+y_of: may fault; realtime
+show: may fault; not realtime: line 189 allocates a list
+main: may fault; not realtime: line 195 allocates a SkipOverride object (it escapes: passed to show, which keeps it at line 195)

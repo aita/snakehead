@@ -27,7 +27,12 @@ file rtti.cppm rtti.py
 226 49 class Point:
 241 59 class Movie(TypedDict):
 263 64 class Unit:
+g 276
+g 282
+g 285
 303 70 class Tank(Unit):
+g 316
+g 322
 342 74 def structural() -> None:
 346 75 m: Movie = {"title": "Alien"}
 347 76 mode: Literal["fast", "slow"] = "fast"

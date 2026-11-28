@@ -126,9 +126,9 @@ export namespace union_features {
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::member<Node> next;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> value;
+    snakehead::str name{};
+    snakehead::member<Node> next{};
+    std::variant<snakehead::Int, snakehead::str, std::monostate> value{};
 
     // L16: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -199,7 +199,7 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<Spot, snakehead::Int> p;
+    std::variant<Spot, snakehead::Int> p{};
 
     // L99: def __init__(self, p: "Spot | int") -> None:
     void init_(std::variant<Spot, snakehead::Int> p)

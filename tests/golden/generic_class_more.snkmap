@@ -1,9 +1,16 @@
 snakehead-sourcemap 1
 file generic_class_more.cppm generic_class_more.py
 22 10 class Pair[A, B]:
+g 37
 62 16 class Point[T]:
+g 77
+g 84
 106 22 class Leaf:
+g 118
+g 121
 136 27 class Branch:
+g 150
+g 156
 176 37 def same() -> T:
 187 42 return lambda: [x, x]
 198 45 def bump() -> None:

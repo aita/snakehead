@@ -36,8 +36,8 @@ export namespace super_init_skipped_pattern {
 struct Say : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L22: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -60,7 +60,7 @@ const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__ma
 struct Quiet : Say {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int k;
+    snakehead::Int k{};
 
     // L27: def __init__(self, k: int) -> None:
     void init_(snakehead::Int k)
@@ -88,8 +88,8 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", &Say::descriptor, &Quiet:
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L71: def __init__(self) -> None:
     void init_()
@@ -112,7 +112,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Child : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int extra;
+    snakehead::Int extra{};
 
     // L76: def __init__(self, k: int) -> None:
     void init_(snakehead::Int k)
@@ -140,7 +140,7 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 struct Shown : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ready;
+    bool ready{};
 
     // L83: def __init__(self) -> None:
     void init_()
@@ -170,8 +170,8 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 struct Later : Shown {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int late;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int late{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L92: def __init__(self) -> None:
     void init_()

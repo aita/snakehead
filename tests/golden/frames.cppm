@@ -22,8 +22,8 @@ export namespace frames {
 struct Vec : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double x;
-    double y;
+    double x{};
+    double y{};
 
     // (the __init__ @dataclass generates)
     void init_(double x, double y)
@@ -51,7 +51,7 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__ma
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double w;
+    double w{};
 
     // L19: def __init__(self, w: float) -> None:
     void init_(double w)

@@ -22,8 +22,8 @@ struct Item;
 struct Group : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::list<Item*> items;
+    snakehead::str name{};
+    snakehead::list<Item*> items{};
 
     void init_(snakehead::str name, snakehead::list<Item*> items);
 
@@ -43,8 +43,8 @@ const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type,
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::list<Group*> groups;
+    snakehead::str name{};
+    snakehead::list<Group*> groups{};
 
     // L25: def __init__(self, name: str, groups: list[Group]) -> None:
     void init_(snakehead::str name, snakehead::list<Group*> groups)

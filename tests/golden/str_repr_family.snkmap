@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file str_repr_family.cppm str_repr_family.py
 200 9 class Shown:
+g 206
+g 209
 212 10 def __init__(self) -> None:
 214 11 self.s = ""
 215 12 self.s = str(self)
@@ -10,6 +12,7 @@ file str_repr_family.cppm str_repr_family.py
 238 19 def __str__(self) -> str:
 238 20 return "three"
 253 28 class Named:
+g 258
 261 29 def __str__(self) -> str:
 261 30 return "named"
 272 33 class Tagged(Named):
@@ -19,6 +22,8 @@ file str_repr_family.cppm str_repr_family.py
 297 39 def __str__(self) -> str:
 297 40 return "labelled"
 313 52 class Root:
+g 318
+g 321
 324 53 def __repr__(self) -> str:
 324 54 return "Root()"
 335 57 class Middle(Root):
@@ -28,6 +33,8 @@ file str_repr_family.cppm str_repr_family.py
 360 63 def __repr__(self) -> str:
 360 64 return "Leaf()"
 375 77 class Money:
+g 381
+g 384
 387 78 def __init__(self, cents: int) -> None:
 389 79 self.cents = cents
 393 81 def __repr__(self) -> str:
@@ -40,6 +47,9 @@ file str_repr_family.cppm str_repr_family.py
 422 91 def __str__(self) -> str:
 422 92 return f"{self.cents} cents"
 438 105 class Point:
+g 452
+g 458
+g 461
 476 110 class Pixel(Point):
 481 111 def __str__(self) -> str:
 481 112 return f"pixel at {self.x},{self.y}"

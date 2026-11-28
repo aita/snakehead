@@ -11,7 +11,9 @@ file any_structural.cppm any_structural.py
 76 21 def __init__(self) -> None:
 78 22 super().__init__("square", 4)
 95 26 class Version:
+g 111
 133 33 class Release(Version):
+g 149
 170 37 class Span(NamedTuple):
 198 42 class Oops(Exception):
 212 49 def classify(v: Any) -> str:

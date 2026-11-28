@@ -4,12 +4,16 @@ file dataclass_phases.cppm dataclass_phases.py
 25 10 def __init__(self, what: str) -> None:
 27 12 self.what = what
 47 16 class Meter:
+g 64
+g 71
 74 21 def __post_init__(self) -> None:
 76 22 if self.value < 0:
 78 23 raise BadValue(self.name + " is negative")
 81 24 self.history.append(self.value)
 99 28 class Gauge(Meter):
+g 115
 136 33 class Dial(Meter):
+g 152
 159 36 def __post_init__(self) -> None:
 161 37 self.history.append(float(self.ticks))
 177 40 class Panel(Gauge):
@@ -17,7 +21,11 @@ file dataclass_phases.cppm dataclass_phases.py
 185 42 self.label = name.upper()
 186 43 super().__init__(name, value, "A")
 204 47 class Box:
+g 211
+g 217
 234 55 class Spot:
+g 241
+g 244
 257 61 def make(name: str, value: float) -> None:
 260 62 try:
 262 63 g = Gauge(name, value)

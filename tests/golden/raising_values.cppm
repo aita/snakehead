@@ -18,7 +18,7 @@ export namespace raising_values {
 struct Stop : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str why;
+    snakehead::str why{};
 
     // L9: def __init__(self, why: str) -> None:
     void init_(snakehead::str why)
@@ -56,7 +56,7 @@ const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::de
 struct Gate : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int limit;
+    snakehead::Int limit{};
 
     // L55: def __init__(self, limit: int) -> None:
     void init_(snakehead::Int limit)

@@ -126,8 +126,8 @@ export namespace unions {
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y)
@@ -152,7 +152,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 struct Circle : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // L22: def __init__(self, r: float) -> None:
     void init_(double r)
@@ -178,7 +178,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 struct Slot : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<double, snakehead::Int, std::monostate> held;
+    std::variant<double, snakehead::Int, std::monostate> held{};
 
     // L57: def __init__(self) -> None:
     void init_()

@@ -54,7 +54,7 @@ export namespace overloads {
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label)

@@ -26,8 +26,8 @@ export namespace locals {
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int value;
-    snakehead::member<Node> next;
+    snakehead::Int value{};
+    snakehead::member<Node> next{};
 
     // L12: def __init__(self, value: int) -> None:
     void init_(snakehead::Int value)

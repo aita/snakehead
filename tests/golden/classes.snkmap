@@ -6,6 +6,8 @@ file classes.cppm classes.py
 38 23 def norm1(self) -> float:
 38 24 return abs(self.x) + abs(self.y)
 51 28 class Item:
+g 65
+g 71
 86 33 class Box:
 94 34 def __init__(self, size: int) -> None:
 96 35 self.size = size

@@ -39,9 +39,9 @@ struct lambda_closure_82_43 {
 struct Button : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::Int clicks;
-    snakehead::fn<snakehead::str()> on_click;
+    snakehead::str label{};
+    snakehead::Int clicks{};
+    snakehead::fn<snakehead::str()> on_click{};
 
     // L79: def __init__(self, label: str) -> None:
     void init_(snakehead::str label)
@@ -109,8 +109,8 @@ struct lambda_closure_95_15 {
 struct Account : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str owner;
-    snakehead::Int balance;
+    snakehead::str owner{};
+    snakehead::Int balance{};
 
     // L102: def __init__(self, owner: str) -> None:
     void init_(snakehead::str owner)

@@ -93,8 +93,8 @@ constexpr std::int64_t LIMIT = 3;
 struct Job : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::str mode;
+    snakehead::str name{};
+    snakehead::str mode{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::str mode = "slow")

@@ -26,8 +26,8 @@ template <class T>
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    T item;
-    snakehead::list<T> history;
+    T item{};
+    snakehead::list<T> history{};
 
     // L10: def __init__(self, item: T) -> None:
     void init_(T item)
@@ -77,7 +77,7 @@ template <class T>
 struct Stack : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<T> items;
+    snakehead::list<T> items{};
 
     // L32: def __init__(self) -> None:
     void init_()
@@ -117,9 +117,9 @@ template <class K, class V>
 struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    K key;
-    V value;
-    snakehead::Int count;
+    K key{};
+    V value{};
+    snakehead::Int count{};
 
     // (the __init__ @dataclass generates)
     void init_(K key, V value, snakehead::Int count = 0)
@@ -163,7 +163,7 @@ template <class K, class V> const snakehead::Descriptor Pair<K, V>::descriptor{"
 struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name)
@@ -193,8 +193,8 @@ template <class T>
 struct Tagged : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Tag> tag;
-    T v;
+    snakehead::member<Tag> tag{};
+    T v{};
 
     void init_(T v);
 
@@ -217,7 +217,7 @@ template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", n
 struct Tag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str s;
+    snakehead::str s{};
 
     // L106: def __init__(self, s: str) -> None:
     void init_(snakehead::str s)

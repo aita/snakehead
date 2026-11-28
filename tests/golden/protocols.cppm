@@ -103,8 +103,8 @@ concept Named_protocol = requires(T x) { x->name; };
 struct Square : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    double side;
+    snakehead::str name{};
+    double side{};
 
     // L24: def __init__(self, side: float) -> None:
     void init_(double side)
@@ -139,8 +139,8 @@ const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_ty
 struct Circle : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    double r;
+    snakehead::str name{};
+    double r{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double r)
@@ -210,7 +210,7 @@ const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::
 struct Fragile : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L57: def __init__(self) -> None:
     void init_()
@@ -245,8 +245,8 @@ const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, &Fragile::gc
 struct Scene : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Shape> main;
-    snakehead::list<Shape*> all;
+    snakehead::member<Shape> main{};
+    snakehead::list<Shape*> all{};
 
     // L68: def __init__(self, main: Shape) -> None:
     void init_(Shape* main)

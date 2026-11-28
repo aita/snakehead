@@ -21,7 +21,7 @@ export namespace closure_shared_targets {
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // L60: def __init__(self, label: str) -> None:
     void init_(snakehead::str label)
@@ -58,7 +58,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L81: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)

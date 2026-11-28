@@ -645,9 +645,6 @@ struct DescFlags {
     static constexpr std::uint16_t host = 1 << 1;
     // every field is assigned before self can be seen
     static constexpr std::uint16_t complete = 1 << 2;
-    // not complete only because making an object may skip a base's __init__ (
-    // item 6): vars() lists the fields whose set bits are set
-    static constexpr std::uint16_t vars_by_bits = 1 << 3;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -830,7 +827,18 @@ SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
 {
     const snakehead::gc::Type* outer = snakehead::gc::constructing();
     snakehead::gc::set_constructing(&T::gc_type);
+#if defined(SNAKEHEAD_POISON_FRAMES)
+    // (tests only, see stack<T>::make) default-initialised, not value-initialised, which would
+    // zero what the frame's ones are there to show: GCC (-flifetime-dse) keeps no zeroing past
+    // the constructor of a base class
+    T* o;
+    if constexpr (sizeof...(Args) == 0)
+        o = ::new (p) T;
+    else
+        o = ::new (p) T(std::forward<Args>(args)...);
+#else
     T* o = ::new (p) T(std::forward<Args>(args)...);
+#endif
     snakehead::gc::set_constructing(outer);
     return o;
 }
@@ -872,6 +880,12 @@ struct unbuilt {
 // A1): a zeroed cell with its type, recorded for rescans and finalizers and born grey during a
 // mark. A fault inside the constructor leaves it so; unreached, the next collection finalizes
 // and frees it like any other object.
+//
+// The collector sees the zeroed cell only because adopt() may call out-of-line code with it, so
+// the cell has escaped before placement new and the compiler keeps the zeroing; C++ itself
+// gives the storage no value once a constructor starts (stack<T>::make).
+// So every member the program or the collector reads zeroes itself: the set and order words,
+// and every field of a script class (its own initializer, {}).
 template <class T, class... Args>
 std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
@@ -1236,8 +1250,23 @@ public:
         static_assert(std::is_trivially_destructible_v<T>, "an object in the frame has no destructor");
         static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                       "a class with an __init__ is made in two phases: snakehead::init(x_obj.make(), args...)");
-        // as snakehead::make: zeroed, its type in before the constructor runs (5.2 A1)
+        // as snakehead::make: zeroed, its type in before the constructor runs (5.2 A1). No member
+        // the program reads may rely on this zeroing, nor on the one value-initialisation (T())
+        // requires: GCC (-flifetime-dse) takes the storage as indeterminate once a constructor
+        // starts, and GCC 15 dropped both past a base class's user-provided constructor, under
+        // a class with none of its own. Such a member zeroes itself (its
+        // own initializer).
+        // SNAKEHEAD_POISON_FRAMES (tests only: corpus_test.py --poison-frames) fills all but the
+        // Object part with ones instead, so that a read relying on the zeroing shows on clang
+        // too; the empty asm keeps GCC from dropping the fill as it drops the zeroing. No
+        // collection runs while a compiled frame is live, so none sees the ones.
+#if defined(SNAKEHEAD_POISON_FRAMES)
+        std::memset(storage_, 0xff, sizeof storage_);
+        std::memset(storage_ + detail::object_offset<T>, 0, sizeof(Object));
+        asm volatile("" : : "r"(storage_) : "memory");
+#else
         std::memset(storage_, 0, sizeof storage_);
+#endif
         detail::typed_cell<T>(storage_);
         T* o = detail::construct_typed<T>(static_cast<void*>(storage_), std::forward<Args>(args)...);
         if constexpr (detail::has_init<T>)
@@ -1447,6 +1476,9 @@ inline const char* type_name(const Object* o) { return type_short_name(type_of(o
 
 namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void narrowed_fault(const Object* o, const Descriptor* to, const char* attr);
+// CPython's AttributeError for field attr of o, reported at the caller of the generated method
+// that calls this (a dataclass's, not inlined: CPython's traceback ends at its caller).
+[[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
 }  // namespace detail
 
 // A field narrowed by isinstance() to T, read again where it is used: a call since the test may
@@ -1471,38 +1503,188 @@ SNAKEHEAD_INLINE T* attr_as(U* o, const char* attr)
 
 // A field that may be read before it is set: assigned after
 // super().__init__(), whose __init__ lets self be seen, or after a return. It has a bit in its
-// class's fields_set_ that a write sets. get_field reads field m of o, or, not set yet, faults
-// with CPython's AttributeError ('Child' object has no attribute 'x'); inlined where the field
-// is read, so the fault is reported there.
-template <class O, class C, class T>
-SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, std::uint64_t C::* bits, int bit, const char* attr)
+// class's fields_set_ that a write sets: a std::uint64_t, or an array of them where the class has
+// more than 64 such fields (bit i is word i / 64's bit i % 64). get_field reads field m of o, or,
+// not set yet, faults with CPython's AttributeError ('Child' object has no attribute 'x');
+// inlined where the field is read, so the fault is reported there.
+namespace detail {
+template <class B>
+SNAKEHEAD_INLINE std::uint64_t& set_word(B& bits, int bit)
 {
-    if ((o->*bits & (std::uint64_t(1) << bit)) == 0) [[unlikely]]
+    if constexpr (std::is_array_v<B>)
+        return bits[bit >> 6];
+    else
+        return bits;
+}
+template <class B>
+SNAKEHEAD_INLINE std::uint64_t set_word(const B& bits, int bit)
+{
+    if constexpr (std::is_array_v<B>)
+        return bits[bit >> 6];
+    else
+        return bits;
+}
+SNAKEHEAD_INLINE constexpr std::uint64_t set_mask(int bit) { return std::uint64_t(1) << (bit & 63); }
+// whether a field's set bit or else its default bit (a class default,
+// `words` words on) is set: the set bit first, so a set field's read costs what it does without
+// defaults, and the default word is read only where the field is not set
+template <class B>
+SNAKEHEAD_INLINE bool readable(const B& bits, int bit, int words)
+{
+    if ((set_word(bits, bit) & set_mask(bit)) != 0) [[likely]]
+        return true;
+    return (set_word(bits, bit + 64 * words) & set_mask(bit)) != 0;
+}
+}  // namespace detail
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, B C::* bits, int bit, const char* attr)
+{
+    if ((detail::set_word(o->*bits, bit) & detail::set_mask(bit)) == 0) [[unlikely]]
         detail::narrowed_fault(o, nullptr, attr);
     return (o->*m);
 }
-// field_is_set: hasattr(o, "x") of such a field (item 6).
-template <class O, class C>
-SNAKEHEAD_INLINE bool field_is_set(O* o, std::uint64_t C::* bits, int bit)
+// require_set: true where such a field of o is set, else CPython's AttributeError as a fault:
+// a dataclass's generated methods test their fields first, in CPython's order of reads.
+// CPython's generated methods have no lines of the
+// program, so its traceback ends at their caller: the method is not inlined, and the fault is
+// reported where it was called.
+template <class O, class C, class B>
+SNAKEHEAD_INLINE bool require_set(const O* o, B C::* bits, int bit, const char* attr)
 {
-    return (o->*bits & (std::uint64_t(1) << bit)) != 0;
+    if ((detail::set_word(o->*bits, bit) & detail::set_mask(bit)) == 0) [[unlikely]]
+        detail::unset_fault_in_caller(o, attr);
+    return true;
 }
-// set_field: field m of o to assign, recorded as set.
-template <class O, class C, class T>
-SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, std::uint64_t C::* bits, int bit)
+// require_readable: the same for a field that may have a class default (either bit).
+template <class O, class C, class B>
+SNAKEHEAD_INLINE bool require_readable(const O* o, B C::* bits, int bit, int words, const char* attr)
 {
-    o->*bits |= std::uint64_t(1) << bit;
+    if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
+        detail::unset_fault_in_caller(o, attr);
+    return true;
+}
+// field_is_set: hasattr(o, "x") of such a field (item 6).
+template <class O, class C, class B>
+SNAKEHEAD_INLINE bool field_is_set(O* o, B C::* bits, int bit)
+{
+    return (detail::set_word(o->*bits, bit) & detail::set_mask(bit)) != 0;
+}
+
+// The order in which an object's fields were first assigned (decision
+// 2), which vars() lists them in, as CPython's __dict__ holds them: kept by an object of a class
+// with set bits (or below one) in the topmost such class's fields_order_. words[0] counts the
+// stamps given; words[1 + i] is field i's (its place in the layout, counted from the topmost
+// class), 0 while it has none. The first write of a field stamps it; a later one leaves it.
+SNAKEHEAD_INLINE void order_mark(std::uint16_t* words, int i)
+{
+    if (words[1 + i] == 0)
+        words[1 + i] = ++words[0];
+}
+// The words zero themselves ({}): an object's storage zeroed before its constructor runs (make,
+// stack<T>::make) is not its value in C++, and GCC (-flifetime-dse) drops that memset of a frame
+// object whose class has a constructor.
+template <int N>
+struct FieldOrder {
+    std::uint16_t words[N + 1]{};
+    SNAKEHEAD_INLINE void mark(int i) { order_mark(words, i); }
+    template <std::size_t K>
+    SNAKEHEAD_INLINE void mark_each(const int (&is)[K])
+    {
+        for (int i : is)
+            mark(i);
+    }
+};
+// stamp_field: field f to assign, its first write stamped in the object's order (a field
+// without a set bit, written by an __init__).
+template <class T, int N>
+SNAKEHEAD_INLINE T& stamp_field(T& f, FieldOrder<N>& order, int i)
+{
+    order.mark(i);
+    return f;
+}
+
+// set_field: field m of o to assign, recorded as set (and, given the object's order, stamped).
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit)
+{
+    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
     return o->*m;
 }
+template <class O, class C, class B, class T, class D, int N>
+SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit, FieldOrder<N> D::* order, int i)
+{
+    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    (o->*order).mark(i);
+    return o->*m;
+}
+
+// A field with a set bit that some class gives a class default (a dataclass default, CPython's
+// class attribute): the object also has a default bit for it, `words` words
+// after its set bit in the same array, which the C++ constructor of the object's own class sets
+// (give_default) or clears (drop_default, a slots=True dataclass), storing the default in the
+// member. A read finds the field where either bit is set; vars() lists it only where the set bit
+// is. The set bit is tested first: a set field's read costs what it does without defaults, and
+// the default word is read only where the field is not set.
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE decltype(auto) get_field_d(O* o, T C::* m, B C::* bits, int bit, int words, const char* attr)
+{
+    if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
+        detail::narrowed_fault(o, nullptr, attr);
+    return (o->*m);
+}
+// field_is_readable: hasattr(o, "x") of such a field: set, or its class gives a default.
+template <class O, class C, class B>
+SNAKEHEAD_INLINE bool field_is_readable(O* o, B C::* bits, int bit, int words)
+{
+    return detail::readable(o->*bits, bit, words);
+}
+// touch_field: such a field to update in place (`o.x += 1`): read as above (the default where
+// it is not set), then recorded as set and stamped, as CPython's read of the class attribute
+// and write of the instance's.
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int words, const char* attr)
+{
+    if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
+        detail::narrowed_fault(o, nullptr, attr);
+    detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
+    return o->*m;
+}
+template <class O, class C, class B, class T, class D, int N>
+SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int words, const char* attr, FieldOrder<N> D::* order, int i)
+{
+    T& f = touch_field(o, m, bits, bit, words, attr);
+    (o->*order).mark(i);
+    return f;
+}
+// The constructor of a class that gives field `bit` a class default, or hides its base's.
+template <class B>
+SNAKEHEAD_INLINE void give_default(B& bits, int bit, int words)
+{
+    detail::set_word(bits, bit + 64 * words) |= detail::set_mask(bit);
+}
+template <class B>
+SNAKEHEAD_INLINE void drop_default(B& bits, int bit, int words)
+{
+    detail::set_word(bits, bit + 64 * words) &= ~detail::set_mask(bit);
+}
+
 
 // A field read through a Protocol whose attribute a bound class may leave unset
 // (item 6): the word holding its set bit, the bit, and the object (for the
 // fault's message), or no word where the bound class always sets it. A class gives its own
 // (`n_set_bit_()`), and an erased Protocol value holds the one of the object it wraps.
+// A write also stamps the field in the object's order of first assignments: `order` is the
+// offset of its FieldOrder's words from the object (-1: it keeps none), `index` the field's place
+// there. `defaults` is how many words after `bits` the field's default bit is, for a field some
+// class gives a class default, else 0: a read finds it where either bit is
+// set. 24 bytes.
 struct SetBit {
     std::uint64_t* bits = nullptr;
-    int bit = 0;
     const Object* held = nullptr;
+    std::int32_t order = -1;
+    std::uint16_t index = 0;
+    std::uint8_t bit = 0;
+    std::uint8_t defaults = 0;
 };
 // The field (a pointer to it) with its bit, as the Protocol's generated `P_n_(o)` gives it.
 template <class T>
@@ -1516,7 +1698,8 @@ struct ProtoField {
 template <class T>
 SNAKEHEAD_INLINE T& proto_get(ProtoField<T> f, const char* attr)
 {
-    if (f.set.bits != nullptr && (*f.set.bits & (std::uint64_t(1) << f.set.bit)) == 0) [[unlikely]]
+    if (f.set.bits != nullptr && (*f.set.bits & (std::uint64_t(1) << f.set.bit)) == 0 &&
+        (f.set.defaults == 0 || (f.set.bits[f.set.defaults] & (std::uint64_t(1) << f.set.bit)) == 0)) [[unlikely]]
         detail::narrowed_fault(f.set.held, nullptr, attr);
     return *f.field;
 }
@@ -1526,6 +1709,8 @@ SNAKEHEAD_INLINE T& proto_set(ProtoField<T> f)
 {
     if (f.set.bits != nullptr)
         *f.set.bits |= std::uint64_t(1) << f.set.bit;
+    if (f.set.order >= 0)
+        order_mark(reinterpret_cast<std::uint16_t*>(const_cast<char*>(reinterpret_cast<const char*>(f.set.held)) + f.set.order), f.set.index);
     return *f.field;
 }
 

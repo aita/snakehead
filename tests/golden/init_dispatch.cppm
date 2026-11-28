@@ -25,7 +25,7 @@ snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L11: def __init__(self) -> None:
     void init_()
@@ -84,9 +84,9 @@ struct grow_closure_35_8 {
 struct Widget : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::str label;
-    snakehead::Int size;
+    snakehead::Int n{};
+    snakehead::str label{};
+    snakehead::Int size{};
 
     // L29: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -146,7 +146,7 @@ const snakehead::Descriptor BigWidget::descriptor{"BigWidget", &Widget::descript
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str text;
+    snakehead::str text{};
 
     // L56: def __init__(self) -> None:
     void init_()
@@ -194,8 +194,8 @@ const snakehead::Descriptor Special::descriptor{"Special", &Named::descriptor, &
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    double area;
+    snakehead::str name{};
+    double area{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double area = 0.0)
@@ -231,7 +231,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double area = 0.0, double side = 1.0)
@@ -282,7 +282,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Root : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str tag;
+    snakehead::str tag{};
 
     // L95: def __init__(self) -> None:
     void init_()
@@ -309,7 +309,7 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
 struct Middle : Root {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str k;
+    snakehead::str k{};
 
     // L104: def __init__(self, k: str) -> None:
     void init_(snakehead::str k)
@@ -358,7 +358,7 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L123: def __init__(self, xs: list[int]) -> None:
     void init_(snakehead::list<snakehead::Int> xs)
@@ -384,7 +384,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 struct Counted : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L128: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)

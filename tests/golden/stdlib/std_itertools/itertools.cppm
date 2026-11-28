@@ -43,9 +43,9 @@ template <class T>
 struct TeeData_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<T>* it;
-    snakehead::list<T> values;
-    bool done;
+    snakehead::Iterator<T>* it{};
+    snakehead::list<T> values{};
+    bool done{};
 
     void init_(snakehead::Iterator<T>* it);
 

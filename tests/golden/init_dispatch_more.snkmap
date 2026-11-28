@@ -13,6 +13,8 @@ file init_dispatch_more.cppm init_dispatch_more.py
 67 21 def step(self) -> int:
 67 22 return 100
 82 25 class Shown:
+g 90
+g 93
 96 26 def __init__(self) -> None:
 98 27 self.r = ""
 99 28 self.f = ""

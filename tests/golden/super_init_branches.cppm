@@ -26,7 +26,7 @@ export namespace super_init_branches {
 struct Bad : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L13: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)
@@ -50,9 +50,9 @@ const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descri
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::str label;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    snakehead::str label{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L19: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -85,7 +85,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Half : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool on;
+    bool on{};
 
     // L29: def __init__(self, on: bool) -> None:
     void init_(bool on)
@@ -117,7 +117,7 @@ const snakehead::Descriptor Half::descriptor{"Half", &Base::descriptor, &Half::g
 struct Matched : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str kind;
+    snakehead::str kind{};
 
     // L41: def __init__(self, kind: str) -> None:
     void init_(snakehead::str kind)
@@ -147,7 +147,7 @@ const snakehead::Descriptor Matched::descriptor{"Matched", &Base::descriptor, &M
 struct Tried : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ok;
+    bool ok{};
 
     // L51: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -204,7 +204,7 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type,
 struct Within : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int extra;
+    snakehead::Int extra{};
 
     // L72: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -233,7 +233,7 @@ template <class T>
 struct Holder : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<T> items;
+    snakehead::list<T> items{};
 
     // L79: def __init__(self, item: T, ready: bool) -> None:
     void init_(T item, bool ready)
@@ -265,8 +265,8 @@ template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", &
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int a;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int a{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L86: def __init__(self) -> None:
     void init_()
@@ -305,7 +305,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 struct C : B {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int c;
+    snakehead::Int c{};
 
     // L95: def __init__(self, go: bool) -> None:
     void init_(bool go)
@@ -334,7 +334,7 @@ const snakehead::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__m
 struct D : C {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int d;
+    snakehead::Int d{};
 
     // L104: def __init__(self) -> None:
     void init_()
@@ -359,10 +359,10 @@ const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__m
 struct Checked : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::list<snakehead::str> names;
-    snakehead::list<snakehead::Int> tail;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int n{};
+    snakehead::list<snakehead::str> names{};
+    snakehead::list<snakehead::Int> tail{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L110: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -433,7 +433,7 @@ const snakehead::Descriptor Picky::descriptor{"Picky", &Checked::descriptor, &Pi
 struct Lazy : Picky {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> mine;
+    snakehead::list<snakehead::str> mine{};
 
     // L128: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)

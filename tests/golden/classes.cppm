@@ -51,8 +51,8 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int count;
-    double weight;
+    snakehead::Int count{};
+    double weight{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int count, double weight = 1.0)
@@ -86,9 +86,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int size;
-    snakehead::list<Item*> items;
-    bool opened;
+    snakehead::Int size{};
+    snakehead::list<Item*> items{};
+    bool opened{};
 
     // L34: def __init__(self, size: int) -> None:
     void init_(snakehead::Int size)
@@ -115,8 +115,8 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 struct Shelf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<Box*> boxes;
-    snakehead::Int total;
+    snakehead::list<Box*> boxes{};
+    snakehead::Int total{};
 
     // L41: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -144,7 +144,7 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int tag;
+    snakehead::Int tag{};
 
     // L49: def __init__(self, tag: int) -> None:
     void init_(snakehead::Int tag)
@@ -190,7 +190,7 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 struct Cursor : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    snakehead::Int x{};
 
     // L62: def __init__(self) -> None:
     void init_()

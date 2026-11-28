@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file super_init_skipped_vars.cppm super_init_skipped_vars.py
 31 8 class Base:
-39 9 def __init__(self, n: int) -> None:
-41 10 self.n = n
-42 11 self.label = "b"
-75 14 class Lazy(Base):
-81 15 def __init__(self, ready: bool) -> None:
-83 16 self.ready = ready
-84 17 if ready:
-85 18 super().__init__(4)
-122 21 class Patch(Base):
-128 22 def __init__(self, k: int) -> None:
-130 23 self.k = k
-131 24 if k == 1:
-132 25 self.n = 8
-169 28 class Top(Lazy):
-175 29 def __init__(self) -> None:
-177 30 super().__init__(False)
-178 31 self.top = True
-214 34 def show(o: Base) -> None:
-216 35 names: list[str] = []
-217 36 for k, v in vars(o).items():
-218 37 names.append(k)
-220 38 print(type(o).__name__, names)
-224 41 def main() -> None:
-226 42 a = Lazy(True)
-227 43 b = Lazy(False)
-228 44 show(a)
-229 45 show(b)
-230 46 setattr(b, "n", 9)
-231 47 show(b)
-232 48 c = Lazy(False)
-233 49 c.label = "direct"
-234 50 show(c)
-235 51 show(Patch(1))
-236 52 show(Patch(0))
-237 53 show(Top())
-238 54 show(Base(2))
+40 9 def __init__(self, n: int) -> None:
+42 10 self.n = n
+43 11 self.label = "b"
+78 14 class Lazy(Base):
+84 15 def __init__(self, ready: bool) -> None:
+86 16 self.ready = ready
+87 17 if ready:
+88 18 super().__init__(4)
+125 21 class Patch(Base):
+131 22 def __init__(self, k: int) -> None:
+133 23 self.k = k
+134 24 if k == 1:
+135 25 self.n = 8
+172 28 class Top(Lazy):
+178 29 def __init__(self) -> None:
+180 30 super().__init__(False)
+181 31 self.top = True
+217 34 def show(o: Base) -> None:
+219 35 names: list[str] = []
+220 36 for k, v in vars(o).items():
+221 37 names.append(k)
+223 38 print(type(o).__name__, names)
+227 41 def main() -> None:
+229 42 a = Lazy(True)
+230 43 b = Lazy(False)
+231 44 show(a)
+232 45 show(b)
+233 46 setattr(b, "n", 9)
+234 47 show(b)
+235 48 c = Lazy(False)
+236 49 c.label = "direct"
+238 50 show(c)
+239 51 show(Patch(1))
+240 52 show(Patch(0))
+241 53 show(Top())
+242 54 show(Base(2))

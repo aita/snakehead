@@ -30,7 +30,7 @@ struct Logger;
 struct Part : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str text;
+    snakehead::str text{};
 
     // L64: def __init__(self, text: str) -> None:
     void init_(snakehead::str text)
@@ -53,8 +53,8 @@ const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "_
 struct Logger : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str prefix;
-    snakehead::tuple_of<snakehead::str> tags;
+    snakehead::str prefix{};
+    snakehead::tuple_of<snakehead::str> tags{};
 
     void init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags);
 

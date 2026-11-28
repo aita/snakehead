@@ -63,6 +63,10 @@ type sctx = {
   in_tail : bool;  (** inside the tail guard *)
 }
 
+(* Lowering the body of an __init__ (Decls.lower_method): a write of self's field there stamps
+   it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
+let in_init = ref false
+
 let fresh fx base =
   let base = if base = "" then "tmp" else base in
   let rec go k =

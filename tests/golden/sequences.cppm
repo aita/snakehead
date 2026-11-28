@@ -24,9 +24,9 @@ export namespace sequences {
 struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int hp;
-    double speed;
+    snakehead::str name{};
+    snakehead::Int hp{};
+    double speed{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int hp, double speed)

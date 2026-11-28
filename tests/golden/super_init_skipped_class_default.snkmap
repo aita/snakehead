@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file super_init_skipped_class_default.cppm super_init_skipped_class_default.py
+35 14 class Pair:
+g 59
+g 67
+106 19 class Maybe(Pair):
+112 20 def __init__(self, ready: bool) -> None:
+114 21 self.ready = ready
+115 22 if ready:
+116 23 super().__init__(1, "a")
+156 44 class Point:
+186 50 def __post_init__(self) -> None:
+188 51 if self.x > 5:
+189 52 self.w = 9
+232 55 class Some(Point):
+238 56 def __init__(self, go: bool, x: int) -> None:
+240 57 self.s = 1
+241 58 if go:
+242 59 super().__init__(x)
+280 62 class Late(Point):
+289 63 def __init__(self) -> None:
+291 64 self.f = 0
+292 65 super().__init__(8)
+293 66 self.g = 3
+294 67 self.z = 4
+334 26 def names(p: Pair) -> list[str]:
+336 27 out: list[str] = []
+337 28 for k, v in vars(p).items():
+338 29 out.append(k)
+340 30 return out
+344 33 def what(p: Pair) -> str:
+347 35 case Pair(1, yy):
+350 36 return "one, y=" + yy
+351 37 case Pair(y=yy):
+353 38 return "y=" + yy
+355 40 return "none"
+360 70 def pnames(p: Point) -> list[str]:
+362 71 out: list[str] = []
+363 72 for k, v in vars(p).items():
+364 73 out.append(k)
+366 74 return out
+370 77 def main() -> None:
+375 78 c: Pair = Maybe(False)
+376 79 d: Pair = Maybe(False)
+378 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
+384 81 c.x = 1
+385 82 d.x = 1
+387 83 print(repr(c), c == d, names(c), what(c))
+391 84 c.y += "e"
+393 85 print(c.y, names(c), what(c), c == d)
+398 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
+402 87 a: Point = Some(True, 7)
+403 88 b: Point = Some(True, 3)
+404 89 e: Point = Some(False, 0)
+406 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+414 91 b.w = 4
+415 92 setattr(e, ["w"][0], 1)
+417 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+422 94 late: Point = Late()
+424 95 print(pnames(late), late.w)

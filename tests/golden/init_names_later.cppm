@@ -23,8 +23,8 @@ struct Tag;
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<snakehead::Int>* items;
-    snakehead::member<Tag> tag;
+    snakehead::Iterator<snakehead::Int>* items{};
+    snakehead::member<Tag> tag{};
 
     void init_(snakehead::Int n, snakehead::Int step = 10);
 
@@ -46,8 +46,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 struct Shelf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Bag> bag;
-    snakehead::Int count;
+    snakehead::member<Bag> bag{};
+    snakehead::Int count{};
 
     // L16: def __init__(self) -> None:
     void init_()
@@ -72,7 +72,7 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 struct Tag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L27: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

@@ -56,15 +56,18 @@ let self_member fx n =
 (* A field of an object, to read or to write ([write]). A field that may be read before it is
    set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
    it is set (CPython's AttributeError as a fault), snakehead::set_field records that it is. *)
-let field_cpp ?(write = false) fx (obj : C.expr) (objh : expr) (f : field) =
+let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr) (f : field) =
+  let write = if write then `Write else if update then `Update else `Read in
   let n = Semantic.Names.cpp f.fname in
-  let checked = match objh.ty with TClass c when not c.value -> checked_field c f.fname | _ -> None in
+  let checked = match objh.ty with
+    | TClass c when not c.value -> bit_field c f.fname
+    | _ -> None in
   match protocol_of objh.ty with
   | Some p when proto_checked_attr p f.fname ->
     (* through a Protocol a bound class may leave the field unset in (item 6): the
        Protocol's P_n_(o) gives the field with its set bit, tested by snakehead::proto_get *)
     let at = C.Call (C.Id (qualify p.cmod (Semantic.Names.cpp p.cname ^ "_" ^ n ^ "_")), [ obj ]) in
-    if write then C.Call (C.Id "snakehead::proto_set", [ at ])
+    if write = `Write then C.Call (C.Id "snakehead::proto_set", [ at ])
     else C.Call (C.Id "snakehead::proto_get", [ at; C.Id (c_string f.fname) ])
   | _ ->
   match checked with
@@ -72,8 +75,19 @@ let field_cpp ?(write = false) fx (obj : C.expr) (objh : expr) (f : field) =
     (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
     let cn = match objh.ty with TClass c when generic_of c == g -> cls_cpp c | _ -> cls_cpp g in
     let member = C.Id ("&" ^ cn ^ "::" ^ n) and bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
-    if write then C.Call (C.Id "snakehead::set_field", [ obj; member; bits; bit ])
-    else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; C.Id (c_string (Hir.mangle_private g f.fname)) ])
+    (* a write also stamps it in the object's order of first assignments (Semantic.Unset) *)
+    let order = match Semantic.Unset.order_index g f.fname with
+      | Some i -> [ C.Id ("&" ^ cn ^ "::fields_order_"); C.Id (string_of_int i) ]
+      | None -> [] in
+    let attr = C.Id (c_string (Hir.mangle_private g f.fname)) in
+    if write = `Write then C.Call (C.Id "snakehead::set_field", [ obj; member; bits; bit ] @ order)
+    else if is_defaultable g f.fname then
+      (* a field some class gives a class default (Hir.defaultable): its set bit or its default
+         bit; an update in place records it as set *)
+      let words = C.Id (string_of_int (default_words g)) in
+      if write = `Update then C.Call (C.Id "snakehead::touch_field", [ obj; member; bits; bit; words; attr ] @ order)
+      else C.Call (C.Id "snakehead::get_field_d", [ obj; member; bits; bit; words; attr ])
+    else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; attr ])
   | None ->
     match objh.e with
     | Self -> self_member fx n
@@ -729,7 +743,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       | TClass k | TOptional (TClass k) -> Option.get (checked_field k f.fname)
       | _ -> assert false in
     let cn = match x.ty with (TClass k | TOptional (TClass k)) when generic_of k == g -> cls_cpp k | _ -> cls_cpp g in
-    let test = C.Call (C.Id "snakehead::field_is_set", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ]) in
+    let test =
+      if is_defaultable g f.fname then
+        C.Call (C.Id "snakehead::field_is_readable", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit); C.Id (string_of_int (default_words g)) ])
+      else C.Call (C.Id "snakehead::field_is_set", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ]) in
     (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, C.Id "nullptr"), test) else test), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in

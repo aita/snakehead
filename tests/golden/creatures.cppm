@@ -21,7 +21,7 @@ export namespace creatures {
 struct Animal : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -47,7 +47,7 @@ const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Ani
 struct Dog : Animal {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int tricks;
+    snakehead::Int tricks{};
 
     // L16: def __init__(self, name: str, tricks: int) -> None:
     void init_(snakehead::str name, snakehead::Int tricks)
@@ -76,7 +76,7 @@ const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor
 struct Puppy : Dog {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int age_weeks;
+    snakehead::Int age_weeks{};
 
     // L25: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -104,7 +104,7 @@ struct Tag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t KIND = 4;
-    snakehead::str label;
+    snakehead::str label{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label)
@@ -143,7 +143,7 @@ const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_t
 struct Badge : Tag {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int level;
+    snakehead::Int level{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label, snakehead::Int level = 1)

@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file fixed_u64.cppm fixed_u64.py
 43 12 class Counter:
+g 57
+g 64
 80 17 def total(c: Counter) -> int:
 82 18 return c.hits + c.misses
 86 21 def bump(c: Counter, n: int) -> None:

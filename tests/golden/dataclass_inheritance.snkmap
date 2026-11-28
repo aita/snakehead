@@ -4,18 +4,29 @@ file dataclass_inheritance.cppm dataclass_inheritance.py
 28 10 def describe(self) -> str:
 28 11 return "a thing"
 40 15 class Shape(Named):
+g 55
+g 62
+g 65
 72 19 def __post_init__(self) -> None:
 74 20 print("Shape.__post_init__", self.name)
 78 22 def describe(self) -> str:
 78 23 return self.name + " with " + str(self.sides) + " sides"
 96 27 class Polygon(Shape):
+g 111
+g 118
 140 33 class Square(Polygon):
+g 157
+g 164
 172 37 def __post_init__(self, scale: float) -> None:
 174 38 print("Square.__post_init__", self.name, scale)
 175 39 self.size = self.size * scale
 176 40 self.sides = 4
 194 44 class Tagged(Shape):
+g 212
+g 219
 242 50 class Labeled(Shape):
+g 257
+g 264
 286 54 class Plain(Square):
 291 57 def area(self) -> float:
 291 58 return self.size * self.size
@@ -26,9 +37,17 @@ file dataclass_inheritance.cppm dataclass_inheritance.py
 320 66 def describe(self) -> str:
 320 67 return "custom " + self.name
 337 71 class Base:
+g 351
+g 357
+g 360
 379 77 class Derived(Base):
+g 393
+g 399
 421 82 class Node:
+g 435
+g 442
 458 88 class Leaf(Node):
+g 472
 492 92 def show(s: Shape) -> None:
 495 93 print(s, s.describe())
 501 96 def main() -> None:

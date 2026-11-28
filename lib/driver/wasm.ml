@@ -23,16 +23,27 @@ let read_smap path =
         let l = String.trim raw in
         match (String.split_on_char ' ' l, !sections) with
         | "file" :: cpp :: py :: _, _ -> sections := (cpp, py, ref []) :: !sections
+        (* a method CPython generates from this C++ line (Decls.generated_method): read as the
+           record before it, and passed where the report walks out to its caller *)
+        | [ "g"; a ], (_, _, records) :: _ -> (
+          match (int_of_string_opt a, !records) with
+          | Some c, (_, p, src, _) :: _ -> records := (c, p, src, true) :: !records
+          | Some c, [] -> records := (c, 0, "", true) :: !records
+          | None, _ -> ())
         | a :: b :: rest, (_, _, records) :: _ -> (
           match (int_of_string_opt a, int_of_string_opt b) with
-          | Some c, Some p -> records := (c, p, String.concat " " rest) :: !records
+          | Some c, Some p -> records := (c, p, String.concat " " rest, false) :: !records
           | _ -> ())
         | _ -> ()) lines;
     List.rev_map (fun (cpp, py, records) -> ((cpp, py), List.rev !records)) !sections
 
 (* The last record at or before a C++ line: the Python statement it belongs to. *)
 let python_line records cpp_line =
-  List.fold_left (fun acc (c, p, src) -> if c <= cpp_line then Some (p, src) else acc) None records
+  List.fold_left (fun acc (c, p, src, _) -> if c <= cpp_line then Some (p, src) else acc) None records
+
+(* Whether a C++ line is in a method CPython generates (a `g` record). *)
+let generated_line records cpp_line =
+  List.fold_left (fun acc (c, _, _, g) -> if c <= cpp_line then g else acc) false records
 
 (* emsymbolizer's frames for an offset, innermost first: "file:line:column" lines. *)
 let symbolize em wasm offset =
@@ -53,7 +64,7 @@ let symbolize em wasm offset =
    offset's frames, innermost first (emsymbolizer's; a test passes its own); a frame in no
    generated file, or a program without a source map, leaves the line as it was. *)
 let rec rewrite_with ?(from = 0) ~frames ~smap report =
-  let re = Str.regexp "  in \\(.*\\) (wasm offset \\(0x[0-9a-fA-F]+\\))" in
+  let re = Str.regexp "  in \\(.*\\) (wasm offset \\(0x[0-9a-fA-F]+\\(,0x[0-9a-fA-F]+\\)*\\))" in
   match Str.search_forward re report from with
   | exception Not_found -> report
   | start ->
@@ -62,10 +73,21 @@ let rec rewrite_with ?(from = 0) ~frames ~smap report =
       match smap with
       | [] -> None
       | sections ->
-        (* the innermost frame in a generated file: inlined runtime frames come first *)
-        match List.find_map (fun (f, line) ->
-            List.find_map (fun ((cpp, py), records) ->
-                if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections) (frames offset) with
+        let in_generated (f, line) =
+          List.find_map (fun ((cpp, py), records) ->
+              if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections in
+        (* several offsets (a fault reported at the caller of a method CPython generates): the
+           first frame, inline frames included, in the program's own code; otherwise, and for
+           one offset, the innermost frame in a generated file (inlined runtime frames first) *)
+        let offsets = String.split_on_char ',' offset in
+        let program =
+          if List.length offsets < 2 then None
+          else List.find_map (fun o ->
+              List.find_map (fun fr ->
+                  match in_generated fr with
+                  | Some (_, _, records, line) as found when not (generated_line records line) -> found
+                  | _ -> None) (frames o)) offsets in
+        match (match program with Some _ -> program | None -> List.find_map in_generated (frames (List.hd offsets))) with
         | None -> None
         | Some (cpp_file, py_file, records, cpp_line) -> (
           match python_line records cpp_line with

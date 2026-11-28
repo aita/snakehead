@@ -36,4 +36,4 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generato
 def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may fault; not realtime; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may fault; not realtime; escapes pool, r
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may fault; not realtime; escapes self
-cpp-interface 1516253554ccc7942d616348d048301e
+cpp-interface 2010f1561e8b86f3f6ceb7f91d4df770

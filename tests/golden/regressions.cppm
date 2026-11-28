@@ -102,7 +102,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 struct Later : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int v;
+    snakehead::Int v{};
 
     // L28: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v)
@@ -129,7 +129,7 @@ const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type,
 struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth;
+    snakehead::Int depth{};
 
     // L109: def __init__(self) -> None:
     void init_()
@@ -165,8 +165,8 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 struct Link : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::member<Link> prev;
+    snakehead::Int n{};
+    snakehead::member<Link> prev{};
 
     // L125: def __init__(self, n: int, prev: "Link | None") -> None:
     void init_(snakehead::Int n, Link* prev)
@@ -191,7 +191,7 @@ const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "_
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    snakehead::Int n{};
 
     // L174: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -249,9 +249,9 @@ const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_ty
 struct Relay : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int(snakehead::Int)> cb;
-    snakehead::Int y;
-    snakehead::Int z;
+    snakehead::fn<snakehead::Int(snakehead::Int)> cb{};
+    snakehead::Int y{};
+    snakehead::Int z{};
 
     // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
     void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)

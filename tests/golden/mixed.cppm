@@ -26,9 +26,9 @@ constexpr double SCALE = 0.5;
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int name_len;
-    double weight;
-    snakehead::Int tag;
+    snakehead::Int name_len{};
+    double weight{};
+    snakehead::Int tag{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
@@ -64,8 +64,8 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int value;
-    snakehead::member<Node> next;
+    snakehead::Int value{};
+    snakehead::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
     void init_(snakehead::Int value)

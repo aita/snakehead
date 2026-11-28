@@ -53,7 +53,7 @@ export namespace generator_kinds {
 struct Animal : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L18: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

@@ -40,8 +40,8 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type,
 struct Shape : Named {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int sides;
+    snakehead::str name{};
+    snakehead::Int sides{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int sides = 0)
@@ -96,7 +96,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &Named::descriptor, &Shap
 struct Polygon : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str color;
+    snakehead::str color{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red")
@@ -140,7 +140,7 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
 struct Square : Polygon {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double size;
+    double size{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red", double size = 1.0,
@@ -194,8 +194,8 @@ const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &
 struct Tagged : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> tags;
-    snakehead::Int hidden;
+    snakehead::list<snakehead::str> tags{};
+    snakehead::Int hidden{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int sides, snakehead::list<snakehead::str> tags,
@@ -242,7 +242,7 @@ const snakehead::Descriptor Tagged::descriptor{"Tagged", &Shape::descriptor, &Ta
 struct Labeled : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int sides, snakehead::str label)
@@ -306,8 +306,8 @@ const snakehead::Descriptor Plain::descriptor{"Plain", &Square::descriptor, &Pla
 struct Custom : Polygon {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
+    snakehead::Int depth{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L62: def __init__(self, name: str, depth: int) -> None:
     void init_(snakehead::str name, snakehead::Int depth)
@@ -337,8 +337,8 @@ const snakehead::Descriptor Custom::descriptor{"Custom", &Polygon::descriptor, &
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y = 0)
@@ -379,7 +379,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Derived : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int z;
+    snakehead::Int z{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y = 0, snakehead::Int z = 0)
@@ -421,8 +421,8 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int value;
-    snakehead::member<Node> parent;
+    snakehead::Int value{};
+    snakehead::member<Node> parent{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int value, Node* parent = nullptr)
@@ -458,7 +458,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 struct Leaf : Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double weight;
+    double weight{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int value, Node* parent = nullptr, double weight = 0.0)

@@ -28,7 +28,7 @@ constexpr std::int64_t OFFSET_ = 7;
 struct Helper_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int base;
+    snakehead::Int base{};
 
     // L10: def __init__(self, base: int) -> None:
     void init_(snakehead::Int base)

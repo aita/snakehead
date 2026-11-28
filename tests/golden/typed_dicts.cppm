@@ -53,8 +53,8 @@ export namespace typed_dicts {
 struct Movie : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str title;
-    snakehead::Int year;
+    snakehead::str title{};
+    snakehead::Int year{};
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -106,9 +106,9 @@ const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type,
 struct Options : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool verbose;
-    snakehead::str name;
-    snakehead::Int level;
+    bool verbose{};
+    snakehead::str name{};
+    snakehead::Int level{};
     snakehead::KeyOrder<3> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -159,8 +159,8 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
 struct Shelf : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::list<Movie*> movies;
+    snakehead::str label{};
+    snakehead::list<Movie*> movies{};
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)

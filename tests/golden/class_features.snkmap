@@ -1,11 +1,15 @@
 snakehead-sourcemap 1
 file class_features.cppm class_features.py
 23 9 class Item:
+g 40
+g 46
+g 49
 56 14 def __post_init__(self) -> None:
 58 15 self.name = self.name.strip().lower()
 59 16 if self.qty < 1:
 60 17 self.qty = 1
 79 21 class Bag:
+g 96
 116 27 class Key:
 123 28 def __init__(self, a: int, b: str) -> None:
 125 29 self.a = a

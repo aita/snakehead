@@ -92,7 +92,7 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L12: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -118,7 +118,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // L20: def __init__(self, r: float) -> None:
     void init_(double r)
@@ -147,7 +147,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // L29: def __init__(self, side: float) -> None:
     void init_(double side)
@@ -176,7 +176,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Cube : Square {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int depth;
+    snakehead::Int depth{};
 
     // L38: def __init__(self, side: float, depth: int) -> None:
     void init_(double side, snakehead::Int depth)
@@ -202,7 +202,7 @@ const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube:
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Shape> item;
+    snakehead::member<Shape> item{};
 
     // L44: def __init__(self, item: Shape | None) -> None:
     void init_(Shape* item)
@@ -241,7 +241,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 struct Movie : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str title;
+    snakehead::str title{};
     snakehead::KeyOrder<1> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -264,7 +264,7 @@ struct Unit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
-    snakehead::str name;
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name)
@@ -303,7 +303,7 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 struct Tank : Unit {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int armor;
+    snakehead::Int armor{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int armor = 5)

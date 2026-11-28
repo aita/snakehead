@@ -19,8 +19,8 @@ export namespace closures {
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int price;
+    snakehead::str name{};
+    snakehead::Int price{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, snakehead::Int price)
@@ -45,8 +45,8 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 struct Button : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::fn<void()> on_click;
+    snakehead::str label{};
+    snakehead::fn<void()> on_click{};
 
     // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
     void init_(snakehead::str label, snakehead::fn<void()> on_click)
@@ -126,8 +126,8 @@ struct show_closure_87_8 {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int step;
-    snakehead::Int total;
+    snakehead::Int step{};
+    snakehead::Int total{};
 
     // L70: def __init__(self, step: int) -> None:
     void init_(snakehead::Int step)

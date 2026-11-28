@@ -55,7 +55,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &::abc::ABC::descriptor, 
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // L22: def __init__(self, side: float) -> None:
     void init_(double side)
@@ -87,7 +87,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // (the __init__ @dataclass generates)
     void init_(double r)

@@ -23,7 +23,7 @@ export namespace generic_features {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -49,7 +49,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double side;
+    double side{};
 
     // L17: def __init__(self, side: float) -> None:
     void init_(double side)
@@ -78,7 +78,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // L26: def __init__(self, r: float) -> None:
     void init_(double r)
@@ -107,8 +107,8 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Labeler : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str prefix;
-    snakehead::Int count;
+    snakehead::str prefix{};
+    snakehead::Int count{};
 
     // L96: def __init__(self, prefix: str) -> None:
     void init_(snakehead::str prefix)

@@ -150,13 +150,13 @@ concept Labelled_protocol = requires(T x) { x->name; x->size; };
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int size;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
-    snakehead::SetBit name_set_bit_() { return {&fields_set_, 0,
-                                            this}; }   // read through a Protocol (item 6)
-    snakehead::SetBit size_set_bit_() { return {&fields_set_, 1,
-                                            this}; }   // read through a Protocol (item 6)
+    snakehead::str name{};
+    snakehead::Int size{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    snakehead::SetBit name_set_bit_() { return {&fields_set_, this, -1, 0, 0,
+                                            0}; }   // read through a Protocol (item 6)
+    snakehead::SetBit size_set_bit_() { return {&fields_set_, this, -1, 0, 1,
+                                            0}; }   // read through a Protocol (item 6)
 
     // L21: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -181,7 +181,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 struct Lazy : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool ready;
+    bool ready{};
 
     // L27: def __init__(self, ready: bool) -> None:
     void init_(bool ready)
@@ -208,8 +208,8 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::g
 struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int size;
+    snakehead::str name{};
+    snakehead::Int size{};
 
     // L34: def __init__(self) -> None:
     void init_()
@@ -234,7 +234,7 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 struct Shown : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int size;
+    snakehead::Int size{};
 
     // L40: def __init__(self) -> None:
     void init_()
@@ -261,10 +261,10 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 struct Later : Shown {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    std::uint64_t fields_set_;   // a bit for each field that may be read before it is set
-    snakehead::SetBit name_set_bit_() { return {&fields_set_, 0,
-                                            this}; }   // read through a Protocol (item 6)
+    snakehead::str name{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    snakehead::SetBit name_set_bit_() { return {&fields_set_, this, -1, 0, 0,
+                                            0}; }   // read through a Protocol (item 6)
 
     // L49: def __init__(self) -> None:
     void init_()

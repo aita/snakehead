@@ -31,8 +31,8 @@ struct lambda_closure_13_34 {
 struct Lam : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
-    snakehead::Int out_;
+    snakehead::Int n{};
+    snakehead::Int out_{};
 
     // L10: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n)
@@ -82,9 +82,9 @@ const snakehead::Descriptor BigLam::descriptor{"BigLam", &Lam::descriptor, &BigL
 struct Shown : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str r;
-    snakehead::str f;
-    snakehead::str s;
+    snakehead::str r{};
+    snakehead::str f{};
+    snakehead::str s{};
 
     // (object.__str__: its __repr__)
     snakehead::str str_() { return repr_(); }
@@ -144,8 +144,8 @@ template <class T>
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    T item;
-    snakehead::str text;
+    T item{};
+    snakehead::str text{};
 
     // L44: def __init__(self, item: T) -> None:
     void init_(T item)
@@ -176,7 +176,7 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
 struct Labelled : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
+    snakehead::str label{};
 
     // L54: def __init__(self) -> None:
     void init_()
@@ -205,7 +205,7 @@ template <class T>
 struct GBox : Labelled {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<T> items;
+    snakehead::list<T> items{};
 
     // L63: def __init__(self, item: T) -> None:
     void init_(T item)
@@ -238,7 +238,7 @@ template <class T> const snakehead::Descriptor GBox<T>::descriptor{"GBox", &Labe
 struct Root : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str tag;
+    snakehead::str tag{};
 
     // L72: def __init__(self) -> None:
     void init_()
@@ -284,7 +284,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
 struct Tip : Mid {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str k;
+    snakehead::str k{};
 
     // L86: def __init__(self, k: str) -> None:
     void init_(snakehead::str k)

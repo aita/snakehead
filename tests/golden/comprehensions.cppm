@@ -36,7 +36,7 @@ const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descri
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    snakehead::Int x{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x)
@@ -59,7 +59,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs;
+    snakehead::list<snakehead::Int> xs{};
 
     // L35: def __init__(self, xs: list[int]) -> None:
     void init_(snakehead::list<snakehead::Int> xs)

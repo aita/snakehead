@@ -16,8 +16,8 @@ export namespace uncaught {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int sides;
+    snakehead::str name{};
+    snakehead::Int sides{};
 
     // L6: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -42,7 +42,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int size;
+    snakehead::Int size{};
 
     // L12: def __init__(self, size: int) -> None:
     void init_(snakehead::Int size)
@@ -70,7 +70,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 struct Boom : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // L20: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code)

@@ -1,14 +1,38 @@
 snakehead-sourcemap 1
 file dataclass_compare.cppm dataclass_compare.py
 93 15 class Card:
+g 99
+g 105
 121 21 class Cell:
+g 128
+g 134
 151 28 class Move:
+g 157
+g 163
 179 34 class Tag:
+g 195
+g 202
 225 41 class Version:
+g 241
+g 247
+g 262
+g 277
+g 292
 322 48 class Release:
+g 336
+g 342
+g 357
+g 372
+g 387
 416 54 class Stamp:
+g 422
+g 425
+g 437
+g 449
+g 461
 483 60 class Handle:
 507 65 class Group:
+g 524
 544 71 def main() -> None:
 557 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
 559 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)

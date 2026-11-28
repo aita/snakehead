@@ -16,8 +16,14 @@ file creatures.cppm creatures.py
 84 26 super().__init__(name, 0)
 85 27 self.age_weeks = 8
 103 31 class Tag:
+g 116
+g 122
+g 125
 143 37 class Badge(Tag):
+g 156
+g 163
 184 41 class Spot(NamedTuple):
+g 190
 206 46 def tricks_of(a: Animal) -> int:
 208 48 if isinstance(a, Dog):
 209 49 return a.tricks
@@ -36,6 +42,8 @@ file kinds.cppm kinds.py
 58 24 super().__init__(name, 9)
 59 25 self.mane = True
 77 54 class Medal(Badge):
+g 91
+g 98
 120 28 def describe(a: Animal) -> str:
 122 29 if isinstance(a, Lion):
 123 30 return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"

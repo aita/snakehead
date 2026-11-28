@@ -1,6 +1,7 @@
 """The corpus, compiled by snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
+                                [--poison-frames]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -16,6 +17,12 @@ header and a source per module instead of a C++20 module). The programs against 
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
 --no-modules.
+
+With --poison-frames (clang or GCC) every object in its function's frame (snakehead::stack) is built
+in storage of ones, default-initialised, instead of zeroed and value-initialised
+(SNAKEHEAD_POISON_FRAMES): a member the program reads before it writes it must zero itself, as GCC
+(-flifetime-dse) drops the zeroing past a base class's constructor. Its
+builds go to their own directories.
 """
 from __future__ import annotations
 
@@ -153,9 +160,16 @@ def main() -> int:
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--poison-frames", action="store_true",
+                    help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
     form = ["--no-modules"] if args.no_modules else []
+    build_env = None
+    if args.poison_frames:
+        if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
+            ap.error("--poison-frames takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_POISON_FRAMES").strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | line |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -173,9 +187,9 @@ def main() -> int:
             label = cc if "=" not in cc else (
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
             headers = args.no_modules or cc.split("=")[0] == "gcc"
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else ""))
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form]
-            b = run(cmd)
+            b = run(cmd, env=build_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
                 ok = ok and rejected
@@ -193,7 +207,7 @@ def main() -> int:
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
                 if "wasm offset" in r.stderr:
                     # a fault: `snakehead run` turns its wasm offset into the Python line
-                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs])
+                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env=build_env)
             else:
                 r = run([exe, *pargs])
             # the fault's line: only where both run the same file (and it has a traceback)
@@ -211,6 +225,8 @@ def main() -> int:
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")
     if args.no_modules:
         rows.insert(0, "Built without C++ modules (--no-modules).\n")
+    if args.poison_frames:
+        rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

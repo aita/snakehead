@@ -23,7 +23,7 @@ export namespace match_classes {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name)
@@ -46,7 +46,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Circle : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double r;
+    double r{};
 
     // L14: def __init__(self, r: float) -> None:
     void init_(double r)
@@ -73,8 +73,8 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Rect : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double w;
-    double h;
+    double w{};
+    double h{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str name, double w, double h)
@@ -124,8 +124,8 @@ const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Squ
 struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int left;
-    snakehead::str right;
+    snakehead::Int left{};
+    snakehead::str right{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int left, snakehead::str right)

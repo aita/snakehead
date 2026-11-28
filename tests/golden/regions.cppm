@@ -26,8 +26,8 @@ export namespace regions {
 struct Payload : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> values;
-    snakehead::str name;
+    snakehead::list<snakehead::Int> values{};
+    snakehead::str name{};
 
     // L15: def __init__(self, seed: int) -> None:
     void init_(snakehead::Int seed)
@@ -60,7 +60,7 @@ const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc
 struct Boom : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Payload> payload;
+    snakehead::member<Payload> payload{};
 
     // L24: def __init__(self, payload: Payload) -> None:
     void init_(Payload* payload)
@@ -84,7 +84,7 @@ const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::desc
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<Payload> payload;
+    snakehead::member<Payload> payload{};
 
     // L30: def __init__(self, payload: Payload) -> None:
     void init_(Payload* payload)

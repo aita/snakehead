@@ -21,7 +21,7 @@ export namespace kinds {
 struct Cat : ::creatures::Animal {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int lives;
+    snakehead::Int lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
     void init_(snakehead::str name, snakehead::Int lives)
@@ -50,7 +50,7 @@ const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descrip
 struct Lion : Cat {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    bool mane;
+    bool mane{};
 
     // L23: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -77,7 +77,7 @@ const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc
 struct Medal : ::creatures::Badge {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str metal;
+    snakehead::str metal{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold")

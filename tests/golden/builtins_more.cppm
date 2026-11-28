@@ -193,7 +193,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 struct Feed : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<snakehead::Int>* items;
+    snakehead::Iterator<snakehead::Int>* items{};
 
     // L52: def __init__(self, items: Iterator[int]) -> None:
     void init_(snakehead::Iterator<snakehead::Int>* items)

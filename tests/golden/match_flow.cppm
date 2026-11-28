@@ -161,8 +161,8 @@ inline bool key_equal(State a, State b) { return a == b; }
 struct Move : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int dx;
-    snakehead::Int dy;
+    snakehead::Int dx{};
+    snakehead::Int dy{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int dx, snakehead::Int dy)
@@ -188,7 +188,7 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "_
 struct Say : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str text;
+    snakehead::str text{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str text)
@@ -212,7 +212,7 @@ const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__ma
 struct Quit : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int code;
+    snakehead::Int code{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int code)
@@ -235,8 +235,8 @@ const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "_
 struct Machine : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    State state_;
-    snakehead::Int steps;
+    State state_{};
+    snakehead::Int steps{};
 
     // L43: def __init__(self) -> None:
     void init_()

@@ -19,8 +19,8 @@ export namespace totals {
 struct Tally : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
-    snakehead::Int added;
+    snakehead::str name{};
+    snakehead::Int added{};
 
     // L6: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

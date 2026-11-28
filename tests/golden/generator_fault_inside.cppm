@@ -21,7 +21,7 @@ export namespace generator_fault_inside {
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)

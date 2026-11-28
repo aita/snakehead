@@ -9,4 +9,4 @@ def capped(n: int) -> int: may fault; realtime; escapes n
 def take_all(stocks: list[Stock], n: int) -> int: not realtime; escapes n
 def main() -> None: may raise inventory.StockError; may fault; not realtime
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may fault; not realtime; escapes stocks
-cpp-interface c723e8c4a55294630b61f07a7a24b423
+cpp-interface fc283037586e04ece4c7dd374c437c09

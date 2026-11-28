@@ -30,6 +30,8 @@ file two_phase.cppm two_phase.py
 175 47 self.extra = sides * 2
 176 48 super().__init__("polygon", self.extra // 2)
 194 52 class Range:
+g 209
+g 212
 215 56 def __post_init__(self) -> None:
 217 57 if self.lo > self.hi:
 219 58 raise BadSize(self.lo - self.hi)

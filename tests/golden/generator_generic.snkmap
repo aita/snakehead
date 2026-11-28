@@ -1,6 +1,7 @@
 snakehead-sourcemap 1
 file generator_generic.cppm generator_generic.py
 27 9 class Point:
+g 33
 36 10 def __init__(self, x: int) -> None:
 38 11 self.x = x
 42 13 def __repr__(self) -> str:

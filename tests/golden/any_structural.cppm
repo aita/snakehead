@@ -22,7 +22,7 @@ export namespace any_structural {
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str name;
+    snakehead::str name{};
 
     // L10: def __init__(self, name: str) -> None:
     void init_(snakehead::str name)
@@ -45,7 +45,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 struct Polygon : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int sides;
+    snakehead::Int sides{};
 
     // L15: def __init__(self, name: str, sides: int) -> None:
     void init_(snakehead::str name, snakehead::Int sides)
@@ -95,9 +95,9 @@ const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &
 struct Version : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int major;
-    snakehead::Int minor;
-    snakehead::list<snakehead::str> tags;
+    snakehead::Int major{};
+    snakehead::Int minor{};
+    snakehead::list<snakehead::str> tags{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags)
@@ -133,7 +133,7 @@ const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc
 struct Release : Version {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str title;
+    snakehead::str title{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags,
@@ -170,8 +170,8 @@ const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor,
 struct Span : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str label;
-    snakehead::list<snakehead::Int> parts;
+    snakehead::str label{};
+    snakehead::list<snakehead::Int> parts{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str label, snakehead::list<snakehead::Int> parts)

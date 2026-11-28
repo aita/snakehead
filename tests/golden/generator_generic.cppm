@@ -27,7 +27,7 @@ template <class T> struct Bag;
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    snakehead::Int x{};
 
     // (object.__str__: its __repr__)
     snakehead::str str_() { return repr_(); }
@@ -57,7 +57,7 @@ template <class T>
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<T> items;
+    snakehead::list<T> items{};
 
     void init_(snakehead::list<T> items);
 

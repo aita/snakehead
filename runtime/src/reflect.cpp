@@ -103,16 +103,55 @@ bool is_set(const Object* o, const Member& m)
 
 // The answer for a field an instance may lack: its own bit where it has one (CPython's
 // AttributeError, `absent`, when it is not set), else 4.4's fault.
+// Whether a read finds field m of o: set, or, for a field some class gives a class default, its
+// default bit set by the object's own class.
+bool is_readable(const Object* o, const Member& m)
+{
+    if (is_set(o, m))
+        return true;
+    if (m.default_words == 0)
+        return false;
+    std::uint64_t bits;
+    std::memcpy(&bits, reinterpret_cast<const char*>(o) + m.set_offset + 8 * m.default_words, sizeof bits);
+    return (bits & (std::uint64_t(1) << m.set_bit)) != 0;
+}
+
 Status unset_status(const Object* o, const Member& m)
 {
     if (m.set_bit >= 0)
-        return is_set(o, m) ? Status::ok : Status::absent;
+        return is_readable(o, m) ? Status::ok : Status::absent;
     return (m.flags & MemberFlags::maybe_unset) != 0 ? Status::maybe_unset : Status::ok;
 }
 
-// A write of a field that may be read before it is set records it, as snakehead::set_field does.
+// The stamp field m has in o's order of first assignments, 0 where it has none (or o keeps no
+// such record: its table's order_offset is -1).
+std::uint16_t order_stamp(const Object* o, const TypeTable* t, const Member& m)
+{
+    if (t->order_offset < 0 || m.order == Member::no_order)
+        return 0;
+    std::uint16_t stamp;
+    std::memcpy(&stamp, reinterpret_cast<const char*>(o) + t->order_offset + 2 * (1 + m.order), sizeof stamp);
+    return stamp;
+}
+
+// A write of a field that may be read before it is set records it, as snakehead::set_field does,
+// and a write of any field of an object that keeps the order of first assignments stamps it
+// there, as the generated writes do.
 void mark_set(Object* o, const Member& m)
 {
+    const TypeTable* t = descriptor_of(o)->members;
+    if (t != nullptr && t->order_offset >= 0 && m.order != Member::no_order) {
+        std::uint16_t words[2];
+        char* at_order = reinterpret_cast<char*>(o) + t->order_offset;
+        char* at_stamp = at_order + 2 * (1 + m.order);
+        std::memcpy(&words[1], at_stamp, sizeof words[1]);
+        if (words[1] == 0) {
+            std::memcpy(&words[0], at_order, sizeof words[0]);
+            ++words[0];
+            std::memcpy(at_order, &words[0], sizeof words[0]);
+            std::memcpy(at_stamp, &words[0], sizeof words[0]);
+        }
+    }
     if (m.set_bit < 0)
         return;
     std::uint64_t bits;
@@ -492,24 +531,46 @@ Status vars_status(const Object* o, dict<str, Any>* out)
         return Status::no_vars;
     if ((t->flags & TypeTable::slots) != 0)
         return Status::slots;
-    // a class whose construction may skip a base's __init__: the fields set on this object, from
-    // their bits, as CPython's __dict__ has only those (item 6)
+    // an object some of whose fields may not be set (a class whose construction may skip a
+    // base's __init__, or with a late field): the fields set on it, from their bits, as CPython's
+    // __dict__ has only those (item 6), in the order they were first set
+    //
     const bool by_bits = (d->flags & DescFlags::complete) == 0;
-    if (by_bits && (d->flags & DescFlags::vars_by_bits) == 0)
-        return Status::maybe_unset;
     if ((t->flags & TypeTable::vars_ordered) == 0)
         return Status::no_vars;
-    for (std::uint16_t i = 0; i < t->nvars; ++i) {
+    Status result = Status::ok;
+    auto list = [&](std::uint16_t i) {
         const Found f = deref(d, t->vars[i]);
-        if (by_bits && !is_set(o, *f.m))
-            continue;
         Any v;
-        const Status s = read_value(f.m->type, at(o, *f.m), false, &v);
-        if (s != Status::ok)
-            return s;
-        out->set(str(name_of(f.table, *f.m)), v);
+        result = read_value(f.m->type, at(o, *f.m), false, &v);
+        if (result == Status::ok)
+            out->set(str(name_of(f.table, *f.m)), v);
+    };
+    if (!by_bits || t->order_offset < 0) {
+        for (std::uint16_t i = 0; i < t->nvars && result == Status::ok; ++i)
+            if (!by_bits || is_set(o, *deref(d, t->vars[i]).m))
+                list(i);
+        return result;
     }
-    return Status::ok;
+    // by the stamps 1, 2, ... the object gave its fields as it first set them, then any set field
+    // without one in the table's order; nothing is allocated (a fault may jump out of here)
+    std::uint16_t count;
+    std::memcpy(&count, reinterpret_cast<const char*>(o) + t->order_offset, sizeof count);
+    for (unsigned stamp = 1; stamp <= count && result == Status::ok; ++stamp)
+        for (std::uint16_t i = 0; i < t->nvars; ++i) {
+            const Member& m = *deref(d, t->vars[i]).m;
+            if (order_stamp(o, t, m) == stamp) {
+                if (is_set(o, m))
+                    list(i);
+                break;
+            }
+        }
+    for (std::uint16_t i = 0; i < t->nvars && result == Status::ok; ++i) {
+        const Member& m = *deref(d, t->vars[i]).m;
+        if (order_stamp(o, t, m) == 0 && is_set(o, m))
+            list(i);
+    }
+    return result;
 }
 
 namespace {
