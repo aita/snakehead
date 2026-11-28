@@ -1,0 +1,12 @@
+"""The attrs test's host API (shapes.cppm) as the stub shapes.pyi, with attributes=True (fields,
+constructors as __init__, module variables, default values), and Labeled's trace function and
+every class's collector type and descriptor as shapes_trace.cpp."""
+stubgen(
+    module_interface="shapes.cppm",
+    output="shapes.pyi",
+    trace_output="shapes_trace.cpp",
+    descriptors=True,
+    attributes=True,
+    module="shapes",
+    exclude=["shapes::run_program"],
+)

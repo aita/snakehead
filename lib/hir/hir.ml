@@ -338,7 +338,10 @@ and const = {
   kcls : cls option;  (** a class's ClassVar: a static member of its struct *)
 }
 
-and runtime_const = MathPi | SysArgv
+and runtime_const =
+  | MathPi
+  | SysArgv
+  | HostValue of string  (** a module variable of a host API (a stub's `name: Annotated[T, cpp("ns::name")]`): its C++ name *)
 
 and callee =
   | Func of func

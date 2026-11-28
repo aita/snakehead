@@ -38,6 +38,28 @@ let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hasht
 (* A host function or method takes its parameters by position or keyword: C++ has no *args. *)
 let plain (s : signature) = List.for_all (fun p -> p.pkind = Positional) s.params
 
+(* The type an annotation names, read as a function's return type is. *)
+let ann_type ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) ~loc senv (ann : A.expr) =
+  let f = { A.fname = "_"; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] };
+            body = []; decorators = []; returns = Some ann; type_params = []; is_async = false } in
+  (signature ~loc senv f ~is_method:false).ret
+
+(* A field of a host class a script reads and writes as the C++ member of the same name: only
+   values the collector need not see (numbers, bools, tuples of them), so no barrier and no
+   trace are needed. *)
+let rec plain_value (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TFixed _ -> true
+  | TTuple ts -> List.for_all plain_value ts
+  | _ -> false
+
+(* `name: Annotated[T, cpp("ns::name")]`: T and the C++ name. *)
+let annotated_cpp (ann : A.expr) =
+  match ann.desc with
+  | A.Subscript ({ desc = A.Name "Annotated"; _ }, { desc = A.Tuple [ t; { desc = A.Call ({ desc = A.Name "cpp"; _ }, [ { desc = A.Constant (A.Str q); _ } ], []); _ } ]; _ }) ->
+    Some (t, q)
+  | _ -> None
+
 let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) (spec : Project.stubspec) =
   let file = spec.output in
   if not (Sys.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
@@ -86,7 +108,17 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                                                  mast = f; mraises = []; mfaults = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
                                                  mrealtime = None; munsafe = None; mhost } ])
-            | _ -> ()) c.cbody
+            | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
+              (* a field: the C++ member of that name, read and written directly *)
+              match ann_type ~signature ~loc:st.sloc senv ann with
+              | exception Syntax.Diag.Error _ -> ()
+              | t when plain_value t ->
+                cls.fields <- cls.fields @ [ { fname = n; fty = t; fdefault = None; floc = st.sloc; fopts = plain_fopts () } ]
+              | _ ->
+                error A.no_loc "%s:%d: %s.%s: a host class's field holds a number, a bool or a tuple of them (a reference needs a method)"
+                  (Filename.basename file) st.sloc.line c.cname n)
+            | _ -> ()) c.cbody;
+        cls.fields_done <- true
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with
         | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
@@ -97,6 +129,16 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                       allocates = has_decorator "allocates" f.decorators } in
           Hashtbl.replace globals f.fname
             (GFunc (make_func ~faults:true ~extern:ext ~fmod:"" ~name:f.fname ~fsig ~floc:s.sloc f)))
+      | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) when annotated_cpp ann <> None -> (
+        (* a module variable of the host (`keyboard: Annotated[Keyboard, cpp("ns::keyboard")]`):
+           the C++ variable itself wherever a script names it *)
+        let t, q = Option.get (annotated_cpp ann) in
+        match ann_type ~signature ~loc:s.sloc senv t with
+        | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ n) why
+        | ty ->
+          let k = { kname = n; kty = ty; kvalue = mk None_ TNone s.sloc; kint = None; kmod = ""; kruntime = Some (HostValue q);
+                    kcls = None } in
+          Hashtbl.replace globals n (GConst k))
       | A.AnnAssign ({ desc = A.Name "__cpp_module__"; _ }, _, Some { desc = A.Constant (A.Str n); _ }, _) ->
         origin := Some (HostModule n)
       | A.AnnAssign ({ desc = A.Name "__cpp_header__"; _ }, _, Some { desc = A.Constant (A.Str h); _ }, _) ->

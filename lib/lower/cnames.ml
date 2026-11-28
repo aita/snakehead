@@ -51,7 +51,7 @@ let qualify md name =
   end
 
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
-let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "snakehead::sys::argv"
+let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)

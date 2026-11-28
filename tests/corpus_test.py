@@ -62,6 +62,8 @@ PROGRAMS = [
     # reflective writes moving objects between fields while the collector marks, in its test mode
     # (tests/hosts/reflect_gc: step 1b)
     ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
+    # host fields, constructors as __init__, module variables and a runner owning main (tests/hosts/attrs)
+    ("attrs", "tests/hosts/attrs/attrs.py", "tests/hosts/attrs/attrs.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments
@@ -90,7 +92,7 @@ PROGRAMS += [
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)

@@ -67,6 +67,9 @@ type stubspec = {
   output : string;
   trace_output : string option;  (** the generated trace functions (SPEC.md 5.2 B3), which the build compiles *)
   descriptors : bool;  (** the classes' gc_type and descriptor are generated too, into trace_output *)
+  attributes : bool;
+      (** the classes' public value fields as attributes, their constructors as __init__, the API's
+          variables of its class pointers as module variables, and parameters' default values *)
   module_name : string;
   namespace : string option;
   clang_args : string list;
@@ -81,8 +84,8 @@ let read_snkstub path : stubspec =
     let get k = List.assoc_opt k kws in
     let req k = match get k with Some v -> v | None -> error loc "stubgen(...) needs %s=" k in
     List.iter (fun (k, _) ->
-        if not (List.mem k [ "header"; "module_interface"; "output"; "trace_output"; "descriptors"; "module"; "namespace";
-                             "clang_args"; "exclude"; "functions" ])
+        if not (List.mem k [ "header"; "module_interface"; "output"; "trace_output"; "descriptors"; "attributes"; "module";
+                             "namespace"; "clang_args"; "exclude"; "functions" ])
         then error loc "unknown stubgen argument %s" k) kws;
     let header = Option.map (fun v -> resolve dir (str loc "header" v)) (get "header") in
     let module_interface = Option.map (fun v -> resolve dir (str loc "module_interface" v)) (get "module_interface") in
@@ -111,6 +114,7 @@ let read_snkstub path : stubspec =
            if d && get "trace_output" = None then error loc "descriptors=True needs trace_output=, the file they are written to";
            d
          | None -> false);
+      attributes = (match get "attributes" with Some v -> bool_ loc "attributes" v | None -> false);
       module_name = str loc "module" (req "module");
       namespace = Option.map (str loc "namespace") (get "namespace");
       clang_args = (match get "clang_args" with Some v -> strs loc "clang_args" v | None -> []);
@@ -124,6 +128,13 @@ let read_snkstub path : stubspec =
 type t = {
   pfile : string option;
   entry : string option;  (** the C++ function the generated main calls *)
+  runner : string option;
+      (** a host function the generated main hands the entry to, runner(entry, argc, argv,
+          program) instead of snakehead::run_main(entry, argc, argv): an engine that owns main
+          (SPEC.md 9.3 rule 2) *)
+  source_path : bool;
+      (** with runner=: program is the first module's source file (absolute), for a development
+          build that finds the game's files next to it; otherwise nullptr *)
   main : string option;  (** a hand-written translation unit with main() instead *)
   sources : string list;  (** host C++: module interfaces first, then the rest, as listed *)
   stubs : stubspec list;
@@ -135,7 +146,7 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
 }
 
-let empty = { pfile = None; entry = None; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
+let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
           include_dirs = []; defines = []; libraries = [] }
 
 let read path : t =
@@ -151,6 +162,8 @@ let read path : t =
         List.iter (fun (k, v) ->
             match k with
             | "entry" -> p := { !p with entry = Some (str loc "entry" v) }
+            | "runner" -> p := { !p with runner = Some (str loc "runner" v) }
+            | "source_path" -> p := { !p with source_path = bool_ loc "source_path" v }
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
@@ -169,7 +182,9 @@ let read path : t =
               let is_path l = String.contains l '/' || String.contains l (Char.chr 92) in
               p := { !p with libraries = List.map (fun l -> if is_path l then resolve dir l else l) (strs loc "libraries" v) }
             | _ -> error loc "unknown build argument %s" k) kws;
-        if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both"
+        if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both";
+        if !p.runner <> None && !p.main <> None then error loc "build(...) takes runner= or main=, not both";
+        if !p.source_path && !p.runner = None then error loc "build(...) takes source_path= only with runner="
       | "sources" ->
         if kws <> [] then error loc "sources(...) takes file names";
         p := { !p with sources = !p.sources @ List.map (fun v -> resolve dir (str loc "a source" v)) args }

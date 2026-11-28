@@ -36,7 +36,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) file : genera
   let outs = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
-      let out = Lowering.Decls.lower_module ?entry:(if root then project.entry else None)
+      let out = Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
           ~hand_written_main:((not root) || project.main <> None) m in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (* the module form, or the header and the source with their own records *)

@@ -101,7 +101,7 @@ let operator_methods =
 let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr | _ -> TInt
 
 let builtin_const k ty loc v =
-  let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" in
+  let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" | HostValue q -> q in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
 (* What a key function may give: values compared with < as CPython compares them. A tuple

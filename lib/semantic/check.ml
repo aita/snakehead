@@ -3931,7 +3931,22 @@ and super_init fs loc (st : A.stmt) =
   let one s = [ mk_stmt s loc ] in
   let args, kws = Option.get (W.super_init st) in
   if not fs.in_init then error loc "super().__init__() is supported only in __init__";
+  let host_init b = match find_method b "__init__" with Some ({ mhost = Some _; _ } as m) -> Some m | _ -> None in
   match fs.self_cls with
+  | Some ({ base = Some b; _ } as c) when host_init b <> None ->
+    (* the __init__ found from the base is a host class's (the base is the host class, or a script
+       class between them that has none of its own): the object was made with the host class's
+       default constructor (two-phase construction), and its __init__ is the host's method
+       init(...), called on self like any host method (SPEC.md 5.2 B17) *)
+    let m = Option.get (host_init b) in
+    (match List.find_opt (fun p -> p.pdefault = None) m.msig.params with
+     | Some p ->
+       error loc "%s's __init__ is made in two phases from the host class %s's default constructor, but its parameter %s has no default: give the C++ constructor's parameters defaults"
+         c.cname m.mcls.cname p.pname
+     | None -> ());
+    let xs, order = bind_args fs loc m.msig.params args kws in
+    let init = { m with mname = "init" } in
+    one (ExprStmt (mk (Call (Method init, mk Self (TClass c) loc :: xs, 0 :: List.map (fun i -> i + 1) order)) TNone loc))
   | Some { base = Some b; _ } when not b.cbuiltin && b.chost = None -> (
     (* a user base class's __init__ (or the one a dataclass generates): the C++ base
        initialiser (it is the first statement) *)

@@ -218,11 +218,16 @@ type cmethod = { m_name : string; m_ret : string; m_params : (string * string) l
 
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
-           allocates_attr : bool; noexcept : bool }
+           allocates_attr : bool; noexcept : bool; defaults : string option list }
   | Class of cls
+  | Var of { qname : string; name : string; vty : string }  (** a variable of the API's namespace *)
 
 and cls = { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool;
             fields : (string * string) list;  (** name, C++ type *)
+            public_fields : string list;  (** the names of its public fields *)
+            ctors : ((string * string) list * string option list * bool) list;
+                (** its public constructors (not copying or moving): parameters, their default values
+                    (Python literals) and whether it is noexcept *)
             statics : string list;  (** its static data members' names (gc_type, descriptor) *)
             trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
 
@@ -236,6 +241,28 @@ let return_type fn_type =
 
 let params j =
   List.filter_map (fun p -> if str_field p "kind" = "ParmVarDecl" then Some (str_field p "name", qual_type p) else None) (inner j)
+
+(* A parameter's default value as a Python literal (a number, a bool, nullptr as None), or none
+   (no default, or one stubgen cannot write). *)
+let rec literal j =
+  match (str_field j "kind", inner j) with
+  | ("ImplicitCastExpr" | "ConstantExpr" | "ParenExpr" | "CXXFunctionalCastExpr" | "ExprWithCleanups"
+    | "MaterializeTemporaryExpr" | "CStyleCastExpr" | "CXXConstructExpr" | "CXXBindTemporaryExpr"), [ x ] ->
+    (* (a snakehead::Int made from an integer literal: its converting constructor) *)
+    literal x
+  | "IntegerLiteral", _ -> Some (str_field j "value")
+  | "FloatingLiteral", _ ->
+    let v = str_field j "value" in
+    if String.exists (fun c -> c = '.' || c = 'e' || c = 'E' || c = 'n' || c = 'i') v then Some v else Some (v ^ ".0")
+  | "CXXBoolLiteralExpr", _ -> Some (if bool_field j "value" then "True" else "False")
+  | "CXXNullPtrLiteralExpr", _ -> Some "None"
+  | "UnaryOperator", [ x ] when str_field j "opcode" = "-" -> Option.map (fun v -> "-" ^ v) (literal x)
+  | _ -> None
+
+let defaults j =
+  List.filter_map (fun p ->
+      if str_field p "kind" <> "ParmVarDecl" then None
+      else Some (match (J.member "init" p, inner p) with `String _, [ x ] -> literal x | _ -> None)) (inner j)
 
 let has_annotation name j =
   List.exists (fun a -> str_field a "kind" = "AnnotateAttr" && contains (Yojson.Safe.to_string a) name) (inner j)
@@ -281,7 +308,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | "LinkageSpecDecl" -> List.iter (walk path exported) (inner j)
       | "TypeAliasDecl" | "TypedefDecl" when path <> [] ->
         aliases := (path, str_field j "name", qual_type j) :: !aliases
-      | "FunctionDecl" | "CXXRecordDecl" ->
+      | "FunctionDecl" | "CXXRecordDecl" | "VarDecl" ->
         let wanted =
           if module_mode then exported
           else match namespace with
@@ -291,10 +318,14 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
         if wanted then begin
           let name = str_field j "name" in
           let qname = String.concat "::" (path @ [ name ]) in
-          if kind = "FunctionDecl" then
+          if kind = "VarDecl" then begin
+            if path <> [] && not (List.exists (function Var v -> v.qname = qname | _ -> false) !out) then
+              out := Var { qname; name; vty = qual_type j } :: !out
+          end
+          else if kind = "FunctionDecl" then
             out := Fn { qname; name; ret = return_type (qual_type j); params = params j; reenters_attr = has_reenters_attr j;
                         allocates_attr = has_annotation "snakehead::allocates" j;
-                        noexcept = contains (qual_type j) "noexcept" } :: !out
+                        noexcept = contains (qual_type j) "noexcept"; defaults = defaults j } :: !out
           else if name <> "" then begin
             let bases = match J.member "bases" j with
               | `List bs -> List.map (fun b -> match J.member "type" b with `Assoc _ as t -> str_field t "qualType" | _ -> "") bs
@@ -312,6 +343,21 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                 | _ -> None) (inner j) in
             let fields = List.filter_map (fun f ->
                 if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
+            (* the public fields and constructors, in a second walk over the access specifiers *)
+            let public = ref (str_field j "tagUsed" <> "class") in
+            let public_fields = ref [] and ctors = ref [] in
+            List.iter (fun m ->
+                match str_field m "kind" with
+                | "AccessSpecDecl" -> public := (str_field m "access" = "public")
+                | "FieldDecl" when !public -> public_fields := str_field m "name" :: !public_fields
+                | "CXXConstructorDecl" when !public && not (bool_field m "isImplicit") ->
+                  let ps = params m in
+                  let copying = match ps with
+                    | [ (_, t) ] -> contains t (name ^ " &") || contains t (name ^ "&")
+                    | _ -> false in
+                  if not copying then ctors := (ps, defaults m, contains (qual_type m) "noexcept") :: !ctors
+                | _ -> ()) (inner j);
+            let public_fields = List.rev !public_fields and ctors = List.rev !ctors in
             let statics = List.filter_map (fun f ->
                 if str_field f "kind" = "VarDecl" then Some (str_field f "name") else None) (inner j) in
             let trace_decl = List.fold_left (fun acc m ->
@@ -322,7 +368,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
             let complete = bool_field j "completeDefinition" in
             out := List.filter (function Class c -> not (c.qname = qname && not c.complete) | _ -> true) !out;
             if complete || not (List.exists (function Class c -> c.qname = qname | _ -> false) !out) then
-              out := Class { qname; name; bases; methods; complete; fields; statics; trace_decl } :: !out
+              out := Class { qname; name; bases; methods; complete; fields; public_fields; ctors; statics; trace_decl } :: !out
           end
         end
       | _ -> ()
@@ -331,7 +377,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
   (* the aliases of the API's own namespaces (`using Counts = snakehead::dict<...>`), by their
      qualified and unqualified names: clang prints a type as it was written *)
   let spaces = List.sort_uniq compare (List.filter_map (fun d ->
-      let q = match d with Fn f -> f.qname | Class c -> c.qname in
+      let q = match d with Fn f -> f.qname | Class c -> c.qname | Var v -> v.qname in
       match String.index_opt q ':' with Some k -> Some (String.sub q 0 k) | None -> None) !out) in
   let table = List.concat_map (fun (path, name, target) ->
       if List.mem (List.hd path) spaces then [ (String.concat "::" (path @ [ name ]), target); (name, target) ] else [])
@@ -341,7 +387,9 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | Fn f -> Fn { f with ret = ty f.ret; params = List.map (fun (n, t) -> (n, ty t)) f.params }
       | Class c ->
         Class { c with methods = List.map (fun m -> { m with m_ret = ty m.m_ret; m_params = List.map (fun (n, t) -> (n, ty t)) m.m_params }) c.methods;
-                       fields = List.map (fun (n, t) -> (n, ty t)) c.fields }) !out in
+                       fields = List.map (fun (n, t) -> (n, ty t)) c.fields;
+                       ctors = List.map (fun (ps, ds, ne) -> (List.map (fun (n, t) -> (n, ty t)) ps, ds, ne)) c.ctors }
+      | Var v -> Var { v with vty = ty v.vty }) !out in
   List.rev decls
 
 (* -- writing the stub --------------------------------------------------------------- *)
@@ -359,8 +407,11 @@ let glob_match pat s =
 (* The stub's text, and the trace functions' C++ when the .snkstub names trace_output. *)
 let render (spec : P.stubspec) (decls : decl list) : string * string option =
   let excluded q = List.exists (fun p -> glob_match p q) spec.exclude in
-  let decls = List.filter (function Fn f -> not (excluded f.qname) | Class c -> not (excluded c.qname)) decls in
-  let classes = List.filter_map (function Class c -> Some (c.qname, c.name) | Fn _ -> None) decls in
+  let decls = List.filter (function
+      | Fn f -> not (excluded f.qname)
+      | Class c -> not (excluded c.qname)
+      | Var v -> spec.attributes && not (excluded v.qname)) decls in
+  let classes = List.filter_map (function Class c -> Some (c.qname, c.name) | Fn _ | Var _ -> None) decls in
   let b = Buffer.create 4096 in
   let add fmt = Printf.bprintf b fmt in
   let source = match (spec.header, spec.module_interface) with
@@ -378,8 +429,18 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
-  let signature ~self params ret =
-    let ps = List.map (fun (n, t) -> match ty t with Ok p -> Ok (n ^ ": " ^ p) | Error e -> Error (n ^ ": " ^ e)) params in
+  let signature ?(defaults = []) ~self params ret =
+    (* with attributes=True, a parameter's default value (None for a null class pointer, whose
+       type then admits None) *)
+    let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
+    let ps = List.mapi (fun i (n, t) ->
+        match ty t with
+        | Ok p -> (
+          match default_of i with
+          | Some "None" -> Ok (n ^ ": " ^ p ^ " | None = None")
+          | Some d -> Ok (n ^ ": " ^ p ^ " = " ^ d)
+          | None -> Ok (n ^ ": " ^ p))
+        | Error e -> Error (n ^ ": " ^ e)) params in
     match (List.find_opt Result.is_error ps, ty ret) with
     | Some (Error e), _ -> Error e
     | _, Error e -> Error ("return: " ^ e)
@@ -488,8 +549,42 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                 Some ((if allocates then "    @allocates\n" else "") ^ (if m.m_virtual then "    @virtual\n" else "")
                       ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
               | Error e -> skip e) own in
-        if methods = [] then Buffer.add_string body "    ...\n"
-        else Buffer.add_string body (String.concat "\n" methods)
+        (* attributes=True: its public fields of values (spelled as generated code spells them,
+           since a script reads and writes the member itself) and its constructor as __init__
+           (make<T>(args...); a script subclass's super().__init__(args...) calls init(args...)) *)
+        let fields = if not spec.attributes then [] else List.filter_map (fun (f, t) ->
+            if not (List.mem f c.public_fields) then None
+            else match value_type ~classes t with
+              | Ok p when not (String.contains (strip t) '*') && not (contains p "list[") && not (contains p "dict[")
+                          && not (contains p "set[") && not (contains p "Callable[") && p <> "str" ->
+                if contains p "snakehead." then Hashtbl.replace uses "snakehead" ();
+                Some (Printf.sprintf "    %s: %s\n" f p)
+              | Ok _ -> skipped := Printf.sprintf "%s::%s (a field of a reference type: give it a method)" c.qname f :: !skipped; None
+              | Error e -> skipped := Printf.sprintf "%s::%s (%s)" c.qname f e :: !skipped; None) c.fields in
+        let init = if not spec.attributes then [] else
+            match List.sort (fun (a, _, _) (b, _, _) -> compare (List.length b) (List.length a)) c.ctors with
+            | [] -> []
+            | (ps, ds, noexcept) :: _ when ps <> [] -> (
+              let has_init = List.exists (fun m -> m.m_name = "init" && List.length m.m_params = List.length ps) c.methods in
+              match signature ~defaults:ds ~self:true ps "void" with
+              | Ok _ when not noexcept ->
+                skipped := Printf.sprintf "%s's constructor (not noexcept)" c.qname :: !skipped; []
+              | Ok _ when not has_init ->
+                skipped := Printf.sprintf "%s's constructor (a script subclass's super().__init__ calls init() with its parameters: declare it)" c.qname :: !skipped; []
+              | Ok s -> [ Printf.sprintf "    def __init__%s: ...\n" s ]
+              | Error e -> skipped := Printf.sprintf "%s's constructor (%s)" c.qname e :: !skipped; [])
+            | _ -> [] in
+        let methods = List.filter (fun s -> not (spec.attributes && contains s "    def init(")) methods in
+        let lines = (if fields = [] then [] else [ String.concat "" fields ]) @ init @ methods in
+        if lines = [] then Buffer.add_string body "    ...\n"
+        else Buffer.add_string body (String.concat "\n" lines)
+      | Var v -> (
+        (* attributes=True: a variable holding an object of the API's classes, as a module variable *)
+        match class_pointer ~classes (strip v.vty) with
+        | Ok p ->
+          Hashtbl.replace uses "Annotated" ();
+          Printf.bprintf body "\n\n%s: Annotated[%s, cpp(%S)]\n" v.name p v.qname
+        | Error _ -> ())
       | Fn f ->
         let spec_fn = List.assoc_opt f.qname spec.functions in
         let reenters = f.reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
@@ -498,7 +593,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         if reenters && strip f.ret <> "bool" then
           skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called faulted)" f.qname :: !skipped
         else
-          match signature ~self:false f.params (if reenters then "void" else f.ret) with
+          match signature ~defaults:f.defaults ~self:false f.params (if reenters then "void" else f.ret) with
           | Ok _ when not f.noexcept ->
             skipped := Printf.sprintf "%s (not noexcept: an exception would pass through generated code, which has none)" f.qname :: !skipped
           | Ok s ->
@@ -508,7 +603,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
   (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator" ] with
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
-  add "from typing import Final\n\n";
+  add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");
   add "%sfrom snakehead import allocates, cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
   (match (spec.header, spec.module_interface) with
    | Some h, _ -> add "\n__cpp_header__: Final = %S\n" (Filename.basename h)

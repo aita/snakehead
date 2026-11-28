@@ -12,6 +12,9 @@ platform) and checks:
   ENGINE_CORE_GC and links engine_core through libraries=, runs and checks a Node2D's world transform;
 - a build again compiles and links nothing, a changed define compiles the program's files again
   a changed library links again;
+- build(runner=...) (tests/hosts/attrs): the generated main hands the script's main to the host's
+  runner, with the program's source file only with source_path=True; runner= with main=, and
+  source_path= without runner=, are rejected;
 - without libraries= the link fails (the options are what supplies the core), and a define that
   is not NAME or NAME=VALUE is rejected by the project file's reader.
 
@@ -198,6 +201,44 @@ def main() -> int:
 
     r = build(["1BAD"], [library])
     check(r.returncode != 0 and "defines= takes NAME or NAME=VALUE" in r.stderr, "a define that is not a name is rejected",
+          r.stderr)
+
+    # build(runner=...): the generated main hands the script's main to the host
+    # (tests/hosts/attrs), with the program's source file only with source_path=True
+    attrs = ROOT / "tests" / "hosts" / "attrs"
+    runner_project = WORK / "runner" / "snakehead.build"
+    runner_project.parent.mkdir(parents=True, exist_ok=True)
+
+    def runner_build(extra: str, *more: str) -> subprocess.CompletedProcess[str]:
+        runner_project.write_text(
+            f'build(runner="shapes::run_program"{extra})\n'
+            f'sources("{(attrs / "shapes.cppm").as_posix()}")\n'
+            f'stubgen_files("{(attrs / "shapes.snkstub").as_posix()}")\n', encoding="utf-8")
+        return run([str(args.snakehead), "build", str(attrs / "attrs.py"), "--project", str(runner_project), "--cc", args.cc,
+                    "-o", str(WORK / "runner" / "out"), *more])
+
+    def main_text() -> str:
+        found = list((WORK / "runner" / "out").rglob("attrs_main.cpp"))
+        return found[0].read_text(encoding="utf-8") if found else ""
+
+    if not headers:   # the host is a C++ module
+        r = runner_build("")
+        ran = run([r.stdout.strip().splitlines()[-1]]) if r.returncode == 0 else None
+        check(r.returncode == 0 and "shapes::run_program(attrs::main, argc, argv, nullptr)" in main_text()
+              and ran is not None and ran.returncode == 0 and "program: (none)" in ran.stderr,
+              "runner=: the generated main calls the host's runner, with no source path by default",
+              r.stdout + r.stderr + main_text())
+        r = runner_build(", source_path=True")
+        ran = run([r.stdout.strip().splitlines()[-1]]) if r.returncode == 0 else None
+        source = (attrs / "attrs.py").resolve().as_posix()
+        check(r.returncode == 0 and source in main_text() and ran is not None and source in ran.stderr,
+              "source_path=True: the runner gets the program's source file", r.stdout + r.stderr + main_text())
+    r = runner_build(', main="x.cpp"')
+    check(r.returncode != 0 and "takes runner= or main=, not both" in r.stderr, "runner= with main= is rejected", r.stderr)
+    runner_project.write_text("build(source_path=True)\n", encoding="utf-8")
+    r = run([str(args.snakehead), "build", str(attrs / "attrs.py"), "--project", str(runner_project), "--cc", args.cc,
+             "-o", str(WORK / "runner" / "out")])
+    check(r.returncode != 0 and "source_path= only with runner=" in r.stderr, "source_path= without runner= is rejected",
           r.stderr)
 
     print(f"{'all' if not failed else 'not all'} project option checks passed")
