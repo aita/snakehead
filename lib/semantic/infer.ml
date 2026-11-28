@@ -218,14 +218,17 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          | None, Some { annotation = Some a; _ } -> params := (x.aloc, expr_text a) :: !params
          | _ -> ()) ps;
      (match (f.returns, b.returns) with None, Some r -> ret := Some (expr_text r) | _ -> ())
-   | _ -> (
-     match List.assoc_opt f.fname object_dunders with
-     | Some (pts, r) ->
-       List.iteri (fun i (x : A.arg) -> match (x.annotation, List.nth_opt pts i) with
-           | None, Some t -> params := (x.aloc, t) :: !params
-           | _ -> ()) ps;
-       if f.returns = None then ret := Some r
-     | None -> ()));
+   | _ -> ());
+  (* what the written method it overrides does not give (it may be unannotated too, as a chain of
+     overrides without hints is): object's *)
+  (match List.assoc_opt f.fname object_dunders with
+   | Some (pts, r) ->
+     List.iteri (fun i (x : A.arg) ->
+         match (x.annotation, List.nth_opt pts i) with
+         | None, Some t when not (List.mem_assoc x.aloc !params) -> params := (x.aloc, t) :: !params
+         | _ -> ()) ps;
+     if f.returns = None && !ret = None then ret := Some r
+   | None -> ());
   if !params = [] && !ret = None then None
   else Some { params = List.rev !params; ret = !ret; locals = []; tparams = []; label = "forced" }
 

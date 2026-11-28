@@ -35,7 +35,8 @@ def main() -> int:
     args = ap.parse_args()
     failed = 0
     for argv, expected in CASES:
-        r = subprocess.run([str(args.snakehead), *argv], capture_output=True, text=True, cwd=ROOT)
+        r = subprocess.run([str(args.snakehead), *argv], capture_output=True, text=True, cwd=ROOT,
+                           stdin=subprocess.DEVNULL)
         if r.returncode == 0 or r.stderr.strip() != expected:
             print(f"FAIL snakehead {' '.join(argv)}: expected {expected!r}\n  got: {r.stderr.strip()!r}")
             failed += 1

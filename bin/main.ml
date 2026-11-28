@@ -180,12 +180,12 @@ let () =
     match rest with
     | prog :: report_file ->
       (try
+         let wasm, _ = Driver.Wasm.program_files prog in
+         if not (Sys.file_exists wasm) then failwith (wasm ^ ": No such file or directory");
          let report = match report_file with
            | [] -> In_channel.input_all stdin
            | [ f ] -> Syntax.Parse.read_file f
            | _ -> prerr_string usage; exit 2 in
-         let wasm, _ = Driver.Wasm.program_files prog in
-         if not (Sys.file_exists wasm) then failwith (wasm ^ ": No such file or directory");
          (match Driver.Toolchain.((emscripten ~debug:true ()).kind) with
           | Driver.Toolchain.Emscripten em -> print_string (Driver.Wasm.rewrite_report ~em ~exe:prog report)
           | _ -> ());
