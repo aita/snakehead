@@ -100,8 +100,6 @@ void detail::unseen_type(const snakehead::gc::Type* t)
     std::abort();
 }
 
-constinit Context context;
-
 namespace {
 
 // Fault messages made at the fault, of any length (CPython's KeyError shows the whole key):
@@ -139,6 +137,9 @@ void gc_failed(snakehead::gc::Status status)
         std::abort();
     case snakehead::gc::Status::mark_missed:
         std::fputs("fatal: the incremental mark missed an object a stop-the-world mark reaches\n", stderr);
+        std::abort();
+    case snakehead::gc::Status::cross_heap:
+        std::fputs("fatal: an object refers to an object of another heap\n", stderr);
         std::abort();
     case snakehead::gc::Status::ok:
     case snakehead::gc::Status::not_idle:

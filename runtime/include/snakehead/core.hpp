@@ -507,44 +507,62 @@ struct Recovery {
 
 struct BaseException;
 
+// FaultInfo and Context have no default member initializers: the one Context of each thread
+// (below) spells out its first values, since MSVC constant-initializes a thread_local only of a
+// type without them (otherwise every access checks an on-demand initialization).
 struct FaultInfo {
-    FaultKind kind = FaultKind::IndexError;
-    const char* message = nullptr;
-    void* address = nullptr;   // the return address of the fault function
+    FaultKind kind;
+    const char* message;
+    void* address;   // the return address of the fault function
     // Set from a fault until a host entry catches it: a fault while it is set (in a cleanup
     // on the way out) replaces it, and the first becomes the report's context, as CPython's
     // "During handling of the above exception".
-    bool pending = false;
-    bool has_context = false;
-    FaultKind context_kind = FaultKind::IndexError;
-    void* context_address = nullptr;
+    bool pending;
+    bool has_context;
+    FaultKind context_kind;
+    void* context_address;
 };
 
 struct Descriptor;
 
 struct Context {
-    Recovery* recovery = nullptr;    // innermost record
-    BaseException* raised = nullptr; // the pending user exception
-    FaultInfo fault;                 // the fault being unwound
-    std::uint32_t depth = 0;         // calls of recursive functions under way
-    std::uint32_t depth_limit = 1000;
-    std::uint64_t allocations = 0;   // objects allocated so far (host_call compares it)
+    Recovery* recovery;    // innermost record
+    BaseException* raised; // the pending user exception
+    FaultInfo fault;       // the fault being unwound
+    std::uint32_t depth;   // calls of recursive functions under way
+    std::uint32_t depth_limit;
+    std::uint64_t allocations;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a fault must not unwind
     // past one, since the host's frames would be jumped over (4.3); unwind() checks.
-    std::uint64_t host_calls = 0;
+    std::uint64_t host_calls;
     // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
     // when the host function returns, so no frame of the host is jumped over.
-    bool host_fault = false;
-    FaultKind host_fault_kind = FaultKind::RuntimeError;
+    bool host_fault;
+    FaultKind host_fault_kind;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
 // finalizer runs is snakehead::gc::in_finalizer(), and the type of the object make() is building
 // (5.2 A1) is snakehead::gc::constructing().
 
-// The one runtime context (core.cpp), reached without a call: the allocator's fast path and
-// the recursion guard read it inline.
-extern Context context;
+// The runtime context of the calling thread, reached without a call: the allocator's fast path
+// and the recursion guard read it inline. One per thread (S1): script code runs on a
+// thread under its host entries, and between them nothing is under way (depth 0), so a worker
+// thread runs script code with a context of its own. Root tracers a static initializer adds
+// stay on the default heap (snakehead::gc::default_heap()) and read the context of the thread that
+// collects it. Defined here, constant-initialized, so that every translation unit sees its
+// initializer (MSVC guards each access to an extern thread_local of class type).
+inline constinit thread_local Context context = {
+    .recovery = nullptr,
+    .raised = nullptr,
+    .fault = {FaultKind::IndexError, nullptr, nullptr, false, false, FaultKind::IndexError, nullptr},
+    .depth = 0,
+    .depth_limit = 1000,
+    .allocations = 0,
+    .host_calls = 0,
+    .host_fault = false,
+    .host_fault_kind = FaultKind::RuntimeError,
+};
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
 inline void push_recovery(Recovery* r)
@@ -831,15 +849,17 @@ inline constexpr fields_init_t fields_init{};
 // A zeroed cell of the heap (specification 5.2 A1), counted (host_call compares the count).
 // Inline: for make<T> the size is a constant, so the collector's fast path chooses the class at
 // compile time.
-SNAKEHEAD_INLINE void* allocate(std::size_t bytes)
+SNAKEHEAD_INLINE void* allocate(snakehead::gc::Heap& heap, std::size_t bytes)
 {
     void* p;
-    const snakehead::gc::Status status = snakehead::gc::allocate(bytes, &p);
+    const snakehead::gc::Status status = snakehead::gc::allocate(heap, bytes, &p);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     ctx().allocations += 1;
     return p;
 }
+// (on the current heap: a caller making an object reaches it once and passes it on)
+SNAKEHEAD_INLINE void* allocate(std::size_t bytes) { return allocate(snakehead::gc::current_heap(), bytes); }
 
 namespace detail {
 
@@ -881,10 +901,10 @@ SNAKEHEAD_INLINE Object* typed_cell(void* p)
 // collector (snakehead::gc::constructing()); the outer value is restored after, since a base class's
 // constructor argument may have made another object before T's Object part was built.
 template <class T, class... Args>
-SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
+SNAKEHEAD_INLINE T* construct_typed(snakehead::gc::Heap& heap, void* p, Args&&... args)
 {
-    const snakehead::gc::Type* outer = snakehead::gc::constructing();
-    snakehead::gc::set_constructing(&T::gc_type);
+    const snakehead::gc::Type* outer = snakehead::gc::constructing(heap);
+    snakehead::gc::set_constructing(heap, &T::gc_type);
 #if defined(SNAKEHEAD_POISON_FRAMES)
     // (tests only, see stack<T>::make) default-initialised, not value-initialised, which would
     // zero what the frame's ones are there to show: GCC (-flifetime-dse) keeps no zeroing past
@@ -897,18 +917,24 @@ SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
 #else
     T* o = ::new (p) T(std::forward<Args>(args)...);
 #endif
-    snakehead::gc::set_constructing(outer);
+    snakehead::gc::set_constructing(heap, outer);
     return o;
+}
+template <class T, class... Args>
+SNAKEHEAD_INLINE T* construct_typed(void* p, Args&&... args)
+{
+    return construct_typed<T>(snakehead::gc::current_heap(), p, std::forward<Args>(args)...);
 }
 
 // The collector records a new object (rescans, finalizers, grey during a mark): a failure is
 // the program's end (gc_failed).
-SNAKEHEAD_INLINE void adopt(void* p, Object* o)
+SNAKEHEAD_INLINE void adopt(snakehead::gc::Heap& heap, void* p, Object* o)
 {
-    const snakehead::gc::Status status = snakehead::gc::adopt(p, o);
+    const snakehead::gc::Status status = snakehead::gc::adopt(heap, p, o);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
 }
+SNAKEHEAD_INLINE void adopt(void* p, Object* o) { adopt(snakehead::gc::current_heap(), p, o); }
 
 }  // namespace detail
 
@@ -949,10 +975,11 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                   "a class with an __init__ is made in two phases: snakehead::init(snakehead::make<T>(), args...)");
-    void* p = allocate(sizeof(T));
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, sizeof(T));
     Object* base = detail::typed_cell<T>(p);
-    detail::adopt(p, base);
-    T* o = detail::construct_typed<T>(p, std::forward<Args>(args)...);
+    detail::adopt(heap, p, base);
+    T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     if constexpr (detail::has_init<T>)
