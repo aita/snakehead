@@ -25,6 +25,8 @@
  *   behind the extension pointer, which the collector never reads.
  * - **Roots.** What holds objects from outside the heap: a Root (one holder,
  *   linked in while it lives) or a root tracer (a function that traces many).
+ * - **Time boxes (S2).** At the frame boundary, collect_until() and its
+ *   pacer collect_frame() run the same work in a time box instead (below).
  * - **Heaps (S1).** All of the above belongs to a Heap. Each thread works
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
@@ -232,9 +234,12 @@ public:
     Tracer() noexcept : heap_(detail::current) {}
     explicit Tracer(Heap &heap) noexcept : heap_(&heap) {}
     void mark(const Object *o) noexcept;
+    /* The calls of mark() so far: the work a time box counts. */
+    std::uint64_t marks() const noexcept { return marks_; }
 
 private:
     Heap *heap_;
+    std::uint64_t marks_ = 0;
 };
 
 /* -- allocation ------------------------------------------------------------ */
@@ -404,6 +409,112 @@ Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
 inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.allocated_bytes; }
+
+/* -- time-boxed collection and the pacer (S2) ---------------------------
+ *
+ * At the frame boundary the collector works in a time box instead of by
+ * allocation: collect_until() cuts the mark's tracing and the sweep into slices,
+ * reads the clock between slices and stops at the deadline. A slice of the mark
+ * ends once it traced settings().slice_objects objects or made slice_marks
+ * Tracer::mark() calls, whichever comes first; a slice of the sweep is
+ * slice_pages pages. What stays uncut, timed apart where it is a step of its own:
+ *
+ * - the start of a mark: the root scan (decision 15 (c));
+ * - the finish of a mark: the roots and the rescanned objects traced again,
+ *   what they reach drained, the finalizers of the unreached run;
+ * - the sweep's start: the unreached large objects freed;
+ * - the trace of one object: a slice ends only between objects, so one holding
+ *   many references (a big array, a long list) is traced whole inside one
+ *   slice, until large arrays are traced in pieces.
+ *
+ * An uncut step started inside the box may end past the deadline.
+ *
+ * The pacer (plan_box(), collect_frame()) chooses the box. A frame reserves
+ * frame_share of itself for the collector; slack_ns is what is left to the
+ * frame's deadline after that share (negative: the frame is already late by as
+ * much). The room to the deadline is share + slack (at least 0); the box is the
+ * room up to box_cap_ns. While the heap is over heap_limit times what is live,
+ * the box is raised to forced_minimum_ns, past the deadline if need be: a
+ * planned late frame. Each is counted (pacer_stats()), and so is a box that took
+ * longer than planned (an overrun). The collector keeps no hold of its own yet:
+ * a game that wants no collection in a frame does not call it.
+ *
+ * Everything here is of the current heap; collect_step() (paced by allocation)
+ * keeps working beside it. */
+
+/* A monotonic clock: nanoseconds from some fixed point, for its data. */
+using ClockFn = std::int64_t (*)(void *data) noexcept;
+
+/* The collector's settings, per heap. set_settings() keeps them in range. */
+struct Settings {
+    std::uint32_t slice_objects = 256;   /* objects traced in a slice (at least 1) */
+    std::uint32_t slice_marks = 1024;    /* references marked in a slice (at least 1) */
+    std::uint32_t slice_pages = 4;       /* pages swept in a slice (at least 1; a page holds up to 4092 cells) */
+    double frame_share = 0.05;           /* of the frame, reserved for the box (0 to 1) */
+    std::int64_t box_cap_ns = 4'000'000; /* the most the pacer gives a box, the forced minimum aside (at least 0) */
+    std::int64_t forced_minimum_ns = 1'000'000; /* the least box while the heap is over the limit (at least 0) */
+    double heap_limit = 3.0;             /* over the limit past this times what is live (at least 1) */
+    std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
+};
+
+Settings settings() noexcept;
+void set_settings(const Settings &s) noexcept;
+
+/* The clock the collector reads, called with data (null: std::chrono::steady_clock,
+ * the default), so a test can count instead of time. */
+void set_clock(ClockFn clock, void *data = nullptr) noexcept;
+/* The time on the current heap's clock. */
+std::int64_t now_ns() noexcept;
+
+/* What one collect_until() did. Times in nanoseconds of its clock. */
+struct BoxReport {
+    std::int64_t box_ns = 0;            /* the deadline less the time at the call */
+    std::int64_t used_ns = 0;           /* from the call to its last clock read */
+    std::int64_t longest_slice_ns = 0;  /* the longest cut step */
+    std::int64_t start_mark_ns = 0;     /* the uncut steps (0: not run in this call) */
+    std::int64_t finish_mark_ns = 0;
+    std::int64_t sweep_start_ns = 0;
+    bool started_mark = false;
+    bool finished_mark = false;
+    bool idle = false;                  /* at return: no mark or sweep under way, and none due */
+    bool overrun = false;               /* used_ns > box_ns + overrun_margin_ns */
+    std::uint32_t slices = 0;
+    std::uint32_t most_in_slice = 0;    /* the most objects traced or pages swept in one slice */
+    std::uint64_t most_marks_in_slice = 0; /* the most references marked in one slice */
+    std::uint64_t objects_traced = 0;   /* in the slices (the uncut steps' tracing aside) */
+    std::uint64_t references_marked = 0;
+    std::uint64_t pages_swept = 0;
+};
+
+/* The collector's work until the clock reaches deadline_ns: the sweep under way,
+ * the mark under way, then a mark if one is due (as collect_step() starts one),
+ * until none is due or the time is up. not_idle (nothing done) while unrooted
+ * frames are under way; otherwise what a finished mark reports. */
+[[nodiscard]] Status collect_until(std::int64_t deadline_ns, BoxReport *report = nullptr) noexcept;
+
+/* Whether the heap is over the limit: what is live after the last collection
+ * plus what was allocated since, over heap_limit times what is live (at least
+ * 1 MiB, the size at which a mark starts). */
+bool over_heap_limit() noexcept;
+
+/* The pacer's counters, per heap. */
+struct PacerStats {
+    std::uint64_t boxes = 0;            /* boxes planned */
+    std::uint64_t forced_minimums = 0;  /* boxes raised to the forced minimum */
+    std::uint64_t late_frames = 0;      /* planned lateness: boxes planned past the frame's deadline */
+    std::uint64_t overruns = 0;         /* collect_until() calls past their box by over the margin */
+};
+
+/* The box for a frame of frame_ns with slack_ns left to its deadline after the
+ * reserved share (negative: late already): min(max(frame_share * frame_ns +
+ * slack_ns, 0), box_cap_ns), raised to forced_minimum_ns while the heap is over
+ * the limit. Counts it, as a late frame when it is past the deadline. */
+std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns) noexcept;
+
+/* plan_box(), then collect_until() now plus that box. */
+[[nodiscard]] Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report = nullptr) noexcept;
+
+PacerStats pacer_stats() noexcept;
 
 }  // namespace snakehead::gc
 

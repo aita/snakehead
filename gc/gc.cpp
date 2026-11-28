@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <chrono>
 #include <cstdlib>
 #include <map>
 #include <mutex>
@@ -43,6 +44,10 @@ struct Records {
     std::vector<std::pair<RootTracerFn, void *>> root_tracers;
 
     Stats totals;
+    Settings settings;
+    ClockFn clock = nullptr;  /* null: the steady clock */
+    void *clock_data = nullptr;
+    PacerStats pacer;
     bool test_mode = false;
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
@@ -259,6 +264,7 @@ Status note_finalizable(Heap &h, Object *o) noexcept
 
 void Tracer::mark(const Object *o) noexcept
 {
+    ++marks_;
     if (o == nullptr)
         return;
     Records &r = records(*heap_);
@@ -374,9 +380,10 @@ void mark_roots(Records &r, Tracer &t) noexcept
         fn(t, data);
 }
 
-/* Trace grey objects: at most `budget` of them (-1: all). */
-void drain(Records &r, Tracer &t, std::int64_t budget) noexcept
+/* Trace grey objects: at most `budget` of them (-1: all). Returns how many. */
+std::uint64_t drain(Records &r, Tracer &t, std::int64_t budget) noexcept
 {
+    std::uint64_t n = 0;
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.back();
         r.grey.pop_back();
@@ -384,7 +391,9 @@ void drain(Records &r, Tracer &t, std::int64_t budget) noexcept
             o->type->trace(o, t);
         if (budget > 0)
             budget -= 1;
+        n += 1;
     }
+    return n;
 }
 
 bool is_marked(Records &r, const Object *o) noexcept
@@ -447,7 +456,9 @@ bool verify_mark(Heap &h, Records &r) noexcept
     return !missed;
 }
 
-Status finish_mark(Heap &h, Records &r) noexcept
+/* A mark's uncut finish, short of the sweep's start: the grey drained, the roots
+ * and the rescanned objects traced again, the finalizers of the unreached run. */
+Status end_mark(Heap &h, Records &r) noexcept
 {
     detail::State &s = h.state;
     Tracer t(h);
@@ -481,12 +492,74 @@ Status finish_mark(Heap &h, Records &r) noexcept
     for (std::size_t i = before; i < fs.size(); ++i)
         fs[kept++] = fs[i];
     fs.resize(kept);
-    start_sweep(h, r);
     r.totals.collections += 1;
     r.allocated_at_cycle = s.allocated_bytes;
     if (cross_heap)
         return Status::cross_heap;
     return verified ? Status::ok : Status::mark_missed;
+}
+
+Status finish_mark(Heap &h, Records &r) noexcept
+{
+    const Status st = end_mark(h, r);
+    start_sweep(h, r);
+    return st;
+}
+
+/* The least heap at which a mark starts, and against which the limit is set. */
+constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
+
+std::uint64_t live_floor(const Records &r) noexcept
+{
+    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
+}
+
+/* A mark is due once as much was allocated as is live (at least 1 MiB). */
+bool mark_due(const Heap &h, const Records &r) noexcept
+{
+    return r.test_mode || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r);
+}
+
+std::int64_t steady_now(void *) noexcept
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+std::int64_t read_clock(const Records &r) noexcept
+{
+    return r.clock != nullptr ? r.clock(r.clock_data) : steady_now(nullptr);
+}
+
+/* One slice of the mark: grey objects traced until max_objects were, or
+ * max_marks references were marked (checked between objects). */
+void drain_slice(Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
+                 std::uint64_t *objects, std::uint64_t *marks) noexcept
+{
+    const std::uint64_t marks_before = t.marks();
+    std::uint64_t n = 0;
+    while (!r.grey.empty() && n < max_objects && t.marks() - marks_before < max_marks) {
+        Object *o = r.grey.back();
+        r.grey.pop_back();
+        if (o->type != nullptr && o->type->trace != nullptr)
+            o->type->trace(o, t);
+        n += 1;
+    }
+    *objects = n;
+    *marks = t.marks() - marks_before;
+}
+
+constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
+constexpr std::int64_t int64_min = -int64_max - 1;
+
+std::int64_t saturating_add(std::int64_t a, std::int64_t b) noexcept
+{
+    if (b > 0 && a > int64_max - b)
+        return int64_max;
+    if (b < 0 && a < int64_min - b)
+        return int64_min;
+    return a + b;
 }
 
 }  // namespace
@@ -576,9 +649,7 @@ Status collect_step() noexcept
         return Status::ok;
     }
     if (!s.marking) {
-        /* A mark once as much was allocated as is live (at least 1 MiB). */
-        const std::uint64_t threshold = r.totals.live_bytes > (1u << 20) ? r.totals.live_bytes : (1u << 20);
-        if (!r.test_mode && s.allocated_bytes - r.allocated_at_cycle < threshold)
+        if (!mark_due(h, r))
             return Status::ok;
         start_mark(h, r);
     }
@@ -617,6 +688,173 @@ void set_test_mode(bool on) noexcept
 Stats stats() noexcept
 {
     return records(*detail::current).totals;
+}
+
+/* -- time-boxed collection and the pacer ----------------------------------------- */
+
+Settings settings() noexcept
+{
+    return records(*detail::current).settings;
+}
+
+void set_settings(const Settings &s) noexcept
+{
+    Settings &mine = records(*detail::current).settings;
+    mine = s;
+    if (mine.slice_objects == 0)
+        mine.slice_objects = 1;
+    if (mine.slice_marks == 0)
+        mine.slice_marks = 1;
+    if (mine.slice_pages == 0)
+        mine.slice_pages = 1;
+    /* (written so that NaN fails each test and takes the safe end) */
+    if (!(mine.frame_share >= 0.0))
+        mine.frame_share = 0.0;
+    if (!(mine.frame_share <= 1.0))
+        mine.frame_share = 1.0;
+    if (!(mine.heap_limit >= 1.0))
+        mine.heap_limit = 1.0;
+    if (mine.box_cap_ns < 0)
+        mine.box_cap_ns = 0;
+    if (mine.forced_minimum_ns < 0)
+        mine.forced_minimum_ns = 0;
+    if (mine.overrun_margin_ns < 0)
+        mine.overrun_margin_ns = 0;
+}
+
+void set_clock(ClockFn clock, void *data) noexcept
+{
+    Records &r = records(*detail::current);
+    r.clock = clock;
+    r.clock_data = data;
+}
+
+std::int64_t now_ns() noexcept
+{
+    return read_clock(records(*detail::current));
+}
+
+Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
+{
+    Heap &h = *detail::current;
+    detail::State &s = h.state;
+    BoxReport rep;
+    if (s.unrooted_frames != 0) {
+        if (report != nullptr)
+            *report = rep;
+        return Status::not_idle;
+    }
+    Records &r = records(h);
+    const std::int64_t start = read_clock(r);
+    rep.box_ns = saturating_add(deadline_ns, start == int64_min ? int64_max : -start);
+    /* what collect_step() paces by starts from here */
+    r.allocated_at_step = s.allocated_bytes;
+    Tracer t(h);
+    Status st = Status::ok;
+    std::int64_t now = start;
+    while (now < deadline_ns) {
+        std::uint64_t done;
+        std::uint64_t marks = 0;
+        if (s.sweeping) {
+            const std::size_t before = r.sweep_next;
+            sweep_some(h, r, r.settings.slice_pages);
+            done = r.sweep_next - before;
+            rep.pages_swept += done;
+        } else if (s.marking && !r.grey.empty()) {
+            drain_slice(r, t, r.settings.slice_objects, r.settings.slice_marks, &done, &marks);
+            rep.objects_traced += done;
+            rep.references_marked += marks;
+        } else if (s.marking) {
+            /* uncut: the mark's finish, then the sweep's start */
+            st = end_mark(h, r);
+            const std::int64_t finished = read_clock(r);
+            start_sweep(h, r);
+            const std::int64_t swept = read_clock(r);
+            rep.finished_mark = true;
+            rep.finish_mark_ns = finished - now;
+            rep.sweep_start_ns = swept - finished;
+            now = swept;
+            if (st != Status::ok)
+                break;
+            continue;
+        } else if (mark_due(h, r)) {
+            /* uncut: the root scan */
+            start_mark(h, r);
+            const std::int64_t started = read_clock(r);
+            rep.started_mark = true;
+            rep.start_mark_ns = started - now;
+            now = started;
+            continue;
+        } else {
+            break;
+        }
+        const std::int64_t after = read_clock(r);
+        rep.slices += 1;
+        if (done > rep.most_in_slice)
+            rep.most_in_slice = static_cast<std::uint32_t>(done);
+        if (marks > rep.most_marks_in_slice)
+            rep.most_marks_in_slice = marks;
+        if (after - now > rep.longest_slice_ns)
+            rep.longest_slice_ns = after - now;
+        now = after;
+    }
+    rep.used_ns = now - start;
+    rep.idle = !s.sweeping && !s.marking && !mark_due(h, r);
+    /* (a deadline already past is a box of 0, not an overrun) */
+    rep.overrun = rep.used_ns > saturating_add(rep.box_ns > 0 ? rep.box_ns : 0, r.settings.overrun_margin_ns);
+    if (rep.overrun)
+        r.pacer.overruns += 1;
+    if (report != nullptr)
+        *report = rep;
+    return st;
+}
+
+bool over_heap_limit() noexcept
+{
+    const Heap &h = *detail::current;
+    const Records &r = records(*detail::current);
+    const double live = static_cast<double>(live_floor(r));
+    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle));
+    return heap > r.settings.heap_limit * live;
+}
+
+std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns) noexcept
+{
+    Records &r = records(*detail::current);
+    const Settings &cfg = r.settings;
+    /* frame_share is in [0, 1] (set_settings()), so the product fits; the
+     * comparison keeps the conversion defined at its top. */
+    const double share_d = cfg.frame_share * static_cast<double>(frame_ns > 0 ? frame_ns : 0);
+    const std::int64_t share = share_d >= 9.2e18 ? int64_max : static_cast<std::int64_t>(share_d);
+    /* the room to the frame's deadline (slack is what is left after the share) */
+    std::int64_t room = saturating_add(share, slack_ns);
+    if (room < 0)
+        room = 0;
+    std::int64_t box = room < cfg.box_cap_ns ? room : cfg.box_cap_ns;
+    r.pacer.boxes += 1;
+    if (box < cfg.forced_minimum_ns && over_heap_limit()) {
+        box = cfg.forced_minimum_ns;
+        r.pacer.forced_minimums += 1;
+    }
+    if (box > room)
+        r.pacer.late_frames += 1;
+    return box;
+}
+
+Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report) noexcept
+{
+    if (detail::current->state.unrooted_frames != 0) {
+        if (report != nullptr)
+            *report = BoxReport{};
+        return Status::not_idle;
+    }
+    const std::int64_t box = plan_box(frame_ns, slack_ns);
+    return collect_until(saturating_add(now_ns(), box), report);
+}
+
+PacerStats pacer_stats() noexcept
+{
+    return records(*detail::current).pacer;
 }
 
 }  // namespace snakehead::gc
