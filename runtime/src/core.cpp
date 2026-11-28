@@ -848,6 +848,27 @@ void refault()
     unwind();
 }
 
+// Int against C++ integers compares as integers, never through double (each compiler that
+// builds the runtime checks it here): 2**53 and 2**53 + 1 differ, the int64 limits hold, and
+// an unsigned 64-bit operand above 2**63 - 1 is above every Int.
+namespace {
+constexpr std::int64_t two53 = std::int64_t(1) << 53;
+constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
+constexpr std::int64_t int64_min = -int64_max - 1;
+static_assert(!(Int(two53) == two53 + 1) && Int(two53) != two53 + 1 && Int(two53) < two53 + 1);
+static_assert(!(two53 + 1 == Int(two53)) && two53 + 1 != Int(two53) && two53 + 1 > Int(two53));
+static_assert(Int(two53 + 1) > two53 && Int(two53 + 1) >= two53 && !(Int(two53 + 1) <= two53));
+static_assert(Int(int64_max) == int64_max && Int(int64_max) > int64_max - 1 && int64_max - 1 < Int(int64_max));
+static_assert(Int(int64_min) == int64_min && Int(int64_min) < int64_min + 1 && int64_min <= Int(int64_min));
+static_assert(Int(-two53 - 1) < -two53 && -two53 > Int(-two53 - 1) && Int(-1) != -2 && Int(-1) == -1);
+static_assert(Int(0) == 0 && Int(1) != 0 && Int(1) == true && Int(0) == false && true > Int(0));
+static_assert(Int(int64_max) < 0x8000000000000000ULL && 0x8000000000000000ULL > Int(int64_max));
+static_assert(Int(int64_max) != 0x8000000000000000ULL && Int(int64_max) == 0x7fffffffffffffffULL);
+static_assert(Int(-1) < 0xffffffffffffffffULL && Int(-1) != 0xffffffffffffffffULL && !(Int(-1) >= 0ULL));
+static_assert(Int(-1) < std::size_t(0) && Int(3) == std::size_t(3) && std::uint32_t(4000000000u) == Int(std::int64_t{4000000000}));
+static_assert(Int(-1) < 0u && Int(-128) == std::int8_t(-128) && Int(255) == std::uint8_t(255));
+}  // namespace
+
 namespace detail {
 
 // a / b correctly rounded to double (round half to even), for when |a| or |b|

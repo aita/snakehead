@@ -115,6 +115,17 @@ bool entry_uncaught();
 // writes std::int64_t instead, and no check is made. There is no implicit
 // conversion back to std::int64_t, so no unchecked arithmetic happens by accident.
 
+namespace detail {
+// A C++ integer an Int is compared with as an integer (a literal, a std::int64_t range()
+// counter or constant, a std::size_t, bool): one of 64 bits or fewer.
+template <class T>
+concept int_operand = std::is_integral_v<T> && sizeof(T) <= sizeof(std::int64_t);
+// The one kind of operand that does not convert to std::int64_t exactly: an unsigned 64-bit
+// integer, which is compared through its sign first.
+template <class T>
+inline constexpr bool wide_unsigned = std::is_unsigned_v<T> && sizeof(T) == sizeof(std::int64_t);
+}  // namespace detail
+
 class Int {
 public:
     constexpr Int() = default;
@@ -179,6 +190,53 @@ public:
     friend constexpr bool operator<=(Int a, Int b) { return a.v_ <= b.v_; }
     friend constexpr bool operator>(Int a, Int b) { return a.v_ > b.v_; }
     friend constexpr bool operator>=(Int a, Int b) { return a.v_ >= b.v_; }
+
+    // Against a C++ integer, as integers. Without these, `x != 1` and the bound test of
+    // `for i in range(n)` (a std::int64_t against an Int) would take the (Int, double)
+    // overloads below, an integer converting to double by a standard conversion and to Int
+    // only by a user-defined one: slower, and wrong past 2**53 (n == 2**53 + 1 for n = 2**53).
+    template <detail::int_operand T>
+    friend constexpr bool operator==(Int a, T b)
+    {
+        if constexpr (detail::wide_unsigned<T>)
+            return a.v_ >= 0 && static_cast<std::uint64_t>(a.v_) == b;
+        else
+            return a.v_ == static_cast<std::int64_t>(b);
+    }
+    template <detail::int_operand T>
+    friend constexpr bool operator!=(Int a, T b) { return !(a == b); }
+    template <detail::int_operand T>
+    friend constexpr bool operator<(Int a, T b)
+    {
+        if constexpr (detail::wide_unsigned<T>)
+            return a.v_ < 0 || static_cast<std::uint64_t>(a.v_) < b;
+        else
+            return a.v_ < static_cast<std::int64_t>(b);
+    }
+    template <detail::int_operand T>
+    friend constexpr bool operator>(Int a, T b)
+    {
+        if constexpr (detail::wide_unsigned<T>)
+            return a.v_ >= 0 && static_cast<std::uint64_t>(a.v_) > b;
+        else
+            return a.v_ > static_cast<std::int64_t>(b);
+    }
+    template <detail::int_operand T>
+    friend constexpr bool operator<=(Int a, T b) { return !(a > b); }
+    template <detail::int_operand T>
+    friend constexpr bool operator>=(Int a, T b) { return !(a < b); }
+    template <detail::int_operand T>
+    friend constexpr bool operator==(T a, Int b) { return b == a; }
+    template <detail::int_operand T>
+    friend constexpr bool operator!=(T a, Int b) { return b != a; }
+    template <detail::int_operand T>
+    friend constexpr bool operator<(T a, Int b) { return b > a; }
+    template <detail::int_operand T>
+    friend constexpr bool operator<=(T a, Int b) { return b >= a; }
+    template <detail::int_operand T>
+    friend constexpr bool operator>(T a, Int b) { return b < a; }
+    template <detail::int_operand T>
+    friend constexpr bool operator>=(T a, Int b) { return b <= a; }
 
 private:
     // Each computes the wrapped result into r and returns whether it overflowed;
