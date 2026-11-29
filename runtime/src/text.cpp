@@ -102,8 +102,24 @@ EM_JS(void, snakehead_write_bytes, (int fd, const char* data, int size), {
 });
 #endif
 
+namespace {
+// The calling thread's sink for print()'s lines (set_line_sink): null, the stream itself.
+thread_local LineSink line_sink = nullptr;
+thread_local void* line_sink_data = nullptr;
+}  // namespace
+
+void set_line_sink(LineSink sink, void* data)
+{
+    line_sink = sink;
+    line_sink_data = data;
+}
+
 void write_line(std::FILE* stream, const std::string& line)
 {
+    if (line_sink != nullptr) {
+        line_sink(stream, line, line_sink_data);
+        return;
+    }
 #if defined(__EMSCRIPTEN__)
     const std::string text = line + "\n";
     snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));

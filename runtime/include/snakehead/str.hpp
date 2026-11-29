@@ -736,6 +736,13 @@ str format(const Parts&... parts)
 
 void write_line(std::FILE* stream, const std::string& line);
 
+// Where print()'s lines go on the calling thread (the host's, between its own calls): sink(stream,
+// line, data) receives each line (without its newline) instead of the stream; null, the stream. A
+// host that runs script code on several threads at once (a region pool) collects each thread's
+// lines and writes them in an order of its own, the same at any number of threads.
+using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
+void set_line_sink(LineSink sink, void* data);
+
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
 void print(const Args&... args)

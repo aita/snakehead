@@ -252,8 +252,16 @@ struct Object {
  * test mode, one into another heap in test mode is a violation (cross_heap). */
 class Tracer {
 public:
+    /* What a visiting tracer hands each object to (below). */
+    using VisitFn = void (*)(const Object *o, void *data) noexcept;
+
     Tracer() noexcept : heap_(detail::current) {}
     explicit Tracer(Heap &heap) noexcept : heap_(&heap) {}
+    /* A tracer that marks nothing: each object (not null) a trace function marks
+     * with it goes to visit(o, data) instead, whatever heap it is in. What an
+     * object refers to, for a binding that checks or moves it between heaps
+     * (the snakehead host's hand-over of a node to another region). */
+    Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), visit_(visit), visit_data_(data) {}
     void mark(const Object *o) noexcept;
     /* The calls of mark() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
@@ -261,7 +269,13 @@ public:
 private:
     Heap *heap_;
     std::uint64_t marks_ = 0;
+    VisitFn visit_ = nullptr;
+    void *visit_data_ = nullptr;
 };
+
+/* Whether p points into memory of heap h: one of its pages or large objects. Read
+ * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
+bool contains(Heap &h, const void *p) noexcept;
 
 /* -- allocation ------------------------------------------------------------ */
 

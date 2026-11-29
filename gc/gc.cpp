@@ -409,6 +409,10 @@ void Tracer::mark(const Object *o) noexcept
     ++marks_;
     if (o == nullptr)
         return;
+    if (visit_ != nullptr) [[unlikely]] {
+        visit_(o, visit_data_);
+        return;
+    }
     Records &r = records(*heap_);
     const auto a = reinterpret_cast<std::uintptr_t>(o);
     const std::uintptr_t base = a & ~(page_size - 1);
@@ -440,6 +444,21 @@ void Tracer::mark(const Object *o) noexcept
     /* one push for both (with two, clang 21 inlined one and called the other
      * out of line: about 20 ns more a store in the barrier's slow path) */
     r.grey.push_back(const_cast<Object *>(o));
+}
+
+bool contains(Heap &h, const void *p) noexcept
+{
+    if (h.records == nullptr)
+        return false;
+    Records &r = *h.records;
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    if (r.page_set.contains(a & ~(page_size - 1)))
+        return true;
+    auto it = r.larges.upper_bound(a);
+    if (it == r.larges.begin())
+        return false;
+    --it;
+    return a < it->first + it->second.size;
 }
 
 namespace {
