@@ -15,7 +15,8 @@
  *   scanned. A mark advances a part per collect_step(), paced by allocation;
  *   meanwhile a reference stored into the heap goes through the write barrier
  *   (shade(), or a Ref<T>'s assignment: Dijkstra's insertion barrier) and new
- *   objects start grey. The sweep is lazy, a few pages per step.
+ *   objects start grey. The sweep is lazy, a few large objects or pages per
+ *   step.
  * - **Objects.** Every object starts with a header (Object) naming its Type:
  *   its size, its trace function (what it refers to), its finalizer (what it
  *   owns outside the heap), an id and an extension pointer. The type is in
@@ -81,6 +82,14 @@ using TraceFn = void (*)(Object *, Tracer &) noexcept;
 using FinalizeFn = void (*)(Object *) noexcept;
 /* A root tracer: marks the objects it holds for its data. */
 using RootTracerFn = void (*)(Tracer &, void *) noexcept;
+/* A type's trace in pieces, for one whose trace walks an array (a list's
+ * elements): marks what the object refers to from element `from` on, stopping
+ * once the tracer made at least `max_marks` more marks, and returns the element
+ * to go on from, or trace_done when it reached the end. It traces at least one
+ * element per call while any is left (at element 0 also what precedes the
+ * elements, such as the array's own block), so each call moves on. */
+using TraceRangeFn = std::size_t (*)(Object *, Tracer &, std::size_t from, std::uint64_t max_marks) noexcept;
+inline constexpr std::size_t trace_done = ~std::size_t{0};
 
 /* What the collector knows of a type: one per type, never freed while an object
  * of it lives. Whoever defines the type (the engine core, or a binding for its
@@ -99,6 +108,12 @@ struct Type {
     /* The binding's information about the type; null: none, and no binding's
      * code sees objects of it. */
     const void *extension = nullptr;
+    /* null: the object is traced whole (trace). Otherwise a time box may trace
+     * it in pieces, over several slices; elsewhere it is traced whole, by trace
+     * (or, when trace is null, by trace_range to the end). Code that
+     * moves its elements without the write barrier (shifting them down over an
+     * erased one, sorting, reversing) calls before_move() first. */
+    TraceRangeFn trace_range = nullptr;
 };
 
 /* The heap's layout. */
@@ -114,6 +129,9 @@ struct Stats {
     std::uint64_t live_objects = 0;
     std::uint64_t live_bytes = 0;
     std::uint64_t pages = 0;
+    /* now, not after the last collection: freed large objects the heap still
+     * holds (spares kept for reuse, and ones on their way back to the system) */
+    std::uint64_t spare_bytes = 0;
 };
 
 namespace detail {
@@ -142,6 +160,8 @@ struct State {
     std::uint64_t allocated_bytes = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
+    /* The object a time box is partway through tracing (Type::trace_range; null: none). */
+    const Object *partial = nullptr;
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
@@ -191,6 +211,7 @@ void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
 Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
+void finish_partial(Heap &h) noexcept;
 
 inline PageHeader *page_of(const void *p) noexcept
 {
@@ -349,6 +370,23 @@ inline void shade(const Object *o) noexcept
         Tracer(heap).mark(o);
 }
 
+/* Before an object traced in pieces (Type::trace_range) moves its elements
+ * without the barrier: if a time box is partway through tracing it, the rest
+ * of its trace is done now. Otherwise an element moved from the part not traced
+ * yet into the part traced already (an erase shifts them down) would be missed.
+ * Moves that keep each element in place or move it up (an insert, an append, a
+ * grow) and removals (pop, clear, truncation) need no call. That removals need
+ * none holds under today's insertion barrier, with the roots traced again at the
+ * mark's end; a deletion barrier (decision 2 (a2)) must revisit them. The
+ * object must be of the current heap (S1: a heap's objects are used by the
+ * thread whose current heap it is). */
+inline void before_move(const Object *o) noexcept
+{
+    Heap &heap = *detail::current;
+    if (heap.state.partial == o) [[unlikely]]
+        detail::finish_partial(heap);
+}
+
 /* -- roots and the idle point ----------------------------------------------- */
 
 /* One holder of references outside the heap (snakehead's Handle<T>), linked in while
@@ -386,8 +424,8 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * done, otherwise). It starts a mark once as much was allocated as is live (at
  * least 1 MiB), marks a part paced by what was allocated since the last step,
  * and when the mark is done (the roots and the rescanned objects traced again,
- * the finalizers of the unreached run) sweeps a few pages per step until the
- * heap is swept. Called between frames. */
+ * the finalizers of the unreached run) sweeps a few large objects or pages per
+ * step until the heap is swept. Called between frames. */
 [[nodiscard]] Status collect_step() noexcept;
 
 /* A whole collection at once (a mark under way is finished first). */
@@ -416,18 +454,37 @@ inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.
  * allocation: collect_until() cuts the mark's tracing and the sweep into slices,
  * reads the clock between slices and stops at the deadline. A slice of the mark
  * ends once it traced settings().slice_objects objects or made slice_marks
- * Tracer::mark() calls, whichever comes first; a slice of the sweep is
- * slice_pages pages. What stays uncut, timed apart where it is a step of its own:
+ * Tracer::mark() calls, whichever comes first. An object whose type traces in
+ * pieces (Type::trace_range: a list) is cut inside too, where its slice ends,
+ * and its trace goes on in the next slice. A slice of the sweep is
+ * slice_larges large objects (each kept or freed) or else slice_pages pages.
+ * What stays uncut, timed apart where it is a step of its own:
  *
  * - the start of a mark: the root scan (decision 15 (c));
  * - the finish of a mark: the roots and the rescanned objects traced again,
  *   what they reach drained, the finalizers of the unreached run;
- * - the sweep's start: the unreached large objects freed;
- * - the trace of one object: a slice ends only between objects, so one holding
- *   many references (a big array, a long list) is traced whole inside one
- *   slice, until large arrays are traced in pieces.
+ * - the sweep's start: now only its cursors set (the large objects are freed
+ *   in the slices);
+ * - the trace of one object whose type has no trace_range: a slice ends only
+ *   between such objects.
  *
  * An uncut step started inside the box may end past the deadline.
+ *
+ * A large object the sweep frees is kept as a spare of its size: the next large
+ * allocation of that size takes it (zeroed) instead of calloc, so a load that
+ * makes and drops buffers of the same sizes frame after frame does not go to
+ * the system allocator each time (on Windows its lock and its decommits, shared
+ * by every heap's thread, made single frees take milliseconds). The spares are
+ * capped at what was live after the last collection or what the cycle that
+ * just ended allocated, whichever is more (at least 1 MiB); a freed
+ * object past the cap, and a spare still untaken at the next sweep's start, go
+ * back to the system slice_frees per slice (each such free may wait on the
+ * system allocator, so they have their own small budget). At the sweep's end the
+ * spares are trimmed to what is live then (at least 1 MiB), so a mass death (a
+ * level unloaded) does not leave them at the old live size. The spares and those
+ * on their way back are counted in Stats::spare_bytes and toward the heap
+ * limit. While no mark starts the spares stay held (under the cap): a heap that
+ * allocates nothing more keeps them until it is destroyed.
  *
  * The pacer (plan_box(), collect_frame()) chooses the box. A frame reserves
  * frame_share of itself for the collector; slack_ns is what is left to the
@@ -455,6 +512,8 @@ struct Settings {
     std::int64_t forced_minimum_ns = 1'000'000; /* the least box while the heap is over the limit (at least 0) */
     double heap_limit = 3.0;             /* over the limit past this times what is live (at least 1) */
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
+    std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
+    std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
 };
 
 Settings settings() noexcept;
@@ -484,6 +543,12 @@ struct BoxReport {
     std::uint64_t objects_traced = 0;   /* in the slices (the uncut steps' tracing aside) */
     std::uint64_t references_marked = 0;
     std::uint64_t pages_swept = 0;
+    std::uint64_t larges_swept = 0;     /* large objects the sweep's slices passed (kept or freed) */
+    std::uint64_t larges_freed = 0;     /* of them, unreached ones freed (into the spares) */
+    std::uint32_t most_larges_in_slice = 0; /* the most of larges_swept in one slice */
+    std::uint64_t spares_released = 0;  /* freed large objects given back to the system */
+    std::uint32_t most_released_in_slice = 0; /* the most of spares_released in one slice */
+    std::uint32_t pieces = 0;           /* slices that ended partway through an object's trace */
 };
 
 /* The collector's work until the clock reaches deadline_ns: the sweep under way,
@@ -493,8 +558,9 @@ struct BoxReport {
 [[nodiscard]] Status collect_until(std::int64_t deadline_ns, BoxReport *report = nullptr) noexcept;
 
 /* Whether the heap is over the limit: what is live after the last collection
- * plus what was allocated since, over heap_limit times what is live (at least
- * 1 MiB, the size at which a mark starts). */
+ * plus what was allocated since plus the spares (Stats::spare_bytes), over
+ * heap_limit times what is live (at least 1 MiB, the size at which a mark
+ * starts). */
 bool over_heap_limit() noexcept;
 
 /* The pacer's counters, per heap. */

@@ -24,11 +24,13 @@ namespace detail {
 
 constinit DefaultHeap the_default_heap;
 
-/* A large object: its size, and where its header is. */
+/* A large object: its size, where its header is, and the sweep that last passed
+ * it (one made during a sweep is not that sweep's to free). */
 struct Large {
     std::size_t size;
     std::size_t offset;
     bool mark;
+    std::uint64_t swept;
 };
 
 /* A heap's records: made at its first use (the default heap's may be first used
@@ -58,6 +60,22 @@ struct Records {
     std::size_t sweep_end = 0;
     std::uint64_t sweep_objects = 0;
     std::uint64_t sweep_bytes = 0;
+    /* The large objects still to sweep: from the first at or after large_next. */
+    bool larges_left = false;
+    std::uintptr_t large_next = 0;
+    /* Freed large objects kept for reuse, by size (`spares`, up to spare_cap
+     * bytes: what was live after the last collection or what the last cycle
+     * allocated, at least 1 MiB), and the
+     * ones going back to the system a few per slice (`stale`: spares the sweep's
+     * start found unused, and freed ones past the cap). */
+    std::map<std::size_t, std::vector<void *>> spares;
+    std::vector<std::pair<void *, std::size_t>> stale;
+    std::uint64_t reusable_bytes = 0;  /* in spares */
+    std::uint64_t stale_bytes = 0;     /* in stale */
+    std::uint64_t spare_cap = std::uint64_t{1} << 20;
+    std::uint64_t cycle_allocated = 0;  /* allocated between the last two marks' ends */
+    /* The element to go on from in the object partway traced (State::partial). */
+    std::size_t partial_next = 0;
 
     Records() noexcept = default;
     Records(const Records &) = delete;
@@ -182,6 +200,62 @@ const Heap *owner_of(std::uintptr_t a) noexcept
     return a < it->second.first ? it->second.second : nullptr;
 }
 
+/* -- spare large objects -----------------------------------------------------------
+ *
+ * Under AddressSanitizer a spare is poisoned while it waits, so that a read of
+ * a freed large object is still reported as one. */
+
+#if defined(__SANITIZE_ADDRESS__)
+#define SNAKEHEAD_GC_ASAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define SNAKEHEAD_GC_ASAN 1
+#endif
+#endif
+
+#if defined(SNAKEHEAD_GC_ASAN)
+extern "C" void __asan_poison_memory_region(void const volatile *addr, std::size_t size);
+extern "C" void __asan_unpoison_memory_region(void const volatile *addr, std::size_t size);
+void poison(void *p, std::size_t size) noexcept { __asan_poison_memory_region(p, size); }
+void unpoison(void *p, std::size_t size) noexcept { __asan_unpoison_memory_region(p, size); }
+#else
+void poison(void *, std::size_t) noexcept {}
+void unpoison(void *, std::size_t) noexcept {}
+#endif
+
+/* The least cap of the spares. */
+constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
+
+/* A spare of `bytes` bytes, zeroed (null: none). */
+void *take_spare(Records &r, std::size_t bytes) noexcept
+{
+    auto it = r.spares.find(bytes);
+    if (it == r.spares.end())
+        return nullptr;
+    void *p = it->second.back();
+    it->second.pop_back();
+    if (it->second.empty())
+        r.spares.erase(it);
+    r.reusable_bytes -= bytes;
+    unpoison(p, bytes);
+    std::memset(p, 0, bytes);
+    return p;
+}
+
+/* A freed large object: a spare while they stay under their cap, else stale
+ * (back to the system a few per slice, never many in one go). */
+void give_spare(Records &r, void *p, std::size_t bytes) noexcept
+{
+    poison(p, bytes);
+    if (r.reusable_bytes + bytes <= r.spare_cap) {
+        r.spares[bytes].push_back(p);
+        r.reusable_bytes += bytes;
+    } else {
+        r.stale.push_back({p, bytes});
+        r.stale_bytes += bytes;
+    }
+}
+
 }  // namespace
 
 namespace detail {
@@ -190,10 +264,12 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
 {
     Records &r = records(h);
     if (bytes > small_max) {
-        void *p = std::calloc(1, bytes);  /* zeroed, as every cell */
+        void *p = take_spare(r, bytes);
+        if (p == nullptr)
+            p = std::calloc(1, bytes);  /* zeroed, as every cell */
         if (p == nullptr)
             return Status::out_of_memory;
-        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false};
+        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false, r.sweep_number};
         if (r.test_mode) [[unlikely]]
             own(h, reinterpret_cast<std::uintptr_t>(p), bytes);
         h.state.allocated_bytes += bytes;
@@ -328,7 +404,8 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
     pg->swept = r.sweep_number;
 }
 
-/* After a mark: the large objects now, the pages over the next steps. */
+/* After a mark: the cursors set; the large objects, the spares left over from
+ * the last cycle and the pages are swept over the next steps. */
 void start_sweep(Heap &h, Records &r) noexcept
 {
     r.sweep_number += 1;
@@ -336,39 +413,131 @@ void start_sweep(Heap &h, Records &r) noexcept
     r.sweep_end = r.pages.size();
     r.sweep_objects = 0;
     r.sweep_bytes = 0;
-    for (auto it = r.larges.begin(); it != r.larges.end();) {
-        if (it->second.mark) {
-            it->second.mark = false;
-            r.sweep_objects += 1;
-            r.sweep_bytes += it->second.size;
-            ++it;
-            continue;
-        }
-        if (r.test_mode)
-            disown(it->first);
-        std::free(reinterpret_cast<void *>(it->first));
-        it = r.larges.erase(it);
-    }
-    h.state.sweeping = r.sweep_end > 0;
-    if (r.sweep_end == 0) {
+    r.larges_left = !r.larges.empty();
+    r.large_next = 0;
+    /* the spares' cap for this cycle: what was live after the last one, or what the cycle
+     * just ended allocated, whichever is more (at least 1 MiB) */
+    r.spare_cap = std::max({r.totals.live_bytes, r.cycle_allocated, spare_floor});
+    /* what the last cycle did not take goes back to the system */
+    for (auto &[size, blocks] : r.spares)
+        for (void *p : blocks)
+            r.stale.push_back({p, size});
+    r.spares.clear();
+    r.stale_bytes += r.reusable_bytes;
+    r.reusable_bytes = 0;
+    h.state.sweeping = r.sweep_end > 0 || r.larges_left || !r.stale.empty();
+    if (!h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
         r.totals.live_bytes = r.sweep_bytes;
     }
 }
 
-/* Up to `budget` pages (-1: all that are left). */
+/* Up to `budget` stale spares back to the system (-1: all). Returns how many. */
+std::int64_t free_stale(Records &r, std::int64_t budget) noexcept
+{
+    std::int64_t n = 0;
+    while (!r.stale.empty() && n != budget) {
+        n += 1;
+        auto [p, size] = r.stale.back();
+        r.stale.pop_back();
+        r.stale_bytes -= size;
+        unpoison(p, size);
+        std::free(p);
+    }
+    return n;
+}
+
+/* Up to `budget` large objects (-1: all that are left): a marked one kept (its
+ * mark cleared), an unreached one freed into the spares (or, past their cap,
+ * among the stale ones, which go back to the system a few per slice). Returns
+ * how many it passed; *freed counts the unreached. */
+std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed) noexcept
+{
+    std::int64_t n = 0;
+    if (r.larges_left) {
+        auto it = r.larges.lower_bound(r.large_next);
+        while (it != r.larges.end() && n != budget) {
+            n += 1;
+            Large &l = it->second;
+            if (l.swept == r.sweep_number) {  /* made during this sweep */
+                ++it;
+                continue;
+            }
+            l.swept = r.sweep_number;
+            if (l.mark) {
+                l.mark = false;
+                r.sweep_objects += 1;
+                r.sweep_bytes += l.size;
+                ++it;
+                continue;
+            }
+            if (r.test_mode)
+                disown(it->first);
+            give_spare(r, reinterpret_cast<void *>(it->first), l.size);
+            *freed += 1;
+            it = r.larges.erase(it);
+        }
+        if (it == r.larges.end())
+            r.larges_left = false;
+        else
+            r.large_next = it->first;
+    }
+    return n;
+}
+
+/* Whether the sweep under way is done: its pages, its large objects, the stale spares. */
+bool sweep_done(const Records &r) noexcept
+{
+    return r.sweep_next == r.sweep_end && !r.larges_left && r.stale.empty();
+}
+
+void end_sweep(Heap &h, Records &r) noexcept
+{
+    if (sweep_done(r) && h.state.sweeping) {
+        r.totals.live_objects = r.sweep_objects;
+        r.totals.live_bytes = r.sweep_bytes;
+        r.totals.pages = r.pages.size();
+        /* After a mass death (a level unloaded) the spares are trimmed to what is
+         * live now (at least 1 MiB): the rest goes back to the system, a few per
+         * slice, the sweep going on until it has. */
+        const std::uint64_t cap = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
+        for (auto it = r.spares.end(); r.reusable_bytes > cap && it != r.spares.begin();) {
+            --it;
+            auto &[size, blocks] = *it;
+            while (!blocks.empty() && r.reusable_bytes > cap) {
+                r.stale.push_back({blocks.back(), size});
+                blocks.pop_back();
+                r.reusable_bytes -= size;
+                r.stale_bytes += size;
+            }
+            if (blocks.empty())
+                it = r.spares.erase(it);
+        }
+        if (r.stale.empty())
+            h.state.sweeping = false;
+    }
+}
+
+/* Up to `budget` pages (-1: all that are left), after the stale spares and the
+ * large objects (each taking one of the budget). */
 void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
 {
+    const std::int64_t released = free_stale(r, budget);
+    if (budget > 0)
+        budget -= released;
+    std::uint64_t freed = 0;
+    const std::int64_t larges = sweep_larges(r, budget, &freed);
+    if (budget > 0)
+        budget -= larges;
     while (r.sweep_next < r.sweep_end && budget != 0) {
         sweep_page(h, r, r.pages[r.sweep_next++]);
         if (budget > 0)
             budget -= 1;
     }
-    if (r.sweep_next == r.sweep_end && h.state.sweeping) {
-        h.state.sweeping = false;
-        r.totals.live_objects = r.sweep_objects;
-        r.totals.live_bytes = r.sweep_bytes;
-        r.totals.pages = r.pages.size();
+    end_sweep(h, r);
+    if (budget < 0 && h.state.sweeping) {  /* all of it: the spares trimmed at the end too */
+        free_stale(r, -1);
+        end_sweep(h, r);
     }
 }
 
@@ -380,15 +549,55 @@ void mark_roots(Records &r, Tracer &t) noexcept
         fn(t, data);
 }
 
-/* Trace grey objects: at most `budget` of them (-1: all). Returns how many. */
-std::uint64_t drain(Records &r, Tracer &t, std::int64_t budget) noexcept
+/* Whether grey objects are left: on the stack, or one partway traced. */
+bool grey_left(const Heap &h, const Records &r) noexcept
+{
+    return !r.grey.empty() || h.state.partial != nullptr;
+}
+
+/* The rest of the object partway traced, if any, now. */
+void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
+{
+    if (h.state.partial == nullptr)
+        return;
+    auto *o = const_cast<Object *>(h.state.partial);
+    h.state.partial = nullptr;
+    std::size_t next = r.partial_next;
+    while (next != trace_done)
+        next = o->type->trace_range(o, t, next, ~std::uint64_t{0});
+}
+
+/* One object traced whole: by its trace function, or by its trace_range to the
+ * end when it has only that. */
+void trace_whole(Object *o, Tracer &t) noexcept
+{
+    const Type *type = o->type;
+    if (type == nullptr)
+        return;
+    if (type->trace != nullptr) {
+        type->trace(o, t);
+        return;
+    }
+    if (type->trace_range != nullptr)
+        for (std::size_t next = 0; next != trace_done;)
+            next = type->trace_range(o, t, next, ~std::uint64_t{0});
+}
+
+/* Trace grey objects: at most `budget` of them (-1: all), the one partway
+ * traced first. Returns how many. */
+std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcept
 {
     std::uint64_t n = 0;
+    if (h.state.partial != nullptr && budget != 0) {
+        trace_rest(h, r, t);
+        if (budget > 0)
+            budget -= 1;
+        n += 1;
+    }
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.back();
         r.grey.pop_back();
-        if (o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
+        trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -415,6 +624,7 @@ bool is_marked(Records &r, const Object *o) noexcept
 void start_mark(Heap &h, Records &r) noexcept
 {
     r.grey.clear();
+    h.state.partial = nullptr;
     r.cross_heap = false;
     h.state.marking = true;
     Tracer t(h);
@@ -437,7 +647,7 @@ bool verify_mark(Heap &h, Records &r) noexcept
         l.mark = false;
     Tracer t(h);
     mark_roots(r, t);  /* from the roots only: what the incremental mark kept beyond is floating garbage */
-    drain(r, t, -1);
+    drain(h, r, t, -1);
     std::size_t k = 0;
     bool missed = false;
     for (PageHeader *pg : r.pages)
@@ -462,13 +672,13 @@ Status end_mark(Heap &h, Records &r) noexcept
 {
     detail::State &s = h.state;
     Tracer t(h);
-    drain(r, t, -1);
+    drain(h, r, t, -1);
     /* What changed without a barrier: the roots, and the objects rescanned. */
     mark_roots(r, t);
     for (Object *o : r.rescans)
-        if (is_marked(r, o) && o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
-    drain(r, t, -1);
+        if (is_marked(r, o))
+            trace_whole(o, t);
+    drain(h, r, t, -1);
     const bool verified = !r.test_mode || verify_mark(h, r);
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
@@ -493,6 +703,7 @@ Status end_mark(Heap &h, Records &r) noexcept
         fs[kept++] = fs[i];
     fs.resize(kept);
     r.totals.collections += 1;
+    r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
     r.allocated_at_cycle = s.allocated_bytes;
     if (cross_heap)
         return Status::cross_heap;
@@ -533,17 +744,44 @@ std::int64_t read_clock(const Records &r) noexcept
 }
 
 /* One slice of the mark: grey objects traced until max_objects were, or
- * max_marks references were marked (checked between objects). */
-void drain_slice(Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
-                 std::uint64_t *objects, std::uint64_t *marks) noexcept
+ * max_marks references were marked (checked between objects, and inside one
+ * whose type traces in pieces: its trace then goes on in the next slice, and
+ * *cut is set). The object partway traced comes first; it counts as traced
+ * when its trace ends. */
+void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
+                 std::uint64_t *objects, std::uint64_t *marks, bool *cut) noexcept
 {
     const std::uint64_t marks_before = t.marks();
     std::uint64_t n = 0;
-    while (!r.grey.empty() && n < max_objects && t.marks() - marks_before < max_marks) {
-        Object *o = r.grey.back();
-        r.grey.pop_back();
-        if (o->type != nullptr && o->type->trace != nullptr)
-            o->type->trace(o, t);
+    *cut = false;
+    while (n < max_objects) {
+        const std::uint64_t used = t.marks() - marks_before;
+        if (used >= max_marks)
+            break;
+        Object *o;
+        std::size_t from = 0;
+        if (h.state.partial != nullptr) {
+            o = const_cast<Object *>(h.state.partial);
+            from = r.partial_next;
+            h.state.partial = nullptr;
+        } else if (!r.grey.empty()) {
+            o = r.grey.back();
+            r.grey.pop_back();
+        } else {
+            break;
+        }
+        const Type *type = o->type;
+        if (type != nullptr && type->trace_range != nullptr) {
+            const std::size_t next = type->trace_range(o, t, from, max_marks - used);
+            if (next != trace_done) {
+                h.state.partial = o;
+                r.partial_next = next;
+                *cut = true;
+                break;
+            }
+        } else if (type != nullptr && type->trace != nullptr) {
+            type->trace(o, t);
+        }
         n += 1;
     }
     *objects = n;
@@ -563,6 +801,12 @@ std::int64_t saturating_add(std::int64_t a, std::int64_t b) noexcept
 }
 
 }  // namespace
+
+void detail::finish_partial(Heap &h) noexcept
+{
+    Tracer t(h);
+    trace_rest(h, records(h), t);
+}
 
 Heap::~Heap() noexcept
 {
@@ -594,6 +838,15 @@ Heap::~Heap() noexcept
         free_page(pg);
     for (auto &[a, l] : r.larges)
         std::free(reinterpret_cast<void *>(a));
+    for (auto &[size, blocks] : r.spares)
+        for (void *p : blocks) {
+            unpoison(p, size);
+            std::free(p);
+        }
+    for (auto &[p, size] : r.stale) {
+        unpoison(p, size);
+        std::free(p);
+    }
     delete records;
     records = nullptr;
 }
@@ -656,8 +909,8 @@ Status collect_step() noexcept
     Tracer t(h);
     /* Paced by allocation: about one object traced per 16 bytes allocated, at least 256. */
     const std::int64_t budget = r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 16 > 256 ? since_step / 16 : 256);
-    drain(r, t, budget);
-    if (r.grey.empty())
+    drain(h, r, t, budget);
+    if (!grey_left(h, r))
         return finish_mark(h, r);
     return Status::ok;
 }
@@ -687,7 +940,10 @@ void set_test_mode(bool on) noexcept
 
 Stats stats() noexcept
 {
-    return records(*detail::current).totals;
+    const Records &r = records(*detail::current);
+    Stats st = r.totals;
+    st.spare_bytes = r.reusable_bytes + r.stale_bytes;
+    return st;
 }
 
 /* -- time-boxed collection and the pacer ----------------------------------------- */
@@ -707,6 +963,10 @@ void set_settings(const Settings &s) noexcept
         mine.slice_marks = 1;
     if (mine.slice_pages == 0)
         mine.slice_pages = 1;
+    if (mine.slice_larges == 0)
+        mine.slice_larges = 1;
+    if (mine.slice_frees == 0)
+        mine.slice_frees = 1;
     /* (written so that NaN fails each test and takes the safe end) */
     if (!(mine.frame_share >= 0.0))
         mine.frame_share = 0.0;
@@ -753,17 +1013,37 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     Status st = Status::ok;
     std::int64_t now = start;
     while (now < deadline_ns) {
-        std::uint64_t done;
+        std::uint64_t done = 0;
         std::uint64_t marks = 0;
         if (s.sweeping) {
-            const std::size_t before = r.sweep_next;
-            sweep_some(h, r, r.settings.slice_pages);
-            done = r.sweep_next - before;
-            rep.pages_swept += done;
-        } else if (s.marking && !r.grey.empty()) {
-            drain_slice(r, t, r.settings.slice_objects, r.settings.slice_marks, &done, &marks);
+            /* a few stale spares back to the system (each free may wait on the
+             * system allocator: their own small budget), then a slice of large
+             * objects while any are left, else of pages */
+            const auto released = static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
+            rep.spares_released += released;
+            if (released > rep.most_released_in_slice)
+                rep.most_released_in_slice = static_cast<std::uint32_t>(released);
+            std::uint64_t freed = 0;
+            const auto larges = static_cast<std::uint64_t>(sweep_larges(r, r.settings.slice_larges, &freed));
+            if (larges > 0) {
+                rep.larges_swept += larges;
+                rep.larges_freed += freed;
+                if (larges > rep.most_larges_in_slice)
+                    rep.most_larges_in_slice = static_cast<std::uint32_t>(larges);
+            } else {
+                const std::size_t before = r.sweep_next;
+                for (std::uint32_t k = 0; k < r.settings.slice_pages && r.sweep_next < r.sweep_end; ++k)
+                    sweep_page(h, r, r.pages[r.sweep_next++]);
+                done = r.sweep_next - before;
+                rep.pages_swept += done;
+            }
+            end_sweep(h, r);
+        } else if (s.marking && grey_left(h, r)) {
+            bool cut = false;
+            drain_slice(h, r, t, r.settings.slice_objects, r.settings.slice_marks, &done, &marks, &cut);
             rep.objects_traced += done;
             rep.references_marked += marks;
+            rep.pieces += cut ? 1 : 0;
         } else if (s.marking) {
             /* uncut: the mark's finish, then the sweep's start */
             st = end_mark(h, r);
@@ -814,7 +1094,9 @@ bool over_heap_limit() noexcept
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
-    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle));
+    /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
+    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+                                            r.reusable_bytes + r.stale_bytes);
     return heap > r.settings.heap_limit * live;
 }
 

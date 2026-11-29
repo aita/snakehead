@@ -1075,11 +1075,18 @@ void finalize_object(Object* o) noexcept
 {
     static_cast<T*>(o)->~T();
 }
+// The trace in pieces of a type that declares trace_from (snakehead::gc::TraceRangeFn): a list.
+template <class T>
+std::size_t trace_range_object(snakehead::gc::Object* o, Tracer& t, std::size_t from, std::uint64_t max_marks) noexcept
+{
+    return static_cast<T*>(o)->trace_from(t, from, max_marks);
+}
 
 // A heap class's type for the collector (its `gc_type`): its size, its trace function when it
 // declares trace_fields (which snakehead stubgen generates), so that neither can be forgotten, its
 // finalizer F (null: none), whether it is rescanned, and its descriptor as the extension
-// pointer, which makes it visible to script code. A constant: no initialization order between
+// pointer, which makes it visible to script code; with a trace_from member (a list), it is
+// also traced in pieces (snakehead::gc::Type::trace_range). A constant: no initialization order between
 // translation units. With describe(), which makes the descriptor:
 //   const snakehead::GcType game::Node::gc_type = snakehead::heap_type<game::Node>();
 //   const snakehead::Descriptor game::Node::descriptor = snakehead::describe<game::Node>("Node", "game");
@@ -1094,7 +1101,10 @@ constexpr GcType heap_type(bool rescan = false)
     snakehead::gc::FinalizeFn finalize = nullptr;
     if constexpr (F != nullptr)
         finalize = &finalize_with<F>;
-    return GcType{sizeof(T), trace, finalize, rescan, 0, &T::descriptor};
+    snakehead::gc::TraceRangeFn range = nullptr;
+    if constexpr (requires(const T& x, Tracer& t, std::size_t i, std::uint64_t m) { x.trace_from(t, i, m); })
+        range = &trace_range_object<T>;
+    return GcType{sizeof(T), trace, finalize, rescan, 0, &T::descriptor, range};
 }
 
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as

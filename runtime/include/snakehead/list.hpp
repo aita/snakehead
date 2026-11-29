@@ -91,6 +91,24 @@ struct ListObject : Object {
         for (const auto& x : items)
             trace(t, detail::ListSlot<T>::get(x));
     }
+    // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
+    // slices of a time box. The block first, then the elements from `from` until max_marks
+    // more marks were made (at least one element a call). An operation that moves elements
+    // down or around without the barrier calls snakehead::gc::before_move(this) first (list<T>::moving).
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        const std::uint64_t start = t.marks();
+        if (from == 0)
+            items.trace_buffer(t);
+        std::size_t i = from;
+        while (i < items.size()) {
+            trace(t, detail::ListSlot<T>::get(items[i]));
+            ++i;
+            if (t.marks() - start >= max_marks)
+                break;
+        }
+        return i < items.size() ? i : snakehead::gc::trace_done;
+    }
 };
 
 template <class T>
@@ -149,6 +167,7 @@ public:
     SNAKEHEAD_INLINE T pop(Int index) const
     {
         const std::size_t i = position(index, "pop index out of range");
+        moving();
         T v = Slot::get(o_->items[i]);
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
         return v;
@@ -158,6 +177,7 @@ public:
     SNAKEHEAD_INLINE void erase(Int index) const
     {
         const std::size_t i = position(index, "list assignment index out of range");
+        moving();
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
     }
 
@@ -175,7 +195,7 @@ public:
     // xs.extend(ys), safe when ys is xs
     void extend(const list& other) const
     {
-        shaded(other);   // its elements come into this list: traced with it
+        shaded_items(other);   // its elements come into this list
         o_->items.insert(o_->items.end(), other.o_->items.begin(), other.o_->items.end());
     }
 
@@ -185,6 +205,7 @@ public:
         const std::int64_t i = find(value);
         if (i < 0) [[unlikely]]
             fault(FaultKind::ValueError, "list.remove(x): x not in list");
+        moving();
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
     }
     Int index(const T& value) const
@@ -205,7 +226,11 @@ public:
     }
 
     void clear() const { o_->items.clear(); }
-    void reverse() const { std::reverse(o_->items.begin(), o_->items.end()); }
+    void reverse() const
+    {
+        moving();
+        std::reverse(o_->items.begin(), o_->items.end());
+    }
     list copy() const { return slice(0, size()); }
 
     // xs.sort(), xs.sort(reverse=True): stable, as CPython's sort is. Floats with a nan
@@ -221,6 +246,7 @@ public:
             for (auto& s : o_->items)
                 detail::check_tuple_nan(Slot::get(s));
         }
+        moving();
         auto& v = o_->items;
         if (descending)
             std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return Slot::get(b) < Slot::get(a); });
@@ -277,11 +303,12 @@ public:
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const SliceRange r = slice_range(start, stop, step, n);
-        shaded(values);   // its elements come into this list: traced with it
+        shaded_items(values);   // its elements come into this list (with a step, all this needs)
         // a copy first: the values may be this list
         const std::vector<typename Slot::type> v(values.o_->items.begin(), values.o_->items.end());
         const auto m = static_cast<std::int64_t>(v.size());
         if (r.step == 1) {
+            moving();   // the part after the slice shifts
             const std::int64_t lo = r.start, hi = r.start + r.count;
             std::vector<typename Slot::type> next(o_->items.begin(), o_->items.begin() + lo);
             next.insert(next.end(), v.begin(), v.end());
@@ -306,6 +333,7 @@ public:
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         if (r.count == 0)
             return;
+        moving();
         // the positions from the lowest up
         const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
         const std::int64_t by = r.step > 0 ? r.step : -r.step;
@@ -323,6 +351,7 @@ public:
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
+        moving();
         std::vector<typename Slot::type> items(o_->items.begin(), o_->items.end());
         o_->items.clear();
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
@@ -370,12 +399,13 @@ public:
     // change); xs += xs doubles it
     friend const list& operator+=(const list& a, const list& b)
     {
-        shaded(b);
+        shaded_items(b);   // its elements come into this list
         a.o_->items.insert(a.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return a;
     }
     friend const list& operator*=(const list& a, Int n)
     {
+        // (no moving(): each element stays where it was, the copies go after it)
         const std::vector<typename detail::ListSlot<T>::type> copy(a.o_->items.begin(), a.o_->items.end());
         a.o_->items.clear();
         for (std::int64_t k = 0; k < n.value(); ++k)
@@ -406,6 +436,24 @@ public:
     iterator end() const { return {o_, 0}; }
 
 private:
+    // Before elements move down or around without the barrier: a long list may be partway
+    // traced (ListObject::trace_from), and an element moved from its part not traced yet into
+    // the part traced already would be missed, so the collector finishes its trace first.
+    // Removals (pop, clear, truncation) need no call under today's insertion barrier, with
+    // the roots traced again at the mark's end; a deletion barrier (decision 2 (a2))
+    // must revisit them.
+    void moving() const { snakehead::gc::before_move(o_); }
+    // Another list's elements coming into this one: each shaded while a mark is under way
+    // (shading the other list alone misses them if it loses them before it is traced).
+    static void shaded_items(const list& other)
+    {
+        if (snakehead::gc::marking()) [[unlikely]] {
+            Tracer t;
+            for (const auto& x : other.o_->items)
+                trace(t, Slot::get(x));
+        }
+    }
+
     std::int64_t find(const T& value) const
     {
         for (std::size_t i = 0; i < o_->items.size(); ++i)
