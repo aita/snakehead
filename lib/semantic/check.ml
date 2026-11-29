@@ -615,6 +615,9 @@ and field_access fs loc (b : expr) attr =
       mk (Const k) k.kty loc
     | None -> (
       match find_method c attr with
+      | Some m when is_host_property m ->
+        (* a host class's read-only property: a call of its method on the object *)
+        mk (Call (Method m, [ b ], [ 0 ])) (member_ty c m.msig.ret) loc
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
@@ -2336,6 +2339,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
+  | Some m when is_host_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -3840,6 +3844,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     []
   | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } ] -> del_slice fs loc v lo hi st
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
+  | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
+    when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_host_property m | _ -> false) ->
+    error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f
   | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
   | A.FunctionDef f -> nested_def fs loc f
@@ -3973,6 +3980,16 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
   pre @ check_stmt fs { st with s = A.Return (Some (A.mk (A.Name name) v.loc)) }
 
 (* x: T = v, and self.x: T = v in __init__ *)
+(* A script class's new field may not hide a host class's property or method: the script would
+   write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
+and no_host_shadow loc (c : cls) f =
+  match find_method c f with
+  | Some m when is_host_property m ->
+    error loc "%s is a read-only property of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
+  | Some ({ mhost = Some _; _ } as m) ->
+    error loc "%s is a method of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
+  | _ -> ()
+
 and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   let ty = ann_ty fs.menv ann in
@@ -3984,6 +4001,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     one (Assign (var, x))
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
+    no_host_shadow loc c f;
     let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
     if find_field c f <> None then error loc "field %s is already declared" f;
     if find_classvar c f <> None then error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" f;
@@ -4047,6 +4065,8 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       one (AugField (obj, c, fld, op, combine t))
+    | Call (Method m, [ _ ], _) when is_host_property m ->
+      error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
     | _ -> error loc "unsupported target")
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
@@ -5269,6 +5289,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
                             && find_classvar (Option.get fs.self_cls) f = None ->
     let c = Option.get fs.self_cls in
+    no_host_shadow loc c f;
     let x = match partial_value fs value ~key:("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f) ~stmt:loc ~target:("self." ^ f) with
       | Some x -> x
       | None -> unwiden (check_expr fs value) in
@@ -5320,6 +5341,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
      | _ -> ());
     one (SetField (obj, c, fld, x))
   | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
+  | Call (Method m, [ _ ], _) when is_host_property m ->
+    error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
   | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"
 
 (* xs[a:b] = ys, xs[a:b:c] = ys *)

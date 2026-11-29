@@ -548,6 +548,17 @@ let exc_type_name (c : cls) =
    stub is read once). *)
 let host_pymods : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* The host methods a stub declares @property (read-only: a script reads `obj.name`, which
+   calls the method), by their C++ names. Lifetime: the process (a stub is read once). *)
+let host_properties : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* The host methods a stub declares @not_overridable("why"), by their C++ names: a script class
+   may not override them, and the checker says why. *)
+let host_no_override : (string, string) Hashtbl.t = Hashtbl.create 8
+
+let is_host_property (m : meth) =
+  match m.mhost with Some h -> Hashtbl.mem host_properties h.cpp | None -> false
+
 (* A class's __module__, as its descriptor has it and its type id is made from: the
    program's first module is __main__; built-in exceptions are builtins' (snakehead's own,
    TaskFailed and TaskCancelled, snakehead's); a host class is its stub's module's. *)

@@ -29,7 +29,7 @@ import struct
 from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
 __all__ = [
-    "allocates", "cpp", "reenters", "virtual", "realtime",
+    "allocates", "cpp", "not_overridable", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
     "TaskFailed", "TaskCancelled", "Ordered",
@@ -62,6 +62,16 @@ def allocates(f: T) -> T:
 def virtual(f: T) -> T:
     """A host class's function that script subclasses may override (in stubs)."""
     return f
+
+
+def not_overridable(reason: str) -> Callable[[T], T]:
+    """@not_overridable("why"): a host class's method script subclasses may not override (in
+    stubs); the compiler's error says why."""
+
+    def mark(obj: T) -> T:
+        return obj
+
+    return mark
 
 
 def realtime(f: T) -> T:

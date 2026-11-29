@@ -104,6 +104,19 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                     (Filename.basename file) st.sloc.line c.cname f.fname;
                 let mhost = Some { cpp = Option.get cls.chost ^ "::" ^ f.fname; reenters = false;
                                    allocates = has_decorator "allocates" f.decorators } in
+                (* a read-only property: `obj.name` calls the method (it takes self alone) *)
+                if has_decorator "property" f.decorators then begin
+                  if msig.params <> [] || has_decorator "virtual" f.decorators then
+                    error A.no_loc "%s:%d: %s.%s: a host property takes self alone and is not virtual"
+                      (Filename.basename file) st.sloc.line c.cname f.fname;
+                  Hashtbl.replace host_properties (Option.get cls.chost ^ "::" ^ f.fname) ()
+                end;
+                (* @not_overridable("why"): a script class may not override it *)
+                List.iter (fun d ->
+                    match decorator_name d with
+                    | Some ("not_overridable", [ { desc = A.Constant (A.Str why); _ } ]) ->
+                      Hashtbl.replace host_no_override (Option.get cls.chost ^ "::" ^ f.fname) why
+                    | _ -> ()) f.decorators;
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfaults = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];

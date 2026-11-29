@@ -6,7 +6,9 @@
   and one deriving from it (the constructors passed on);
 - a script subclass's super().__init__(...) calling the host's init(...), from a direct
   subclass and from a grandchild through a script class without an __init__;
-- a module variable of the host (counter), made by the runner before main runs.
+- a module variable of the host (counter), made by the runner before main runs;
+- read-only host properties (Point.area, Labeled.label, which may be None) and a host method's
+  str default value (Point.width_of).
 """
 from shapes import Labeled, Point, Tag, counter
 
@@ -65,6 +67,11 @@ def main() -> None:
     counter.bump()
     counter.bump()
     print(counter.n)
+    print(q.area, Point(2.0, 4.0).area, w.area, q.width_of(), q.width_of("abcd"))
+    print(lab.label is None, n.label is None)
+    label = n.label
+    if label is not None:
+        print(label.id)
 
 
 if __name__ == "__main__":

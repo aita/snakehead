@@ -600,6 +600,9 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   (* overriding a host class's function: only a virtual one, with the same signature *)
   (match Option.bind cls.base (fun b -> find_method b f.fname) with
    | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->
+     (match Option.bind bm.mhost (fun h -> Hashtbl.find_opt host_no_override h.cpp) with
+      | Some why -> error s.sloc "%s.%s cannot be overridden in a compiled program: %s" bm.mcls.cname f.fname why
+      | None -> ());
      if not bm.mvirtual then error s.sloc "%s.%s is not virtual: a script class cannot override it" bm.mcls.cname f.fname;
      if not (same_signature bm.msig msig) then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
    | _ -> ());

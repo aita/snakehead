@@ -9,4 +9,9 @@ stubgen(
     attributes=True,
     module="shapes",
     exclude=["shapes::run_program"],
+    functions={
+        "shapes::Point::area": function(property=True),
+        "shapes::Labeled::label": function(property=True, optional=True),
+        "shapes::Point::norm2": function(no_override="the host computes it its own way"),
+    },
 )

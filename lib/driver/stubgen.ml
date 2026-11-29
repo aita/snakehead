@@ -214,7 +214,8 @@ let field_kind ~classes (t : string) =
 (* -- reading the AST ---------------------------------------------------------------- *)
 
 type cmethod = { m_name : string; m_ret : string; m_params : (string * string) list; m_virtual : bool;
-                 m_noexcept : bool; m_static : bool; m_allocates_attr : bool; m_reenters_attr : bool }
+                 m_noexcept : bool; m_static : bool; m_allocates_attr : bool; m_reenters_attr : bool;
+                 m_defaults : string option list }
 
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
@@ -256,6 +257,12 @@ let rec literal j =
     if String.exists (fun c -> c = '.' || c = 'e' || c = 'E' || c = 'n' || c = 'i') v then Some v else Some (v ^ ".0")
   | "CXXBoolLiteralExpr", _ -> Some (if bool_field j "value" then "True" else "False")
   | "CXXNullPtrLiteralExpr", _ -> Some "None"
+  | "StringLiteral", _ ->
+    (* a std::string_view parameter's default: a plain string literal (clang writes it as C++
+       spells it, which for printable ASCII without escapes is Python's spelling too) *)
+    let v = str_field j "value" in
+    if String.length v >= 2 && v.[0] = '"' && String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '\\') v then Some v
+    else None
   | "UnaryOperator", [ x ] when str_field j "opcode" = "-" -> Option.map (fun v -> "-" ^ v) (literal x)
   | _ -> None
 
@@ -339,7 +346,8 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                   if (String.length n >= 8 && String.sub n 0 8 = "operator") || n = "trace_fields" then None
                   else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual";
                               m_noexcept = contains (qual_type m) "noexcept"; m_static = str_field m "storageClass" = "static";
-                              m_allocates_attr = has_annotation "snakehead::allocates" m; m_reenters_attr = has_reenters_attr m }
+                              m_allocates_attr = has_annotation "snakehead::allocates" m; m_reenters_attr = has_reenters_attr m;
+                              m_defaults = defaults m }
                 | _ -> None) (inner j) in
             let fields = List.filter_map (fun f ->
                 if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
@@ -429,7 +437,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
-  let signature ?(defaults = []) ~self params ret =
+  let signature ?(defaults = []) ?(optional = false) ~self params ret =
     (* with attributes=True, a parameter's default value (None for a null class pointer, whose
        type then admits None) *)
     let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
@@ -444,8 +452,12 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
     match (List.find_opt Result.is_error ps, ty ret) with
     | Some (Error e), _ -> Error e
     | _, Error e -> Error ("return: " ^ e)
+    | _, Ok _ when optional && not (String.contains (strip ret) '*') ->
+      Error "optional=True: the result is not a pointer to a class of this API"
     | _, Ok r ->
       let ps = List.map (function Ok s -> s | Error _ -> "") ps in
+      (* optional=True: a class pointer that may be null *)
+      let r = if optional then r ^ " | None" else r in
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
   let skipped = ref [] in
@@ -531,22 +543,37 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             let spec_fn = List.assoc_opt mq spec.functions in
             let allocates = m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
             let reenters = m.m_reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
+            let optional = match spec_fn with Some s -> s.optional | None -> false in
+            let property = match spec_fn with Some s -> s.property | None -> false in
+            let no_override = match spec_fn with Some s -> s.no_override | None -> None in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
+            (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
+            let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
             let override_spelling () =
               List.find_opt (fun t -> strip t <> "void" && Result.is_error (value_type ~classes t))
                 (m.m_ret :: List.map snd m.m_params) in
-            if m.m_static then skip "a static method: make it a function"
+            if property && (m.m_params <> [] || m.m_virtual || m.m_static || strip m.m_ret = "void") then
+              misconfigured "property=True: a property takes no arguments, returns a value, is not virtual and not static"
+            else if optional && not (String.contains (strip m.m_ret) '*') then
+              misconfigured "optional=True: the result is not a pointer to a class of this API"
+            else if no_override <> None && m.m_virtual then
+              misconfigured "no_override=: the method is virtual, so script classes may override it"
+            else if m.m_static then skip "a static method: make it a function"
             else if reenters then
               skip "a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19)"
             else
-              match signature ~self:true m.m_params m.m_ret with
+              match signature ~defaults:m.m_defaults ~optional ~self:true m.m_params m.m_ret with
               | Ok _ when m.m_virtual && override_spelling () <> None ->
                 skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, double, snakehead::str...)"
                         (strip (Option.get (override_spelling ()))))
               | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
                 skip "not noexcept: an exception would pass through generated code, which has none"
               | Ok s ->
-                Some ((if allocates then "    @allocates\n" else "") ^ (if m.m_virtual then "    @virtual\n" else "")
+                Some ((if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
+                      ^ (if m.m_virtual then "    @virtual\n" else "")
+                      ^ (match no_override with
+                         | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why
+                         | None -> "")
                       ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
               | Error e -> skip e) own in
         (* attributes=True: its public fields of values (spelled as generated code spells them,
@@ -590,10 +617,17 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         let reenters = f.reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
         let allocates = f.allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
         let name = match spec_fn with Some { rename = Some n; _ } -> n | _ -> f.name in
+        let optional = match spec_fn with Some s -> s.optional | None -> false in
+        (match spec_fn with
+         | Some s when s.property || s.no_override <> None ->
+           failwith (Printf.sprintf "%s: %s: property= and no_override= are for methods" spec.spfile f.qname)
+         | _ -> ());
+        if optional && not (String.contains (strip f.ret) '*') then
+          failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);
         if reenters && strip f.ret <> "bool" then
           skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called faulted)" f.qname :: !skipped
         else
-          match signature ~defaults:f.defaults ~self:false f.params (if reenters then "void" else f.ret) with
+          match signature ~defaults:f.defaults ~optional ~self:false f.params (if reenters then "void" else f.ret) with
           | Ok _ when not f.noexcept ->
             skipped := Printf.sprintf "%s (not noexcept: an exception would pass through generated code, which has none)" f.qname :: !skipped
           | Ok s ->
@@ -604,7 +638,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");
-  add "%sfrom snakehead import allocates, cpp, reenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "");
+  add "%sfrom snakehead import allocates, cpp, %sreenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "")
+    (if Hashtbl.mem uses "not_overridable" then "not_overridable, " else "");
   (match (spec.header, spec.module_interface) with
    | Some h, _ -> add "\n__cpp_header__: Final = %S\n" (Filename.basename h)
    | _, Some _ -> add "\n__cpp_module__: Final = %S\n" spec.module_name

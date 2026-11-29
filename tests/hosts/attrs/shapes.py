@@ -17,6 +17,13 @@ class Point:
     def norm2(self) -> float:
         return self.x * self.x + self.y * self.y
 
+    @property
+    def area(self) -> float:
+        return self.x * self.y
+
+    def width_of(self, text: str = "pt") -> int:
+        return len(text.encode())
+
     def step(self) -> None:
         pass
 
@@ -28,6 +35,10 @@ class Labeled(Point):
 
     def tagged(self) -> bool:
         return self.tag is not None
+
+    @property
+    def label(self) -> Tag | None:
+        return self.tag
 
     def tag_id(self) -> int:
         return self.tag.id if self.tag is not None else -1
