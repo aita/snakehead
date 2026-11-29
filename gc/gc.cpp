@@ -12,9 +12,9 @@
 #include <bit>
 #include <chrono>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <mutex>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -33,11 +33,77 @@ struct Large {
     std::uint64_t swept;
 };
 
+/* The heap's pages, for the question every mark() and the write barrier's slow
+ * path asks: is this address in one of them? An open-addressing table of page
+ * numbers (the address over page_size, plus 1 so that 0 is an empty slot), a
+ * power of two in size, at most half full, probed linearly from a Fibonacci
+ * hash: one or two loads from a small table. Pages are only added (a heap frees
+ * them when it is destroyed). It replaced a std::unordered_set, whose lookup (a
+ * hash, a modulo and a node) was about a third of the barrier's slow path for a
+ * value not marked yet and nearly all of it for one marked already, on a heap
+ * like XM1's factory (S5 follow-up (a), tests/core/bench/gc_barrier.cpp). */
+class PageSet {
+public:
+    bool contains(std::uintptr_t base) const noexcept
+    {
+        if (slots_.empty())
+            return false;
+        const std::uintptr_t key = base / page_size + 1;
+        for (std::size_t i = slot_of(key);; i = (i + 1) & mask_) {
+            const std::uintptr_t k = slots_[i];
+            if (k == key)
+                return true;
+            if (k == 0)
+                return false;
+        }
+    }
+    void insert(std::uintptr_t base) noexcept
+    {
+        if ((count_ + 1) * 2 > slots_.size())
+            grow();
+        if (put(base / page_size + 1))
+            count_ += 1;
+    }
+
+private:
+    std::size_t slot_of(std::uintptr_t key) const noexcept
+    {
+        return static_cast<std::size_t>((static_cast<std::uint64_t>(key) * 0x9E3779B97F4A7C15ULL) >> shift_);
+    }
+    bool put(std::uintptr_t key) noexcept
+    {
+        for (std::size_t i = slot_of(key);; i = (i + 1) & mask_) {
+            if (slots_[i] == key)
+                return false;
+            if (slots_[i] == 0) {
+                slots_[i] = key;
+                return true;
+            }
+        }
+    }
+    void grow() noexcept
+    {
+        std::vector<std::uintptr_t> old = std::move(slots_);
+        const std::size_t size = old.empty() ? 64 : old.size() * 2;
+        slots_.assign(size, 0);
+        mask_ = size - 1;
+        shift_ = 64 - static_cast<unsigned>(std::countr_zero(size));
+        for (std::uintptr_t k : old)
+            if (k != 0)
+                put(k);
+    }
+
+    std::vector<std::uintptr_t> slots_;
+    std::size_t count_ = 0;
+    std::size_t mask_ = 0;
+    unsigned shift_ = 64;
+};
+
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
     std::vector<PageHeader *> pages;
-    std::unordered_set<std::uintptr_t> page_set;
+    PageSet page_set;
     std::map<std::uintptr_t, Large> larges;
     std::vector<Object *> grey;
     std::vector<Object *> rescans;
@@ -346,7 +412,7 @@ void Tracer::mark(const Object *o) noexcept
     Records &r = records(*heap_);
     const auto a = reinterpret_cast<std::uintptr_t>(o);
     const std::uintptr_t base = a & ~(page_size - 1);
-    if (r.page_set.count(base) != 0) {
+    if (r.page_set.contains(base)) {
         auto *pg = reinterpret_cast<PageHeader *>(base);
         if (a < base + page_header)
             return;
@@ -355,26 +421,25 @@ void Tracer::mark(const Object *o) noexcept
         if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
             return;
         pg->mark[i >> 6] |= bit;
-        r.grey.push_back(const_cast<Object *>(o));
-        return;
-    }
-    auto it = r.larges.upper_bound(a);
-    if (it != r.larges.begin()) {
-        --it;
-        if (a < it->first + it->second.size) {
-            if (!it->second.mark) {
-                it->second.mark = true;
-                r.grey.push_back(const_cast<Object *>(o));
+    } else {
+        auto it = r.larges.upper_bound(a);
+        if (it == r.larges.begin() || a >= std::prev(it)->first + std::prev(it)->second.size) {
+            /* not on this heap: on another one in test mode, a violation */
+            if (r.test_mode) [[unlikely]] {
+                const Heap *owner = owner_of(a);
+                if (owner != nullptr && owner != heap_)
+                    r.cross_heap = true;
             }
             return;
         }
+        --it;
+        if (it->second.mark)
+            return;
+        it->second.mark = true;
     }
-    /* not on this heap: on another one in test mode, a violation */
-    if (r.test_mode) [[unlikely]] {
-        const Heap *owner = owner_of(a);
-        if (owner != nullptr && owner != heap_)
-            r.cross_heap = true;
-    }
+    /* one push for both (with two, clang 21 inlined one and called the other
+     * out of line: about 20 ns more a store in the barrier's slow path) */
+    r.grey.push_back(const_cast<Object *>(o));
 }
 
 namespace {
@@ -609,7 +674,7 @@ bool is_marked(Records &r, const Object *o) noexcept
 {
     const auto a = reinterpret_cast<std::uintptr_t>(o);
     const std::uintptr_t base = a & ~(page_size - 1);
-    if (r.page_set.count(base) != 0) {
+    if (r.page_set.contains(base)) {
         auto *pg = reinterpret_cast<PageHeader *>(base);
         const std::size_t i = (a - base - page_header) / pg->cell;
         return (pg->mark[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0;
@@ -1100,7 +1165,17 @@ bool over_heap_limit() noexcept
     return heap > r.settings.heap_limit * live;
 }
 
-std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns) noexcept
+double heap_pressure() noexcept
+{
+    const Heap &h = *detail::current;
+    const Records &r = records(*detail::current);
+    const double live = static_cast<double>(live_floor(r));
+    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+                                            r.reusable_bytes + r.stale_bytes);
+    return heap / (r.settings.heap_limit * live);
+}
+
+std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum minimum) noexcept
 {
     Records &r = records(*detail::current);
     const Settings &cfg = r.settings;
@@ -1115,22 +1190,26 @@ std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns) noexcept
     std::int64_t box = room < cfg.box_cap_ns ? room : cfg.box_cap_ns;
     r.pacer.boxes += 1;
     if (box < cfg.forced_minimum_ns && over_heap_limit()) {
-        box = cfg.forced_minimum_ns;
-        r.pacer.forced_minimums += 1;
+        if (minimum == Minimum::deferred) {
+            r.pacer.deferred_minimums += 1;
+        } else {
+            box = cfg.forced_minimum_ns;
+            r.pacer.forced_minimums += 1;
+        }
     }
     if (box > room)
         r.pacer.late_frames += 1;
     return box;
 }
 
-Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report) noexcept
+Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report, Minimum minimum) noexcept
 {
     if (detail::current->state.unrooted_frames != 0) {
         if (report != nullptr)
             *report = BoxReport{};
         return Status::not_idle;
     }
-    const std::int64_t box = plan_box(frame_ns, slack_ns);
+    const std::int64_t box = plan_box(frame_ns, slack_ns, minimum);
     return collect_until(saturating_add(now_ns(), box), report);
 }
 

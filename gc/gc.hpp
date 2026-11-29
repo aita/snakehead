@@ -493,8 +493,11 @@ inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.
  * room up to box_cap_ns. While the heap is over heap_limit times what is live,
  * the box is raised to forced_minimum_ns, past the deadline if need be: a
  * planned late frame. Each is counted (pacer_stats()), and so is a box that took
- * longer than planned (an overrun). The collector keeps no hold of its own yet:
- * a game that wants no collection in a frame does not call it.
+ * longer than planned (an overrun). A caller that plans many heaps' boxes at
+ * once (the region pool's boundary) may defer a heap's forced minimum to a later
+ * frame (Minimum::deferred; counted too), and reads how close each heap is to
+ * its limit (heap_pressure()) to share its time. The collector keeps no hold of
+ * its own yet: a game that wants no collection in a frame does not call it.
  *
  * Everything here is of the current heap; collect_step() (paced by allocation)
  * keeps working beside it. */
@@ -563,22 +566,35 @@ struct BoxReport {
  * starts). */
 bool over_heap_limit() noexcept;
 
+/* The same measure as a ratio: what the heap holds over heap_limit times what is
+ * live (over the limit: above 1). */
+double heap_pressure() noexcept;
+
 /* The pacer's counters, per heap. */
 struct PacerStats {
     std::uint64_t boxes = 0;            /* boxes planned */
     std::uint64_t forced_minimums = 0;  /* boxes raised to the forced minimum */
     std::uint64_t late_frames = 0;      /* planned lateness: boxes planned past the frame's deadline */
     std::uint64_t overruns = 0;         /* collect_until() calls past their box by over the margin */
+    std::uint64_t deferred_minimums = 0; /* boxes over the limit and under the minimum, its raise deferred by the caller */
+};
+
+/* Whether a box may be raised to the forced minimum (the heap over its limit). */
+enum class Minimum : std::uint8_t {
+    allowed,   /* raised while the heap is over the limit (the pacer alone) */
+    deferred,  /* not raised this time: the caller gives it in a later frame */
 };
 
 /* The box for a frame of frame_ns with slack_ns left to its deadline after the
  * reserved share (negative: late already): min(max(frame_share * frame_ns +
  * slack_ns, 0), box_cap_ns), raised to forced_minimum_ns while the heap is over
- * the limit. Counts it, as a late frame when it is past the deadline. */
-std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns) noexcept;
+ * the limit unless the raise is deferred (counted then). Counts it, as a late
+ * frame when it is past the deadline. */
+std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum minimum = Minimum::allowed) noexcept;
 
 /* plan_box(), then collect_until() now plus that box. */
-[[nodiscard]] Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report = nullptr) noexcept;
+[[nodiscard]] Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report = nullptr,
+                                   Minimum minimum = Minimum::allowed) noexcept;
 
 PacerStats pacer_stats() noexcept;
 
