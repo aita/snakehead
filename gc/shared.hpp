@@ -1,0 +1,412 @@
+/*
+ * The shared heap, the store entry and run-time promotion (HG5, HG6,
+ * HG11; the decision N1 (b), N2, N3, N5, A5 (a'); XD-R1' as settled
+ * under N1 (b); the corrections of the promotion model, tests/core/models/
+ * promotion). The collector's part of "any object may be shared; local is the
+ * explicit case". Where snakehead places an allocation (the shared heap from birth,
+ * or a region's heap) is its analysis's business (HG1); these are the entries
+ * its code calls, and they are sound whatever it decides.
+ *
+ * - **Three kinds of object.** *Data* (the default): a region's until a shared
+ *   object refers to it, then promoted. *Region-bound* (Type::region_bound, or
+ *   a type that rescans: a node, a task, a generator): never promoted; only its
+ *   region uses it. *Local* (mark_local(), snakehead's `local(...)`): a data object
+ *   promised to stay in its region.
+ * - **The shared heap.** Objects every region may use, with no synchronisation
+ *   of their own. allocate_shared() takes cells from pages of the shared space
+ *   the calling heap holds (taking a page is the only locked step); an object
+ *   made during a shared cycle is born marked.
+ * - **The store entry** (store(); store_shared() where the holder is known to
+ *   be shared, as a module-level slot is). Every reference store of compiled
+ *   code that is not proven local goes through it. It reads the holder's kind
+ *   (the side table's entry of its page: the region's own page with no promoted
+ *   object in it is the fast path; else the page's bits) and the value's region
+ *   id (the side table). A store into a region's own unshared object runs that
+ *   heap's barrier (gc.hpp). A store into a shared holder
+ *     - promotes a data value of the storing region, **in place**: its shared
+ *       bit set, the page filter set, the object posted to its region's
+ *       promotion queue. O(1); nothing is walked, copied or moved, and no
+ *       pointer changes;
+ *     - records a region-bound value in its region's **inbound set** (roots of
+ *       that region's marks) and stores it;
+ *     - refuses a local value (Access::local_escape), and another region's
+ *       unshared object (Access::cross_region);
+ *     - if the holder is promoted and not yet walked, treats the value it
+ *       overwrites the same way (promoted, or into the inbound set): the
+ *       walk's deletion barrier;
+ *     - while a shared cycle marks, shades the old and the new value (W1, both
+ *       halves).
+ * - **The walk.** A promoted object's fields still refer to unpromoted objects
+ *   until its region's collector has walked it: a part of each box
+ *   (collect_until()) and step, and all that is left at collect(). The walk
+ *   promotes the data objects it meets, puts region-bound and local ones into
+ *   the inbound set, and then marks the object scanned. A scanned shared
+ *   object refers to no unpromoted data object.
+ * - **The load check** (load_check()). A reference loaded from a holder not
+ *   proven local may be another region's object not promoted yet (a child of an
+ *   unscanned one). The check is a compare of the side table's entry; in the
+ *   slow path the loader promotes the object itself and posts it to its
+ *   owner, so nobody waits for a walk and nobody uses an unpromoted object of
+ *   another region. A region-bound or local object of another region is
+ *   refused (Access::other_region), as is anything of an ended region
+ *   (Access::region_ended).
+ * - **The shared cycle.** Started at a frame boundary (shared_boundary_begin())
+ *   once as much was allocated or promoted as is live; its tracing and its
+ *   sweep run in time boxes (shared_collect_until(): a unit of the boundary,
+ *   beside the regions' boxes). Its roots are the shared root tracers
+ *   (module-level slots) and what the regions hold: every region's marker
+ *   shades the shared objects it meets (W2), and the cycle's mark ends, at a
+ *   boundary (shared_boundary_end()), only when every region has finished a
+ *   mark begun after the cycle's start and nothing is grey. A region that owes
+ *   that mark has one due, and counts the shared heap's pressure as its own
+ *   (N5: over the limit L_s its forced minimum runs, late if need be).
+ *   The sweep frees the unreached objects of the shared space; an unreached
+ *   promoted object goes back to its region (its bits cleared at that region's
+ *   next mark), which frees it as its own.
+ * - **Acknowledgement.** A mutator that may be in the middle of a load check
+ *   while other heaps collect (a region's unit; an off-frame region) says so:
+ *   mutator_enter(), mutator_safepoint(), mutator_leave(). A region's sweep
+ *   frees nothing until every such mutator has passed a safe point after that
+ *   region's mark ended; an ended region's pages are released only when
+ *   every one has passed a safe point after the cycle that tombstoned the
+ *   references into it.
+ * - **A region's end** (its Heap destroyed). The walk is finished first. If any
+ *   of its objects was promoted or is in its inbound set, its pages stay, its
+ *   id stays "ended" (a load check of one of its unshared objects is refused),
+ *   and the next shared cycle writes a tombstone over every reference into it
+ *   it traces through a slot (Tracer::slot()). After that cycle and the
+ *   acknowledgement, the pages with promoted objects are handed to the shared
+ *   space and the rest are released.
+ *
+ * A promoted object's type must trace its references with loads other threads
+ * may race (Slot<T> below does), and a container that moves its elements
+ * without the store entry calls before_move() first (gc.hpp), as for the mark:
+ * it settles what an unscanned promoted container refers to, and while a shared
+ * cycle marks it shades every shared object the container refers to (the moves
+ * that follow overwrite references with no W1). The container's own stores of
+ * new elements still go through the entry, and before_move() is not paired
+ * with another region's promotion of the container as store() is: a container
+ * that may be promoted under its owner's moves is HG4's (its lock).
+ */
+#ifndef ENGINE_GC_SHARED_HPP
+#define ENGINE_GC_SHARED_HPP
+
+#include "gc.hpp"
+
+namespace snakehead::gc {
+
+/* What the store entry and the load check report: ok, or an error of the
+ * program, for the binding to raise (last_fault() says about what). */
+enum class Access : std::uint8_t {
+    ok,
+    local_escape,  /* store: a local object into a shared holder (N2 (i); test mode: one below the value, A5) */
+    cross_region,  /* store: an unshared object of another region (XD-R1 (a)) */
+    other_region,  /* load: a region-bound or local object of another region (N3, A5) */
+    region_ended,  /* load: an object of a region that has ended (N3) */
+};
+
+/* A short English text for a ("a local object cannot be stored in a shared object"). */
+const char *access_text(Access a) noexcept;
+
+/* What the calling thread's last refused store or load was about. */
+struct Fault {
+    Access access = Access::ok;
+    std::uint16_t heap = 0;       /* the id of the heap the object belongs (or belonged) to */
+    std::uint32_t tag = 0;        /* that heap's tag (set_heap_tag(): the region's id) */
+    const Object *object = nullptr;
+    /* local_escape in test mode: the chain from the stored value (chain[0]) to
+     * the local object, as far as it fits. */
+    const Object *chain[8] = {};
+    std::uint32_t chain_length = 0;
+};
+const Fault &last_fault() noexcept;
+
+/* The current heap's tag: what a Fault names it by (a region's id). */
+void set_heap_tag(std::uint32_t tag) noexcept;
+/* The current heap's id in the side table (0 before its first use). */
+inline std::uint16_t heap_id() noexcept { return detail::current->state.id; }
+
+/* -- the kinds --------------------------------------------------------------- */
+
+/* o (an object of the current heap, just made) is local: never promoted, never
+ * loadable by another region. */
+void mark_local(Object *o) noexcept;
+bool is_local(const Object *o) noexcept;
+/* Whether o is shared: in the shared space, or promoted. */
+bool is_shared(const Object *o) noexcept;
+/* Whether o is promoted and its region's walk has not handled it yet. */
+bool is_unscanned(const Object *o) noexcept;
+
+/* -- allocation in the shared heap --------------------------------------------- */
+
+/* As allocate() and adopt(), for an object shared from birth. Its type may not
+ * be region-bound, and its references are stored with store_shared(). */
+[[nodiscard]] Status allocate_shared(std::size_t bytes, void **out) noexcept;
+[[nodiscard]] Status adopt_shared(void *cell, Object *o) noexcept;
+
+/* -- the store entry and the load check --------------------------------------- */
+
+/* W3: o is a reference a message carries, when its sender encodes it and again
+ * when its receiver adopts it: a shared object is shaded while a cycle marks
+ * (the sender may drop it, and the receiver's mark may be over, in between). */
+void shade_carried(const Object *o) noexcept;
+
+namespace detail {
+
+#if defined(SNAKEHEAD_GC_MUTANTS)
+/* The tests' switches (tests/core/cpp/test_gc_promotion.cpp): a part of the
+ * design left out, by its number in the promotion model (0: none; two at once
+ * at most), and a function called once inside the next store into a shared
+ * holder, between its read of the old value and its write. */
+extern int mutant;
+extern int mutant2;
+extern void (*store_hook)() noexcept;
+/* And one called once inside the next store taken as a local one, between its
+ * read of the holder's kind and its write: another region's promotion of the
+ * holder, where the race puts it. */
+extern void (*local_store_hook)() noexcept;
+void run_local_store_hook() noexcept;
+#endif
+
+Access store_slow(Object *holder, Object **slot, Object *value, std::uint16_t holder_entry) noexcept;
+Access store_raced(Object *holder, Object *old, Object *value) noexcept;
+Access load_slow(const Object *value, std::uint16_t entry) noexcept;
+
+extern std::atomic<bool> shared_marking;
+
+/* A reference field read and written as an atomic: other threads may store
+ * into a shared object's fields. */
+#if defined(__cpp_lib_atomic_ref)
+SNAKEHEAD_GC_INLINE void write_slot(Object **slot, Object *value, std::memory_order order) noexcept
+{
+    std::atomic_ref<Object *>(*slot).store(value, order);
+}
+
+SNAKEHEAD_GC_INLINE Object *read_slot(Object *const *slot, std::memory_order order) noexcept
+{
+    return std::atomic_ref<Object *>(*const_cast<Object **>(slot)).load(order);
+}
+
+/* *slot = value, returning what was there, in the one order of the
+ * sequentially consistent operations (on x86: the write and a full fence). */
+SNAKEHEAD_GC_INLINE Object *exchange_slot(Object **slot, Object *value) noexcept
+{
+    return std::atomic_ref<Object *>(*slot).exchange(value, std::memory_order_seq_cst);
+}
+
+SNAKEHEAD_GC_INLINE bool replace_slot(Object **slot, Object *expected, Object *value) noexcept
+{
+    return std::atomic_ref<Object *>(*slot).compare_exchange_strong(expected, value, std::memory_order_seq_cst);
+}
+#else
+/* (a standard library without std::atomic_ref: the word as the atomic it is laid out as) */
+SNAKEHEAD_GC_INLINE void write_slot(Object **slot, Object *value, std::memory_order order) noexcept
+{
+    reinterpret_cast<std::atomic<Object *> *>(slot)->store(value, order);
+}
+
+SNAKEHEAD_GC_INLINE Object *read_slot(Object *const *slot, std::memory_order order) noexcept
+{
+    return reinterpret_cast<const std::atomic<Object *> *>(slot)->load(order);
+}
+
+SNAKEHEAD_GC_INLINE Object *exchange_slot(Object **slot, Object *value) noexcept
+{
+    return reinterpret_cast<std::atomic<Object *> *>(slot)->exchange(value, std::memory_order_seq_cst);
+}
+
+SNAKEHEAD_GC_INLINE bool replace_slot(Object **slot, Object *expected, Object *value) noexcept
+{
+    return reinterpret_cast<std::atomic<Object *> *>(slot)->compare_exchange_strong(expected, value,
+                                                                                     std::memory_order_seq_cst);
+}
+#endif
+
+}  // namespace detail
+
+/* holder.*slot = value, for a holder not proven local (slot is a reference
+ * field of holder). On anything but ok nothing was stored.
+ *
+ * The holder's kind is read before the write, and another region's load check
+ * may promote the holder in between. So a store taken as a local one is paired
+ * with the promotion (as in Dekker's algorithm): the store writes and then
+ * reads the page's entry again, the promoter sets its bits and then reads the
+ * fields, all in the one order of the sequentially consistent operations.
+ * Either the store sees the promotion, and applies a shared store's barriers
+ * to the value it overwrote and the one it stored, after the fact
+ * (store_raced()); or the promoter sees the store's value, and nobody has seen
+ * the overwritten one through this field. */
+[[nodiscard]] SNAKEHEAD_GC_INLINE Access store(Object *holder, Object **slot, Object *value) noexcept
+{
+    Heap &h = *detail::current;
+    const std::uint16_t mine = h.state.id;
+    const std::uint16_t he = detail::entry_of(holder);
+    if (he == mine) [[likely]] {
+        /* the region's own page, with no promoted object in it */
+        const std::uint16_t ve = detail::entry_of(value) & detail::id_mask;
+        if (ve == mine || ve <= detail::shared_id) [[likely]] {
+#if defined(SNAKEHEAD_GC_MUTANTS)
+            if (detail::local_store_hook != nullptr) [[unlikely]]
+                detail::run_local_store_hook();
+#endif
+            Object *old = detail::exchange_slot(slot, value);
+            if (detail::entry_of_ordered(holder) != mine) [[unlikely]] {
+#if defined(SNAKEHEAD_GC_MUTANTS)
+                if (detail::mutant != 32 && detail::mutant2 != 32)
+#endif
+                    return detail::store_raced(holder, old, value);
+            }
+            if (h.state.marking) [[unlikely]]
+                Tracer(h).mark(value);
+            return Access::ok;
+        }
+    }
+    return detail::store_slow(holder, slot, value, he);
+}
+
+/* *slot = value, for a slot known to be a shared holder's: a module-level
+ * slot, or a field of an object made by allocate_shared() (its constructor's
+ * stores included). */
+[[nodiscard]] Access store_shared(Object **slot, Object *value) noexcept;
+
+/* value was just loaded from a holder not proven local: ok when the caller may
+ * use it. Null and `x is None` need no check. */
+[[nodiscard]] SNAKEHEAD_GC_INLINE Access load_check(const Object *value) noexcept
+{
+    const std::uint16_t e = detail::entry_of(value);
+    const std::uint16_t id = e & detail::id_mask;
+    if (id == detail::current->state.id || id <= detail::shared_id) [[likely]]
+        return Access::ok;
+    return detail::load_slow(value, e);
+}
+
+/* A reference field of an object that may be shared: stored through the store
+ * entry, loaded through the load check, traced with a load another thread's
+ * store may race (and through Tracer::slot(), so that a reference into an ended
+ * region can be tombstoned). */
+template <class T>
+class Slot {
+public:
+    Slot() noexcept = default;
+    Slot(const Slot &) = delete;
+    Slot &operator=(const Slot &) = delete;
+
+    /* holder is the object this field is in. */
+    [[nodiscard]] Access set(Object *holder, T *p) noexcept { return store(holder, &p_, p); }
+    /* For a field of an object made by allocate_shared(). */
+    [[nodiscard]] Access set_shared(T *p) noexcept { return store_shared(&p_, p); }
+    /* The reference, checked: null (and *access not ok) when the caller may not use it. */
+    T *load(Access *access) const noexcept
+    {
+        Object *p = detail::read_slot(&p_, std::memory_order_acquire);
+        *access = load_check(p);
+        return *access == Access::ok ? static_cast<T *>(p) : nullptr;
+    }
+    /* The reference unchecked (for `is None`, and for a holder proven local). */
+    T *raw() const noexcept { return static_cast<T *>(detail::read_slot(&p_, std::memory_order_acquire)); }
+    void trace(Tracer &t) noexcept { t.slot(&p_); }
+
+private:
+    Object *p_ = nullptr;
+};
+
+/* -- shared roots ------------------------------------------------------------- */
+
+/* fn(tracer, data) traces the module-level slots (with Tracer::slot()) at each
+ * shared cycle's start, until removed. What is stored into them goes through
+ * store_shared(). */
+[[nodiscard]] Status add_shared_root_tracer(RootTracerFn fn, void *data) noexcept;
+void remove_shared_root_tracer(RootTracerFn fn, void *data) noexcept;
+
+/* -- the shared cycle ----------------------------------------------------------- */
+
+struct SharedSettings {
+    /* L_s (N5): the shared heap is over its limit past this times what was live
+     * in it after the last cycle (at least 1). */
+    double limit = 3.0;
+    /* The least "live" the limit and the cycle's trigger are set against. */
+    std::uint64_t floor_bytes = std::uint64_t{1} << 20;
+    /* Hold (N5 (c)): no cycle starts while held, until the shared heap passes
+     * hold_cap times what was live (at least `limit`). */
+    bool hold = false;
+    double hold_cap = 4.0;
+    std::uint32_t slice_objects = 256;  /* objects traced in a slice of a box (at least 1) */
+    std::uint32_t slice_pages = 4;      /* pages swept in a slice (at least 1) */
+};
+SharedSettings shared_settings() noexcept;
+void set_shared_settings(const SharedSettings &s) noexcept;
+
+struct SharedStats {
+    std::uint64_t cycles = 0;            /* finished */
+    std::uint64_t live_objects = 0;      /* after the last cycle: in the shared space, and promoted */
+    std::uint64_t live_bytes = 0;
+    std::uint64_t pages = 0;             /* of the shared space, now (a run counts its pages) */
+    std::uint64_t allocated_bytes = 0;   /* in the shared space, so far */
+    std::uint64_t promoted_objects = 0;  /* promotions so far: at a store, by a walk, by a load check */
+    std::uint64_t promoted_bytes = 0;
+    std::uint64_t promoted_at_store = 0;
+    std::uint64_t promoted_by_walk = 0;
+    std::uint64_t promoted_by_load = 0;
+    std::uint64_t promoted_overwritten = 0;  /* by the walk's deletion barrier */
+    std::uint64_t demoted_objects = 0;   /* promoted objects a cycle found unreached, given back to their regions */
+    std::uint64_t inbound_added = 0;
+    std::uint64_t tombstones = 0;        /* references into ended regions overwritten */
+    std::uint64_t ended_regions = 0;     /* waiting for their pages' release */
+    std::uint64_t handed_pages = 0;      /* pages ended regions handed to the shared space, so far */
+    std::uint64_t released_regions = 0;
+    std::uint64_t mixed_pages = 0;       /* region pages that hold or held promoted objects, now */
+    std::uint64_t violations = 0;        /* a scanned shared object found referring to unpromoted data (never, if every store went through the entry) */
+    std::uint64_t raced_stores = 0;      /* stores taken as local ones that found their holder promoted meanwhile */
+};
+SharedStats shared_stats() noexcept;
+
+/* Whether a shared cycle is marking (its barriers on). */
+inline bool shared_marking() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
+
+/* What the shared heap holds over its limit L_s (over the limit: above 1). */
+double shared_pressure() noexcept;
+/* Whether the current heap owes the cycle under way a mark. */
+bool owes_shared_mark() noexcept;
+/* Whether the shared unit has work: a cycle under way or due, or an ended region waiting. */
+bool shared_work() noexcept;
+
+/* What one shared_collect_until() did. */
+struct SharedBoxReport {
+    std::int64_t used_ns = 0;
+    std::uint32_t slices = 0;
+    std::uint64_t objects_traced = 0;
+    std::uint64_t pages_swept = 0;
+    bool marking = false;   /* at return */
+    bool sweeping = false;
+};
+
+/* The three calls of a frame boundary, in this order. The first and the last
+ * are made where no mutator runs and no region's box is under way (the pool:
+ * on its calling thread, before and after the boxes); the second may run
+ * beside the regions' boxes.
+ *
+ * begin: releases the ended regions that are ready, and starts a cycle if one
+ * is due (or `force`): the shared roots traced, the barriers on.
+ * collect_until: traces, or sweeps, in slices until the clock (null: the steady
+ * clock) reaches deadline_ns.
+ * end: takes what the regions' markers shaded; ends the cycle's mark when every
+ * region has finished a mark begun after its start and nothing is grey: the
+ * finalizers of the unreached shared objects run, the inbound sets become what
+ * the cycle reached and what was added since its start, and the sweep starts. */
+void shared_boundary_begin(bool force = false) noexcept;
+void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report = nullptr, ClockFn clock = nullptr,
+                          void *clock_data = nullptr) noexcept;
+void shared_boundary_end() noexcept;
+
+/* -- acknowledgement ------------------------------------------------------------ */
+
+/* The current heap's mutator is running where other heaps may collect (a
+ * region's unit; an off-frame region's loop): from enter to leave it may be in
+ * the middle of a load check. safepoint: it is in the middle of none. */
+void mutator_enter() noexcept;
+void mutator_safepoint() noexcept;
+void mutator_leave() noexcept;
+
+}  // namespace snakehead::gc
+
+#endif

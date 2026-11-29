@@ -7,6 +7,7 @@
  * Running out of memory for the heap itself is a Status.
  */
 #include "gc.hpp"
+#include "shared.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -15,8 +16,25 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <set>
 #include <utility>
 #include <vector>
+
+/* Under AddressSanitizer a spare large object is poisoned while it waits, so
+ * that a read of a freed large object is still reported as one; and the leak
+ * check is told that what heap objects own is reachable from the range. */
+#if defined(__SANITIZE_ADDRESS__)
+#define SNAKEHEAD_GC_ASAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define SNAKEHEAD_GC_ASAN 1
+#endif
+#endif
+#if defined(SNAKEHEAD_GC_ASAN) && defined(__linux__)
+#define SNAKEHEAD_GC_LSAN_ROOTS 1
+#endif
+
+#include "space.inc"
 
 namespace snakehead::gc {
 
@@ -25,85 +43,27 @@ namespace detail {
 constinit DefaultHeap the_default_heap;
 
 /* A large object: its size, where its header is, and the sweep that last passed
- * it (one made during a sweep is not that sweep's to free). */
+ * it (one made during a sweep is not that sweep's to free). Its mark is its
+ * cell's, in its page. */
 struct Large {
     std::size_t size;
     std::size_t offset;
-    bool mark;
     std::uint64_t swept;
 };
 
-/* The heap's pages, for the question every mark() and the write barrier's slow
- * path asks: is this address in one of them? An open-addressing table of page
- * numbers (the address over page_size, plus 1 so that 0 is an empty slot), a
- * power of two in size, at most half full, probed linearly from a Fibonacci
- * hash: one or two loads from a small table. Pages are only added (a heap frees
- * them when it is destroyed). It replaced a std::unordered_set, whose lookup (a
- * hash, a modulo and a node) was about a third of the barrier's slow path for a
- * value not marked yet and nearly all of it for one marked already, on a heap
- * like XM1's factory (S5 follow-up (a), tests/core/bench/gc_barrier.cpp). */
-class PageSet {
-public:
-    bool contains(std::uintptr_t base) const noexcept
-    {
-        if (slots_.empty())
-            return false;
-        const std::uintptr_t key = base / page_size + 1;
-        for (std::size_t i = slot_of(key);; i = (i + 1) & mask_) {
-            const std::uintptr_t k = slots_[i];
-            if (k == key)
-                return true;
-            if (k == 0)
-                return false;
-        }
-    }
-    void insert(std::uintptr_t base) noexcept
-    {
-        if ((count_ + 1) * 2 > slots_.size())
-            grow();
-        if (put(base / page_size + 1))
-            count_ += 1;
-    }
-
-private:
-    std::size_t slot_of(std::uintptr_t key) const noexcept
-    {
-        return static_cast<std::size_t>((static_cast<std::uint64_t>(key) * 0x9E3779B97F4A7C15ULL) >> shift_);
-    }
-    bool put(std::uintptr_t key) noexcept
-    {
-        for (std::size_t i = slot_of(key);; i = (i + 1) & mask_) {
-            if (slots_[i] == key)
-                return false;
-            if (slots_[i] == 0) {
-                slots_[i] = key;
-                return true;
-            }
-        }
-    }
-    void grow() noexcept
-    {
-        std::vector<std::uintptr_t> old = std::move(slots_);
-        const std::size_t size = old.empty() ? 64 : old.size() * 2;
-        slots_.assign(size, 0);
-        mask_ = size - 1;
-        shift_ = 64 - static_cast<unsigned>(std::countr_zero(size));
-        for (std::uintptr_t k : old)
-            if (k != 0)
-                put(k);
-    }
-
-    std::vector<std::uintptr_t> slots_;
-    std::size_t count_ = 0;
-    std::size_t mask_ = 0;
-    unsigned shift_ = 64;
+/* A medium size class of a heap: where its large objects' cells come from. */
+struct BlockClass {
+    char *cursor = nullptr;
+    char *limit = nullptr;
+    void *free = nullptr;
 };
 
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
-    std::vector<PageHeader *> pages;
-    PageSet page_set;
+    std::vector<PageHeader *> pages;        /* of small cells */
+    std::vector<PageHeader *> block_pages;  /* of medium cells (large objects up to medium_max bytes) */
+    BlockClass blocks[medium_classes];
     std::map<std::uintptr_t, Large> larges;
     std::vector<Object *> grey;
     std::vector<Object *> rescans;
@@ -143,6 +103,27 @@ struct Records {
     /* The element to go on from in the object partway traced (State::partial). */
     std::size_t partial_next = 0;
 
+    /* Promotion and the shared heap (shared.inc). The promoted objects the walk
+     * took from the queue, and the element to go on from in the one it is
+     * partway through (State::walk_partial). */
+    std::vector<Object *> walk;
+    std::size_t walk_next = 0;
+    /* The shared cycle that was marking when the mark under way started (0: none). */
+    std::uint64_t mark_cycle = 0;
+    /* The acknowledgement gate: the epoch of the last mark's start (0: no
+     * mutator had said it was running), and whether the sweep still waits for
+     * every one of them to pass a safe point after it. */
+    std::uint64_t mark_epoch = 0;
+    bool sweep_gated = false;
+    /* Pages of medium cells that lost their last taken cell since the last
+     * sweep's end (they go back to the range there). */
+    std::uint32_t empty_blocks = 0;
+    /* The cells of the shared space this heap allocates from: a page per size
+     * class in use (shared_held), its free cells. */
+    SizeClass shared_classes[size_classes] = {};
+    PageHeader *shared_held[size_classes] = {};
+    std::uint64_t shared_stamp = 0;  /* g_shared_stamp when it last took a page */
+
     Records() noexcept = default;
     Records(const Records &) = delete;
     Records &operator=(const Records &) = delete;
@@ -178,106 +159,157 @@ const char *status_text(Status s) noexcept
 
 namespace {
 
+Records &make_records(Heap &h) noexcept;
+
 Records &records(Heap &h) noexcept
 {
     if (h.records == nullptr) [[unlikely]]
-        h.records = new Records;
+        return make_records(h);
     return *h.records;
 }
 
-void *aligned_page() noexcept
-{
-#if defined(_WIN32)
-    return _aligned_malloc(page_size, page_size);
-#else
-    return std::aligned_alloc(page_size, page_size);
-#endif
-}
-
-void free_page(PageHeader *pg) noexcept
-{
-#if defined(_WIN32)
-    _aligned_free(pg);
-#else
-    std::free(pg);
-#endif
-}
-
-/* -- the heaps in test mode: who owns which memory ------------------------------
- *
- * Test mode only: the pages and large objects of every heap in test mode, so a
- * mark that meets a pointer outside its own heap can tell whether it points into
- * another (a violation) or outside every heap (ignored, as always). Shared by the
- * heaps' threads, under a lock; a heap not in test mode never touches it. */
-
-struct Owners {
-    std::mutex lock;
-    std::map<std::uintptr_t, std::pair<std::uintptr_t, const Heap *>> ranges;  /* start: (end, heap) */
+/* The page a cell or an object is in, and the cell's index there. (A page of
+ * a run holds one cell, of the largest size a header can say: index 0.) */
+struct Cell {
+    PageHeader *page;
+    std::size_t index;
+    std::uint64_t bit() const noexcept { return std::uint64_t{1} << (index & 63); }
+    std::size_t word() const noexcept { return index >> 6; }
 };
 
-Owners &owners() noexcept
+Cell cell_of(const void *p) noexcept
 {
-    /* never destroyed: a heap of static storage in test mode may disown at exit, after it */
-    static Owners &all = *new Owners;
-    return all;
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    const std::uintptr_t base = a & ~(page_size - 1);
+    auto *pg = reinterpret_cast<PageHeader *>(base);
+    return Cell{pg, (a - base - page_header) / pg->cell};
 }
 
-void own(const Heap &h, std::uintptr_t start, std::size_t size) noexcept
+/* A page's header for cells of `cell` bytes, of the heap whose sweep number is `swept`. */
+void init_page(PageHeader *pg, detail::PageKind kind, std::size_t cell, std::size_t run_pages, std::uint64_t swept) noexcept
 {
-    Owners &o = owners();
-    std::lock_guard<std::mutex> g(o.lock);
-    o.ranges[start] = {start + size, &h};
-}
-
-void disown(std::uintptr_t start) noexcept
-{
-    Owners &o = owners();
-    std::lock_guard<std::mutex> g(o.lock);
-    o.ranges.erase(start);
-}
-
-/* All of a heap's memory into the table, or out of it. */
-void own_all(const Heap &h, Records &r, bool on) noexcept
-{
-    for (PageHeader *pg : r.pages) {
-        const auto a = reinterpret_cast<std::uintptr_t>(pg);
-        if (on)
-            own(h, a, page_size);
-        else
-            disown(a);
+    std::memset(static_cast<void *>(pg), 0, page_header);
+    pg->kind = kind;
+    pg->run_pages = static_cast<std::uint32_t>(run_pages);
+    if (kind == detail::PageKind::run) {
+        pg->cell = 0xfffffff0u;
+        pg->cells = 1;
+    } else {
+        pg->cell = static_cast<std::uint32_t>(cell);
+        pg->cells = static_cast<std::uint32_t>((page_size - page_header) / cell);
     }
-    for (auto &[a, l] : r.larges) {
-        if (on)
-            own(h, a, l.size);
-        else
-            disown(a);
-    }
+    pg->swept = swept;  /* made after the mark: nothing in it to sweep */
 }
 
-/* The heap in test mode whose memory holds a (null: none). */
-const Heap *owner_of(std::uintptr_t a) noexcept
+/* The pages a large object over medium_max bytes takes. */
+std::size_t run_pages_for(std::size_t bytes) noexcept
 {
-    Owners &o = owners();
-    std::lock_guard<std::mutex> g(o.lock);
-    auto it = o.ranges.upper_bound(a);
-    if (it == o.ranges.begin())
-        return nullptr;
-    --it;
-    return a < it->second.first ? it->second.second : nullptr;
+    return (page_header + bytes + page_size - 1) / page_size;
 }
 
-/* -- spare large objects -----------------------------------------------------------
+/* -- the memory of large objects --------------------------------------------------
  *
- * Under AddressSanitizer a spare is poisoned while it waits, so that a read of
- * a freed large object is still reported as one. */
+ * A cell of `bytes` bytes for a large object of the heap `id`, zeroed (null: no
+ * memory): of a page of its medium class, or a run of pages of its own. The
+ * classes' cursors and free cells are `blocks`, their pages go to `pages`. */
+void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageHeader *> &pages, std::size_t bytes,
+                 std::uint64_t swept) noexcept
+{
+    if (bytes > medium_max) {
+        const std::size_t n = run_pages_for(bytes);
+        std::uint32_t committed = 0;
+        PageHeader *pg = take_run(n, page_header + bytes, id, &committed);
+        if (pg == nullptr)
+            return nullptr;
+        /* (the header's bytes are zero already, and so is the cell) */
+        init_page(pg, detail::PageKind::run, 0, n, swept);
+        pg->used = committed;  /* (a run: how far it is committed, for its release) */
+        /* the pages after the first hold no header: a pointer into them is no object's */
+        for (std::size_t i = 1; i < n; ++i)
+            side_entry((reinterpret_cast<std::uintptr_t>(pg) - detail::space_base.load(std::memory_order_relaxed)) / page_size + i)
+                .store(static_cast<std::uint16_t>(id | detail::cont_bit), std::memory_order_release);
+        return reinterpret_cast<char *>(pg) + page_header;
+    }
+    const std::size_t k = medium_class(bytes);
+    const std::size_t cell = medium_cell(k);
+    detail::BlockClass &c = blocks[k];
+    void *p;
+    if (c.free != nullptr) {
+        p = c.free;
+        c.free = *static_cast<void **>(p);
+    } else if (static_cast<std::size_t>(c.limit - c.cursor) >= cell) {
+        p = c.cursor;
+        c.cursor += cell;
+    } else {
+        PageHeader *pg = take_page(id);
+        if (pg == nullptr)
+            return nullptr;
+        init_page(pg, detail::PageKind::block, cell, 1, swept);
+        pages.push_back(pg);
+        p = reinterpret_cast<char *>(pg) + page_header;
+        c.cursor = static_cast<char *>(p) + cell;
+        c.limit = static_cast<char *>(p) + pg->cells * cell;
+    }
+    detail::page_of(p)->used += 1;
+    std::memset(p, 0, bytes);
+    return p;
+}
 
-#if defined(__SANITIZE_ADDRESS__)
-#define SNAKEHEAD_GC_ASAN 1
-#elif defined(__has_feature)
-#if __has_feature(address_sanitizer)
-#define SNAKEHEAD_GC_ASAN 1
-#endif
-#endif
+/* A large object's cell back: a run to the range, a medium cell to its class
+ * (*emptied counts the pages whose last taken cell this was). */
+void give_block(detail::BlockClass *blocks, void *p, std::size_t bytes, std::uint32_t *emptied = nullptr) noexcept
+{
+    PageHeader *pg = detail::page_of(p);
+    if (bytes > medium_max) {
+        release_pages(pg, pg->run_pages, true, pg->used);
+        return;
+    }
+    detail::BlockClass &c = blocks[medium_class(bytes)];
+    *static_cast<void **>(p) = c.free;
+    c.free = p;
+    pg->used -= 1;
+    if (pg->used == 0 && emptied != nullptr)
+        *emptied += 1;
+}
+
+/* The pages of medium cells with no cell taken go back to the range: their
+ * cells out of their classes' free lists, one pass over each list. (A page
+ * with bits stays: its owner record still names it.) */
+void release_empty_blocks(detail::BlockClass *blocks, std::vector<PageHeader *> &pages, std::uint32_t *emptied) noexcept
+{
+    if (*emptied == 0)
+        return;
+    *emptied = 0;
+    const auto empty = [](const PageHeader *pg) noexcept {
+        return pg->used == 0 && pg->bits.load(std::memory_order_acquire) == nullptr;
+    };
+    bool any = false;
+    for (const PageHeader *pg : pages)
+        any = any || empty(pg);
+    if (!any)
+        return;
+    for (std::size_t k = 0; k < medium_classes; ++k) {
+        detail::BlockClass &c = blocks[k];
+        void **link = &c.free;
+        while (*link != nullptr) {
+            void *cell = *link;
+            if (empty(detail::page_of(cell)))
+                *link = *static_cast<void **>(cell);
+            else
+                link = static_cast<void **>(cell);
+        }
+        if (c.limit != nullptr && empty(detail::page_of(c.limit - 1)))
+            c.cursor = c.limit = nullptr;
+    }
+    std::size_t kept = 0;
+    for (PageHeader *pg : pages) {
+        if (empty(pg))
+            release_pages(pg, 1, false);
+        else
+            pages[kept++] = pg;
+    }
+    pages.resize(kept);
+}
 
 #if defined(SNAKEHEAD_GC_ASAN)
 extern "C" void __asan_poison_memory_region(void const volatile *addr, std::size_t size);
@@ -288,6 +320,8 @@ void unpoison(void *p, std::size_t size) noexcept { __asan_unpoison_memory_regio
 void poison(void *, std::size_t) noexcept {}
 void unpoison(void *, std::size_t) noexcept {}
 #endif
+
+/* -- spare large objects ----------------------------------------------------------- */
 
 /* The least cap of the spares. */
 constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
@@ -324,20 +358,43 @@ void give_spare(Records &r, void *p, std::size_t bytes) noexcept
 
 }  // namespace
 
+}  // namespace snakehead::gc
+
+#include "shared.inc"
+
+namespace snakehead::gc {
+
+namespace {
+
+/* A heap's records, at its first use: with them its id in the side table and
+ * its owner record. */
+Records &make_records(Heap &h) noexcept
+{
+    h.records = new Records;
+    h.state.id = take_id();
+    open_owner(h);
+    return *h.records;
+}
+
+}  // namespace
+
 namespace detail {
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
 {
     Records &r = records(h);
+    if (h.state.id == 0) [[unlikely]]
+        return Status::out_of_memory;  /* (no id left: more heaps than the side table names) */
     if (bytes > small_max) {
         void *p = take_spare(r, bytes);
         if (p == nullptr)
-            p = std::calloc(1, bytes);  /* zeroed, as every cell */
+            p = take_block(h.state.id, r.blocks, r.block_pages, bytes, r.sweep_number);
         if (p == nullptr)
             return Status::out_of_memory;
-        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, false, r.sweep_number};
-        if (r.test_mode) [[unlikely]]
-            own(h, reinterpret_cast<std::uintptr_t>(p), bytes);
+        const Cell c = cell_of(p);
+        c.page->alloc[c.word()] |= c.bit();
+        owner(h.state.id).content.store(true, std::memory_order_relaxed);
+        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
         h.state.allocated_bytes += bytes;
         *out = p;
         return Status::ok;
@@ -345,17 +402,12 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
     /* The class's page is full and nothing is free: a new page. */
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
-    auto *pg = static_cast<PageHeader *>(aligned_page());
+    PageHeader *pg = take_page(h.state.id);
     if (pg == nullptr)
         return Status::out_of_memory;
-    std::memset(static_cast<void *>(pg), 0, page_header);
-    pg->cell = static_cast<std::uint32_t>(cell);
-    pg->cells = static_cast<std::uint32_t>((page_size - page_header) / cell);
-    pg->swept = r.sweep_number;  /* made after the mark: nothing in it to sweep */
+    init_page(pg, PageKind::small, cell, 1, r.sweep_number);
     r.pages.push_back(pg);
-    r.page_set.insert(reinterpret_cast<std::uintptr_t>(pg));
-    if (r.test_mode) [[unlikely]]
-        own(h, reinterpret_cast<std::uintptr_t>(pg), page_size);
+    owner(h.state.id).content.store(true, std::memory_order_relaxed);
     SizeClass &c = h.state.classes[k];
     char *p = reinterpret_cast<char *>(pg) + page_header;
     c.cursor = p + cell;
@@ -407,58 +459,41 @@ Status note_finalizable(Heap &h, Object *o) noexcept
 void Tracer::mark(const Object *o) noexcept
 {
     ++marks_;
-    if (o == nullptr)
-        return;
-    if (visit_ != nullptr) [[unlikely]] {
-        visit_(o, visit_data_);
+    if (mode_ != Mode::mark) [[unlikely]] {
+        other(o);
         return;
     }
-    Records &r = records(*heap_);
+    const std::uint16_t entry = detail::entry_of(o);
+    if (entry == detail::no_id)
+        return;  /* null, or memory outside every heap */
+    Heap &h = *heap_;
+    /* anything but a page of this heap with no promoted object in it: the
+     * shared space, a promoted object, another heap's (shared.inc) */
+    if (entry != h.state.id) [[unlikely]] {
+        if (!mark_elsewhere(h, o, entry))
+            return;
+    }
     const auto a = reinterpret_cast<std::uintptr_t>(o);
     const std::uintptr_t base = a & ~(page_size - 1);
-    if (r.page_set.contains(base)) {
-        auto *pg = reinterpret_cast<PageHeader *>(base);
-        if (a < base + page_header)
-            return;
-        const std::size_t i = (a - base - page_header) / pg->cell;
-        const std::uint64_t bit = std::uint64_t{1} << (i & 63);
-        if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
-            return;
-        pg->mark[i >> 6] |= bit;
-    } else {
-        auto it = r.larges.upper_bound(a);
-        if (it == r.larges.begin() || a >= std::prev(it)->first + std::prev(it)->second.size) {
-            /* not on this heap: on another one in test mode, a violation */
-            if (r.test_mode) [[unlikely]] {
-                const Heap *owner = owner_of(a);
-                if (owner != nullptr && owner != heap_)
-                    r.cross_heap = true;
-            }
-            return;
-        }
-        --it;
-        if (it->second.mark)
-            return;
-        it->second.mark = true;
-    }
-    /* one push for both (with two, clang 21 inlined one and called the other
-     * out of line: about 20 ns more a store in the barrier's slow path) */
-    r.grey.push_back(const_cast<Object *>(o));
+    auto *pg = reinterpret_cast<PageHeader *>(base);
+    if (a < base + page_header)
+        return;
+    const std::size_t i = (a - base - page_header) / pg->cell;
+    const std::uint64_t bit = std::uint64_t{1} << (i & 63);
+    if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
+        return;
+    pg->mark[i >> 6] |= bit;
+    /* one push for both small and large (with two, clang 21 inlined one and
+     * called the other out of line: about 20 ns more a store in the barrier's
+     * slow path) */
+    h.records->grey.push_back(const_cast<Object *>(o));
 }
 
 bool contains(Heap &h, const void *p) noexcept
 {
-    if (h.records == nullptr)
-        return false;
-    Records &r = *h.records;
-    const auto a = reinterpret_cast<std::uintptr_t>(p);
-    if (r.page_set.contains(a & ~(page_size - 1)))
-        return true;
-    auto it = r.larges.upper_bound(a);
-    if (it == r.larges.begin())
-        return false;
-    --it;
-    return a < it->first + it->second.size;
+    /* the side table names the heap of every page, the pages of a run included */
+    const std::uint16_t id = detail::entry_of(p) & id_mask;
+    return id >= detail::first_heap_id && id == h.state.id;
 }
 
 namespace {
@@ -468,8 +503,16 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 {
     char *cells = reinterpret_cast<char *>(pg) + page_header;
     detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+    /* a promoted object is the shared cycle's to free, not this sweep's */
+    Bits *bits = bits_of(pg);
     for (std::size_t w = 0; w < bitmap_words; w++) {
         std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
+        if (bits != nullptr) [[unlikely]] {
+            if (!ENGINE_MUT(5))
+                dead &= ~bits->shared[w].load(std::memory_order_acquire);
+            if (dead != 0)
+                bits->local[w].fetch_and(~dead, std::memory_order_acq_rel);
+        }
         while (dead != 0) {
             const int b = std::countr_zero(dead);
             const std::uint64_t bit = std::uint64_t{1} << b;
@@ -509,6 +552,13 @@ void start_sweep(Heap &h, Records &r) noexcept
     r.spares.clear();
     r.stale_bytes += r.reusable_bytes;
     r.reusable_bytes = 0;
+    /* The acknowledgement gate's epoch, taken now, at the mark's end: the sweep
+     * waits for every mutator running now to pass a safe point. (Taken at the
+     * mark's start, it let through a mutator that began after the start and
+     * was in the middle of a load check of an object this mark did not reach.) */
+    r.mark_epoch =
+        g_mutators.load(std::memory_order_seq_cst) != 0 ? g_epoch.fetch_add(1, std::memory_order_seq_cst) + 1 : 0;
+    r.sweep_gated = r.mark_epoch != 0 && !ENGINE_MUT(31);
     h.state.sweeping = r.sweep_end > 0 || r.larges_left || !r.stale.empty();
     if (!h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
@@ -526,7 +576,7 @@ std::int64_t free_stale(Records &r, std::int64_t budget) noexcept
         r.stale.pop_back();
         r.stale_bytes -= size;
         unpoison(p, size);
-        std::free(p);
+        give_block(r.blocks, p, size, &r.empty_blocks);
     }
     return n;
 }
@@ -548,15 +598,20 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
                 continue;
             }
             l.swept = r.sweep_number;
-            if (l.mark) {
-                l.mark = false;
+            const Cell c = cell_of(reinterpret_cast<void *>(it->first));
+            Bits *bits = bits_of(c.page);
+            /* kept: marked, or promoted (the shared cycle's to free) */
+            if ((c.page->mark[c.word()] & c.bit()) != 0 ||
+                (bits != nullptr && test_bit(bits->shared, c) && !ENGINE_MUT(5))) {
+                c.page->mark[c.word()] &= ~c.bit();
                 r.sweep_objects += 1;
                 r.sweep_bytes += l.size;
                 ++it;
                 continue;
             }
-            if (r.test_mode)
-                disown(it->first);
+            c.page->alloc[c.word()] &= ~c.bit();
+            if (bits != nullptr)
+                bits->local[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
             give_spare(r, reinterpret_cast<void *>(it->first), l.size);
             *freed += 1;
             it = r.larges.erase(it);
@@ -597,8 +652,10 @@ void end_sweep(Heap &h, Records &r) noexcept
             if (blocks.empty())
                 it = r.spares.erase(it);
         }
-        if (r.stale.empty())
+        if (r.stale.empty()) {
             h.state.sweeping = false;
+            release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
+        }
     }
 }
 
@@ -606,6 +663,8 @@ void end_sweep(Heap &h, Records &r) noexcept
  * large objects (each taking one of the budget). */
 void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
 {
+    if (!sweep_open(h, r))
+        return;
     const std::int64_t released = free_stale(r, budget);
     if (budget > 0)
         budget -= released;
@@ -625,12 +684,13 @@ void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
     }
 }
 
-void mark_roots(Records &r, Tracer &t) noexcept
+void mark_roots(Heap &h, Records &r, Tracer &t, bool at_end = false) noexcept
 {
     for (Root *n = r.root_list.next; n != &r.root_list; n = n->next)
         n->trace_root(n, t);
     for (auto &[fn, data] : r.root_tracers)
         fn(t, data);
+    mark_promotion_roots(h, r, t, at_end);
 }
 
 /* Whether grey objects are left: on the stack, or one partway traced. */
@@ -689,20 +749,16 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
     return n;
 }
 
-bool is_marked(Records &r, const Object *o) noexcept
+/* Whether the mark reached o, an object of the heap (one recorded for a rescan
+ * or a finalizer), or o is promoted (then its end is the shared cycle's to
+ * find). */
+bool is_marked(Records &, const Object *o) noexcept
 {
-    const auto a = reinterpret_cast<std::uintptr_t>(o);
-    const std::uintptr_t base = a & ~(page_size - 1);
-    if (r.page_set.contains(base)) {
-        auto *pg = reinterpret_cast<PageHeader *>(base);
-        const std::size_t i = (a - base - page_header) / pg->cell;
-        return (pg->mark[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0;
-    }
-    auto it = r.larges.upper_bound(a);
-    if (it == r.larges.begin())
-        return true;  /* not on the heap */
-    --it;
-    return it->second.mark;
+    const Cell c = cell_of(o);
+    if ((c.page->mark[c.word()] & c.bit()) != 0)
+        return true;
+    const Bits *bits = bits_of(c.page);
+    return bits != nullptr && test_bit(bits->shared, c);
 }
 
 void start_mark(Heap &h, Records &r) noexcept
@@ -710,43 +766,42 @@ void start_mark(Heap &h, Records &r) noexcept
     r.grey.clear();
     h.state.partial = nullptr;
     r.cross_heap = false;
+    /* the promoted objects the last shared cycle found unreached are plain
+     * objects of the heap again, for this mark to judge */
+    take_back_unreached(h);
+    /* which shared cycle this mark answers, if one is marking */
+    r.mark_cycle = detail::shared_marking.load(std::memory_order_acquire) ? g_cycle.load(std::memory_order_acquire) : 0;
     h.state.marking = true;
     Tracer t(h);
-    mark_roots(r, t);
+    mark_roots(h, r, t);
 }
 
 /* Test mode: every object a stop-the-world mark reaches must be marked already.
  * False when one is not. */
 bool verify_mark(Heap &h, Records &r) noexcept
 {
+    /* the pages of small cells, then the first pages of the large objects (their marks are cells' too) */
+    std::vector<PageHeader *> pages = r.pages;
+    pages.insert(pages.end(), r.block_pages.begin(), r.block_pages.end());
+    for (auto &[a, l] : r.larges)
+        if (l.size > medium_max)
+            pages.push_back(detail::page_of(reinterpret_cast<void *>(a)));
     std::vector<std::uint64_t> saved;
-    for (PageHeader *pg : r.pages)
+    for (PageHeader *pg : pages)
         saved.insert(saved.end(), pg->mark, pg->mark + bitmap_words);
-    std::vector<bool> saved_large;
-    for (auto &[a, l] : r.larges)
-        saved_large.push_back(l.mark);
-    for (PageHeader *pg : r.pages)
+    for (PageHeader *pg : pages)
         std::memset(pg->mark, 0, sizeof pg->mark);
-    for (auto &[a, l] : r.larges)
-        l.mark = false;
     Tracer t(h);
-    mark_roots(r, t);  /* from the roots only: what the incremental mark kept beyond is floating garbage */
+    mark_roots(h, r, t);  /* from the roots only: what the incremental mark kept beyond is floating garbage */
     drain(h, r, t, -1);
     std::size_t k = 0;
     bool missed = false;
-    for (PageHeader *pg : r.pages)
+    for (PageHeader *pg : pages)
         for (std::size_t w = 0; w < bitmap_words; w++, k++) {
             if ((pg->mark[w] & ~saved[k]) != 0)
                 missed = true;
             pg->mark[w] |= saved[k];
         }
-    std::size_t j = 0;
-    for (auto &[a, l] : r.larges) {
-        if (l.mark && !saved_large[j])
-            missed = true;
-        l.mark = l.mark || saved_large[j];
-        j++;
-    }
     return !missed;
 }
 
@@ -757,8 +812,9 @@ Status end_mark(Heap &h, Records &r) noexcept
     detail::State &s = h.state;
     Tracer t(h);
     drain(h, r, t, -1);
-    /* What changed without a barrier: the roots, and the objects rescanned. */
-    mark_roots(r, t);
+    /* What changed without a barrier: the roots (with them the promotion queue
+     * and the inbound set), and the objects rescanned. */
+    mark_roots(h, r, t, true);
     for (Object *o : r.rescans)
         if (is_marked(r, o))
             trace_whole(o, t);
@@ -789,6 +845,10 @@ Status end_mark(Heap &h, Records &r) noexcept
     r.totals.collections += 1;
     r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
     r.allocated_at_cycle = s.allocated_bytes;
+    /* a mark begun after the shared cycle's start has shaded every shared
+     * object this heap reaches: the cycle no longer waits for this heap */
+    if (r.mark_cycle != 0 && h.state.id != 0)
+        owner(h.state.id).acked_cycle.store(r.mark_cycle, std::memory_order_release);
     if (cross_heap)
         return Status::cross_heap;
     return verified ? Status::ok : Status::mark_missed;
@@ -809,10 +869,11 @@ std::uint64_t live_floor(const Records &r) noexcept
     return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
 }
 
-/* A mark is due once as much was allocated as is live (at least 1 MiB). */
+/* A mark is due once as much was allocated as is live (at least 1 MiB), or
+ * while the shared cycle under way waits for one of this heap. */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r);
+    return r.test_mode || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept
@@ -908,29 +969,61 @@ Heap::~Heap() noexcept
         n->next = n->prev = n;
         n = next;
     }
-    if (r.test_mode)
-        own_all(*this, r, false);
     {
-        /* the finalizers of what is left, as in a collection (on this heap) */
         Scope here(*this);
+        if (state.id != 0) {
+            /* the promoted objects not walked yet are walked now: what they
+             * refer to is promoted before the rest of the region goes; and the
+             * ones the last shared cycle found unreached go with the region */
+            if (!ENGINE_MUT(14))
+                walk_all(*this, r);
+            take_back_unreached(*this);
+        }
+        /* the finalizers of what is left, as in a collection (on this heap); a
+         * promoted object lives on, and its finalizer is the shared cycle's to run */
+        std::vector<Object *> promoted_ones;
         state.in_finalizer = true;
-        for (Object *o : r.finalizables)
-            o->type->finalize(o);
+        for (Object *o : r.finalizables) {
+            if (state.id != 0 && promoted(o))
+                promoted_ones.push_back(o);
+            else
+                o->type->finalize(o);
+        }
         state.in_finalizer = false;
+        if (!promoted_ones.empty()) {
+            Shared &s = shared();
+            std::lock_guard<std::mutex> g(s.lock);
+            s.finalizables.insert(s.finalizables.end(), promoted_ones.begin(), promoted_ones.end());
+        }
     }
-    for (PageHeader *pg : r.pages)
-        free_page(pg);
-    for (auto &[a, l] : r.larges)
-        std::free(reinterpret_cast<void *>(a));
+    /* the spares back first: no object's */
     for (auto &[size, blocks] : r.spares)
         for (void *p : blocks) {
             unpoison(p, size);
-            std::free(p);
+            if (size > medium_max)
+                give_block(r.blocks, p, size);
         }
     for (auto &[p, size] : r.stale) {
         unpoison(p, size);
-        std::free(p);
+        if (size > medium_max)
+            give_block(r.blocks, p, size);
     }
+    for (PageHeader *pg : r.block_pages)
+        unpoison(pg, page_size);
+    /* if anything of the region is still referred to by shared objects, its
+     * pages stay until the shared cycle has dealt with them (shared.inc) */
+    if (state.id != 0 && !close_owner(*this, r)) {
+        /* its memory back: the pages of cells, and the runs of large objects */
+        for (PageHeader *pg : r.pages)
+            release_pages(pg, 1, false);
+        for (auto &[a, l] : r.larges)
+            if (l.size > medium_max)
+                give_block(r.blocks, reinterpret_cast<void *>(a), l.size);
+        for (PageHeader *pg : r.block_pages)
+            release_pages(pg, 1, false);
+        release_id(state.id);
+    }
+    state.id = 0;
     delete records;
     records = nullptr;
 }
@@ -945,6 +1038,8 @@ Status link_root(Root *r) noexcept
     r->prev = &head;
     head.next->prev = r;
     head.next = r;
+    if (h.state.id != 0)
+        owner(h.state.id).content.store(true, std::memory_order_relaxed);
     return Status::ok;
 }
 
@@ -957,7 +1052,10 @@ void unlink_root(Root *r) noexcept
 
 Status add_root_tracer(RootTracerFn fn, void *data) noexcept
 {
-    records(*detail::current).root_tracers.push_back({fn, data});
+    Heap &h = *detail::current;
+    records(h).root_tracers.push_back({fn, data});
+    if (h.state.id != 0)
+        owner(h.state.id).content.store(true, std::memory_order_relaxed);
     return Status::ok;
 }
 
@@ -980,6 +1078,9 @@ Status collect_step() noexcept
     Records &r = records(h);
     const std::uint64_t since_step = s.allocated_bytes - r.allocated_at_step;
     r.allocated_at_step = s.allocated_bytes;
+    /* a part of the promotion walk, if any waits */
+    if (walk_pending(h, r)) [[unlikely]]
+        walk_some(h, r, r.test_mode ? 1 : 256, 1024);
     if (s.sweeping) {
         /* A few pages: about one per 4 KiB allocated since the last step, at least 16. */
         sweep_some(h, r, r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 4096 > 16 ? since_step / 4096 : 16));
@@ -1005,7 +1106,11 @@ Status collect() noexcept
     if (h.state.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
+    if (h.state.id != 0)
+        walk_all(h, r);
     sweep_some(h, r, -1);  /* a sweep under way first */
+    if (h.state.sweeping)
+        return Status::ok;  /* (it waits for other mutators' acknowledgement: nothing more now) */
     if (!h.state.marking)
         start_mark(h, r);
     const Status st = finish_mark(h, r);
@@ -1017,8 +1122,6 @@ void set_test_mode(bool on) noexcept
 {
     Heap &h = *detail::current;
     Records &r = records(h);
-    if (r.test_mode != on)
-        own_all(h, r, on);
     r.test_mode = on;
 }
 
@@ -1099,7 +1202,13 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     while (now < deadline_ns) {
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
-        if (s.sweeping) {
+        if (walk_pending(h, r)) [[unlikely]] {
+            /* a slice of the promotion walk */
+            done = walk_some(h, r, r.settings.slice_objects, r.settings.slice_marks);
+            rep.objects_walked += done;
+        } else if (s.sweeping) {
+            if (!sweep_open(h, r))
+                break;  /* (waits for other mutators' acknowledgement) */
             /* a few stale spares back to the system (each free may wait on the
              * system allocator: their own small budget), then a slice of large
              * objects while any are left, else of pages */
@@ -1163,7 +1272,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
         now = after;
     }
     rep.used_ns = now - start;
-    rep.idle = !s.sweeping && !s.marking && !mark_due(h, r);
+    rep.idle = !s.sweeping && !s.marking && !mark_due(h, r) && !walk_pending(h, r);
     /* (a deadline already past is a box of 0, not an overrun) */
     rep.overrun = rep.used_ns > saturating_add(rep.box_ns > 0 ? rep.box_ns : 0, r.settings.overrun_margin_ns);
     if (rep.overrun)
@@ -1181,7 +1290,10 @@ bool over_heap_limit() noexcept
     /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
     const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
-    return heap > r.settings.heap_limit * live;
+    if (heap > r.settings.heap_limit * live)
+        return true;
+    /* the shared heap over its limit L_s, while its cycle waits for this heap's mark (N5) */
+    return owes_mark(h) && pressure_of_shared() > 1.0;
 }
 
 double heap_pressure() noexcept
@@ -1191,7 +1303,12 @@ double heap_pressure() noexcept
     const double live = static_cast<double>(live_floor(r));
     const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
-    return heap / (r.settings.heap_limit * live);
+    const double own = heap / (r.settings.heap_limit * live);
+    if (owes_mark(h)) {
+        const double of_shared = pressure_of_shared();
+        return own > of_shared ? own : of_shared;
+    }
+    return own;
 }
 
 std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum minimum) noexcept

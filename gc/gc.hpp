@@ -4,11 +4,11 @@
  * Snakehead compiles. Moved here from snakehead's runtime, which now uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
- *   of one cell size each, in steps of `alignment` bytes; larger ones from
- *   calloc, recorded apart. A page is aligned to its size and starts with
- *   bitmaps: which cells hold an object, which the last mark reached, and which
- *   hold an object whose header follows a vtable pointer. Cells are handed out
- *   zeroed.
+ *   of one cell size each, in steps of `alignment` bytes; larger ones (large
+ *   objects, recorded apart) from pages of a medium size class or from runs of
+ *   pages. A page is aligned to its size and starts with bitmaps: which cells
+ *   hold an object, which the last mark reached, and which hold an object whose
+ *   header follows a vtable pointer. Cells are handed out zeroed.
  * - **The collector.** Incremental, non-moving, tri-colour mark-and-sweep. It
  *   runs only at an idle point: when no frame that may hold a reference in no
  *   root is under way (unrooted_frames() == 0), so the C++ stack is never
@@ -32,11 +32,24 @@
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
  *   (one per region, each used by one thread at a time) share nothing: an
- *   object of one heap must not refer to an object of another, which test mode
- *   checks (Status::cross_heap).
+ *   object of one heap must not refer to an unshared object of another, which
+ *   test mode checks (Status::cross_heap).
+ * - **One reserved range and its side table (XD-R1').** Every page of every
+ *   heap, the large objects and the shared space come from one reserved range of
+ *   address space, and a dense table holds two bytes per 64 KiB page of it: the
+ *   id of the heap the page belongs to (0: no heap's; 1: the shared space), and
+ *   a bit set while the page may hold promoted objects. So "whose is this
+ *   object?" is one load from the table, with no search (detail::entry_of()).
+ *   Large objects are cells too: up to medium_max bytes in pages of one cell
+ *   size (medium classes), larger ones in runs of pages of their own.
+ * - **The shared heap, the store entry and promotion (HG5, HG6, HG11).**
+ *   In shared.hpp.
  *
- * Plain C++20 and the standard library only, so that Snakehead's standalone
- * build can take this directory alone. As the engine core: no exceptions, no
+ * Plain C++20 and the standard library, so that Snakehead's standalone build
+ * can take this directory alone; gc.cpp also reserves, commits and gives back
+ * address space, with the system's calls where there are any (VirtualAlloc,
+ * mmap), and otherwise (32-bit targets, wasm) takes its pages from the
+ * standard allocator. As the engine core: no exceptions, no
  * RTTI, every function noexcept, and a failure is a returned Status (the caller
  * turns it into its own error: snakehead's runtime faults). A heap is used by one
  * thread at a time, and its collector runs on that thread.
@@ -44,6 +57,7 @@
 #ifndef ENGINE_GC_GC_HPP
 #define ENGINE_GC_GC_HPP
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -114,11 +128,22 @@ struct Type {
      * moves its elements without the write barrier (shifting them down over an
      * erased one, sorting, reversing) calls before_move() first. */
     TraceRangeFn trace_range = nullptr;
+    /* Its objects are bound to their region (a node, a task, a generator: 
+     * N3): never promoted. One referred to from a shared object stays its
+     * region's (shared.hpp: the inbound set), and another region's load of it
+     * is refused. A type that rescans is region-bound too. */
+    bool region_bound = false;
 };
 
 /* The heap's layout. */
 inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
-inline constexpr std::size_t small_max = 256;  /* larger objects come from calloc */
+inline constexpr std::size_t small_max = 256;  /* larger objects are recorded apart (large objects) */
+/* A large object up to this size is a cell of a page of its size class: eight
+ * classes per doubling up to 4 KiB, then the sizes that split a page's cells
+ * into 15 down to 4 with nothing left over. A larger one has a run of pages of
+ * its own. */
+inline constexpr std::size_t medium_max = 15984;
+inline constexpr std::size_t medium_classes = 44;
 inline constexpr std::size_t size_classes = small_max / alignment;
 inline constexpr std::size_t page_size = 64 * 1024;
 inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
@@ -136,10 +161,90 @@ struct Stats {
 
 namespace detail {
 
+/* The reserved range (gc.cpp): where it starts (0 until it is reserved), and
+ * the side table, an entry per 64 KiB page of it: the id of the page's heap in
+ * the low bits (no_id: no heap's; shared_id: the shared space; tomb_id: the
+ * tombstones of ended regions, never mapped), and mixed_bit while the page may
+ * hold promoted objects (the page filter XD-R1'). */
+#if UINTPTR_MAX > 0xffffffffu
+inline constexpr std::size_t space_pages = std::size_t{1} << 22;  /* 256 GiB of address space */
+#else
+inline constexpr std::size_t space_pages = std::size_t{1} << 16;  /* the whole address space */
+#endif
+inline constexpr std::uint16_t id_mask = 0x3fff;
+inline constexpr std::uint16_t cont_bit = 0x4000;  /* a page of a run after its first: no object starts in it */
+inline constexpr std::uint16_t mixed_bit = 0x8000;
+inline constexpr std::uint16_t no_id = 0;
+inline constexpr std::uint16_t shared_id = 1;
+inline constexpr std::uint16_t tomb_id = 2;
+inline constexpr std::uint16_t first_heap_id = 3;
+extern std::atomic<std::uintptr_t> space_base;
+/* The table's storage: plain words of static storage, so that it is zero with
+ * no constructor run and no page of it touched before use (8 MiB of address
+ * space on a 64-bit target), read and written as atomics (side_entry();
+ * gc.cpp asserts that an atomic 16-bit word is laid out as a plain one). */
+struct SideTable {
+    std::uint16_t words[space_pages];
+};
+extern SideTable side_table;
+
+
+#if defined(__cpp_lib_atomic_ref)
+using SideEntry = std::atomic_ref<std::uint16_t>;
+SNAKEHEAD_GC_INLINE SideEntry side_entry(std::size_t page) noexcept
+{
+    return SideEntry(side_table.words[page]);
+}
+#else
+/* (a standard library without std::atomic_ref: the word read as the atomic it is laid out as) */
+using SideEntry = std::atomic<std::uint16_t> &;
+SNAKEHEAD_GC_INLINE SideEntry side_entry(std::size_t page) noexcept
+{
+    return reinterpret_cast<std::atomic<std::uint16_t> *>(side_table.words)[page];
+}
+#endif
+
+/* The side table's entry for the page p points into (0 outside the range, and for null). */
+SNAKEHEAD_GC_INLINE std::uint16_t entry_of(const void *p) noexcept
+{
+    const std::uintptr_t i = (reinterpret_cast<std::uintptr_t>(p) - space_base.load(std::memory_order_relaxed)) >> 16;
+    if (i >= space_pages)
+        return 0;
+    return side_entry(i).load(std::memory_order_relaxed);
+}
+
+/* The same, in the one order of the sequentially consistent operations: what a
+ * store reads again after its write, against a promotion by another thread
+ * (shared.hpp). */
+SNAKEHEAD_GC_INLINE std::uint16_t entry_of_ordered(const void *p) noexcept
+{
+    const std::uintptr_t i = (reinterpret_cast<std::uintptr_t>(p) - space_base.load(std::memory_order_relaxed)) >> 16;
+    if (i >= space_pages)
+        return 0;
+    return side_entry(i).load(std::memory_order_seq_cst);
+}
+
+/* A page's bits for promotion and the shared cycle (shared.hpp), made when the
+ * page first needs them. */
+struct Bits;
+
+enum class PageKind : std::uint8_t {
+    small,  /* cells of a small size class */
+    block,  /* cells of a medium class: large objects up to medium_max bytes */
+    run,    /* one large object, over run_pages pages */
+};
+
 struct PageHeader {
     std::uint32_t cell;   /* bytes per cell */
     std::uint32_t cells;  /* cells in the page */
     std::uint64_t swept;  /* the sweep that last passed it (one not swept yet keeps its marks) */
+    std::atomic<Bits *> bits;  /* null: no object of it was promoted, made local or reached by the shared cycle */
+    std::uint32_t run_pages;   /* pages of the run (1 for the others) */
+    PageKind kind;
+    std::uint8_t held;         /* a shared page a heap is allocating from */
+    std::uint8_t listed;       /* a shared page among those with free cells */
+    std::uint8_t handed;       /* a page an ended region handed to the shared heap */
+    std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares) */
     std::uint64_t alloc[bitmap_words];
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
@@ -160,8 +265,12 @@ struct State {
     std::uint64_t allocated_bytes = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
+    /* The heap's id in the side table (0 until its first use). */
+    std::uint16_t id = 0;
     /* The object a time box is partway through tracing (Type::trace_range; null: none). */
     const Object *partial = nullptr;
+    /* The promoted object the walk is partway through (shared.hpp; null: none). */
+    const Object *walk_partial = nullptr;
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
@@ -212,6 +321,7 @@ Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
 void finish_partial(Heap &h) noexcept;
+void settle(const Object *o) noexcept;
 
 inline PageHeader *page_of(const void *p) noexcept
 {
@@ -248,29 +358,49 @@ struct Object {
 };
 
 /* Marks objects reached in one heap (the current one by default): kept, and
- * traced in turn. Pointers to memory outside the heap and null are ignored; in
- * test mode, one into another heap in test mode is a violation (cross_heap). */
+ * traced in turn. Pointers to memory outside the heap and null are ignored; a
+ * shared object (shared.hpp) is shaded for the shared cycle instead; in test
+ * mode, an unshared object of another heap is a violation (cross_heap).
+ *
+ * A type's trace function is also what walks a promoted object and what the
+ * shared cycle traces with (the tracer is then in another mode, and mark() does
+ * that mode's work), so it must do nothing but call mark() or slot() for each
+ * reference. */
 class Tracer {
 public:
-    /* What a visiting tracer hands each object to (below). */
+    /* What mark() does: marks for a heap's collector; settles the references
+     * of a promoted object (the walk); traces for the shared cycle; collects
+     * the references (test mode's check of a stored graph); shades the shared
+     * objects referred to (before_move() during a shared cycle); or hands each
+     * object to a function (a visiting tracer, below). */
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit };
+    /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
     Tracer() noexcept : heap_(detail::current) {}
     explicit Tracer(Heap &heap) noexcept : heap_(&heap) {}
+    Tracer(Heap &heap, Mode mode, void *context) noexcept : heap_(&heap), mode_(mode), context_(context) {}
     /* A tracer that marks nothing: each object (not null) a trace function marks
      * with it goes to visit(o, data) instead, whatever heap it is in. What an
      * object refers to, for a binding that checks or moves it between heaps
      * (the snakehead host's hand-over of a node to another region). */
-    Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), visit_(visit), visit_data_(data) {}
+    Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
     void mark(const Object *o) noexcept;
-    /* The calls of mark() so far: the work a time box counts. */
+    /* mark(*slot), for a reference field other threads may store into (it is
+     * read as an atomic), and one the shared cycle may overwrite with a
+     * tombstone when it refers into an ended region (shared.hpp). */
+    void slot(Object **slot) noexcept;
+    /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 
 private:
+    void other(const Object *o) noexcept;
+
     Heap *heap_;
     std::uint64_t marks_ = 0;
+    Mode mode_ = Mode::mark;
+    void *context_ = nullptr;
     VisitFn visit_ = nullptr;
-    void *visit_data_ = nullptr;
 };
 
 /* Whether p points into memory of heap h: one of its pages or large objects. Read
@@ -399,6 +529,13 @@ inline void before_move(const Object *o) noexcept
     Heap &heap = *detail::current;
     if (heap.state.partial == o) [[unlikely]]
         detail::finish_partial(heap);
+    /* not in a page of this heap with no promoted object: if it is promoted and
+     * not walked yet, what it refers to is settled first; and if it is shared
+     * while a shared cycle marks, every shared object it refers to is shaded
+     * (the moves that follow overwrite references without the store entry:
+     * W1's deletion half for all of them at once; shared.hpp) */
+    if (detail::entry_of(o) != heap.state.id) [[unlikely]]
+        detail::settle(o);
 }
 
 /* -- roots and the idle point ----------------------------------------------- */
@@ -448,9 +585,8 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* Test mode, of the current heap: each step marks one object and sweeps one
  * page, and each mark is checked against a stop-the-world mark of the same
  * heap before the sweep (collect_step() and collect() then report mark_missed).
- * A mark reaching an object of another heap in test mode is reported as
- * cross_heap when it ends (the heaps in test mode record their memory in a
- * table shared by the process, so that the mark can tell). */
+ * A mark reaching an unshared object of another heap is reported as cross_heap
+ * when it ends (the side table tells whose an object is). */
 void set_test_mode(bool on) noexcept;
 
 /* Whether a lazy sweep is under way. */
@@ -485,15 +621,18 @@ inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.
  * An uncut step started inside the box may end past the deadline.
  *
  * A large object the sweep frees is kept as a spare of its size: the next large
- * allocation of that size takes it (zeroed) instead of calloc, so a load that
- * makes and drops buffers of the same sizes frame after frame does not go to
- * the system allocator each time (on Windows its lock and its decommits, shared
- * by every heap's thread, made single frees take milliseconds). The spares are
+ * allocation of that size takes it (zeroed) instead of a new cell or run, so a
+ * load that makes and drops buffers of the same sizes frame after frame does
+ * not go to the system each time (a run is committed when taken and given back
+ * when released; when large objects still came from the system allocator, its
+ * lock and its decommits, shared by every heap's thread, made single frees take
+ * milliseconds on Windows). The spares are
  * capped at what was live after the last collection or what the cycle that
  * just ended allocated, whichever is more (at least 1 MiB); a freed
  * object past the cap, and a spare still untaken at the next sweep's start, go
- * back to the system slice_frees per slice (each such free may wait on the
- * system allocator, so they have their own small budget). At the sweep's end the
+ * back slice_frees per slice (a medium cell to its size class, a run to the
+ * system: each such free may wait on the system, so they have their own small
+ * budget). At the sweep's end the
  * spares are trimmed to what is live then (at least 1 MiB), so a mass death (a
  * level unloaded) does not leave them at the old live size. The spares and those
  * on their way back are counted in Stats::spare_bytes and toward the heap
@@ -566,6 +705,7 @@ struct BoxReport {
     std::uint64_t spares_released = 0;  /* freed large objects given back to the system */
     std::uint32_t most_released_in_slice = 0; /* the most of spares_released in one slice */
     std::uint32_t pieces = 0;           /* slices that ended partway through an object's trace */
+    std::uint64_t objects_walked = 0;   /* promoted objects the walk finished (shared.hpp) */
 };
 
 /* The collector's work until the clock reaches deadline_ns: the sweep under way,
