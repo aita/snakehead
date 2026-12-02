@@ -70,24 +70,81 @@ and stmt_level ~init (s : stmt) =
   | Break | Continue | Pass | SuperInit -> Pure
   | BaseInit (m, xs, _) -> List.fold_left (fun acc x -> max_level acc (e x)) (callee_level (Method m)) xs
 
+(* The keys of func_levels a body's level reads (callee_level's lookups; a superset does no
+   harm: it only evaluates a body again). *)
+let reads_of (body : stmt list) =
+  let acc = ref [] in
+  let meth (m : meth) =
+    acc := key_meth m :: !acc;
+    (* a default __format__ is its class's __str__ *)
+    if is_default_text m then Option.iter (fun (s : meth) -> acc := key_meth s :: !acc) (str_method m.mcls) in
+  let callee = function
+    | Func f | Generic (f, _) -> acc := key_func f :: !acc
+    | Method m | GenericMethod (m, _) -> meth m
+    | Ctor (c, _) -> (
+      match ctor_meth c with
+      | Some m when m.mname = "__post_init__" -> acc := key_post_init m :: !acc
+      | Some m -> meth m
+      | None -> ())
+    | Builtin _ -> () in
+  let rec e (x : expr) =
+    (match x.e with
+     | Call (c, _, _) -> callee c
+     | Operator (_, _, m, _, _) -> meth m
+     | _ -> ());
+    List.iter e (children x) in
+  let rec st (s : stmt) =
+    (match s.s with BaseInit (m, _, _) -> meth m | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s) in
+  List.iter st body;
+  !acc
+
 (* The levels of the program's module functions and methods (closures are Heap: a call of a
-   function value). *)
+   function value): the least fixed point from Pure (a generator: Heap), each level raised to
+   its body's. The bodies are evaluated in the callees-first order of their strongly
+   connected components (Callgraph.sccs), and again only when a level they read rose
+   (Callgraph.Worklist): one pass where there is no recursion, linear in the program. The
+   levels only rise, and a body's level only rises with its callees', so the order finds the
+   same fixed point as rounds over every body did. *)
 let compute (p : program) =
   let funcs = List.concat_map (fun m -> List.filter_map (function IFunc f -> Some f | _ -> None) m.items) p.modules in
   let meths = program_meths p in
   Hashtbl.reset func_levels;
-  (* start optimistic, raise to a fixed point *)
-  List.iter (fun f -> Hashtbl.replace func_levels (key_func f) (if f.generator <> None then Heap else Pure)) funcs;
-  List.iter (fun me -> Hashtbl.replace func_levels (key_meth me) Pure) meths;
-  List.iter (fun me -> if me.mname = "__post_init__" then Hashtbl.replace func_levels (key_post_init me) Pure) meths;
+  (* the keys, each with the bodies that raise it (a generator: none, it stays Heap) and its
+     start *)
+  let ids = Hashtbl.create 64 and keys = ref [] and count = ref 0 in
+  let add k start body =
+    match Hashtbl.find_opt ids k with
+    | Some (_, bodies) -> Option.iter (fun b -> bodies := b :: !bodies) body
+    | None ->
+      Hashtbl.replace ids k (!count, ref (Option.to_list body));
+      Hashtbl.replace func_levels k start;
+      keys := k :: !keys;
+      incr count in
+  List.iter (fun (f : func) ->
+      if f.generator <> None then add (key_func f) Heap None else add (key_func f) Pure (Some (false, f.body))) funcs;
+  List.iter (fun (me : meth) -> add (key_meth me) Pure (Some (me.mname = "__init__", me.mbody))) meths;
+  List.iter (fun (me : meth) -> if me.mname = "__post_init__" then add (key_post_init me) Pure (Some (true, me.mbody))) meths;
+  let keys = Array.of_list (List.rev !keys) in
+  let n = Array.length keys in
+  let bodies = Array.map (fun k -> List.rev !(snd (Hashtbl.find ids k))) keys in
+  let succ = Array.map (fun bs ->
+      Array.of_list (List.sort_uniq compare (List.concat_map (fun (_, b) ->
+          List.filter_map (fun k -> Option.map fst (Hashtbl.find_opt ids k)) (reads_of b)) bs))) bodies in
+  (* positions in callees-first order, and each position's readers *)
+  let order = Array.of_list (List.concat (Callgraph.sccs_of succ)) in
+  let pos = Array.make n 0 in
+  Array.iteri (fun p i -> pos.(i) <- p) order;
+  let readers = Array.make n [] in
+  Array.iteri (fun i ss -> Array.iter (fun j -> readers.(pos.(j)) <- pos.(i) :: readers.(pos.(j))) ss) succ;
   let rank = function Pure -> 0 | Ordered -> 1 | Heap -> 2 in
-  let changed = ref true in
-  while !changed do
-    changed := false;
-    let update k l =
-      if rank l > rank (Hashtbl.find func_levels k) then (Hashtbl.replace func_levels k l; changed := true)
-    in
-    List.iter (fun (f : func) -> if f.generator = None then update (key_func f) (body_level ~init:false f.body)) funcs;
-    List.iter (fun (me : meth) -> update (key_meth me) (body_level ~init:(me.mname = "__init__") me.mbody)) meths;
-    List.iter (fun (me : meth) -> if me.mname = "__post_init__" then update (key_post_init me) (body_level ~init:true me.mbody)) meths
-  done
+  let w = Callgraph.Worklist.create n in
+  Callgraph.Worklist.run w ~round:ignore ~eval:(fun p ->
+      let i = order.(p) in
+      let k = keys.(i) in
+      let l = List.fold_left (fun acc (init, b) -> max_level acc (body_level ~init b)) Pure bodies.(i) in
+      if rank l > rank (Hashtbl.find func_levels k) then begin
+        Hashtbl.replace func_levels k l;
+        List.iter (Callgraph.Worklist.dirty w) readers.(p)
+      end)
