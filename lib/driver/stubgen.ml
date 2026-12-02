@@ -535,6 +535,12 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               | Ok r -> Hashtbl.replace uses "Generator" (); [ Printf.sprintf "    def __await__(self) -> Generator[None, None, %s]: ...\n" r ]
               | Error e -> skipped := Printf.sprintf "%s::__await__ (%s)" c.qname e :: !skipped; []) in
         let own = List.filter (fun m -> not (awaitable && List.mem m.m_name [ "ready"; "result" ])) c.methods in
+        (* the setters of its properties (function(property=True, setter="set_x")): written with
+           their properties, not as methods of their own *)
+        let setters = List.filter_map (fun (q, (s : P.fnspec)) ->
+            if String.starts_with ~prefix:(c.qname ^ "::") q && not (String.contains_from q (String.length c.qname + 2) ':')
+            then s.setter else None) spec.functions in
+        let own = List.filter (fun m -> not (List.mem m.m_name setters)) own in
         (* methods are called through snakehead::host_call (SPEC.md 5.2 B17-B19): noexcept,
            @allocates as host functions are; a virtual one is spelled as a script override's
            C++ is, since its arguments pass unconverted *)
@@ -545,6 +551,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             let reenters = m.m_reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
             let optional = match spec_fn with Some s -> s.optional | None -> false in
             let property = match spec_fn with Some s -> s.property | None -> false in
+            let setter = match spec_fn with Some s -> s.setter | None -> None in
             let no_override = match spec_fn with Some s -> s.no_override | None -> None in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
             (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
@@ -558,10 +565,34 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               misconfigured "optional=True: the result is not a pointer to a class of this API"
             else if no_override <> None && m.m_virtual then
               misconfigured "no_override=: the method is virtual, so script classes may override it"
+            else if setter <> None && not property then
+              misconfigured "setter=: for a property (property=True)"
             else if m.m_static then skip "a static method: make it a function"
             else if reenters then
               skip "a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19)"
             else
+              (* the property's setter: `void set_x(T) noexcept` of the same class, T the
+                 property's type *)
+              let setter_lines =
+                match setter with
+                | None -> ""
+                | Some sn -> (
+                  let sq = c.qname ^ "::" ^ sn in
+                  match List.find_opt (fun s -> s.m_name = sn) c.methods with
+                  | None -> misconfigured (Printf.sprintf "setter=: the class has no public method %s" sn)
+                  | Some s when s.m_virtual || s.m_static || (not s.m_noexcept) || strip s.m_ret <> "void"
+                                || List.length s.m_params <> 1 || s.m_reenters_attr ->
+                    misconfigured (Printf.sprintf "setter=: %s takes one value, returns nothing, is noexcept, not virtual and not static" sn)
+                  | Some s -> (
+                    match (ty (snd (List.hd s.m_params)), ty m.m_ret) with
+                    | Ok p, Ok r when p = r ->
+                      let allocates = s.m_allocates_attr
+                                      || (match List.assoc_opt sq spec.functions with Some f -> f.allocates | None -> false) in
+                      Printf.sprintf "\n    @%s.setter\n    @cpp(%S)\n%s    def %s(self, value: %s) -> None: ...\n" m.m_name sq
+                        (if allocates then "    @allocates\n" else "") m.m_name p
+                    | Ok p, Ok r ->
+                      misconfigured (Printf.sprintf "setter=: %s takes a %s, and the property is a %s" sn p r)
+                    | Error e, _ | _, Error e -> misconfigured (Printf.sprintf "setter=: %s: %s" sn e))) in
               match signature ~defaults:m.m_defaults ~optional ~self:true m.m_params m.m_ret with
               | Ok _ when m.m_virtual && override_spelling () <> None ->
                 skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, double, snakehead::str...)"
@@ -574,7 +605,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                       ^ (match no_override with
                          | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why
                          | None -> "")
-                      ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s)
+                      ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s ^ setter_lines)
               | Error e -> skip e) own in
         (* attributes=True: its public fields of values (spelled as generated code spells them,
            since a script reads and writes the member itself) and its constructor as __init__
@@ -619,8 +650,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         let name = match spec_fn with Some { rename = Some n; _ } -> n | _ -> f.name in
         let optional = match spec_fn with Some s -> s.optional | None -> false in
         (match spec_fn with
-         | Some s when s.property || s.no_override <> None ->
-           failwith (Printf.sprintf "%s: %s: property= and no_override= are for methods" spec.spfile f.qname)
+         | Some s when s.property || s.no_override <> None || s.setter <> None ->
+           failwith (Printf.sprintf "%s: %s: property=, setter= and no_override= are for methods" spec.spfile f.qname)
          | _ -> ());
         if optional && not (String.contains (strip f.ret) '*') then
           failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);

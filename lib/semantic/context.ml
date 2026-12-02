@@ -52,6 +52,12 @@ module Hidden = struct
   (* what `return await w` (or `return yield from g`) gives, before it returns *)
   let result (loc : A.loc) = Printf.sprintf "result_%d_%d" loc.line loc.col
 
+  (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
+     once and in Python's order before the setter is called *)
+  let prop_object (loc : A.loc) = Printf.sprintf "_object%d_%d" loc.line loc.col
+
+  let prop_value (loc : A.loc) = Printf.sprintf "_value%d_%d" loc.line loc.col
+
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
   let arg k = Printf.sprintf "_arg%d" k
 

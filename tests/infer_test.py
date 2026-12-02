@@ -10,8 +10,10 @@ For each program P:
   sees the same program either way: the slots written are exactly the slots filled).
 
 Then the record of written hints (D6): a recorded hint unchanged in the source is inferred
-again, an edited one is fixed; and an unannotated function never called (D7) is a warning, and
-not compiled. (corpus_test.py runs the programs against CPython.)
+again, an edited one is fixed; an unannotated function never called (D7) is a warning, and
+not compiled; and a program without hints against a host API (tests/hosts/attrs): a host
+property with a setter assigned in an `__init__` is no field to infer, and a parameter whose
+property is set takes the host class. (corpus_test.py runs the programs against CPython.)
 
     python tests/infer_test.py [--snakehead PATH] [--update]
 """
@@ -108,7 +110,8 @@ def main() -> int:
                 failed += 1
     failed += record_test(snakehead)
     failed += uncalled_test(snakehead)
-    total = len(programs) + 2
+    failed += host_test(snakehead)
+    total = len(programs) + 3
     print(f"{total - failed} of {total} inference tests as expected" if failed <= total else f"{failed} failures")
     return 1 if failed else 0
 
@@ -154,6 +157,70 @@ def record_test(snakehead: str) -> int:
         edited = run([snakehead, "check", "--no-ast-compare", "--record", str(rec), "--show-inferred", "double.py"], cwd=t)
         if edited.returncode != 0 or "def double(x: float) -> float" not in edited.stdout:
             print(f"FAIL record: an edited hint with a recorded result\n{edited.stdout}{edited.stderr}")
+            return 1
+    return 0
+
+
+LENS = '''from shapes import Point
+
+
+class Lens(Point):
+    def __init__(self, z):
+        super().__init__()
+        self.zoom = z
+        self.level = 3
+        self.count = 0
+
+    def step(self):
+        self.count += 1
+        self.zoom += 0.5
+
+
+def widen(p, by):
+    p.zoom += by
+    p.title = "wide"
+    return p.zoom
+
+
+def main():
+    lens = Lens(2.0)
+    lens.step()
+    print(widen(lens, 1.5), lens.level, lens.count, lens.title)
+    print(widen(Point(), 0.25))
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+LENS_INFERRED = """lens.py:5: def Lens.__init__(self, z: float) -> None
+lens.py:11: def Lens.step(self) -> None
+lens.py:16: def widen(p: Point, by: float) -> float
+lens.py:22: def main() -> None
+"""
+
+
+def host_test(snakehead: str) -> int:
+    """Host properties with setters (tests/hosts/attrs) in a program without hints: `self.zoom = z`
+    in an __init__ sets the host's property (z is a float, and no field `zoom` is inferred), and
+    `p.zoom += by` gives p the host class."""
+    attrs = (ROOT / "tests" / "hosts" / "attrs").as_posix()
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "snakehead.build").write_text(f'build(runner="shapes::run_program")\nsources("{attrs}/shapes.cppm")\n'
+                                       f'stubgen_files("{attrs}/shapes.snkstub")\n', encoding="utf-8")
+        (t / "lens.py").write_text(LENS, encoding="utf-8")
+        r = run([snakehead, "check", "--no-ast-compare", "--show-inferred", "lens.py"], cwd=t)
+        shown = "".join(ln + "\n" for ln in r.stdout.splitlines() if not ln.endswith(": ok"))
+        if r.returncode != 0 or shown != LENS_INFERRED:
+            print(f"FAIL host properties: --show-inferred\n{r.stdout}{r.stderr}")
+            return 1
+        ann = run([snakehead, "check", "--no-ast-compare", "--emit-annotated", "lens.py"], cwd=t)
+        (t / "annotated").mkdir()
+        (t / "annotated" / "lens.py").write_bytes(ann.stdout.encode("utf-8"))
+        again = run([snakehead, "check", "--no-ast-compare", "--project", str(t / "snakehead.build"), str(t / "annotated" / "lens.py")])
+        if ann.returncode != 0 or again.returncode != 0:
+            print(f"FAIL host properties: the annotated source is not accepted\n{ann.stderr}{again.stderr}")
             return 1
     return 0
 

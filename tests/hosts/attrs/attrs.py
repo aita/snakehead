@@ -8,7 +8,10 @@
   subclass and from a grandchild through a script class without an __init__;
 - a module variable of the host (counter), made by the runner before main runs;
 - read-only host properties (Point.area, Labeled.label, which may be None) and a host method's
-  str default value (Point.width_of).
+  str default value (Point.width_of);
+- host properties with setters (Point.zoom, level, title): assigned and augmented, on a name, on
+  self (in __init__ too, where it is no new field), through a field and through a call's result,
+  the object and the value evaluated once each and in CPython's order.
 """
 from shapes import Labeled, Point, Tag, counter
 
@@ -39,7 +42,68 @@ class Grand(Middle):
         self.k = k
 
 
+class Zoomer(Point):
+    def __init__(self, z: float) -> None:
+        super().__init__(1.0, 1.0)
+        self.zoom = z
+        self.level += 2
+        self.steps = 0
+
+    def step(self) -> None:
+        self.steps += 1
+        self.zoom *= 2.0
+        self.level += self.steps
+        self.title += "!"
+
+
+class Pair:
+    def __init__(self) -> None:
+        self.a = Point()
+        self.b = Point()
+
+
+def pick(p: Pair, note: str) -> Point:
+    print("pick", note)
+    return p.a
+
+
+def value(v: float) -> float:
+    print("value", v)
+    return v
+
+
+def setters() -> None:
+    p = Point()
+    print(p.zoom, p.level, p.title == "", p.sets)
+    p.zoom = 3.0
+    p.zoom += 1.0
+    p.level = 7
+    p.level -= 2
+    p.level *= 3
+    p.title = "t"
+    p.title += "s"
+    print(p.zoom, p.level, p.title, p.sets)
+    z = Zoomer(1.5)
+    print(z.zoom, z.level, z.sets, z.x)
+    z.step()
+    z.step()
+    z.step()
+    print(z.zoom, z.level, z.title, z.steps, z.sets)
+    pr = Pair()
+    pr.a.zoom = value(2.0)
+    pr.a.zoom = 2.5
+    pick(pr, "set").zoom = value(4.0)
+    pick(pr, "aug").zoom += value(0.5)
+    pr.b.level += 3
+    pr.b.level += int(pr.a.zoom)
+    print(pr.a.zoom, pr.a.sets, pr.b.level, pr.b.sets)
+    q: Point = z
+    q.level = -1
+    print(z.level, q.zoom > 1.0)
+
+
 def main() -> None:
+    setters()
     p = Point()
     print(p.x, p.y, p.hits, p.cell)
     q = Point(1.0, 2.0)

@@ -13,6 +13,10 @@ class Point:
         self.y = y
         self.hits = 0
         self.cell = (0, 0)
+        self._zoom = 1.0
+        self._level = 0
+        self._title = ""
+        self._sets = 0
 
     def norm2(self) -> float:
         return self.x * self.x + self.y * self.y
@@ -26,6 +30,39 @@ class Point:
 
     def step(self) -> None:
         pass
+
+    @property
+    def zoom(self) -> float:
+        return self._zoom
+
+    @zoom.setter
+    def zoom(self, value: float) -> None:
+        if not value > 0.0:
+            raise ValueError(f"zoom must be positive, got {value:f}")
+        self._zoom = float(value)
+        self._sets += 1
+
+    @property
+    def level(self) -> int:
+        return self._level
+
+    @level.setter
+    def level(self, value: int) -> None:
+        self._level = value
+        self._sets += 1
+
+    @property
+    def title(self) -> str:
+        return self._title
+
+    @title.setter
+    def title(self, value: str) -> None:
+        self._title = value
+        self._sets += 1
+
+    @property
+    def sets(self) -> int:
+        return self._sets
 
 
 class Labeled(Point):

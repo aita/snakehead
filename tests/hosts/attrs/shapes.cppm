@@ -8,7 +8,9 @@
 // - a variable of the API holding one of its objects as a module variable (counter);
 // - a method named with property=True as a read-only attribute (Point.area, Labeled.label), one
 //   with optional=True returning `T | None` (Labeled.label), and a std::string_view
-//   parameter's default value as a str (Point.width_of).
+//   parameter's default value as a str (Point.width_of);
+// - a property with setter="set_name" as an attribute a script reads and writes through the two
+//   methods (Point.zoom, which checks its value, Point.level, Point.title).
 //
 // The program's main is generated and hands the script's main to run_program (build(runner=...)),
 // as an engine that owns main does. shapes.py is the CPython twin.
@@ -16,8 +18,11 @@ module;
 
 #include <cstdint>
 #include <cstdio>
+#include <string>
 #include <string_view>
 #include <utility>
+
+#include "snakehead/host.h"
 
 export module shapes;
 
@@ -58,6 +63,40 @@ struct Point : snakehead::Object {
         return snakehead::Int(static_cast<std::int64_t>(text.size()));
     }
     virtual void step() {}
+
+    // Properties a script also writes (shapes.snkstub: property=True, setter="set_..."): the
+    // setters are not methods of the stub. set_zoom reports a ValueError for a zoom <= 0.
+    double zoom() const noexcept { return zoom_; }
+    void set_zoom(double v) noexcept
+    {
+        if (!(v > 0.0)) {
+            const std::string text = "zoom must be positive, got " + std::to_string(v);
+            snakehead_host_fault("ValueError", text.data(), text.size());
+            return;
+        }
+        zoom_ = v;
+        sets_ = sets_ + 1;
+    }
+    snakehead::Int level() const noexcept { return level_; }
+    void set_level(std::int64_t v) noexcept
+    {
+        level_ = snakehead::Int(v);
+        sets_ = sets_ + 1;
+    }
+    std::string_view title() const noexcept { return title_; }
+    void set_title(std::string_view v) noexcept
+    {
+        title_ = std::string(v);
+        sets_ = sets_ + 1;
+    }
+    // How many times a setter ran (a read-only property).
+    snakehead::Int sets() const noexcept { return sets_; }
+
+private:
+    double zoom_ = 1.0;
+    snakehead::Int level_ = 0;
+    snakehead::Int sets_ = 0;
+    std::string title_;
 };
 
 struct Labeled : Point {

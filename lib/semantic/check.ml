@@ -3846,7 +3846,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
     when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_host_property m | _ -> false) ->
-    error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f
+    (match (check_expr_ fs t).e with
+     | Call (Method m, _, _) when host_setter m <> None ->
+       error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
+     | _ -> error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f)
   | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
   | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
   | A.FunctionDef f -> nested_def fs loc f
@@ -3984,6 +3987,8 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
    write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
 and no_host_shadow loc (c : cls) f =
   match find_method c f with
+  | Some m when is_host_property m && host_setter m <> None ->
+    error loc "%s is a property of the host class %s: a field of a subclass cannot hide it (assign it without an annotation)" f m.mcls.cname
   | Some m when is_host_property m ->
     error loc "%s is a read-only property of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
   | Some ({ mhost = Some _; _ } as m) ->
@@ -4065,6 +4070,20 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       one (AugField (obj, c, fld, op, combine t))
+    | Call (Method m, [ obj ], _) when is_host_property m && host_setter m <> None ->
+      (* a host property with a setter: obj.f = obj.f op v, obj evaluated once and first, as
+         CPython does (its getter, then v, then its setter) *)
+      (match t.ty with
+       | TInt | TFloat | TBool | TStr -> ()
+       | ty -> error loc "an augmented assignment to a host property holding a %s is not supported yet" (ty_name ty));
+      let b = match target.desc with A.Attribute (b, _) -> b | _ -> assert false in
+      (match obj.e with
+       | Local _ | Self -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
+       | _ ->
+         let tmp = Hidden.prop_object target.loc in
+         let target' = A.mk (A.Attribute (a_name tmp b.loc, f)) target.loc in
+         let held = check_stmt fs (a_assign tmp b loc) in
+         held @ assign_field fs loc target' f (A.mk (A.BinOp (target', op, value)) loc))
     | Call (Method m, [ _ ], _) when is_host_property m ->
       error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
     | _ -> error loc "unsupported target")
@@ -5287,7 +5306,8 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
-                            && find_classvar (Option.get fs.self_cls) f = None ->
+                            && find_classvar (Option.get fs.self_cls) f = None
+                            && not (settable_host_property (Option.get fs.self_cls) f) ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
     let x = match partial_value fs value ~key:("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f) ~stmt:loc ~target:("self." ^ f) with
@@ -5316,6 +5336,18 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Tuple names -> assign_unpack fs loc names value
   | _ -> error loc "unsupported assignment target"
 
+(* A host class's property a script may assign (its stub gives it a setter) *)
+and settable_host_property (c : cls) f =
+  match find_method c f with Some m -> is_host_property m && host_setter m <> None | None -> false
+
+(* A value whose evaluation runs no code (a constant, a name): it may be evaluated after the
+   object it is stored into *)
+and a_runs_nothing (v : A.expr) =
+  match v.desc with
+  | A.Constant _ | A.Name _ -> true
+  | A.UnaryOp (_, x) -> a_runs_nothing x
+  | _ -> false
+
 (* obj.f = v of a field declared already *)
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
@@ -5325,6 +5357,14 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     | NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None)
     | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
     | _ -> t in
+  let prop_set () =
+    match t.e with
+    | Call (Method m, [ obj ], _) ->
+      let setter = Option.get (host_setter m) in
+      let pty = member_ty m.mcls m.msig.ret in
+      let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
+      one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 0; 1 ])) TNone loc))
+    | _ -> assert false in
   match t.e with
   | Field (obj, c, fld) ->
     if c.frozen then error loc "%s is frozen" c.cname;
@@ -5341,6 +5381,20 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
      | _ -> ());
     one (SetField (obj, c, fld, x))
   | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
+  | Call (Method m, [ obj ], _) when is_host_property m && host_setter m <> None ->
+    (* a host property with a setter: a call of the setter on the object (a host method call).
+       CPython evaluates v before obj; a method's receiver comes first here, so a value that
+       runs code goes into a local before an object that is not a name *)
+    (match obj.e with
+     | Local _ | Self -> prop_set ()
+     | _ when a_runs_nothing value -> prop_set ()
+     | _ ->
+       let tmp = Hidden.prop_value value.loc in
+       let pty = member_ty m.mcls m.msig.ret in
+       let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
+       let var = declare_var fs loc tmp pty in
+       let held = mk_stmt (Assign (var, x)) loc in   (* (first: statements are placed by their ids) *)
+       held :: assign_field fs loc target f (a_name tmp value.loc))
   | Call (Method m, [ _ ], _) when is_host_property m ->
     error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
   | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"

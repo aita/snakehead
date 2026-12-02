@@ -559,6 +559,22 @@ let host_no_override : (string, string) Hashtbl.t = Hashtbl.create 8
 let is_host_property (m : meth) =
   match m.mhost with Some h -> Hashtbl.mem host_properties h.cpp | None -> false
 
+(* The setters of the host properties a script may also write (`@name.setter` in the stub), by
+   their getters' C++ names: `obj.name = v` calls the setter, a host method of one argument
+   that is not among its class's methods (a script cannot call it by name). *)
+let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
+
+let host_setter (m : meth) =
+  match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
+
+(* A host property's getter or setter: host code that reads or writes the host's own state. *)
+let is_host_accessor (m : meth) =
+  is_host_property m
+  || (match m.mhost with
+      | Some h -> Hashtbl.fold (fun _ (s : meth) found -> found || (Option.get s.mhost).cpp = h.cpp) host_setters false
+      | None -> false)
+
+
 (* A class's __module__, as its descriptor has it and its type id is made from: the
    program's first module is __main__; built-in exceptions are builtins' (snakehead's own,
    TaskFailed and TaskCancelled, snakehead's); a host class is its stub's module's. *)

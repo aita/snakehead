@@ -60,7 +60,11 @@ let ctor_params c =
    `self` is used only to read or write fields already assigned (no method calls,
    no passing it on, where a field could be read before it exists). *)
 let init_shape (c : cls) (body : A.stmt list) =
-  let rec base_fields (k : cls) = (match k.base with Some b -> base_fields b | None -> []) @ List.map (fun f -> f.fname) k.fields in
+  (* (a host class's properties are there as its fields are: `self.x = v` and `self.x` call
+     the host once its __init__ ran) *)
+  let rec base_fields (k : cls) =
+    (match k.base with Some b -> base_fields b | None -> []) @ List.map (fun f -> f.fname) k.fields
+    @ List.filter_map (fun (m : meth) -> if is_host_property m then Some m.mname else None) k.methods in
   let inherited = match c.base with Some b -> base_fields b | None -> [] in
   (* the base's fields exist once super().__init__ ran (from the start when it does not call it:
      a base without an __init__ of its own) *)

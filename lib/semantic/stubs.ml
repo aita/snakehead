@@ -27,6 +27,15 @@ let cpp_name loc (ds : A.expr list) =
 let has_decorator name (ds : A.expr list) =
   List.exists (fun d -> match decorator_name d with Some (n, _) -> n = name | None -> false) ds
 
+(* `@name.setter`: the property the method sets. *)
+let setter_of (ds : A.expr list) =
+  List.find_map (fun (d : A.expr) ->
+      match d.desc with A.Attribute ({ desc = A.Name n; _ }, "setter") -> Some n | _ -> None) ds
+
+(* The last part of a C++ qualified name. *)
+let last_part q =
+  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
+
 (* The definitions of stubs left out: "module.name" -> why. *)
 let unusable : (string, string) Hashtbl.t = Hashtbl.create 8
 
@@ -90,8 +99,33 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
            | Some (GClass bc) -> cls.base <- Some bc
            | _ -> error loc "unknown base class %s in %s" b file)
          | _ -> ());
+        let bad (st : A.stmt) fmt =
+          Printf.ksprintf (fun why -> error A.no_loc "%s:%d: %s" (Filename.basename file) st.sloc.line why) fmt in
         List.iter (fun (st : A.stmt) ->
             match st.s with
+            | A.FunctionDef f when setter_of f.decorators <> None -> (
+              (* `@name.setter` (with `@cpp("ns::Class::set_name")`): `obj.name = v` calls that
+                 method, as a host method call (B17); it is not a method a script calls by name *)
+              let n = Option.get (setter_of f.decorators) in
+              let getter = match List.find_opt (fun (m : meth) -> m.mname = n) cls.methods with
+                | Some g when n = f.fname && is_host_property g -> g
+                | _ -> bad st "%s.%s: @%s.setter follows the @property %s of the same class" c.cname f.fname n n in
+              match signature ~loc:st.sloc senv f ~is_method:true with
+              | exception Syntax.Diag.Error (_, why) -> bad st "%s.%s: its setter: %s" c.cname n why
+              | { params = [ p ]; ret = TNone } as msig when p.pkind = Positional && equal_ty p.pty getter.msig.ret ->
+                if has_decorator "virtual" f.decorators || has_decorator "reenters" f.decorators then
+                  bad st "%s.%s: a host property's setter is not virtual and does not re-enter script code" c.cname n;
+                let cpp = cpp_name st.sloc f.decorators in
+                let setter = { mname = last_part cpp; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None; mast = f;
+                               mraises = []; mfaults = true; mvirtual = false; moverrides = []; mrealtime = None;
+                               munsafe = None;
+                               mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } } in
+                let gcpp = (Option.get getter.mhost).cpp in
+                (* (a stub may be read again in one process: the same property's setter is replaced) *)
+                if Hashtbl.fold (fun g (s : meth) found -> found || (g <> gcpp && (Option.get s.mhost).cpp = cpp)) host_setters false then
+                  bad st "%s.%s: %s is another property's setter already" c.cname n cpp;
+                Hashtbl.replace host_setters gcpp setter
+              | _ -> bad st "%s.%s: a host property's setter takes self and one value of the property's type, and returns None" c.cname n)
             | A.FunctionDef f -> (
               match signature ~loc:st.sloc senv f ~is_method:true with
               | exception Syntax.Diag.Error _ -> ()   (* types snakehead does not support yet *)
@@ -100,8 +134,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot
                    re-enter script code (B19: stubgen leaves such a method out) *)
                 if has_decorator "reenters" f.decorators then
-                  error A.no_loc "%s:%d: %s.%s: a host method cannot be @reenters: make it a host function (SPEC.md 5.2 B19)"
-                    (Filename.basename file) st.sloc.line c.cname f.fname;
+                  bad st "%s.%s: a host method cannot be @reenters: make it a host function (SPEC.md 5.2 B19)" c.cname f.fname;
                 let mhost = Some { cpp = Option.get cls.chost ^ "::" ^ f.fname; reenters = false;
                                    allocates = has_decorator "allocates" f.decorators } in
                 (* a read-only property: `obj.name` calls the method (it takes self alone) *)

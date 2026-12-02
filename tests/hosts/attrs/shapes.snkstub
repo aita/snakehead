@@ -11,6 +11,11 @@ stubgen(
     exclude=["shapes::run_program"],
     functions={
         "shapes::Point::area": function(property=True),
+        # properties a script also writes: obj.zoom = v calls set_zoom(v)
+        "shapes::Point::zoom": function(property=True, setter="set_zoom"),
+        "shapes::Point::level": function(property=True, setter="set_level"),
+        "shapes::Point::title": function(property=True, setter="set_title"),
+        "shapes::Point::sets": function(property=True),
         "shapes::Labeled::label": function(property=True, optional=True),
         "shapes::Point::norm2": function(no_override="the host computes it its own way"),
     },

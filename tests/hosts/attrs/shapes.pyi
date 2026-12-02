@@ -33,6 +33,30 @@ class Point:
     @virtual
     def step(self) -> None: ...
 
+    @property
+    def zoom(self) -> float: ...
+
+    @zoom.setter
+    @cpp("shapes::Point::set_zoom")
+    def zoom(self, value: float) -> None: ...
+
+    @property
+    def level(self) -> int: ...
+
+    @level.setter
+    @cpp("shapes::Point::set_level")
+    def level(self, value: int) -> None: ...
+
+    @property
+    def title(self) -> str: ...
+
+    @title.setter
+    @cpp("shapes::Point::set_title")
+    def title(self, value: str) -> None: ...
+
+    @property
+    def sets(self) -> int: ...
+
 
 @cpp("shapes::Labeled")
 class Labeled(Point):
