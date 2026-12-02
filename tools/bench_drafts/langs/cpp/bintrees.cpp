@@ -1,0 +1,23 @@
+#include "../c/mt.h"
+#include <memory>
+struct Node { std::unique_ptr<Node> left, right; };
+static std::unique_ptr<Node> make(int d) {
+    auto n = std::make_unique<Node>();
+    if (d > 0) { n->left = make(d - 1); n->right = make(d - 1); }
+    return n;
+}
+static long check(const Node &n) { if (!n.left || !n.right) return 1; return 1 + check(*n.left) + check(*n.right); }
+int main(int argc, char **argv) {
+    int n = argc > 1 ? atoi(argv[1]) : 10, min_depth = 4, max_depth = std::max(min_depth + 2, n);
+    double start = now();
+    int stretch = max_depth + 1;
+    printf("stretch tree of depth %d\t check: %ld\n", stretch, check(*make(stretch)));
+    auto long_lived = make(max_depth);
+    for (int d = min_depth; d <= max_depth; d += 2) {
+        long iters = 1L << (max_depth - d + min_depth), total = 0;
+        for (long i = 0; i < iters; i++) total += check(*make(d));
+        printf("%ld\t trees of depth %d\t check: %ld\n", iters, d, total);
+    }
+    printf("long lived tree of depth %d\t check: %ld\n", max_depth, check(*long_lived));
+    fprintf(stderr, "time: %.4f s\n", now() - start);
+}
