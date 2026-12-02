@@ -1,0 +1,5 @@
+snakehead-interface 1
+module std_textwrap (std_textwrap.py)
+imports textwrap
+def main() -> None: may fault; not realtime
+cpp-interface 1bc0362b4ed354428ec10ff6798a0049

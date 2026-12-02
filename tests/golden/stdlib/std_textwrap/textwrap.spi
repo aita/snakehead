@@ -1,0 +1,6 @@
+snakehead-interface 1
+module textwrap (../../stdlib/textwrap.py)
+imports 
+def dedent(text: str) -> str: may fault; not realtime
+def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None) -> str: may fault; not realtime; escapes prefix
+cpp-interface eab93030b29e66a5cbb0d5441dfe3b70
