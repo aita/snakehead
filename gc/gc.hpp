@@ -15,8 +15,10 @@
  *   scanned. A mark advances a part per collect_step(), paced by allocation;
  *   meanwhile a reference stored into the heap goes through the write barrier
  *   (shade(), or a Ref<T>'s assignment: Dijkstra's insertion barrier) and new
- *   objects start grey. The sweep is lazy, a few large objects or pages per
- *   step.
+ *   objects start grey. The barrier does not mark: it records what was stored
+ *   in the heap's log, and the collector marks from the log in its own steps
+ *   (the write barrier, below). The sweep is lazy, a few large objects or
+ *   pages per step.
  * - **Objects.** Every object starts with a header (Object) naming its Type:
  *   its size, its trace function (what it refers to), its finalizer (what it
  *   owns outside the heap), an id and an extension pointer. The type is in
@@ -274,6 +276,12 @@ struct State {
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
+    /* The barrier's log (the write barrier, below): where its next entry goes
+     * and the end of its chunk. Equal (both null at first) when the next entry
+     * needs a chunk; otherwise the entry before the cursor is the last one
+     * logged. */
+    Object **log_cursor = nullptr;
+    Object **log_limit = nullptr;
 };
 
 /* The rest of a heap: its pages, roots, grey stack, pacer and sweep (gc.cpp). */
@@ -322,6 +330,10 @@ Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
 void finish_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
+void log_slow(Heap &h, const Object *o) noexcept;
+/* Tests: the next n allocations of a chunk (of a log or a grey stack, of any
+ * heap) fail, as with no memory left. */
+void fail_chunks(std::uint32_t n) noexcept;
 
 inline PageHeader *page_of(const void *p) noexcept
 {
@@ -347,6 +359,30 @@ private:
     Heap *outer_;
 };
 
+namespace detail {
+
+/* The write barrier while h marks (called only then): o (or null) joins h's
+ * log, unless it is the entry just made. Three compares and two stores in the
+ * common case, and nothing read of o: kept this small because a store's
+ * cost in a loop over cold objects is how many of its iterations the processor
+ * holds at once, and every instruction here takes from that (out of line, with
+ * a count kept beside the cursor, it cost such a loop 15-25 ns a store). */
+SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
+{
+    State &s = h.state;
+    Object **at = s.log_cursor;
+    if (at == s.log_limit) [[unlikely]] {
+        log_slow(h, o);  /* a chunk is needed (or the log is at its limit) */
+        return;
+    }
+    if (o == nullptr || at[-1] == o)
+        return;
+    *at = const_cast<Object *>(o);
+    s.log_cursor = at + 1;
+}
+
+}  // namespace detail
+
 /* The header every heap object starts with (after a vtable pointer, for a type
  * with virtual functions). Its constructor takes the type from
  * set_constructing(), so that neither a derived type's value-initialization nor
@@ -362,6 +398,12 @@ struct Object {
  * shared object (shared.hpp) is shaded for the shared cycle instead; in test
  * mode, an unshared object of another heap is a violation (cross_heap).
  *
+ * The collector hands its own tracer to the trace functions. A tracer made
+ * outside the collector (the first two constructors) is the write barrier's,
+ * for a binding whose barrier traces a value (snakehead's shaded()): its mark() is
+ * shade() on its heap, so it records the object while a mark is under way and
+ * does nothing otherwise.
+ *
  * A type's trace function is also what walks a promoted object and what the
  * shared cycle traces with (the tracer is then in another mode, and mark() does
  * that mode's work), so it must do nothing but call mark() or slot() for each
@@ -371,14 +413,15 @@ public:
     /* What mark() does: marks for a heap's collector; settles the references
      * of a promoted object (the walk); traces for the shared cycle; collects
      * the references (test mode's check of a stored graph); shades the shared
-     * objects referred to (before_move() during a shared cycle); or hands each
-     * object to a function (a visiting tracer, below). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit };
+     * objects referred to (before_move() during a shared cycle); hands each
+     * object to a function (a visiting tracer, below); or is the write barrier
+     * (above). */
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
-    Tracer() noexcept : heap_(detail::current) {}
-    explicit Tracer(Heap &heap) noexcept : heap_(&heap) {}
+    Tracer() noexcept : heap_(detail::current), mode_(Mode::barrier) {}
+    explicit Tracer(Heap &heap) noexcept : heap_(&heap), mode_(Mode::barrier) {}
     Tracer(Heap &heap, Mode mode, void *context) noexcept : heap_(&heap), mode_(mode), context_(context) {}
     /* A tracer that marks nothing: each object (not null) a trace function marks
      * with it goes to visit(o, data) instead, whatever heap it is in. What an
@@ -461,9 +504,9 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
 
 /* A new object, before its constructor runs: `cell` as allocate() gave it, `o`
  * its header inside (at the start, or after a vtable pointer), with o->type
- * written. Records it for rescans and finalizers, and makes it grey while a mark
- * is under way, so that it is traced before the mark ends. bad_layout when the
- * header is elsewhere. */
+ * written. Records it for rescans and finalizers, and while a mark is under way
+ * puts it in the barrier's log, so that it is marked and traced before the mark
+ * ends. bad_layout when the header is elsewhere. */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status adopt(Heap &heap, void *cell, Object *o) noexcept
 {
     const auto offset = static_cast<std::size_t>(reinterpret_cast<char *>(o) - static_cast<char *>(cell));
@@ -484,7 +527,7 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
             return st;
     }
     if (heap.state.marking) [[unlikely]]
-        Tracer(heap).mark(o);
+        detail::log_store(heap, o);
     return Status::ok;
 }
 
@@ -505,13 +548,44 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
 inline bool marking() noexcept { return detail::current->state.marking; }
 
 /* The write barrier: o (or null) was just stored into a heap object or a root
- * the collector does not rescan. While a mark is under way it is marked, so the
- * mark cannot miss it. Ref<T> (ref.hpp) calls it on every assignment. */
+ * the collector does not rescan. While a mark is under way it is recorded in
+ * the heap's log, and the collector marks it from there before the mark ends,
+ * so the mark cannot miss it. Ref<T> (ref.hpp) calls it on every assignment.
+ *
+ * The store itself reads nothing of o: not its page's header, not its mark.
+ * (Marking it at once cost a store two cache misses when what it stored was
+ * cold:, the XM1 load `factory`.) The append is inline, through two words
+ * of the heap's state (detail::log_store()); a binding with a barrier of its
+ * own makes that barrier a call of shade(), or marks with a tracer it makes
+ * itself (Tracer, above), which is a call out of line. What the log costs
+ * instead:
+ *
+ * - The collector's steps mark the entries (collect_step(), collect_until():
+ *   the log first, then the grey objects), a batch at a time with the page
+ *   headers prefetched, and a mark's end marks all that are left.
+ * - The log and the grey objects take turns while both wait: half of a
+ *   step's budget each, alternate slices of the boxes (the turn is kept from
+ *   one box to the next). Stores that fill the log between the collector's
+ *   calls slow the trace to about half.
+ * - The stores cannot keep a mark open for good, whatever the sizes of the
+ *   boxes, slices and budgets: of any two steps or boxes in a row that mark
+ *   entries of the log, one traces a grey object, or a lap is counted (to
+ *   empty the log is not progress). Past 8 laps in one mark the log is
+ *   closed for the rest of that mark, and a store marks what it stores at
+ *   once, as before there was a log. The mark then ends as marks did then;
+ *   log_stats().closed counts such marks.
+ * - A value equal to the one logged just before is not logged again; other
+ *   repeats are, and cost the collector's step a test of a mark already set.
+ * - The log holds up to settings().log_entries entries (rounded up to whole
+ *   chunks of 32 KiB). A store past that marks the newest chunk's entries at
+ *   once, inside the store: a program that stores faster than its collector's
+ *   steps mark pays in the stores again, as before, and the log stays bounded.
+ *   log_stats() counts it. */
 inline void shade(const Object *o) noexcept
 {
     Heap &heap = *detail::current;
     if (heap.state.marking) [[unlikely]]
-        Tracer(heap).mark(o);
+        detail::log_store(heap, o);
 }
 
 /* Before an object traced in pieces (Type::trace_range) moves its elements
@@ -670,6 +744,7 @@ struct Settings {
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
+    std::uint32_t log_entries = 1 << 20; /* the most entries the barrier's log holds (at least 1; rounded up to whole chunks) */
 };
 
 Settings settings() noexcept;
@@ -706,6 +781,9 @@ struct BoxReport {
     std::uint32_t most_released_in_slice = 0; /* the most of spares_released in one slice */
     std::uint32_t pieces = 0;           /* slices that ended partway through an object's trace */
     std::uint64_t objects_walked = 0;   /* promoted objects the walk finished (shared.hpp) */
+    std::uint64_t log_marked = 0;       /* entries of the barrier's log marked in the slices (a slice of the log is
+                                           up to slice_marks entries; it counts in most_marks_in_slice) */
+    bool log_closed = false;            /* the mark under way at the box's end has its log closed (shade()) */
 };
 
 /* The collector's work until the clock reaches deadline_ns: the sweep under way,
@@ -751,6 +829,18 @@ std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum mini
                                    Minimum minimum = Minimum::allowed) noexcept;
 
 PacerStats pacer_stats() noexcept;
+
+/* The barrier's log, per heap (the write barrier, above). */
+struct LogStats {
+    std::uint64_t entries = 0;          /* in the log now */
+    std::uint64_t marked = 0;           /* entries the collector's steps marked, so far */
+    std::uint64_t marked_in_store = 0;  /* marked inside a store: a chunk of entries, the log being at its limit, or
+                                           the one object stored, the log being closed or without a chunk */
+    std::uint64_t overflows = 0;        /* the times the log was at its limit (a chunk each) */
+    std::uint64_t closed = 0;           /* marks whose log was closed: the stores kept the mark from ending (shade()) */
+};
+
+LogStats log_stats() noexcept;
 
 }  // namespace snakehead::gc
 

@@ -472,7 +472,7 @@ Access store_local(Heap &h, Object *holder, Object **slot, Object *value) noexce
     if (holder != nullptr && heap_entry(detail::entry_of(holder)) && !ENGINE_MUT(32))
         after_raced_store(holder, old, value);
     if (h.state.marking) [[unlikely]]
-        Tracer(h).mark(value);
+        detail::log_store(h, value);
     return Access::ok;
 }
 
@@ -556,7 +556,7 @@ Access detail::store_raced(Object *holder, Object *old, Object *value) noexcept
     Heap &h = *detail::current;
     after_raced_store(holder, old, value);
     if (h.state.marking) [[unlikely]]
-        Tracer(h).mark(value);
+        detail::log_store(h, value);
     return Access::ok;
 }
 
@@ -731,6 +731,7 @@ void Tracer::other(const Object *o) noexcept
 {
     switch (mode_) {
     case Mode::mark:
+    case Mode::barrier:  /* (mark() itself) */
         break;
     case Mode::settle:
         settle_ref(o, &Counters::promoted_by_walk, static_cast<const WalkContext *>(context_));
@@ -769,7 +770,16 @@ namespace {
 
 /* What a region's marker does with an object not in a page of its own with no
  * promoted object. True: it is the heap's to mark and trace (unshared, or
- * promoted and not walked yet). */
+ * promoted and not walked yet).
+ *
+ * Since the barrier logs (gc.hpp, shade()), a store during a mark reaches this
+ * when the collector marks the log's entry, not inside the store: at the
+ * latest at that mark's end. So the shared cycle's shade (W2) of a stored
+ * shared object is as late as that, which the heap's acknowledgement of the
+ * cycle waits for (it is given at a mark's end, after the log); and test
+ * mode finds a store of another heap's object at the mark's end, not at the
+ * store. The shared heap is stopped (execution model v5): if it returns,
+ * W2's order against the log is to be gone through again. */
 bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
 {
     const std::uint16_t id = entry & id_mask;

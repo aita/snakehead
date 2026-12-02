@@ -34,6 +34,17 @@
 #define SNAKEHEAD_GC_LSAN_ROOTS 1
 #endif
 
+/* A hint that the line at p is read soon (the log's drain reads page headers
+ * the stores named in no order of memory). */
+#if defined(__GNUC__) || defined(__clang__)
+#define SNAKEHEAD_GC_PREFETCH(p) __builtin_prefetch(p)
+#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <intrin.h>
+#define SNAKEHEAD_GC_PREFETCH(p) _mm_prefetch(reinterpret_cast<const char *>(p), _MM_HINT_T0)
+#else
+#define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
+#endif
+
 #include "space.inc"
 
 namespace snakehead::gc {
@@ -58,6 +69,116 @@ struct BlockClass {
     void *free = nullptr;
 };
 
+/* A stack of objects in chunks (the grey stack, and the barrier's log): it grows
+ * by a chunk, so a push never copies what is there, and what it costs at most
+ * is one allocation of chunk_bytes. Emptied chunks are kept (up to spare_max of
+ * them, until trim()), so a stack that fills and empties over and over (the log,
+ * every frame of a mark) writes into memory it has touched before and does not
+ * go to the allocator each time. */
+inline constexpr std::size_t chunk_bytes = 32 * 1024;
+
+/* tests: how many of the next chunk allocations fail (detail::fail_chunks()) */
+std::atomic<std::uint32_t> g_fail_chunks{0};
+
+struct Chunk {
+    Chunk *next;
+    std::size_t count;
+    Object *items[(chunk_bytes - 2 * sizeof(void *)) / sizeof(Object *)];
+};
+inline constexpr std::size_t chunk_items = sizeof(Chunk::items) / sizeof(Object *);
+
+struct Stack {
+    static constexpr std::size_t spare_max = 32;  /* 1 MiB */
+
+    Chunk *top = nullptr;     /* null, or the chunk pushed to and popped from */
+    Chunk *spares = nullptr;  /* emptied chunks, kept (the last emptied first) */
+    std::size_t chunks = 0;   /* linked from top */
+    std::size_t spare_count = 0;
+
+    Stack() noexcept = default;
+    Stack(const Stack &) = delete;
+    Stack &operator=(const Stack &) = delete;
+    ~Stack() noexcept
+    {
+        clear();
+        trim(0);
+    }
+
+    bool empty() const noexcept { return top == nullptr; }
+    /* Whether the next push needs a chunk. */
+    bool full() const noexcept { return top == nullptr || top->count == chunk_items; }
+
+    /* A chunk on top (a spare, else a new one). False: no memory for one. */
+    [[nodiscard]] bool grow() noexcept
+    {
+        Chunk *c = spares;
+        if (c != nullptr) {
+            spares = c->next;
+            spare_count -= 1;
+        } else if (g_fail_chunks.load(std::memory_order_relaxed) != 0) [[unlikely]] {
+            g_fail_chunks.fetch_sub(1, std::memory_order_relaxed);
+        } else {
+            c = static_cast<Chunk *>(std::malloc(sizeof(Chunk)));
+        }
+        if (c == nullptr)
+            return false;
+        c->next = top;
+        c->count = 0;
+        top = c;
+        chunks += 1;
+        return true;
+    }
+
+    /* The top chunk off (it is empty, or its items are given up). */
+    void drop() noexcept
+    {
+        Chunk *c = top;
+        top = c->next;
+        chunks -= 1;
+        if (spare_count < spare_max) {
+            c->next = spares;
+            spares = c;
+            spare_count += 1;
+        } else {
+            std::free(c);
+        }
+    }
+
+    /* The spares freed, down to `keep` of them. */
+    void trim(std::size_t keep) noexcept
+    {
+        while (spare_count > keep) {
+            Chunk *c = spares;
+            spares = c->next;
+            spare_count -= 1;
+            std::free(c);
+        }
+    }
+
+    /* (Without memory for a chunk the program stops, as the other records' containers do.) */
+    void push(Object *o) noexcept
+    {
+        if (full() && !grow()) [[unlikely]]
+            std::abort();
+        top->items[top->count++] = o;
+    }
+
+    /* The last one pushed (not empty()). */
+    Object *pop() noexcept
+    {
+        Object *o = top->items[--top->count];
+        if (top->count == 0)
+            drop();
+        return o;
+    }
+
+    void clear() noexcept
+    {
+        while (top != nullptr)
+            drop();
+    }
+};
+
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
@@ -65,7 +186,11 @@ struct Records {
     std::vector<PageHeader *> block_pages;  /* of medium cells (large objects up to medium_max bytes) */
     BlockClass blocks[medium_classes];
     std::map<std::uintptr_t, Large> larges;
-    std::vector<Object *> grey;
+    Stack grey;
+    /* The barrier's log: what was stored into the heap (and what was made)
+     * while the mark under way was open, not marked yet. The collector marks
+     * from it in its own steps; a mark does not end with an entry left. */
+    Stack log;
     std::vector<Object *> rescans;
     std::vector<Object *> finalizables;
     Root root_list{&root_list, &root_list, nullptr};
@@ -100,6 +225,19 @@ struct Records {
     std::uint64_t stale_bytes = 0;     /* in stale */
     std::uint64_t spare_cap = std::uint64_t{1} << 20;
     std::uint64_t cycle_allocated = 0;  /* allocated between the last two marks' ends */
+    LogStats log_stats;
+    /* The log's turns with the grey objects (drain(), collect_until()): whose
+     * turn is next when both wait, from one step or box to the next; what the
+     * last drain() did (entries marked, grey objects traced); whether the last
+     * step or box that marked entries traced nothing, and how many times in
+     * this mark two in a row did (log_lap()); and whether the log is closed for
+     * the rest of this mark (close_log()). */
+    bool log_turn = true;
+    bool log_idle = false;
+    bool log_closed = false;
+    std::uint32_t log_laps = 0;
+    std::uint64_t drain_logged = 0;
+    std::uint64_t drain_traced = 0;
     /* The element to go on from in the object partway traced (State::partial). */
     std::size_t partial_next = 0;
 
@@ -131,9 +269,11 @@ struct Records {
 
 }  // namespace detail
 
+using detail::Chunk;
 using detail::Large;
 using detail::PageHeader;
 using detail::Records;
+using detail::chunk_items;
 using detail::page_header;
 
 const char *status_text(Status s) noexcept
@@ -356,7 +496,209 @@ void give_spare(Records &r, void *p, std::size_t bytes) noexcept
     }
 }
 
+/* -- the barrier's log --------------------------------------------------------------
+ *
+ * While a mark is under way the write barrier and adopt() do not mark: they
+ * append the object to the heap's log (detail::log_store(), inline: a few
+ * instructions, so that the stores around it still overlap their cache
+ * misses), which costs the store no read of the object's page. The collector marks the entries in its
+ * own steps, a batch at a time with the pages' headers prefetched: before the
+ * grey objects in each step, and all that are left at the mark's end, so no
+ * mark ends and nothing is swept with an entry unmarked. The insertion
+ * barrier's invariant (a black object refers to no white one) is thus restored
+ * one step late, which is sound because only a mark's end reads it: between
+ * steps nothing is freed (a sweep and a mark are never under way together), so
+ * an entry's object is still there when the collector comes to it. */
+
+/* The collector's own tracer for h: it marks (a tracer made outside the
+ * collector is the barrier's, and logs). */
+Tracer marker(Heap &h) noexcept
+{
+    return Tracer(h, Tracer::Mode::mark, nullptr);
+}
+
+/* n entries marked: 64 at a time, their page headers prefetched (the first
+ * line, for the cell size), then the words of the two bitmaps. */
+void mark_entries(Heap &h, Tracer &t, Object *const *e, std::size_t n) noexcept
+{
+    constexpr std::size_t batch_max = 64;
+    const std::uint16_t id = h.state.id;
+    for (std::size_t at = 0; at < n; at += batch_max) {
+        Object *const *b = e + at;
+        const std::size_t batch = n - at < batch_max ? n - at : batch_max;
+        for (std::size_t k = 0; k < batch; ++k)
+            SNAKEHEAD_GC_PREFETCH(detail::page_of(b[k]));
+        for (std::size_t k = 0; k < batch; ++k) {
+            if (detail::entry_of(b[k]) != id)
+                continue;  /* not a page of this heap alone: mark() sorts it out */
+            const auto a = reinterpret_cast<std::uintptr_t>(b[k]);
+            const PageHeader *pg = detail::page_of(b[k]);
+            if (a < reinterpret_cast<std::uintptr_t>(pg) + page_header || pg->cell == 0)
+                continue;
+            const std::size_t w =
+                (((a - reinterpret_cast<std::uintptr_t>(pg) - page_header) / pg->cell) >> 6) & (bitmap_words - 1);
+            SNAKEHEAD_GC_PREFETCH(&pg->alloc[w]);
+            SNAKEHEAD_GC_PREFETCH(&pg->mark[w]);
+        }
+        for (std::size_t k = 0; k < batch; ++k)
+            t.mark(b[k]);
+    }
+}
+
+/* The inline append (gc.hpp) writes through State::log_cursor and does not
+ * count: log_sync() gives the top chunk its count before the collector reads
+ * the log, log_point() sets the cursor again after the collector changed it.
+ * The log's top chunk is never empty between two calls of the collector.
+ * A closed log (close_log()) has no cursor: its counts are in step, and the
+ * inline append finds cursor == limit and calls log_slow(). */
+void log_sync(Heap &h, Records &r) noexcept
+{
+    if (r.log.top != nullptr && !r.log_closed)
+        r.log.top->count = static_cast<std::size_t>(h.state.log_cursor - r.log.top->items);
+}
+
+void log_point(Heap &h, Records &r) noexcept
+{
+    Chunk *c = r.log_closed ? nullptr : r.log.top;
+    h.state.log_cursor = c != nullptr ? c->items + c->count : nullptr;
+    h.state.log_limit = c != nullptr ? c->items + chunk_items : nullptr;
+}
+
+/* The log's entries marked, the newest first: at most `budget` of them (-1:
+ * all). Returns how many. */
+std::uint64_t drain_log(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcept
+{
+    std::uint64_t n = 0;
+    if (r.log.empty())
+        return 0;
+    log_sync(h, r);
+    while (!r.log.empty() && budget != 0) {
+        Chunk *c = r.log.top;
+        std::size_t take = c->count;
+        if (budget > 0 && take > static_cast<std::uint64_t>(budget))
+            take = static_cast<std::size_t>(budget);
+        mark_entries(h, t, c->items + (c->count - take), take);
+        c->count -= take;
+        if (c->count == 0)
+            r.log.drop();
+        n += take;
+        if (budget > 0)
+            budget -= static_cast<std::int64_t>(take);
+    }
+    log_point(h, r);
+    r.log_stats.marked += n;
+    return n;
+}
+
+/* Room for one more entry in the log's top chunk (whose count is in step:
+ * log_sync()). At the log's limit (Settings::log_entries), or with no memory
+ * for another chunk, the newest chunk's entries are marked here, inside the
+ * store, as the barrier did before there was a log, and the chunk is used
+ * again: a store rate the collector's steps do not keep up with costs the
+ * stores time, not the heap memory without bound. False: there is no chunk at
+ * all (no memory for the first). */
+bool log_room(Heap &h, Records &r) noexcept
+{
+    const std::size_t most = (static_cast<std::size_t>(r.settings.log_entries) + chunk_items - 1) / chunk_items;
+    if (r.log.chunks < (most > 0 ? most : 1) && r.log.grow())
+        return true;
+    if (r.log.top == nullptr)
+        return false;
+    Tracer t = marker(h);
+    mark_entries(h, t, r.log.top->items, r.log.top->count);
+    r.log_stats.marked_in_store += r.log.top->count;
+    r.log_stats.overflows += 1;
+    r.log.top->count = 0;
+    return true;
+}
+
+/* The most laps (log_lap()) of one mark before its log is closed. */
+constexpr std::uint32_t log_laps_max = 8;
+
+/* The log closed for the rest of this mark: a store marks what it stores at
+ * once, as the barrier did before there was a log, and the log takes no new
+ * entry, so what is left of it is finite work and the mark ends. */
+void close_log(Heap &h, Records &r) noexcept
+{
+    log_sync(h, r);
+    r.log_closed = true;
+    r.log_stats.closed += 1;
+    log_point(h, r);
+}
+
+/* A step or a box of a mark ends, having marked `logged` entries of the log
+ * and traced `traced` grey objects (a part of one counts).
+ *
+ * What keeps a mark from ending is grey objects left untraced, or entries
+ * left in the log. The stores of the program refill the log between the
+ * collector's calls, as much as they like; so the log must never be what a
+ * mark's end waits on for good, whatever the sizes of the boxes, the slices
+ * and the budgets. The rule, which does not depend on them:
+ *
+ *   Of any two steps or boxes in a row that mark entries of the log, one
+ *   traces a grey object, or a lap is counted. Past log_laps_max laps in
+ *   one mark, its log is closed.
+ *
+ * (Emptying the log is not progress: the stores fill it again. A call that
+ * marks no entry found the log empty, or had no time at all.) A call that
+ * traces takes from the grey objects, which only an object's first mark adds
+ * to: as many as the heap has objects. With the log empty and nothing grey a
+ * call ends the mark. A closed log takes no entry: the stores mark for
+ * themselves, as before there was a log, what is left of the log is finite,
+ * and the mark ends as marks did then. So a mark whose calls have time ends:
+ * its calls trace, or find the log empty and end it, or count laps, and
+ * there are log_laps_max of those.
+ *
+ * The turns (Records::log_turn, carried from call to call) keep laps from
+ * being counted while the collector keeps up: they are not what the rule
+ * rests on. */
+void log_lap(Heap &h, Records &r, std::uint64_t logged, std::uint64_t traced) noexcept
+{
+    if (!h.state.marking || r.log_closed)
+        return;
+    if (traced != 0) {
+        r.log_idle = false;
+        return;
+    }
+    if (logged == 0)
+        return;
+    if (!r.log_idle) {
+        r.log_idle = true;
+        return;
+    }
+    if (++r.log_laps > log_laps_max)
+        close_log(h, r);
+}
+
 }  // namespace
+
+void detail::fail_chunks(std::uint32_t n) noexcept
+{
+    g_fail_chunks.store(n, std::memory_order_relaxed);
+}
+
+void detail::log_slow(Heap &h, const Object *o) noexcept
+{
+    if (o == nullptr)
+        return;
+    Records &r = *h.records;  /* (a heap that marks has its records) */
+    if (r.log_closed) [[unlikely]] {
+        r.log_stats.marked_in_store += 1;
+        marker(h).mark(o);
+        return;
+    }
+    log_sync(h, r);
+    /* (the inline path's test, for a chunk that is full) */
+    if (r.log.top != nullptr && r.log.top->items[r.log.top->count - 1] == o)
+        return;
+    if (!log_room(h, r)) [[unlikely]] {
+        r.log_stats.marked_in_store += 1;
+        marker(h).mark(o);
+        return;
+    }
+    r.log.top->items[r.log.top->count++] = const_cast<Object *>(o);
+    log_point(h, r);
+}
 
 }  // namespace snakehead::gc
 
@@ -460,6 +802,12 @@ void Tracer::mark(const Object *o) noexcept
 {
     ++marks_;
     if (mode_ != Mode::mark) [[unlikely]] {
+        /* the write barrier's tracer (one made outside the collector) */
+        if (mode_ == Mode::barrier) {
+            if (heap_->state.marking)
+                detail::log_store(*heap_, o);
+            return;
+        }
         other(o);
         return;
     }
@@ -486,7 +834,7 @@ void Tracer::mark(const Object *o) noexcept
     /* one push for both small and large (with two, clang 21 inlined one and
      * called the other out of line: about 20 ns more a store in the barrier's
      * slow path) */
-    h.records->grey.push_back(const_cast<Object *>(o));
+    h.records->grey.push(const_cast<Object *>(o));
 }
 
 bool contains(Heap &h, const void *p) noexcept
@@ -693,10 +1041,11 @@ void mark_roots(Heap &h, Records &r, Tracer &t, bool at_end = false) noexcept
     mark_promotion_roots(h, r, t, at_end);
 }
 
-/* Whether grey objects are left: on the stack, or one partway traced. */
+/* Whether grey objects are left: on the stack, in the barrier's log (not
+ * marked yet), or one partway traced. */
 bool grey_left(const Heap &h, const Records &r) noexcept
 {
-    return !r.grey.empty() || h.state.partial != nullptr;
+    return !r.grey.empty() || !r.log.empty() || h.state.partial != nullptr;
 }
 
 /* The rest of the object partway traced, if any, now. */
@@ -727,25 +1076,47 @@ void trace_whole(Object *o, Tracer &t) noexcept
             next = type->trace_range(o, t, next, ~std::uint64_t{0});
 }
 
-/* Trace grey objects: at most `budget` of them (-1: all), the one partway
- * traced first. Returns how many. */
+/* Trace grey objects and mark the barrier's log: at most `budget` objects and
+ * entries together (-1: all), the object partway traced first, then the log,
+ * then the stack. While both the log and the stack wait, the log has half of
+ * a budget (of an odd one the larger half every other call), so that stores
+ * which fill the log between two calls cannot keep the grey objects from
+ * being traced; what the stack leaves of the budget goes to the log. Returns
+ * how many, and leaves the two counts in Records::drain_logged and
+ * drain_traced. (With -1 nothing is left after: tracing logs nothing.) */
 std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcept
 {
     std::uint64_t n = 0;
+    r.drain_logged = 0;
     if (h.state.partial != nullptr && budget != 0) {
         trace_rest(h, r, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
     }
+    std::int64_t share = budget;
+    if (budget > 0 && !r.log.empty() && !r.grey.empty()) {
+        share = (budget + (r.log_turn ? 1 : 0)) / 2;
+        r.log_turn = !r.log_turn;
+    }
+    std::uint64_t logged = drain_log(h, r, t, share);
+    n += logged;
+    r.drain_logged += logged;
+    if (budget > 0)
+        budget -= static_cast<std::int64_t>(logged);
     while (!r.grey.empty() && budget != 0) {
-        Object *o = r.grey.back();
-        r.grey.pop_back();
+        Object *o = r.grey.pop();
         trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
     }
+    if (budget > 0 && !r.log.empty()) {
+        logged = drain_log(h, r, t, budget);
+        n += logged;
+        r.drain_logged += logged;
+    }
+    r.drain_traced = n - r.drain_logged;
     return n;
 }
 
@@ -764,6 +1135,12 @@ bool is_marked(Records &, const Object *o) noexcept
 void start_mark(Heap &h, Records &r) noexcept
 {
     r.grey.clear();
+    r.log.clear();  /* (empty: the last mark's end left no entry) */
+    r.log_closed = false;
+    r.log_turn = true;
+    r.log_idle = false;
+    r.log_laps = 0;
+    log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
     /* the promoted objects the last shared cycle found unreached are plain
@@ -772,7 +1149,7 @@ void start_mark(Heap &h, Records &r) noexcept
     /* which shared cycle this mark answers, if one is marking */
     r.mark_cycle = detail::shared_marking.load(std::memory_order_acquire) ? g_cycle.load(std::memory_order_acquire) : 0;
     h.state.marking = true;
-    Tracer t(h);
+    Tracer t = marker(h);
     mark_roots(h, r, t);
 }
 
@@ -791,7 +1168,7 @@ bool verify_mark(Heap &h, Records &r) noexcept
         saved.insert(saved.end(), pg->mark, pg->mark + bitmap_words);
     for (PageHeader *pg : pages)
         std::memset(pg->mark, 0, sizeof pg->mark);
-    Tracer t(h);
+    Tracer t = marker(h);
     mark_roots(h, r, t);  /* from the roots only: what the incremental mark kept beyond is floating garbage */
     drain(h, r, t, -1);
     std::size_t k = 0;
@@ -805,12 +1182,13 @@ bool verify_mark(Heap &h, Records &r) noexcept
     return !missed;
 }
 
-/* A mark's uncut finish, short of the sweep's start: the grey drained, the roots
- * and the rescanned objects traced again, the finalizers of the unreached run. */
+/* A mark's uncut finish, short of the sweep's start: the barrier's log marked
+ * and the grey drained, the roots and the rescanned objects traced again, the
+ * finalizers of the unreached run. */
 Status end_mark(Heap &h, Records &r) noexcept
 {
     detail::State &s = h.state;
-    Tracer t(h);
+    Tracer t = marker(h);
     drain(h, r, t, -1);
     /* What changed without a barrier: the roots (with them the promotion queue
      * and the inbound set), and the objects rescanned. */
@@ -824,6 +1202,9 @@ Status end_mark(Heap &h, Records &r) noexcept
     auto &rs = r.rescans;
     rs.erase(std::remove_if(rs.begin(), rs.end(), [&r](Object *o) { return !is_marked(r, o); }), rs.end());
     s.marking = false;
+    /* (both stacks are empty until the next mark: one chunk each stays) */
+    r.grey.trim(1);
+    r.log.trim(1);
     /* Finalizers, once, at the idle point, before the sweep frees the memory:
      * only the registry is scanned, so the sweep never reads a dead object's type. */
     auto &fs = r.finalizables;
@@ -910,8 +1291,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
             from = r.partial_next;
             h.state.partial = nullptr;
         } else if (!r.grey.empty()) {
-            o = r.grey.back();
-            r.grey.pop_back();
+            o = r.grey.pop();
         } else {
             break;
         }
@@ -949,7 +1329,7 @@ std::int64_t saturating_add(std::int64_t a, std::int64_t b) noexcept
 
 void detail::finish_partial(Heap &h) noexcept
 {
-    Tracer t(h);
+    Tracer t = marker(h);
     trace_rest(h, records(h), t);
 }
 
@@ -1091,12 +1471,13 @@ Status collect_step() noexcept
             return Status::ok;
         start_mark(h, r);
     }
-    Tracer t(h);
+    Tracer t = marker(h);
     /* Paced by allocation: about one object traced per 16 bytes allocated, at least 256. */
     const std::int64_t budget = r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 16 > 256 ? since_step / 16 : 256);
     drain(h, r, t, budget);
     if (!grey_left(h, r))
         return finish_mark(h, r);
+    log_lap(h, r, r.drain_logged, r.drain_traced);
     return Status::ok;
 }
 
@@ -1154,6 +1535,8 @@ void set_settings(const Settings &s) noexcept
         mine.slice_larges = 1;
     if (mine.slice_frees == 0)
         mine.slice_frees = 1;
+    if (mine.log_entries == 0)
+        mine.log_entries = 1;
     /* (written so that NaN fails each test and takes the safe end) */
     if (!(mine.frame_share >= 0.0))
         mine.frame_share = 0.0;
@@ -1196,7 +1579,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     rep.box_ns = saturating_add(deadline_ns, start == int64_min ? int64_max : -start);
     /* what collect_step() paces by starts from here */
     r.allocated_at_step = s.allocated_bytes;
-    Tracer t(h);
+    Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
     while (now < deadline_ns) {
@@ -1231,8 +1614,17 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                 rep.pages_swept += done;
             }
             end_sweep(h, r);
+        } else if (s.marking && !r.log.empty() &&
+                   (r.log_turn || (r.grey.empty() && s.partial == nullptr))) {
+            /* a slice of the barrier's log; the next slice, of this box or of the next, is
+             * the grey objects' if any wait, so that a log the stores keep full does not
+             * hold the trace up (log_lap() is what makes sure of it) */
+            marks = drain_log(h, r, t, r.settings.slice_marks);
+            rep.log_marked += marks;
+            r.log_turn = false;
         } else if (s.marking && grey_left(h, r)) {
             bool cut = false;
+            r.log_turn = true;
             drain_slice(h, r, t, r.settings.slice_objects, r.settings.slice_marks, &done, &marks, &cut);
             rep.objects_traced += done;
             rep.references_marked += marks;
@@ -1271,6 +1663,8 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             rep.longest_slice_ns = after - now;
         now = after;
     }
+    log_lap(h, r, rep.log_marked, rep.objects_traced + rep.pieces);
+    rep.log_closed = r.log_closed;
     rep.used_ns = now - start;
     rep.idle = !s.sweeping && !s.marking && !mark_due(h, r) && !walk_pending(h, r);
     /* (a deadline already past is a box of 0, not an overrun) */
@@ -1352,6 +1746,18 @@ Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *re
 PacerStats pacer_stats() noexcept
 {
     return records(*detail::current).pacer;
+}
+
+LogStats log_stats() noexcept
+{
+    const Records &r = records(*detail::current);
+    LogStats st = r.log_stats;
+    /* (every chunk under the top one is full; the top one's count is the cursor's) */
+    const detail::State &s = detail::current->state;
+    if (!r.log.empty())
+        st.entries = (r.log.chunks - 1) * chunk_items +
+                     (r.log_closed ? r.log.top->count : static_cast<std::size_t>(s.log_cursor - r.log.top->items));
+    return st;
 }
 
 }  // namespace snakehead::gc

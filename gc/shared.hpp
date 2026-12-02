@@ -257,7 +257,7 @@ SNAKEHEAD_GC_INLINE bool replace_slot(Object **slot, Object *expected, Object *v
                     return detail::store_raced(holder, old, value);
             }
             if (h.state.marking) [[unlikely]]
-                Tracer(h).mark(value);
+                detail::log_store(h, value);
             return Access::ok;
         }
     }
