@@ -36,11 +36,11 @@ struct Payload : snakehead::Object {
     // L18: def __init__(self, seed: int) -> None:
     void init_(snakehead::Int seed)
     {
-        snakehead::list<snakehead::Int> _comp_19_22;
-        for (std::int64_t k_19_22 = 0; k_19_22 < 8; k_19_22++) {
-            _comp_19_22.append(seed * k_19_22 % 97);
+        snakehead::list<snakehead::Int> __snakehead_comp_19_22;
+        for (std::int64_t __snakehead_v_k_19_22 = 0; __snakehead_v_k_19_22 < 8; __snakehead_v_k_19_22++) {
+            __snakehead_comp_19_22.append(seed * __snakehead_v_k_19_22 % 97);
         }
-        values = snakehead::shaded(_comp_19_22);
+        values = snakehead::shaded(__snakehead_comp_19_22);
         label = snakehead::shaded(snakehead::format("p", seed));
     }
 
@@ -343,11 +343,12 @@ void downcasts(tree::TreeNode* root)
 // Lists and strings both ways.
 void boundary()
 {
-    snakehead::list<snakehead::str> _comp_180_12;
-    for (std::int64_t k_180_12 = -1; k_180_12 < 4; k_180_12++) {
-        _comp_180_12.append(snakehead::str(snakehead::host_call(tree::kind_name, k_180_12)));
+    snakehead::list<snakehead::str> __snakehead_comp_180_12;
+    for (std::int64_t __snakehead_v_k_180_12 = -1; __snakehead_v_k_180_12 < 4; __snakehead_v_k_180_12++) {
+        __snakehead_comp_180_12.append(snakehead::str(snakehead::host_call(tree::kind_name,
+                                                               __snakehead_v_k_180_12)));
     }
-    snakehead::list<snakehead::str> kinds = _comp_180_12;
+    snakehead::list<snakehead::str> kinds = __snakehead_comp_180_12;
     snakehead::print("kinds", kinds);
     // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
     std::int64_t count_in_1 = snakehead::host_call(tree::count_in, "abcabcab", "ab");

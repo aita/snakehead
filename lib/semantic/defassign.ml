@@ -28,7 +28,7 @@ let join (a : state) (b : state) = normalise (a @ b)
 let assigned (st : state) =
   match st with [] -> S.empty | (s, _) :: rest -> List.fold_left (fun acc (s, _) -> S.inter acc s) s rest
 
-let is_flag (v : var) = String.length v.vname > 9 && String.sub v.vname 0 9 = "_matched_"
+let is_flag (v : var) = Context.Hidden.is_matched v.vname
 
 let add v (st : state) = List.map (fun (s, k) -> (S.add v.vid s, k)) st
 

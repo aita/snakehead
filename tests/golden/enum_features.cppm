@@ -448,11 +448,11 @@ void main()
     if (!(enum_value_(none) != 0)) {
         snakehead::print("empty");
     }
-    snakehead::list<Perm> _comp_79_12;
-    for (Perm p_79_12 : enum_members_(Perm{})) {
-        _comp_79_12.append(p_79_12);
+    snakehead::list<Perm> __snakehead_comp_79_12;
+    for (Perm __snakehead_v_p_79_12 : enum_members_(Perm{})) {
+        __snakehead_comp_79_12.append(__snakehead_v_p_79_12);
     }
-    snakehead::list<Perm> perms = _comp_79_12;
+    snakehead::list<Perm> perms = __snakehead_comp_79_12;
     // L80: print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
     Perm tmp_1 = enum_invert_(Perm::R);
     Perm tmp_2 = enum_invert_(rw);
@@ -462,11 +462,11 @@ void main()
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 5, 80));
     }
     snakehead::print(tmp_1, tmp_2, tmp_3, static_cast<Perm>(member_1), Perm::RW, perms, 3);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> _comp_81_12;
-    for (Perm m_81_12 : enum_members_(Perm{})) {
-        _comp_81_12.append(enum_name_or_none_(m_81_12));
+    snakehead::list<std::variant<snakehead::str, std::monostate>> __snakehead_comp_81_12;
+    for (Perm __snakehead_v_m_81_12 : enum_members_(Perm{})) {
+        __snakehead_comp_81_12.append(enum_name_or_none_(__snakehead_v_m_81_12));
     }
-    snakehead::list<std::variant<snakehead::str, std::monostate>> names = _comp_81_12;
+    snakehead::list<std::variant<snakehead::str, std::monostate>> names = __snakehead_comp_81_12;
     snakehead::print(describe(rx), describe(Perm::RW), names);
     snakehead::dict<Perm, snakehead::str> flags = snakehead::dict<Perm, snakehead::str>{{Perm::R, "read"},
                                                                         {rw, "read-write"}};
@@ -497,11 +497,11 @@ void main()
                  static_cast<Mode>(member_4));
     snakehead::print(snakehead::format(m), snakehead::format(rw), m & Mode::B, enum_value_(Mode::B) * 2,
                  enum_value_(Mode::B) * 2);
-    snakehead::list<Color> _comp_88_13;
-    for (Color c_88_13 : enum_members_(Color{})) {
-        _comp_88_13.append(c_88_13);
+    snakehead::list<Color> __snakehead_comp_88_13;
+    for (Color __snakehead_v_c_88_13 : enum_members_(Color{})) {
+        __snakehead_comp_88_13.append(__snakehead_v_c_88_13);
     }
-    snakehead::list<Color> colors = _comp_88_13;
+    snakehead::list<Color> colors = __snakehead_comp_88_13;
     Color crimson = Color::RED;
     // L90: print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
     bool tmp_12 = crimson == Color::RED;

@@ -337,13 +337,13 @@ void main()
     snakehead::print(kind_of(p), snakehead::len(m));
     snakehead::list<snakehead::Any> mixed{snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::str("a")),
                                   snakehead::box(4.0), snakehead::box(true), snakehead::box(snakehead::Int(5))};
-    snakehead::list<snakehead::Int> _comp_149_12;
-    for (snakehead::Any x_149_12 : mixed) {
-        if (snakehead::any_is_int(x_149_12) && !snakehead::any_is_bool(x_149_12)) {
-            _comp_149_12.append(snakehead::unbox_int(x_149_12) * 2);
+    snakehead::list<snakehead::Int> __snakehead_comp_149_12;
+    for (snakehead::Any __snakehead_v_x_149_12 : mixed) {
+        if (snakehead::any_is_int(__snakehead_v_x_149_12) && !snakehead::any_is_bool(__snakehead_v_x_149_12)) {
+            __snakehead_comp_149_12.append(snakehead::unbox_int(__snakehead_v_x_149_12) * 2);
         }
     }
-    snakehead::list<snakehead::Int> small = _comp_149_12;
+    snakehead::list<snakehead::Int> small = __snakehead_comp_149_12;
     snakehead::print(small, kind_of(snakehead::Any()));
     snakehead::list<snakehead::Any> again;
     for (snakehead::Any x_item_2 : mixed) {
@@ -353,11 +353,11 @@ void main()
         }
     }
     // L155: print([kind_of(x) for x in again])
-    snakehead::list<snakehead::str> _comp_155_10;
-    for (snakehead::Any x_155_10 : again) {
-        _comp_155_10.append(kind_of(x_155_10));
+    snakehead::list<snakehead::str> __snakehead_comp_155_10;
+    for (snakehead::Any __snakehead_v_x_155_10 : again) {
+        __snakehead_comp_155_10.append(kind_of(__snakehead_v_x_155_10));
     }
-    snakehead::print(_comp_155_10);
+    snakehead::print(__snakehead_comp_155_10);
 }
 
 }  // namespace any_features

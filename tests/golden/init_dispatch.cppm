@@ -441,11 +441,11 @@ struct FromComprehension : Counted {
     void init_(snakehead::list<snakehead::Int> xs)
     {
         // L139: super().__init__(len([x for x in xs]))
-        snakehead::list<snakehead::Int> _comp_139_29;
-        for (snakehead::Int x_139_29 : xs) {
-            _comp_139_29.append(x_139_29);
+        snakehead::list<snakehead::Int> __snakehead_comp_139_29;
+        for (snakehead::Int __snakehead_v_x_139_29 : xs) {
+            __snakehead_comp_139_29.append(__snakehead_v_x_139_29);
         }
-        Counted::init_(snakehead::len(_comp_139_29));
+        Counted::init_(snakehead::len(__snakehead_comp_139_29));
     }
 
     void trace_fields(snakehead::Tracer& t) const

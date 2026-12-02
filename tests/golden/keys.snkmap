@@ -24,11 +24,11 @@ file keys.cppm keys.py
 118 32 fs = {1.5, -0.0, 0.0, 2.25, 1.5}
 119 33 print(sorted(fs), len(fs))
 120 34 counts = {(x % 2, x % 3): x for x in range(10)}
-126 35 print(counts)
-127 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
-130 37 sides[(Side.RIGHT, 0.5)] = 2
-132 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
-143 39 tri = {(1, 2.5, "x"): True}
-147 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
-149 41 sq = {x / 2: x * x for x in range(5)}
-154 42 print(sq, sq.setdefault(9.5, 0), sq)
+127 35 print(counts)
+128 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
+131 37 sides[(Side.RIGHT, 0.5)] = 2
+133 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
+144 39 tri = {(1, 2.5, "x"): True}
+148 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
+150 41 sq = {x / 2: x * x for x in range(5)}
+156 42 print(sq, sq.setdefault(9.5, 0), sq)

@@ -54,34 +54,34 @@ file super_init_skipped_pattern.cppm super_init_skipped_pattern.py
 251 62 def of_any(v: Any) -> str:
 253 63 match v:
 254 64 case Say(n=m):
-259 65 return "say " + str(m)
-262 64 case Say(n=m):
-263 67 return "other"
-265 63 match v:
-269 106 def main() -> None:
-274 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
-282 108 for v in vs:
-283 109 print(first(v))
-285 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
-287 111 for w in ws:
-288 112 print(last(w))
-290 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
-294 114 print(again(x))
-296 115 match Quiet(0):
-298 116 case Say(n=m) if m > 0:
-302 117 print("guarded")
-306 116 case Say(n=m) if m > 0:
-307 118 case Quiet(k=k):
-308 119 print("quiet", k)
-310 120 for k in [0, 1]:
-312 121 d: Base = Child(k)
-313 123 case Base(n=0):
-315 124 print("zero")
-316 125 case Base(n=5):
-318 126 print("five")
-320 128 print("other")
-323 129 o = Later()
-324 130 o.show()
-325 131 anys: list[Any] = [Say(1), Quiet(0), 3]
-328 132 for y in anys:
-329 133 print(of_any(y))
+260 65 return "say " + str(m)
+263 64 case Say(n=m):
+264 67 return "other"
+266 63 match v:
+270 106 def main() -> None:
+275 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
+283 108 for v in vs:
+284 109 print(first(v))
+286 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
+288 111 for w in ws:
+289 112 print(last(w))
+291 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
+295 114 print(again(x))
+297 115 match Quiet(0):
+299 116 case Say(n=m) if m > 0:
+303 117 print("guarded")
+307 116 case Say(n=m) if m > 0:
+308 118 case Quiet(k=k):
+309 119 print("quiet", k)
+311 120 for k in [0, 1]:
+313 121 d: Base = Child(k)
+314 123 case Base(n=0):
+316 124 print("zero")
+317 125 case Base(n=5):
+319 126 print("five")
+321 128 print("other")
+324 129 o = Later()
+325 130 o.show()
+326 131 anys: list[Any] = [Say(1), Quiet(0), 3]
+329 132 for y in anys:
+330 133 print(of_any(y))

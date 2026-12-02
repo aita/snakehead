@@ -716,11 +716,12 @@ void narrowed_in_values()
     bool c = lst->nxt == nullptr || snakehead::not_none(lst->nxt)->v > 5;
     snakehead::list<Link*> ns{lst, lst->nxt, nullptr};
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
-    snakehead::list<bool> _comp_137_19;
-    for (Link* n_137_19 : ns) {
-        _comp_137_19.append(n_137_19 != nullptr && n_137_19->v > 1);
+    snakehead::list<bool> __snakehead_comp_137_19;
+    for (Link* __snakehead_v_n_137_19 : ns) {
+        __snakehead_comp_137_19.append(__snakehead_v_n_137_19 != nullptr && __snakehead_v_n_137_19->v > 1);
     }
-    snakehead::print(a, b, c, _comp_137_19, m.index() == 0 || snakehead::len(*std::get_if<1>(&m)) == 1);
+    snakehead::print(a, b, c, __snakehead_comp_137_19,
+                 m.index() == 0 || snakehead::len(*std::get_if<1>(&m)) == 1);
 }
 
 // L154: def shade_of(k: int) -> Shade:
@@ -744,12 +745,12 @@ void subclass_branches()
     Shade* p = maybe_shade(2);
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
-    snakehead::list<snakehead::str> _comp_168_20;
-    for (std::int64_t k_168_20 = 0; k_168_20 < 3; k_168_20++) {
-        _comp_168_20.append(shade_of(k_168_20)->name());
+    snakehead::list<snakehead::str> __snakehead_comp_168_20;
+    for (std::int64_t __snakehead_v_k_168_20 = 0; __snakehead_v_k_168_20 < 3; __snakehead_v_k_168_20++) {
+        __snakehead_comp_168_20.append(shade_of(__snakehead_v_k_168_20)->name());
     }
     snakehead::str tmp_1 = p != nullptr ? p->name() : "-";
-    snakehead::print(name_1, _comp_168_20, tmp_1, maybe_shade(0) == nullptr);
+    snakehead::print(name_1, __snakehead_comp_168_20, tmp_1, maybe_shade(0) == nullptr);
 }
 
 // L171: def literal_chains() -> None:
@@ -873,13 +874,11 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
         snakehead::list<snakehead::Int> prev = rows[-1];
         // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
         snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
-        snakehead::list<snakehead::Int> _comp_268_26;
-        // L268: [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-        snakehead::Int i_268_26_stop_1 = snakehead::len(prev) - 1;
-        for (std::int64_t i_268_26 = 0; i_268_26 < i_268_26_stop_1; i_268_26++) {
-            _comp_268_26.append(prev[i_268_26] + prev[snakehead::Int(i_268_26) + 1]);
+        snakehead::list<snakehead::Int> __snakehead_comp_268_26;
+        for (std::int64_t __snakehead_v_i_268_26 = 0; __snakehead_v_i_268_26 < snakehead::len(prev) - 1; __snakehead_v_i_268_26++) {
+            __snakehead_comp_268_26.append(prev.unchecked(__snakehead_v_i_268_26) + prev.unchecked((snakehead::Int(__snakehead_v_i_268_26) + 1).value()));
         }
-        snakehead::list<snakehead::Int> tmp_2 = tmp_1 + _comp_268_26;
+        snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snakehead_comp_268_26;
         rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
     }
     return rows;

@@ -145,28 +145,28 @@ void percent()
     snakehead::print(snakehead::format(snakehead::to_str(d["w"]), "|",
                                snakehead::format_str(snakehead::to_str(d["w"]), "<6"), "|"));
     // L74: print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-    snakehead::Int _arg6_74_10 = -42;
-    snakehead::str _formatted_74_10 = snakehead::format(snakehead::format_int(3, snakehead::format(snakehead::percent_spec("", "d", 5, false, 0))),
-                                                "|",
-                                                snakehead::format_int(7, snakehead::format(snakehead::percent_spec("-", "d", 4, false, 0))),
-                                                "|",
-                                                snakehead::format_int(_arg6_74_10, snakehead::format(snakehead::percent_spec("0", "d", 6, false, 0))),
-                                                "|");
-    snakehead::print(_formatted_74_10);
+    snakehead::Int __snakehead_arg6_74_10 = -42;
+    snakehead::str __snakehead_formatted_74_10 = snakehead::format(snakehead::format_int(3, snakehead::format(snakehead::percent_spec("", "d", 5, false, 0))),
+                                                       "|",
+                                                       snakehead::format_int(7, snakehead::format(snakehead::percent_spec("-", "d", 4, false, 0))),
+                                                       "|",
+                                                       snakehead::format_int(__snakehead_arg6_74_10, snakehead::format(snakehead::percent_spec("0", "d", 6, false, 0))),
+                                                       "|");
+    snakehead::print(__snakehead_formatted_74_10);
     // L75: print("%*d|" % (-5, 3))
-    snakehead::Int _arg1_75_10 = -5;
-    snakehead::str _formatted_75_10 = snakehead::format(snakehead::format_int(3, snakehead::format(snakehead::percent_spec("", "d", _arg1_75_10, false, 0))),
-                                                "|");
-    snakehead::print(_formatted_75_10);
+    snakehead::Int __snakehead_arg1_75_10 = -5;
+    snakehead::str __snakehead_formatted_75_10 = snakehead::format(snakehead::format_int(3, snakehead::format(snakehead::percent_spec("", "d", __snakehead_arg1_75_10, false, 0))),
+                                                       "|");
+    snakehead::print(__snakehead_formatted_75_10);
     snakehead::print(snakehead::format(snakehead::format_float(3.14159, snakehead::format(snakehead::percent_spec("", "f", 0, true, 2))),
                                "|",
                                snakehead::format_float(2.71828, snakehead::format(snakehead::percent_spec("", "f", 8, true, 3))),
                                "|"));
     // L77: print("%.*f|" % (-1, 1.5))
-    snakehead::Int _arg1_77_10 = -1;
-    snakehead::str _formatted_77_10 = snakehead::format(snakehead::format_float(1.5, snakehead::format(snakehead::percent_spec("", "f", 0, true, _arg1_77_10))),
-                                                "|");
-    snakehead::print(_formatted_77_10);
+    snakehead::Int __snakehead_arg1_77_10 = -1;
+    snakehead::str __snakehead_formatted_77_10 = snakehead::format(snakehead::format_float(1.5, snakehead::format(snakehead::percent_spec("", "f", 0, true, __snakehead_arg1_77_10))),
+                                                       "|");
+    snakehead::print(__snakehead_formatted_77_10);
     snakehead::print(snakehead::format(snakehead::format_str("ab", snakehead::format(snakehead::percent_spec("", "s", "", 6, false, 0))),
                                "|",
                                snakehead::format_str("abcdef", snakehead::format(snakehead::percent_spec("", "s", "", 0, true, 2))),
@@ -175,11 +175,11 @@ void percent()
                                "|"));
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
-    snakehead::str _arg2_80_10 = label(1);
-    snakehead::str _formatted_80_10 = snakehead::format("[",
-                                                snakehead::format_str(_arg2_80_10, snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0))),
-                                                "]");
-    snakehead::print(_formatted_80_10);
+    snakehead::str __snakehead_arg2_80_10 = label(1);
+    snakehead::str __snakehead_formatted_80_10 = snakehead::format("[",
+                                                       snakehead::format_str(__snakehead_arg2_80_10, snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0))),
+                                                       "]");
+    snakehead::print(__snakehead_formatted_80_10);
     std::pair<snakehead::Int, double> t = std::pair<snakehead::Int, double>{1, 2.5};
     snakehead::print(snakehead::format(snakehead::format_int(std::get<0>(t), "d"), " and ",
                                snakehead::fixed(std::get<1>(t), 1)));
@@ -189,10 +189,10 @@ void percent()
     snakehead::print(snakehead::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
                                std::get<2>(names)));
     // L85: print("%d:%s" % pair(4))
-    std::pair<snakehead::Int, snakehead::str> _arg0_85_10 = pair(4);
-    snakehead::str _formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(_arg0_85_10), "d"),
-                                                ":", std::get<1>(_arg0_85_10));
-    snakehead::print(_formatted_85_10);
+    std::pair<snakehead::Int, snakehead::str> __snakehead_arg0_85_10 = pair(4);
+    snakehead::str __snakehead_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(__snakehead_arg0_85_10), "d"),
+                                                       ":", std::get<1>(__snakehead_arg0_85_10));
+    snakehead::print(__snakehead_formatted_85_10);
 }
 
 // L95: lambda q:

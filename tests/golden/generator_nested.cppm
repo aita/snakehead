@@ -364,14 +364,14 @@ snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snake
 {
     snakehead::Int offset = k * 100;
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> each = each_closure_11_4{xs, offset, k};
-    snakehead::list<snakehead::Int> _comp_15_11;
-    snakehead::Int y_15_11;
+    snakehead::list<snakehead::Int> __snakehead_comp_15_11;
+    snakehead::Int __snakehead_v_y_15_11;
     // L15: [y for y in each(1)]
     snakehead::Iterator<snakehead::Int>* generator_1 = each(snakehead::Int(1));
     snakehead::try_(
         [&] {
-            while (generator_1->next(y_15_11)) {
-                _comp_15_11.append(y_15_11);
+            while (generator_1->next(__snakehead_v_y_15_11)) {
+                __snakehead_comp_15_11.append(__snakehead_v_y_15_11);
             }
         },
         snakehead::finally([&] {
@@ -379,7 +379,7 @@ snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snake
         }));
     if (snakehead::raised())
         return {};
-    return _comp_15_11;
+    return __snakehead_comp_15_11;
 }
 
 // L21: def walk() -> Iterator[str]:

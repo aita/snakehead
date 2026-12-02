@@ -93,16 +93,16 @@ file reflect_fields.cppm reflect_fields.py
 555 151 names(Point3(1, 2, 3))
 556 153 sc = Secret()
 558 154 print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-563 155 pin: Any = getattr(sc, "_Secret" + "__pin")
-564 156 if isinstance(pin, int):
-565 157 print("pin", pin)
-567 160 xs = [10, 20, 30]
-568 161 total = 0
-572 162 for i in range(len(xs)):
-574 163 setattr(d, key, xs[i])
-575 164 total += xs[i] + d.hp
-577 165 print("total", total)
-578 167 cargo: Any = getattr(d, "cargo")
-579 168 if isinstance(cargo, list):
-580 169 cargo.append(1)
-582 170 print("cargo", len(d.cargo))
+564 155 pin: Any = getattr(sc, "_Secret" + "__pin")
+565 156 if isinstance(pin, int):
+566 157 print("pin", pin)
+568 160 xs = [10, 20, 30]
+569 161 total = 0
+573 162 for i in range(len(xs)):
+575 163 setattr(d, key, xs[i])
+576 164 total += xs[i] + d.hp
+578 165 print("total", total)
+579 167 cargo: Any = getattr(d, "cargo")
+580 168 if isinstance(cargo, list):
+581 169 cargo.append(1)
+583 170 print("cargo", len(d.cargo))

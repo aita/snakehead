@@ -307,8 +307,8 @@ void main()
     snakehead::print(shift(p, 2), Point{p.x, 9});
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::Int total = 0;
-    for (const Point& _item50_8 : points) {
-        auto [a, b] = as_tuple_(_item50_8);
+    for (const Point& __snakehead_item50_8 : points) {
+        auto [a, b] = as_tuple_(__snakehead_item50_8);
         total += a * b;
     }
     snakehead::print(total,

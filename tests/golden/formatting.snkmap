@@ -41,6 +41,6 @@ file formatting.cppm formatting.py
 179 50 print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567), "{0:{1}}|{0:>{1}}".format(n, 6))
 182 51 print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1, 2]))
 189 52 print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-201 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
-205 54 code = "q" if len(sys.argv) > 0 else "d"
-206 55 print(f"{n:{code}}")
+202 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
+206 54 code = "q" if len(sys.argv) > 0 else "d"
+207 55 print(f"{n:{code}}")

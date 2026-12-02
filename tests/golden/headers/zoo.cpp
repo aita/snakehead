@@ -75,13 +75,13 @@ void main()
     snakehead::print(total_area_1, ::geometry::shapes::spread(shapes));
     snakehead::list<::inventory::Stock*> stocks{snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::FOOD, 3),
                                             snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::TOY, 1)};
-    snakehead::list<snakehead::Int> _comp_53_11;
-    snakehead::Int c_53_11;
+    snakehead::list<snakehead::Int> __snakehead_comp_53_11;
+    snakehead::Int __snakehead_v_c_53_11;
     ::inventory::counts* counts_1 = snakehead::make<::inventory::counts>(stocks);
-    while (counts_1->next(c_53_11)) {
-        _comp_53_11.append(c_53_11);
+    while (counts_1->next(__snakehead_v_c_53_11)) {
+        __snakehead_comp_53_11.append(__snakehead_v_c_53_11);
     }
-    snakehead::list<snakehead::Int> left = _comp_53_11;
+    snakehead::list<snakehead::Int> left = __snakehead_comp_53_11;
     snakehead::print(take_all(stocks, 2), left);
     // L55: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
     snakehead::str Kind_label_1 = ::inventory::Kind_label(::inventory::Kind::FOOD);
@@ -108,19 +108,19 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_1);
         }));
-    snakehead::list<snakehead::Int> _comp_61_11;
-    snakehead::Int c_61_11;
+    snakehead::list<snakehead::Int> __snakehead_comp_61_11;
+    snakehead::Int __snakehead_v_c_61_11;
     ::inventory::guarded* guarded_2 = snakehead::make<::inventory::guarded>(stocks);
     snakehead::try_(
         [&] {
-            while (guarded_2->next(c_61_11)) {
-                _comp_61_11.append(c_61_11);
+            while (guarded_2->next(__snakehead_v_c_61_11)) {
+                __snakehead_comp_61_11.append(__snakehead_v_c_61_11);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(guarded_2);
         }));
-    snakehead::list<snakehead::Int> seen = _comp_61_11;
+    snakehead::list<snakehead::Int> seen = __snakehead_comp_61_11;
     snakehead::print(snakehead::list_sum(seen));
     guarded* guarded_3 = snakehead::make<guarded>(stocks);
     snakehead::try_(

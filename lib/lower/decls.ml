@@ -53,6 +53,8 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
   let place = An.place body ~params:(Semantic.Cpp_shape.place_params ~params body) in
+  (* the list indexes proven in range, which the lowering writes unchecked *)
+  ignore (An.prove_indices place body);
   let tail_guard =
     match List.rev body with
     | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id

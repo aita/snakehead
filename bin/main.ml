@@ -38,6 +38,8 @@ options:
   --no-ast-compare   check without comparing with CPython's ast
   --effects          check: print each function's effects (raises, faults, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
+  --checks           check: print each list index that keeps its bounds check, and why (the others
+                     are proven in range and compile unchecked)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -64,6 +66,7 @@ type opts = {
   mutable ast_compare : bool;
   mutable effects : bool;
   mutable escapes : bool;
+  mutable checks : bool;
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
@@ -80,7 +83,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
             modules = true; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
@@ -95,6 +98,7 @@ let parse_opts args =
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
+    | "--checks" :: rest -> o.checks <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
@@ -263,6 +267,10 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Semantic.Effects.report m)) p.modules;
+      if o.checks then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Lowering.Analysis.checks_report m)) p.modules;
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));

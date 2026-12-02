@@ -4804,7 +4804,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
        | None -> []
        | Some r ->
          (* **rest: the other items, in order *)
-         let kn = a_name "_key" l and vn = a_name "_value" l in
+         let kn = a_name Hidden.rest_key l and vn = a_name Hidden.rest_value l in
          let cond = List.map (fun k -> a_cmp kn A.NotEq k l) ks in
          let items = A.mk (A.Call (A.mk (A.Attribute (path, "items")) l, [], [])) l in
          let gen = { A.target = A.mk (A.Tuple [ kn; vn ]) l; iter = items; ifs = (if cond = [] then [] else [ a_and cond l ]) } in

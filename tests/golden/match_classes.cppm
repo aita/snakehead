@@ -153,7 +153,7 @@ inline bool key_equal(const Pair* a,
 // L35: def pair_text(p: Pair) -> str:
 snakehead::str pair_text(Pair* p)
 {
-    bool _matched_36_4 = false;
+    bool __snakehead_matched_36_4 = false;
     snakehead::str r;
     if (p->left == 0) {
         r = p->right;
@@ -162,11 +162,11 @@ snakehead::str pair_text(Pair* p)
         if (p->right == "x") {
             snakehead::Int n = p->left;
             if (n > 5) {
-                _matched_36_4 = true;
+                __snakehead_matched_36_4 = true;
                 return snakehead::format("big x ", n);
             }
         }
-        if (!_matched_36_4) {
+        if (!__snakehead_matched_36_4) {
             r = p->right;
             return "other " + r;
         }
@@ -177,7 +177,7 @@ snakehead::str pair_text(Pair* p)
 // L45: def area(s: Shape) -> float:
 double area(Shape* s)
 {
-    bool _matched_46_4 = false;
+    bool __snakehead_matched_46_4 = false;
     if (snakehead::is<Circle>(s)) {
         double r = static_cast<Circle*>(s)->r;
         return 3.0 * r * r;
@@ -193,12 +193,12 @@ double area(Shape* s)
                 w = static_cast<Rect*>(s)->w;
                 h = static_cast<Rect*>(s)->h;
                 if (w > 100.0) {
-                    _matched_46_4 = true;
+                    __snakehead_matched_46_4 = true;
                     snakehead::print("too wide");
                     return 0.0;
                 }
             }
-            if (!_matched_46_4) {
+            if (!__snakehead_matched_46_4) {
                 if (snakehead::is<Rect>(s)) {
                     snakehead::str name = static_cast<Rect*>(s)->name;
                     w = static_cast<Rect*>(s)->w;
@@ -217,7 +217,7 @@ double area(Shape* s)
 // L62: def describe(x: Any) -> str:
 snakehead::str describe(snakehead::Any x)
 {
-    bool _matched_63_4 = false;
+    bool __snakehead_matched_63_4 = false;
     if (x.is_none()) {
         return "nothing";
     } else if (snakehead::any_is_bool(x) && snakehead::unbox_bool(x)) {
@@ -230,11 +230,11 @@ snakehead::str describe(snakehead::Any x)
         if (snakehead::any_is_int(x)) {
             n = snakehead::unbox_int(x);
             if (n < 0) {
-                _matched_63_4 = true;
+                __snakehead_matched_63_4 = true;
                 return snakehead::format("negative ", n);
             }
         }
-        if (!_matched_63_4) {
+        if (!__snakehead_matched_63_4) {
             if (snakehead::any_is_int(x)) {
                 n = snakehead::unbox_int(x);
                 return snakehead::format("int ", n + 1);

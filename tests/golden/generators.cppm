@@ -323,11 +323,11 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::dict<snakehead::str, snakehead::Int> d;
-    std::pair<snakehead::str, snakehead::Int> _item63_8;
+    std::pair<snakehead::str, snakehead::Int> __snakehead_item63_8;
     snakehead::str k;
     snakehead::Int v;
-    snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item> _item63_8_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item>> _item63_8_it_1;
+    snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item> __snakehead_item63_8_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item>> __snakehead_item63_8_it_1;
     std::pair<snakehead::str, snakehead::Int> values_1;
     snakehead::dict<snakehead::str, snakehead::Int> k_seq_1;
     snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>> k_it_1;
@@ -342,13 +342,13 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
         state = -1;
         switch (resume) {
         case 0:
-            _item63_8_seq_1 = d.items();
-            _item63_8_it_1 = _item63_8_seq_1.begin();
-            while (_item63_8_it_1 != _item63_8_seq_1.end()) {
-                _item63_8 = *_item63_8_it_1;
-                ++_item63_8_it_1;
+            __snakehead_item63_8_seq_1 = d.items();
+            __snakehead_item63_8_it_1 = __snakehead_item63_8_seq_1.begin();
+            while (__snakehead_item63_8_it_1 != __snakehead_item63_8_seq_1.end()) {
+                __snakehead_item63_8 = *__snakehead_item63_8_it_1;
+                ++__snakehead_item63_8_it_1;
                 // L63: for k, v in d.items():
-                values_1 = _item63_8;
+                values_1 = __snakehead_item63_8;
                 k = values_1.first;
                 v = values_1.second;
                 // L64: yield v * 10
@@ -385,11 +385,11 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     {
         snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
         snakehead::trace(t, this->d);
-        snakehead::trace(t, this->_item63_8);
+        snakehead::trace(t, this->__snakehead_item63_8);
         snakehead::trace(t, this->k);
         snakehead::trace(t, this->v);
-        snakehead::trace(t, this->_item63_8_seq_1);
-        snakehead::trace(t, this->_item63_8_it_1);
+        snakehead::trace(t, this->__snakehead_item63_8_seq_1);
+        snakehead::trace(t, this->__snakehead_item63_8_it_1);
         snakehead::trace(t, this->values_1);
         snakehead::trace(t, this->k_seq_1);
         snakehead::trace(t, this->k_it_1);

@@ -182,26 +182,27 @@ void main()
     snakehead::str tmp_1 = snakehead::format(snakehead::format_float(2.71828, snakehead::format(8, ".", 3, "f")));
     snakehead::str tmp_2 = snakehead::format(snakehead::format_int(255, "#x"), " ",
                                      snakehead::format_int(255, "08b"));
-    snakehead::list<snakehead::Int> _arg0_51_77{1, 2};
-    snakehead::str _formatted_51_77 = snakehead::format(_arg0_51_77);
-    snakehead::print(tmp_1, tmp_2, _formatted_51_77);
+    snakehead::list<snakehead::Int> __snakehead_arg0_51_77{1, 2};
+    snakehead::str __snakehead_formatted_51_77 = snakehead::format(__snakehead_arg0_51_77);
+    snakehead::print(tmp_1, tmp_2, __snakehead_formatted_51_77);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::Int _arg0_52_10 = noisy(1);
-    snakehead::Int _arg1_52_10 = noisy(2);
-    snakehead::Int _arg2_52_10 = noisy(3);
-    snakehead::str _formatted_52_10 = snakehead::format(_arg0_52_10, " ", _arg1_52_10, " ", _arg2_52_10);
-    snakehead::Int _arg0_52_59 = noisy(4);
-    snakehead::Int _arg1_52_59 = noisy(5);
-    snakehead::str _formatted_52_59 = snakehead::format(_arg1_52_59, " ", _arg0_52_59);
-    snakehead::Int _arg0_52_97 = noisy(6);
-    snakehead::Int _arg1_52_97 = noisy(7);
-    snakehead::str _formatted_52_97 = snakehead::format(_arg1_52_97, _arg0_52_97);
-    snakehead::print(_formatted_52_10, _formatted_52_59, _formatted_52_97);
+    snakehead::Int __snakehead_arg0_52_10 = noisy(1);
+    snakehead::Int __snakehead_arg1_52_10 = noisy(2);
+    snakehead::Int __snakehead_arg2_52_10 = noisy(3);
+    snakehead::str __snakehead_formatted_52_10 = snakehead::format(__snakehead_arg0_52_10, " ", __snakehead_arg1_52_10,
+                                                       " ", __snakehead_arg2_52_10);
+    snakehead::Int __snakehead_arg0_52_59 = noisy(4);
+    snakehead::Int __snakehead_arg1_52_59 = noisy(5);
+    snakehead::str __snakehead_formatted_52_59 = snakehead::format(__snakehead_arg1_52_59, " ", __snakehead_arg0_52_59);
+    snakehead::Int __snakehead_arg0_52_97 = noisy(6);
+    snakehead::Int __snakehead_arg1_52_97 = noisy(7);
+    snakehead::str __snakehead_formatted_52_97 = snakehead::format(__snakehead_arg1_52_97, __snakehead_arg0_52_97);
+    snakehead::print(__snakehead_formatted_52_10, __snakehead_formatted_52_59, __snakehead_formatted_52_97);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     snakehead::str tmp_3 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
-    snakehead::Int _arg0_53_30 = noisy(8);
-    snakehead::str _formatted_53_30 = snakehead::format(_arg0_53_30, _arg0_53_30);
-    snakehead::print(tmp_3, _formatted_53_30);
+    snakehead::Int __snakehead_arg0_53_30 = noisy(8);
+    snakehead::str __snakehead_formatted_53_30 = snakehead::format(__snakehead_arg0_53_30, __snakehead_arg0_53_30);
+    snakehead::print(tmp_3, __snakehead_formatted_53_30);
     snakehead::str code = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("q") : snakehead::str("d");
     snakehead::print(snakehead::format(snakehead::format_int(n, snakehead::format(code))));
 }

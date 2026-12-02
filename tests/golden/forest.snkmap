@@ -118,20 +118,20 @@ file forest.cppm forest.py
 339 175 unlink(m)
 344 178 def boundary() -> None:
 346 180 kinds = [kind_name(k) for k in range(-1, 4)]
-351 181 print("kinds", kinds)
-353 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
-358 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
-363 184 sizes = [1]
-364 186 for s in sizes:
-365 187 if len(sizes) < 6:
-366 188 measure([kind_name(s % 3), "é" * s], sizes)
-371 189 print("sizes", sizes)
-372 190 xs = [5, 6, 7]
-374 191 print("took", take_last(xs), take_last(xs), xs)
-382 194 def shrinking() -> int:
-384 197 xs = [10, 20, 30, 40, 50, 60]
-385 198 total = 0
-389 199 for i in range(len(xs)):
-391 200 total += xs[i]
-392 201 take_last(xs)
-394 202 return total
+352 181 print("kinds", kinds)
+354 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
+359 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
+364 184 sizes = [1]
+365 186 for s in sizes:
+366 187 if len(sizes) < 6:
+367 188 measure([kind_name(s % 3), "é" * s], sizes)
+372 189 print("sizes", sizes)
+373 190 xs = [5, 6, 7]
+375 191 print("took", take_last(xs), take_last(xs), xs)
+383 194 def shrinking() -> int:
+385 197 xs = [10, 20, 30, 40, 50, 60]
+386 198 total = 0
+390 199 for i in range(len(xs)):
+392 200 total += xs[i]
+393 201 take_last(xs)
+395 202 return total

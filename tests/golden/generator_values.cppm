@@ -1492,15 +1492,15 @@ void main()
     }
     snakehead::Iterator<snakehead::Int>* fb = snakehead::make<fib>();
     // L219: print([next(fb) for _ in range(10)])
-    snakehead::list<snakehead::Int> _comp_219_10;
-    for (std::int64_t __219_10 = 0; __219_10 < 10; __219_10++) {
+    snakehead::list<snakehead::Int> __snakehead_comp_219_10;
+    for (std::int64_t __snakehead_v___219_10 = 0; __snakehead_v___219_10 < 10; __snakehead_v___219_10++) {
         // L219: [next(fb) for _ in range(10)])
         snakehead::Int tmp_18 = snakehead::next_or_stop(fb);
         if (snakehead::raised())
             return;
-        _comp_219_10.append(tmp_18);
+        __snakehead_comp_219_10.append(tmp_18);
     }
-    snakehead::print(_comp_219_10);
+    snakehead::print(__snakehead_comp_219_10);
     snakehead::Iterator<snakehead::Int>* it = snakehead::make<squares>();
     // L221: for v in it:
     //           print("squares", v)

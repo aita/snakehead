@@ -43,11 +43,11 @@ void main()
     snakehead::print(::bisect::bisect_left<snakehead::Int>(xs, 2, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}),
                  ::bisect::bisect_right<snakehead::Int>(xs, 2, 5, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}));
     // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-    snakehead::list<snakehead::str> _comp_19_10;
-    for (snakehead::Int s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90, 100}) {
-        _comp_19_10.append(grade(s_19_10));
+    snakehead::list<snakehead::str> __snakehead_comp_19_10;
+    for (snakehead::Int __snakehead_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90, 100}) {
+        __snakehead_comp_19_10.append(grade(__snakehead_v_s_19_10));
     }
-    snakehead::print(_comp_19_10);
+    snakehead::print(__snakehead_comp_19_10);
     snakehead::list<snakehead::Int> ys;
     for (snakehead::Int v : snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}) {
         ::bisect::insort<snakehead::Int>(ys, v, 0, std::variant<snakehead::Int,

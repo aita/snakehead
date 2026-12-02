@@ -216,11 +216,11 @@ void main()
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    snakehead::list<snakehead::Int> _comp_92_17;
-    for (snakehead::str k_92_17 : modes) {
-        _comp_92_17.append(speed(k_92_17));
+    snakehead::list<snakehead::Int> __snakehead_comp_92_17;
+    for (snakehead::str __snakehead_v_k_92_17 : modes) {
+        __snakehead_comp_92_17.append(speed(__snakehead_v_k_92_17));
     }
-    snakehead::print(modes, _comp_92_17);
+    snakehead::print(modes, __snakehead_comp_92_17);
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast", 0}};
     counts.set("slow", LIMIT);
     snakehead::print(counts);

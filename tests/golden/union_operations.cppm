@@ -294,11 +294,11 @@ void main()
                                                                            snakehead::str,
                                                                            std::monostate>{std::in_place_index<0>, 5}};
     // L68: print([describe(k) for k in keys])
-    snakehead::list<snakehead::str> _comp_68_10;
-    for (std::variant<snakehead::Int, snakehead::str, std::monostate> k_68_10 : keys) {
-        _comp_68_10.append(describe(k_68_10));
+    snakehead::list<snakehead::str> __snakehead_comp_68_10;
+    for (std::variant<snakehead::Int, snakehead::str, std::monostate> __snakehead_v_k_68_10 : keys) {
+        __snakehead_comp_68_10.append(describe(__snakehead_v_k_68_10));
     }
-    snakehead::print(_comp_68_10);
+    snakehead::print(__snakehead_comp_68_10);
     std::variant<Color, snakehead::Int> shade = std::variant<Color, snakehead::Int>{std::in_place_index<0>,
                                                                             Color::RED};
     snakehead::print(shade == std::variant<Color, snakehead::Int>{std::in_place_index<0>, Color::RED},

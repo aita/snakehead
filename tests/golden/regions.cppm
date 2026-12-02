@@ -32,11 +32,11 @@ struct Payload : snakehead::Object {
     // L15: def __init__(self, seed: int) -> None:
     void init_(snakehead::Int seed)
     {
-        snakehead::list<snakehead::Int> _comp_16_22;
-        for (std::int64_t k_16_22 = 0; k_16_22 < 6; k_16_22++) {
-            _comp_16_22.append(seed * k_16_22 + 1);
+        snakehead::list<snakehead::Int> __snakehead_comp_16_22;
+        for (std::int64_t __snakehead_v_k_16_22 = 0; __snakehead_v_k_16_22 < 6; __snakehead_v_k_16_22++) {
+            __snakehead_comp_16_22.append(seed * __snakehead_v_k_16_22 + 1);
         }
-        values = snakehead::shaded(_comp_16_22);
+        values = snakehead::shaded(__snakehead_comp_16_22);
         name = snakehead::shaded(snakehead::format("payload", seed));
     }
 

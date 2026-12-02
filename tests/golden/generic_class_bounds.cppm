@@ -102,11 +102,11 @@ struct Gallery : snakehead::Object {
     snakehead::str names()
     {
         // L37: return ", ".join([s.name for s in self.items])
-        snakehead::list<snakehead::str> _comp_37_25;
-        for (S s_37_25 : items) {
-            _comp_37_25.append(s_37_25->name);
+        snakehead::list<snakehead::str> __snakehead_comp_37_25;
+        for (S __snakehead_v_s_37_25 : items) {
+            __snakehead_comp_37_25.append(__snakehead_v_s_37_25->name);
         }
-        return snakehead::str(", ").join(_comp_37_25);
+        return snakehead::str(", ").join(__snakehead_comp_37_25);
     }
 
     // L39: def biggest(self) -> S:

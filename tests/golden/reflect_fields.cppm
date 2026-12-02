@@ -516,11 +516,11 @@ void main()
     Scout* s = snakehead::init(snakehead::make<Scout>(), 100.0, "drone", 3, Team::RED,
                            static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>(), 2.5, d);
     // L129: print([f.name for f in fields(s)])
-    snakehead::list<snakehead::str> _comp_129_10;
-    for (snakehead::reflect::DcField* f_129_10 : snakehead::reflect::dc_fields(s)) {
-        _comp_129_10.append(f_129_10->name);
+    snakehead::list<snakehead::str> __snakehead_comp_129_10;
+    for (snakehead::reflect::DcField* __snakehead_v_f_129_10 : snakehead::reflect::dc_fields(s)) {
+        __snakehead_comp_129_10.append(__snakehead_v_f_129_10->name);
     }
-    snakehead::print(_comp_129_10);
+    snakehead::print(__snakehead_comp_129_10);
     // L130: print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
     snakehead::Int tmp_1 = snakehead::len(snakehead::reflect::fields_of(&Scout::descriptor));
     double tmp_2 = snakehead::reflect::get<double, double>(s, "range_km", &snakehead::float_type);
@@ -540,11 +540,11 @@ void main()
     snakehead::print("armour", static_cast<std::int64_t>(d->armour));
     Drone* base = s;
     // L142: print([hasattr(base, n) for n in ["range_km", "fuel"]])
-    snakehead::list<bool> _comp_142_10;
-    for (snakehead::str n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
-        _comp_142_10.append(snakehead::reflect::hasattr(base, n_142_10));
+    snakehead::list<bool> __snakehead_comp_142_10;
+    for (snakehead::str __snakehead_v_n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
+        __snakehead_comp_142_10.append(snakehead::reflect::hasattr(base, __snakehead_v_n_142_10));
     }
-    snakehead::print(_comp_142_10);
+    snakehead::print(__snakehead_comp_142_10);
     snakehead::Any rk = snakehead::reflect::getattr(base, snakehead::str("range_") + snakehead::str("km"));
     if (snakehead::any_is_float(rk)) {
         snakehead::print("range_km", snakehead::unbox_float(rk));
@@ -555,11 +555,12 @@ void main()
     names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
     Secret* sc = snakehead::init(snakehead::make<Secret>());
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-    snakehead::list<bool> _comp_154_10;
-    for (snakehead::str n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin", "_hint", "pin"}) {
-        _comp_154_10.append(snakehead::reflect::hasattr(sc, n_154_10));
+    snakehead::list<bool> __snakehead_comp_154_10;
+    for (snakehead::str __snakehead_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin", "_hint",
+                                                                 "pin"}) {
+        __snakehead_comp_154_10.append(snakehead::reflect::hasattr(sc, __snakehead_v_n_154_10));
     }
-    snakehead::print(_comp_154_10, sc->pin());
+    snakehead::print(__snakehead_comp_154_10, sc->pin());
     snakehead::Any pin = snakehead::reflect::getattr(sc, snakehead::str("_Secret") + snakehead::str("__pin"));
     if (snakehead::any_is_int(pin)) {
         snakehead::print("pin", snakehead::unbox_int(pin));

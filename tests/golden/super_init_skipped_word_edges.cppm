@@ -3046,45 +3046,45 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
     snakehead::Any v;
     if (o.index() == 3) {
         for (std::pair<snakehead::str,
-             snakehead::Any> _item523_12 : snakehead::reflect::vars(*std::get_if<3>(&o)).items()) {
+             snakehead::Any> __snakehead_item523_12 : snakehead::reflect::vars(*std::get_if<3>(&o)).items()) {
             // L523: for k, v in vars(o).items():
-            auto values_1 = _item523_12;
+            auto values_1 = __snakehead_item523_12;
             k = values_1.first;
             v = values_1.second;
             names.append(k);
         }
     } else if (o.index() == 4) {
         for (std::pair<snakehead::str,
-             snakehead::Any> _item526_12 : snakehead::reflect::vars(*std::get_if<4>(&o)).items()) {
+             snakehead::Any> __snakehead_item526_12 : snakehead::reflect::vars(*std::get_if<4>(&o)).items()) {
             // L526: for k, v in vars(o).items():
-            auto values_2 = _item526_12;
+            auto values_2 = __snakehead_item526_12;
             k = values_2.first;
             v = values_2.second;
             names.append(k);
         }
     } else if (o.index() == 1) {
         for (std::pair<snakehead::str,
-             snakehead::Any> _item529_12 : snakehead::reflect::vars(*std::get_if<1>(&o)).items()) {
+             snakehead::Any> __snakehead_item529_12 : snakehead::reflect::vars(*std::get_if<1>(&o)).items()) {
             // L529: for k, v in vars(o).items():
-            auto values_3 = _item529_12;
+            auto values_3 = __snakehead_item529_12;
             k = values_3.first;
             v = values_3.second;
             names.append(k);
         }
     } else if (o.index() == 2) {
         for (std::pair<snakehead::str,
-             snakehead::Any> _item532_12 : snakehead::reflect::vars(*std::get_if<2>(&o)).items()) {
+             snakehead::Any> __snakehead_item532_12 : snakehead::reflect::vars(*std::get_if<2>(&o)).items()) {
             // L532: for k, v in vars(o).items():
-            auto values_4 = _item532_12;
+            auto values_4 = __snakehead_item532_12;
             k = values_4.first;
             v = values_4.second;
             names.append(k);
         }
     } else {
         for (std::pair<snakehead::str,
-             snakehead::Any> _item535_12 : snakehead::reflect::vars(*std::get_if<0>(&o)).items()) {
+             snakehead::Any> __snakehead_item535_12 : snakehead::reflect::vars(*std::get_if<0>(&o)).items()) {
             // L535: for k, v in vars(o).items():
-            auto values_5 = _item535_12;
+            auto values_5 = __snakehead_item535_12;
             k = values_5.first;
             v = values_5.second;
             names.append(k);

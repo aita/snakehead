@@ -183,12 +183,12 @@ struct Later : Shown {
     // L96: def show(self) -> None:
     void show() override
     {
-        Later* _subject_97_8 = this;
-        if (snakehead::field_is_set(_subject_97_8, &Later::fields_set_, 0)) {
-            snakehead::Int v = snakehead::get_field(_subject_97_8, &Later::late, &Later::fields_set_, 0,
-                                            "late");
+        Later* __snakehead_subject_97_8 = this;
+        if (snakehead::field_is_set(__snakehead_subject_97_8, &Later::fields_set_, 0)) {
+            snakehead::Int v = snakehead::get_field(__snakehead_subject_97_8, &Later::late, &Later::fields_set_,
+                                            0, "late");
             snakehead::print("late is", v);
-        } else if (_subject_97_8->ready) {
+        } else if (__snakehead_subject_97_8->ready) {
             snakehead::print("ready, late not set yet");
         } else {
             snakehead::print("neither");
@@ -250,16 +250,17 @@ snakehead::str again(Say* v)
 // L62: def of_any(v: Any) -> str:
 snakehead::str of_any(snakehead::Any v)
 {
-    bool _matched_63_4 = false;
+    bool __snakehead_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
-        Say* _object_64_13 = snakehead::unbox_object<Say>(v);
-        if (snakehead::field_is_set(_object_64_13, &Say::fields_set_, 0)) {
-            snakehead::Int m = snakehead::get_field(_object_64_13, &Say::n, &Say::fields_set_, 0, "n");
-            _matched_63_4 = true;
+        Say* __snakehead_part_object_64_13 = snakehead::unbox_object<Say>(v);
+        if (snakehead::field_is_set(__snakehead_part_object_64_13, &Say::fields_set_, 0)) {
+            snakehead::Int m = snakehead::get_field(__snakehead_part_object_64_13, &Say::n, &Say::fields_set_,
+                                            0, "n");
+            __snakehead_matched_63_4 = true;
             return "say " + snakehead::to_str(m);
         }
     }
-    if (!_matched_63_4) {
+    if (!__snakehead_matched_63_4) {
         return "other";
     }
     snakehead::unreachable();
@@ -293,18 +294,18 @@ void main()
                                     snakehead::init(snakehead::make<Quiet>(), 0)}) {
         snakehead::print(again(x));
     }
-    Quiet* _subject_115_4 = snakehead::init(quiet_obj.make(), 0);
-    bool _matched_115_4 = false;
-    if (snakehead::field_is_set(_subject_115_4, &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(_subject_115_4, &Say::n, &Say::fields_set_, 0, "n");
+    Quiet* __snakehead_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
+    bool __snakehead_matched_115_4 = false;
+    if (snakehead::field_is_set(__snakehead_subject_115_4, &Say::fields_set_, 0)) {
+        snakehead::Int m = snakehead::get_field(__snakehead_subject_115_4, &Say::n, &Say::fields_set_, 0, "n");
         if (m > 0) {
-            _matched_115_4 = true;
+            __snakehead_matched_115_4 = true;
             snakehead::print("guarded");
         }
     }
     snakehead::Int k;
-    if (!_matched_115_4) {
-        k = _subject_115_4->k;
+    if (!__snakehead_matched_115_4) {
+        k = __snakehead_subject_115_4->k;
         snakehead::print("quiet", k);
     }
     for (snakehead::Int k_item_1 : snakehead::list<snakehead::Int>{0, 1}) {

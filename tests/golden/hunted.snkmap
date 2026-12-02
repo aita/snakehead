@@ -100,72 +100,72 @@ g 461
 716 135 c = lst.nxt is None or lst.nxt.v > 5
 717 136 ns: list[Link | None] = [lst, lst.nxt, None]
 719 137 print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
-727 154 def shade_of(k: int) -> Shade:
-729 155 return Light() if k > 1 else Shade()
-733 158 def maybe_shade(k: int) -> Shade | None:
-735 159 return Dark() if k > 1 else (Light() if k == 1 else None)
-739 162 def subclass_branches() -> None:
-743 166 b: Shade = Light() if len("x") == 1 else Dark()
-744 167 p = maybe_shade(2)
-746 168 print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-756 171 def literal_chains() -> None:
-758 174 w = "m"
-759 175 print("a" < "b" < "c", "abc" < "abd" < "b", "x" == "x" == "x", "b" > "a" >= "a", w < "n" < "o")
-766 178 def empty_strs() -> None:
-768 182 s = "héllo"
-769 183 parts: list[str] = []
-770 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
-777 198 def empty_into_unions() -> None:
-779 201 t = Tree("r")
-780 202 t.reset()
-781 203 xs: list[int] | None = []
-783 204 ys: list[str] | int = ["q"]
-785 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
-790 208 def unicode_decimals() -> None:
-792 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
-794 212 print(repr(s), int(s), float(s))
-796 213 print(float("٣.٥"), float("-١e٢"))
-800 216 def converted_with_spec() -> None:
-802 219 t = True
-803 220 n = 5
-804 221 x = 2.5
-805 222 w = 6
-806 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
-817 232 def self_holding_dataclass() -> None:
-821 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-823 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-825 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-827 238 b.kids[1].kids[0].v = 4
-828 239 print(a == b, a != b)
-832 256 def none_sent() -> None:
-834 259 g = accumulate()
-835 260 h = accumulate_twice()
-837 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
-869 264 def triangle(n: int) -> list[list[int]]:
-871 265 rows: list[list[int]] = [[1]]
-872 266 for _ in range(n - 1):
-873 267 prev = rows[-1]
-875 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-885 269 return rows
-889 272 def negative_literal_index() -> None:
-892 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-899 280 def constant_indexes() -> None:
-902 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-909 285 def main() -> None:
-911 286 narrowed_updates()
-912 287 removed_between_reads()
-913 288 repeated_text()
-914 289 zero_padding()
-915 290 smallest_int()
-916 291 flag_updates()
-917 292 narrowed_in_values()
-918 293 subclass_branches()
-919 294 literal_chains()
-920 295 empty_strs()
-921 296 empty_into_unions()
-922 297 unicode_decimals()
-923 298 converted_with_spec()
-924 299 self_holding_dataclass()
-925 300 none_sent()
-928 301 negative_literal_index()
-929 302 constant_indexes()
+728 154 def shade_of(k: int) -> Shade:
+730 155 return Light() if k > 1 else Shade()
+734 158 def maybe_shade(k: int) -> Shade | None:
+736 159 return Dark() if k > 1 else (Light() if k == 1 else None)
+740 162 def subclass_branches() -> None:
+744 166 b: Shade = Light() if len("x") == 1 else Dark()
+745 167 p = maybe_shade(2)
+747 168 print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
+757 171 def literal_chains() -> None:
+759 174 w = "m"
+760 175 print("a" < "b" < "c", "abc" < "abd" < "b", "x" == "x" == "x", "b" > "a" >= "a", w < "n" < "o")
+767 178 def empty_strs() -> None:
+769 182 s = "héllo"
+770 183 parts: list[str] = []
+771 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
+778 198 def empty_into_unions() -> None:
+780 201 t = Tree("r")
+781 202 t.reset()
+782 203 xs: list[int] | None = []
+784 204 ys: list[str] | int = ["q"]
+786 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
+791 208 def unicode_decimals() -> None:
+793 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
+795 212 print(repr(s), int(s), float(s))
+797 213 print(float("٣.٥"), float("-١e٢"))
+801 216 def converted_with_spec() -> None:
+803 219 t = True
+804 220 n = 5
+805 221 x = 2.5
+806 222 w = 6
+807 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
+818 232 def self_holding_dataclass() -> None:
+822 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+824 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+826 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+828 238 b.kids[1].kids[0].v = 4
+829 239 print(a == b, a != b)
+833 256 def none_sent() -> None:
+835 259 g = accumulate()
+836 260 h = accumulate_twice()
+838 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
+870 264 def triangle(n: int) -> list[list[int]]:
+872 265 rows: list[list[int]] = [[1]]
+873 266 for _ in range(n - 1):
+874 267 prev = rows[-1]
+876 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+884 269 return rows
+888 272 def negative_literal_index() -> None:
+891 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+898 280 def constant_indexes() -> None:
+901 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+908 285 def main() -> None:
+910 286 narrowed_updates()
+911 287 removed_between_reads()
+912 288 repeated_text()
+913 289 zero_padding()
+914 290 smallest_int()
+915 291 flag_updates()
+916 292 narrowed_in_values()
+917 293 subclass_branches()
+918 294 literal_chains()
+919 295 empty_strs()
+920 296 empty_into_unions()
+921 297 unicode_decimals()
+922 298 converted_with_spec()
+923 299 self_holding_dataclass()
+924 300 none_sent()
+927 301 negative_literal_index()
+928 302 constant_indexes()

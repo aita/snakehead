@@ -29,8 +29,18 @@ let reserved name =
   let n = String.length name in
   n >= 2 && name.[0] = '_' && (name.[1] = '_' || (name.[1] >= 'A' && name.[1] <= 'Z'))
 
+(* The locals the compiler makes itself (Context.Hidden) are named with a leading '$', which
+   no Python name holds, so the checker's scopes never mix them with a program's names. In C++
+   they begin with "__snakehead_", which no Python name becomes: a name with two leading
+   underscores moves them to the end (below), and only a name of underscores alone keeps them
+   in front. *)
+let hidden s = "$" ^ s
+
+let is_hidden name = name <> "" && name.[0] = '$'
+
 let cpp name =
-  if List.mem name cpp_keywords then name ^ "_"
+  if is_hidden name then "__snakehead_" ^ String.sub name 1 (String.length name - 1)
+  else if List.mem name cpp_keywords then name ^ "_"
   else if reserved name then begin
     let k = ref 0 in
     while !k < String.length name && name.[!k] = '_' do incr k done;

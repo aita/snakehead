@@ -173,9 +173,6 @@ let cancel_jumps fx sx (b : stmt list) =
 (* The locals of the function being lowered, by id. *)
 let var_table : (int, var) Hashtbl.t = Hashtbl.create 64
 
-(* The range() loops proven to index a list unchanged by their body: (counter, list). *)
-let proven_ranges : (var * var) list ref = ref []
-
 (* The statements' lowering (Lstmt.lblock, set there), for a comprehension inside an expression
    and a generator region's body. *)
 let lblock_ref : (fctx -> sctx -> stmt list -> C.stmt list) ref = ref (fun _ _ _ -> [])

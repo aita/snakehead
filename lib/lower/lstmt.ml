@@ -129,12 +129,13 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
       | _ -> target in
     split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
   | SetIndex (l, i, x) ->
-    let pre, xs = seq fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
+    let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
+    let xs = List.map fst xks and ki = snd (List.nth xks 2) in
     let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
     (* a list's slot through store(): CPython's message for a store out of range *)
     let target = match l.ty with
       | TList _ when not (unchecked_index l i) -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])
-      | TList _ -> C.Call (C.Dot (List.nth xs 1, "unchecked"), [ List.nth xs 2 ])
+      | TList _ -> unchecked_at (List.nth xs 1) (List.nth xs 2) ki
       | _ -> C.Index (List.nth xs 1, List.nth xs 2) in
     split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
   | AugLocal (v, op, x) ->
@@ -158,7 +159,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
         (p1 @ p2, cl, ci)
       end else ([], cl, ci)
     in
-    let target = if unchecked_index l i then C.Call (C.Dot (cl, "unchecked"), [ ci ]) else C.Index (cl, ci) in
+    let target = if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci) in
     aug fx sx s target target_h op x (pre @ pre') split
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
@@ -406,14 +407,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let lp = { break_flag = None; cont_flag = None } in
   let sx' = { sx with loop = Some lp; crossed = false } in
   let raw = Hashtbl.mem fx.place.raw_loops s.id in
-  let proven = match (start.e, stop.e) with
-    | Int n, Call (Builtin { bk = Len; _ }, [ { e = Local xs; _ } ], _) when n >= 0L && raw && step = 1L && An.stop_is_stable stop b -> Some xs
-    | _ -> None
-  in
-  let saved = !proven_ranges in
-  (match proven with Some xs -> proven_ranges := (v, xs) :: saved | None -> ());
+  (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
   let body = loop_flags lp (lblock fx sx' b) in
-  proven_ranges := saved;
   let pre_a, ca, ka = lexpr_k fx sx start in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
   let ca = if ka = KInt then C.Call (C.Dot (ca, "value"), []) else ca in

@@ -237,11 +237,11 @@ void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
     // L74: print(self.prefix, self.tags, level, [p.text for p in parts])
     snakehead::str tmp_1 = prefix;
     snakehead::tuple_of<snakehead::str> tmp_2 = tags;
-    snakehead::list<snakehead::str> _comp_74_45;
-    for (Part* p_74_45 : parts) {
-        _comp_74_45.append(p_74_45->text);
+    snakehead::list<snakehead::str> __snakehead_comp_74_45;
+    for (Part* __snakehead_v_p_74_45 : parts) {
+        __snakehead_comp_74_45.append(__snakehead_v_p_74_45->text);
     }
-    snakehead::print(tmp_1, tmp_2, level, _comp_74_45);
+    snakehead::print(tmp_1, tmp_2, level, __snakehead_comp_74_45);
 }
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
@@ -265,11 +265,11 @@ snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values
                     double scale = 1.0)
 {
     // L19: return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
-    snakehead::list<snakehead::str> _comp_19_35;
-    for (double v_19_35 : values) {
-        _comp_19_35.append(snakehead::format(snakehead::fixed(v_19_35 * scale, 1)));
+    snakehead::list<snakehead::str> __snakehead_comp_19_35;
+    for (double __snakehead_v_v_19_35 : values) {
+        __snakehead_comp_19_35.append(snakehead::format(snakehead::fixed(__snakehead_v_v_19_35 * scale, 1)));
     }
-    return label + ": " + sep.join(_comp_19_35);
+    return label + ": " + sep.join(__snakehead_comp_19_35);
 }
 
 // L22: def show(*args: str) -> None:
@@ -324,12 +324,13 @@ snakehead::Int forward(snakehead::tuple_of<snakehead::Int> xs)
 // L55: def counts(*words: str) -> list[str]:
 snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words)
 {
-    snakehead::list<snakehead::str> _comp_56_11;
-    for (snakehead::str w_56_11 : snakehead::sorted(words, false)) {
-        _comp_56_11.append(snakehead::format(w_56_11, "=", words.count(w_56_11), "@",
-                                         words.index(w_56_11)));
+    snakehead::list<snakehead::str> __snakehead_comp_56_11;
+    for (snakehead::str __snakehead_v_w_56_11 : snakehead::sorted(words, false)) {
+        __snakehead_comp_56_11.append(snakehead::format(__snakehead_v_w_56_11, "=",
+                                                words.count(__snakehead_v_w_56_11), "@",
+                                                words.index(__snakehead_v_w_56_11)));
     }
-    return _comp_56_11;
+    return __snakehead_comp_56_11;
 }
 
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
@@ -442,11 +443,11 @@ void main()
     snakehead::list<snakehead::Int> tmp_2 = t.copy();
     snakehead::list<snakehead::Int> tmp_3 = snakehead::sorted(t, true);
     bool tmp_4 = t.contains(20);
-    snakehead::list<snakehead::Int> _comp_147_64;
-    for (snakehead::Int x_147_64 : t) {
-        _comp_147_64.append(x_147_64 * 2);
+    snakehead::list<snakehead::Int> __snakehead_comp_147_64;
+    for (snakehead::Int __snakehead_v_x_147_64 : t) {
+        __snakehead_comp_147_64.append(__snakehead_v_x_147_64 * 2);
     }
-    snakehead::print(t, tmp_1, tmp_2, tmp_3, tmp_4, _comp_147_64);
+    snakehead::print(t, tmp_1, tmp_2, tmp_3, tmp_4, __snakehead_comp_147_64);
     Logger* lg = snakehead::init(snakehead::make<Logger>(), "[x]",
                              snakehead::tuple_of<snakehead::str>{"net", "io"});
     lg->log(snakehead::tuple_of<Part*>{snakehead::init(snakehead::make<Part>(), "hello"), snakehead::init(snakehead::make<Part>(), "world")},
@@ -455,26 +456,26 @@ void main()
     // L151: print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
     snakehead::tuple_of<snakehead::str> tmp_5 = snakehead::init(logger_obj.make(), "[y]",
                                                     snakehead::tuple_of<snakehead::str>())->tags;
-    snakehead::list<snakehead::str> _comp_151_30;
-    snakehead::str s_151_30;
+    snakehead::list<snakehead::str> __snakehead_comp_151_30;
+    snakehead::str __snakehead_v_s_151_30;
     Logger_numbers* Logger_numbers_1 = snakehead::make<Logger_numbers>(lg,
                                                                    snakehead::tuple_of<snakehead::Int>{1, 2});
-    while (Logger_numbers_1->next(s_151_30)) {
-        _comp_151_30.append(s_151_30);
+    while (Logger_numbers_1->next(__snakehead_v_s_151_30)) {
+        __snakehead_comp_151_30.append(__snakehead_v_s_151_30);
     }
-    snakehead::list<snakehead::Int> _comp_151_61;
-    snakehead::Int q_151_61;
+    snakehead::list<snakehead::Int> __snakehead_comp_151_61;
+    snakehead::Int __snakehead_v_q_151_61;
     squares* squares_1 = snakehead::make<squares>(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
-    while (squares_1->next(q_151_61)) {
-        _comp_151_61.append(q_151_61);
+    while (squares_1->next(__snakehead_v_q_151_61)) {
+        __snakehead_comp_151_61.append(__snakehead_v_q_151_61);
     }
-    snakehead::list<snakehead::Int> _comp_151_90;
-    snakehead::Int q_151_90;
+    snakehead::list<snakehead::Int> __snakehead_comp_151_90;
+    snakehead::Int __snakehead_v_q_151_90;
     squares* squares_2 = snakehead::make<squares>(snakehead::tuple_of<snakehead::Int>());
-    while (squares_2->next(q_151_90)) {
-        _comp_151_90.append(q_151_90);
+    while (squares_2->next(__snakehead_v_q_151_90)) {
+        __snakehead_comp_151_90.append(__snakehead_v_q_151_90);
     }
-    snakehead::print(tmp_5, _comp_151_30, _comp_151_61, _comp_151_90);
+    snakehead::print(tmp_5, __snakehead_comp_151_30, __snakehead_comp_151_61, __snakehead_comp_151_90);
     snakehead::print(biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>()),
                  biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>{9, 4}),
                  biggest<snakehead::str>("pear", snakehead::tuple_of<snakehead::str>{"apple", "zoo"}));
@@ -495,15 +496,15 @@ void main()
                  head_tail(1, snakehead::tuple_of<snakehead::Int>()));
     snakehead::list<Base*> shapes{snakehead::make<Base>(), snakehead::make<Child>()};
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-    snakehead::list<snakehead::Int> _comp_160_10;
-    for (Base* b_160_10 : shapes) {
-        _comp_160_10.append(b_160_10->area(1));
+    snakehead::list<snakehead::Int> __snakehead_comp_160_10;
+    for (Base* __snakehead_v_b_160_10 : shapes) {
+        __snakehead_comp_160_10.append(__snakehead_v_b_160_10->area(1));
     }
-    snakehead::list<snakehead::Int> _comp_160_38;
-    for (Base* b_160_38 : shapes) {
-        _comp_160_38.append(b_160_38->area(3));
+    snakehead::list<snakehead::Int> __snakehead_comp_160_38;
+    for (Base* __snakehead_v_b_160_38 : shapes) {
+        __snakehead_comp_160_38.append(__snakehead_v_b_160_38->area(3));
     }
-    snakehead::print(_comp_160_10, _comp_160_38);
+    snakehead::print(__snakehead_comp_160_10, __snakehead_comp_160_38);
     // L162: print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
     double tmp_6 = snakehead::to_float(order("ab"));
     double tmp_7 = snakehead::to_float(order("cde"));

@@ -1,0 +1,16 @@
+pairs: may fault; realtime
+steps: may fault; realtime
+from_one: may fault; realtime
+backwards: may fault; realtime
+reversed_ranges: may fault; realtime
+doubled_then_summed: may fault; not realtime: line 66 allocates a list
+prefix_pairs: may fault; realtime
+smooth: may fault; realtime
+rounds: may fault; realtime
+negative_start: may fault; realtime
+other_list: may fault; realtime
+append_in_loop: may fault; not realtime: line 124 appends to a list, which can allocate
+alias_reassigned: may fault; realtime
+wide_step: may fault; realtime
+first: may fault; realtime
+main: may fault; not realtime: line 151 allocates a list

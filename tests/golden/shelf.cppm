@@ -98,15 +98,15 @@ void main()
     snakehead::Int nested_1 = nested(4);
     snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-    snakehead::list<snakehead::Int> _comp_59_10;
-    for (std::int64_t tools_59_10 = 0; tools_59_10 < 3; tools_59_10++) {
-        _comp_59_10.append(snakehead::Int(tools_59_10) * 2);
+    snakehead::list<snakehead::Int> __snakehead_comp_59_10;
+    for (std::int64_t __snakehead_v_tools_59_10 = 0; __snakehead_v_tools_59_10 < 3; __snakehead_v_tools_59_10++) {
+        __snakehead_comp_59_10.append(snakehead::Int(__snakehead_v_tools_59_10) * 2);
     }
-    snakehead::list<snakehead::str> _comp_59_45;
-    for (snakehead::str measures_59_45 : snakehead::str("ab").chars()) {
-        _comp_59_45.append(measures_59_45);
+    snakehead::list<snakehead::str> __snakehead_comp_59_45;
+    for (snakehead::str __snakehead_v_measures_59_45 : snakehead::str("ab").chars()) {
+        __snakehead_comp_59_45.append(__snakehead_v_measures_59_45);
     }
-    snakehead::print(_comp_59_10, _comp_59_45);
+    snakehead::print(__snakehead_comp_59_10, __snakehead_comp_59_45);
     snakehead::print(::measures::UNIT, ::measures::area(1.0, 2.0), ::measures::Box{2.0}.volume());
     ::tools::lookup("missing");
 }

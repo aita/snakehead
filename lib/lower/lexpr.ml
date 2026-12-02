@@ -150,11 +150,12 @@ let rec residual_done fx (c : C.expr) =
   | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>"), xs) -> List.for_all (residual_done fx) xs
   | _ -> false
 
-(* xs[i] inside `for i in range(len(xs))` with xs unchanged by the loop. *)
-let unchecked_index (l : expr) (i : expr) =
-  match (l.e, i.e) with
-  | Local xs, Local iv -> List.exists (fun (v, xs') -> v.vid = iv.vid && xs'.vid = xs.vid) !proven_ranges
-  | _ -> false
+(* xs[i] proven in range (Analysis.prove_indices: range() counters, length aliases). *)
+let unchecked_index (l : expr) (_ : expr) = An.unchecked l
+
+(* xs.unchecked(i) takes a std::int64_t: a snakehead::Int index (i + 1) gives its value. *)
+let unchecked_at (cl : C.expr) (ci : C.expr) k =
+  C.Call (C.Dot (cl, "unchecked"), [ (if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci) ])
 
 (* A temporary's name for a call's value. *)
 let callee_name = function
@@ -713,10 +714,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
        C.Id t, int_k e)
     end
   | Index (l, i) ->
-    let pre, xs = seq fx sx [ (l, "", false); (i, "", false) ] in
-    let cl, ci = (List.nth xs 0, List.nth xs 1) in
+    let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
+    let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then C.Call (C.Dot (cl, "unchecked"), [ ci ]) else C.Index (cl, ci)), int_k e)
+    (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)

@@ -45,7 +45,7 @@ def code_lines(d: Path) -> list[str]:
             for ln in f.read_text(encoding="utf-8").splitlines():
                 s = ln.strip()
                 if s and not s.startswith("//"):
-                    # names made from a place (_comp_52_11) are locations, which may move
+                    # names made from a place (__snakehead_comp_52_11) are locations, which may move
                     out.append(re.sub(r"_\d+_\d+\b", "_L_C", re.sub(r"\s*//.*$", "", ln)))
     return out
 

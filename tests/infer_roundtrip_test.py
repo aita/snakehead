@@ -244,6 +244,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generics.py::ends": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generics.py::reversed_copy": GENERIC_CLASSES,
     "tests/cases/generics.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/hidden_names.py::inner": GENERATOR_KINDS,
+    "tests/cases/hidden_names.py::outer": GENERATOR_KINDS,
     "tests/cases/hunted.py::shade_of": NARROWED_UNIONS,
     "tests/cases/hunted.py::maybe_shade": NARROWED_UNIONS,
     "tests/cases/hunted.py::empty_strs:parts": PARTIAL_TYPES,

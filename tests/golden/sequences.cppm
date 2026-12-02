@@ -64,7 +64,7 @@ snakehead::Int by_len(snakehead::str s)
 
 // L48: len
 struct lambda_closure_48_19 {
-    snakehead::Int operator()(snakehead::str _key) { return snakehead::len(_key); }
+    snakehead::Int operator()(snakehead::str __snakehead_key) { return snakehead::len(__snakehead_key); }
 
     void trace_fields(snakehead::Tracer&) const {}
 };
@@ -127,14 +127,14 @@ struct lambda_closure_60_26 {
 
 // L62: len
 struct lambda_closure_62_76 {
-    snakehead::Int operator()(snakehead::str _key) { return snakehead::len(_key); }
+    snakehead::Int operator()(snakehead::str __snakehead_key) { return snakehead::len(__snakehead_key); }
 
     void trace_fields(snakehead::Tracer&) const {}
 };
 
 // L62: len
 struct lambda_closure_62_107 {
-    snakehead::Int operator()(snakehead::str _key) { return snakehead::len(_key); }
+    snakehead::Int operator()(snakehead::str __snakehead_key) { return snakehead::len(__snakehead_key); }
 
     void trace_fields(snakehead::Tracer&) const {}
 };
@@ -206,17 +206,17 @@ void main()
                              snakehead::init(snakehead::make<Unit>(), "c", 5, 0.5),
                              snakehead::init(snakehead::make<Unit>(), "d", 1, 2.5)};
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
-    snakehead::list<snakehead::str> _comp_54_10;
-    for (Unit* u_54_10 : snakehead::sorted_by(units, lambda_closure_54_45{}, false)) {
-        _comp_54_10.append(u_54_10->name);
+    snakehead::list<snakehead::str> __snakehead_comp_54_10;
+    for (Unit* __snakehead_v_u_54_10 : snakehead::sorted_by(units, lambda_closure_54_45{}, false)) {
+        __snakehead_comp_54_10.append(__snakehead_v_u_54_10->name);
     }
-    snakehead::print(_comp_54_10);
+    snakehead::print(__snakehead_comp_54_10);
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-    snakehead::list<snakehead::str> _comp_55_10;
-    for (Unit* u_55_10 : snakehead::sorted_by(units, lambda_closure_55_45{}, true)) {
-        _comp_55_10.append(u_55_10->name);
+    snakehead::list<snakehead::str> __snakehead_comp_55_10;
+    for (Unit* __snakehead_v_u_55_10 : snakehead::sorted_by(units, lambda_closure_55_45{}, true)) {
+        __snakehead_comp_55_10.append(__snakehead_v_u_55_10->name);
     }
-    snakehead::print(_comp_55_10);
+    snakehead::print(__snakehead_comp_55_10);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
     snakehead::str tmp_3 = snakehead::list_max_by(units, score)->name;
     snakehead::str tmp_4 = snakehead::list_min_by(units, lambda_closure_56_53{})->name;
@@ -248,11 +248,11 @@ void main()
     double tmp_13 = snakehead::list_fsum(snakehead::list<double>{1.5, snakehead::parse_float("inf"), 2.0});
     double tmp_14 = snakehead::list_fsum(snakehead::list<double>{snakehead::parse_float("inf"),
                                                          snakehead::parse_float("-inf")});
-    snakehead::list<double> _comp_66_80;
-    for (std::int64_t x_66_80 = 0; x_66_80 < 10; x_66_80++) {
-        _comp_66_80.append(snakehead::truediv(x_66_80, 3));
+    snakehead::list<double> __snakehead_comp_66_80;
+    for (std::int64_t __snakehead_v_x_66_80 = 0; __snakehead_v_x_66_80 < 10; __snakehead_v_x_66_80++) {
+        __snakehead_comp_66_80.append(snakehead::truediv(__snakehead_v_x_66_80, 3));
     }
-    double tmp_15 = snakehead::list_fsum(_comp_66_80);
+    double tmp_15 = snakehead::list_fsum(__snakehead_comp_66_80);
     snakehead::Int tmp_16 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10);
     snakehead::print(tmp_13, tmp_14, tmp_15, tmp_16);
     snakehead::print(snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}),

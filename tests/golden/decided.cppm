@@ -426,24 +426,28 @@ void sorted_without_key()
                                                    std::pair<bool, snakehead::Int>{true, 1}};
     flags.sort(false);
     // L103: print(flags, sorted([(b, n) for n, b in flags]))
-    snakehead::list<std::pair<snakehead::Int, bool>> _comp_103_24;
-    for (auto [n_103_24, b_103_24] : flags) {
-        _comp_103_24.append(std::pair<snakehead::Int, bool>{b_103_24, n_103_24});
+    snakehead::list<std::pair<snakehead::Int, bool>> __snakehead_comp_103_24;
+    for (auto [__snakehead_v_n_103_24, __snakehead_v_b_103_24] : flags) {
+        __snakehead_comp_103_24.append(std::pair<snakehead::Int,
+                                   bool>{__snakehead_v_b_103_24, __snakehead_v_n_103_24});
     }
-    snakehead::print(flags, snakehead::sorted(_comp_103_24, false));
+    snakehead::print(flags, snakehead::sorted(__snakehead_comp_103_24, false));
     // L104: print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> _comp_104_17;
-    for (std::int64_t n_104_17 = 0; n_104_17 < 7; n_104_17++) {
-        _comp_104_17.append(std::pair<snakehead::Int, snakehead::Int>{snakehead::Int(n_104_17) % 3, n_104_17});
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snakehead_comp_104_17;
+    for (std::int64_t __snakehead_v_n_104_17 = 0; __snakehead_v_n_104_17 < 7; __snakehead_v_n_104_17++) {
+        __snakehead_comp_104_17.append(std::pair<snakehead::Int,
+                                   snakehead::Int>{snakehead::Int(__snakehead_v_n_104_17) % 3, __snakehead_v_n_104_17});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_1 = snakehead::sorted_by(_comp_104_17,
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_1 = snakehead::sorted_by(__snakehead_comp_104_17,
                                                                             lambda_closure_104_53{},
                                                                             false);
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> _comp_104_74;
-    for (std::int64_t n_104_74 = 0; n_104_74 < 7; n_104_74++) {
-        _comp_104_74.append(std::pair<snakehead::Int, snakehead::Int>{snakehead::Int(n_104_74) % 3, n_104_74});
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snakehead_comp_104_74;
+    for (std::int64_t __snakehead_v_n_104_74 = 0; __snakehead_v_n_104_74 < 7; __snakehead_v_n_104_74++) {
+        __snakehead_comp_104_74.append(std::pair<snakehead::Int,
+                                   snakehead::Int>{snakehead::Int(__snakehead_v_n_104_74) % 3, __snakehead_v_n_104_74});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_2 = snakehead::sorted(_comp_104_74, false);
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_2 = snakehead::sorted(__snakehead_comp_104_74,
+                                                                         false);
     snakehead::print(tmp_1, tmp_2);
     snakehead::print(snakehead::sorted(snakehead::list<bool>{true, false, true}, false),
                  snakehead::list_min(snakehead::list<bool>{true, false}));

@@ -44,6 +44,10 @@ def generator() -> Iterator[int]:
     pair = yield 1, 2
 
 
+def returns_yield() -> Generator[int, None, int]:
+    return (yield from counter())
+
+
 async def waiter() -> None:
     value = await some_coroutine_with_a_long_name(argument_with_a_long_name, another_argument_x)
 

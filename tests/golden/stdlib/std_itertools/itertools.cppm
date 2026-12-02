@@ -1424,22 +1424,22 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t i_293_14 = 0;
-    snakehead::list<snakehead::Int> _comp_293_14;
+    std::int64_t __snakehead_v_i_293_14 = 0;
+    snakehead::list<snakehead::Int> __snakehead_comp_293_14;
     snakehead::list<snakehead::Int> indices;
-    std::int64_t i_294_13 = 0;
-    snakehead::list<snakehead::Int> _comp_294_13;
+    std::int64_t __snakehead_v_i_294_13 = 0;
+    snakehead::list<snakehead::Int> __snakehead_comp_294_13;
     snakehead::list<snakehead::Int> cycles;
-    std::int64_t k_295_21 = 0;
-    snakehead::list<T> _comp_295_21;
+    std::int64_t __snakehead_v_k_295_21 = 0;
+    snakehead::list<T> __snakehead_comp_295_21;
     bool found;
     std::int64_t i = 0;
     snakehead::Int moved;
     std::int64_t k = 0;
     snakehead::Int j;
     snakehead::Int swapped;
-    std::int64_t k_311_33 = 0;
-    snakehead::list<T> _comp_311_33;
+    std::int64_t __snakehead_v_k_311_33 = 0;
+    snakehead::list<T> __snakehead_comp_311_33;
 
     _permutations(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
 
@@ -1456,22 +1456,22 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
                 state = -1;
                 return false;
             }
-            _comp_293_14 = snakehead::list<snakehead::Int>();
-            for (i_293_14 = 0; i_293_14 < n; i_293_14++) {
-                _comp_293_14.append(i_293_14);
+            __snakehead_comp_293_14 = snakehead::list<snakehead::Int>();
+            for (__snakehead_v_i_293_14 = 0; __snakehead_v_i_293_14 < n; __snakehead_v_i_293_14++) {
+                __snakehead_comp_293_14.append(__snakehead_v_i_293_14);
             }
-            indices = _comp_293_14;
-            _comp_294_13 = snakehead::list<snakehead::Int>();
-            for (i_294_13 = 0; i_294_13 < r; i_294_13++) {
-                _comp_294_13.append(n - i_294_13);
+            indices = __snakehead_comp_293_14;
+            __snakehead_comp_294_13 = snakehead::list<snakehead::Int>();
+            for (__snakehead_v_i_294_13 = 0; __snakehead_v_i_294_13 < r; __snakehead_v_i_294_13++) {
+                __snakehead_comp_294_13.append(n - __snakehead_v_i_294_13);
             }
-            cycles = _comp_294_13;
+            cycles = __snakehead_comp_294_13;
             // L295: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-            _comp_295_21 = snakehead::list<T>();
-            for (k_295_21 = 0; k_295_21 < r; k_295_21++) {
-                _comp_295_21.append(pool[indices[k_295_21]]);
+            __snakehead_comp_295_21 = snakehead::list<T>();
+            for (__snakehead_v_k_295_21 = 0; __snakehead_v_k_295_21 < r; __snakehead_v_k_295_21++) {
+                __snakehead_comp_295_21.append(pool[indices[__snakehead_v_k_295_21]]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_295_21)));
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_295_21)));
             state = 1;
             return true;
         case 1:;
@@ -1496,11 +1496,11 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
                         indices.store(i) = indices[n - j];
                         indices.store(n - j) = swapped;
                         // L311: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-                        _comp_311_33 = snakehead::list<T>();
-                        for (k_311_33 = 0; k_311_33 < r; k_311_33++) {
-                            _comp_311_33.append(pool[indices[k_311_33]]);
+                        __snakehead_comp_311_33 = snakehead::list<T>();
+                        for (__snakehead_v_k_311_33 = 0; __snakehead_v_k_311_33 < r; __snakehead_v_k_311_33++) {
+                            __snakehead_comp_311_33.append(pool[indices[__snakehead_v_k_311_33]]);
                         }
-                        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_311_33)));
+                        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_311_33)));
                         state = 2;
                         return true;
                     case 2:;
@@ -1528,22 +1528,22 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
         snakehead::trace(t, this->pool);
         snakehead::trace(t, this->r);
         snakehead::trace(t, this->n);
-        snakehead::trace(t, this->i_293_14);
-        snakehead::trace(t, this->_comp_293_14);
+        snakehead::trace(t, this->__snakehead_v_i_293_14);
+        snakehead::trace(t, this->__snakehead_comp_293_14);
         snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->i_294_13);
-        snakehead::trace(t, this->_comp_294_13);
+        snakehead::trace(t, this->__snakehead_v_i_294_13);
+        snakehead::trace(t, this->__snakehead_comp_294_13);
         snakehead::trace(t, this->cycles);
-        snakehead::trace(t, this->k_295_21);
-        snakehead::trace(t, this->_comp_295_21);
+        snakehead::trace(t, this->__snakehead_v_k_295_21);
+        snakehead::trace(t, this->__snakehead_comp_295_21);
         snakehead::trace(t, this->found);
         snakehead::trace(t, this->i);
         snakehead::trace(t, this->moved);
         snakehead::trace(t, this->k);
         snakehead::trace(t, this->j);
         snakehead::trace(t, this->swapped);
-        snakehead::trace(t, this->k_311_33);
-        snakehead::trace(t, this->_comp_311_33);
+        snakehead::trace(t, this->__snakehead_v_k_311_33);
+        snakehead::trace(t, this->__snakehead_comp_311_33);
     }
 };
 template <class T> const snakehead::GcType _permutations<T>::gc_type{sizeof(_permutations<T>),
@@ -1568,20 +1568,20 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t i_329_14 = 0;
-    snakehead::list<snakehead::Int> _comp_329_14;
+    std::int64_t __snakehead_v_i_329_14 = 0;
+    snakehead::list<snakehead::Int> __snakehead_comp_329_14;
     snakehead::list<snakehead::Int> indices;
-    snakehead::Int i_330_21;
-    snakehead::list<T> _comp_330_21;
+    snakehead::Int __snakehead_v_i_330_21;
+    snakehead::list<T> __snakehead_comp_330_21;
     snakehead::Int found;
     std::int64_t i = 0;
     std::int64_t j = 0;
-    snakehead::Int i_342_25;
-    snakehead::list<T> _comp_342_25;
-    snakehead::list<snakehead::Int> i_330_21_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> i_330_21_it_1;
-    snakehead::list<snakehead::Int> i_342_25_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> i_342_25_it_1;
+    snakehead::Int __snakehead_v_i_342_25;
+    snakehead::list<T> __snakehead_comp_342_25;
+    snakehead::list<snakehead::Int> __snakehead_v_i_330_21_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snakehead_v_i_330_21_it_1;
+    snakehead::list<snakehead::Int> __snakehead_v_i_342_25_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snakehead_v_i_342_25_it_1;
 
     _combinations(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
 
@@ -1598,21 +1598,21 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
                 state = -1;
                 return false;
             }
-            _comp_329_14 = snakehead::list<snakehead::Int>();
-            for (i_329_14 = 0; i_329_14 < r; i_329_14++) {
-                _comp_329_14.append(i_329_14);
+            __snakehead_comp_329_14 = snakehead::list<snakehead::Int>();
+            for (__snakehead_v_i_329_14 = 0; __snakehead_v_i_329_14 < r; __snakehead_v_i_329_14++) {
+                __snakehead_comp_329_14.append(__snakehead_v_i_329_14);
             }
-            indices = _comp_329_14;
+            indices = __snakehead_comp_329_14;
             // L330: yield _as_tuple(*[pool[i] for i in indices])
-            _comp_330_21 = snakehead::list<T>();
-            i_330_21_seq_1 = indices;
-            i_330_21_it_1 = i_330_21_seq_1.begin();
-            while (i_330_21_it_1 != i_330_21_seq_1.end()) {
-                i_330_21 = *i_330_21_it_1;
-                ++i_330_21_it_1;
-                _comp_330_21.append(pool[i_330_21]);
+            __snakehead_comp_330_21 = snakehead::list<T>();
+            __snakehead_v_i_330_21_seq_1 = indices;
+            __snakehead_v_i_330_21_it_1 = __snakehead_v_i_330_21_seq_1.begin();
+            while (__snakehead_v_i_330_21_it_1 != __snakehead_v_i_330_21_seq_1.end()) {
+                __snakehead_v_i_330_21 = *__snakehead_v_i_330_21_it_1;
+                ++__snakehead_v_i_330_21_it_1;
+                __snakehead_comp_330_21.append(pool[__snakehead_v_i_330_21]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_330_21)));
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_330_21)));
             state = 1;
             return true;
         case 1:;
@@ -1637,15 +1637,15 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
                     indices.store(j) = indices[snakehead::Int(j) - 1] + 1;
                 }
                 // L342: yield _as_tuple(*[pool[i] for i in indices])
-                _comp_342_25 = snakehead::list<T>();
-                i_342_25_seq_1 = indices;
-                i_342_25_it_1 = i_342_25_seq_1.begin();
-                while (i_342_25_it_1 != i_342_25_seq_1.end()) {
-                    i_342_25 = *i_342_25_it_1;
-                    ++i_342_25_it_1;
-                    _comp_342_25.append(pool[i_342_25]);
+                __snakehead_comp_342_25 = snakehead::list<T>();
+                __snakehead_v_i_342_25_seq_1 = indices;
+                __snakehead_v_i_342_25_it_1 = __snakehead_v_i_342_25_seq_1.begin();
+                while (__snakehead_v_i_342_25_it_1 != __snakehead_v_i_342_25_seq_1.end()) {
+                    __snakehead_v_i_342_25 = *__snakehead_v_i_342_25_it_1;
+                    ++__snakehead_v_i_342_25_it_1;
+                    __snakehead_comp_342_25.append(pool[__snakehead_v_i_342_25]);
                 }
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_342_25)));
+                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_342_25)));
                 state = 2;
                 return true;
             case 2:;
@@ -1665,20 +1665,20 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
         snakehead::trace(t, this->pool);
         snakehead::trace(t, this->r);
         snakehead::trace(t, this->n);
-        snakehead::trace(t, this->i_329_14);
-        snakehead::trace(t, this->_comp_329_14);
+        snakehead::trace(t, this->__snakehead_v_i_329_14);
+        snakehead::trace(t, this->__snakehead_comp_329_14);
         snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->i_330_21);
-        snakehead::trace(t, this->_comp_330_21);
+        snakehead::trace(t, this->__snakehead_v_i_330_21);
+        snakehead::trace(t, this->__snakehead_comp_330_21);
         snakehead::trace(t, this->found);
         snakehead::trace(t, this->i);
         snakehead::trace(t, this->j);
-        snakehead::trace(t, this->i_342_25);
-        snakehead::trace(t, this->_comp_342_25);
-        snakehead::trace(t, this->i_330_21_seq_1);
-        snakehead::trace(t, this->i_330_21_it_1);
-        snakehead::trace(t, this->i_342_25_seq_1);
-        snakehead::trace(t, this->i_342_25_it_1);
+        snakehead::trace(t, this->__snakehead_v_i_342_25);
+        snakehead::trace(t, this->__snakehead_comp_342_25);
+        snakehead::trace(t, this->__snakehead_v_i_330_21_seq_1);
+        snakehead::trace(t, this->__snakehead_v_i_330_21_it_1);
+        snakehead::trace(t, this->__snakehead_v_i_342_25_seq_1);
+        snakehead::trace(t, this->__snakehead_v_i_342_25_it_1);
     }
 };
 template <class T> const snakehead::GcType _combinations<T>::gc_type{sizeof(_combinations<T>),
@@ -1703,21 +1703,21 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t __356_14 = 0;
-    snakehead::list<snakehead::Int> _comp_356_14;
+    std::int64_t __snakehead_v___356_14 = 0;
+    snakehead::list<snakehead::Int> __snakehead_comp_356_14;
     snakehead::list<snakehead::Int> indices;
-    snakehead::Int i_357_21;
-    snakehead::list<T> _comp_357_21;
+    snakehead::Int __snakehead_v_i_357_21;
+    snakehead::list<T> __snakehead_comp_357_21;
     snakehead::Int found;
     std::int64_t i = 0;
     snakehead::Int v;
     std::int64_t j = 0;
-    snakehead::Int i_369_25;
-    snakehead::list<T> _comp_369_25;
-    snakehead::list<snakehead::Int> i_357_21_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> i_357_21_it_1;
-    snakehead::list<snakehead::Int> i_369_25_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> i_369_25_it_1;
+    snakehead::Int __snakehead_v_i_369_25;
+    snakehead::list<T> __snakehead_comp_369_25;
+    snakehead::list<snakehead::Int> __snakehead_v_i_357_21_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snakehead_v_i_357_21_it_1;
+    snakehead::list<snakehead::Int> __snakehead_v_i_369_25_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snakehead_v_i_369_25_it_1;
 
     _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
 
@@ -1734,21 +1734,21 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
                 state = -1;
                 return false;
             }
-            _comp_356_14 = snakehead::list<snakehead::Int>();
-            for (__356_14 = 0; __356_14 < r; __356_14++) {
-                _comp_356_14.append(0);
+            __snakehead_comp_356_14 = snakehead::list<snakehead::Int>();
+            for (__snakehead_v___356_14 = 0; __snakehead_v___356_14 < r; __snakehead_v___356_14++) {
+                __snakehead_comp_356_14.append(0);
             }
-            indices = _comp_356_14;
+            indices = __snakehead_comp_356_14;
             // L357: yield _as_tuple(*[pool[i] for i in indices])
-            _comp_357_21 = snakehead::list<T>();
-            i_357_21_seq_1 = indices;
-            i_357_21_it_1 = i_357_21_seq_1.begin();
-            while (i_357_21_it_1 != i_357_21_seq_1.end()) {
-                i_357_21 = *i_357_21_it_1;
-                ++i_357_21_it_1;
-                _comp_357_21.append(pool[i_357_21]);
+            __snakehead_comp_357_21 = snakehead::list<T>();
+            __snakehead_v_i_357_21_seq_1 = indices;
+            __snakehead_v_i_357_21_it_1 = __snakehead_v_i_357_21_seq_1.begin();
+            while (__snakehead_v_i_357_21_it_1 != __snakehead_v_i_357_21_seq_1.end()) {
+                __snakehead_v_i_357_21 = *__snakehead_v_i_357_21_it_1;
+                ++__snakehead_v_i_357_21_it_1;
+                __snakehead_comp_357_21.append(pool[__snakehead_v_i_357_21]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_357_21)));
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_357_21)));
             state = 1;
             return true;
         case 1:;
@@ -1773,15 +1773,15 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
                     indices.store(j) = v;
                 }
                 // L369: yield _as_tuple(*[pool[i] for i in indices])
-                _comp_369_25 = snakehead::list<T>();
-                i_369_25_seq_1 = indices;
-                i_369_25_it_1 = i_369_25_seq_1.begin();
-                while (i_369_25_it_1 != i_369_25_seq_1.end()) {
-                    i_369_25 = *i_369_25_it_1;
-                    ++i_369_25_it_1;
-                    _comp_369_25.append(pool[i_369_25]);
+                __snakehead_comp_369_25 = snakehead::list<T>();
+                __snakehead_v_i_369_25_seq_1 = indices;
+                __snakehead_v_i_369_25_it_1 = __snakehead_v_i_369_25_seq_1.begin();
+                while (__snakehead_v_i_369_25_it_1 != __snakehead_v_i_369_25_seq_1.end()) {
+                    __snakehead_v_i_369_25 = *__snakehead_v_i_369_25_it_1;
+                    ++__snakehead_v_i_369_25_it_1;
+                    __snakehead_comp_369_25.append(pool[__snakehead_v_i_369_25]);
                 }
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(_comp_369_25)));
+                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snakehead_comp_369_25)));
                 state = 2;
                 return true;
             case 2:;
@@ -1801,21 +1801,21 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
         snakehead::trace(t, this->pool);
         snakehead::trace(t, this->r);
         snakehead::trace(t, this->n);
-        snakehead::trace(t, this->__356_14);
-        snakehead::trace(t, this->_comp_356_14);
+        snakehead::trace(t, this->__snakehead_v___356_14);
+        snakehead::trace(t, this->__snakehead_comp_356_14);
         snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->i_357_21);
-        snakehead::trace(t, this->_comp_357_21);
+        snakehead::trace(t, this->__snakehead_v_i_357_21);
+        snakehead::trace(t, this->__snakehead_comp_357_21);
         snakehead::trace(t, this->found);
         snakehead::trace(t, this->i);
         snakehead::trace(t, this->v);
         snakehead::trace(t, this->j);
-        snakehead::trace(t, this->i_369_25);
-        snakehead::trace(t, this->_comp_369_25);
-        snakehead::trace(t, this->i_357_21_seq_1);
-        snakehead::trace(t, this->i_357_21_it_1);
-        snakehead::trace(t, this->i_369_25_seq_1);
-        snakehead::trace(t, this->i_369_25_it_1);
+        snakehead::trace(t, this->__snakehead_v_i_369_25);
+        snakehead::trace(t, this->__snakehead_comp_369_25);
+        snakehead::trace(t, this->__snakehead_v_i_357_21_seq_1);
+        snakehead::trace(t, this->__snakehead_v_i_357_21_it_1);
+        snakehead::trace(t, this->__snakehead_v_i_369_25_seq_1);
+        snakehead::trace(t, this->__snakehead_v_i_369_25_it_1);
     }
 };
 template <class T> const snakehead::GcType _combinations_with_replacement<T>::gc_type{sizeof(_combinations_with_replacement<T>),
@@ -2040,16 +2040,16 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
     snakehead::list<snakehead::list<T>> pools;
     for (snakehead::Iterator<T>* it : iterables) {
         // L258: pools.append([x for x in it])
-        snakehead::list<T> _comp_258_21;
-        T x_258_21;
+        snakehead::list<T> __snakehead_comp_258_21;
+        T __snakehead_v_x_258_21;
         // L258: [x for x in it])
         snakehead::Iterator<T>* generator_1 = it;
-        while (generator_1->next(x_258_21)) {
-            _comp_258_21.append(x_258_21);
+        while (generator_1->next(__snakehead_v_x_258_21)) {
+            __snakehead_comp_258_21.append(__snakehead_v_x_258_21);
         }
         if (snakehead::raised())
             return {};
-        pools.append(_comp_258_21);
+        pools.append(__snakehead_comp_258_21);
     }
     return snakehead::make<_product<T>>(pools, repeat);
 }
@@ -2061,16 +2061,16 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
                                                                      std::monostate> r = std::variant<snakehead::Int,
                                                                      std::monostate>{std::in_place_index<1>})
 {
-    snakehead::list<T> _comp_280_11;
-    T x_280_11;
+    snakehead::list<T> __snakehead_comp_280_11;
+    T __snakehead_v_x_280_11;
     // L280: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(x_280_11)) {
-        _comp_280_11.append(x_280_11);
+    while (generator_1->next(__snakehead_v_x_280_11)) {
+        __snakehead_comp_280_11.append(__snakehead_v_x_280_11);
     }
     if (snakehead::raised())
         return {};
-    snakehead::list<T> pool = _comp_280_11;
+    snakehead::list<T> pool = __snakehead_comp_280_11;
     snakehead::Int n = snakehead::len(pool);
     snakehead::Int k = r.index() == 1 ? n : *std::get_if<0>(&r);
     if (k < 0) {
@@ -2088,16 +2088,16 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("r must be non-negative");
     }
     // L322: return _combinations([x for x in iterable], r)
-    snakehead::list<T> _comp_322_25;
-    T x_322_25;
+    snakehead::list<T> __snakehead_comp_322_25;
+    T __snakehead_v_x_322_25;
     // L322: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(x_322_25)) {
-        _comp_322_25.append(x_322_25);
+    while (generator_1->next(__snakehead_v_x_322_25)) {
+        __snakehead_comp_322_25.append(__snakehead_v_x_322_25);
     }
     if (snakehead::raised())
         return {};
-    return snakehead::make<_combinations<T>>(_comp_322_25, r);
+    return snakehead::make<_combinations<T>>(__snakehead_comp_322_25, r);
 }
 
 // L345: def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
@@ -2109,16 +2109,16 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_wit
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("r must be non-negative");
     }
     // L349: return _combinations_with_replacement([x for x in iterable], r)
-    snakehead::list<T> _comp_349_42;
-    T x_349_42;
+    snakehead::list<T> __snakehead_comp_349_42;
+    T __snakehead_v_x_349_42;
     // L349: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(x_349_42)) {
-        _comp_349_42.append(x_349_42);
+    while (generator_1->next(__snakehead_v_x_349_42)) {
+        __snakehead_comp_349_42.append(__snakehead_v_x_349_42);
     }
     if (snakehead::raised())
         return {};
-    return snakehead::make<_combinations_with_replacement<T>>(_comp_349_42, r);
+    return snakehead::make<_combinations_with_replacement<T>>(__snakehead_comp_349_42, r);
 }
 
 }  // namespace itertools

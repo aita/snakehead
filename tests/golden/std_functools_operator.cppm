@@ -65,22 +65,22 @@ void main()
                                                  snakehead::iter_list(empty), std::variant<snakehead::Int,
                                                  std::monostate>{std::in_place_index<0>, 0}));
     // L16: print([x for x in accumulate(xs, operator.mul)])
-    snakehead::list<snakehead::Int> _comp_16_10;
-    snakehead::Int x_16_10;
+    snakehead::list<snakehead::Int> __snakehead_comp_16_10;
+    snakehead::Int __snakehead_v_x_16_10;
     ::itertools::accumulate<snakehead::Int>* accumulate_1 = snakehead::make<::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(xs),
                                                                                                          ::operator_::mul<snakehead::Int>,
                                                                                                          std::variant<snakehead::Int,
                                                                                                          std::monostate>{std::in_place_index<1>});
     snakehead::try_(
         [&] {
-            while (accumulate_1->next(x_16_10)) {
-                _comp_16_10.append(x_16_10);
+            while (accumulate_1->next(__snakehead_v_x_16_10)) {
+                __snakehead_comp_16_10.append(__snakehead_v_x_16_10);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(accumulate_1);
         }));
-    snakehead::print(_comp_16_10);
+    snakehead::print(__snakehead_comp_16_10);
     snakehead::print(::operator_::lt<snakehead::Int>(1, 2), ::operator_::le<snakehead::str>("b", "a"),
                  ::operator_::eq<double>(2.0, 2.0), ::operator_::ne<std::pair<snakehead::Int,
                  snakehead::str>>(std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{1, "b"}));

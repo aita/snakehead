@@ -166,19 +166,19 @@ void main()
         p = p_item_1;
         snakehead::print(p->name, p->size, p->parts);
     }
-    snakehead::list<Strict*> _comp_59_13;
-    for (Part* p_59_13 : seen) {
-        if (snakehead::is<Strict>(p_59_13)) {
-            _comp_59_13.append(static_cast<Strict*>(p_59_13));
+    snakehead::list<Strict*> __snakehead_comp_59_13;
+    for (Part* __snakehead_v_p_59_13 : seen) {
+        if (snakehead::is<Strict>(__snakehead_v_p_59_13)) {
+            __snakehead_comp_59_13.append(static_cast<Strict*>(__snakehead_v_p_59_13));
         }
     }
-    snakehead::list<Strict*> strict = _comp_59_13;
+    snakehead::list<Strict*> strict = __snakehead_comp_59_13;
     // L60: print([s.limit for s in strict])
-    snakehead::list<snakehead::Int> _comp_60_10;
-    for (Strict* s_60_10 : strict) {
-        _comp_60_10.append(s_60_10->limit);
+    snakehead::list<snakehead::Int> __snakehead_comp_60_10;
+    for (Strict* __snakehead_v_s_60_10 : strict) {
+        __snakehead_comp_60_10.append(__snakehead_v_s_60_10->limit);
     }
-    snakehead::print(_comp_60_10);
+    snakehead::print(__snakehead_comp_60_10);
     seen.clear();
     snakehead::Int refused = 0;
     for (std::int64_t i = 0; i < 20000; i++) {
@@ -197,16 +197,16 @@ void main()
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
     snakehead::Int tmp_1 = snakehead::len(seen);
-    snakehead::list<snakehead::Int> _comp_70_33;
-    for (Part* p_70_33 : seen) {
-        _comp_70_33.append(p_70_33->size);
+    snakehead::list<snakehead::Int> __snakehead_comp_70_33;
+    for (Part* __snakehead_v_p_70_33 : seen) {
+        __snakehead_comp_70_33.append(__snakehead_v_p_70_33->size);
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(_comp_70_33);
-    snakehead::list<snakehead::Int> _comp_70_60;
-    for (Part* p_70_60 : seen) {
-        _comp_70_60.append(snakehead::len(p_70_60->parts));
+    snakehead::Int tmp_2 = snakehead::list_sum(__snakehead_comp_70_33);
+    snakehead::list<snakehead::Int> __snakehead_comp_70_60;
+    for (Part* __snakehead_v_p_70_60 : seen) {
+        __snakehead_comp_70_60.append(snakehead::len(__snakehead_v_p_70_60->parts));
     }
-    snakehead::Int tmp_3 = snakehead::list_sum(_comp_70_60);
+    snakehead::Int tmp_3 = snakehead::list_sum(__snakehead_comp_70_60);
     snakehead::print(tmp_1, refused, tmp_2, tmp_3);
 }
 

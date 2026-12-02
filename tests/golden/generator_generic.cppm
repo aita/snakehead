@@ -598,11 +598,11 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(tagged_1);
         }));
-    std::pair<snakehead::str, double> _item73_8;
+    std::pair<snakehead::str, double> __snakehead_item73_8;
     pairs<snakehead::str, double>* pairs_1 = snakehead::make<pairs<snakehead::str, double>>(snakehead::list<snakehead::str>{"x", "y", "z"},
                                                                                 snakehead::list<double>{1.5, 2.5});
-    while (pairs_1->next(_item73_8)) {
-        auto [k, v2] = _item73_8;
+    while (pairs_1->next(__snakehead_item73_8)) {
+        auto [k, v2] = __snakehead_item73_8;
         snakehead::print(k, v2);
     }
     snakehead::str w;

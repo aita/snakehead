@@ -248,14 +248,14 @@ struct Machine : snakehead::Object {
     // L47: def step(self) -> str:
     snakehead::str step()
     {
-        State _subject_48_8 = state_;
-        if (_subject_48_8 == State::IDLE) {
+        State __snakehead_subject_48_8 = state_;
+        if (__snakehead_subject_48_8 == State::IDLE) {
             state_ = State::RUNNING;
             return "start";
-        } else if (_subject_48_8 == State::RUNNING && steps < 2) {
+        } else if (__snakehead_subject_48_8 == State::RUNNING && steps < 2) {
             steps += 1;
             return snakehead::format("run ", steps);
-        } else if (_subject_48_8 == State::RUNNING) {
+        } else if (__snakehead_subject_48_8 == State::RUNNING) {
             state_ = State::DONE;
             return "finish";
         } else {
@@ -383,13 +383,13 @@ snakehead::Int guard_binds(snakehead::Int n)
 // L72: def evaluated_once(n: int) -> str:
 snakehead::str evaluated_once(snakehead::Int n)
 {
-    snakehead::Int _subject_73_4 = next_value(n);
-    if (_subject_73_4 == 10) {
+    snakehead::Int __snakehead_subject_73_4 = next_value(n);
+    if (__snakehead_subject_73_4 == 10) {
         return "ten";
-    } else if (_subject_73_4 == 20) {
+    } else if (__snakehead_subject_73_4 == 20) {
         return "twenty";
     } else {
-        snakehead::Int other = _subject_73_4;
+        snakehead::Int other = __snakehead_subject_73_4;
         return snakehead::format("other ", other);
     }
 }
@@ -402,7 +402,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
     snakehead::Int y = 0;
     snakehead::Int code = 0;
     for (std::variant<Move*, Quit*, Say*> c : commands) {
-        bool _matched_87_8 = false;
+        bool __snakehead_matched_87_8 = false;
         if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
             continue;
         } else if (c.index() == 0) {
@@ -415,11 +415,11 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
             if (c.index() == 2) {
                 text = (*std::get_if<2>(&c))->text;
                 if (text == "") {
-                    _matched_87_8 = true;
+                    __snakehead_matched_87_8 = true;
                     snakehead::print("(silence)");
                 }
             }
-            if (!_matched_87_8) {
+            if (!__snakehead_matched_87_8) {
                 if (c.index() == 2) {
                     text = (*std::get_if<2>(&c))->text;
                     snakehead::print("say", text);
@@ -437,11 +437,11 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
 snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostate> v, std::variant<snakehead::Int,
                   std::monostate> w)
 {
-    bool _matched_116_4 = false;
+    bool __snakehead_matched_116_4 = false;
     if (v.index() == 0) {
         snakehead::Int n = *std::get_if<0>(&v);
         if (n > 0) {
-            _matched_116_4 = true;
+            __snakehead_matched_116_4 = true;
             if (w.index() == 1) {
                 return snakehead::format("positive ", n, ", no w");
             } else {
@@ -450,7 +450,7 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
             }
         }
     }
-    if (!_matched_116_4) {
+    if (!__snakehead_matched_116_4) {
         if (v.index() == 0) {
             return "not positive";
         } else if (v.index() == 1) {

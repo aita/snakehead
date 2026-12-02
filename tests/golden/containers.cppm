@@ -37,9 +37,9 @@ void main()
                                                                                      "c", "a",
                                                                                      "b"});
     snakehead::Int n;
-    for (std::pair<snakehead::str, snakehead::Int> _item17_8 : counts.items()) {
+    for (std::pair<snakehead::str, snakehead::Int> __snakehead_item17_8 : counts.items()) {
         // L17: for word, n in counts.items():
-        auto values_1 = _item17_8;
+        auto values_1 = __snakehead_item17_8;
         snakehead::str word = values_1.first;
         n = values_1.second;
         snakehead::print(word, n);

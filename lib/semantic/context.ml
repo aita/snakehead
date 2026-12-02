@@ -41,57 +41,73 @@ let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = 
 
 (* The names of the locals the checker makes itself, all here. Each is named from the place
    of what it is made for (line and column), so two never meet; the C++ names are these, or
-   these with the place added. *)
+   these with the place added. All begin with '$' (Names.hidden), which no Python name holds,
+   and become "__snakehead_..." in C++, which no Python name becomes: a program may give its own
+   variables any name. *)
 module Hidden = struct
+  let h = Names.hidden
+
   (* the list (set, dict, answer) a comprehension builds *)
-  let comp (loc : A.loc) = Printf.sprintf "_comp_%d_%d" loc.line loc.col
+  let comp (loc : A.loc) = h (Printf.sprintf "comp_%d_%d" loc.line loc.col)
+
+  let is_comp name = String.starts_with ~prefix:(h "comp_") name
 
   (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
-  let item (loc : A.loc) = Printf.sprintf "_item%d_%d" loc.line loc.col
+  let item (loc : A.loc) = h (Printf.sprintf "item%d_%d" loc.line loc.col)
 
   (* what `return await w` (or `return yield from g`) gives, before it returns *)
-  let result (loc : A.loc) = Printf.sprintf "result_%d_%d" loc.line loc.col
+  let result (loc : A.loc) = h (Printf.sprintf "result_%d_%d" loc.line loc.col)
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
-  let prop_object (loc : A.loc) = Printf.sprintf "_object%d_%d" loc.line loc.col
+  let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
-  let prop_value (loc : A.loc) = Printf.sprintf "_value%d_%d" loc.line loc.col
+  let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
-  let arg k = Printf.sprintf "_arg%d" k
+  let arg k = h (Printf.sprintf "arg%d" k)
 
-  let arg_cpp k (loc : A.loc) = Printf.sprintf "_arg%d_%d_%d" k loc.line loc.col
+  let arg_cpp k (loc : A.loc) = Names.cpp (h (Printf.sprintf "arg%d_%d_%d" k loc.line loc.col))
 
   (* the text "...".format(...) gives when its arguments were evaluated first *)
-  let formatted = "_formatted"
+  let formatted = h "formatted"
 
-  let formatted_cpp (loc : A.loc) = Printf.sprintf "_formatted_%d_%d" loc.line loc.col
+  let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
 
   (* start of reversed(range(start, ...)) in a for loop, read twice *)
-  let start (loc : A.loc) = Printf.sprintf "_start%d_%d" loc.line loc.col
+  let start (loc : A.loc) = h (Printf.sprintf "start%d_%d" loc.line loc.col)
 
   (* the element of any(it) and all(it) over an iterable *)
-  let elt = "_elt"
+  let elt = h "elt"
 
   (* the parameter of the lambda key=len (key=str.lower...) stands for *)
-  let key = "_key"
+  let key = h "key"
+
+  (* the key and the value of each item a mapping pattern's **rest takes *)
+  let rest_key = h "rest_key"
+
+  let rest_value = h "rest_value"
 
   (* a match statement's subject, evaluated once (an element [k] of a tuple written out) *)
-  let subject (loc : A.loc) = Printf.sprintf "_subject_%d_%d" loc.line loc.col
+  let subject (loc : A.loc) = h (Printf.sprintf "subject_%d_%d" loc.line loc.col)
 
-  let subject_item k (loc : A.loc) = Printf.sprintf "_subject%d_%d_%d" k loc.line loc.col
+  let subject_item k (loc : A.loc) = h (Printf.sprintf "subject%d_%d_%d" k loc.line loc.col)
 
   (* a part of the subject a pattern tests further (a field, an element, a value), named after
      what it is *)
-  let part what (loc : A.loc) = Printf.sprintf "_%s_%d_%d" what loc.line loc.col
+  let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
-  let matched (loc : A.loc) = Printf.sprintf "_matched_%d_%d" loc.line loc.col
+  let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
 
-  (* a comprehension's own variable [name] in C++: one per comprehension *)
-  let scoped_cpp name (loc : A.loc) = Printf.sprintf "%s_%d_%d" (Names.cpp name) loc.line loc.col
+  let is_matched name = String.starts_with ~prefix:(h "matched_") name
+
+  (* a comprehension's own variable [name] in C++: one per comprehension. A program's name is
+     tagged (v_), so it meets neither a hidden name nor the program's other names. *)
+  let scoped_cpp name (loc : A.loc) =
+    if Names.is_hidden name then Names.cpp (Printf.sprintf "%s_%d_%d" name loc.line loc.col)
+    else Names.cpp (h (Printf.sprintf "v_%s_%d_%d" (Names.cpp name) loc.line loc.col))
 end
 
 (* -- function scope --------------------------------------------------------------- *)

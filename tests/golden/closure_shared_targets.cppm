@@ -362,18 +362,19 @@ snakehead::Int counted()
 void main()
 {
     // L114: print([f() for f in loop_lambdas()])
-    snakehead::list<snakehead::Int> _comp_114_10;
-    for (snakehead::fn<snakehead::Int()> f_114_10 : loop_lambdas()) {
-        _comp_114_10.append(f_114_10());
+    snakehead::list<snakehead::Int> __snakehead_comp_114_10;
+    for (snakehead::fn<snakehead::Int()> __snakehead_v_f_114_10 : loop_lambdas()) {
+        __snakehead_comp_114_10.append(__snakehead_v_f_114_10());
     }
-    snakehead::print(_comp_114_10);
+    snakehead::print(__snakehead_comp_114_10);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
-    snakehead::list<snakehead::str> _comp_115_10;
-    for (snakehead::fn<snakehead::str()> f_115_10 : loop_over_list(snakehead::list<snakehead::str>{"x", "y",
-                                                                                   "z"})) {
-        _comp_115_10.append(f_115_10());
+    snakehead::list<snakehead::str> __snakehead_comp_115_10;
+    for (snakehead::fn<snakehead::str()> __snakehead_v_f_115_10 : loop_over_list(snakehead::list<snakehead::str>{"x",
+                                                                                             "y",
+                                                                                             "z"})) {
+        __snakehead_comp_115_10.append(__snakehead_v_f_115_10());
     }
-    snakehead::print(_comp_115_10);
+    snakehead::print(__snakehead_comp_115_10);
     snakehead::print(loop_pairs(snakehead::list<std::pair<snakehead::str,
                             snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", 2}})());
     snakehead::print(seen_while_looping());

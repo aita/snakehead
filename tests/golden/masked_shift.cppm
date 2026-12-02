@@ -123,18 +123,18 @@ void main()
     snakehead::print(snakehead::lshift(snakehead::Int(12345), snakehead::Int(13)) & mask);
     Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});
     // L61: print([rng.next() for _ in range(8)], rng.state)
-    snakehead::list<snakehead::Int> _comp_61_10;
-    for (std::int64_t __61_10 = 0; __61_10 < 8; __61_10++) {
-        _comp_61_10.append(rng->next());
+    snakehead::list<snakehead::Int> __snakehead_comp_61_10;
+    for (std::int64_t __snakehead_v___61_10 = 0; __snakehead_v___61_10 < 8; __snakehead_v___61_10++) {
+        __snakehead_comp_61_10.append(rng->next());
     }
-    snakehead::print(_comp_61_10, rng->state_);
+    snakehead::print(__snakehead_comp_61_10, rng->state_);
     rng = snakehead::init(rng_obj_1.make(), BIG);
     // L63: print([rng.next() for _ in range(4)])
-    snakehead::list<snakehead::Int> _comp_63_10;
-    for (std::int64_t __63_10 = 0; __63_10 < 4; __63_10++) {
-        _comp_63_10.append(rng->next());
+    snakehead::list<snakehead::Int> __snakehead_comp_63_10;
+    for (std::int64_t __snakehead_v___63_10 = 0; __snakehead_v___63_10 < 4; __snakehead_v___63_10++) {
+        __snakehead_comp_63_10.append(rng->next());
     }
-    snakehead::print(_comp_63_10);
+    snakehead::print(__snakehead_comp_63_10);
     snakehead::Int b;
     for (snakehead::Int a : snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345, BIG, BIG - 1}) {
         for (snakehead::Int b_item_1 : snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345, BIG}) {

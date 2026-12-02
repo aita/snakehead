@@ -112,20 +112,20 @@ snakehead::str describe(snakehead::Any v)
     if (snakehead::any_is_list(v)) {
         // L40: return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
         snakehead::str tmp_1 = snakehead::format("list of ", snakehead::len(snakehead::unbox_list(v)), ": ");
-        snakehead::list<snakehead::str> _comp_40_49;
-        for (snakehead::Any x_40_49 : snakehead::unbox_list(v)) {
-            _comp_40_49.append(describe(x_40_49));
+        snakehead::list<snakehead::str> __snakehead_comp_40_49;
+        for (snakehead::Any __snakehead_v_x_40_49 : snakehead::unbox_list(v)) {
+            __snakehead_comp_40_49.append(describe(__snakehead_v_x_40_49));
         }
-        snakehead::str tmp_2 = snakehead::str(", ").join(_comp_40_49);
+        snakehead::str tmp_2 = snakehead::str(", ").join(__snakehead_comp_40_49);
         return tmp_1 + tmp_2;
     }
     if (snakehead::any_is_dict(v)) {
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
-        snakehead::list<snakehead::str> _comp_42_35;
-        for (snakehead::str k_42_35 : snakehead::unbox_dict(v)) {
-            _comp_42_35.append(k_42_35 + "=" + describe(snakehead::unbox_dict(v)[k_42_35]));
+        snakehead::list<snakehead::str> __snakehead_comp_42_35;
+        for (snakehead::str __snakehead_v_k_42_35 : snakehead::unbox_dict(v)) {
+            __snakehead_comp_42_35.append(__snakehead_v_k_42_35 + "=" + describe(snakehead::unbox_dict(v)[__snakehead_v_k_42_35]));
         }
-        return "dict " + snakehead::str(", ").join(_comp_42_35);
+        return "dict " + snakehead::str(", ").join(__snakehead_comp_42_35);
     }
     if (snakehead::any_is_object<Shape>(v)) {
         // L44: return f"{v.name} {v.area()}"
