@@ -89,6 +89,8 @@ PROGRAMS += [
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
+    # recursion across modules through an override, mutual and self recursion (Callgraph)
+    ("cycles", "tests/modules/cycles/cycles.py", "tests/modules/cycles/cycles.py", []),
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build

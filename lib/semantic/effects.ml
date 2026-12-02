@@ -335,58 +335,121 @@ let check_realtime funcs meths =
                   (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) m.moverrides
       | None -> ()) meths
 
+(* -- the call graph's edges (Callgraph) -------------------------------------------- *)
+
+let body_of = function Callgraph.F (f : func) -> f.body | M (m : meth) -> m.mbody | V _ -> []
+
+(* A method and every method that overrides it, directly or not, as nodes; kept per method
+   for one analysis (a base class's method may have hundreds of overrides, called from as
+   many functions). *)
+let overrides_cache : (Callgraph.key, Callgraph.node list) Hashtbl.t = Hashtbl.create 64
+
+let with_overrides (m : meth) =
+  let k = Callgraph.key_of (M m) in
+  match Hashtbl.find_opt overrides_cache k with
+  | Some ns -> ns
+  | None ->
+    let seen = Hashtbl.create 8 and out = ref [] in
+    let rec go (m : meth) =
+      let k = Callgraph.key_of (M m) in
+      if not (Hashtbl.mem seen k) then begin
+        Hashtbl.replace seen k ();
+        out := Callgraph.M m :: !out;
+        List.iter go m.moverrides
+      end in
+    go m;
+    let ns = List.rev !out in
+    Hashtbl.replace overrides_cache k ns;
+    ns
+
+(* What a body calls, for the recursion test: the functions (not the host's) and methods its
+   calls run (a method call as a virtual call: the method and its direct overrides, see
+   raises_and_faults), a constructor's __init__ (or the __post_init__ of a generated one),
+   operators' methods and the __init__ super().__init__() runs. *)
+let calls_of body =
+  let acc = ref [] in
+  let rec e (x : expr) =
+    (match x.e with
+     | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := Callgraph.F f :: !acc
+     | Call ((Method m | GenericMethod (m, _)), _, _) -> acc := V m :: !acc
+     | Call (Ctor (c, _), _, _) -> (match ctor_meth c with Some m -> acc := M m :: !acc | None -> ())
+     | Operator (_, _, m, _, _) -> acc := M m :: !acc
+     | _ -> ());
+    List.iter e (children x)
+  in
+  let rec st (s : stmt) =
+    (match s.s with BaseInit (m, _, _) -> Option.iter (fun r -> acc := M r :: !acc) (base_init_runs m) | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s)
+  in
+  List.iter st body;
+  !acc
+
+(* What the effects of a body (block_raises, block_faults, block_unsafe) read of other
+   functions and methods: every one whose raise set, fault flag or unsafe site they may
+   look at, a method with its overrides (as a virtual call: Callgraph.dispatch; a superset is
+   safe, it only evaluates a body again); and
+   whether they read the program's shared sets, any_generator_raises and fn_raises (resuming
+   a generator, a coroutine or a host awaitable, a generator operation, a call of a value). *)
+let reads_of body =
+  let acc = ref [] and shared = ref false in
+  let meth m = acc := Callgraph.V m :: !acc in
+  let rec e (x : expr) =
+    (match x.e with
+     | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
+     | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> meth m
+     | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
+     | Call (Builtin { bk = GenOp _; _ }, _, _) | CallValue _ -> shared := true
+     | _ -> ());
+    List.iter e (children x)
+  in
+  let rec st (s : stmt) =
+    (match s.s with
+     | ForIter _ | YieldFrom _ | Await _ -> shared := true
+     | With (_, _, enter, exit, _) -> meth enter; meth exit
+     | BaseInit (m, _, _) -> meth m; Option.iter meth (base_init_runs m)
+     | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s)
+  in
+  List.iter st body;
+  (!acc, !shared)
+
 (* What the program's functions and methods may raise and whether they may fault, which are
    recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_faults (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
-  (* functions on a cycle of the call graph count their depth (4.3) *)
-  let callees_of body =
-    let acc = ref [] in
-    let rec e (x : expr) =
-      (match x.e with
-       | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := `F f :: !acc
-       | Call ((Method m | GenericMethod (m, _)), _, _) -> acc := `M m :: !acc; List.iter (fun o -> acc := `M o :: !acc) m.moverrides
-       | Call (Ctor (c, _), _, _) -> (match ctor_meth c with Some m -> acc := `M m :: !acc | None -> ())
-       | Operator (_, _, m, _, _) -> acc := `M m :: !acc
-       | _ -> ());
-      List.iter e (children x)
-    in
-    let rec st (s : stmt) =
-      (match s.s with BaseInit (m, _, _) -> Option.iter (fun r -> acc := `M r :: !acc) (base_init_runs m) | _ -> ());
-      List.iter e (stmt_exprs s);
-      List.iter (List.iter st) (sub_blocks s)
-    in
-    List.iter st body;
-    !acc
-  in
-  let key = function `F (f : func) -> func_key f | `M (m : meth) -> meth_key m in
-  let body_of = function `F (f : func) -> f.body | `M (m : meth) -> m.mbody in
-  let loc_of = function `F (f : func) -> f.floc_ | `M (m : meth) -> m.mloc in
-  let nodes = List.map (fun f -> `F f) funcs @ List.map (fun m -> `M m) meths in
+  Hashtbl.reset overrides_cache;
+  let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
+  (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call
+     runs, a host function not among them; one Tarjan pass over the graph of all of them *)
+  let calls = Callgraph.build ~reach:true roots (fun _ n ->
+      match n with
+      | V m -> M m :: List.map (fun o -> Callgraph.M o) m.moverrides   (* the direct overrides *)
+      | F _ | M _ -> calls_of (body_of n)) in
   Hashtbl.reset recursive;
-  List.iter (fun n ->
-      (* n is on a cycle when it is reachable from its own callees *)
-      let seen = Hashtbl.create 16 in
-      let rec reach x = if not (Hashtbl.mem seen (key x)) then begin
-          Hashtbl.replace seen (key x) ();
-          List.iter reach (callees_of (body_of x))
-        end in
-      List.iter reach (callees_of (body_of n));
-      if Hashtbl.mem seen (key n) then Hashtbl.replace recursive (key n) ()) nodes;
-  let rec_f (f : func) = Hashtbl.mem recursive (func_key f) in
-  let rec_m (me : meth) = Hashtbl.mem recursive (meth_key me) in
+  let cyc = Callgraph.on_cycle calls in
+  for i = 0 to calls.roots - 1 do
+    if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
+  done;
   (* the function values the program makes: their types, and what they may raise *)
   let value_sites = ref [] in
   (* the function types map() and filter() iterators call when they are resumed *)
   let iterator_fns = ref [] in
+  (* the functions and methods whose raise sets those values' sets are made of *)
+  let value_nodes = ref [] in
   let rec sites_e (x : expr) =
     (match x.e with
      | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
      | _ -> ());
     (match x.e with
-     | Closure f | FuncRef f | GenericRef (f, _) -> value_sites := (x.ty, fun () -> f.raises) :: !value_sites
-     | BoundMethod (_, m) -> value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites
+     | Closure f | FuncRef f | GenericRef (f, _) ->
+       value_sites := (x.ty, fun () -> f.raises) :: !value_sites;
+       value_nodes := Callgraph.F f :: !value_nodes
+     | BoundMethod (_, m) ->
+       value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites;
+       value_nodes := with_overrides m @ !value_nodes
      | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
      | _ -> ());
     List.iter sites_e (children x)
@@ -400,43 +463,87 @@ let raises_and_faults (p : program) =
         else match List.find_opt (fun (t', _) -> equal_ty t t') acc with
           | Some (_, old) -> (t, union old rs) :: List.filter (fun (t', _) -> not (equal_ty t t')) acc
           | None -> (t, rs) :: acc) [] !value_sites in
+  (* A fixed point over the raise sets and fault flags, the program's generators' raise set
+     and the function values' (any_generator_raises, fn_raises). It gives what rounds over
+     every function, in the order of [roots], would (Callgraph.Worklist): each round first
+     makes the two shared sets again, then evaluates the functions whose inputs changed. A
+     function's inputs: what its body reads (reads_of), and the shared sets when it reads
+     them. A set is replaced when its length changes (or the flag does), as rounds over
+     every function would. *)
+  let reads = Array.of_list (List.map (fun n -> reads_of (body_of n)) roots) in
+  let deps = Callgraph.dispatch roots (fun i _ -> fst reads.(i)) in
+  let readers = Callgraph.readers deps in
+  let nroots = deps.roots in
+  let shared_readers = List.filter (fun i -> snd reads.(i)) (List.init nroots Fun.id) in
+  let rec_ = Array.init nroots (fun i -> Hashtbl.mem recursive (Callgraph.key_string deps.nodes.(i))) in
+  (* the nodes the shared sets are made of: the generators, and the function values' *)
+  let feeds = Array.make (Callgraph.size deps) false in
+  List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) funcs;
+  List.iter (fun n -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps n)) !value_nodes;
+  let w = Callgraph.Worklist.create nroots in
+  let shared_stale = ref true in
+  let same_fn_raises a b =
+    List.length a = List.length b
+    && List.for_all2 (fun (t, rs) (t', rs') -> equal_ty t t' && List.length rs = List.length rs' && List.for_all2 ( == ) rs rs') a b in
+  let round () =
+    if !shared_stale then begin
+      shared_stale := false;
+      let gr = List.fold_left (fun acc (f : func) -> if f.generator <> None then union acc f.raises else acc) [] funcs in
+      (* resuming an iterator of map() or filter() runs its function *)
+      let gr = List.fold_left (fun acc t -> union acc (value_raises t)) gr !iterator_fns in
+      let gr_changed = List.length gr <> List.length !any_generator_raises in
+      if gr_changed then any_generator_raises := gr;
+      let before = !fn_raises in
+      update_values ();
+      let fn_changed = not (same_fn_raises before !fn_raises) in
+      (* the next round's generators' set reads the function values' *)
+      if fn_changed then shared_stale := true;
+      if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
+        Callgraph.Worklist.again w;
+      if gr_changed || fn_changed then List.iter (Callgraph.Worklist.dirty w) shared_readers
+    end in
+  let changed i =
+    readers i (Callgraph.Worklist.dirty w);
+    if feeds.(i) then (shared_stale := true; Callgraph.Worklist.again w) in
+  let eval i =
+    match deps.nodes.(i) with
+    | F f ->
+      enter_mod f.fmod;
+      let r = block_raises f.body and fl = block_faults f.body || rec_.(i) in
+      if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed i)
+    | M me ->
+      enter_mod me.mcls.cmod;
+      let r = block_raises me.mbody and fl = block_faults me.mbody || rec_.(i) in
+      if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed i)
+    | V _ -> () in
   fn_raises := [];
-  let changed = ref true in
   any_generator_raises := [];
-  while !changed do
-    changed := false;
-    let gr = List.fold_left (fun acc (f : func) -> if f.generator <> None then union acc f.raises else acc) [] funcs in
-    (* resuming an iterator of map() or filter() runs its function *)
-    let gr = List.fold_left (fun acc t -> union acc (value_raises t)) gr !iterator_fns in
-    if List.length gr <> List.length !any_generator_raises then (any_generator_raises := gr; changed := true);
-    let before = List.map (fun (_, rs) -> List.length rs) !fn_raises in
-    update_values ();
-    if List.map (fun (_, rs) -> List.length rs) !fn_raises <> before then changed := true;
-    List.iter (fun (f : func) -> enter_mod f.fmod;
-        let r = block_raises f.body and fl = block_faults f.body || rec_f f in
-        if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed := true)) funcs;
-    List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-        let r = block_raises me.mbody and fl = block_faults me.mbody || rec_m me in
-        if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed := true)) meths
-  done;
-  ()
+  Callgraph.Worklist.run w ~round ~eval
 
 (* Which functions and methods are realtime, and the rules on effects: the @realtime claims,
    what overrides and generators may raise, `except Exception` around faults. After the escape
    analysis: an object in its function's frame is not an allocation. *)
 let realtime_and_rules (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
-  (* realtime: a fixed point too (a site only ever appears) *)
-  let changed = ref true in
-  while !changed do
-    changed := false;
-    List.iter (fun (f : func) -> enter_mod f.fmod;
+  (* realtime: a fixed point too (a site only ever appears), evaluating again only the
+     functions that read one that changed, as rounds over every function would *)
+  Hashtbl.reset overrides_cache;
+  let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
+  let deps = Callgraph.dispatch roots (fun _ n -> fst (reads_of (body_of n))) in
+  let readers = Callgraph.readers deps in
+  let w = Callgraph.Worklist.create deps.roots in
+  let found i = readers i (Callgraph.Worklist.dirty w) in
+  Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
+      match deps.nodes.(i) with
+      | F f ->
+        enter_mod f.fmod;
         if f.unsafe = None && f.extern = None then
-          match block_unsafe f.body with Some r -> f.unsafe <- Some r; changed := true | None -> ()) funcs;
-    List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
+          (match block_unsafe f.body with Some r -> f.unsafe <- Some r; found i | None -> ())
+      | M me ->
+        enter_mod me.mcls.cmod;
         if me.munsafe = None then
-          match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; changed := true | None -> ()) meths
-  done;
+          (match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; found i | None -> ())
+      | V _ -> ());
   (* The fixed point keeps the site it found first, which may be a later line than a call
      found unsafe only in a later round. With every unsafe callee now known, take the first
      site in source order; a call's cause stays the callee's site from the fixed point, which

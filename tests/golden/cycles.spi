@@ -1,0 +1,22 @@
+snakehead-interface 1
+module cycles (cycles.py)
+imports walker
+class Other(Exception): heap
+class Deep(walker.Node): heap
+  def visit(depth: int) -> int: may fault; realtime; escapes depth
+class Shallow(walker.Node): heap
+  def visit(depth: int) -> int: may fault; realtime
+def ping(n: int) -> int: may raise Other, walker.Bad; may fault; not realtime
+def pong(n: int) -> int: may raise walker.Bad, Other; may fault; not realtime
+def caller(n: int) -> int: may raise Other, walker.Bad; may fault; not realtime
+class Counter: heap
+  field calls: int
+  def __init__() -> None: realtime
+  def down(n: int) -> int: may fault; realtime
+class Chain: heap
+  field n: int
+  field next: Chain | None
+  def __init__(n: int) -> None: may fault; not realtime; escapes n
+  def length() -> int: may fault; realtime
+def main() -> None: may raise Other, walker.Bad; may fault; not realtime
+cpp-interface ebf20efd76a618f22bc2350f9d9bcf5d

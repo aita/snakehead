@@ -34,24 +34,27 @@ let heap_reason (site : int) = Hashtbl.find_opt heap_reasons site
 
 (* -- parameter summaries ---------------------------------------------------------- *)
 
+(* Each function's and method's summary by Hir.func_key or Hir.meth_key (which a module's
+   interface summary, the driver's Summary, prints), and the same by Callgraph.key, which the
+   analysis reads. *)
 let summaries : (string, bool array) Hashtbl.t = Hashtbl.create 32
+let by_key : (Callgraph.key, bool array) Hashtbl.t = Hashtbl.create 32
 
-
-let get k i = match Hashtbl.find_opt summaries k with Some a when i < Array.length a -> a.(i) | _ -> false
+let get n i = match Hashtbl.find_opt by_key (Callgraph.key_of n) with Some a when i < Array.length a -> a.(i) | _ -> false
 
 (* Whether argument i of a call escapes (a method's receiver is argument 0). *)
 let rec arg_escapes callee i =
   match callee with
-  | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (func_key f) i
+  | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (Callgraph.F f) i
   | Method m | GenericMethod (m, _) ->
-    m.mcls.chost <> None || get (meth_key m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
+    m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor (c, _) -> (
     match init_source c with
-    | `Own m when m.mcls.chost = None -> get (meth_key m) (i + 1)
+    | `Own m when m.mcls.chost = None -> get (Callgraph.M m) (i + 1)
     | _ -> true   (* a host class's, or a dataclass's constructor, which stores its arguments in fields *))
   | Builtin _ -> true
 
-let self_escapes (m : meth) = m.mcls.chost <> None || get (meth_key m) 0
+let self_escapes (m : meth) = m.mcls.chost <> None || get (Callgraph.M m) 0
 
 (* A class printed through a user __str__ / __repr__ that keeps self. *)
 let printing_escapes (x : expr) =
@@ -142,7 +145,7 @@ let analyse (body : stmt list) : body_result =
        List.iter (esc_e (at "passed to the base class's __init__" s.sloc)) xs
      | BaseInit (m, xs, _) ->
        if self_escapes m then mark S (at "kept by the base class's __init__" s.sloc);
-       List.iteri (fun i x -> if get (meth_key m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
+       List.iteri (fun i x -> if get (Callgraph.M m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
      | _ -> ());
     let inner = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> loop in
     List.iter (ex loop) (stmt_exprs s);
@@ -166,6 +169,38 @@ let analyse (body : stmt list) : body_result =
         | _ -> ()) !edges
   done;
   { esc; edges = !edges; sites }
+
+(* The summaries [analyse] reads for a body (by the same walk): the callees, a method with its
+   overrides (Callgraph.dispatch), a constructor's __init__, the __str__ and __repr__ of what
+   is printed, the __enter__ and __exit__ of a with, the base class's __init__ (or its
+   __post_init__). *)
+let reads_of (body : stmt list) =
+  let acc = ref [] in
+  let add n = acc := n :: !acc in
+  let printed (x : expr) =
+    match x.ty with
+    | TClass c -> List.iter (fun n -> Option.iter (fun m -> add (Callgraph.M m)) (find_method c n)) [ "__str__"; "__repr__" ]
+    | _ -> () in
+  let rec ex (e : expr) =
+    (match e.e with
+     | Call ((Func f | Generic (f, _)), _, _) -> add (Callgraph.F f)
+     | Call ((Method m | GenericMethod (m, _)), _, _) -> add (Callgraph.V m)
+     | Call (Ctor (c, _), _, _) -> (match init_source c with `Own m -> add (M m) | _ -> ())
+     | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, args, _) -> List.iter printed args
+     | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps
+     | _ -> ());
+    List.iter ex (children e)
+  in
+  let rec st (s : stmt) =
+    (match s.s with
+     | With (_, _, enter, exit_, _) -> add (M enter); add (M exit_)
+     | BaseInit (m, _, _) -> add (M m); Option.iter (fun p -> add (M p)) (find_method m.mcls "__post_init__")
+     | _ -> ());
+    List.iter ex (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s)
+  in
+  List.iter st body;
+  !acc
 
 (* The locals a value flows into, directly or through others. *)
 let reaches (r : body_result) (v : value) =
@@ -218,9 +253,11 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
   Hashtbl.reset frame_sites;
   Hashtbl.reset heap_reasons;
   Hashtbl.reset summaries;
+  Hashtbl.reset by_key;
   reports := [];
   let funcs = program_funcs p and meths = program_meths p in
-  (* summaries: a fixed point from "borrowed" *)
+  (* summaries: a fixed point from "borrowed", evaluating again only the functions that read
+     one that changed, as rounds over every function would (Callgraph.Worklist) *)
   let summarise_f (f : func) =
     let a = if f.generator <> None then Array.make (List.length f.fsig.params) true
       else
@@ -230,14 +267,23 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
   let summarise_m (me : meth) =
     let r = analyse me.mbody in
     Array.of_list (Hashtbl.mem r.esc S :: List.map (fun (p : param) -> Hashtbl.mem r.esc (V p.pvar.vid)) me.msig.params) in
-  List.iter (fun f -> Hashtbl.replace summaries (func_key f) (Array.make (List.length f.fsig.params) false)) funcs;
-  List.iter (fun me -> Hashtbl.replace summaries (meth_key me) (Array.make (1 + List.length me.msig.params) false)) meths;
-  let changed = ref true in
-  while !changed do
-    changed := false;
-    let update k a = if Hashtbl.find_opt summaries k <> Some a then (Hashtbl.replace summaries k a; changed := true) in
-    List.iter (fun f -> update (func_key f) (summarise_f f)) funcs;
-    List.iter (fun me -> update (meth_key me) (summarise_m me)) meths
+  let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
+  List.iter (fun f -> Hashtbl.replace by_key (Callgraph.key_of (F f)) (Array.make (List.length f.fsig.params) false)) funcs;
+  List.iter (fun me -> Hashtbl.replace by_key (Callgraph.key_of (M me)) (Array.make (1 + List.length me.msig.params) false)) meths;
+  let deps = Callgraph.dispatch roots (fun _ n ->
+      match n with Callgraph.F f when f.generator <> None -> [] | F f -> reads_of f.body | M me -> reads_of me.mbody | V _ -> []) in
+  let readers = Callgraph.readers deps in
+  let w = Callgraph.Worklist.create deps.roots in
+  let update i a =
+    let k = Callgraph.key_of deps.nodes.(i) in
+    if Hashtbl.find_opt by_key k <> Some a then (Hashtbl.replace by_key k a; readers i (Callgraph.Worklist.dirty w)) in
+  Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
+      match deps.nodes.(i) with
+      | Callgraph.F f -> update i (summarise_f f)
+      | M me -> update i (summarise_m me)
+      | V _ -> ());
+  for i = 0 to deps.roots - 1 do
+    Hashtbl.replace summaries (Callgraph.key_string deps.nodes.(i)) (Hashtbl.find by_key (Callgraph.key_of deps.nodes.(i)))
   done;
   (* the sites *)
   let place owner (body : stmt list) ~generator =

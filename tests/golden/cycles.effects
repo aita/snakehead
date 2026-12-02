@@ -1,0 +1,18 @@
+[walker.py]
+Node.__init__: realtime
+Node.visit: may fault; realtime
+walk: may fault; realtime
+countdown: may raise Bad; may fault; not realtime: line 26 raises Bad, which allocates the exception
+leaf: may fault; realtime
+twice: may fault; realtime
+[cycles.py]
+Deep.visit: may fault; realtime
+Shallow.visit: may fault; realtime
+ping: may raise Other, Bad; may fault; not realtime: line 26 raises Other, which allocates the exception
+pong: may raise Bad, Other; may fault; not realtime: line 34 raises Bad, which allocates the exception
+caller: may raise Other, Bad; may fault; not realtime: line 39 calls ping, which raises Other, which allocates the exception (line 26)
+Counter.__init__: realtime
+Counter.down: may fault; realtime
+Chain.__init__: may fault; not realtime: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
+Chain.length: may fault; realtime
+main: may raise Other, Bad; may fault; not realtime: line 67 calls caller, which calls ping, which raises Other, which allocates the exception (line 26)
