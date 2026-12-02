@@ -13,6 +13,21 @@ def chain[T](iterables: tuple[Iterator[T], ...]) -> Iterator[T]: generator; may 
 def compress[T](data: Iterator[T], selectors: Iterator[bool]) -> Iterator[T]: generator; may fault; not realtime; escapes data, selectors
 def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may fault; not realtime; escapes predicate, iterable
 def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may fault; not realtime; escapes predicate, iterable
+def groupby[T](iterable: Iterator[T], key: Callable[[T], T] | None) -> Iterator[tuple[T, Iterator[T]]]: may fault; not realtime; escapes iterable, key
+class _GroupBy: heap
+  field it: Iterator[T]
+  field key: Callable[[T], T] | None
+  field value: list[T]
+  field currkey: list[T]
+  field tgtkey: list[T]
+  field same: bool
+  field id: int
+  def __init__(it: Iterator[T], key: Callable[[T], T] | None) -> None: not realtime; escapes it, key
+  def advance() -> bool: may fault; not realtime
+  def same_key() -> bool: may fault; realtime
+  def groups() -> Iterator[tuple[T, Iterator[T]]]: may fault; not realtime; escapes self
+  def grouper(id: int) -> Iterator[T]: may fault; not realtime; escapes self, id
+def zip_longest[T](a: Iterator[T], b: Iterator[T], fillvalue: T | None) -> Iterator[tuple[T | None, T | None]]: generator; may fault; not realtime; escapes a, b, fillvalue
 def islice[T](iterable: Iterator[T], start: int | None, stop: int | None, step: int | None) -> Iterator[T]: may fault; not realtime; escapes iterable, start, stop, step
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may fault; not realtime; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may fault; realtime
@@ -35,5 +50,7 @@ def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: m
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may fault; not realtime; escapes pool, r
 def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may fault; not realtime; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may fault; not realtime; escapes pool, r
+def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may fault; not realtime; escapes self
+def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may fault; not realtime; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may fault; not realtime; escapes self
-cpp-interface 68fee43b4db0c3ad49e998fc669743e3
+cpp-interface e7a1c1997b49a56836189e3bf70ade38

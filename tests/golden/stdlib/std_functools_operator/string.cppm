@@ -4,7 +4,33 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// string: the constants (CPython 3.14's values). Template comes later.
+// string: the constants (CPython 3.14's values) and capwords(). Template comes later.
+module;
+
+#include <variant>
+
 export module string;
 
 import snakehead;
+
+export namespace string {
+
+// L16: def capwords(s: str, sep: str | None = None) -> str:
+// s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
+// sep (a space when it is None or empty).
+snakehead::str capwords(snakehead::str s, std::variant<snakehead::str,
+                    std::monostate> sep = std::variant<snakehead::str,
+                    std::monostate>{std::in_place_index<1>})
+{
+    snakehead::list<snakehead::str> words = sep.index() == 1 ? s.split() : s.split(*std::get_if<0>(&sep));
+    snakehead::str joiner = sep.index() == 1 ||
+                        *std::get_if<0>(&sep) == "" ? " " : *std::get_if<0>(&sep);
+    // L21: return joiner.join([w.capitalize() for w in words])
+    snakehead::list<snakehead::str> __snakehead_comp_21_23;
+    for (snakehead::str __snakehead_v_w_21_23 : words) {
+        __snakehead_comp_21_23.append(__snakehead_v_w_21_23.capitalize());
+    }
+    return joiner.join(__snakehead_comp_21_23);
+}
+
+}  // namespace string

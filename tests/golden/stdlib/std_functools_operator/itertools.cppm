@@ -12,10 +12,12 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (snakehead cannot type a tuple whose length is an
-// argument). Not yet (COMPILER.md, Not yet): chain.from_iterable (an attribute of a function),
-// starmap and zip_longest (their types depend on the number of iterables or the arguments'
-// lengths), groupby (its key changes the type: generic overloads), filterfalse(None, ...) and
-// accumulate() with a function of two types, count() of floats.
+// argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
+// elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
+// (an attribute of a function), starmap and zip_longest of other numbers or types of iterables
+// (their types depend on the number of iterables), groupby with a key of another type (generic
+// overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
+// with a function of two types, count() of floats.
 module;
 
 #include <variant>
@@ -32,7 +34,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace itertools {
 
-// L67: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
+// L71: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
 // Running totals (with +, or func), starting from initial when it is given.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -60,14 +62,14 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     {
     }
 
-    // L79: for: the body, to its next yield (false when it ends)
+    // L83: for: the body, to its next yield (false when it ends)
     bool body_1(T& out)
     {
         switch (tstate_1) {
         case 0:
             while (generator_1->next(element)) {
                 total = func == nullptr ? total + element : func(total, element);
-                // L81: yield total
+                // L85: yield total
                 out = total;
                 tstate_1 = 1;
                 return true;
@@ -105,7 +107,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
                 }
                 total = first[0];
             }
-            // L78: yield total
+            // L82: yield total
             out = total;
             state = 1;
             return true;
@@ -114,7 +116,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
                 state = -1;
                 return false;
             }
-            // L79: for element in it:
+            // L83: for element in it:
             generator_1 = it;
         case 2:;
             if (body_1(out)) {
@@ -158,11 +160,11 @@ template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumu
 
 namespace itertools {
 
-// L186: def _take[T](it: Iterator[T]) -> list[T]:
+// L276: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     T x;
-    // L187: for x in it:
+    // L277: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(x)) {

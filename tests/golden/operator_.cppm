@@ -7,154 +7,220 @@
 // operator: the operators as functions, to pass as values (reduce(operator.add, xs)).
 //
 // Each is typed for the values snakehead's operators take: + of ints, floats and strs; - * / // % of
-// ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints. Not yet
-// (COMPILER.md, Not yet): itemgetter, attrgetter and methodcaller (their results' types depend on
-// the arguments' values), and the functions of other types (concat, contains, getitem, is_, not_,
-// truth, the in-place forms).
+// ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints; contains,
+// countOf, indexOf and getitem of lists. Not yet (COMPILER.md, Not yet): itemgetter, attrgetter
+// and methodcaller (their results' types depend on the arguments' values), pow (an int to a
+// negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
+// sequence functions of other sequences, setitem, delitem) and the in-place forms.
 export module operator_;
 
 import snakehead;
 
 export namespace operator_ {
 
-// L18: def lt[T: Ordered](a: T, b: T, /) -> bool:
+// L20: def lt[T: Ordered](a: T, b: T, /) -> bool:
 // a < b
 template <class T> bool lt(T a, T b)
 {
     return a < b;
 }
 
-// L23: def le[T: Ordered](a: T, b: T, /) -> bool:
+// L25: def le[T: Ordered](a: T, b: T, /) -> bool:
 // a <= b
 template <class T> bool le(T a, T b)
 {
     return a <= b;
 }
 
-// L28: def eq[T: Ordered](a: T, b: T, /) -> bool:
+// L30: def eq[T: Ordered](a: T, b: T, /) -> bool:
 // a == b
 template <class T> bool eq(T a, T b)
 {
     return a == b;
 }
 
-// L33: def ne[T: Ordered](a: T, b: T, /) -> bool:
+// L35: def ne[T: Ordered](a: T, b: T, /) -> bool:
 // a != b
 template <class T> bool ne(T a, T b)
 {
     return a != b;
 }
 
-// L38: def ge[T: Ordered](a: T, b: T, /) -> bool:
+// L40: def ge[T: Ordered](a: T, b: T, /) -> bool:
 // a >= b
 template <class T> bool ge(T a, T b)
 {
     return a >= b;
 }
 
-// L43: def gt[T: Ordered](a: T, b: T, /) -> bool:
+// L45: def gt[T: Ordered](a: T, b: T, /) -> bool:
 // a > b
 template <class T> bool gt(T a, T b)
 {
     return a > b;
 }
 
-// L48: def add[T: (int, float, str)](a: T, b: T, /) -> T:
+// L50: def add[T: (int, float, str)](a: T, b: T, /) -> T:
 // a + b
 template <class T> T add(T a, T b)
 {
     return a + b;
 }
 
-// L53: def sub[T: (int, float)](a: T, b: T, /) -> T:
+// L55: def sub[T: (int, float)](a: T, b: T, /) -> T:
 // a - b
 template <class T> T sub(T a, T b)
 {
     return a - b;
 }
 
-// L58: def mul[T: (int, float)](a: T, b: T, /) -> T:
+// L60: def mul[T: (int, float)](a: T, b: T, /) -> T:
 // a * b
 template <class T> T mul(T a, T b)
 {
     return a * b;
 }
 
-// L63: def truediv[T: (int, float)](a: T, b: T, /) -> float:
+// L65: def truediv[T: (int, float)](a: T, b: T, /) -> float:
 // a / b
 template <class T> double truediv(T a, T b)
 {
     return snakehead::param_truediv(a, b);
 }
 
-// L68: def floordiv[T: (int, float)](a: T, b: T, /) -> T:
+// L70: def floordiv[T: (int, float)](a: T, b: T, /) -> T:
 // a // b
 template <class T> T floordiv(T a, T b)
 {
     return snakehead::floordiv(a, b);
 }
 
-// L73: def mod[T: (int, float)](a: T, b: T, /) -> T:
+// L75: def mod[T: (int, float)](a: T, b: T, /) -> T:
 // a % b
 template <class T> T mod(T a, T b)
 {
     return snakehead::mod(a, b);
 }
 
-// L78: def neg[T: (int, float)](a: T, /) -> T:
+// L80: def neg[T: (int, float)](a: T, /) -> T:
 // -a
 template <class T> T neg(T a)
 {
     return -a;
 }
 
-// L83: def and_(a: int, b: int, /) -> int:
+// L85: def and_(a: int, b: int, /) -> int:
 // a & b
 snakehead::Int and_(snakehead::Int a, snakehead::Int b)
 {
     return a & b;
 }
 
-// L88: def or_(a: int, b: int, /) -> int:
+// L90: def or_(a: int, b: int, /) -> int:
 // a | b
 snakehead::Int or_(snakehead::Int a, snakehead::Int b)
 {
     return a | b;
 }
 
-// L93: def xor(a: int, b: int, /) -> int:
+// L95: def xor(a: int, b: int, /) -> int:
 // a ^ b
 snakehead::Int xor_(snakehead::Int a, snakehead::Int b)
 {
     return a ^ b;
 }
 
-// L98: def invert(a: int, /) -> int:
+// L100: def invert(a: int, /) -> int:
 // ~a
 snakehead::Int invert(snakehead::Int a)
 {
     return a ^ -1;
 }
 
-// L103: def lshift(a: int, b: int, /) -> int:
+// L105: def lshift(a: int, b: int, /) -> int:
 // a << b
 snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::lshift(a, b);
 }
 
-// L108: def rshift(a: int, b: int, /) -> int:
+// L110: def rshift(a: int, b: int, /) -> int:
 // a >> b
 snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::rshift(a, b);
 }
 
-// L113: def index(a: int, /) -> int:
+// L115: def index(a: int, /) -> int:
 // a as an int
 snakehead::Int index(snakehead::Int a)
 {
     return a;
+}
+
+template <class T> T pos(T a);
+
+template <> inline snakehead::Int pos<snakehead::Int>(snakehead::Int a)
+{
+    return a;
+}
+
+template <> inline double pos<double>(double a)
+{
+    return a;
+}
+
+template <class T> T abs(T a);
+
+template <> inline snakehead::Int abs<snakehead::Int>(snakehead::Int a)
+{
+    return a > 0 ? a : 0 - a;
+}
+
+template <> inline double abs<double>(double a)
+{
+    return a > 0 ? a : 0.0 - a;
+}
+
+// L131: def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+// b in a
+template <class T> bool contains(snakehead::list<T> a, T b)
+{
+    return a.contains(b);
+}
+
+// L136: def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+// The number of items of a equal to b (CPython also counts b itself: a nan, here not).
+template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
+{
+    snakehead::Int n = 0;
+    for (T x : a) {
+        if (x == b) {
+            n += 1;
+        }
+    }
+    return n;
+}
+
+// L145: def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+// The index of the first item of a equal to b (CPython also counts b itself: a nan, here not).
+template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
+{
+    snakehead::Int i = 0;
+    for (T x : a) {
+        if (x == b) {
+            return i;
+        }
+        i += 1;
+    }
+    snakehead::raise_fault<snakehead::FaultKind::ValueError>("sequence.index(x): x not in sequence");
+}
+
+// L155: def getitem[T](a: list[T], b: int, /) -> T:
+// a[b]
+template <class T> T getitem(snakehead::list<T> a, snakehead::Int b)
+{
+    return a[b];
 }
 
 }  // namespace operator_

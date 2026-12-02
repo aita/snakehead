@@ -1,4 +1,5 @@
 snakehead-interface 1
 module string (../../stdlib/string.py)
 imports 
-cpp-interface 71dfaf687e0a653b1756fcf3efccc9cf
+def capwords(s: str, sep: str | None) -> str: may fault; not realtime; escapes sep
+cpp-interface 131b187a0ca26690b4a7f8c10bbc80fb

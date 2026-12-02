@@ -1,0 +1,10 @@
+[../../stdlib/heapq.py]
+heappush_max: may fault; not realtime: line 121 appends to a list, which can allocate
+heappop_max: may fault; realtime
+heapreplace_max: may fault; realtime
+heappushpop_max: may fault; realtime
+heapify_max: may fault; realtime
+_siftdown_max: may fault; realtime
+_siftup_max: may fault; realtime
+[std_heapq_max.py]
+main: may fault; not realtime: line 9 allocates a list

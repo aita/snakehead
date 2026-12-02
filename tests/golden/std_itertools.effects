@@ -1,40 +1,51 @@
 [../../stdlib/itertools.py]
 _as_tuple: realtime
-count: not realtime: line 35 is a generator, whose call allocates its frame
-cycle: may fault; not realtime: line 43 is a generator, whose call allocates its frame
-repeat: not realtime: line 54 is a generator, whose call allocates its frame
-accumulate: may fault; not realtime: line 67 is a generator, whose call allocates its frame
-batched: may fault; not realtime: line 88 calls _batched, which allocates a list (line 92)
-_batched: may fault; not realtime: line 91 is a generator, whose call allocates its frame
-chain: may fault; not realtime: line 104 is a generator, whose call allocates its frame
-compress: may fault; not realtime: line 111 is a generator, whose call allocates its frame
-dropwhile: may fault; not realtime: line 122 is a generator, whose call allocates its frame
-filterfalse: may fault; not realtime: line 133 is a generator, whose call allocates its frame
-islice: may fault; not realtime: line 154 calls _islice, which calls _take, which allocates a list (line 188)
-_islice: may fault; not realtime: line 157 is a generator, whose call allocates its frame
+count: not realtime: line 39 is a generator, whose call allocates its frame
+cycle: may fault; not realtime: line 47 is a generator, whose call allocates its frame
+repeat: not realtime: line 58 is a generator, whose call allocates its frame
+accumulate: may fault; not realtime: line 71 is a generator, whose call allocates its frame
+batched: may fault; not realtime: line 92 calls _batched, which allocates a list (line 96)
+_batched: may fault; not realtime: line 95 is a generator, whose call allocates its frame
+chain: may fault; not realtime: line 108 is a generator, whose call allocates its frame
+compress: may fault; not realtime: line 115 is a generator, whose call allocates its frame
+dropwhile: may fault; not realtime: line 126 is a generator, whose call allocates its frame
+filterfalse: may fault; not realtime: line 137 is a generator, whose call allocates its frame
+groupby: may fault; not realtime: line 148 allocates a _GroupBy object (its field it is a Iterator[T])
+_GroupBy.__init__: not realtime: line 159 allocates a list
+_GroupBy.advance: may fault; not realtime: line 168 calls _take, which allocates a list (line 278)
+_GroupBy.same_key: may fault; realtime
+_GroupBy.groups: may fault; not realtime: line 181 calls _GroupBy_groups, which allocates a list (line 188)
+_GroupBy.grouper: may fault; not realtime: line 192 calls _GroupBy_grouper, which allocates a list (line 200)
+zip_longest: may fault; not realtime: line 204 is a generator, whose call allocates its frame
+islice: may fault; not realtime: line 244 calls _islice, which calls _take, which allocates a list (line 278)
+_islice: may fault; not realtime: line 247 is a generator, whose call allocates its frame
 _advance: may fault; realtime
-_take: may fault; not realtime: line 188 allocates a list
-pairwise: may fault; not realtime: line 192 is a generator, whose call allocates its frame
-takewhile: may fault; not realtime: line 204 is a generator, whose call allocates its frame
-tee: may fault; not realtime: line 217 allocates a _TeeData object (its field it is a Iterator[T])
-_TeeData.__init__: not realtime: line 230 allocates a list
-_TeeData.fill: may fault; not realtime: line 235 calls _take, which allocates a list (line 188)
-_TeeData.reader: may fault; not realtime: line 242 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which allocates a list (line 188)
-product: may fault; not realtime: line 256 allocates a list
-_product: not realtime: line 262 is a generator, whose call allocates its frame
-permutations: may fault; not realtime: line 280 allocates a list
-_permutations: may fault; not realtime: line 288 is a generator, whose call allocates its frame
-combinations: may fault; not realtime: line 322 allocates a list
-_combinations: may fault; not realtime: line 325 is a generator, whose call allocates its frame
-combinations_with_replacement: may fault; not realtime: line 349 allocates a list
-_combinations_with_replacement: may fault; not realtime: line 352 is a generator, whose call allocates its frame
-_TeeData_reader: may fault; not realtime: line 242 is a generator, whose call allocates its frame
+_take: may fault; not realtime: line 278 allocates a list
+pairwise: may fault; not realtime: line 282 is a generator, whose call allocates its frame
+takewhile: may fault; not realtime: line 294 is a generator, whose call allocates its frame
+tee: may fault; not realtime: line 307 allocates a _TeeData object (its field it is a Iterator[T])
+_TeeData.__init__: not realtime: line 320 allocates a list
+_TeeData.fill: may fault; not realtime: line 325 calls _take, which allocates a list (line 278)
+_TeeData.reader: may fault; not realtime: line 332 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which allocates a list (line 278)
+product: may fault; not realtime: line 346 allocates a list
+_product: not realtime: line 352 is a generator, whose call allocates its frame
+permutations: may fault; not realtime: line 370 allocates a list
+_permutations: may fault; not realtime: line 378 is a generator, whose call allocates its frame
+combinations: may fault; not realtime: line 412 allocates a list
+_combinations: may fault; not realtime: line 415 is a generator, whose call allocates its frame
+combinations_with_replacement: may fault; not realtime: line 439 allocates a list
+_combinations_with_replacement: may fault; not realtime: line 442 is a generator, whose call allocates its frame
+_GroupBy_groups: may fault; not realtime: line 181 is a generator, whose call allocates its frame
+_GroupBy_grouper: may fault; not realtime: line 192 is a generator, whose call allocates its frame
+_TeeData_reader: may fault; not realtime: line 332 is a generator, whose call allocates its frame
 [std_itertools.py]
 squares: may fault; not realtime: line 8 is a generator, whose call allocates its frame
 main: may raise StopIteration; may fault; not realtime: line 16 creates a generator, which allocates its frame
 larger: realtime
-range_list: not realtime: line 52 allocates a list
+range_list: not realtime: line 79 allocates a list
 lambda (line 30): may fault; realtime
 lambda (line 33): realtime
 lambda (line 34): realtime
 lambda (line 35): may fault; realtime
+lambda (line 48): may fault; realtime
+lambda (line 66): realtime

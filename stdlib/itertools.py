@@ -6,19 +6,23 @@ code calls iter() on it) and gives an iterator. Arguments are checked where CPyt
 when the function is called.
 
 Combinatoric functions give tuple[T, ...] (snakehead cannot type a tuple whose length is an
-argument). Not yet (COMPILER.md, Not yet): chain.from_iterable (an attribute of a function),
-starmap and zip_longest (their types depend on the number of iterables or the arguments'
-lengths), groupby (its key changes the type: generic overloads), filterfalse(None, ...) and
-accumulate() with a function of two types, count() of floats.
+argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
+elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
+(an attribute of a function), starmap and zip_longest of other numbers or types of iterables
+(their types depend on the number of iterables), groupby with a key of another type (generic
+overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
+with a function of two types, count() of floats.
 """
 
 from collections.abc import Callable, Iterable, Iterator
 from typing import Final
 
+from snakehead import Ordered
+
 __all__ = [
     "count", "cycle", "repeat", "chain", "islice", "accumulate", "pairwise", "batched",
     "takewhile", "dropwhile", "filterfalse", "compress", "tee", "product", "permutations",
-    "combinations", "combinations_with_replacement",
+    "combinations", "combinations_with_replacement", "zip_longest", "groupby",
 ]
 
 # islice()'s "not given" (CPython takes the arguments by position, and a negative one is an error)
@@ -135,6 +139,92 @@ def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> 
     for x in iterable:
         if not predicate(x):
             yield x
+
+
+def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
+    """(key, group) for each run of consecutive elements with equal keys (the elements
+    themselves without key). A group is read from the shared iterator: advancing groupby()
+    ends the group before it, as CPython's does."""
+    return _GroupBy(iter(iterable), key).groups()
+
+
+class _GroupBy[T: Ordered]:
+    """CPython's groupby object: the current value (empty once a group handed it out, CPython's
+    currvalue = NULL) and its key, the key of the group being read, and the current group's
+    number (CPython's currgrouper), which a group checks so that an old group stops."""
+
+    def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
+        self.it = it
+        self.key = key
+        self.value: list[T] = []
+        self.currkey: list[T] = []
+        self.tgtkey: list[T] = []
+        # tgtkey was taken from currkey and no element was read since: CPython's keys are then
+        # the same object, which its comparison takes as equal before == (so a nan key ends)
+        self.same = False
+        self.id = 0
+
+    def advance(self) -> bool:
+        got = _take(self.it)
+        if len(got) == 0:
+            return False
+        self.value = got
+        k = self.key
+        self.currkey = [got[0] if k is None else k(got[0])]
+        self.same = False
+        return True
+
+    def same_key(self) -> bool:
+        """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
+        return self.same or self.tgtkey[0] == self.currkey[0]
+
+    def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+        while True:
+            self.id += 1
+            # skip the rest of the group before (before the first element, there is no tgtkey)
+            while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+                if not self.advance():
+                    return
+            self.tgtkey = [self.currkey[0]]
+            self.same = True
+            yield (self.currkey[0], self.grouper(self.id))
+
+    def grouper(self, id: int) -> Iterator[T]:
+        """CPython's _grouper_next: an old group stops before it reads an element."""
+        while self.id == id:
+            if len(self.value) == 0 and not self.advance():
+                return
+            if not self.same_key():
+                return
+            v = self.value[0]
+            self.value = []
+            yield v
+
+
+def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = None) -> Iterator[tuple[T | None, T | None]]:
+    """Pairs of the elements of a and b, until both end; the one ended first gives fillvalue."""
+    ia = iter(a)
+    ib = iter(b)
+    adone = False
+    bdone = False
+    while True:
+        x = fillvalue
+        y = fillvalue
+        if not adone:
+            got = _take(ia)
+            if len(got) == 0:
+                adone = True
+            else:
+                x = got[0]
+        if not bdone:
+            got = _take(ib)
+            if len(got) == 0:
+                bdone = True
+            else:
+                y = got[0]
+        if adone and bdone:
+            return
+        yield (x, y)
 
 
 def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:

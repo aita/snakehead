@@ -8,7 +8,9 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
   operation's fault names the Python line of its call, not a line in the runtime);
 - `# expect-cpython: EXCEPTION`: CPython, running the same file, stops with that exception at the
   same line (P3: snakehead.reflect raises what compiled code faults with). Run with every
-  CPython the oracle uses (--python, more than once).
+  CPython the oracle uses (--python, more than once);
+- `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions), so
+  an older CPython skips its expect-cpython check (corpus_test.py skips such a program too).
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
 
@@ -35,6 +37,13 @@ def header(lines: list[str], key: str) -> str | None:
         if m:
             return m.group(1)
     return None
+
+
+def python_version(py: str) -> tuple[int, int]:
+    """The version of the CPython at [py]."""
+    r = subprocess.run([py, "-c", "import sys; print(*sys.version_info[:2])"], capture_output=True, text=True, check=True)
+    major, minor = r.stdout.split()
+    return (int(major), int(minor))
 
 
 def reported_line(stderr: str, name: str) -> int | None:
@@ -64,6 +73,13 @@ def main() -> int:
         expected_not = header(lines, "expect-not")
         line = header(lines, "expect-line")
         cpython = header(lines, "expect-cpython")
+        needs = header(lines, "python")
+        m = re.fullmatch(r">= (\d+)\.(\d+)", needs) if needs is not None else None
+        if needs is not None and m is None:
+            print(f"FAIL {f.name}: `# python: {needs}` is not `# python: >= X.Y`")
+            failed += 1
+            continue
+        needed = (int(m.group(1)), int(m.group(2))) if m else None
         if expected is None:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
@@ -96,6 +112,8 @@ def main() -> int:
             continue
         if cpython is not None:
             for py in pythons:
+                if needed is not None and python_version(py) < needed:
+                    continue  # an older CPython has not the API the program uses
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
                 last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
                 c_at = reported_line(c.stderr, f.name)

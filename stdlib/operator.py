@@ -1,17 +1,19 @@
 """operator: the operators as functions, to pass as values (reduce(operator.add, xs)).
 
 Each is typed for the values snakehead's operators take: + of ints, floats and strs; - * / // % of
-ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints. Not yet
-(COMPILER.md, Not yet): itemgetter, attrgetter and methodcaller (their results' types depend on
-the arguments' values), and the functions of other types (concat, contains, getitem, is_, not_,
-truth, the in-place forms).
+ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints; contains,
+countOf, indexOf and getitem of lists. Not yet (COMPILER.md, Not yet): itemgetter, attrgetter
+and methodcaller (their results' types depend on the arguments' values), pow (an int to a
+negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
+sequence functions of other sequences, setitem, delitem) and the in-place forms.
 """
 
 from snakehead import Ordered
 
 __all__ = [
     "lt", "le", "eq", "ne", "ge", "gt", "add", "sub", "mul", "truediv", "floordiv", "mod", "neg",
-    "and_", "or_", "xor", "invert", "lshift", "rshift", "index",
+    "and_", "or_", "xor", "invert", "lshift", "rshift", "index", "pos", "abs", "contains",
+    "countOf", "indexOf", "getitem",
 ]
 
 
@@ -113,3 +115,43 @@ def rshift(a: int, b: int, /) -> int:
 def index(a: int, /) -> int:
     """a as an int"""
     return a
+
+
+def pos[T: (int, float)](a: T, /) -> T:
+    """+a"""
+    return +a
+
+
+def abs[T: (int, float)](a: T, /) -> T:
+    """abs(a) (the builtin is this function's name here). 0 - a, not -a: abs(0.0) is 0.0, as
+    CPython's, where -a would give -0.0."""
+    return a if a > 0 else 0 - a
+
+
+def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+    """b in a"""
+    return b in a
+
+
+def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+    """The number of items of a equal to b (CPython also counts b itself: a nan, here not)."""
+    n = 0
+    for x in a:
+        if x == b:
+            n += 1
+    return n
+
+
+def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+    """The index of the first item of a equal to b (CPython also counts b itself: a nan, here not)."""
+    i = 0
+    for x in a:
+        if x == b:
+            return i
+        i += 1
+    raise ValueError("sequence.index(x): x not in sequence")
+
+
+def getitem[T](a: list[T], b: int, /) -> T:
+    """a[b]"""
+    return a[b]

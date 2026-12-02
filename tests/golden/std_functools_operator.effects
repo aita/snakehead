@@ -19,13 +19,20 @@ invert: realtime
 lshift: may fault; realtime
 rshift: may fault; realtime
 index: realtime
+pos: realtime
+abs: may fault; realtime
+contains: realtime
+countOf: realtime
+indexOf: may fault; realtime
+getitem: may fault; realtime
 [../../stdlib/string.py]
+capwords: may fault; not realtime: line 19 allocates a list
 [../../stdlib/functools.py]
 reduce: may fault; not realtime: line 19 calls _take, which allocates a list (line 32)
 _take: may fault; not realtime: line 32 allocates a list
 [../../stdlib/itertools.py]
-accumulate: may fault; not realtime: line 67 is a generator, whose call allocates its frame
-_take: may fault; not realtime: line 188 allocates a list
+accumulate: may fault; not realtime: line 71 is a generator, whose call allocates its frame
+_take: may fault; not realtime: line 278 allocates a list
 [std_functools_operator.py]
 main: may fault; not realtime: line 11 allocates a list
 lambda (line 12): realtime

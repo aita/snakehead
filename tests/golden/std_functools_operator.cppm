@@ -100,6 +100,33 @@ void main()
     snakehead::print(snakehead::repr(" \t\n\r\013\014"), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
                  snakehead::len("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\013\014"));
     snakehead::print(snakehead::str("abcdefghijklmnopqrstuvwxyz").upper() == "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    snakehead::print(::operator_::pos<snakehead::Int>(-3), ::operator_::pos<double>(2.5),
+                 ::operator_::pos<double>(-0.0), ::operator_::abs<snakehead::Int>(-3),
+                 ::operator_::abs<snakehead::Int>(0), ::operator_::abs<double>(-0.0),
+                 ::operator_::abs<double>(-2.5));
+    snakehead::print(::operator_::abs<double>(0.0), ::operator_::abs<double>(1.0 - 1.0),
+                 ::operator_::abs<double>(-0.0) + 0.0);
+    snakehead::print(::operator_::contains<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2}, 2),
+                 ::operator_::contains<snakehead::str>(snakehead::list<snakehead::str>{"a"}, "b"),
+                 ::operator_::contains<std::pair<snakehead::Int,
+                 snakehead::str>>(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}}, std::pair<snakehead::Int, snakehead::str>{1, "a"}));
+    snakehead::print(::operator_::countOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 1}, 1),
+                 ::operator_::countOf<snakehead::str>(snakehead::list<snakehead::str>{"x"}, "y"),
+                 ::operator_::countOf<double>(snakehead::list<double>{0.0, -0.0}, 0.0));
+    snakehead::print(::operator_::indexOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 2}, 2),
+                 ::operator_::indexOf<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"}, "a"),
+                 ::operator_::getitem<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3}, -1),
+                 ::operator_::getitem<snakehead::str>(snakehead::list<snakehead::str>{"a"}, 0));
+    // L31: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+    snakehead::str capwords_1 = ::string::capwords("hello  world  ", std::variant<snakehead::str,
+                                               std::monostate>{std::in_place_index<1>});
+    snakehead::str capwords_2 = ::string::capwords("a-b--c", std::variant<snakehead::str,
+                                               std::monostate>{std::in_place_index<0>, "-"});
+    snakehead::str capwords_3 = ::string::capwords(" mIxed\tcase\n", std::variant<snakehead::str,
+                                               std::monostate>{std::in_place_index<1>});
+    snakehead::str tmp_1 = snakehead::repr(::string::capwords("", std::variant<snakehead::str,
+                                                      std::monostate>{std::in_place_index<1>}));
+    snakehead::print(capwords_1, capwords_2, capwords_3, tmp_1);
 }
 
 }  // namespace std_functools_operator

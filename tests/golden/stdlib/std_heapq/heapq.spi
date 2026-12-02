@@ -6,8 +6,13 @@ def heappop[T](heap: list[T]) -> T: may fault; realtime
 def heapreplace[T](heap: list[T], item: T) -> T: may fault; realtime; escapes item
 def heappushpop[T](heap: list[T], item: T) -> T: may fault; realtime; escapes item
 def heapify[T](heap: list[T]) -> None: may fault; realtime
-def nsmallest[T](n: int, iterable: list[T]) -> list[T]: not realtime; escapes n, iterable
-def nlargest[T](n: int, iterable: list[T]) -> list[T]: not realtime; escapes n, iterable
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may fault; not realtime; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may fault; not realtime; escapes n
+def merge[T](iterables: tuple[Iterator[T], ...], reverse: bool) -> Iterator[T]: generator; may fault; not realtime; escapes iterables, reverse
 def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may fault; realtime
 def _siftup[T](heap: list[T], pos: int) -> None: may fault; realtime
-cpp-interface 757c889baec8a7e060429f688bfa978f
+def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may fault; realtime
+def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
+def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
+def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
+cpp-interface bc2b5551cdea3b6fa4d9afe50c501282

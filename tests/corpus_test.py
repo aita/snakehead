@@ -12,6 +12,9 @@ CPython's line (the innermost one in the program's own files, where snakehead bu
 CPython runs). Programs of several modules are in tests/modules: a file, or a package
 directory, which CPython runs as `python -m package` from its parent.
 
+A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap
+functions): under an older CPython (the oracle's 3.12) it is skipped, with a row that says so.
+
 With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
 header and a source per module instead of a C++20 module). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so. GCC
@@ -143,6 +146,16 @@ def python_command(py_file: str) -> tuple[list[str], Path, Path]:
     return [sys.executable, str(path)], ROOT, path.parent
 
 
+def needs_python(py_file: str) -> tuple[int, int] | None:
+    """The CPython a program's first line asks for (`# python: >= 3.14`), or None."""
+    path = ROOT / py_file
+    if path.is_dir():
+        return None
+    with open(path, encoding="utf-8") as f:
+        m = re.match(r"# python: >= (\d+)\.(\d+)$", f.readline().rstrip("\n"))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
 # CPython finds the support package (`from snakehead import realtime`) in python/
 # PYTHONHASHSEED=0: CPython's str hash with the key snakehead's hash() uses (a fixed one; CPython's
 # default is random per process)
@@ -206,6 +219,12 @@ def main() -> int:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
+        needs = needs_python(py_file)
+        if needs is not None and sys.version_info < needs:
+            # a program of a newer CPython's API (heapq's max-heap functions, 3.14): the oracle's
+            # older CPython cannot run it
+            rows.append(f"| {program} | | skipped: CPython {needs[0]}.{needs[1]} | | | |")
+            continue
         py_cmd, py_cwd, program_dir = python_command(py_file)
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)

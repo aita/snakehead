@@ -7,10 +7,8 @@
 // heapq: heap queue functions on lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): merge(); nlargest() and
-// nsmallest() of an iterable other than a list, and with key= (a key of another type than the
-// elements needs generic overloads); 3.14's max-heap functions (heappush_max...), which the
-// typeshed of the mypy in use does not know yet.
+// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
+// and nlargest() (a key of another type than the elements needs generic overloads).
 module;
 
 #include <cstdint>
@@ -23,12 +21,199 @@ namespace heapq {
 
 template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos, snakehead::Int pos);
 template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos);
+template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehead::Int pos,
+                                      snakehead::list<T> values, snakehead::list<snakehead::Int> orders,
+                                      bool reverse);
+template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 }  // namespace heapq
 
 export namespace heapq {
 
-// L17: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+// L76: def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:
+// The sorted inputs merged into one sorted output (with reverse, inputs sorted from the
+// largest): CPython's heap of [value, order, iterator] entries, kept here as indices into
+// three lists, so equal values come in the order of their iterables.
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class T>
+struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
+    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
+    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
+    snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
+    bool reverse;
+    snakehead::Int direction;
+    snakehead::list<T> values;
+    snakehead::list<snakehead::Int> orders;
+    snakehead::list<snakehead::Iterator<T>*> sources;
+    snakehead::list<snakehead::Int> h;
+    snakehead::Int order;
+    snakehead::Iterator<T>* iterable = nullptr;
+    snakehead::Iterator<T>* it = nullptr;
+    snakehead::list<T> first;
+    std::int64_t i = 0;
+    snakehead::Int s;
+    snakehead::list<T> got;
+    snakehead::Int last;
+    T x;
+    snakehead::list<snakehead::Iterator<T>*> iterable_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> iterable_it_1;
+    snakehead::Iterator<T>* generator_1 = nullptr;
+    int tstate_1 = 0;
+
+    merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables, bool reverse = false)
+        : iterables(iterables),
+          reverse(reverse)
+    {
+    }
+
+    // L112: for: the body, to its next yield (false when it ends)
+    bool body_1(T& out)
+    {
+        switch (tstate_1) {
+        case 0:
+            while (generator_1->next(x)) {
+                // L113: yield x
+                out = x;
+                tstate_1 = 1;
+                return true;
+            case 1:;
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+            }
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        tstate_1 = 0;
+        return false;
+    }
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override
+    {
+        const int resume = state;
+        state = -1;
+        switch (resume) {
+        case 0:
+            direction = reverse ? snakehead::Int(-1) : snakehead::Int(1);
+            values = snakehead::list<T>();
+            orders = snakehead::list<snakehead::Int>();
+            sources = snakehead::list<snakehead::Iterator<T>*>();
+            h = snakehead::list<snakehead::Int>();
+            order = 0;
+            iterable_seq_1 = iterables;
+            iterable_it_1 = iterable_seq_1.begin();
+            while (iterable_it_1 != iterable_seq_1.end()) {
+                iterable = *iterable_it_1;
+                ++iterable_it_1;
+                it = iterable;
+                first = _take<T>(it);
+                if (snakehead::len(first) == 1) {
+                    h.append(snakehead::len(values));
+                    values.append(first[0]);
+                    orders.append(order * direction);
+                    sources.append(it);
+                }
+                order += 1;
+            }
+            for (i = snakehead::range_last(0, snakehead::floordiv(snakehead::len(h), snakehead::Int(2)),
+                                       1).value(); i > 0 - 1; i--) {
+                _merge_siftup<T>(h, i, values, orders, reverse);
+            }
+            while (snakehead::len(h) > 1) {
+                s = h[0];
+                // L99: yield values[s]
+                out = values[s];
+                state = 1;
+                return true;
+            case 1:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+                got = _take<T>(sources[s]);
+                if (snakehead::len(got) == 1) {
+                    values.store(s) = snakehead::shaded(got[0]);
+                    _merge_siftup<T>(h, 0, values, orders, reverse);
+                } else {
+                    last = h.pop();
+                    if (snakehead::len(h) != 0) {
+                        h.store(0) = last;
+                        _merge_siftup<T>(h, 0, values, orders, reverse);
+                    }
+                }
+            }
+            if (snakehead::len(h) != 0) {
+                s = h[0];
+                // L111: yield values[s]
+                out = values[s];
+                state = 2;
+                return true;
+            case 2:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+                // L112: for x in sources[s]:
+                generator_1 = sources[s];
+            case 3:;
+                if (snakehead::cleanup_on_fault([&] { return body_1(out); },
+                                            [&] { snakehead::close_generator(generator_1); })) {
+                    state = 3;
+                    return true;
+                }
+                snakehead::close_generator(generator_1);
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+            }
+        }
+        state = -1;
+        return false;
+    }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+        snakehead::trace(t, this->iterables);
+        snakehead::trace(t, this->reverse);
+        snakehead::trace(t, this->direction);
+        snakehead::trace(t, this->values);
+        snakehead::trace(t, this->orders);
+        snakehead::trace(t, this->sources);
+        snakehead::trace(t, this->h);
+        snakehead::trace(t, this->order);
+        snakehead::trace(t, this->iterable);
+        snakehead::trace(t, this->it);
+        snakehead::trace(t, this->first);
+        snakehead::trace(t, this->i);
+        snakehead::trace(t, this->s);
+        snakehead::trace(t, this->got);
+        snakehead::trace(t, this->last);
+        snakehead::trace(t, this->x);
+        snakehead::trace(t, this->iterable_seq_1);
+        snakehead::trace(t, this->iterable_it_1);
+        snakehead::trace(t, this->generator_1);
+        snakehead::trace(t, this->tstate_1);
+    }
+};
+template <class T> const snakehead::GcType merge<T>::gc_type{sizeof(merge<T>),
+                                                         &snakehead::trace_object<merge<T>>, nullptr,
+                                                         true, 0, &merge<T>::descriptor};
+template <class T> const snakehead::Descriptor merge<T>::descriptor{"merge", nullptr,
+                                                                &merge<T>::gc_type, nullptr, 0,
+                                                                snakehead::Kind::Class, 0,
+                                                                snakehead::object_offset_of<merge<T>>};
+
+// L18: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
 template <class T> void heappush(snakehead::list<T> heap, T item)
 {
@@ -36,7 +221,7 @@ template <class T> void heappush(snakehead::list<T> heap, T item)
     _siftdown<T>(heap, 0, snakehead::len(heap) - 1);
 }
 
-// L23: def heappop[T: Ordered](heap: list[T], /) -> T:
+// L24: def heappop[T: Ordered](heap: list[T], /) -> T:
 // Pop the smallest item off the heap, maintaining the heap invariant.
 template <class T> T heappop(snakehead::list<T> heap)
 {
@@ -50,7 +235,7 @@ template <class T> T heappop(snakehead::list<T> heap)
     return lastelt;
 }
 
-// L34: def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+// L35: def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
 // Pop and return the current smallest value, and add the new item.
 template <class T> T heapreplace(snakehead::list<T> heap, T item)
 {
@@ -60,7 +245,7 @@ template <class T> T heapreplace(snakehead::list<T> heap, T item)
     return returnitem;
 }
 
-// L42: def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+// L43: def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
 // Fast version of a heappush followed by a heappop.
 template <class T> T heappushpop(snakehead::list<T> heap, T item)
 {
@@ -73,7 +258,7 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
     return item;
 }
 
-// L52: def heapify[T: Ordered](heap: list[T], /) -> None:
+// L53: def heapify[T: Ordered](heap: list[T], /) -> None:
 // Transform list into a heap, in-place, in O(len(heap)) time.
 template <class T> void heapify(snakehead::list<T> heap)
 {
@@ -84,33 +269,53 @@ template <class T> void heapify(snakehead::list<T> heap)
     }
 }
 
-// L59: def nsmallest[T: Ordered](n: int, iterable: list[T]) -> list[T]:
+// L60: def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 // The n smallest elements: sorted(iterable)[:n], which CPython's heap of decorated
 // elements gives (equal elements in their order in iterable).
-template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::list<T> iterable)
+template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Iterator<T>* iterable)
 {
     if (n <= 0) {
         return snakehead::list<T>();
     }
-    return snakehead::sorted(iterable, false).slice(0, n);
+    // L65: return sorted([x for x in iterable])[:n]
+    snakehead::list<T> __snakehead_comp_65_18;
+    T __snakehead_v_x_65_18;
+    // L65: [x for x in iterable])[:n]
+    snakehead::Iterator<T>* generator_1 = iterable;
+    while (generator_1->next(__snakehead_v_x_65_18)) {
+        __snakehead_comp_65_18.append(__snakehead_v_x_65_18);
+    }
+    if (snakehead::raised())
+        return {};
+    return snakehead::sorted(__snakehead_comp_65_18, false).slice(0, n);
 }
 
-// L67: def nlargest[T: Ordered](n: int, iterable: list[T]) -> list[T]:
+// L68: def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 // The n largest elements: sorted(iterable, reverse=True)[:n], which CPython's heap of
 // decorated elements gives (equal elements in their order in iterable).
-template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::list<T> iterable)
+template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iterator<T>* iterable)
 {
     if (n <= 0) {
         return snakehead::list<T>();
     }
-    return snakehead::sorted(iterable, true).slice(0, n);
+    // L73: return sorted([x for x in iterable], reverse=True)[:n]
+    snakehead::list<T> __snakehead_comp_73_18;
+    T __snakehead_v_x_73_18;
+    // L73: [x for x in iterable], reverse=True)[:n]
+    snakehead::Iterator<T>* generator_1 = iterable;
+    while (generator_1->next(__snakehead_v_x_73_18)) {
+        __snakehead_comp_73_18.append(__snakehead_v_x_73_18);
+    }
+    if (snakehead::raised())
+        return {};
+    return snakehead::sorted(__snakehead_comp_73_18, true).slice(0, n);
 }
 
 }  // namespace heapq
 
 namespace heapq {
 
-// L78: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+// L164: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
 template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos, snakehead::Int pos)
 {
     T newitem = heap[pos];
@@ -127,7 +332,7 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
     heap.store(pos) = snakehead::shaded(newitem);
 }
 
-// L91: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+// L177: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
 template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
 {
     snakehead::Int endpos = snakehead::len(heap);
@@ -145,6 +350,75 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     }
     heap.store(pos) = snakehead::shaded(newitem);
     _siftdown<T>(heap, startpos, pos);
+}
+
+// L227: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+template <class T> bool _merge_before(snakehead::list<T> values, snakehead::list<snakehead::Int> orders,
+                                      snakehead::Int a, snakehead::Int b, bool reverse)
+{
+    snakehead::Int x = reverse ? b : a;
+    snakehead::Int y = reverse ? a : b;
+    if (values[x] == values[y]) {
+        return orders[x] < orders[y];
+    }
+    return values[x] < values[y];
+}
+
+// L235: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snakehead::Int startpos,
+                                        snakehead::Int pos, snakehead::list<T> values,
+                                        snakehead::list<snakehead::Int> orders, bool reverse)
+{
+    snakehead::Int newitem = h[pos];
+    while (pos > startpos) {
+        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
+        snakehead::Int parent = h[parentpos];
+        if (_merge_before<T>(values, orders, newitem, parent, reverse)) {
+            h.store(pos) = parent;
+            pos = parentpos;
+            continue;
+        }
+        break;
+    }
+    h.store(pos) = newitem;
+}
+
+// L249: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehead::Int pos,
+                                      snakehead::list<T> values, snakehead::list<snakehead::Int> orders,
+                                      bool reverse)
+{
+    snakehead::Int endpos = snakehead::len(h);
+    snakehead::Int startpos = pos;
+    snakehead::Int newitem = h[pos];
+    snakehead::Int childpos = 2 * pos + 1;
+    while (childpos < endpos) {
+        snakehead::Int rightpos = childpos + 1;
+        if (rightpos < endpos && !_merge_before<T>(values, orders, h[childpos], h[rightpos],
+                                                   reverse)) {
+            childpos = rightpos;
+        }
+        h.store(pos) = h[childpos];
+        pos = childpos;
+        childpos = 2 * pos + 1;
+    }
+    h.store(pos) = newitem;
+    _merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
+}
+
+// L265: def _take[T](it: Iterator[T]) -> list[T]:
+template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
+{
+    T x;
+    // L266: for x in it:
+    //           return [x]
+    snakehead::Iterator<T>* generator_1 = it;
+    while (generator_1->next(x)) {
+        return snakehead::list<T>{x};
+    }
+    if (snakehead::raised())
+        return {};
+    return snakehead::list<T>();
 }
 
 }  // namespace heapq

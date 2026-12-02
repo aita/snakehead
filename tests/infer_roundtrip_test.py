@@ -310,6 +310,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:empty": PARTIAL_INTO_BOUND,
+    "tests/cases/std_heapq_max.py::main:empty": PARTIAL_INTO_BOUND,
+    "tests/cases/std_heapq_max.py::main:tasks": PARTIAL_INTO_BOUND,
     "tests/cases/std_itertools.py::larger": FUNCTION_VALUE_ONLY,
     "tests/cases/str_tables.py::translating:empty": PARTIAL_TYPES,
     "tests/cases/two_phase.py::Grid.__init__": PLACEHOLDER_USE,

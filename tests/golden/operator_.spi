@@ -21,4 +21,10 @@ def invert(a: int) -> int: realtime
 def lshift(a: int, b: int) -> int: may fault; realtime
 def rshift(a: int, b: int) -> int: may fault; realtime
 def index(a: int) -> int: realtime; escapes a
-cpp-interface 3036387ccc9be517fd8f5a1c16d40d04
+def pos[T](a: T) -> T: realtime; escapes a
+def abs[T](a: T) -> T: may fault; realtime; escapes a
+def contains[T](a: list[T], b: T) -> bool: realtime
+def countOf[T](a: list[T], b: T) -> int: realtime
+def indexOf[T](a: list[T], b: T) -> int: may fault; realtime
+def getitem[T](a: list[T], b: int) -> T: may fault; realtime
+cpp-interface c877f50de318e8ef20515f684b01e9af

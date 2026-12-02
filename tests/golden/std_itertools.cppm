@@ -97,6 +97,24 @@ struct lambda_closure_35_44 {
     void trace_fields(snakehead::Tracer&) const {}
 };
 
+// L48: lambda x:
+struct lambda_closure_48_88 {
+    snakehead::Int operator()(snakehead::Int x) { return x % 2; }
+
+    void trace_fields(snakehead::Tracer&) const {}
+};
+
+// L66: lambda x:
+struct lambda_closure_66_87 {
+    double nan;
+    double operator()(double x) { return x * nan; }
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        snakehead::trace(t, this->nan);
+    }
+};
+
 // L15: def main() -> None:
 void main()
 {
@@ -576,22 +594,458 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_5, tmp_6, __snakehead_comp_44_36, tmp_7, __snakehead_comp_44_69);
+    snakehead::list<snakehead::Int> none;
+    // L47: print([(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
+    snakehead::list<std::pair<snakehead::str, snakehead::list<snakehead::str>>> __snakehead_comp_47_10;
+    std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*> __snakehead_item47_35_47_10;
+    // L47: [(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
+    snakehead::Iterator<std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*>>* generator_14 = ::itertools::groupby<snakehead::str>(snakehead::iter_list(snakehead::str("aabbbcaa").chars()),
+                                                                                                                          nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_14->next(__snakehead_item47_35_47_10)) {
+                auto [__snakehead_v_k_47_10, __snakehead_v_g_47_10] = __snakehead_item47_35_47_10;
+                // L47: [(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
+                snakehead::list<snakehead::str> __snakehead_comp_47_15;
+                snakehead::str __snakehead_v_x_47_15;
+                // L47: [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
+                snakehead::Iterator<snakehead::str>* generator_15 = __snakehead_v_g_47_10;
+                while (generator_15->next(__snakehead_v_x_47_15)) {
+                    __snakehead_comp_47_15.append(__snakehead_v_x_47_15);
+                }
+                if (snakehead::raised())
+                    return;
+                __snakehead_comp_47_10.append(std::pair<snakehead::str,
+                                          snakehead::list<snakehead::str>>{__snakehead_v_k_47_10, __snakehead_comp_47_15});
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_14);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_47_10);
+    // L48: print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+    snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> __snakehead_comp_48_10;
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> __snakehead_item48_35_48_10;
+    // L48: [(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+    snakehead::Iterator<snakehead::Int>* iterable_2 = snakehead::iter_list(snakehead::list<snakehead::Int>{1, 3, 2, 4,
+                                                                                       5, 7, 9});
+    snakehead::fn<snakehead::Int(snakehead::Int)> key = lambda_closure_48_88{};
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_16 = ::itertools::groupby<snakehead::Int>(iterable_2,
+                                                                                                                          key);
+    snakehead::try_(
+        [&] {
+            while (generator_16->next(__snakehead_item48_35_48_10)) {
+                auto [__snakehead_v_k_48_10, __snakehead_v_g_48_10] = __snakehead_item48_35_48_10;
+                // L48: [(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+                snakehead::list<snakehead::Int> __snakehead_comp_48_15;
+                snakehead::Int __snakehead_v_x_48_15;
+                // L48: [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+                snakehead::Iterator<snakehead::Int>* generator_17 = __snakehead_v_g_48_10;
+                while (generator_17->next(__snakehead_v_x_48_15)) {
+                    __snakehead_comp_48_15.append(__snakehead_v_x_48_15);
+                }
+                if (snakehead::raised())
+                    return;
+                __snakehead_comp_48_10.append(std::pair<snakehead::Int,
+                                          snakehead::list<snakehead::Int>>{__snakehead_v_k_48_10, __snakehead_comp_48_15});
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_16);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_48_10);
+    // L49: print([(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
+    snakehead::list<std::pair<double, snakehead::list<double>>> __snakehead_comp_49_10;
+    std::pair<double, snakehead::Iterator<double>*> __snakehead_item49_35_49_10;
+    // L49: [(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
+    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_18 = ::itertools::groupby<double>(snakehead::iter_list(snakehead::list<double>{0.0, -0.0, 1.5, 1.5}),
+                                                                                                              nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_18->next(__snakehead_item49_35_49_10)) {
+                auto [__snakehead_v_k_49_10, __snakehead_v_g_49_10] = __snakehead_item49_35_49_10;
+                // L49: [(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
+                snakehead::list<double> __snakehead_comp_49_15;
+                double __snakehead_v_x_49_15;
+                // L49: [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
+                snakehead::Iterator<double>* generator_19 = __snakehead_v_g_49_10;
+                while (generator_19->next(__snakehead_v_x_49_15)) {
+                    __snakehead_comp_49_15.append(__snakehead_v_x_49_15);
+                }
+                if (snakehead::raised())
+                    return;
+                __snakehead_comp_49_10.append(std::pair<double,
+                                          snakehead::list<double>>{__snakehead_v_k_49_10, __snakehead_comp_49_15});
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_18);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_49_10);
+    // L50: print([k for k, _ in itertools.groupby([(1, "a"), (1, "a"), (2, "b")])], [k for k, _ in itertools.groupby(none)])
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snakehead_comp_50_10;
+    std::pair<std::pair<snakehead::Int, snakehead::str>, snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>*> __snakehead_item50_17_50_10;
+    // L50: [k for k, _ in itertools.groupby([(1, "a"), (1, "a"), (2, "b")])], [k for k, _ in itertools.groupby(none)])
+    snakehead::Iterator<std::pair<std::pair<snakehead::Int, snakehead::str>, snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>*>>* generator_20 = ::itertools::groupby<std::pair<snakehead::Int, snakehead::str>>(snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{2, "b"}}),
+                                                                                                                                                                                               nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_20->next(__snakehead_item50_17_50_10)) {
+                auto [__snakehead_v_k_50_10, __snakehead_v___50_10] = __snakehead_item50_17_50_10;
+                __snakehead_comp_50_10.append(__snakehead_v_k_50_10);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_20);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> __snakehead_comp_50_77;
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> __snakehead_item50_84_50_77;
+    // L50: [k for k, _ in itertools.groupby(none)])
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_21 = ::itertools::groupby<snakehead::Int>(snakehead::iter_list(none),
+                                                                                                                          nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_21->next(__snakehead_item50_84_50_77)) {
+                auto [__snakehead_v_k_50_77, __snakehead_v___50_77] = __snakehead_item50_84_50_77;
+                __snakehead_comp_50_77.append(__snakehead_v_k_50_77);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_21);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_50_10, __snakehead_comp_50_77);
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* groups = ::itertools::groupby<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 1, 2, 2, 2, 3}),
+                                                                                                                    nullptr);
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> g1 = snakehead::next_or_stop(groups);
+    if (snakehead::raised())
+        return;
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> g2 = snakehead::next_or_stop(groups);
+    if (snakehead::raised())
+        return;
+    // L54: print(g1[0], [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x in g2[1]])
+    snakehead::Int tmp_8 = std::get<0>(g1);
+    snakehead::list<snakehead::Int> __snakehead_comp_54_17;
+    snakehead::Int __snakehead_v_x_54_17;
+    // L54: [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x in g2[1]])
+    snakehead::Iterator<snakehead::Int>* generator_22 = std::get<1>(g1);
+    snakehead::try_(
+        [&] {
+            while (generator_22->next(__snakehead_v_x_54_17)) {
+                __snakehead_comp_54_17.append(__snakehead_v_x_54_17);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_22);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_9 = std::get<0>(g2);
+    snakehead::Int tmp_10 = snakehead::next_or_stop(std::get<1>(g2));
+    if (snakehead::raised())
+        return;
+    snakehead::list<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>> __snakehead_comp_54_57;
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> __snakehead_v_x_54_57;
+    // L54: [x for x in groups][0][0], [x for x in g2[1]])
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_23 = groups;
+    while (generator_23->next(__snakehead_v_x_54_57)) {
+        __snakehead_comp_54_57.append(__snakehead_v_x_54_57);
+    }
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_11 = std::get<0>(__snakehead_comp_54_57[0]);
+    snakehead::list<snakehead::Int> __snakehead_comp_54_84;
+    snakehead::Int __snakehead_v_x_54_84;
+    // L54: [x for x in g2[1]])
+    snakehead::Iterator<snakehead::Int>* generator_24 = std::get<1>(g2);
+    snakehead::try_(
+        [&] {
+            while (generator_24->next(__snakehead_v_x_54_84)) {
+                __snakehead_comp_54_84.append(__snakehead_v_x_54_84);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_24);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_8, __snakehead_comp_54_17, tmp_9, tmp_10, tmp_11, __snakehead_comp_54_84);
+    snakehead::Iterator<std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*>>* held = ::itertools::groupby<snakehead::str>(snakehead::iter_list(snakehead::str("aabbcc").chars()),
+                                                                                                                  nullptr);
+    std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*> ka = snakehead::next_or_stop(held);
+    if (snakehead::raised())
+        return;
+    // L58: print(ka[0], next(ka[1]))
+    snakehead::str tmp_12 = std::get<0>(ka);
+    snakehead::str tmp_13 = snakehead::next_or_stop(std::get<1>(ka));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_12, tmp_13);
+    std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*> kb = snakehead::next_or_stop(held);
+    if (snakehead::raised())
+        return;
+    // L60: print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
+    snakehead::str tmp_14 = std::get<0>(kb);
+    snakehead::list<snakehead::str> __snakehead_comp_60_17;
+    snakehead::str __snakehead_v_x_60_17;
+    // L60: [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
+    snakehead::Iterator<snakehead::str>* generator_25 = std::get<1>(ka);
+    snakehead::try_(
+        [&] {
+            while (generator_25->next(__snakehead_v_x_60_17)) {
+                __snakehead_comp_60_17.append(__snakehead_v_x_60_17);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_25);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_15 = snakehead::next_or_stop(std::get<1>(kb));
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> __snakehead_comp_60_50;
+    snakehead::str __snakehead_v_x_60_50;
+    // L60: [x for x in ka[1]], [x for x in kb[1]])
+    snakehead::Iterator<snakehead::str>* generator_26 = std::get<1>(ka);
+    snakehead::try_(
+        [&] {
+            while (generator_26->next(__snakehead_v_x_60_50)) {
+                __snakehead_comp_60_50.append(__snakehead_v_x_60_50);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_26);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> __snakehead_comp_60_70;
+    snakehead::str __snakehead_v_x_60_70;
+    // L60: [x for x in kb[1]])
+    snakehead::Iterator<snakehead::str>* generator_27 = std::get<1>(kb);
+    snakehead::try_(
+        [&] {
+            while (generator_27->next(__snakehead_v_x_60_70)) {
+                __snakehead_comp_60_70.append(__snakehead_v_x_60_70);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_27);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_14, __snakehead_comp_60_17, tmp_15, __snakehead_comp_60_50, __snakehead_comp_60_70);
+    std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*> kc = snakehead::next_or_stop(held);
+    if (snakehead::raised())
+        return;
+    // L62: print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
+    snakehead::str tmp_16 = std::get<0>(kc);
+    snakehead::list<snakehead::str> __snakehead_comp_62_17;
+    snakehead::str __snakehead_v_x_62_17;
+    // L62: [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
+    snakehead::Iterator<snakehead::str>* generator_28 = std::get<1>(kb);
+    snakehead::try_(
+        [&] {
+            while (generator_28->next(__snakehead_v_x_62_17)) {
+                __snakehead_comp_62_17.append(__snakehead_v_x_62_17);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_28);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> __snakehead_comp_62_37;
+    snakehead::str __snakehead_v_x_62_37;
+    // L62: [x for x in kc[1]], [k for k, _ in held])
+    snakehead::Iterator<snakehead::str>* generator_29 = std::get<1>(kc);
+    snakehead::try_(
+        [&] {
+            while (generator_29->next(__snakehead_v_x_62_37)) {
+                __snakehead_comp_62_37.append(__snakehead_v_x_62_37);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_29);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> __snakehead_comp_62_57;
+    std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*> __snakehead_item62_64_62_57;
+    // L62: [k for k, _ in held])
+    snakehead::Iterator<std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*>>* generator_30 = held;
+    while (generator_30->next(__snakehead_item62_64_62_57)) {
+        auto [__snakehead_v_k_62_57, __snakehead_v___62_57] = __snakehead_item62_64_62_57;
+        __snakehead_comp_62_57.append(__snakehead_v_k_62_57);
+    }
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_16, __snakehead_comp_62_17, __snakehead_comp_62_37, __snakehead_comp_62_57);
+    double nan = snakehead::parse_float("nan");
+    // L65: print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+    snakehead::list<std::pair<double, snakehead::list<double>>> __snakehead_comp_65_10;
+    std::pair<double, snakehead::Iterator<double>*> __snakehead_item65_35_65_10;
+    // L65: [(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_31 = ::itertools::groupby<double>(snakehead::iter_list(snakehead::list<double>{nan, 1.0, 1.0, -nan, nan * 0.0, 2.0}),
+                                                                                                              nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_31->next(__snakehead_item65_35_65_10)) {
+                auto [__snakehead_v_k_65_10, __snakehead_v_g_65_10] = __snakehead_item65_35_65_10;
+                // L65: [(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+                snakehead::list<double> __snakehead_comp_65_15;
+                double __snakehead_v_x_65_15;
+                // L65: [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+                snakehead::Iterator<double>* generator_32 = __snakehead_v_g_65_10;
+                while (generator_32->next(__snakehead_v_x_65_15)) {
+                    __snakehead_comp_65_15.append(__snakehead_v_x_65_15);
+                }
+                if (snakehead::raised())
+                    return;
+                __snakehead_comp_65_10.append(std::pair<double,
+                                          snakehead::list<double>>{__snakehead_v_k_65_10, __snakehead_comp_65_15});
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_31);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_65_10);
+    // L66: print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+    snakehead::list<snakehead::Int> __snakehead_comp_66_10;
+    std::pair<double, snakehead::Iterator<double>*> __snakehead_item66_35_66_10;
+    // L66: [len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+    snakehead::Iterator<double>* iterable_3 = snakehead::iter_list(snakehead::list<double>{0.5, 1.5, 2.5, 3.5});
+    snakehead::fn<double(double)> key_1 = lambda_closure_66_87{nan};
+    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_33 = ::itertools::groupby<double>(iterable_3,
+                                                                                                              key_1);
+    snakehead::try_(
+        [&] {
+            while (generator_33->next(__snakehead_item66_35_66_10)) {
+                auto [__snakehead_v___66_10, __snakehead_v_g_66_10] = __snakehead_item66_35_66_10;
+                // L66: [len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+                snakehead::list<double> __snakehead_comp_66_15;
+                double __snakehead_v_x_66_15;
+                // L66: [x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+                snakehead::Iterator<double>* generator_34 = __snakehead_v_g_66_10;
+                while (generator_34->next(__snakehead_v_x_66_15)) {
+                    __snakehead_comp_66_15.append(__snakehead_v_x_66_15);
+                }
+                if (snakehead::raised())
+                    return;
+                __snakehead_comp_66_10.append(snakehead::len(__snakehead_comp_66_15));
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_33);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_66_10);
+    // L67: print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
+    snakehead::list<double> __snakehead_comp_67_10;
+    std::pair<double, snakehead::Iterator<double>*> __snakehead_item67_17_67_10;
+    // L67: [k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
+    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_35 = ::itertools::groupby<double>(snakehead::iter_list(snakehead::list<double>{snakehead::parse_float("inf") - snakehead::parse_float("inf"), 0.0 * snakehead::parse_float("inf")}),
+                                                                                                              nullptr);
+    snakehead::try_(
+        [&] {
+            while (generator_35->next(__snakehead_item67_17_67_10)) {
+                auto [__snakehead_v_k_67_10, __snakehead_v___67_10] = __snakehead_item67_17_67_10;
+                __snakehead_comp_67_10.append(__snakehead_v_k_67_10);
+            }
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_35);
+        }));
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snakehead_comp_67_10);
+    // L69: print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
+    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>>> __snakehead_comp_69_10;
+    std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>> __snakehead_v_p_69_10;
+    ::itertools::zip_longest<snakehead::Int>* zip_longest_1 = snakehead::make<::itertools::zip_longest<snakehead::Int>>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
+                                                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{4}),
+                                                                                                            std::variant<snakehead::Int,
+                                                                                                            std::monostate>{std::in_place_index<0>, 0});
+    while (zip_longest_1->next(__snakehead_v_p_69_10)) {
+        __snakehead_comp_69_10.append(__snakehead_v_p_69_10);
+    }
+    snakehead::list<std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>>> __snakehead_comp_69_75;
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> __snakehead_v_p_69_75;
+    ::itertools::zip_longest<snakehead::str>* zip_longest_2 = snakehead::make<::itertools::zip_longest<snakehead::str>>(snakehead::iter_list(snakehead::str("ab").chars()),
+                                                                                                            snakehead::iter_list(snakehead::str("wxyz").chars()),
+                                                                                                            std::variant<snakehead::str,
+                                                                                                            std::monostate>{std::in_place_index<1>});
+    while (zip_longest_2->next(__snakehead_v_p_69_75)) {
+        __snakehead_comp_69_75.append(__snakehead_v_p_69_75);
+    }
+    snakehead::print(__snakehead_comp_69_10, __snakehead_comp_69_75);
+    // L70: print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
+    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>>> __snakehead_comp_70_10;
+    std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>> __snakehead_v_p_70_10;
+    ::itertools::zip_longest<snakehead::Int>* zip_longest_3 = snakehead::make<::itertools::zip_longest<snakehead::Int>>(snakehead::iter_list(none),
+                                                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{5}),
+                                                                                                            std::variant<snakehead::Int,
+                                                                                                            std::monostate>{std::in_place_index<1>});
+    while (zip_longest_3->next(__snakehead_v_p_70_10)) {
+        __snakehead_comp_70_10.append(__snakehead_v_p_70_10);
+    }
+    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>>> __snakehead_comp_70_57;
+    std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>> __snakehead_v_p_70_57;
+    ::itertools::zip_longest<snakehead::Int>* zip_longest_4 = snakehead::make<::itertools::zip_longest<snakehead::Int>>(snakehead::iter_list(none),
+                                                                                                            snakehead::iter_list(none),
+                                                                                                            std::variant<snakehead::Int,
+                                                                                                            std::monostate>{std::in_place_index<1>});
+    while (zip_longest_4->next(__snakehead_v_p_70_57)) {
+        __snakehead_comp_70_57.append(__snakehead_v_p_70_57);
+    }
+    snakehead::print(__snakehead_comp_70_10, __snakehead_comp_70_57);
+    // L71: print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
+    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>>> __snakehead_comp_71_10;
+    std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>> __snakehead_v_p_71_10;
+    // L71: [p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
+    snakehead::Iterator<snakehead::Int>* a = ::itertools::islice<snakehead::Int>(snakehead::make<::itertools::count>(0, 1),
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<0>, 3},
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<0>, (-std::int64_t{9223372036854775807} - 1)},
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<1>});
+    ::itertools::zip_longest<snakehead::Int>* zip_longest_5 = snakehead::make<::itertools::zip_longest<snakehead::Int>>(a,
+                                                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{10}),
+                                                                                                            std::variant<snakehead::Int,
+                                                                                                            std::monostate>{std::in_place_index<0>, -1});
+    while (zip_longest_5->next(__snakehead_v_p_71_10)) {
+        __snakehead_comp_71_10.append(__snakehead_v_p_71_10);
+    }
+    snakehead::print(__snakehead_comp_71_10);
 }
 
-// L47: def larger(a: int, b: int) -> int:
+// L74: def larger(a: int, b: int) -> int:
 snakehead::Int larger(snakehead::Int a, snakehead::Int b)
 {
     return a > b ? a : b;
 }
 
-// L51: def range_list(n: int) -> list[int]:
+// L78: def range_list(n: int) -> list[int]:
 snakehead::list<snakehead::Int> range_list(snakehead::Int n)
 {
-    snakehead::list<snakehead::Int> __snakehead_comp_52_11;
-    for (std::int64_t __snakehead_v_i_52_11 = 0; __snakehead_v_i_52_11 < n; __snakehead_v_i_52_11++) {
-        __snakehead_comp_52_11.append(__snakehead_v_i_52_11);
+    snakehead::list<snakehead::Int> __snakehead_comp_79_11;
+    for (std::int64_t __snakehead_v_i_79_11 = 0; __snakehead_v_i_79_11 < n; __snakehead_v_i_79_11++) {
+        __snakehead_comp_79_11.append(__snakehead_v_i_79_11);
     }
-    return __snakehead_comp_52_11;
+    return __snakehead_comp_79_11;
 }
 
 }  // namespace std_itertools
