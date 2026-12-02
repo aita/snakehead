@@ -109,6 +109,18 @@ let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> 
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
+(* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
+   the shift not a constant itself: x, n and the mask. *)
+let masked_shift (e : expr) (a : expr) (b : expr) =
+  let shift (s : expr) (m : expr) =
+    match (s.e, Semantic.Check.const_value m) with
+    | Arith (Syntax.Ast.LShift, x, n), Some mask
+      when s.ty = TInt && x.ty = TInt && n.ty = TInt && m.ty = TInt && Int64.compare mask 0L >= 0
+           && Semantic.Check.const_value s = None ->
+      Some (x, n, mask)
+    | _ -> None in
+  if e.ty <> TInt then None else match shift a b with Some r -> Some r | None -> shift b a
+
 (* The C++ type of a temporary holding an expression of this kind. *)
 let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
 
@@ -494,6 +506,15 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     | TFixed U64 -> (pre, C.Call (C.Id "snakehead::widen_u64", [ c ]), KRaw)   (* above 2**63 - 1: OverflowError *)
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
+  | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
+    (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
+       of a shift): the mask's bits are below any overflow of x << n, so the shift is not
+       checked; a negative count still faults. The mask has no effects: x and n keep their order. *)
+    let x, n, mask = Option.get (masked_shift e a b) in
+    let pre, xs = seq_k fx sx [ (x, "", false); (n, "", false) ] in
+    let (cx, kx), (cn, kn) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+    (pre, C.Call (C.Id "snakehead::lshift_masked", [ as_int cx kx; as_int cn kn; C.Id (int_literal mask) ]), KInt)
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in

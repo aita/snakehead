@@ -29,34 +29,34 @@ class Any {
 public:
     Any() = default;   // None
 
-    bool is_none() const { return type_ == nullptr; }
-    const Descriptor* type() const { return type_; }
+    inline bool is_none() const { return type_ == nullptr; }
+    inline const Descriptor* type() const { return type_; }
     // What kind of value it holds: its tag's (Kind::None for None).
-    Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
+    inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
-    Object* object() const { return holds_object() ? p_ : nullptr; }
+    inline Object* object() const { return holds_object() ? p_ : nullptr; }
 
-    void trace_fields(Tracer& t) const
+    inline void trace_fields(Tracer& t) const
     {
         if (holds_object())
             t.mark(p_);
     }
 
-    static Any of_int(std::int64_t v)
+    static inline Any of_int(std::int64_t v)
     {
         Any a;
         a.type_ = &int_type;
         a.i_ = v;
         return a;
     }
-    static Any of_float(double v)
+    static inline Any of_float(double v)
     {
         Any a;
         a.type_ = &float_type;
         a.f_ = v;
         return a;
     }
-    static Any of_bool(bool v)
+    static inline Any of_bool(bool v)
     {
         Any a;
         a.type_ = &bool_type;
@@ -64,7 +64,7 @@ public:
         return a;
     }
     // An object with its type (its own descriptor); null (a str's for the empty str) as given.
-    static Any of_object(const Descriptor* type, Object* p)
+    static inline Any of_object(const Descriptor* type, Object* p)
     {
         Any a;
         a.type_ = type;
@@ -72,12 +72,12 @@ public:
         return a;
     }
 
-    std::int64_t int_value() const { return i_; }
-    double float_value() const { return f_; }
-    bool bool_value() const { return b_; }
+    inline std::int64_t int_value() const { return i_; }
+    inline double float_value() const { return f_; }
+    inline bool bool_value() const { return b_; }
 
 private:
-    bool holds_object() const
+    inline bool holds_object() const
     {
         const Kind k = kind();
         return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float;

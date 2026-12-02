@@ -47,6 +47,14 @@
 #define SNAKEHEAD_INLINE __attribute__((always_inline)) inline
 #endif
 
+// `inline` is written out on every function defined inside a class here that is not a template's.
+// As the module `snakehead` these headers are a module interface, where a function defined in its
+// class is not implicitly inline (C++20, [dcl.inline]); and clang 18 does not take `constexpr`
+// as inline there either. A function without it is one definition in the runtime's object, and
+// every use in generated code a call: snakehead::Int's constructor and value() were, which made
+// integer code 3 to 5 times slower with clang 18 (docs/design/xm1-serial-slice.md).
+// tests/runtime_test.py checks that the interface's object defines no function.
+
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // -- faults ------------------------------------------------------------------------------
@@ -129,13 +137,13 @@ inline constexpr bool wide_unsigned = std::is_unsigned_v<T> && sizeof(T) == size
 class Int {
 public:
     constexpr Int() = default;
-    constexpr Int(std::int64_t v) : v_(v) {}
+    inline constexpr Int(std::int64_t v) : v_(v) {}
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
     template <class F>
         requires std::is_floating_point_v<F>
     Int(F) = delete;
-    constexpr Int(int v) : v_(v) {}
-    constexpr std::int64_t value() const { return v_; }
+    inline constexpr Int(int v) : v_(v) {}
+    inline constexpr std::int64_t value() const { return v_; }
 
     friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
     {
@@ -168,6 +176,10 @@ public:
     {
         if (b.v_ == 0) [[unlikely]]
             fault_zero_division();
+        // neither negative (most of them: an index, a counter, a generator's state): the
+        // unsigned remainder is Python's, with no sign to put right
+        if ((a.v_ | b.v_) >= 0) [[likely]]
+            return static_cast<std::int64_t>(static_cast<std::uint64_t>(a.v_) % static_cast<std::uint64_t>(b.v_));
         if (b.v_ == -1)
             return 0;
         std::int64_t m = a.v_ % b.v_;
@@ -316,10 +328,10 @@ SNAKEHEAD_INLINE Int ipow(Int a, Int n)
 // A bound of a slice: an int, or omitted (None, written nullptr), whose meaning depends on
 // the step's sign.
 struct Bound {
-    Bound(std::nullptr_t) {}
-    Bound(Int i) : given(true), value(i.value()) {}
-    Bound(std::int64_t i) : given(true), value(i) {}
-    Bound(int i) : given(true), value(i) {}
+    inline Bound(std::nullptr_t) {}
+    inline Bound(Int i) : given(true), value(i.value()) {}
+    inline Bound(std::int64_t i) : given(true), value(i) {}
+    inline Bound(int i) : given(true), value(i) {}
     bool given = false;
     std::int64_t value = 0;
 };
@@ -344,14 +356,32 @@ SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 {
     if (n.value() < 0) [[unlikely]]
         fault(FaultKind::ValueError, "negative shift count");
-    if (a.value() == 0)
-        return 0;
-    if (n.value() >= 63) [[unlikely]]
+    if (n.value() >= 63) [[unlikely]] {
+        if (a.value() == 0)
+            return 0;
         fault_overflow();
+    }
+    // zero shifts to zero, which shifts back to it: one test for every a (with a constant
+    // count, a comparison of a with two constants)
     const auto r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
     if ((r >> n.value()) != a.value()) [[unlikely]]
         fault_overflow();
     return r;
+}
+
+// (a << n) & mask where the mask is not negative (the compiler writes it for a constant mask:
+// `(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits). The mask's bits are
+// among the low 63, and those of a << n are the same whether or not the whole of it fits 64
+// bits, so this is CPython's value for every a and nothing overflows; a count of 63 or more
+// leaves none of them set.
+SNAKEHEAD_INLINE Int lshift_masked(Int a, Int n, std::int64_t mask)
+{
+    if (n.value() < 0) [[unlikely]]
+        fault(FaultKind::ValueError, "negative shift count");
+    if (n.value() >= 63)
+        return 0;
+    return static_cast<std::int64_t>((static_cast<std::uint64_t>(a.value()) << n.value())
+                                     & static_cast<std::uint64_t>(mask));
 }
 
 SNAKEHEAD_INLINE Int rshift(Int a, Int n)
@@ -2149,7 +2179,7 @@ struct Awaitable : Object {
 
     virtual bool ready() const noexcept = 0;
 
-    void trace_fields(Tracer& t) const { trace(t, error); }
+    inline void trace_fields(Tracer& t) const { trace(t, error); }
 };
 
 // An `async def`: a generator that yields what it waits on to the task running it, and

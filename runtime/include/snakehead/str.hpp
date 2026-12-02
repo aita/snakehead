@@ -27,13 +27,13 @@ struct StrObject : Object {
     static const Descriptor descriptor;
     std::int64_t length = 0;   // in code points; size when all ASCII
     std::size_t size = 0;      // in bytes
-    const char* data() const { return reinterpret_cast<const char*>(this + 1); }
-    char* data() { return reinterpret_cast<char*>(this + 1); }
+    inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
+    inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };
 
 class str {
 public:
-    str() : o_(nullptr) {}
+    inline str() : o_(nullptr) {}
     str(const char* text);
     // Explicit, so that std::string arithmetic inside the runtime never turns into
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
@@ -42,7 +42,7 @@ public:
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
-    Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
+    inline Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
 
     // s[i]: the code point at i as a str; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE str operator[](Int index) const
@@ -119,9 +119,9 @@ public:
 
     // Padding to a width in code points; a fill character must be one (TypeError otherwise).
     str zfill(Int width) const;
-    str center(Int width) const { return padded(width, " ", '^'); }
-    str ljust(Int width) const { return padded(width, " ", '<'); }
-    str rjust(Int width) const { return padded(width, " ", '>'); }
+    inline str center(Int width) const { return padded(width, " ", '^'); }
+    inline str ljust(Int width) const { return padded(width, " ", '<'); }
+    inline str rjust(Int width) const { return padded(width, " ", '>'); }
     SNAKEHEAD_INLINE str center(Int width, const str& fill) const { return padded(width, fill_char(fill), '^'); }
     SNAKEHEAD_INLINE str ljust(Int width, const str& fill) const { return padded(width, fill_char(fill), '<'); }
     SNAKEHEAD_INLINE str rjust(Int width, const str& fill) const { return padded(width, fill_char(fill), '>'); }
@@ -205,7 +205,7 @@ public:
             fault(FaultKind::ValueError, "empty separator");
         return split_at_most(separator, maxsplit, false);
     }
-    list<str> rsplit() const { return split_whitespace(-1, true); }
+    inline list<str> rsplit() const { return split_whitespace(-1, true); }
     SNAKEHEAD_INLINE list<str> rsplit(const str& separator, Int maxsplit = -1) const
     {
         if (separator.view().empty()) [[unlikely]]
@@ -216,11 +216,11 @@ public:
     list<str> split_whitespace(Int maxsplit, bool from_right = false) const;
     list<str> splitlines(bool keepends = false) const;
 
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.mark(o_); }
 
     // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
-    StrObject* object() const { return o_; }
-    static str of_object(StrObject* o)
+    inline StrObject* object() const { return o_; }
+    static inline str of_object(StrObject* o)
     {
         str s;
         s.o_ = o;
@@ -234,7 +234,7 @@ private:
             fault(FaultKind::TypeError, "The fill character must be exactly one character long");
         return fill.view().data();   // NUL-terminated
     }
-    bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
+    inline bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
     bool all_have(std::uint16_t properties) const;   // non-empty, each code point one of them
     bool cased_as(std::uint16_t cased, std::uint16_t other) const;
     str padded(Int width, const char* fill, char how) const;

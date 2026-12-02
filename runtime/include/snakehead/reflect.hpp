@@ -180,7 +180,7 @@ struct FieldInfo final : Object {
     // not read by script code: where its tags are
     const TypeTable* table = nullptr;
     const Member* member = nullptr;
-    void trace_fields(Tracer& t) const
+    inline void trace_fields(Tracer& t) const
     {
         trace(t, name);
         trace(t, metadata);
@@ -198,7 +198,7 @@ struct DcField final : Object {
     std::variant<bool, std::monostate> hash = std::monostate{};
     bool kw_only = false;
     dict<str, Any> metadata;
-    void trace_fields(Tracer& t) const
+    inline void trace_fields(Tracer& t) const
     {
         trace(t, name);
         trace(t, metadata);

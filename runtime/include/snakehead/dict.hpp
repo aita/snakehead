@@ -26,7 +26,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 namespace detail {
 
 struct NoValue {
-    void trace_fields(Tracer&) const {}
+    inline void trace_fields(Tracer&) const {}
 };
 
 // The table under dict and set, laid out as CPython's dict: the entries in

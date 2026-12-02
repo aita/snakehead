@@ -32,10 +32,10 @@ template <>
 struct ListSlot<bool> {
     struct type {
         bool v;
-        type(bool b) : v(b) {}
+        inline type(bool b) : v(b) {}
     };
-    static bool& get(type& s) { return s.v; }
-    static const bool& get(const type& s) { return s.v; }
+    static inline bool& get(type& s) { return s.v; }
+    static inline const bool& get(const type& s) { return s.v; }
 };
 
 // A tuple holding a float (a sort key, an element sorted): CPython compares tuples item by

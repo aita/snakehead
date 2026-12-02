@@ -3,12 +3,17 @@ the collector (gc) in the header form, then run; a test exits 0 when it passes.
 
     python tests/runtime_test.py [--cc clang|gcc] [--sanitize]
 
+With clang it also checks that the runtime as the module `snakehead` (runtime/modules/snakehead.cppm)
+defines no function of its own in the interface: such a function is not inline, and generated
+code calls it where it should be a few instructions (interface_functions).
+
 --sanitize builds with AddressSanitizer and UBSan (where the toolchain has them: not clang on
 Windows here).
 """
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +21,37 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent
 OUT = ROOT / "build" / "runtime_tests"
+
+# A function LLVM may drop or merge (an inline function's, a template's, a local one): what a
+# function defined in the interface should be. Any other definition is one strong symbol.
+DISCARDABLE = ("linkonce", "linkonce_odr", "weak", "weak_odr", "internal", "private", "available_externally")
+
+
+def interface_functions(cxx: str, out: Path) -> list[str] | None:
+    """The functions the module interface defines as its own (not inline), by their mangled
+    names, from the LLVM IR of an -O2 build of it (the flags below: snakehead's language flags and -O2,
+    none of the other options a snakehead build adds); None where it could not be built. A definition
+    LLVM may drop or merge (DISCARDABLE) is not counted.
+
+    In a module interface a function defined in its class is not implicitly inline, and clang 18
+    does not take `constexpr` as inline there: snakehead::Int's constructor and value() were calls
+    from generated code until they said `inline` (docs/design/xm1-serial-slice.md). The
+    module's initializer (_ZGIW...) is the interface's own by design."""
+    ll = out / "snakehead_interface.ll"
+    cmd = [cxx, "-std=c++20", "-O2", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
+           f"-I{ROOT / 'runtime' / 'include'}", f"-I{ROOT}", f"-fmodule-output={out / 'snakehead_interface.pcm'}",
+           "-S", "-emit-llvm", str(ROOT / "runtime" / "modules" / "snakehead.cppm"), "-o", str(ll)]
+    if subprocess.run(cmd, check=False).returncode != 0:
+        return None
+    found = []
+    for line in ll.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.startswith("define "):
+            continue
+        name = re.search(r'@("[^"]+"|[\w$.?@]+)\(', line)
+        if line.split()[1] in DISCARDABLE or name is None or name.group(1).startswith("_ZGIW"):
+            continue
+        found.append(name.group(1).strip('"'))
+    return found
 
 
 def main() -> int:
@@ -60,6 +96,19 @@ def main() -> int:
         r = subprocess.run([str(exe)], check=False)
         print(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {test.name}")
         failed += r.returncode != 0
+    if args.cc == "clang":
+        strong = interface_functions(cxx, out)
+        if strong is None:
+            print("FAIL building the module interface (runtime/modules/snakehead.cppm)")
+            failed += 1
+        elif strong:
+            print(f"FAIL the module interface defines {len(strong)} functions that are not inline "
+                  "(write `inline` on them: runtime/include/snakehead/core.hpp, SNAKEHEAD_INLINE):")
+            for name in strong:
+                print(f"       {name}")
+            failed += 1
+        else:
+            print("ok   the module interface defines no function of its own")
     return 1 if failed else 0
 
 
