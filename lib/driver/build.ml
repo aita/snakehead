@@ -131,36 +131,63 @@ let gc_dir runtime = Filename.concat (gc_root runtime) "gc"
 (* The newest file of the runtime and of the collector: a runtime object older than it is rebuilt. *)
 let runtime_mtime runtime = max (newest_mtime runtime) (newest_mtime (gc_dir runtime))
 
+(* A unit's compile as jobs: one, or with clang a module interface's two (Toolchain.two_phase),
+   the BMI's under [bmi_name] (what importers wait for) and the object's after it. *)
+let unit_jobs ?label ?bmi_name ~waits ~on_success (steps : Toolchain.step list) =
+  match steps with
+  | [ s ] -> [ Jobs.job ?label ~provides:(Option.to_list bmi_name) ~waits ~on_success s ]
+  | [ precompile; codegen ] ->
+    let name = match bmi_name with Some b -> b | None -> invalid_arg "unit_jobs: a two-step compile without a BMI" in
+    [ Jobs.job ?label ~provides:[ name ] ~waits precompile; Jobs.job ~waits:[ name ] ~on_success codegen ]
+  | _ -> invalid_arg "unit_jobs"
+
+(* What the runtime module's BMI is waited for as. *)
+let runtime_bmi = "bmi (runtime) snakehead"
+
+(* Whether [obj]'s module interface [src] has its BMI (clang's; MSVC's IFC is not looked for). *)
+let bmi_present (t : Toolchain.t) ~dir ~interface ~modules src =
+  (not (interface && modules)) || (match Toolchain.bmi_file t ~bmi:dir src with Some b -> Sys.file_exists b | None -> true)
+
+let first_line s = match String.index_opt s '\n' with Some k -> String.sub s 0 k | None -> s
+
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
    once, in them; and the collector's source (gc/gc.cpp), an ordinary translation unit
-   in both forms (the module's global module fragment includes its headers). *)
-let build_runtime ?(modules = true) ?(explain = false) (t : Toolchain.t) ~runtime ~dir =
+   in both forms (the module's global module fragment includes its headers). Returns each
+   object with its stamp (what its <object>.key will hold: the key, and when it was built, a
+   line that changes at each compile, so that the program's objects, keyed by it, are compiled
+   again against a new BMI) and the jobs that compile those not up to date. *)
+let runtime_jobs ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
   let newest = runtime_mtime runtime in
   let units =
-    if modules then [ ("modules/snakehead.cppm", true); ("modules/snakehead_impl.cpp", false) ]
+    if modules then [ ("modules/snakehead.cppm", true, [], ""); ("modules/snakehead_impl.cpp", false, [ runtime_bmi ], "") ]
     else
-      List.map (fun n -> (Filename.concat "src" n, false))
+      List.map (fun n -> (Filename.concat "src" n, false, [], "snakehead_rt_"))
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
-  let units = List.map (fun (src, interface) -> (Filename.concat runtime src, interface, if modules then "" else "snakehead_rt_")) units
-              @ [ (Filename.concat (gc_dir runtime) "gc.cpp", false, "snakehead_") ] in
+  let units = List.map (fun (src, interface, waits, prefix) -> (Filename.concat runtime src, interface, waits, prefix)) units
+              @ [ (Filename.concat (gc_dir runtime) "gc.cpp", false, [], "snakehead_") ] in
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
      SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
      without SNAKEHEAD_DEBUG is not one the program's may be linked with *)
   let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules in
-  List.map (fun (src, interface, prefix) ->
+  let units = List.map (fun (src, interface, waits, prefix) ->
       let obj = Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
       let kf = obj ^ ".key" in
-      let current = Sys.file_exists obj && (Unix.stat obj).Unix.st_mtime >= newest
-                    && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
-      if not current then begin
-        if explain then print_endline ("compile (runtime) " ^ Filename.basename src);
-        Toolchain.compile t ~include_dir ~extra_includes:[ gc_root runtime ] ~bmi:dir ~interface ~modules src obj;
-        Toolchain.write_file kf key
-      end;
-      obj) units
+      let old = if Sys.file_exists kf then Some (Syntax.Parse.read_file kf) else None in
+      let current = Sys.file_exists obj && (Unix.stat obj).Unix.st_mtime >= newest && bmi_present t ~dir ~interface ~modules src
+                    && (match old with Some k -> first_line k = key | None -> false) in
+      match old with
+      | Some stamp when current -> (obj, stamp, [])
+      | _ ->
+        (* the key goes first: a build stopped before the object is written leaves none *)
+        if Sys.file_exists kf then Sys.remove kf;
+        let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes:[ gc_root runtime ] ~bmi:dir ~interface ~modules src obj in
+        (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
+           ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
+  (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units)
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang). *)
@@ -169,7 +196,7 @@ let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Proje
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
-  ignore (build_runtime t ~runtime ~dir);
+  Toolchain.with_lock dir (fun () -> let _, _, jobs = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs);
   let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ] in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
@@ -210,12 +237,16 @@ let dir_digest d =
     Summary.digest (String.concat "\n" (List.map (fun n -> if cxx n then n ^ " " ^ file_digest (Filename.concat d n) else n) names))
 
 (* An object is rebuilt when its key differs from the one it was built with (kept beside it
-   in <object>.key, written only after the compiler succeeded). *)
+   in <object>.key). The key is removed before the compile and written (whole, renamed into
+   place) only after the compiler succeeded, so an object without its key is never taken as
+   built: a build stopped between the two compiles it again. *)
 let up_to_date obj key =
   let kf = obj ^ ".key" in
   Sys.file_exists obj && Sys.file_exists kf && Syntax.Parse.read_file kf = key
 
-let mark_built obj key = Toolchain.write_file (obj ^ ".key") key
+let unmark obj = let kf = obj ^ ".key" in if Sys.file_exists kf then Sys.remove kf
+
+let mark_built obj key = Toolchain.write_file_atomic (obj ^ ".key") key
 
 (* The headers a unit read (the compiler's dependency file, beside the object), kept as
    "DIGEST PATH" lines in <object>.deps: an object is also rebuilt when one of them changed
@@ -273,7 +304,7 @@ let previous_inputs path =
    a module's object is keyed by its C++ text and the interface summaries of the modules it
    imports, directly or not (their C++ interface and their facts); with [explain], each
    compile and the link are printed. *)
-let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ~build_dir file =
+let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ?jobs ~build_dir file =
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && project.modules && Toolchain.modules_supported t in
   (match stale_stubs project with
@@ -285,6 +316,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
+  Toolchain.with_lock dir @@ fun () ->
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
   let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
@@ -311,7 +343,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
     let g = generate ~project ~modules file in
     let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
-    let runtime_objs = build_runtime ~modules ~explain t ~runtime ~dir in
+    let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
@@ -327,19 +359,22 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in
     let all_objs = ref [] in
-    let compile ~key ?interface src obj =
+    (* the compiles, as jobs (Jobs: run in parallel, printed in this order); a module interface's
+       BMI is provided as [bmi_name], which the units importing it wait for *)
+    let jobs_rev = ref [] in
+    let compile ~key ?(interface = false) ?bmi_name ~waits src obj =
       all_objs := obj :: !all_objs;
-      if not (up_to_date obj key && deps_current obj) then begin
-        if explain then print_endline ("compile " ^ Filename.basename src);
-        Toolchain.compile t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?interface ~modules src obj;
-        write_deps t obj;
-        mark_built obj key;
-        compiled := true
+      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
+        unmark obj;
+        compiled := true;
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ~interface ~modules src obj in
+        jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
+                                       ~waits:(if modules then waits else []) ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
       end;
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
+    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
@@ -353,32 +388,43 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        implementation units or ordinary sources, after the interfaces *)
     let interfaces, others = List.partition is_module_interface project.sources in
     let others = others @ traces in
-    let host_interfaces = List.map (fun src -> compile ~key:(key [ src ]) ~interface:true src (obj_of src)) interfaces in
+    (* the BMIs: the runtime's, each host interface's (after the ones listed before it), each
+       module's (after those of its import closure) *)
+    let host_bmi src = "bmi (host) " ^ src and module_bmi name = "bmi " ^ name in
+    let host_bmis = List.map host_bmi interfaces in
+    let host_interfaces = List.mapi (fun i src ->
+        compile ~key:(key [ src ]) ~interface:true ~bmi_name:(host_bmi src)
+          ~waits:(runtime_bmi :: List.filteri (fun k _ -> k < i) host_bmis) src (obj_of src)) interfaces in
+    let all_bmis = runtime_bmi :: host_bmis @ List.map (fun (name, _) -> module_bmi name) g.cppms in
     (* the program's modules, each after the ones it imports: a module's object is keyed by
        its C++ (the module, or its header and source) and the summaries of what it imports *)
     let scripts =
       if modules then
         List.map (fun (name, cppm) ->
-            let text = List.assoc name g.cppms in
-            compile ~key:(key (Summary.digest text :: summaries_of (closure [] name))) ~interface:true cppm (o name)) module_files
+            let text = List.assoc name g.cppms and imported = closure [] name in
+            compile ~key:(key (Summary.digest text :: summaries_of imported)) ~interface:true ~bmi_name:(module_bmi name)
+              ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi imported) cppm (o name)) module_files
       else
         List.filter_map (fun (name, file) ->
             if not (Filename.check_suffix file ".cpp") then None
             else
               let _, h, c = List.find (fun (n, _, _) -> n = name) g.headers in
-              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: summaries_of (closure [] name))) file (o name))) module_files in
-    let host_others = List.map (fun src -> compile ~key:(key [ src ]) src (obj_of src)) others in
+              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: summaries_of (closure [] name))) ~waits:[] file (o name))) module_files in
+    let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~waits:all_bmis src (obj_of src)) others in
     let root_deps = summaries_of (g.root_name :: closure [] g.root_name) in
     let main_obj = match (main_cpp, project.main) with
-      | Some m, _ -> compile ~key:(key (Summary.digest (Option.get g.main_cpp) :: root_deps)) m (o (g.program ^ "_main"))
-      | None, Some m -> compile ~key:(key (m :: root_deps)) m (obj_of m)
+      | Some m, _ -> compile ~key:(key (Summary.digest (Option.get g.main_cpp) :: root_deps)) ~waits:all_bmis m (o (g.program ^ "_main"))
+      | None, Some m -> compile ~key:(key (m :: root_deps)) ~waits:all_bmis m (obj_of m)
       | None, None -> failwith "no main"
     in
+    Jobs.run ?count:jobs ~explain (runtime_jobs @ List.rev !jobs_rev);
+    let compiled = !compiled || runtime_jobs <> [] in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ runtime_objs in
     let link_key = Summary.digest (String.concat "\n" (List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
                                                          @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
-    if !compiled || not (up_to_date exe link_key) then begin
+    if compiled || not (up_to_date exe link_key) then begin
       if explain then print_endline ("link " ^ Filename.basename exe);
+      unmark exe;
       Toolchain.link t ~libraries:project.libraries objs exe;
       mark_built exe link_key
     end;

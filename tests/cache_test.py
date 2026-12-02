@@ -18,6 +18,13 @@ again, and an edit recompiles the same module in each. Other compiler flags (SNA
 as another profile or link-time optimisation) rebuild the runtime's objects as well as the
 program's. The times are printed for the record.
 
+The compiles run in parallel (`-j`): the first build's --explain lines with `-j 1` and `-j 3`
+are the same, in the same order, and a compile that fails prints what a serial build prints (the
+first failure in the serial order, alone). Two builds at once into one directory (with and
+without debug information, which share it) both succeed: the directory's lock runs them one
+after the other, so each object is keyed as it was compiled, and a build after them finds its
+cache consistent.
+
 With --no-modules the program is built in the header form, where a module's object is keyed by
 its header and source and the summaries (whose C++ interface is the header) of the modules it
 includes: the same steps compile the same modules' sources (`util.cpp` for `util.cppm`).
@@ -84,6 +91,16 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
         compiled.add("(runtime)")
     linked = any(ln.startswith("link ") for ln in lines)
     return compiled, linked, lines[-1], elapsed
+
+
+def explain_lines(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> list[str]:
+    """A first build's --explain lines, without the executable's path."""
+    shutil.rmtree(out, ignore_errors=True)
+    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out), "--explain", *form],
+                       capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
+    return r.stdout.strip().splitlines()[:-1]
 
 
 def run_exe(exe: str) -> str:
@@ -169,7 +186,42 @@ def main() -> int:
     sp_env = {**env, "SNAKEHEADPATH": str(lib)}
     step("util.py moved to a SNAKEHEADPATH directory", {"util.cppm", "farm.cppm", "farm_main.cpp"}, sp_env,
          {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
-    step("no change (SNAKEHEADPATH)", set(), sp_env, {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
+    sp_py_env = {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])}
+    step("no change (SNAKEHEADPATH)", set(), sp_env, sp_py_env)
+    py_out = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=sp_py_env).stdout
+    # two builds at once into one directory, with and without debug information (which share
+    # it): both succeed, and the builds after them find the cache as the last one left it
+    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), *form, *extra],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=sp_env)
+             for extra in ([], ["--no-debug"])]
+    for proc, what in zip(procs, ("with debug information", "without")):
+        stdout, stderr = proc.communicate()
+        got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
+        if got != py_out:
+            failed += 1
+            print(f"FAIL two builds at once, the one {what}: exit status {proc.returncode}, output {got!r}\n{stderr}")
+    step("after two builds at once (with and without debug information)", None, sp_env, sp_py_env)
+    step("no change after them", set(), sp_env, sp_py_env)
+    # the parallel build (-j) prints as the serial one does
+    serial = explain_lines(args.snakehead, args.cc, src, work / "build-j1", sp_env, form + ["-j", "1"])
+    parallel = explain_lines(args.snakehead, args.cc, src, work / "build-j3", sp_env, form + ["-j", "3"])
+    rows.append(f"| a first build with -j 1 and with -j 3 | {'the same --explain lines' if serial == parallel else 'DIFFERENT'} | | |")
+    if serial != parallel:
+        failed += 1
+        print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
+    # a compile that fails: every unit fails (a header clang does not find), and the build prints
+    # the first failure of the serial order alone, as a serial build stops at it
+    if args.cc.split("=")[0] == "clang":
+        bad_env = {**sp_env, "SNAKEHEAD_CLANG_FLAGS": (sp_env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -include snakehead_cache_test_missing.h").strip()}
+        r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(work / "build-fail"), "--explain",
+                            "-j", "3", *form], capture_output=True, text=True, env=bad_env)
+        reported = r.stderr.count("snakehead_cache_test_missing.h' file not found")
+        lines = r.stdout.strip().splitlines()
+        good = r.returncode != 0 and reported == 1 and len(lines) == 1 and lines[0].startswith(RUNTIME)
+        rows.append(f"| every compile fails, -j 3 | {'the first failure alone' if good else 'NOT AS SERIAL'} | | |")
+        if not good:
+            failed += 1
+            print(f"FAIL a failing build with -j 3: exit status {r.returncode}, {reported} errors, stdout {lines}\n{r.stderr}")
     print("\n".join(rows))
     if not args.keep:
         shutil.rmtree(work, ignore_errors=True)

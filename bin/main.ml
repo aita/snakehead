@@ -45,6 +45,8 @@ options:
   --write-record FILE
                      check: write the record of the hints inference filled
   --explain          build, run: print each file compiled again and the link (the rest is up to date)
+  -j N, --jobs N     build, run: run up to N compiles at a time (default: SNAKEHEAD_JOBS, or the number
+                     of cores); the output is printed in the order of a serial build
 
 A build compiles only what changed since the last one in the same directory: a module's object
 is keyed by its C++ and the interface summaries (<module>.spi) of the modules it imports (their
@@ -69,11 +71,17 @@ type opts = {
   mutable show_inferred : bool;
   mutable emit_annotated : bool;
   mutable write_record : string option;
+  mutable jobs : int option;
 }
+
+let jobs_count n =
+  match int_of_string_opt n with
+  | Some k when k > 0 -> k
+  | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
-            modules = true; show_inferred = false; emit_annotated = false; write_record = None } in
+            modules = true; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -88,6 +96,8 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
+    | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
+    | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
     | "--no-modules" :: rest -> o.modules <- false; go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
     | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
@@ -277,7 +287,7 @@ let () =
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release o ~build_dir in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ~build_dir file in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args

@@ -28,8 +28,10 @@ The programs are built in snakehead's default profile, dev (no optimisation). Wi
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
 fault locations come from optimised code: until a traceback's frames come from constants the
 compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
-build that links without lld (snakehead's note "... not found: linking with the platform's linker")
-fails, so that a release run tests ThinLTO and not the fallback.
+build whose executable was not linked with link-time optimisation fails, so that a release run
+tests ThinLTO and not the fallback: the build's record of its options (`<program>.inputs` beside
+the executable, "lto true") says so, also when the build found nothing to do and linked nothing
+(snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 """
 from __future__ import annotations
 
@@ -151,6 +153,16 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     return subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
 
 
+def linked_with_lto(exe: str) -> bool:
+    """Whether the build of EXE used link-time optimisation: its options as `<program>.inputs`
+    beside it records them (the line "opt profile release lto true lld ...")."""
+    inputs = Path(exe).with_suffix(".inputs")
+    if not inputs.exists():
+        return False
+    return any(line.startswith("opt profile ") and " lto true " in line + " "
+               for line in inputs.read_text(encoding="utf-8").splitlines())
+
+
 def default_toolchains() -> list[str]:
     out = []
     if shutil.which("clang++"):
@@ -211,17 +223,17 @@ def main() -> int:
                 if not rejected:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
-            if args.require_lld and "not found: linking with the platform's linker" in b.stderr:
-                ok = False
-                rows.append(f"| {program} | {label} | LINKED WITHOUT LLD | | |")
-                sys.stderr.write(b.stderr)
-                continue
             if b.returncode != 0:
                 ok = False
                 rows.append(f"| {program} | {label} | BUILD FAILED | | |")
                 sys.stderr.write(b.stdout + b.stderr)
                 continue
             exe = b.stdout.strip().splitlines()[-1]
+            if args.require_lld and not linked_with_lto(exe):
+                ok = False
+                rows.append(f"| {program} | {label} | LINKED WITHOUT LLD (no link-time optimisation) | | |")
+                sys.stderr.write(b.stderr)
+                continue
             if exe.endswith(".js"):   # WebAssembly: node runs it
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
                 if "wasm offset" in r.stderr:

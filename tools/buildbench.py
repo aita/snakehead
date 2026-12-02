@@ -38,11 +38,13 @@ Rust is measured only when `cargo` is found (--no-rust skips it), in its debug a
 profiles. The times are wall-clock seconds; edits are the median of --repeat runs, clean builds
 one run each. With --results FILE (a relative path is taken from snakehead/) the report, ending with
 --note's paragraph, replaces the section between the markers `<!-- buildbench -->` and
-`<!-- /buildbench -->` in FILE (appended when there are none). The report's last column is
-decision 5's criterion for the edit rows: under 1 s and faster than Rust's debug build.
+`<!-- /buildbench -->` in FILE (appended when there are none; a BEGIN marker without its END is
+replaced, with what follows it kept). The report's last column is decision 5's criterion for the
+edit rows: under 1 s and faster than Rust's debug build ("n/a" when Rust was not measured).
 
-Run one at a time on a shared machine: a 400-module snakehead build takes minutes, and this tool
-starts one compiler process at a time itself (the driver is serial today).
+snakehead builds with its default number of parallel compiles (the cores, or SNAKEHEAD_JOBS) unless
+--jobs N is given (passed as `-j N`). Run one at a time on a shared machine: a 400-module build
+takes minutes.
 """
 from __future__ import annotations
 
@@ -600,12 +602,14 @@ EDIT_STEPS = {step for step, _stem, _marker in EDITS}
 
 
 def verdict(row: Row) -> str:
-    """Decision 5's criterion for an edit row: under 1 s and faster than Rust's debug build."""
+    """Decision 5's criterion for an edit row: under 1 s and faster than Rust's debug build;
+    "n/a" without a Rust time to compare with."""
     if row.step not in EDIT_STEPS or not row.snakehead:
         return ""
+    if not row.rust_debug:
+        return "n/a"
     t = statistics.median(row.snakehead)
-    ok = t < 1.0 and (not row.rust_debug or t < statistics.median(row.rust_debug))
-    return "yes" if ok else "no"
+    return "yes" if t < 1.0 and t < statistics.median(row.rust_debug) else "no"
 
 
 def table(n: int, shape: str, nlines: int, rows: dict[str, Row], rust: bool) -> list[str]:
@@ -659,9 +663,10 @@ def write_results(path: Path, report: str) -> None:
     text = path.read_text(encoding="utf-8") if path.exists() else ""
     start = text.find(BEGIN)
     stop = text.find(END, start + len(BEGIN)) if start >= 0 else -1
-    if stop >= 0:
+    if start >= 0:
+        # the section, or a BEGIN marker alone (its END lost): replaced, what follows kept
         head = text[:start]
-        tail = text[stop + len(END):].lstrip("\n")
+        tail = text[(stop + len(END) if stop >= 0 else start + len(BEGIN)):].lstrip("\n")
         text = head + block + ("\n" + tail if tail else "")
     else:
         text = text.rstrip("\n") + ("\n\n" if text else "") + block
@@ -675,6 +680,8 @@ def main() -> int:
     ap.add_argument("--shape", choices=SHAPES, action="append", help="chain or wide (repeatable; default both)")
     ap.add_argument("--snakehead", type=Path, default=DEFAULT_SNAKEHEAD, help="the snakehead executable")
     ap.add_argument("--cc", default="clang", help="snakehead build --cc (default clang)")
+    ap.add_argument("--jobs", "-j", type=int, metavar="N",
+                    help="snakehead build -j N: parallel compiles (default: snakehead's own, the cores or SNAKEHEAD_JOBS)")
     ap.add_argument("--snakehead-flag", action="append", default=[], metavar="FLAG",
                     help="pass FLAG to snakehead build (repeatable, e.g. --snakehead-flag=--release once profiles exist)")
     ap.add_argument("--cargo", default=shutil.which("cargo"), help="cargo (default: found on PATH)")
@@ -702,14 +709,15 @@ def main() -> int:
     if not args.snakehead.exists():
         raise SystemExit(f"no snakehead executable at {args.snakehead} (dune build, or --snakehead)")
     rust = bool(args.cargo) and not args.no_rust
-    snakehead = Snakehead(args.snakehead, args.cc, args.snakehead_flag)
+    flags = args.snakehead_flag + (["-j", str(args.jobs)] if args.jobs else [])
+    snakehead = Snakehead(args.snakehead, args.cc, flags)
     base = args.work or Path(tempfile.mkdtemp(prefix="snakehead_buildbench_"))
     machine = f"{platform.system()} {platform.machine()}, {os.cpu_count()} logical cores"
     report = [
         f"## Build speed ({datetime.date.today().isoformat()}, tools/buildbench.py)",
         "",
         f"{machine}; snakehead at {git_head()} with `--cc {args.cc}`"
-        + (f" {' '.join(args.snakehead_flag)}" if args.snakehead_flag else "")
+        + (f" {' '.join(flags)}" if flags else "")
         + f" ({tool_version([cxx_of(args.cc), '--version'])}), profile: {profile_of(args.snakehead_flag)}"
         + (f"; {tool_version([args.cargo, '--version'])}" if rust else "; Rust not measured")
         + f". Wall-clock seconds; clean builds one run, the other rows the median of {args.repeat}."

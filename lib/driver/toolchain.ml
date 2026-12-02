@@ -119,6 +119,27 @@ let write_file path text =
   output_string oc text;
   close_out oc
 
+(* Written beside and renamed, so that a reader (or a build that crashed halfway) sees the old
+   file or the new one, never a part of it. *)
+let write_file_atomic path text =
+  let tmp = Printf.sprintf "%s.%d.tmp" path (Unix.getpid ()) in
+  write_file tmp text;
+  Sys.rename tmp path
+
+(* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
+   (say, with and without --no-debug, which share it) run one after the other, so that neither
+   compiles an object the other is writing or keys it. The lock goes with the process. A file
+   system without locks builds unlocked. *)
+let with_lock dir f =
+  let fd = Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 in
+  Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
+      (try Unix.lockf fd Unix.F_TLOCK 0 with
+       | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES | Unix.EWOULDBLOCK), _, _) ->
+         prerr_endline ("note: waiting for another build in " ^ dir);
+         Unix.lockf fd Unix.F_LOCK 0
+       | Unix.Unix_error ((Unix.ENOLCK | Unix.EINVAL | Unix.EOPNOTSUPP | Unix.ENOSYS), _, _) -> ());
+      f ())
+
 let rec mkdir_p d =
   if d <> "" && d <> "." && not (Sys.file_exists d) then begin
     mkdir_p (Filename.dirname d);
@@ -253,14 +274,34 @@ let extra_clang_flags () =
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []
 
-(* [modules]: false in the header form (snakehead build --no-modules), which reads no BMI and
-   defines SNAKEHEAD_NO_MODULES, so that a hand-written main can include the generated headers
-   instead of importing the modules. *)
-let compile t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(interface = false) ?(modules = true) src obj =
+(* One process of a compile: what Jobs runs. [quiet]: its output is printed only when it fails
+   (cl names each file it compiles). *)
+type step = { prog : string; args : string list; env : string array option; quiet : bool }
+
+(* The BMI clang writes for the module interface [src] (in [bmi], named after the file); None
+   for MSVC, whose IFC is named after the module. *)
+let bmi_file t ~bmi src =
+  match t.kind with
+  | Clang _ | Emscripten _ -> Some (Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm"))
+  | Gcc _ | Msvc _ -> None
+
+(* Whether a module interface is compiled in two steps (clang): `--precompile` writes its BMI,
+   then `-c` generates its object from the BMI, so that its importers start as soon as the BMI
+   is written (COMPILER.md "Build speed", S3). MSVC writes the IFC and the object in one
+   compile; Emscripten keeps one too. *)
+let two_phase t ~interface ~modules = interface && modules && (match t.kind with Clang _ -> true | Gcc _ | Msvc _ | Emscripten _ -> false)
+
+(* Compile one translation unit: the steps to run, one after another. [interface]: a module
+   interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
+   --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
+   can include the generated headers instead of importing the modules. *)
+let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(interface = false) ?(modules = true) src obj =
+  let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   let clang_modules () =
     if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
     else ("-fprebuilt-module-path=" ^ bmi)
-         :: (if interface then [ "-fmodule-output=" ^ Filename.concat bmi (Filename.remove_extension (Filename.basename src) ^ ".pcm") ] else []) in
+         :: (if interface && not (two_phase t ~interface ~modules) then [ "-fmodule-output=" ^ Option.get (bmi_file t ~bmi src) ] else []) in
+  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   (* the headers the unit read, written beside the object: clang's, gcc's and em++'s make rules
      (without the system headers), MSVC's JSON *)
   let dep_args = match (deps, t.kind) with
@@ -272,26 +313,29 @@ let compile t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(i
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the fault report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
-    run_exn exe (clang_flags @ opt_flags t @extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
-                 @ dep_args @ [ "-c"; src; "-o"; obj ])
+    let flags = clang_flags @ opt_flags t @ extra_clang_flags () @ debug @ clang_modules () in
+    if two_phase t ~interface ~modules then
+      let pcm = Option.get (bmi_file t ~bmi src) in
+      (* the object from the BMI: no include directories (clang would warn they are unused) *)
+      [ step exe (flags @ includes @ dep_args @ [ "--precompile"; src; "-o"; pcm ]);
+        step exe (flags @ [ "-c"; pcm; "-o"; obj ]) ]
+    else [ step exe (flags @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
-    run_exn exe (clang_flags @ opt_flags t @extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
-                 @ dep_args @ [ "-c"; src; "-o"; obj ])
+    [ step exe (clang_flags @ opt_flags t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
-    run_exn exe (clang_flags @ opt_flags t @emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
-                 @ dep_args @ [ "-c"; src; "-o"; obj ])
+    [ step exe (clang_flags @ opt_flags t @ emscripten_flags @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
-    run_exn ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
-                                 @ List.map (fun d -> "/D" ^ d) defines
-                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ])
+    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
+                                @ List.map (fun d -> "/D" ^ d) defines
+                                @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
