@@ -271,7 +271,7 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
   List.iter (fun f -> Hashtbl.replace by_key (Callgraph.key_of (F f)) (Array.make (List.length f.fsig.params) false)) funcs;
   List.iter (fun me -> Hashtbl.replace by_key (Callgraph.key_of (M me)) (Array.make (1 + List.length me.msig.params) false)) meths;
   let deps = Callgraph.dispatch roots (fun _ n ->
-      match n with Callgraph.F f when f.generator <> None -> [] | F f -> reads_of f.body | M me -> reads_of me.mbody | V _ -> []) in
+      match n with Callgraph.F f when f.generator <> None -> [] | F f -> reads_of f.body | M me -> reads_of me.mbody | V _ | S _ -> []) in
   let readers = Callgraph.readers deps in
   let w = Callgraph.Worklist.create deps.roots in
   let update i a =
@@ -281,7 +281,7 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
       match deps.nodes.(i) with
       | Callgraph.F f -> update i (summarise_f f)
       | M me -> update i (summarise_m me)
-      | V _ -> ());
+      | V _ | S _ -> ());
   for i = 0 to deps.roots - 1 do
     Hashtbl.replace summaries (Callgraph.key_string deps.nodes.(i)) (Hashtbl.find by_key (Callgraph.key_of deps.nodes.(i)))
   done;

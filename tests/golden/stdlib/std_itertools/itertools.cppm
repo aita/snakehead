@@ -756,6 +756,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     // It is marked finished while it runs: a fault leaves it so.
     bool next(T& out) override
     {
+        snakehead::recursion_guard depth;
         const int resume = state;
         state = -1;
         switch (resume) {

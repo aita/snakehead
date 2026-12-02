@@ -337,7 +337,7 @@ let check_realtime funcs meths =
 
 (* -- the call graph's edges (Callgraph) -------------------------------------------- *)
 
-let body_of = function Callgraph.F (f : func) -> f.body | M (m : meth) -> m.mbody | V _ -> []
+let body_of = function Callgraph.F (f : func) -> f.body | M (m : meth) -> m.mbody | V _ | S _ -> []
 
 (* A method and every method that overrides it, directly or not, as nodes; kept per method
    for one analysis (a base class's method may have hundreds of overrides, called from as
@@ -362,23 +362,95 @@ let with_overrides (m : meth) =
     Hashtbl.replace overrides_cache k ns;
     ns
 
-(* What a body calls, for the recursion test: the functions (not the host's) and methods its
-   calls run (a method call as a virtual call: the method and its direct overrides, see
-   raises_and_faults), a constructor's __init__ (or the __post_init__ of a generated one),
-   operators' methods and the __init__ super().__init__() runs. *)
-let calls_of body =
+(* The recursion test's nodes for callees that are not one function (Callgraph.S), by number:
+   what next(), send(), throw() and close() of a generator known only by its type may run (any
+   generator, and the function of any map() or filter() iterator); what a loop over an iterator
+   known only by its type may run (the function of a map() or filter() iterator: CPython 3.14
+   does not count a generator resumed by a loop or by `yield from` as a call, so neither does
+   the test; 3.12 does); what a host function that re-enters script code may run (an override
+   of a host class's virtual method, a function value passed to the host); and from
+   [first_value] on, one per function type called as a value: any function value of a type
+   that matches it (ty_match), as for its raise set (fn_raises). *)
+let resumed_by_call = 0
+let resumed_by_loop = 1
+let host_reentry = 2
+let first_value = 3
+
+(* The classes whose objects a value of type [t] may hold, itself or inside: those of its
+   items and its type arguments, and of a dataclass's fields (which its generated __repr__,
+   __eq__ and __hash__ reach). *)
+let classes_in (t : ty) =
+  let seen = ref [] in
+  let rec go = function
+    | TClass c ->
+      List.iter go c.targs;
+      let g = generic_of c in
+      if not (List.memq g !seen) then begin
+        seen := g :: !seen;
+        if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
+      end
+    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TDict (k, v) -> go k; go v
+    | TTuple xs | TUnion xs -> List.iter go xs
+    | _ -> () in
+  go t;
+  List.rev !seen
+
+(* What the runtime runs for the method [name] of an object of class [c] (str(), print and
+   f-strings call __str__, __repr__ and __format__; ==, dict keys and set elements __eq__ and
+   __hash__): the method [c] has, its own or inherited, as a virtual call; where it has none,
+   its subclasses'. *)
+let rec runtime_dunder (c : cls) name =
+  match find_method c name with
+  | Some m -> [ Callgraph.V m ]
+  | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
+
+(* A generator made by this very call: what resuming it runs is the call's callee. *)
+let direct_generator (g : expr) =
+  match g.e with Call ((Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _)), _, _) -> true | _ -> false
+
+(* What a body calls, for the recursion test: the functions and methods its calls run (a
+   method call as a virtual call: the method and its overrides), a constructor's __init__ (or
+   the __post_init__ of a generated one), operators' methods, the __init__ super().__init__()
+   runs, a with's __enter__ and __exit__, the methods the runtime calls on the objects it
+   prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
+   value ([value] of its type), a function value passed to a built-in or to the host (which
+   may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
+let calls_of ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
+  let add n = acc := n :: !acc in
+  let runtime names (x : expr) =
+    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_dunder c n)) names) (classes_in x.ty) in
+  let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] and eq = runtime [ "__eq__" ] in
+  let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
     (match x.e with
-     | Call ((Func f | Generic (f, _)), _, _) when f.extern = None -> acc := Callgraph.F f :: !acc
-     | Call ((Method m | GenericMethod (m, _)), _, _) -> acc := V m :: !acc
-     | Call (Ctor (c, _), _, _) -> (match ctor_meth c with Some m -> acc := M m :: !acc | None -> ())
-     | Operator (_, _, m, _, _) -> acc := M m :: !acc
+     | Call ((Func f | Generic (f, _)), xs, _) -> (
+       match f.extern with
+       | None -> add (F f)
+       | Some ext -> if ext.reenters then add (S host_reentry))
+     | Call ((Method m | GenericMethod (m, _)), _, _) -> add (V m)
+     | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
+     | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
+     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
+     | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
+     | Compare (_, a, _) -> eq a
+     | Chain (xs, _) -> List.iter eq xs
+     | Index (({ ty = TDict _; _ }), k) -> keys k
+     | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
+     | Operator (_, _, m, _, _) -> add (V m)
+     | CallValue (c, _, _) -> add (value c.ty)
      | _ -> ());
     List.iter e (children x)
   in
   let rec st (s : stmt) =
-    (match s.s with BaseInit (m, _, _) -> Option.iter (fun r -> acc := M r :: !acc) (base_init_runs m) | _ -> ());
+    (match s.s with
+     | BaseInit (m, _, _) -> Option.iter (fun r -> add (M r)) (base_init_runs m)
+     | With (_, _, enter, exit, _) -> add (V enter); add (V exit)
+     | (ForIter (_, g, _) | YieldFrom (g, _)) when not (direct_generator g) -> add (S resumed_by_loop)
+     | (SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _)) -> keys k
+     | _ -> ());
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in
@@ -422,40 +494,72 @@ let raises_and_faults (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
-  (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call
-     runs, a host function not among them; one Tarjan pass over the graph of all of them *)
-  let calls = Callgraph.build ~reach:true roots (fun _ n ->
-      match n with
-      | V m -> M m :: List.map (fun o -> Callgraph.M o) m.moverrides   (* the direct overrides *)
-      | F _ | M _ -> calls_of (body_of n)) in
-  Hashtbl.reset recursive;
-  let cyc = Callgraph.on_cycle calls in
-  for i = 0 to calls.roots - 1 do
-    if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
-  done;
   (* the function values the program makes: their types, and what they may raise *)
   let value_sites = ref [] in
   (* the function types map() and filter() iterators call when they are resumed *)
   let iterator_fns = ref [] in
   (* the functions and methods whose raise sets those values' sets are made of *)
   let value_nodes = ref [] in
+  (* what a call of each function value may run (its type, and the function or virtual call) *)
+  let value_calls = ref [] in
+  (* the types of the function values passed to the host, which it may call back *)
+  let host_fns = ref [] in
   let rec sites_e (x : expr) =
     (match x.e with
      | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
+     | Call ((Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) | Method { mhost = Some _; _ }), xs, _) ->
+       List.iter (fun (a : expr) -> match a.ty with TFunc _ -> host_fns := a.ty :: !host_fns | _ -> ()) xs
      | _ -> ());
     (match x.e with
      | Closure f | FuncRef f | GenericRef (f, _) ->
        value_sites := (x.ty, fun () -> f.raises) :: !value_sites;
-       value_nodes := Callgraph.F f :: !value_nodes
+       value_nodes := Callgraph.F f :: !value_nodes;
+       value_calls := (x.ty, Callgraph.F f) :: !value_calls
      | BoundMethod (_, m) ->
        value_sites := (x.ty, fun () -> callee_raises (Method m)) :: !value_sites;
-       value_nodes := with_overrides m @ !value_nodes
+       value_nodes := with_overrides m @ !value_nodes;
+       value_calls := (x.ty, Callgraph.V m) :: !value_calls
      | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
      | _ -> ());
     List.iter sites_e (children x)
   and sites_s (s : stmt) = List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (sub_blocks s) in
   List.iter (fun (f : func) -> List.iter sites_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter sites_s me.mbody) meths;
+  (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call
+     runs, the host's not among them but what the host may call back; one Tarjan pass over the
+     graph of all of them, with a node for each callee that is not one function (calls_of) *)
+  let value_types = Hashtbl.create 8 and next_value = ref first_value in
+  let value (t : ty) =
+    match Hashtbl.fold (fun k t' found -> if found = None && equal_ty t t' then Some k else found) value_types None with
+    | Some k -> Callgraph.S k
+    | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; S k in
+  let iterator_values () = List.map value (List.rev !iterator_fns) in
+  let calls = Callgraph.build ~reach:true roots (fun _ n ->
+      match n with
+      | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
+      (* a default __str__ (Hir.cls.dstr) runs __repr__; a default __format__, __str__ *)
+      | M m when is_default_text m -> (
+        match m.mcls.dstr with
+        | Some d when d == m -> runtime_dunder m.mcls "__repr__"
+        | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
+      | F _ | M _ -> calls_of ~value (body_of n)
+      | S k when k = resumed_by_call ->
+        List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()
+      | S k when k = resumed_by_loop -> iterator_values ()
+      | S k when k = host_reentry ->
+        List.filter_map (fun (o : meth) ->
+            match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
+            | Some bm when bm.mcls.chost <> None -> Some (Callgraph.V o)
+            | _ -> None) meths
+        @ List.map value (List.rev !host_fns)
+      | S k ->
+        let t = Hashtbl.find value_types k in
+        List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in
+  Hashtbl.reset recursive;
+  let cyc = Callgraph.on_cycle calls in
+  for i = 0 to calls.roots - 1 do
+    if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
+  done;
   let update_values () =
     fn_raises := List.fold_left (fun acc (t, rs) ->
         let rs = rs () in
@@ -515,7 +619,7 @@ let raises_and_faults (p : program) =
       enter_mod me.mcls.cmod;
       let r = block_raises me.mbody and fl = block_faults me.mbody || rec_.(i) in
       if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed i)
-    | V _ -> () in
+    | V _ | S _ -> () in
   fn_raises := [];
   any_generator_raises := [];
   Callgraph.Worklist.run w ~round ~eval
@@ -543,7 +647,7 @@ let realtime_and_rules (p : program) =
         enter_mod me.mcls.cmod;
         if me.munsafe = None then
           (match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; found i | None -> ())
-      | V _ -> ());
+      | V _ | S _ -> ());
   (* The fixed point keeps the site it found first, which may be a later line than a call
      found unsafe only in a later round. With every unsafe callee now known, take the first
      site in source order; a call's cause stays the callee's site from the fixed point, which

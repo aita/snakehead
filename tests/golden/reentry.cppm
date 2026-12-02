@@ -42,6 +42,7 @@ struct Mover : host::Node {
     // L21: def update(self, dt: float) -> None:
     void update(double dt) override
     {
+        snakehead::recursion_guard depth;
         x += vx * dt;
         y += vy * dt;
         if (x < 0.0 || x > 100.0) {

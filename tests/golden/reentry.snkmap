@@ -9,13 +9,13 @@ file reentry.cppm reentry.py
 38 18 self.hits = 0
 39 19 self.slots = [0, 0, 0]
 43 21 def update(self, dt: float) -> None:
-45 22 self.x += self.vx * dt
-46 23 self.y += self.vy * dt
-47 24 if self.x < 0.0 or self.x > 100.0:
-48 25 self.vx = -self.vx
-50 26 emit(self)
-53 27 if self.y < 0.0 or self.y > 100.0:
-54 28 self.vy = -self.vy
-59 30 def on_bounce(self) -> None:
-61 31 self.hits += 1
-62 32 self.slots[self.hits] += 1
+46 22 self.x += self.vx * dt
+47 23 self.y += self.vy * dt
+48 24 if self.x < 0.0 or self.x > 100.0:
+49 25 self.vx = -self.vx
+51 26 emit(self)
+54 27 if self.y < 0.0 or self.y > 100.0:
+55 28 self.vy = -self.vy
+60 30 def on_bounce(self) -> None:
+62 31 self.hits += 1
+63 32 self.slots[self.hits] += 1

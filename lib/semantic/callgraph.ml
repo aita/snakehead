@@ -18,19 +18,24 @@ open Hir
 
 (* A function, a method, or a virtual call of a method: what a call of [m] may run, [m] or an
    override, which the analysis gives as the edges of [V m]. A method with hundreds of
-   overrides called from as many functions is then hundreds of edges, not their product. *)
-type node = F of func | M of meth | V of meth
+   overrides called from as many functions is then hundreds of edges, not their product.
+   [S k]: a callee that is not one function, numbered by the analysis, which gives its edges
+   as it does a virtual call's: what a call of a function value may run (any function of its
+   type), what resuming a generator known only by its type may run, what the host may call
+   back (Effects.calls_of). *)
+type node = F of func | M of meth | V of meth | S of int
 
 (* A node's identity: the fields of Hir.func_key and Hir.meth_key, without formatting them. *)
-type key = KF of string * string * int * int | KM of string * string * string | KV of string * string * string
+type key = KF of string * string * int * int | KM of string * string * string | KV of string * string * string | KS of int
 
 let key_of = function
   | F f -> KF (f.fmod, f.name, f.floc_.line, f.floc_.col)
   | M m -> KM (m.mcls.cmod, m.mcls.cname, m.mname)
   | V m -> KV (m.mcls.cmod, m.mcls.cname, m.mname)
+  | S k -> KS k
 
 (* Hir.func_key or Hir.meth_key of a node (formatted: for the tables keyed by them). *)
-let key_string = function F f -> func_key f | M m -> meth_key m | V m -> "v" ^ meth_key m
+let key_string = function F f -> func_key f | M m -> meth_key m | V m -> "v" ^ meth_key m | S k -> "s" ^ string_of_int k
 
 type t = {
   nodes : node array;
@@ -90,7 +95,7 @@ let dispatch (roots : node list) (reads : int -> node -> node list) =
       match n with
       | V m -> M m :: List.map (fun o -> V o) m.moverrides
       | F _ | M _ when i < nroots -> reads i n
-      | F _ | M _ -> [])
+      | F _ | M _ | S _ -> [])
 
 (* The reverse edges: for each node, the nodes with an edge to it, in increasing order. *)
 let preds g =

@@ -9,6 +9,9 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 - `# expect-cpython: EXCEPTION`: CPython, running the same file, stops with that exception at the
   same line (P3: snakehead.reflect raises what compiled code faults with). Run with every
   CPython the oracle uses (--python, more than once);
+- `# expect-cpython-line: any`: with expect-cpython, CPython's line is not compared (a
+  RecursionError: snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
+  may be passed at another call of the cycle);
 - `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions), so
   an older CPython skips its expect-cpython check (corpus_test.py skips such a program too).
 
@@ -73,6 +76,7 @@ def main() -> int:
         expected_not = header(lines, "expect-not")
         line = header(lines, "expect-line")
         cpython = header(lines, "expect-cpython")
+        any_line = header(lines, "expect-cpython-line") == "any"
         needs = header(lines, "python")
         m = re.fullmatch(r">= (\d+)\.(\d+)", needs) if needs is not None else None
         if needs is not None and m is None:
@@ -117,8 +121,9 @@ def main() -> int:
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
                 last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
                 c_at = reported_line(c.stderr, f.name)
-                if c.returncode == 0 or not re.match(rf"({re.escape(cpython)}|\w+\.{re.escape(cpython)})\b", last) or c_at != at:
-                    print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython} at line {at}\n"
+                if c.returncode == 0 or not re.match(rf"({re.escape(cpython)}|\w+\.{re.escape(cpython)})\b", last) or (c_at != at and not any_line):
+                    where = "" if any_line else f" at line {at}"
+                    print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython}{where}\n"
                           f"  got exit {c.returncode} at line {c_at}: {last[-300:]}")
                     failed += 1
                     break
