@@ -1,6 +1,11 @@
 """The normalised dump of CPython's `ast` that `snakehead parse --dump` must reproduce.
 
     python tests/parser/ast_dump.py FILE
+    python tests/parser/ast_dump.py --batch LIST
+
+With --batch, every file LIST names (one path a line, UTF-8) is dumped, a line each, in order;
+a file CPython cannot parse gets an empty line (and its traceback on stderr). `snakehead check`
+dumps all the files of a program so, in one process.
 
 The whole module on one line, in a form both sides can print exactly:
 
@@ -18,6 +23,7 @@ from __future__ import annotations
 import ast
 import struct
 import sys
+import traceback
 
 DROPPED = {"ctx", "type_comment", "kind", "type_params", "is_async"}
 SPECIAL = {ord('"'), ord("\\")}
@@ -72,12 +78,25 @@ def node(n: ast.AST, in_fstring: bool = False) -> str:
     return f"{name}{loc}(" + ", ".join(fields) + ")"
 
 
-def main() -> None:
-    path = sys.argv[1]
+def dump(path: str) -> str:
     with open(path, "rb") as f:
         source = f.read()
-    tree = ast.parse(source, filename=path)
-    sys.stdout.buffer.write((node(tree) + "\n").encode("ascii"))
+    return node(ast.parse(source, filename=path))
+
+
+def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--batch":
+        with open(sys.argv[2], encoding="utf-8", errors="surrogateescape") as f:
+            paths = f.read().splitlines()
+        for path in paths:
+            try:
+                line = dump(path)
+            except Exception:
+                traceback.print_exc()
+                line = ""
+            sys.stdout.buffer.write((line + "\n").encode("ascii"))
+        return
+    sys.stdout.buffer.write((dump(sys.argv[1]) + "\n").encode("ascii"))
 
 
 if __name__ == "__main__":

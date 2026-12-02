@@ -7,12 +7,17 @@ dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
 CPython's `ast`. With `--allow-reject`, a file snakehead rejects with a syntax error
 counts as passing (for running over files outside the subset, such as CPython's
 own Lib); a file it accepts must still give an equal tree.
+
+Then `ast_dump.py --batch` (what `snakehead check` runs, once for all the files of a program) must
+give each file the line its single dump gives, and an empty line to a file CPython cannot parse;
+and `snakehead check` of a program of several modules compares them all (no note, "ok").
 """
 from __future__ import annotations
 
 import argparse
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +45,29 @@ def first_difference(a: str, b: str) -> str:
     i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
     lo = max(0, i - 120)
     return f"  snakehead:   ...{a[lo:i + 80]}\n  CPython: ...{b[lo:i + 80]}"
+
+
+def batch_differences(paths: list[Path]) -> list[str]:
+    """`ast_dump.py --batch` over PATHS and a file CPython cannot parse, against the single dumps."""
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = Path(tmp) / "not_python.py"
+        bad.write_text("def f(:\n", encoding="utf-8")
+        listed = [*paths, bad]
+        lst = Path(tmp) / "files.txt"
+        lst.write_text("".join(f"{p}\n" for p in listed), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(HERE / "ast_dump.py"), "--batch", str(lst)], capture_output=True)
+        lines = r.stdout.decode("ascii").split("\n")
+        out = []
+        if r.returncode != 0 or len(lines) != len(listed) + 1 or lines[-1] != "":
+            return [f"--batch: exit status {r.returncode}, {len(lines) - 1} lines for {len(listed)} files"]
+        for p, line in zip(listed, lines):
+            try:
+                want = ast_dump.dump(str(p))
+            except (SyntaxError, ValueError, UnicodeDecodeError, RecursionError):
+                want = ""
+            if line != want:
+                out.append(f"--batch {p}: not its single dump")
+        return out
 
 
 def main() -> int:
@@ -74,7 +102,17 @@ def main() -> int:
             failed += 1
             print(f"FAIL {f}: trees differ\n{first_difference(got, expected)}")
     print(f"{passed} equal, {rejected} rejected, {failed} different, {skipped} not valid Python")
-    return 1 if failed else 0
+    problems = batch_differences(files(args.paths))
+    # a program of several modules: every module compared, by one CPython
+    program = ROOT / "tests" / "modules" / "zoo" / "zoo.py"
+    if not args.paths and program.exists():
+        r = subprocess.run([str(args.snakehead), "check", str(program)], capture_output=True, text=True)
+        if r.returncode != 0 or r.stdout.strip() != f"{program}: ok" or r.stderr.strip():
+            problems.append(f"snakehead check {program}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
+    for p in problems:
+        print(f"FAIL {p}")
+    print(f"ast_dump.py --batch and snakehead check: {'as the single dumps' if not problems else f'{len(problems)} problem(s)'}")
+    return 1 if failed or problems else 0
 
 
 if __name__ == "__main__":

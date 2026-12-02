@@ -270,15 +270,20 @@ let () =
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
          let files = List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules in
-         let rec go = function
-           | [] -> ()
-           | f :: rest -> (
-             match Driver.Astcheck.compare ~root f with
-             | Driver.Astcheck.Same -> go rest
-             | Driver.Astcheck.Different d -> prerr_endline (f ^ ": the tree differs from CPython's ast\n  " ^ d); exit 1
-             | Driver.Astcheck.Unavailable why -> prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")"))
-         in
-         go files);
+         let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
+         (* CPython's dumps of every file, from one process *)
+         match Driver.Astcheck.cpython_dumps ~root files with
+         | Error why -> note why
+         | Ok dumps ->
+           let rec go = function
+             | [] -> ()
+             | (f, expected) :: rest -> (
+               match Driver.Astcheck.compare_file ~expected f with
+               | Driver.Astcheck.Same -> go rest
+               | Driver.Astcheck.Different d -> prerr_endline (f ^ ": the tree differs from CPython's ast\n  " ^ d); exit 1
+               | Driver.Astcheck.Unavailable why -> note why)
+           in
+           go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "cpp" ->
       let g = Driver.Build.generate ~project ~modules:(o.modules && project.modules) file in
