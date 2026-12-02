@@ -135,7 +135,7 @@ let runtime_mtime runtime = max (newest_mtime runtime) (newest_mtime (gc_dir run
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
    once, in them; and the collector's source (gc/gc.cpp), an ordinary translation unit
    in both forms (the module's global module fragment includes its headers). *)
-let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
+let build_runtime ?(modules = true) ?(explain = false) (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
   let newest = runtime_mtime runtime in
   let units =
@@ -145,10 +145,21 @@ let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
   let units = List.map (fun (src, interface) -> (Filename.concat runtime src, interface, if modules then "" else "snakehead_rt_")) units
               @ [ (Filename.concat (gc_dir runtime) "gc.cpp", false, "snakehead_") ] in
+  (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
+     with other flags (<object>.key: the profile, link-time optimisation, the debug information,
+     SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
+     without SNAKEHEAD_DEBUG is not one the program's may be linked with *)
+  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules in
   List.map (fun (src, interface, prefix) ->
       let obj = Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
-      if not (Sys.file_exists obj) || (Unix.stat obj).Unix.st_mtime < newest then
+      let kf = obj ^ ".key" in
+      let current = Sys.file_exists obj && (Unix.stat obj).Unix.st_mtime >= newest
+                    && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
+      if not current then begin
+        if explain then print_endline ("compile (runtime) " ^ Filename.basename src);
         Toolchain.compile t ~include_dir ~extra_includes:[ gc_root runtime ] ~bmi:dir ~interface ~modules src obj;
+        Toolchain.write_file kf key
+      end;
       obj) units
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
@@ -156,7 +167,7 @@ let build_runtime ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
 let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Project.stubspec list) =
   let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
   let runtime = find_runtime ?runtime () in
-  let dir = Filename.concat build_dir t.name in
+  let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
   ignore (build_runtime t ~runtime ~dir);
   let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ] in
@@ -272,13 +283,17 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
      List.iter (fun (sp : Semantic.Project.stubspec) ->
          prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
-  let dir = Filename.concat build_dir t.name in
+  let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
   let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
+  (* the profile and the linker: a key of every object (their flags, and whether an object is
+     LLVM bitcode for ThinLTO), and of the link *)
   let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
+               "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
+               ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;
                "include_dirs " ^ String.concat " " project.include_dirs;
@@ -296,7 +311,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
     let g = generate ~project ~modules file in
     let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
-    let runtime_objs = build_runtime ~modules t ~runtime ~dir in
+    let runtime_objs = build_runtime ~modules ~explain t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
@@ -322,9 +337,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
         compiled := true
       end;
       obj in
-    (* what every object depends on: the toolchain, the build's form, the runtime and the host's
+    (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 6) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
+    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map (fun r -> r ^ " " ^ Printf.sprintf "%.0f" (Unix.stat r).Unix.st_mtime) runtime_objs) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in

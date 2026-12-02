@@ -155,10 +155,11 @@ type t = {
   include_dirs : string list;  (** more directories the program's C++ is compiled with: -I (/I) *)
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
+  release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
-          include_dirs = []; defines = []; libraries = [] }
+          include_dirs = []; defines = []; libraries = []; release = false }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -178,6 +179,7 @@ let read path : t =
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
+            | "release" -> p := { !p with release = bool_ loc "release" v }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
               let ds = strs loc "defines" v in

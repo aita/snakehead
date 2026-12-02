@@ -12,4 +12,6 @@ can be reproduced. The language comparison is.
   `snakehead/corpus/`'s. `run.py` runs them (best of 5) once built, from a directory
   laid out as `c/`, `cpp/`, `rust/`, `snakehead/out/`, `snakehead/dbg/` (see its `impls`).
   - C: `clang -O2 -ffp-contract=off X.c -lm`; C++: `clang++ -std=c++20 -O2 -ffp-contract=off`;
-    Rust: `rustc --edition 2021 -C opt-level=3`; snakehead: `snakehead build X.py --cc clang --no-debug -o out`.
+    Rust: `rustc --edition 2021 -C opt-level=3`; snakehead: `snakehead build X.py --cc clang --release
+    --no-debug -o out`, and `--release -o dbg` with debug information (the numbers of
+    predate the profiles, B1: the same builds without `--release`, at `-O2`).

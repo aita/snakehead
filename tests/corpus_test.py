@@ -1,7 +1,7 @@
 """The corpus, compiled by snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames]
+                                [--poison-frames] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -23,6 +23,13 @@ in storage of ones, default-initialised, instead of zeroed and value-initialised
 (SNAKEHEAD_POISON_FRAMES): a member the program reads before it writes it must zero itself, as GCC
 (-flifetime-dse) drops the zeroing past a base class's constructor. Its
 builds go to their own directories.
+
+The programs are built in snakehead's default profile, dev (no optimisation). With --release they are
+built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
+fault locations come from optimised code: until a traceback's frames come from constants the
+compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
+build that links without lld (snakehead's note "... not found: linking with the platform's linker")
+fails, so that a release run tests ThinLTO and not the fallback.
 """
 from __future__ import annotations
 
@@ -166,9 +173,12 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
+    ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--require-lld", action="store_true",
+                    help="fail a build that links without lld (no link-time optimisation with clang)")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
-    form = ["--no-modules"] if args.no_modules else []
+    form = (["--no-modules"] if args.no_modules else []) + (["--release"] if args.release else [])
     build_env = None
     if args.poison_frames:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
@@ -201,6 +211,11 @@ def main() -> int:
                 if not rejected:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
+            if args.require_lld and "not found: linking with the platform's linker" in b.stderr:
+                ok = False
+                rows.append(f"| {program} | {label} | LINKED WITHOUT LLD | | |")
+                sys.stderr.write(b.stderr)
+                continue
             if b.returncode != 0:
                 ok = False
                 rows.append(f"| {program} | {label} | BUILD FAILED | | |")
@@ -229,6 +244,8 @@ def main() -> int:
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")
     if args.no_modules:
         rows.insert(0, "Built without C++ modules (--no-modules).\n")
+    if args.release:
+        rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
     print("\n".join(rows))

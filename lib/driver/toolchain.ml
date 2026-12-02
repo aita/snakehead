@@ -3,10 +3,19 @@
    its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached. *)
 
-let clang_flags = [ "-std=c++20"; "-O2"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti" ]
+let clang_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti" ]
 
 let msvc_flags =
-  [ "/nologo"; "/std:c++20"; "/O2"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
+  [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
+
+(* The build profiles (COMPILER.md, "Build profiles"): [Dev], the default, compiles without
+   optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
+   link.exe, incremental); [Release] (--release) is -O2
+   (/O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
+   MSVC. Debug information (-g, SNAKEHEAD_DEBUG) is --no-debug's choice in both. *)
+type profile = Dev | Release
+
+let profile_name = function Dev -> "dev" | Release -> "release"
 
 (* Emscripten: em++, with WebAssembly's own setjmp/longjmp (the fault recovery)
    builds; the program is a .js beside its .wasm, run by node (the runtime writes its output
@@ -27,7 +36,37 @@ let emscripten_link =
 
 type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : string array } | Emscripten of string
 
-type t = { kind : kind; name : string; debug : bool }
+(* [lld]: the lld that clang or GCC links with through -fuse-ld=lld (ld.lld, or lld-link with
+   clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
+   Emscripten (whose wasm-ld is lld already). *)
+type t = { kind : kind; name : string; debug : bool; profile : profile; lld : string option }
+
+(* The build directory of this toolchain and profile (under -o): the two profiles keep separate
+   caches, so switching between them throws neither away. *)
+let dir_name t = t.name ^ "-" ^ profile_name t.profile
+
+(* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
+   platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
+let lto t =
+  t.profile = Release && (match t.kind with Msvc _ -> true | Clang _ -> t.lld <> None | Gcc _ | Emscripten _ -> false)
+
+(* Whether the link asks for lld: clang and GCC do, except clang's dev builds on Windows, which
+   link.exe links incrementally (lld-link writing a PDB was slower): there
+   lld-link links release builds only, for ThinLTO. *)
+let wants_lld t =
+  match t.kind with
+  | Clang _ -> not Sys.win32 || t.profile = Release
+  | Gcc _ -> true
+  | Msvc _ | Emscripten _ -> false
+
+let opt_flags t =
+  match (t.kind, t.profile) with
+  (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks a fault is located by
+     (SNAKEHEAD_INLINE) must be inlined into the caller for the fault to be reported at its line *)
+  | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
+  | Msvc _, Release -> [ "/O2"; "/GL" ]
+  | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
+  | (Clang _ | Gcc _ | Emscripten _), Release -> "-O2" :: (if lto t then [ "-flto=thin" ] else [])
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -93,9 +132,21 @@ let find_on_path path_value exe =
       let p = Filename.concat dir exe in
       if dir <> "" && Sys.file_exists p then Some p else None) (String.split_on_char sep path_value)
 
+(* lld where `-fuse-ld=lld` makes the compiler driver [driver] look for it: beside the driver
+   (an LLVM install has its own; /usr/bin/clang++ is a link into /usr/lib/llvm-N/bin, so beside
+   its real path too), then on PATH. clang on Windows links with lld-link, clang and GCC
+   elsewhere with ld.lld. *)
+let find_lld ~windows_clang driver =
+  let exe = if Sys.win32 then (if windows_clang then "lld-link.exe" else "ld.lld.exe") else "ld.lld" in
+  let real = try Unix.realpath driver with Unix.Unix_error _ -> driver in
+  let beside = List.map (fun d -> Filename.concat (Filename.dirname d) exe) [ driver; real ] in
+  match List.find_opt Sys.file_exists beside with
+  | Some p -> Some p
+  | None -> find_on_path (try Sys.getenv "PATH" with Not_found -> "") exe
+
 (* -- finding the toolchains ------------------------------------------------------- *)
 
-let clang ?(exe = "clang++") ~debug () =
+let clang ?(exe = "clang++") ?(profile = Dev) ~debug () =
   let exe =
     if Filename.is_implicit exe then
       match find_on_path (try Sys.getenv "PATH" with Not_found -> "") (if Sys.win32 then exe ^ ".exe" else exe) with
@@ -113,11 +164,12 @@ let clang ?(exe = "clang++") ~debug () =
   in
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
-  { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug }
+  { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; profile;
+    lld = find_lld ~windows_clang:true exe }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
-let gcc ?(exe = "g++") ~debug () =
+let gcc ?(exe = "g++") ?(profile = Dev) ~debug () =
   let exe =
     if Filename.is_implicit exe then
       match find_on_path (try Sys.getenv "PATH" with Not_found -> "") (if Sys.win32 then exe ^ ".exe" else exe) with
@@ -128,10 +180,11 @@ let gcc ?(exe = "g++") ~debug () =
   let first = match String.split_on_char '\n' (capture exe [ "--version" ]) with l :: _ -> String.trim l | [] -> "" in
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
-  { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug }
+  { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; profile;
+    lld = find_lld ~windows_clang:false exe }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
-let emscripten ~debug () =
+let emscripten ?(profile = Dev) ~debug () =
   let path = try Sys.getenv "PATH" with Not_found -> "" in
   let exe = match find_on_path path "em++" with
     | Some p -> p
@@ -139,7 +192,7 @@ let emscripten ~debug () =
       match Sys.getenv_opt "EMSDK" with
       | Some d when Sys.file_exists (Filename.concat d "upstream/emscripten/em++") -> Filename.concat d "upstream/emscripten/em++"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug }
+  { kind = Emscripten exe; name = "wasm"; debug; profile; lld = None }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -150,7 +203,7 @@ let vcvars () =
     let bat = Filename.concat path "VC\\Auxiliary\\Build\\vcvars64.bat" in
     if Sys.file_exists bat then Some bat else None
 
-let msvc ~build_dir ~debug () =
+let msvc ~build_dir ?(profile = Dev) ~debug () =
   let cache = Filename.concat build_dir "msvc_env.txt" in
   let has_path lines =
     List.exists (fun l -> String.length l > 5 && String.uppercase_ascii (String.sub l 0 5) = "PATH=") lines in
@@ -186,7 +239,7 @@ let msvc ~build_dir ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; profile; lld = None }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -219,26 +272,34 @@ let compile t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(i
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the fault report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
-    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+    run_exn exe (clang_flags @ opt_flags t @extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
                  @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
-    run_exn exe (clang_flags @ extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+    run_exn exe (clang_flags @ opt_flags t @extra_clang_flags () @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
                  @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
-    run_exn exe (clang_flags @ emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
+    run_exn exe (clang_flags @ opt_flags t @emscripten_flags @ debug @ clang_modules () @ List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines
                  @ dep_args @ [ "-c"; src; "-o"; obj ])
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
-    run_exn ~env ~quiet:true cl (msvc_flags @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
+    run_exn ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                  @ List.map (fun d -> "/D" ^ d) defines
                                  @ dep_args @ [ "/c"; src; "/Fo" ^ obj ])
+
+(* What decides how [compile] compiles a unit, besides the unit and the include paths: an
+   object built with other flags (another profile, link-time optimisation or not, debug
+   information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
+let flags_key t =
+  let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
+  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; profile_name t.profile;
+                       "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
    lists them, those under its INCLUDE are left out). *)
@@ -300,9 +361,34 @@ let read_deps t path =
 
 (* [libraries]: the project's (snakehead.build libraries=), after the objects: files, or names for the
    linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
+(* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
+   ThinLTO the code is generated in the link: it gets the optimisation level and, with debug
+   information, no_tail_merge, given to lld itself (clang's driver does not pass -mllvm on to
+   lld-link). *)
 let link t ?(libraries = []) objs exe =
+  let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
-  | Clang c | Gcc c -> run_exn c (extra_clang_flags () @ (if t.debug then [ "-g" ] else []) @ objs @ libraries @ [ "-o"; exe ])
-  | Emscripten e -> run_exn e (emscripten_link @ (if t.debug then [ "-g" ] else []) @ objs @ libraries @ [ "-o"; exe ])
+  | Clang c | Gcc c ->
+    let linker = match t.lld with
+      | _ when not (wants_lld t) -> [ "-Wl,/INCREMENTAL" ]
+      | Some _ -> [ "-fuse-ld=lld" ]
+      | None ->
+        let lld = if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then "lld-link" else "ld.lld" in
+        prerr_endline ("note: " ^ lld ^ " not found: linking with the platform's linker"
+                       ^ (if t.profile = Release && (match t.kind with Clang _ -> true | _ -> false)
+                          then ", without link-time optimisation" else ""));
+        [] in
+    let no_tail_merge_lld = if Sys.win32 then "-Wl,/mllvm:-enable-tail-merge=false" else "-Wl,-mllvm,-enable-tail-merge=false" in
+    (* ThinLTO's cache, beside the executable: a link after an edit generates code again only for
+       the modules whose summaries changed, not for the runtime *)
+    let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
+    let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    run_exn c (extra_clang_flags () @ debug @ linker @ lto_args @ objs @ libraries @ [ "-o"; exe ])
+  | Emscripten e ->
+    (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
+    run_exn e (emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
-    run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe ] @ (if t.debug then [ "/link"; "/DEBUG" ] else []))
+    (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
+    let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else []) in
+    run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts)

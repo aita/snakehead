@@ -8,7 +8,7 @@ let usage =
                      (--check: list the files that lack them; --diff: print the change); the
                      record of written hints is snakehead.hints beside the project file
   cpp FILE           write FILE's C++ modules, entry point and source map (-o DIR, default .)
-  build FILE         compile to an executable (in DIR/<toolchain>/, -o DIR, default build)
+  build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
                      a fault report of a WebAssembly build (REPORT, default stdin) with each
@@ -26,6 +26,12 @@ options:
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form, --no-modules)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
+  --release          build, run: the release profile, optimised (-O2, /O2) with link-time
+                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC); also
+                     build(release=True) in snakehead.build. The default is the dev profile: no
+                     optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
+                     /INCREMENTAL). Each profile builds in its own directory
+  --dev              build, run: the dev profile, when snakehead.build says release=True
   --no-debug         build without debug information (fault reports then lack the Python line)
   --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
                      a C++20 module (m.cppm); also build(modules=False) in snakehead.build
@@ -52,6 +58,7 @@ type opts = {
   mutable cc : string;
   mutable runtime : string option;
   mutable debug : bool;
+  mutable release : bool option;
   mutable ast_compare : bool;
   mutable effects : bool;
   mutable escapes : bool;
@@ -65,7 +72,7 @@ type opts = {
 }
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; ast_compare = true; effects = false; escapes = false; args = []; project = None; explain = false;
             modules = true; show_inferred = false; emit_annotated = false; write_record = None } in
   let rec go = function
     | [] -> ()
@@ -75,6 +82,8 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--release" :: rest -> o.release <- Some true; go rest
+    | "--dev" :: rest -> o.release <- Some false; go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
@@ -90,14 +99,16 @@ let parse_opts args =
   go args;
   o
 
-let toolchain o ~build_dir =
+(* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
+let toolchain ?(release = false) o ~build_dir =
+  let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~debug:o.debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~debug:o.debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~debug:o.debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~debug:o.debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~debug:o.debug ()
-  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~debug:o.debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~debug:o.debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~debug:o.debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~debug:o.debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
+  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
@@ -265,7 +276,7 @@ let () =
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain o ~build_dir in
+      let t = toolchain ~release:project.release o ~build_dir in
       let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with

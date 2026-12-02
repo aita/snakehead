@@ -12,6 +12,9 @@ platform) and checks:
   ENGINE_CORE_GC and links engine_core through libraries=, runs and checks a Node2D's world transform;
 - a build again compiles and links nothing, a changed define compiles the program's files again
   a changed library links again;
+- the profiles: dev by default, build(release=True) builds and runs the release profile (link-time
+  optimisation against the CMake library), --dev and --release override it, each profile keeping
+  its own cache; release= takes True or False;
 - build(runner=...) (tests/hosts/attrs): the generated main hands the script's main to the host's
   runner, with the program's source file only with source_path=True; runner= with main=, and
   source_path= without runner=, are rejected;
@@ -77,13 +80,13 @@ def check_source_lists() -> None:
     print("ok   sources.cmake lists the core's .cpp files")
 
 
-def project_text(include_dirs: list[str], defines: list[str], libraries: list[str]) -> str:
+def project_text(include_dirs: list[str], defines: list[str], libraries: list[str], extra: str = "") -> str:
     def lst(xs: list[str]) -> str:
         return "[" + ", ".join(f'"{x}"' for x in xs) + "]"
     return (f'build(main="{(HOST / "core_run.cpp").as_posix()}",\n'
             f'      include_dirs={lst(include_dirs)},\n'
             f'      defines={lst(defines)},\n'
-            f'      libraries={lst(libraries)})\n')
+            f'      libraries={lst(libraries)}{extra})\n')
 
 
 def main() -> int:
@@ -127,11 +130,12 @@ def main() -> int:
             if detail:
                 print(detail)
 
-    def build(defines: list[str], libraries: list[str], include_dirs: list[str] | None = None) -> subprocess.CompletedProcess[str]:
-        project.write_text(project_text([include, marker_inc] if include_dirs is None else include_dirs, defines, libraries),
-                           encoding="utf-8")
+    def build(defines: list[str], libraries: list[str], include_dirs: list[str] | None = None, extra: str = "",
+              more: tuple[str, ...] = ()) -> subprocess.CompletedProcess[str]:
+        project.write_text(project_text([include, marker_inc] if include_dirs is None else include_dirs, defines, libraries,
+                                        extra), encoding="utf-8")
         return run([str(args.snakehead), "build", str(program), "--project", str(project), "--cc", args.cc,
-                    "-o", str(out), "--explain", *form])
+                    "-o", str(out), "--explain", *form, *more])
 
     r = build(["ENGINE_CORE_GC"], [library])
     check(r.returncode == 0, "builds with include_dirs, defines and libraries", r.stdout + r.stderr)
@@ -202,6 +206,27 @@ def main() -> int:
     r = build(["1BAD"], [library])
     check(r.returncode != 0 and "defines= takes NAME or NAME=VALUE" in r.stderr, "a define that is not a name is rejected",
           r.stderr)
+
+    # the profiles: dev by default, build(release=True) the release profile (optimised, with
+    # link-time optimisation, against the library CMake built), --dev and --release over it; each
+    # profile builds in its own directory
+    def profile_of(r: subprocess.CompletedProcess[str]) -> str:
+        return Path(r.stdout.strip().splitlines()[-1]).parent.name.rsplit("-", 1)[-1] if r.returncode == 0 else "failed"
+
+    r = build(["ENGINE_CORE_GC"], [library])
+    check(profile_of(r) == "dev", "the default profile is dev", r.stdout + r.stderr)
+    r = build(["ENGINE_CORE_GC"], [library], extra=",\n      release=True")
+    ran = run([r.stdout.strip().splitlines()[-1]]) if r.returncode == 0 else None
+    check(profile_of(r) == "release" and ran is not None and ran.stdout.strip() == "core ok",
+          "build(release=True) builds and runs the release profile", r.stdout + r.stderr)
+    r = build(["ENGINE_CORE_GC"], [library], extra=",\n      release=True", more=("--dev",))
+    check(profile_of(r) == "dev" and not [ln for ln in r.stdout.splitlines() if ln.startswith(("compile ", "link "))],
+          "--dev overrides it, with dev's cache kept", r.stdout + r.stderr)
+    r = build(["ENGINE_CORE_GC"], [library], more=("--release",))
+    check(profile_of(r) == "release" and not [ln for ln in r.stdout.splitlines() if ln.startswith(("compile ", "link "))],
+          "--release builds the release profile, with its cache kept", r.stdout + r.stderr)
+    r = build(["ENGINE_CORE_GC"], [library], extra=',\n      release="yes"')
+    check(r.returncode != 0 and "release must be True or False" in r.stderr, "release= takes True or False", r.stderr)
 
     # build(runner=...): the generated main hands the script's main to the host
     # (tests/hosts/attrs), with the program's source file only with source_path=True

@@ -506,7 +506,8 @@ class Snakehead:
         elapsed, stdout = timed([str(self.exe), "build", str(src), "--cc", self.cc, "-o", str(out),
                                  "--explain", *self.flags], env=self.env)
         lines = stdout.strip().splitlines()
-        files = sum(1 for ln in lines if ln.startswith("compile "))
+        # the program's files (the runtime's, "compile (runtime) ...", are built once per directory)
+        files = sum(1 for ln in lines if ln.startswith("compile ") and not ln.startswith("compile (runtime) "))
         if not lines:
             raise BenchError(f"snakehead build {src}: no executable named on stdout")
         return elapsed, files, lines[-1]

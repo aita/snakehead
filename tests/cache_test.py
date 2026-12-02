@@ -12,7 +12,11 @@ virtual and so recompiles the base's module and everything depending on it; noth
 recompiles nothing (and does not even run the front end). A module written without hints is
 keyed on the signatures inferred for it, which its callers decide: a call with a new type
 recompiles it and its importers (its C++ and its summary change), while an edit that infers
-the same signature recompiles it alone. The times are printed for the record.
+the same signature recompiles it alone. The profile is part of every key: a release build
+(--release) builds in its own directory beside dev's, so switching profiles compiles nothing
+again, and an edit recompiles the same module in each. Other compiler flags (SNAKEHEAD_CLANG_FLAGS,
+as another profile or link-time optimisation) rebuild the runtime's objects as well as the
+program's. The times are printed for the record.
 
 With --no-modules the program is built in the header form, where a module's object is keyed by
 its header and source and the summaries (whose C++ interface is the header) of the modules it
@@ -34,7 +38,7 @@ FARM = ROOT / "tests" / "cache" / "farm"
 
 # (what, edits as (file, old text, new text), the files compiled again, or None not to check)
 STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
-    ("first build", [], {"animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("first build", [], {"(runtime)", "animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}),
     ("no change", [], set()),
     ("a function's body (util.scale)", [("util.py", "n * 2", "n * 3")], {"util.cppm"}),
     ("a function's body that adds lines (util.scale)",
@@ -61,7 +65,13 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
 ]
 
 
+RUNTIME = "compile (runtime) "
+
+
 def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> tuple[set[str], bool, str, float]:
+    """One `snakehead build --explain`: the program's files compiled, whether it linked, the
+    executable, the time. The runtime's units ("compile (runtime) X") are in the set as
+    "(runtime)" once if any was compiled."""
     t0 = time.perf_counter()
     r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out), "--explain", *form],
                        capture_output=True, text=True, env=env)
@@ -69,7 +79,9 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
     if r.returncode != 0:
         raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
     lines = r.stdout.strip().splitlines()
-    compiled = {ln.split(" ", 1)[1] for ln in lines if ln.startswith("compile ")}
+    compiled = {ln.split(" ", 1)[1] for ln in lines if ln.startswith("compile ") and not ln.startswith(RUNTIME)}
+    if any(ln.startswith(RUNTIME) for ln in lines):
+        compiled.add("(runtime)")
     linked = any(ln.startswith("link ") for ln in lines)
     return compiled, linked, lines[-1], elapsed
 
@@ -104,10 +116,11 @@ def main() -> int:
     failed = 0
     rows = ["| step | compiled again | link | time (s) |", "|---|---|---|---|"]
 
-    def step(what: str, expected: set[str] | None, env: dict[str, str], py_env: dict[str, str]) -> None:
+    def step(what: str, expected: set[str] | None, env: dict[str, str], py_env: dict[str, str],
+             profile: list[str] | None = None) -> None:
         nonlocal failed
         expected = named(expected)
-        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env, form)
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env, form + (profile or []))
         py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=py_env).stdout
         got = run_exe(exe)
         problems = []
@@ -130,6 +143,24 @@ def main() -> int:
                 raise SystemExit(f"{what}: {old!r} not in {name}")
             f.write_text(text.replace(old, new, 1), encoding="utf-8")
         step(what, expected, env, py_env)
+    # the profiles (COMPILER.md, "Build profiles"): release builds in its own directory, so it
+    # compiles everything once, and switching back to dev, or to release again, compiles nothing
+    everything = {"animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}
+    step("the release profile (--release: its own directory)", everything | {"(runtime)"}, env, py_env, ["--release"])
+    step("no change (release)", set(), env, py_env, ["--release"])
+    step("back to dev (its cache kept)", set(), env, py_env)
+    # an edit then concerns each profile's cache on its own
+    util = work / "farm" / "util.py"
+    util.write_text(util.read_text(encoding="utf-8").replace("m = n * 3", "m = n * 4", 1), encoding="utf-8")
+    step("a function's body (util.scale), dev", {"util.cppm"}, env, py_env)
+    step("the same edit, release", {"util.cppm"}, env, py_env, ["--release"])
+    # other compiler flags (SNAKEHEAD_CLANG_FLAGS, as another profile, debug information or link-time
+    # optimisation would be) rebuild the runtime's objects too, not only the program's: objects
+    # built with other flags are not linked together
+    flags_env = {**env, "SNAKEHEAD_CLANG_FLAGS": (env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_FLAG").strip()}
+    step("other compiler flags (SNAKEHEAD_CLANG_FLAGS): the runtime and the program", everything | {"(runtime)"}, flags_env, py_env)
+    step("no change (those flags)", set(), flags_env, py_env)
+    step("the flags as before: the runtime and the program again", everything | {"(runtime)"}, env, py_env)
     # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
     # directory, it is found there, and its new place is in its summary
     lib = work / "lib"
