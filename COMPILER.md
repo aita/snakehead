@@ -735,7 +735,7 @@ implemented and tested.
   `-DENGINE_CORE_ONLY=ON` (no SDL3), build the target `engine_core` (`libengine_core.a`, or
   `engine_core.lib`; with MSVC or clang on Windows also `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`,
   the static runtime Snakehead's toolchains link), and write `include_dirs=` the checkout's root,
-  `defines=["ENGINE_CORE_GC"]` and `libraries=` that file. `engine_gc` is not listed: the collector is
+  `defines=["ENGINE_CORE_GC"]` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
   in Snakehead's runtime. The host's own code must define `engine::core::fault()` and `engine::core::idle()`
   (object.hpp), which the library leaves undefined; the engine's
   `project_options/core_run.cpp` is a small one. The
@@ -749,9 +749,11 @@ A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.
 host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
 0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
 
-The collector is the engine's: `gc/gc.hpp`, `ref.hpp` and `gc.cpp` (namespace `snakehead::gc`,
-plain C++20 on the standard library; its own tests are `tests/core/cpp/test_gc.cpp` in the
-checkout). It follows the engine core's rules (no exceptions, every function `noexcept`): what
+The collector is Snakehead's library `snakehead::gc` in `gc/`: `gc/include/snakehead/gc/gc.hpp`,
+`ref.hpp` and `gc/src/gc.cpp` (namespace `snakehead::gc`, plain C++20 on the standard library; a
+CMake target of its own, `gc/CMakeLists.txt`, which the driver does not use: it compiles `gc.cpp`
+beside the runtime). Its contract (no stack scanning, idle points, roots) is `gc/README.md`; its
+own tests are `gc/tests` (`python gc/tests/build.py`). It follows the engine core's rules (no exceptions, every function `noexcept`): what
 fails returns a `snakehead::gc::Status`, which the runtime turns into its own error. The runtime's parts:
 
 - `snakehead::Object` derives from `snakehead::gc::Object` (the header: the type; a class of Snakehead's, so that

@@ -65,11 +65,11 @@ using detail::cont_bit;
 using detail::first_heap_id;
 
 /* A part of the design left out, for the tests that show each part is needed
- * (tests/core/cpp/test_gc_promotion.cpp; the numbers are the model's). */
+ * (tests/test_gc_promotion.cpp; the numbers are the model's). */
 #if defined(SNAKEHEAD_GC_MUTANTS)
-#define ENGINE_MUT(n) (detail::mutant == (n) || detail::mutant2 == (n))
+#define SNAKEHEAD_GC_MUT(n) (detail::mutant == (n) || detail::mutant2 == (n))
 #else
-#define ENGINE_MUT(n) false
+#define SNAKEHEAD_GC_MUT(n) false
 #endif
 
 constexpr std::uint64_t idle_epoch = ~std::uint64_t{0};
@@ -297,7 +297,7 @@ void shade_if_shared(const Object *x, std::vector<Object *> *direct = nullptr) n
 
 void inbound_add(Owner &w, const Object *x) noexcept
 {
-    if (ENGINE_MUT(16))
+    if (SNAKEHEAD_GC_MUT(16))
         return;
     std::lock_guard<std::mutex> g(w.lock);
     if (w.inbound.insert(const_cast<Object *>(x)).second) {
@@ -327,11 +327,11 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     /* shaded first: a cycle's mark that ends between the two sees the object
      * either not promoted yet or promoted and marked */
     bool grey = false;
-    if (detail::shared_marking.load(std::memory_order_acquire) && !ENGINE_MUT(8))
+    if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(8))
         grey = (b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
     const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
     Owner &w = owner(id);
-    if (won && !ENGINE_MUT(6)) {
+    if (won && !SNAKEHEAD_GC_MUT(6)) {
         detail::SideEntry entry = detail::side_entry(page_index(c.page));
         if ((entry.load(std::memory_order_seq_cst) & mixed_bit) == 0 &&
             (entry.fetch_or(mixed_bit, std::memory_order_seq_cst) & mixed_bit) == 0)
@@ -381,7 +381,7 @@ void settle_ref(const Object *x, std::atomic<std::uint64_t> Counters::*how, cons
     Owner &w = owner(e & id_mask);
     if (w.phase.load(std::memory_order_acquire) != owner_live)
         return;
-    if ((region_bound(x->type) && !ENGINE_MUT(11)) || (b != nullptr && test_bit(b->local, c) && !ENGINE_MUT(12))) {
+    if ((region_bound(x->type) && !SNAKEHEAD_GC_MUT(11)) || (b != nullptr && test_bit(b->local, c) && !SNAKEHEAD_GC_MUT(12))) {
         inbound_add(w, x);
         return;
     }
@@ -446,7 +446,7 @@ void after_raced_store(const Object *holder, const Object *old, const Object *va
     if (b == nullptr || !test_bit_ordered(b->shared, c))
         return;  /* (another object of its page was promoted) */
     g_counters.raced_stores.fetch_add(1, std::memory_order_relaxed);
-    if (!ENGINE_MUT(30))
+    if (!SNAKEHEAD_GC_MUT(30))
         settle_ref(old, &Counters::promoted_overwritten);
     settle_ref(value, &Counters::promoted_at_store);
     if (detail::shared_marking.load(std::memory_order_acquire)) {
@@ -469,7 +469,7 @@ Access store_local(Heap &h, Object *holder, Object **slot, Object *value) noexce
         detail::run_local_store_hook();
 #endif
     Object *old = detail::exchange_slot(slot, value);
-    if (holder != nullptr && heap_entry(detail::entry_of(holder)) && !ENGINE_MUT(32))
+    if (holder != nullptr && heap_entry(detail::entry_of(holder)) && !SNAKEHEAD_GC_MUT(32))
         after_raced_store(holder, old, value);
     if (h.state.marking) [[unlikely]]
         detail::log_store(h, value);
@@ -487,7 +487,7 @@ Access store_into_shared(Heap &h, Object **slot, Object *value, bool unscanned) 
             return refuse(Access::cross_region, value, vid);
         const Cell c = cell_of(value);
         const Bits *b = bits_of(c.page);
-        if (region_bound(value->type) && !ENGINE_MUT(11)) {
+        if (region_bound(value->type) && !SNAKEHEAD_GC_MUT(11)) {
             inbound_add(owner(vid), value);
         } else if (b != nullptr && test_bit(b->local, c)) {
             g_fault = Fault{};
@@ -495,7 +495,7 @@ Access store_into_shared(Heap &h, Object **slot, Object *value, bool unscanned) 
             g_fault.chain[0] = value;
             g_fault.chain_length = 1;
             return Access::local_escape;
-        } else if (!ENGINE_MUT(1)) {
+        } else if (!SNAKEHEAD_GC_MUT(1)) {
             if (records(h).test_mode && !graph_is_free_of_locals(h, value))
                 return Access::local_escape;
             promote(value, ve, &Counters::promoted_at_store);
@@ -506,12 +506,12 @@ Access store_into_shared(Heap &h, Object **slot, Object *value, bool unscanned) 
         Object *old = detail::read_slot(slot, std::memory_order_acquire);
         /* the walk's deletion barrier: what an unscanned holder still refers to
          * is the walk's to promote, unless it is overwritten first */
-        if (unscanned && !ENGINE_MUT(30))
+        if (unscanned && !SNAKEHEAD_GC_MUT(30))
             settle_ref(old, &Counters::promoted_overwritten);
         if (marking) {  /* W1 */
-            if (!ENGINE_MUT(18))
+            if (!SNAKEHEAD_GC_MUT(18))
                 shade_if_shared(old);
-            if (!ENGINE_MUT(19))
+            if (!SNAKEHEAD_GC_MUT(19))
                 shade_if_shared(value);
         }
     }
@@ -609,7 +609,7 @@ Access detail::load_slow(const Object *value, std::uint16_t e) noexcept
     Owner &w = owner(id);
     if (w.phase.load(std::memory_order_acquire) != owner_live)
         return refuse(Access::region_ended, value, id);
-    if ((region_bound(value->type) && !ENGINE_MUT(11)) || (b != nullptr && test_bit(b->local, c) && !ENGINE_MUT(12)))
+    if ((region_bound(value->type) && !SNAKEHEAD_GC_MUT(11)) || (b != nullptr && test_bit(b->local, c) && !SNAKEHEAD_GC_MUT(12)))
         return refuse(Access::other_region, value, id);
     /* an unpromoted data object another region's promoted object still refers
      * to: promoted by its first user, and posted to its owner */
@@ -697,10 +697,10 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
     Owner &w = owner(id);
     if (w.phase.load(std::memory_order_acquire) != owner_live) {
         /* a reference into an ended region: overwritten, so that the region's pages can go */
-        if (slot != nullptr && !ENGINE_MUT(29)) {
+        if (slot != nullptr && !SNAKEHEAD_GC_MUT(29)) {
             detail::replace_slot(slot, const_cast<Object *>(c), tombstone(id));
             g_counters.tombstones.fetch_add(1, std::memory_order_relaxed);
-        } else if (!ENGINE_MUT(29)) {
+        } else if (!SNAKEHEAD_GC_MUT(29)) {
             w.untombstoned += 1;
         }
         return;
@@ -806,11 +806,11 @@ bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
     }
     if (!is_promoted)
         return true;
-    if (detail::shared_marking.load(std::memory_order_acquire) && !ENGINE_MUT(9))  /* W2, for a promoted object */
+    if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(9))  /* W2, for a promoted object */
         shade(o, nullptr);
     /* walked: all it refers to is shared, or in the inbound set. Not walked
      * yet: it still keeps unpromoted objects of this heap alive */
-    return !test_bit(b->scanned, c) && !ENGINE_MUT(10);
+    return !test_bit(b->scanned, c) && !SNAKEHEAD_GC_MUT(10);
 }
 
 /* The roots promotion adds to a region's marks: the promoted objects not walked
@@ -820,7 +820,7 @@ void mark_promotion_roots(Heap &h, Records &r, Tracer &t, bool at_end) noexcept
     if (h.state.id == 0)
         return;
     /* (the mutants: the unscanned objects are no roots at all; or only at a mark's start) */
-    const bool unscanned_too = !ENGINE_MUT(4) && !(at_end && ENGINE_MUT(21));
+    const bool unscanned_too = !SNAKEHEAD_GC_MUT(4) && !(at_end && SNAKEHEAD_GC_MUT(21));
     if (unscanned_too) {
         if (h.state.walk_partial != nullptr)
             t.mark(h.state.walk_partial);
@@ -843,7 +843,7 @@ void mark_promotion_roots(Heap &h, Records &r, Tracer &t, bool at_end) noexcept
 
 bool walk_pending(const Heap &h, const Records &r) noexcept
 {
-    if (ENGINE_MUT(40))  /* (a test's switch, not a part of the design: the walk held) */
+    if (SNAKEHEAD_GC_MUT(40))  /* (a test's switch, not a part of the design: the walk held) */
         return false;
     return h.state.walk_partial != nullptr || !r.walk.empty() ||
            (h.state.id != 0 && owner(h.state.id).queued.load(std::memory_order_acquire) != 0);
@@ -885,7 +885,7 @@ std::uint64_t walk_some(Heap &h, Records &r, std::uint64_t max_objects, std::uin
             r.walk.pop_back();
         }
         const Type *type = o->type;
-        if (!ENGINE_MUT(3)) {
+        if (!SNAKEHEAD_GC_MUT(3)) {
             if (type != nullptr && type->trace_range != nullptr) {
                 const std::size_t next = type->trace_range(o, t, from, max_marks - t.marks());
                 if (next != trace_done) {
@@ -1053,7 +1053,7 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
         pg->alloc[c.word()] |= c.bit();
         /* born marked while a cycle marks (W4); and one made in a page the sweep
          * under way has not passed is not that sweep's to free */
-        if ((detail::shared_marking.load(std::memory_order_acquire) && !ENGINE_MUT(20)) ||
+        if ((detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(20)) ||
             (s.phase.load(std::memory_order_relaxed) == SharedPhase::sweeping && pg->swept != s.sweep_number))
             bits_of(pg)->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
     } else {
@@ -1101,7 +1101,7 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
         }
         const Cell at = cell_of(p);
         at.page->alloc[at.word()] |= at.bit();
-        if (detail::shared_marking.load(std::memory_order_acquire) && !ENGINE_MUT(20))
+        if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(20))
             bits_of(at.page)->smark[at.word()].fetch_or(at.bit(), std::memory_order_acq_rel);
         std::memset(p, 0, bytes);
     }
@@ -1235,7 +1235,7 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
     for (PageHeader *pg : w.ended_pages) {
         Bits *b = bits_of(pg);
         bool live = false;
-        if (b != nullptr && !ENGINE_MUT(15)) {
+        if (b != nullptr && !SNAKEHEAD_GC_MUT(15)) {
             for (std::size_t i = 0; i < bitmap_words; ++i) {
                 const std::uint64_t keep = pg->alloc[i] & b->shared[i].load(std::memory_order_acquire) &
                                            ~b->dead[i].load(std::memory_order_acquire);
@@ -1317,7 +1317,7 @@ void release_ended(Shared &s) noexcept
     for (std::size_t i = 0; i < s.ended.size();) {
         const std::uint16_t id = s.ended[i];
         Owner &w = owner(id);
-        if (w.tombstoned && (ENGINE_MUT(27) || all_acknowledged(w.release_epoch, 0))) {
+        if (w.tombstoned && (SNAKEHEAD_GC_MUT(27) || all_acknowledged(w.release_epoch, 0))) {
             s.ended.erase(s.ended.begin() + static_cast<std::ptrdiff_t>(i));
             release_owner(s, id, w);
         } else {
@@ -1388,7 +1388,7 @@ void finish_shared_mark(Shared &s) noexcept
         if (live) {
             /* the inbound set: what the cycle reached, and what was added since its start */
             std::unordered_set<Object *> next(w.reached.begin(), w.reached.end());
-            if (!ENGINE_MUT(28))
+            if (!SNAKEHEAD_GC_MUT(28))
                 next.insert(w.added.begin(), w.added.end());
             w.inbound.swap(next);
             w.inbound_count.store(w.inbound.size(), std::memory_order_release);
@@ -1752,7 +1752,7 @@ bool close_owner(Heap &h, Records &r) noexcept
             for (std::size_t i = 0; i < bitmap_words && !keep; ++i)
                 keep = b->shared[i].load(std::memory_order_acquire) != 0;
         }
-        if (ENGINE_MUT(15))
+        if (SNAKEHEAD_GC_MUT(15))
             keep = false;
         if (!keep) {
             for (PageHeader *pg : w.bits_pages)
@@ -1787,12 +1787,12 @@ bool close_owner(Heap &h, Records &r) noexcept
         std::lock_guard<std::mutex> g(s.lock);
         s.ended.push_back(h.state.id);
     }
-    if (ENGINE_MUT(17)) {
+    if (SNAKEHEAD_GC_MUT(17)) {
         /* (the mutant: no cycle, no acknowledgement) */
         std::lock_guard<std::mutex> g(s.lock);
         s.ended.pop_back();
     }
-    if (ENGINE_MUT(17))
+    if (SNAKEHEAD_GC_MUT(17))
         release_owner(s, h.state.id, w);
     return true;
 }

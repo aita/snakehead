@@ -1,7 +1,7 @@
 /*
  * Ref<T>: a reference field of a heap object, through which the write barrier
  * goes (gc.hpp). Snakehead's `snakehead::member<T>` is this type. The engine
- * core's typed reference, core::Ref<T> (the engine's core/object.hpp), is
+ * core's typed reference, engine::core::Ref<T> (the engine's object.hpp), is
  * its own type so that it also runs on CPython's hooks, but under the collector
  * (ENGINE_CORE_GC) it compiles to what this one does: script and engine objects
  * refer to each other in one heap with one write barrier.
@@ -10,8 +10,8 @@
  * a mark is under way (adopt()). Every later store shades what it stores. The
  * holder's trace function traces it (trace()).
  */
-#ifndef ENGINE_GC_REF_HPP
-#define ENGINE_GC_REF_HPP
+#ifndef SNAKEHEAD_GC_REF_HPP
+#define SNAKEHEAD_GC_REF_HPP
 
 #include "gc.hpp"
 

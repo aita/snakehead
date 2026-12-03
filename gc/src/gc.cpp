@@ -6,8 +6,8 @@
  * memory for them stops the program, as the engine core's own containers do.
  * Running out of memory for the heap itself is a Status.
  */
-#include "gc.hpp"
-#include "shared.hpp"
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/shared.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -200,7 +200,6 @@ struct Records {
     Settings settings;
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
-    PacerStats pacer;
     bool test_mode = false;
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
@@ -856,7 +855,7 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
     for (std::size_t w = 0; w < bitmap_words; w++) {
         std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
         if (bits != nullptr) [[unlikely]] {
-            if (!ENGINE_MUT(5))
+            if (!SNAKEHEAD_GC_MUT(5))
                 dead &= ~bits->shared[w].load(std::memory_order_acquire);
             if (dead != 0)
                 bits->local[w].fetch_and(~dead, std::memory_order_acq_rel);
@@ -906,7 +905,7 @@ void start_sweep(Heap &h, Records &r) noexcept
      * was in the middle of a load check of an object this mark did not reach.) */
     r.mark_epoch =
         g_mutators.load(std::memory_order_seq_cst) != 0 ? g_epoch.fetch_add(1, std::memory_order_seq_cst) + 1 : 0;
-    r.sweep_gated = r.mark_epoch != 0 && !ENGINE_MUT(31);
+    r.sweep_gated = r.mark_epoch != 0 && !SNAKEHEAD_GC_MUT(31);
     h.state.sweeping = r.sweep_end > 0 || r.larges_left || !r.stale.empty();
     if (!h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
@@ -950,7 +949,7 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
             Bits *bits = bits_of(c.page);
             /* kept: marked, or promoted (the shared cycle's to free) */
             if ((c.page->mark[c.word()] & c.bit()) != 0 ||
-                (bits != nullptr && test_bit(bits->shared, c) && !ENGINE_MUT(5))) {
+                (bits != nullptr && test_bit(bits->shared, c) && !SNAKEHEAD_GC_MUT(5))) {
                 c.page->mark[c.word()] &= ~c.bit();
                 r.sweep_objects += 1;
                 r.sweep_bytes += l.size;
@@ -1355,7 +1354,7 @@ Heap::~Heap() noexcept
             /* the promoted objects not walked yet are walked now: what they
              * refer to is promoted before the rest of the region goes; and the
              * ones the last shared cycle found unreached go with the region */
-            if (!ENGINE_MUT(14))
+            if (!SNAKEHEAD_GC_MUT(14))
                 walk_all(*this, r);
             take_back_unreached(*this);
         }
@@ -1514,7 +1513,7 @@ Stats stats() noexcept
     return st;
 }
 
-/* -- time-boxed collection and the pacer ----------------------------------------- */
+/* -- time-boxed collection ------------------------------------------------------- */
 
 Settings settings() noexcept
 {
@@ -1537,17 +1536,9 @@ void set_settings(const Settings &s) noexcept
         mine.slice_frees = 1;
     if (mine.log_entries == 0)
         mine.log_entries = 1;
-    /* (written so that NaN fails each test and takes the safe end) */
-    if (!(mine.frame_share >= 0.0))
-        mine.frame_share = 0.0;
-    if (!(mine.frame_share <= 1.0))
-        mine.frame_share = 1.0;
+    /* (written so that NaN fails the test and takes the safe end) */
     if (!(mine.heap_limit >= 1.0))
         mine.heap_limit = 1.0;
-    if (mine.box_cap_ns < 0)
-        mine.box_cap_ns = 0;
-    if (mine.forced_minimum_ns < 0)
-        mine.forced_minimum_ns = 0;
     if (mine.overrun_margin_ns < 0)
         mine.overrun_margin_ns = 0;
 }
@@ -1669,8 +1660,6 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     rep.idle = !s.sweeping && !s.marking && !mark_due(h, r) && !walk_pending(h, r);
     /* (a deadline already past is a box of 0, not an overrun) */
     rep.overrun = rep.used_ns > saturating_add(rep.box_ns > 0 ? rep.box_ns : 0, r.settings.overrun_margin_ns);
-    if (rep.overrun)
-        r.pacer.overruns += 1;
     if (report != nullptr)
         *report = rep;
     return st;
@@ -1703,49 +1692,6 @@ double heap_pressure() noexcept
         return own > of_shared ? own : of_shared;
     }
     return own;
-}
-
-std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum minimum) noexcept
-{
-    Records &r = records(*detail::current);
-    const Settings &cfg = r.settings;
-    /* frame_share is in [0, 1] (set_settings()), so the product fits; the
-     * comparison keeps the conversion defined at its top. */
-    const double share_d = cfg.frame_share * static_cast<double>(frame_ns > 0 ? frame_ns : 0);
-    const std::int64_t share = share_d >= 9.2e18 ? int64_max : static_cast<std::int64_t>(share_d);
-    /* the room to the frame's deadline (slack is what is left after the share) */
-    std::int64_t room = saturating_add(share, slack_ns);
-    if (room < 0)
-        room = 0;
-    std::int64_t box = room < cfg.box_cap_ns ? room : cfg.box_cap_ns;
-    r.pacer.boxes += 1;
-    if (box < cfg.forced_minimum_ns && over_heap_limit()) {
-        if (minimum == Minimum::deferred) {
-            r.pacer.deferred_minimums += 1;
-        } else {
-            box = cfg.forced_minimum_ns;
-            r.pacer.forced_minimums += 1;
-        }
-    }
-    if (box > room)
-        r.pacer.late_frames += 1;
-    return box;
-}
-
-Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report, Minimum minimum) noexcept
-{
-    if (detail::current->state.unrooted_frames != 0) {
-        if (report != nullptr)
-            *report = BoxReport{};
-        return Status::not_idle;
-    }
-    const std::int64_t box = plan_box(frame_ns, slack_ns, minimum);
-    return collect_until(saturating_add(now_ns(), box), report);
-}
-
-PacerStats pacer_stats() noexcept
-{
-    return records(*detail::current).pacer;
 }
 
 LogStats log_stats() noexcept

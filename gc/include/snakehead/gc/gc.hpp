@@ -28,8 +28,10 @@
  *   behind the extension pointer, which the collector never reads.
  * - **Roots.** What holds objects from outside the heap: a Root (one holder,
  *   linked in while it lives) or a root tracer (a function that traces many).
- * - **Time boxes (S2).** At the frame boundary, collect_until() and its
- *   pacer collect_frame() run the same work in a time box instead (below).
+ * - **Time boxes (S2).** At an idle point the host may run the same work
+ *   in a time box instead, collect_until(deadline) (below). How long a box is,
+ *   what a frame is and how much of it the collector gets, is the host's (the
+ *   engine's pacer: engine::region::Pacer).
  * - **Heaps (S1).** All of the above belongs to a Heap. Each thread works
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
@@ -56,8 +58,8 @@
  * turns it into its own error: Snakehead's runtime faults). A heap is used by one
  * thread at a time, and its collector runs on that thread.
  */
-#ifndef ENGINE_GC_GC_HPP
-#define ENGINE_GC_GC_HPP
+#ifndef SNAKEHEAD_GC_GC_HPP
+#define SNAKEHEAD_GC_GC_HPP
 
 #include <atomic>
 #include <cstddef>
@@ -284,7 +286,7 @@ struct State {
     Object **log_limit = nullptr;
 };
 
-/* The rest of a heap: its pages, roots, grey stack, pacer and sweep (gc.cpp). */
+/* The rest of a heap: its pages, roots, grey stack and sweep (gc.cpp). */
 struct Records;
 
 }  // namespace detail
@@ -672,10 +674,10 @@ Stats stats() noexcept;
 /* Bytes allocated so far (what paces the collector). */
 inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.allocated_bytes; }
 
-/* -- time-boxed collection and the pacer (S2) ---------------------------
+/* -- time-boxed collection (S2) -----------------------------------------
  *
- * At the frame boundary the collector works in a time box instead of by
- * allocation: collect_until() cuts the mark's tracing and the sweep into slices,
+ * At an idle point the host chooses (a game's frame boundary) the collector may
+ * work in a time box instead of by allocation: collect_until() cuts the mark's tracing and the sweep into slices,
  * reads the clock between slices and stops at the deadline. A slice of the mark
  * ends once it traced settings().slice_objects objects or made slice_marks
  * Tracer::mark() calls, whichever comes first. An object whose type traces in
@@ -713,18 +715,11 @@ inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.
  * limit. While no mark starts the spares stay held (under the cap): a heap that
  * allocates nothing more keeps them until it is destroyed.
  *
- * The pacer (plan_box(), collect_frame()) chooses the box. A frame reserves
- * frame_share of itself for the collector; slack_ns is what is left to the
- * frame's deadline after that share (negative: the frame is already late by as
- * much). The room to the deadline is share + slack (at least 0); the box is the
- * room up to box_cap_ns. While the heap is over heap_limit times what is live,
- * the box is raised to forced_minimum_ns, past the deadline if need be: a
- * planned late frame. Each is counted (pacer_stats()), and so is a box that took
- * longer than planned (an overrun). A caller that plans many heaps' boxes at
- * once (the region pool's boundary) may defer a heap's forced minimum to a later
- * frame (Minimum::deferred; counted too), and reads how close each heap is to
- * its limit (heap_pressure()) to share its time. The collector keeps no hold of
- * its own yet: a game that wants no collection in a frame does not call it.
+ * The host chooses the deadline. It reads how close the heap is to its limit
+ * (over_heap_limit(), heap_pressure()) to give a heap past it a longer box; a
+ * box that ran past its deadline by over overrun_margin_ns is reported
+ * (BoxReport::overrun). The collector keeps no hold of its own: a host that
+ * wants no collection at a point does not call it.
  *
  * Everything here is of the current heap; collect_step() (paced by allocation)
  * keeps working beside it. */
@@ -737,9 +732,6 @@ struct Settings {
     std::uint32_t slice_objects = 256;   /* objects traced in a slice (at least 1) */
     std::uint32_t slice_marks = 1024;    /* references marked in a slice (at least 1) */
     std::uint32_t slice_pages = 4;       /* pages swept in a slice (at least 1; a page holds up to 4092 cells) */
-    double frame_share = 0.05;           /* of the frame, reserved for the box (0 to 1) */
-    std::int64_t box_cap_ns = 4'000'000; /* the most the pacer gives a box, the forced minimum aside (at least 0) */
-    std::int64_t forced_minimum_ns = 1'000'000; /* the least box while the heap is over the limit (at least 0) */
     double heap_limit = 3.0;             /* over the limit past this times what is live (at least 1) */
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
@@ -801,34 +793,6 @@ bool over_heap_limit() noexcept;
 /* The same measure as a ratio: what the heap holds over heap_limit times what is
  * live (over the limit: above 1). */
 double heap_pressure() noexcept;
-
-/* The pacer's counters, per heap. */
-struct PacerStats {
-    std::uint64_t boxes = 0;            /* boxes planned */
-    std::uint64_t forced_minimums = 0;  /* boxes raised to the forced minimum */
-    std::uint64_t late_frames = 0;      /* planned lateness: boxes planned past the frame's deadline */
-    std::uint64_t overruns = 0;         /* collect_until() calls past their box by over the margin */
-    std::uint64_t deferred_minimums = 0; /* boxes over the limit and under the minimum, its raise deferred by the caller */
-};
-
-/* Whether a box may be raised to the forced minimum (the heap over its limit). */
-enum class Minimum : std::uint8_t {
-    allowed,   /* raised while the heap is over the limit (the pacer alone) */
-    deferred,  /* not raised this time: the caller gives it in a later frame */
-};
-
-/* The box for a frame of frame_ns with slack_ns left to its deadline after the
- * reserved share (negative: late already): min(max(frame_share * frame_ns +
- * slack_ns, 0), box_cap_ns), raised to forced_minimum_ns while the heap is over
- * the limit unless the raise is deferred (counted then). Counts it, as a late
- * frame when it is past the deadline. */
-std::int64_t plan_box(std::int64_t frame_ns, std::int64_t slack_ns, Minimum minimum = Minimum::allowed) noexcept;
-
-/* plan_box(), then collect_until() now plus that box. */
-[[nodiscard]] Status collect_frame(std::int64_t frame_ns, std::int64_t slack_ns, BoxReport *report = nullptr,
-                                   Minimum minimum = Minimum::allowed) noexcept;
-
-PacerStats pacer_stats() noexcept;
 
 /* The barrier's log, per heap (the write barrier, above). */
 struct LogStats {

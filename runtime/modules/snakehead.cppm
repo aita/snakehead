@@ -28,13 +28,13 @@ module;
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
 #endif
-// the engine's collector (gc): plain headers, not attached to the module; Snakehead's
+// the collector (snakehead::gc, snakehead/gc): plain headers, not attached to the module; Snakehead's
 // headers name it as snakehead::gc. Its debug checks are on with Snakehead's.
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
-#include "gc/gc.hpp"
-#include "gc/ref.hpp"
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/ref.hpp"
 
 export module snakehead;
 

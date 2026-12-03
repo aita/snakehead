@@ -117,19 +117,26 @@ let rec newest_mtime dir =
       let p = Filename.concat dir name in
       if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
-(* The collector the runtime is built on: the engine's (gc, plain C++ on the standard
-   library), found beside Snakehead in the checkout. Its root (the directory holding gc)
-   is an include directory of every build: the runtime includes "gc/gc.hpp". *)
-let gc_root runtime =
+(* The collector the runtime is built on: snakehead::gc (snakehead/gc, plain C++ on the standard
+   library), beside the runtime. Its headers' root (gc/include, holding snakehead/gc/gc.hpp) is an
+   include directory of every build: the runtime includes "snakehead/gc/gc.hpp"; its source is
+   gc/src/gc.cpp. *)
+let gc_dir runtime =
   let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
-  let root = Filename.dirname runtime in
-  if Sys.file_exists (Filename.concat root (Filename.concat "gc" "gc.hpp")) then root
-  else failwith ("the collector (gc) was not found beside the runtime " ^ runtime)
+  let dir = Filename.concat (Filename.dirname runtime) "gc" in
+  if Sys.file_exists (Filename.concat dir (Filename.concat "include" (Filename.concat "snakehead" (Filename.concat "gc" "gc.hpp"))))
+  then dir
+  else failwith ("the collector (snakehead/gc) was not found beside the runtime " ^ runtime)
 
-let gc_dir runtime = Filename.concat (gc_root runtime) "gc"
+let gc_root runtime = Filename.concat (gc_dir runtime) "include"
+
+let gc_source runtime = Filename.concat (gc_dir runtime) (Filename.concat "src" "gc.cpp")
 
 (* The newest file of the runtime and of the collector: a runtime object older than it is rebuilt. *)
-let runtime_mtime runtime = max (newest_mtime runtime) (newest_mtime (gc_dir runtime))
+let runtime_mtime runtime =
+  (* (the collector's headers and sources: not its tests, benchmarks or models) *)
+  List.fold_left max (newest_mtime runtime)
+    [ newest_mtime (gc_root runtime); newest_mtime (Filename.concat (gc_dir runtime) "src") ]
 
 (* A unit's compile as jobs: one, or with clang a module interface's two (Toolchain.two_phase),
    the BMI's under [bmi_name] (what importers wait for) and the object's after it. *)
@@ -152,7 +159,7 @@ let first_line s = match String.index_opt s '\n' with Some k -> String.sub s 0 k
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
-   once, in them; and the collector's source (gc/gc.cpp), an ordinary translation unit
+   once, in them; and the collector's source (snakehead/gc/src/gc.cpp), an ordinary translation unit
    in both forms (the module's global module fragment includes its headers). Returns each
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
@@ -166,7 +173,7 @@ let runtime_jobs ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
       List.map (fun n -> (Filename.concat "src" n, false, [], "snakehead_rt_"))
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
   let units = List.map (fun (src, interface, waits, prefix) -> (Filename.concat runtime src, interface, waits, prefix)) units
-              @ [ (Filename.concat (gc_dir runtime) "gc.cpp", false, [], "snakehead_") ] in
+              @ [ (gc_source runtime, false, [], "snakehead_") ] in
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
      SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
@@ -190,14 +197,16 @@ let runtime_jobs ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
   (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units)
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
-   importing `snakehead` read the runtime module built for that clang). *)
-let stubgen (t : Toolchain.t) ?runtime ~build_dir ~check (specs : Semantic.Project.stubspec list) =
+   importing `snakehead` read the runtime module built for that clang), with the project's
+   include directories ([include_dirs]: the headers its C++ is compiled with). *)
+let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (specs : Semantic.Project.stubspec list) =
   let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
   Toolchain.with_lock dir (fun () -> let _, _, jobs = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs);
-  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ] in
+  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ]
+              @ List.map (fun d -> "-I" ^ d) include_dirs in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
   let one ~check file text stale =

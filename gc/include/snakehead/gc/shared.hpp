@@ -1,7 +1,7 @@
 /*
  * The shared heap, the store entry and run-time promotion (HG5, HG6,
  * HG11; the decision N1 (b), N2, N3, N5, A5 (a'); XD-R1' as settled
- * under N1 (b); the corrections of the promotion model, tests/core/models/
+ * under N1 (b); the corrections of the promotion model, models/
  * promotion). The collector's part of "any object may be shared; local is the
  * explicit case". Where Snakehead places an allocation (the shared heap from birth,
  * or a region's heap) is its analysis's business (HG1); these are the entries
@@ -88,8 +88,8 @@
  * with another region's promotion of the container as store() is: a container
  * that may be promoted under its owner's moves is HG4's (its lock).
  */
-#ifndef ENGINE_GC_SHARED_HPP
-#define ENGINE_GC_SHARED_HPP
+#ifndef SNAKEHEAD_GC_SHARED_HPP
+#define SNAKEHEAD_GC_SHARED_HPP
 
 #include "gc.hpp"
 
@@ -154,7 +154,7 @@ void shade_carried(const Object *o) noexcept;
 namespace detail {
 
 #if defined(SNAKEHEAD_GC_MUTANTS)
-/* The tests' switches (tests/core/cpp/test_gc_promotion.cpp): a part of the
+/* The tests' switches (tests/test_gc_promotion.cpp): a part of the
  * design left out, by its number in the promotion model (0: none; two at once
  * at most), and a function called once inside the next store into a shared
  * holder, between its read of the old value and its write. */

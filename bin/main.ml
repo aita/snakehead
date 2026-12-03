@@ -225,19 +225,20 @@ let () =
     let o = parse_opts rest' in
     let check = List.mem "--check" rest in
     try
-      let specs =
-        if files <> [] then List.map Semantic.Project.read_snkstub files
+      (* (from a project: its include directories too, where the headers its C++ includes are) *)
+      let specs, include_dirs =
+        if files <> [] then (List.map Semantic.Project.read_snkstub files, [])
         else
           let proj = match o.project with
             | Some p -> Semantic.Project.read p
             | None -> (match Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py") with
                 | Some p -> Semantic.Project.read p
                 | None -> failwith "no .snkstub files given and no snakehead.build found") in
-          proj.stubs
+          (proj.stubs, proj.include_dirs)
       in
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain o ~build_dir in
-      exit (if Driver.Build.stubgen t ?runtime:o.runtime ~build_dir ~check specs > 0 then 1 else 0)
+      exit (if Driver.Build.stubgen t ?runtime:o.runtime ~include_dirs ~build_dir ~check specs > 0 then 1 else 0)
     with
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

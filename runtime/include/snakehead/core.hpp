@@ -1,7 +1,7 @@
 // Snakehead runtime, core: faults, snakehead::Int, objects, user exceptions, and the
 // guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
 //
-// The heap and the collector are the engine's (gc/gc.hpp): this runtime adds what
+// The heap and the collector are snakehead::gc's (snakehead/gc/gc.hpp): this runtime adds what
 // Snakehead needs on top of them (make<T>, Handle<T>, the descriptor's names and ancestors,
 // faults for what the collector reports as a status).
 #pragma once
@@ -26,8 +26,8 @@
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
-#include "gc/gc.hpp"
-#include "gc/ref.hpp"
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/ref.hpp"
 #endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
@@ -1869,7 +1869,7 @@ SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
 }
 
 // A pointer field of a heap object; its assignment is where the collector's write barrier
-// goes: the collector's Ref<T> (gc/ref.hpp), which the engine core's references are to
+// goes: the collector's Ref<T> (snakehead/gc/ref.hpp), which the engine core's references are to
 // become too (one heap). Generated classes use it, and so may a host class (specification 5.2
 // B3): snakehead stubgen generates the host class's trace function from its member<T> and
 // member_vec<T> fields. Built from a pointer, it needs no barrier: its object is new (born grey
