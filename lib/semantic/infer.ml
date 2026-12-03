@@ -65,6 +65,11 @@ let record_file : string option ref = ref None
    snakehead.hints beside the project file, else beside the program. Set by the loader. *)
 let record_used : string option ref = ref None
 
+(* Where the record is written: [record_used], except that a program whose only record is
+   snakehead.hints writes snakehead.hints, and leaves the other
+   files as they were. *)
+let record_written : string option ref = ref None
+
 let record_name = "snakehead.hints"
 
 (* snakehead.hints, the record, when
@@ -75,6 +80,10 @@ let default_record ~(pfile : string option) ~(root_dir : string) =
   match List.find_opt Sys.file_exists files with
   | Some f -> f
   | None -> Filename.concat dir record_name
+
+(* The record written when [read] is the one read: the new name beside it. *)
+let written_record (read : string) =
+  if Filename.basename read = "snakehead.hints" then Filename.concat (Filename.dirname read) record_name else read
 
 let absolute p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p
 

@@ -769,6 +769,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     | Some f -> f
     | None -> Infer.default_record ~pfile:project.pfile ~root_dir:(let _, d, _, _, _, _ = root_of source in d) in
   Infer.record_used := Some record_path;
+  Infer.record_written := Some (match !Infer.record_file with Some f -> f | None -> Infer.written_record record_path);
   let record = Infer.Record.read record_path in
   let inferred, units = Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units in
   Infer.last := Some inferred;

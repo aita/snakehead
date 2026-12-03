@@ -174,11 +174,11 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
   (restore t text, restore t (String.concat "\n" out))
 
 (* The record's entries for the modules of [r] made anew, the others kept. *)
-let update_record path (r : I.result) =
-  let old = I.Record.read path in
+let update_record ~read ~write (r : I.result) =
+  let old = I.Record.read read in
   let kept = List.filter (fun (k, _) -> not (List.exists (fun u -> I.Record.of_unit u k) r.units)) old in
   let entries = kept @ I.record_of r in
-  if entries <> [] || Sys.file_exists path then I.Record.write path entries
+  if entries <> [] || Sys.file_exists read then I.Record.write write entries
 
 (* snakehead annotate: each program's modules written with their hints (or, with --check, listed;
    with --diff, the change printed). The number of files that change, or would. *)
@@ -202,5 +202,8 @@ let run ?project ~check ~diff (files : string list) =
                 close_out oc
               end
             end) r.units;
-        if not check && not diff then Option.iter (fun p -> update_record p r) !I.record_used) files;
+        if not check && not diff then
+          (match !I.record_used, !I.record_written with
+           | Some read, Some write -> update_record ~read ~write r
+           | _ -> ())) files;
   !changed
