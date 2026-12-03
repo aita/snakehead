@@ -714,7 +714,7 @@ implemented and tested.
   to the script: a build without it keeps no path of the build machine in the executable. The
   engine runs the entry (with `snakehead::run_main`), then its frame loop at script depth 0, where the
   collector may run (engine.cppm; tests/hosts/attrs is a small runner, and
-  project_options_test.py checks the generated main and that runner= with main=, and
+  the engine's project_options/project_options_test.py checks the generated main and that runner= with main=, and
   source_path= without runner=, are rejected).
 
   They apply to the program's own translation units (its modules, the host's sources and the
@@ -729,7 +729,7 @@ implemented and tested.
   name for the linker and is passed as written (with clang on Windows, write a system library as
   `-luser32`: clang's driver takes `user32.lib` for a file). A library file is for one toolchain, and Snakehead
   does not build it: a project that builds with several is generated for each, as
-  `tests/project_options_test.py` does.
+  the engine's `project_options/project_options_test.py` does.
 
   Linking the engine's C++ core is the use this was made for: configure CMake with
   `-DENGINE_CORE_ONLY=ON` (no SDL3), build the target `engine_core` (`libengine_core.a`, or
@@ -737,7 +737,8 @@ implemented and tested.
   the static runtime Snakehead's toolchains link), and write `include_dirs=` the checkout's root,
   `defines=["ENGINE_CORE_GC"]` and `libraries=` that file. `engine_gc` is not listed: the collector is
   in Snakehead's runtime. The host's own code must define `engine::core::fault()` and `engine::core::idle()`
-  (object.hpp), which the library leaves undefined; `tests/hosts/core` is a small one. The
+  (object.hpp), which the library leaves undefined; the engine's
+  `project_options/core_run.cpp` is a small one. The
   library is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.

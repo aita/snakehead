@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, str]:
     env = dict(os.environ)
     env["MYPYPATH"] = os.pathsep.join(str(p) for p in [ROOT / "python", *extra_path])
-    r = subprocess.run([sys.executable, "-m", "mypy", "--strict", "--no-incremental",
+    r = subprocess.run([sys.executable, "-m", "mypy", "--config-file", str(ROOT / "mypy.ini"), "--strict", "--no-incremental",
                         *[str(f.relative_to(cwd)) for f in files]],
                        cwd=cwd, env=env, capture_output=True, text=True)
     return r.returncode == 0, r.stdout.strip()
