@@ -75,6 +75,11 @@
 #define SNAKEHEAD_GC_INLINE __attribute__((always_inline)) inline
 #endif
 
+namespace snakehead {
+/* snakehead/class (a Type's class; never read here) */
+struct Class;
+}  // namespace snakehead
+
 namespace snakehead::gc {
 
 /* What a call of the collector reports. */
@@ -137,6 +142,12 @@ struct Type {
      * region's (shared.hpp: the inbound set), and another region's load of it
      * is refused. A type that rescans is region-bound too. */
     bool region_bound = false;
+    /* The class of its objects (snakehead::Class, snakehead/class: identity
+     * and ancestry), when one class is the type's; null: none, or the class is
+     * per object (an engine node keeps its own). The collector never reads it
+     * and knows the class only by the declaration above, so this library still
+     * depends on nothing but the standard library. */
+    const ::snakehead::Class *cls = nullptr;
 };
 
 /* The heap's layout. */

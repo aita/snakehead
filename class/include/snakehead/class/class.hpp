@@ -1,0 +1,136 @@
+/*
+ * snakehead::Class: the identity and the ancestry of a class, and nothing else
+ * (docs/design/snakehead-layout.md in the engine's repository, section 4a, L3).
+ *
+ * Python and an engine want different things of a class, and share only who it
+ * is and what it derives from: a script class derived from an engine class must
+ * get the same answer from `isinstance(x, Node2D)` as from the engine's "is this
+ * a Node2D". So that much is one type, here, which both build on:
+ *
+ * - Snakehead's runtime: a `snakehead::Descriptor` (names, the MRO, reflection,
+ *   protocol tables) refers to its Class;
+ * - an engine: its own class type derives from Class and adds what it knows
+ *   (the engine's `engine::core::Class`: sizes, hook bits, the factory, ...).
+ *
+ * The ancestry is HotSpot's scheme: a display of the primary chain (the base
+ * of layout, all there is under single inheritance), so that a subtype test is
+ * one load and one compare, and a secondary list of the other ancestors, which
+ * multiple inheritance would fill. What a language allows is its own decision;
+ * Class only keeps the door open. The MRO and super() are Python's, so they are
+ * not here.
+ *
+ * Header only, on the C++20 standard library alone: no exceptions, no RTTI.
+ * A Class holds no heap object, and the collector (snakehead::gc) never reads
+ * one: its gc::Type names a Class by a forward declaration only.
+ */
+#ifndef SNAKEHEAD_CLASS_CLASS_HPP
+#define SNAKEHEAD_CLASS_CLASS_HPP
+
+#include <cstddef>
+#include <cstdint>
+
+namespace snakehead {
+
+/* Class::flags. */
+struct ClassFlags {
+    /* no class may derive from it */
+    static constexpr std::uint32_t FINAL = 1u << 0;
+};
+
+/* A class: constant for the classes a compiler emits and for an engine's
+ * built-in ones; made at run time by whoever registers classes then (an
+ * engine's registry), which owns its display and keeps it while instances
+ * point to the class.
+ *
+ * An aggregate (fields in this order), so that a constant class is a constant
+ * initializer and needs no code at start-up. */
+struct Class {
+    const char *name = nullptr;     /* as the class's owner names it ("Node2D", "__main__.Shape") */
+    std::uint64_t id = 0;           /* class_id(module, name); 0: none */
+    const Class *base = nullptr;    /* the primary (layout) base; null: a root */
+    std::uint32_t depth = 0;        /* the length of its primary chain above it (0: a root) */
+    /* depth + 1 entries, root first: display[i] is its primary ancestor of
+     * depth i, and display[depth] is itself */
+    const Class *const *display = nullptr;
+    /* the ancestors not on the primary chain, transitively; usually none */
+    const Class *const *secondary = nullptr;
+    std::uint32_t secondary_count = 0;
+    std::uint32_t flags = 0;        /* ClassFlags */
+};
+
+/* Whether c is b or derives from it. */
+inline bool is_a(const Class &c, const Class &b) noexcept
+{
+    /* single inheritance: one load, one compare */
+    if (b.depth <= c.depth && c.display[b.depth] == &b)
+        return true;
+    /* only with multiple inheritance */
+    for (std::uint32_t i = 0; i < c.secondary_count; ++i)
+        if (c.secondary[i] == &b)
+            return true;
+    return false;
+}
+
+/* A class id: FNV-1a (64 bits) of the fully qualified name `module.name`
+ * ("__main__.Shape", "engine.Node2D"). Stable across builds and processes
+ * when the names are (a maker whose class names carry something per process
+ * passes their stable part here); the same function as Snakehead's type ids
+ * (its runtime's type_id). */
+constexpr std::uint64_t class_id_step(std::uint64_t h, const char *s) noexcept
+{
+    for (; *s != '\0'; ++s)
+        h = (h ^ static_cast<unsigned char>(*s)) * 0x100000001b3ull;
+    return h;
+}
+constexpr std::uint64_t class_id(const char *module, const char *name) noexcept
+{
+    return class_id_step((class_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) *
+                             0x100000001b3ull,
+                         name);
+}
+
+/* The number of entries of the display of a class whose primary base is base
+ * (null: a root). */
+constexpr std::size_t display_length(const Class *base) noexcept
+{
+    return base ? std::size_t(base->depth) + 2 : 1;
+}
+
+/* Write the display of self, whose primary base is base (null: a root), into
+ * out (display_length(base) entries): base's display, then self. For a class
+ * made at run time; a constant class writes its display as a constant array. */
+inline void fill_display(const Class *base, const Class *self, const Class **out) noexcept
+{
+    std::size_t n = 0;
+    if (base)
+        for (; n <= base->depth; ++n)
+            out[n] = base->display[n];
+    out[n] = self;
+}
+
+/* Whether c's ancestry is consistent: its display ends with itself and is its
+ * base's display followed by itself, no ancestor of it is FINAL, and its
+ * secondary list is there when it says so. (For tests and for classes made at
+ * run time; the subtype test trusts it.) */
+inline bool well_formed(const Class &c) noexcept
+{
+    if (!c.display || c.display[c.depth] != &c)
+        return false;
+    if (!c.base)
+        return c.depth == 0 && (c.secondary_count == 0 || c.secondary != nullptr);
+    if (c.base->depth + 1 != c.depth || (c.base->flags & ClassFlags::FINAL) != 0)
+        return false;
+    for (std::uint32_t i = 0; i < c.depth; ++i)
+        if (c.display[i] != c.base->display[i])
+            return false;
+    if (c.secondary_count != 0 && c.secondary == nullptr)
+        return false;
+    for (std::uint32_t i = 0; i < c.secondary_count; ++i)
+        if (!c.secondary[i] || (c.secondary[i]->flags & ClassFlags::FINAL) != 0)
+            return false;
+    return true;
+}
+
+}  // namespace snakehead
+
+#endif

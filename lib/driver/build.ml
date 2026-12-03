@@ -132,11 +132,25 @@ let gc_root runtime = Filename.concat (gc_dir runtime) "include"
 
 let gc_source runtime = Filename.concat (gc_dir runtime) (Filename.concat "src" "gc.cpp")
 
-(* The newest file of the runtime and of the collector: a runtime object older than it is rebuilt. *)
+(* snakehead::Class (snakehead/class, a header on the standard library: the identity and ancestry
+   of classes), beside the runtime. Its headers' root (class/include, holding
+   snakehead/class/class.hpp) is an include directory of every build too: host C++ includes it
+   (the engine's core classes derive from it), and the runtime will. *)
+let class_root runtime =
+  let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
+  let dir = Filename.concat (Filename.concat (Filename.dirname runtime) "class") "include" in
+  if Sys.file_exists (Filename.concat dir (Filename.concat "snakehead" (Filename.concat "class" "class.hpp")))
+  then dir
+  else failwith ("snakehead::Class (snakehead/class) was not found beside the runtime " ^ runtime)
+
+(* The newest file of the runtime, of the collector and of Class: a runtime object older than it is
+   rebuilt. *)
 let runtime_mtime runtime =
-  (* (the collector's headers and sources: not its tests, benchmarks or models) *)
+  (* (the collector's headers and sources, and Class's header: not their tests, benchmarks or
+     models) *)
   List.fold_left max (newest_mtime runtime)
-    [ newest_mtime (gc_root runtime); newest_mtime (Filename.concat (gc_dir runtime) "src") ]
+    [ newest_mtime (gc_root runtime); newest_mtime (Filename.concat (gc_dir runtime) "src");
+      newest_mtime (class_root runtime) ]
 
 (* A unit's compile as jobs: one, or with clang a module interface's two (Toolchain.two_phase),
    the BMI's under [bmi_name] (what importers wait for) and the object's after it. *)
@@ -191,7 +205,7 @@ let runtime_jobs ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
         (* the key goes first: a build stopped before the object is written leaves none *)
         if Sys.file_exists kf then Sys.remove kf;
         let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
-        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes:[ gc_root runtime ] ~bmi:dir ~interface ~modules src obj in
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes:[ gc_root runtime; class_root runtime ] ~bmi:dir ~interface ~modules src obj in
         (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
            ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
   (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units)
@@ -205,7 +219,7 @@ let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (s
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
   Toolchain.with_lock dir (fun () -> let _, _, jobs = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs);
-  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ]
+  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime; "-I" ^ class_root runtime ]
               @ List.map (fun d -> "-I" ^ d) include_dirs in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
@@ -362,8 +376,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let extra_includes = host_includes @ List.filter (fun d -> not (List.mem d host_includes)) project.include_dirs in
     (* the header form: the generated headers too (keyed by the summaries, not as host C++) *)
     let extra_includes = if modules then extra_includes else dir :: extra_includes in
-    (* the collector's headers, which the runtime's include *)
-    let extra_includes = extra_includes @ [ gc_root runtime ] in
+    (* the collector's headers, which the runtime's include, and Class's *)
+    let extra_includes = extra_includes @ [ gc_root runtime; class_root runtime ] in
     let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in
