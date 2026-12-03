@@ -944,6 +944,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
          in
          C.Call (target, List.tl cargs))
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
+    (* a host class's constructor takes its arguments as a host function does (a str as
+       std::string_view) *)
+    | Ctor (c, site) when c.chost <> None -> ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) -> ctor_call fx c site cargs
     | Builtin b -> builtin_call e b args cargs kargs
   in
