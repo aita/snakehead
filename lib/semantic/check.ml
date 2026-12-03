@@ -36,7 +36,7 @@ let comp_form (e : A.expr) =
   | A.DictComp (k, v, gens) -> Some (`Dict, [ k; v ], gens)
   | _ -> None
 
-(* Whether mypy types [e] as Any where snakehead does not: getattr(x, "a") without a default (snakehead
+(* Whether mypy types [e] as Any where Snakehead does not: getattr(x, "a") without a default (Snakehead
    knows the attribute's type, mypy's getattr gives Any), and what operates on one, which mypy
    types Any in turn (arithmetic, an attribute, an index, a method call). *)
 let rec mypy_reads_as_any (e : A.expr) =
@@ -4296,7 +4296,7 @@ and check_return fs loc (v : A.expr option) =
       error v.loc "return with a value in a generator annotated Iterator[T]: annotate it Generator[Y, S, R]"
     | Some v ->
       let x = check_expr fs ~expected:target v in
-      (* snakehead types getattr(x, "a") by the attribute; mypy types it Any, and --strict's
+      (* Snakehead types getattr(x, "a") by the attribute; mypy types it Any, and --strict's
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
@@ -5649,7 +5649,7 @@ let module_env mod_name bindings =
   List.iter (fun (n, g) -> Hashtbl.replace globals n g) bindings;
   { globals }
 
-(* `import m`: a module of snakehead's own (math, random, sys, time). *)
+(* `import m`: a module of Snakehead's own (math, random, sys, time). *)
 let import_module menv ~stub_for (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let r = match a.aname with
@@ -5660,34 +5660,50 @@ let import_module menv ~stub_for (names : A.alias list) =
           else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
+(* The tasks' exceptions are the engine's (`from engine import TaskFailed`), where the host
+   stub of the engine, if any, does not declare them.
+   *)
+let engine_exception modname name =
+  match (modname, name) with
+  | ("engine" | "snakehead"), "TaskFailed" -> Some (GClass task_failed)
+  | ("engine" | "snakehead"), "TaskCancelled" -> Some (GClass task_cancelled)
+  | _ -> None
+
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
 let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
   let sglobals, origin = Stubs.load ~signature:(fun ~loc -> signature ~const:const_expr ~loc) spec in
   List.iter (fun (a : A.alias) ->
       match Hashtbl.find_opt sglobals a.aname with
       | Some g -> Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) g
+      | None when engine_exception modname a.aname <> None ->
+        Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (Option.get (engine_exception modname a.aname))
       | None -> (
         match Hashtbl.find_opt Stubs.unusable (modname ^ "." ^ a.aname) with
         | Some why -> error a.alias_loc "%s.%s cannot be used yet: %s" modname a.aname why
         | None -> error a.alias_loc "the host API %s has no %s" modname a.aname)) names;
   origin
 
-(* `from m import x` of the typing names, dataclasses, enum, collections.abc, types and snakehead. *)
+(* `from m import x` of the typing names, dataclasses, enum, collections.abc, types, Snakehead
+   (`snakehead`) and the tasks' exceptions of the engine. *)
 let import_names menv modname (names : A.alias list) =
+  let lang = Syntax.Compat.is_language_module modname in
   List.iter (fun (a : A.alias) ->
-      let ok = match (modname, a.aname) with
+      if modname = "snakehead" && engine_exception "engine" a.aname <> None then
+        error a.alias_loc "%s is the engine's: write `from engine import %s`" a.aname a.aname;
+      let ok = engine_exception modname a.aname <> None || match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
-        | "types", "TracebackType" | "snakehead", ("realtime" | "TaskFailed" | "TaskCancelled" | "reflect")
+        | "types", "TracebackType" -> true
+        | _, ("realtime" | "reflect") when lang -> true
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
           error a.alias_loc "typing.%s is not supported%s" n
             (if n = "runtime_checkable" then ": isinstance() with a Protocol would need the members at run time (Protocols are checked when compiling)" else "")
         | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
-        | "snakehead", "Ordered" -> true
+        | _, "Ordered" when lang -> true
         | ("collections.abc" | "typing"), "Iterable" when Stdmods.in_std_module () -> true
-        | "snakehead", n -> fixed_of_name n <> None || wrap_of_name n <> None
+        | _, n when lang -> fixed_of_name n <> None || wrap_of_name n <> None
         | _ -> false in
       if modname = "enum" && not ok then
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
@@ -5697,10 +5713,9 @@ let import_names menv modname (names : A.alias list) =
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;
       Hashtbl.replace menv.globals a.aname
-        (match (modname, a.aname) with
-         | "snakehead", "TaskFailed" -> GClass task_failed
-         | "snakehead", "TaskCancelled" -> GClass task_cancelled
-         | _ -> GTyping a.aname)) names
+        (match engine_exception modname a.aname with
+         | Some g -> g
+         | None -> GTyping a.aname)) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it
@@ -5823,7 +5838,7 @@ let check_type_ids () =
   List.iter (note "builtins")
     [ "int"; "float"; "bool"; "str"; "NoneType"; "list"; "dict"; "set"; "tuple"; "BaseException"; "Exception";
       "GeneratorExit"; "StopIteration" ];
-  List.iter (note "snakehead") [ "TaskFailed"; "TaskCancelled" ];
+  List.iter (note "engine") [ "TaskFailed"; "TaskCancelled" ];
   List.iter (fun (c : cls) -> note (py_module_of c) c.cname) !all_classes
 
 (* The function the main guard calls: `def main() -> None`. *)

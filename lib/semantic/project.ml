@@ -1,6 +1,6 @@
 (* The project file `snakehead.build` and the stub generator's `.snkstub` files.
    Both are Python syntax restricted to literals and a few known calls; they are
-   read by snakehead's own parser, never executed. Paths are relative to the file
+   read by Snakehead's own parser, never executed. Paths are relative to the file
    that writes them. *)
 
 module A = Syntax.Ast
@@ -218,12 +218,13 @@ let read path : t =
   dups !p.stubs;
   !p
 
-(* snakehead.build in the source's directory or above it. *)
+(* snakehead.build in the source's directory or above it (the names to look for:
+   Syntax.Compat). *)
 let find_for source =
   let rec up d =
-    let cand = Filename.concat d "snakehead.build" in
-    if Sys.file_exists cand then Some cand
-    else
+    match List.find_opt Sys.file_exists (List.map (Filename.concat d) Syntax.Compat.project_files) with
+    | Some cand -> Some cand
+    | None ->
       let parent = Filename.dirname d in
       if parent = d then None else up parent
   in

@@ -9,9 +9,9 @@ file arcade.board.cppm arcade/board.py
 35 11 def put(self, row: int, col: int, value: int) -> None:
 37 12 self.cells[row * SIZE + col] = value
 41 14 def get(self, row: int, col: int) -> int:
-41 15 return self.cells[row * SIZE + col]
-44 17 def score(self) -> int:
-44 18 return sum(self.cells)
+43 15 return self.cells[row * SIZE + col]
+47 17 def score(self) -> int:
+47 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
 90 14 def walk(b: Board, moves: list[Move]) -> int:
 92 15 row = 0

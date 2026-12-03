@@ -1,0 +1,30 @@
+snakehead-interface 1
+module operator_ (../../stdlib/operator.py)
+imports 
+def lt[T](a: T, b: T) -> bool: realtime
+def le[T](a: T, b: T) -> bool: realtime
+def eq[T](a: T, b: T) -> bool: realtime
+def ne[T](a: T, b: T) -> bool: realtime
+def ge[T](a: T, b: T) -> bool: realtime
+def gt[T](a: T, b: T) -> bool: realtime
+def add[T](a: T, b: T) -> T: may fault; realtime
+def sub[T](a: T, b: T) -> T: may fault; realtime
+def mul[T](a: T, b: T) -> T: may fault; realtime
+def truediv[T](a: T, b: T) -> float: may fault; realtime
+def floordiv[T](a: T, b: T) -> T: may fault; realtime
+def mod[T](a: T, b: T) -> T: may fault; realtime
+def neg[T](a: T) -> T: realtime
+def and_(a: int, b: int) -> int: realtime
+def or_(a: int, b: int) -> int: realtime
+def xor(a: int, b: int) -> int: realtime
+def invert(a: int) -> int: realtime
+def lshift(a: int, b: int) -> int: may fault; realtime
+def rshift(a: int, b: int) -> int: may fault; realtime
+def index(a: int) -> int: realtime; escapes a
+def pos[T](a: T) -> T: realtime; escapes a
+def abs[T](a: T) -> T: may fault; realtime; escapes a
+def contains[T](a: list[T], b: T) -> bool: realtime
+def countOf[T](a: list[T], b: T) -> int: realtime
+def indexOf[T](a: list[T], b: T) -> int: may fault; realtime
+def getitem[T](a: list[T], b: int) -> T: may fault; realtime
+cpp-interface 6da4ddd310a440e9368ac87beb43d659

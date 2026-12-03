@@ -43,7 +43,7 @@ file generic_constrained_mono.cppm generic_constrained_mono.py
 120 43 print(shout("hi"), shout(3))
 121 44 print(total([1, 2, 3]), total([0.5, 0.25]))
 123 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-125 46 print(countdown(3), countdown(2.5))
-126 47 print(rem3(10), rem3(-7.5))
-127 48 g: Callable[[int], int] = double
-128 49 print(g(4))
+126 46 print(countdown(3), countdown(2.5))
+127 47 print(rem3(10), rem3(-7.5))
+128 48 g: Callable[[int], int] = double
+129 49 print(g(4))

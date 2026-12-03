@@ -1,5 +1,5 @@
 # Every form of the match statement's grammar (PEP 634), for the differential parser test.
-# Not a program snakehead compiles: `match` and `case` as ordinary names are here too.
+# Not a program Snakehead compiles: `match` and `case` as ordinary names are here too.
 
 match = 1
 case = 2

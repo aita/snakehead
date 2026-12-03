@@ -42,7 +42,7 @@ let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = 
 (* The names of the locals the checker makes itself, all here. Each is named from the place
    of what it is made for (line and column), so two never meet; the C++ names are these, or
    these with the place added. All begin with '$' (Names.hidden), which no Python name holds,
-   and become "__snakehead_..." in C++, which no Python name becomes: a program may give its own
+   and become "__snk_..." in C++, which no Python name becomes: a program may give its own
    variables any name. *)
 module Hidden = struct
   let h = Names.hidden

@@ -1,6 +1,6 @@
 """The Snakehead support package: what user programs and host API stubs import.
 
-Under CPython these are ordinary Python; snakehead gives them their compiled meaning.
+Under CPython these are ordinary Python; Snakehead gives them their compiled meaning.
 
 - Decorators of host API stubs (`snakehead stubgen` writes them): `cpp`, `reenters`,
   `virtual`. They return what they decorate.
@@ -15,13 +15,13 @@ Under CPython these are ordinary Python; snakehead gives them their compiled mea
 - Wrap-around only where asked for: `wrap_i32(x)`, `wrap_u8(x)` ..., defined
   identically in compiled code.
 - `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
-  as the standard modules heapq and bisect take them. snakehead admits the types `sorted()` orders:
+  as the standard modules heapq and bisect take them. Snakehead admits the types `sorted()` orders:
   int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
-- The tasks' exceptions (specification 9.4 C6): `TaskFailed`, what a waiter gets when the
-  task it waits on faulted (decision D6; under CPython the original exception is its
-  cause), and `TaskCancelled`, what a cancelled task and its waiters get.
+
+The tasks' exceptions, `TaskFailed` and `TaskCancelled` (specification 9.4 C6), are the engine's:
+`from engine import TaskFailed`.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ __all__ = [
     "allocates", "cpp", "not_overridable", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
-    "TaskFailed", "TaskCancelled", "Ordered",
+    "Ordered",
 ]
 
 T = TypeVar("T")
@@ -88,16 +88,6 @@ class Ordered(Protocol):
     def __le__(self, other: Self, /) -> bool: ...
     def __gt__(self, other: Self, /) -> bool: ...
     def __ge__(self, other: Self, /) -> bool: ...
-
-
-# -- tasks --------------------------------------------------------------------------------
-
-class TaskFailed(Exception):
-    """What a waiter gets at its suspension when the task it waits on faulted."""
-
-
-class TaskCancelled(Exception):
-    """What a cancelled task gets where it waits, and what its waiters get."""
 
 
 # -- fixed-width storage types ------------------------------------------------------------

@@ -1,5 +1,5 @@
 (* Host APIs: the stubs (.pyi) snakehead stubgen writes from a C++ header or module, read into
-   the names they define and where their C++ comes from. A definition whose types snakehead does
+   the names they define and where their C++ comes from. A definition whose types Snakehead does
    not support yet is left out, with why ([unusable]). *)
 
 module A = Syntax.Ast
@@ -128,7 +128,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
               | _ -> bad st "%s.%s: a host property's setter takes self and one value of the property's type, and returns None" c.cname n)
             | A.FunctionDef f -> (
               match signature ~loc:st.sloc senv f ~is_method:true with
-              | exception Syntax.Diag.Error _ -> ()   (* types snakehead does not support yet *)
+              | exception Syntax.Diag.Error _ -> ()   (* types Snakehead does not support yet *)
               | msig when not (plain msig) -> ()
               | msig ->
                 (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot

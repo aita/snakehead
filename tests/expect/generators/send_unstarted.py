@@ -1,6 +1,6 @@
 # expect: TypeError: can't send non-None value to a just-started generator
 """send() of a value to a generator that has not started: CPython's TypeError, a fault here
-(no user exception names it). CPython's traceback names the line of the send, which snakehead's
+(no user exception names it). CPython's traceback names the line of the send, which Snakehead's
 may not (the check is in the runtime), so this is not a case compared with CPython."""
 from collections.abc import Generator
 

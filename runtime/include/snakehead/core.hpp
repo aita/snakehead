@@ -22,7 +22,7 @@
 #include <vector>
 // The collector, plain C++ on the standard library (as the module snakehead, snakehead.cppm includes it
 // in its global module fragment: it is not attached to the module). Its debug checks are on
-// with snakehead's.
+// with Snakehead's.
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
@@ -765,7 +765,7 @@ using GcType = snakehead::gc::Type;   // what the collector knows of a type (a h
 using TraceFn = snakehead::gc::TraceFn;
 using FinalizeFn = void (*)(Object*) noexcept;
 
-// snakehead's runtime type information about a type (C++ RTTI is off, SPEC.md 6): its names, its
+// Snakehead's runtime type information about a type (C++ RTTI is off, SPEC.md 6): its names, its
 // id, and its ancestors as a display, so that a subtype test is two comparisons (is_subtype).
 // The collector does not read it: a heap type's descriptor sits behind its snakehead::gc::Type's
 // extension pointer, which is what makes the type visible to script code (an object of a type
@@ -774,7 +774,7 @@ using FinalizeFn = void (*)(Object*) noexcept;
 // extension: &descriptor), which an object's header points to, and `static const
 // snakehead::Descriptor descriptor` (type: &gc_type), which isinstance(), type(x) and an Any's tag
 // use. The descriptors of what is no heap object (int, None, a value struct) have no type. The
-// type id is the descriptor's: snakehead leaves the GcType's own id at 0.
+// type id is the descriptor's: Snakehead leaves the GcType's own id at 0.
 //
 // An aggregate, built from the fields in this order (generated code writes them positionally);
 // those after `base` have defaults, so a descriptor of a root type may leave them out (its
@@ -1576,7 +1576,7 @@ SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return
 // For a pointer to any heap object (a host class's, a generated class's, an exception):
 //   snakehead::is<T>(p)       p is not null and its type is T or derives from T
 //   snakehead::as<T>(p)       p as a T*, or null when it is not one (a checked static_cast)
-//   snakehead::type_of(p)     its descriptor (snakehead's type object); &none_type for null
+//   snakehead::type_of(p)     its descriptor (Snakehead's type object); &none_type for null
 //   snakehead::type_name(p)   its type's __name__ ("Mover")
 // T is a class with a `static const snakehead::Descriptor descriptor`.
 
@@ -2111,8 +2111,9 @@ struct StopIteration : Exception {
 };
 
 // What a waiter gets at its suspension when the task it waits on faulted (SPEC.md 9.4 C6,
-// decision D6), and when it was cancelled. Offered to scripts by the support package
-// (`from snakehead import TaskFailed`); the host raises them through Awaitable::error.
+// decision D6), and when it was cancelled. Offered to scripts as the engine's
+// (`from engine import TaskFailed`, their __module__); the host raises them through
+// Awaitable::error. They stay defined in the runtime until the engine's binding can.
 struct TaskFailed : Exception {
     static const GcType gc_type;
     static const Descriptor descriptor;

@@ -1,10 +1,10 @@
-"""Differential parser test (specification 7.1): snakehead's tree against CPython's.
+"""Differential parser test (specification 7.1): Snakehead's tree against CPython's.
 
     python tests/parser/diff_test.py [--snakehead PATH] [FILE_OR_DIR ...]
 
 For every file (default: corpus/*.py and tests/parser/cases/*.py) the normalised
 dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
-CPython's `ast`. With `--allow-reject`, a file snakehead rejects with a syntax error
+CPython's `ast`. With `--allow-reject`, a file Snakehead rejects with a syntax error
 counts as passing (for running over files outside the subset, such as CPython's
 own Lib); a file it accepts must still give an equal tree.
 

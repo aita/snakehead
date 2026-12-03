@@ -3,8 +3,8 @@ file measures.cppm ../shared/measures.py
 19 14 class Box:
 24 17 def volume(self) -> float:
 24 18 return self.side * self.side * self.side
-35 9 def area(w: float, h: float) -> float:
-37 10 return w * h * UNIT
+36 9 def area(w: float, h: float) -> float:
+38 10 return w * h * UNIT
 file tools.cppm tools.py
 21 17 class Counter:
 27 18 def __init__(self, n: int) -> None:
@@ -12,15 +12,15 @@ file tools.cppm tools.py
 33 21 def bump(self) -> int:
 35 22 self.n = helper(self.n)
 36 23 return self.n
-51 5 def double(n: int) -> int:
-53 6 return n * 2
-57 9 def triple(n: int) -> int:
-59 10 return n * 3
-67 13 def helper(n: int) -> int:
-69 14 return n + 1
-77 26 def lookup(key: str) -> int:
-79 27 table = {"one": 1, "two": 2}
-81 28 return table[key]
+52 5 def double(n: int) -> int:
+54 6 return n * 2
+58 9 def triple(n: int) -> int:
+60 10 return n * 3
+68 13 def helper(n: int) -> int:
+70 14 return n + 1
+78 26 def lookup(key: str) -> int:
+80 27 table = {"one": 1, "two": 2}
+82 28 return table[key]
 file colors.cppm colors.py
 101 15 def mix(a: int, b: int) -> int:
 103 16 return a * _BASE + b

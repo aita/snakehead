@@ -265,7 +265,7 @@ let rec mark_compared (t : ty) =
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | _ -> ()
 
-(* The methods of dict, set and str snakehead supports: by receiver, name and number of
+(* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
    whether they can fault. *)
 let container_method t name nargs =

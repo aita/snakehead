@@ -78,7 +78,8 @@ type unit_ = {
   mutable deps : string list;  (** the modules it imports (Python names) *)
 }
 
-(* Modules snakehead knows itself, and the first parts of their names. *)
+(* Modules Snakehead knows itself, and the first parts of their names (snakehead: the language
+   module). *)
 let builtin_modules = [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
 
 type state = { root_dir : string; dirs : string list; stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -676,7 +677,7 @@ let root_of source =
    directories (separated as PYTHONPATH's are). *)
 let search_dirs ~(project : Project.t) source =
   let _, root_dir, _, _, _, _ = root_of source in
-  let env_paths = match Sys.getenv_opt "SNAKEHEADPATH" with
+  let env_paths = match Syntax.Compat.getenv "SNAKEHEADPATH" with
     | Some v -> List.filter (fun d -> d <> "") (String.split_on_char (if Sys.win32 then ';' else ':') v)
     | None -> [] in
   (root_dir :: project.paths) @ env_paths

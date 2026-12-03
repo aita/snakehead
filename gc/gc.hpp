@@ -22,9 +22,9 @@
  * - **Objects.** Every object starts with a header (Object) naming its Type:
  *   its size, its trace function (what it refers to), its finalizer (what it
  *   owns outside the heap), an id and an extension pointer. The type is in
- *   the header before the object's constructor runs (snakehead SPEC.md 5.2 A1):
+ *   the header before the object's constructor runs (Snakehead SPEC.md 5.2 A1):
  *   see set_constructing(). A language binding keeps its own information
- *   about the type (snakehead's Descriptor: the type's names and ancestors)
+ *   about the type (Snakehead's Descriptor: the type's names and ancestors)
  *   behind the extension pointer, which the collector never reads.
  * - **Roots.** What holds objects from outside the heap: a Root (one holder,
  *   linked in while it lives) or a root tracer (a function that traces many).
@@ -53,7 +53,7 @@
  * mmap), and otherwise (32-bit targets, wasm) takes its pages from the
  * standard allocator. As the engine core: no exceptions, no
  * RTTI, every function noexcept, and a failure is a returned Status (the caller
- * turns it into its own error: snakehead's runtime faults). A heap is used by one
+ * turns it into its own error: Snakehead's runtime faults). A heap is used by one
  * thread at a time, and its collector runs on that thread.
  */
 #ifndef ENGINE_GC_GC_HPP
@@ -400,7 +400,7 @@ struct Object {
  *
  * The collector hands its own tracer to the trace functions. A tracer made
  * outside the collector (the first two constructors) is the write barrier's,
- * for a binding whose barrier traces a value (snakehead's shaded()): its mark() is
+ * for a binding whose barrier traces a value (Snakehead's shaded()): its mark() is
  * shade() on its heap, so it records the object while a mark is under way and
  * does nothing otherwise.
  *
@@ -426,7 +426,7 @@ public:
     /* A tracer that marks nothing: each object (not null) a trace function marks
      * with it goes to visit(o, data) instead, whatever heap it is in. What an
      * object refers to, for a binding that checks or moves it between heaps
-     * (the snakehead host's hand-over of a node to another region). */
+     * (the Snakehead host's hand-over of a node to another region). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
@@ -614,7 +614,7 @@ inline void before_move(const Object *o) noexcept
 
 /* -- roots and the idle point ----------------------------------------------- */
 
-/* One holder of references outside the heap (snakehead's Handle<T>), linked in while
+/* One holder of references outside the heap (Snakehead's Handle<T>), linked in while
  * it lives: trace_root marks what it holds at each mark. */
 struct Root {
     Root *prev = nullptr;

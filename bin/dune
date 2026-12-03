@@ -2,3 +2,4 @@
  (name main)
  (public_name snakehead)
  (libraries syntax formatter semantic cppgen lowering driver unix))
+

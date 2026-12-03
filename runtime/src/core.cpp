@@ -62,9 +62,9 @@ const Descriptor GeneratorExit::descriptor = describe<GeneratorExit, BaseExcepti
 const GcType StopIteration::gc_type = heap_type<StopIteration>();
 const Descriptor StopIteration::descriptor = describe<StopIteration, BaseException, Exception>("StopIteration", "builtins", 0);
 const GcType TaskFailed::gc_type = heap_type<TaskFailed>();
-const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "snakehead", 0);
+const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "engine", 0);
 const GcType TaskCancelled::gc_type = heap_type<TaskCancelled>();
-const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "snakehead", 0);
+const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "engine", 0);
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
 namespace {
@@ -431,14 +431,20 @@ const std::vector<MapFile>& source_map()
     const auto dot = path.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
         path.erase(dot);
-    path += ".snkmap";
+    // The program's source map: its path with the suffix .snkmap
+    static const char* const suffixes[] = {".snkmap"};
     std::FILE* f = nullptr;
+    for (const char* suffix : suffixes) {
+        const std::string name = path + suffix;
 #if defined(_MSC_VER)
-    if (fopen_s(&f, path.c_str(), "rb") != 0)
-        f = nullptr;
+        if (fopen_s(&f, name.c_str(), "rb") != 0)
+            f = nullptr;
 #else
-    f = std::fopen(path.c_str(), "rb");
+        f = std::fopen(name.c_str(), "rb");
 #endif
+        if (f != nullptr)
+            break;
+    }
     if (f == nullptr)
         return files;
     char buf[1024];

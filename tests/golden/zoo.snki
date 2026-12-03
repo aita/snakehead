@@ -1,0 +1,12 @@
+snakehead-interface 1
+module zoo (zoo.py)
+imports geometry.shapes inventory geometry geometry.vec
+class Circle(geometry.shapes.Shape): heap
+  field radius: float
+  def __init__(at: Vec, radius: float) -> None: realtime; escapes at, radius
+  def area() -> float: realtime
+def capped(n: int) -> int: may fault; realtime; escapes n
+def take_all(stocks: list[Stock], n: int) -> int: not realtime; escapes n
+def main() -> None: may raise inventory.StockError; may fault; not realtime
+def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may fault; not realtime; escapes stocks
+cpp-interface 7b52c402ac0c292b652a4e0e26e6e039

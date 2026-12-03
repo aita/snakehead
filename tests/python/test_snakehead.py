@@ -61,5 +61,19 @@ class Decorators(unittest.TestCase):
         self.assertEqual(C.__name__, "C")
 
 
+class LanguagePart(unittest.TestCase):
+    """The language part and its reflection module import."""
+
+    def test_language_part(self) -> None:
+        import snakehead
+        import snakehead.reflect
+        self.assertIs(snakehead.i32, snakehead.i32)
+        self.assertIs(snakehead.wrap_u8, snakehead.wrap_u8)
+        self.assertIs(snakehead.Ordered, snakehead.Ordered)
+        self.assertIs(snakehead.reflect.get, snakehead.reflect.get)
+        self.assertTrue(issubclass(snakehead.TaskFailed, Exception))
+        self.assertFalse(hasattr(snakehead, "TaskFailed"))
+
+
 if __name__ == "__main__":
     unittest.main()

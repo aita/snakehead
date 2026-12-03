@@ -1,8 +1,0 @@
-snakehead-interface 1
-module std_itertools (std_itertools.py)
-imports itertools
-def squares() -> Iterator[int]: generator; may fault; realtime
-def main() -> None: may raise StopIteration; may fault; not realtime
-def larger(a: int, b: int) -> int: realtime; escapes a, b
-def range_list(n: int) -> list[int]: not realtime
-cpp-interface 7d6dc427f1ee3fb1fb4670ffacd70399

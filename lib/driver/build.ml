@@ -77,7 +77,7 @@ let write_if_changed path text =
   if not (Sys.file_exists path && Syntax.Parse.read_file path = text) then Toolchain.write_file path text
 
 (* The files: each module's .cppm (or .hpp and .cpp), <program>_main.cpp, <program>.snkmap, and
-   for a program of several modules each module's interface summary (<module>.spi). The module
+   for a program of several modules each module's interface summary (<module>.snki). The module
    files come as (module, file) pairs, each module's in order. *)
 let write_generated ?(summaries = false) dir (g : generated) =
   Toolchain.mkdir_p dir;
@@ -90,7 +90,7 @@ let write_generated ?(summaries = false) dir (g : generated) =
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
     if summaries || List.length g.summaries > 1 then
-      List.map (fun (name, text) -> put (name ^ ".spi") text) g.summaries
+      List.map (fun (name, text) -> put (name ^ ".snki") text) g.summaries
     else [] in
   (module_files, main_cpp, p (g.program ^ ".snkmap"), spis)
 
@@ -118,7 +118,7 @@ let rec newest_mtime dir =
       if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
 (* The collector the runtime is built on: the engine's (gc, plain C++ on the standard
-   library), found beside snakehead in the checkout. Its root (the directory holding gc)
+   library), found beside Snakehead in the checkout. Its root (the directory holding gc)
    is an include directory of every build: the runtime includes "gc/gc.hpp". *)
 let gc_root runtime =
   let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
@@ -331,7 +331,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "include_dirs " ^ String.concat " " project.include_dirs;
                "defines " ^ String.concat " " project.defines;
                "libraries " ^ String.concat " " project.libraries;
-               "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
+               "snakeheadpath " ^ Option.value (Syntax.Compat.getenv "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
                "source " ^ file ] in

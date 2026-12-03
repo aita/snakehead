@@ -128,7 +128,7 @@ def main() -> int:
     shutil.copytree(FARM, work / "farm")
     src = work / "farm" / "farm.py"
     out = work / "build"
-    env = {k: v for k, v in os.environ.items() if k != "SNAKEHEADPATH"}
+    env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH")}
     py_env = {**env, "PYTHONPATH": str(ROOT / "python")}
     failed = 0
     rows = ["| step | compiled again | link | time (s) |", "|---|---|---|---|"]

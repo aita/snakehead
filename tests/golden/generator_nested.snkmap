@@ -1,70 +1,70 @@
 snakehead-sourcemap 1
 file generator_nested.cppm generator_nested.py
 23 11 def each(extra: int) -> Iterator[int]:
-50 12 for x in xs:
-56 13 yield x * k + offset + extra
-90 21 def walk() -> Iterator[str]:
-108 23 for x in xs:
-114 24 yield f"{label} {x}"
-131 26 print("walk closed")
-144 22 try:
-179 37 def count(n: int) -> Iterator[int]:
-196 38 for i in range(n):
-198 39 yield start + i
-228 48 def inner() -> Iterator[str]:
-247 49 for n in names:
-253 50 yield prefix + n
-285 61 def avg() -> Generator[float, float, None]:
-303 62 total = 0.0
-304 63 n = 0
-305 64 while True:
-307 65 x = yield total / n * scale if n > 0 else 0.0
-317 66 total += x
-318 67 n += 1
-345 11 def each(extra: int) -> Iterator[int]:
-363 8 def scaled(xs: list[int], k: int) -> list[int]:
-365 9 offset = k * 100
-366 11 def each(extra: int) -> Iterator[int]:
-367 15 return [y for y in each(1)]
-386 21 def walk() -> Iterator[str]:
-399 18 def first_two(xs: list[str]) -> None:
-401 19 label = "item"
-402 21 def walk() -> Iterator[str]:
-403 28 n = 0
-410 29 for s in walk():
-414 30 print(s)
-415 31 n += 1
-416 32 if n == 2:
-417 33 break
-424 29 for s in walk():
-429 37 def count(n: int) -> Iterator[int]:
-443 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-445 37 def count(n: int) -> Iterator[int]:
-446 41 return count
-450 48 def inner() -> Iterator[str]:
-463 47 def middle() -> None:
-468 48 def inner() -> Iterator[str]:
-472 52 for s in inner():
-476 53 print(s)
-482 52 for s in inner():
-494 44 def outer(names: list[str]) -> None:
-496 45 prefix = ">"
-497 47 def middle() -> None:
-498 55 middle()
-502 61 def avg() -> Generator[float, float, None]:
-516 58 def averages() -> None:
-518 59 scale = 2.0
-519 61 def avg() -> Generator[float, float, None]:
-520 69 g = avg()
-522 70 print(next(g))
-527 71 print(g.send(1.0))
-532 72 print(g.send(3.0))
-539 75 def main() -> None:
-541 76 print(scaled([1, 2, 3], 2))
-542 77 first_two(["a", "b", "c"])
-543 78 c = make_counter(10)
-547 79 for v in c(3):
-551 80 print("count", v)
-557 79 for v in c(3):
-559 81 outer(["x", "y"])
-560 82 averages()
+51 12 for x in xs:
+57 13 yield x * k + offset + extra
+91 21 def walk() -> Iterator[str]:
+109 23 for x in xs:
+115 24 yield f"{label} {x}"
+132 26 print("walk closed")
+145 22 try:
+180 37 def count(n: int) -> Iterator[int]:
+197 38 for i in range(n):
+199 39 yield start + i
+229 48 def inner() -> Iterator[str]:
+252 49 for n in names:
+258 50 yield prefix + n
+290 61 def avg() -> Generator[float, float, None]:
+308 62 total = 0.0
+309 63 n = 0
+310 64 while True:
+312 65 x = yield total / n * scale if n > 0 else 0.0
+322 66 total += x
+323 67 n += 1
+350 11 def each(extra: int) -> Iterator[int]:
+368 8 def scaled(xs: list[int], k: int) -> list[int]:
+370 9 offset = k * 100
+371 11 def each(extra: int) -> Iterator[int]:
+374 15 return [y for y in each(1)]
+393 21 def walk() -> Iterator[str]:
+409 18 def first_two(xs: list[str]) -> None:
+411 19 label = "item"
+412 21 def walk() -> Iterator[str]:
+413 28 n = 0
+420 29 for s in walk():
+424 30 print(s)
+425 31 n += 1
+426 32 if n == 2:
+427 33 break
+434 29 for s in walk():
+439 37 def count(n: int) -> Iterator[int]:
+453 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
+455 37 def count(n: int) -> Iterator[int]:
+456 41 return count
+460 48 def inner() -> Iterator[str]:
+476 47 def middle() -> None:
+481 48 def inner() -> Iterator[str]:
+486 52 for s in inner():
+490 53 print(s)
+496 52 for s in inner():
+508 44 def outer(names: list[str]) -> None:
+510 45 prefix = ">"
+511 47 def middle() -> None:
+512 55 middle()
+516 61 def avg() -> Generator[float, float, None]:
+530 58 def averages() -> None:
+532 59 scale = 2.0
+533 61 def avg() -> Generator[float, float, None]:
+534 69 g = avg()
+536 70 print(next(g))
+541 71 print(g.send(1.0))
+546 72 print(g.send(3.0))
+553 75 def main() -> None:
+555 76 print(scaled([1, 2, 3], 2))
+556 77 first_two(["a", "b", "c"])
+557 78 c = make_counter(10)
+561 79 for v in c(3):
+565 80 print("count", v)
+571 79 for v in c(3):
+573 81 outer(["x", "y"])
+574 82 averages()

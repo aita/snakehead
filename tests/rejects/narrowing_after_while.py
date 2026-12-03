@@ -2,5 +2,5 @@
 def last(v: int | str) -> str:
     while isinstance(v, int):
         v = str(v)
-    # mypy narrows v to a str here (the loop's condition is false); snakehead does not
+    # mypy narrows v to a str here (the loop's condition is false); Snakehead does not
     return v + "!"

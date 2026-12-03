@@ -1,4 +1,4 @@
-(* The snakehead command: check, cpp, build, run, symbolize (specification 7.6). *)
+(* The Snakehead command: check, cpp, build, run, symbolize (specification 7.6). *)
 
 let usage =
   {|usage: snakehead COMMAND FILE [options]
@@ -51,7 +51,7 @@ options:
                      of cores); the output is printed in the order of a serial build
 
 A build compiles only what changed since the last one in the same directory: a module's object
-is keyed by its C++ and the interface summaries (<module>.spi) of the modules it imports (their
+is keyed by its C++ and the interface summaries (<module>.snki) of the modules it imports (their
 C++ interface: what an importer reads of the module, or its header). More
 directories to find modules in: build(paths=[...]) in snakehead.build, then SNAKEHEADPATH.
 |}
@@ -220,8 +220,8 @@ let () =
   end;
   if cmd = "stubgen" then begin
     (* snakehead stubgen [FILE.snkstub ...] [--check] [--project FILE] [--cc clang[=PATH]] *)
-    let files = List.filter (fun a -> Filename.check_suffix a ".snkstub") rest in
-    let rest' = List.filter (fun a -> not (Filename.check_suffix a ".snkstub") && a <> "--check") rest in
+    let files = List.filter Syntax.Compat.is_stubspec rest in
+    let rest' = List.filter (fun a -> not (Syntax.Compat.is_stubspec a) && a <> "--check") rest in
     let o = parse_opts rest' in
     let check = List.mem "--check" rest in
     try
@@ -310,7 +310,7 @@ let () =
   | Syntax.Diag.Error (l, msg) ->
     (* in a program of several modules, the error's own module *)
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
-    (* an import of a module snakehead does not support: the error that names what to use *)
+    (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = Semantic.Stdmods.explain ~file l msg in
     prerr_endline (Syntax.Diag.format ~file l msg); exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

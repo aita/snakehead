@@ -1,6 +1,6 @@
-"""mypy --strict over the support package, the standard modules snakehead ships (stdlib/), the
+"""mypy --strict over the support package, the standard modules Snakehead ships (stdlib/), the
 corpus, the test programs (cases, modules, expect, escapes) and the host tests (specification 8,
-3.1: every program snakehead accepts passes mypy --strict).
+3.1: every program Snakehead accepts passes mypy --strict).
 
     python tests/mypy_test.py
 
@@ -33,6 +33,7 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("python/snakehead", [ROOT / "python" / "snakehead" / "__init__.py", ROOT / "python" / "snakehead" / "reflect.py"], ROOT, []),
+        ("python/snakehead", [ROOT / "python" / "snakehead" / "__init__.py", ROOT / "python" / "snakehead" / "reflect.py"], ROOT, []),
         ("corpus", sorted((ROOT / "corpus").glob("*.py")), ROOT, []),
         ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
     ]
@@ -49,13 +50,15 @@ def main() -> int:
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.glob("*.py")), d, [d, *stubs]))
+    # (a host test's engine/ stands for the engine's Python package: tests/hosts/tasks)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
-        groups.append((f"{d.relative_to(ROOT).as_posix()} (script)", scripts, d, [d]))
+        engine = [d / "engine"] if (d / "engine").is_dir() else []
+        groups.append((f"{d.relative_to(ROOT).as_posix()} (script)", scripts, d, [d, *engine]))
         for t in sorted(twins):
             if t.exists():
-                groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
+                groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, engine))
     failed = 0
     for name, files, cwd, extra in groups:
         ok, out = mypy(files, cwd, extra)
@@ -63,7 +66,7 @@ def main() -> int:
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-    # the standard modules snakehead ships, as a package of their own: mypy refuses a top-level
+    # the standard modules Snakehead ships, as a package of their own: mypy refuses a top-level
     # module named like one of CPython's it needs itself (abc), and from stdlib/ CPython would
     # import them in place of its own; an import of one another is checked against CPython's
     with tempfile.TemporaryDirectory() as tmp:

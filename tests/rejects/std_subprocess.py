@@ -1,4 +1,4 @@
-# error: 3:8: import of subprocess: snakehead does not support the module subprocess
+# error: 3:8: import of subprocess: Snakehead does not support the module subprocess
 """import subprocess."""
 import subprocess
 

@@ -11,8 +11,8 @@ garbage made and the collector run between frames in its test mode: coroutines a
 wait on are held only by the scheduler's table and the coroutines' own fields."""
 from types import TracebackType
 
+from engine import TaskCancelled, TaskFailed
 from mockcore import Task, fetch, frame, sleep, spawn
-from snakehead import TaskCancelled, TaskFailed
 
 
 class Oops(Exception):

@@ -1,6 +1,6 @@
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
-Each tests/expect/*/*.py starts with `# expect: TEXT`: built with snakehead (its directory's
+Each tests/expect/*/*.py starts with `# expect: TEXT`: built with Snakehead (its directory's
 snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
 
 - `# expect-not: TEXT`: text its stderr must not hold;
@@ -10,7 +10,7 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
   same line (P3: snakehead.reflect raises what compiled code faults with). Run with every
   CPython the oracle uses (--python, more than once);
 - `# expect-cpython-line: any`: with expect-cpython, CPython's line is not compared (a
-  RecursionError: snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
+  RecursionError: Snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
   may be passed at another call of the cycle);
 - `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions), so
   an older CPython skips its expect-cpython check (corpus_test.py skips such a program too).

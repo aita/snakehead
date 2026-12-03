@@ -8,25 +8,25 @@ file generator_fault_outside.cppm generator_fault_outside.py
 32 14 return self
 36 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 38 18 print("exit", self.name, exc is not None)
-55 21 def leaf() -> Iterator[int]:
-69 23 yield 1
-78 24 yield 2
-94 26 print("leaf finally")
-107 22 try:
-136 29 def stack() -> Iterator[int]:
-158 31 try:
-165 36 print("stack sees it")
-167 37 raise e
-170 31 try:
-182 39 print("stack finally")
-191 32 for v in leaf():
-211 33 with Scope("stack"):
-235 34 yield v
-258 30 try:
-293 42 def main() -> None:
-295 43 xs = [10]
-296 44 k = 0
-298 45 for s in stack():
-302 46 print("got", s, xs[k])
-303 47 k += 1
-309 45 for s in stack():
+56 21 def leaf() -> Iterator[int]:
+70 23 yield 1
+79 24 yield 2
+95 26 print("leaf finally")
+108 22 try:
+138 29 def stack() -> Iterator[int]:
+160 31 try:
+167 36 print("stack sees it")
+169 37 raise e
+172 31 try:
+184 39 print("stack finally")
+193 32 for v in leaf():
+213 33 with Scope("stack"):
+237 34 yield v
+260 30 try:
+296 42 def main() -> None:
+298 43 xs = [10]
+299 44 k = 0
+301 45 for s in stack():
+305 46 print("got", s, xs[k])
+306 47 k += 1
+312 45 for s in stack():

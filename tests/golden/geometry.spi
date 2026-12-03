@@ -1,5 +1,0 @@
-snakehead-interface 1
-module geometry (geometry/__init__.py)
-imports geometry.vec
-def unit_x() -> Vec: realtime
-cpp-interface a491d58dd1bbfbc7ce70d51845cc6cc7

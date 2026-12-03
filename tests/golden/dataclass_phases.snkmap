@@ -10,38 +10,38 @@ g 71
 76 22 if self.value < 0:
 78 23 raise BadValue(self.name + " is negative")
 81 24 self.history.append(self.value)
-99 28 class Gauge(Meter):
-g 115
-136 33 class Dial(Meter):
-g 152
-159 36 def __post_init__(self) -> None:
-161 37 self.history.append(float(self.ticks))
-177 40 class Panel(Gauge):
-183 41 def __init__(self, name: str, value: float) -> None:
-185 42 self.label = name.upper()
-186 43 super().__init__(name, value, "A")
-204 47 class Box:
-g 211
+100 28 class Gauge(Meter):
+g 116
+139 33 class Dial(Meter):
+g 155
+162 36 def __post_init__(self) -> None:
+164 37 self.history.append(float(self.ticks))
+182 40 class Panel(Gauge):
+188 41 def __init__(self, name: str, value: float) -> None:
+190 42 self.label = name.upper()
+191 43 super().__init__(name, value, "A")
+210 47 class Box:
 g 217
-234 55 class Spot:
-g 241
-g 244
-257 61 def make(name: str, value: float) -> None:
-260 62 try:
-262 63 g = Gauge(name, value)
-265 64 print(g, g.history)
-268 66 print("error:", e.what)
-273 69 def main() -> None:
-278 70 make("v", 1.5)
-279 71 make("w", -1.0)
-280 72 d = Dial("d", -5.0, 3)
-281 73 print(d, d.history)
-282 74 try:
-284 75 p = Panel("p", 2.0)
-287 76 print(p, p.label, p.history)
-288 77 Panel("q", -2.0)
-293 79 print("error:", e.what)
-295 80 b = Box(2, h=3)
-296 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-297 82 s = Spot(1, 2)
-298 83 print(s, s.z, s == Spot(1, 2))
+g 223
+241 55 class Spot:
+g 248
+g 254
+268 61 def make(name: str, value: float) -> None:
+271 62 try:
+273 63 g = Gauge(name, value)
+276 64 print(g, g.history)
+279 66 print("error:", e.what)
+284 69 def main() -> None:
+289 70 make("v", 1.5)
+290 71 make("w", -1.0)
+291 72 d = Dial("d", -5.0, 3)
+292 73 print(d, d.history)
+293 74 try:
+295 75 p = Panel("p", 2.0)
+298 76 print(p, p.label, p.history)
+299 77 Panel("q", -2.0)
+304 79 print("error:", e.what)
+306 80 b = Box(2, h=3)
+307 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+308 82 s = Spot(1, 2)
+309 83 print(s, s.z, s == Spot(1, 2))

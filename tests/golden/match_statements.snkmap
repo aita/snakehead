@@ -1,202 +1,202 @@
 snakehead-sourcemap 1
 file match_statements.cppm match_statements.py
 95 17 class Point:
-122 23 class Line:
-149 29 class Circle:
-175 34 class Box:
-182 35 def __init__(self, w: int, h: int) -> None:
-184 36 self.w = w
-185 37 self.h = h
-201 40 def http(status: int) -> str:
-203 41 match status:
-204 42 case 200:
-205 43 return "OK"
-206 44 case 301 | 302:
-207 45 return "moved"
-208 46 case 404:
-209 47 return "not found"
-211 48 case code if code >= 500:
-214 49 return f"server error {code}"
-216 48 case code if code >= 500:
-217 51 return "other"
-220 41 match status:
-224 54 def color_name(c: Color) -> str:
-226 56 case Color.RED:
-227 57 return "red"
-228 58 case Color.GREEN:
-229 59 return "green"
-231 61 return "blue"
-236 64 def warm(c: Color) -> bool:
-238 66 case Color.RED | Color.GREEN:
-239 67 return True
-241 69 return False
-246 72 def where(p: Point) -> str:
-248 73 match p:
-249 74 case Point(x=0, y=0):
-250 75 return "origin"
-253 76 case Point(0, y):
-255 77 return f"on the y axis at {y}"
-258 78 case Point(x, 0):
-260 79 return f"on the x axis at {x}"
-262 80 case Point(x, y) if x == y:
-266 81 return f"on the diagonal at {x}"
-268 80 case Point(x, y) if x == y:
-269 82 case Point(x=x, y=y):
-271 83 return f"at {x}, {y}"
-276 73 match p:
-280 86 def shape(s: Point | Line | Circle | Box | None) -> str:
-282 87 match s:
-283 88 case None:
-284 89 return "nothing"
-285 90 case Point(x, y):
-288 91 return f"point {x} {y}"
-290 92 case Line(Point(x=0, y=0), end):
-295 93 return f"line from the origin to {end.x} {end.y}"
-298 92 case Line(Point(x=0, y=0), end):
-299 94 case Line(start=Point(x=x1), end=Point(x=x2)) if x1 == x2:
-306 95 return f"vertical line at {x1}"
-309 94 case Line(start=Point(x=x1), end=Point(x=x2)) if x1 == x2:
-310 96 case Line():
-311 97 return "line"
-313 98 case Circle(center=c, r=r) if r > 5.0:
-318 99 return f"big circle at {c.x} {c.y}"
-321 98 case Circle(center=c, r=r) if r > 5.0:
-322 100 case Circle() as circle:
-324 101 return f"circle of {circle.r}"
-326 102 case Box(w=w, h=h):
-328 103 return f"box {w}x{h}"
-335 87 match s:
-339 106 def flag(b: bool) -> str:
-341 108 case True:
-342 109 return "yes"
-344 111 return "no"
-349 114 def value(v: int | str | float | None) -> str:
-351 115 match v:
-352 116 case 0:
-353 117 return "zero"
-354 118 case 1.5:
-356 119 return "one and a half"
-357 120 case "":
-358 121 return "empty"
-361 122 case int(n) if n < 0:
-365 123 return f"negative {n}"
-368 122 case int(n) if n < 0:
-369 124 case int(n):
-371 125 return f"int {n + 1}"
-372 126 case str() as s:
-374 127 return "str " + s.upper()
-375 128 case float(f):
-377 129 return f"float {f * 2}"
-379 131 return "none"
-383 115 match v:
-387 134 def command(words: list[str]) -> str:
-389 135 match words:
-390 136 case []:
-391 137 return "nothing"
-392 138 case ["go", direction]:
-394 139 return "going " + direction
-395 140 case ["take", "the", item] | ["take", item]:
-400 141 return "taking " + item
-401 142 case ["drop", *items]:
-403 143 return "dropping " + ", ".join(items)
-405 144 case [first, *middle, last] if len(middle) > 1:
-411 145 return f"{first} ... {last} ({len(middle)} between)"
-414 144 case [first, *middle, last] if len(middle) > 1:
-415 146 case [only]:
-417 147 return "just " + only
-419 149 return f"{len(words)} words"
-423 135 match words:
-427 152 def pair(t: tuple[int, int]) -> str:
-429 153 match t:
-431 154 case (0, 0):
-432 155 return "origin"
-435 156 case (0, y):
-437 157 return f"y {y}"
-440 158 case (x, 0) if x > 0:
-444 159 return f"positive x {x}"
-447 158 case (x, 0) if x > 0:
-448 160 case (x, y):
-450 161 return f"{x}, {y}"
-454 153 match t:
-458 164 def nested(points: list[Point]) -> str:
-460 165 match points:
-461 166 case [Point(x=0, y=0), *rest]:
-466 167 return f"starts at the origin, {len(rest)} more"
-469 166 case [Point(x=0, y=0), *rest]:
-470 168 case [Point(x=x), Point(x=x2)] if x == x2:
-477 169 return "two in a column"
-480 168 case [Point(x=x), Point(x=x2)] if x == x2:
-481 170 case [p, *_]:
-483 171 return f"starts at {p.x} {p.y}"
-485 173 return "none"
-489 165 match points:
-493 176 def grid(x: int, y: int) -> str:
-495 177 match x, y:
-496 178 case 0, 0:
-497 179 return "corner"
-498 180 case 0, _:
-499 181 return "left edge"
-500 182 case _, 0:
-501 183 return "top edge"
-503 184 case (a, b) if a == b:
-507 185 return "diagonal"
-509 184 case (a, b) if a == b:
-510 187 return "inside"
-513 177 match x, y:
-517 190 def settings(d: dict[str, int]) -> str:
-520 192 case {"width": w, "height": h, **others}:
-530 193 return f"{w}x{h} and {len(others)} more"
-531 194 case {"width": 0}:
-532 195 return "no width"
-533 196 case {"width": w}:
-535 197 return f"width {w}"
-537 199 return f"{len(d)} other settings"
-542 202 def maybe(n: int | None) -> int:
-544 204 case None:
-545 205 return -1
-547 206 case int(k):
-548 207 return k * 2
-553 210 def rows(table: list[tuple[str, int]]) -> list[str]:
-555 211 out: list[str] = []
-556 212 for row in table:
-557 213 match row:
-559 214 case (name, 0):
-561 215 out.append(name + " has none")
-562 216 continue
-564 217 case (name, count) if count > 100:
-568 218 out.append(name + " has many")
+123 23 class Line:
+151 29 class Circle:
+178 34 class Box:
+185 35 def __init__(self, w: int, h: int) -> None:
+187 36 self.w = w
+188 37 self.h = h
+205 40 def http(status: int) -> str:
+207 41 match status:
+208 42 case 200:
+209 43 return "OK"
+210 44 case 301 | 302:
+211 45 return "moved"
+212 46 case 404:
+213 47 return "not found"
+215 48 case code if code >= 500:
+218 49 return f"server error {code}"
+220 48 case code if code >= 500:
+221 51 return "other"
+224 41 match status:
+228 54 def color_name(c: Color) -> str:
+230 56 case Color.RED:
+231 57 return "red"
+232 58 case Color.GREEN:
+233 59 return "green"
+235 61 return "blue"
+240 64 def warm(c: Color) -> bool:
+242 66 case Color.RED | Color.GREEN:
+243 67 return True
+245 69 return False
+250 72 def where(p: Point) -> str:
+252 73 match p:
+253 74 case Point(x=0, y=0):
+254 75 return "origin"
+257 76 case Point(0, y):
+259 77 return f"on the y axis at {y}"
+262 78 case Point(x, 0):
+264 79 return f"on the x axis at {x}"
+266 80 case Point(x, y) if x == y:
+270 81 return f"on the diagonal at {x}"
+272 80 case Point(x, y) if x == y:
+273 82 case Point(x=x, y=y):
+275 83 return f"at {x}, {y}"
+280 73 match p:
+284 86 def shape(s: Point | Line | Circle | Box | None) -> str:
+286 87 match s:
+287 88 case None:
+288 89 return "nothing"
+289 90 case Point(x, y):
+292 91 return f"point {x} {y}"
+294 92 case Line(Point(x=0, y=0), end):
+299 93 return f"line from the origin to {end.x} {end.y}"
+302 92 case Line(Point(x=0, y=0), end):
+303 94 case Line(start=Point(x=x1), end=Point(x=x2)) if x1 == x2:
+310 95 return f"vertical line at {x1}"
+313 94 case Line(start=Point(x=x1), end=Point(x=x2)) if x1 == x2:
+314 96 case Line():
+315 97 return "line"
+317 98 case Circle(center=c, r=r) if r > 5.0:
+322 99 return f"big circle at {c.x} {c.y}"
+325 98 case Circle(center=c, r=r) if r > 5.0:
+326 100 case Circle() as circle:
+328 101 return f"circle of {circle.r}"
+330 102 case Box(w=w, h=h):
+332 103 return f"box {w}x{h}"
+339 87 match s:
+343 106 def flag(b: bool) -> str:
+345 108 case True:
+346 109 return "yes"
+348 111 return "no"
+353 114 def value(v: int | str | float | None) -> str:
+355 115 match v:
+356 116 case 0:
+357 117 return "zero"
+358 118 case 1.5:
+360 119 return "one and a half"
+361 120 case "":
+362 121 return "empty"
+365 122 case int(n) if n < 0:
+369 123 return f"negative {n}"
+372 122 case int(n) if n < 0:
+373 124 case int(n):
+375 125 return f"int {n + 1}"
+376 126 case str() as s:
+378 127 return "str " + s.upper()
+379 128 case float(f):
+381 129 return f"float {f * 2}"
+383 131 return "none"
+387 115 match v:
+391 134 def command(words: list[str]) -> str:
+393 135 match words:
+394 136 case []:
+395 137 return "nothing"
+396 138 case ["go", direction]:
+398 139 return "going " + direction
+399 140 case ["take", "the", item] | ["take", item]:
+404 141 return "taking " + item
+405 142 case ["drop", *items]:
+407 143 return "dropping " + ", ".join(items)
+409 144 case [first, *middle, last] if len(middle) > 1:
+415 145 return f"{first} ... {last} ({len(middle)} between)"
+419 144 case [first, *middle, last] if len(middle) > 1:
+420 146 case [only]:
+422 147 return "just " + only
+424 149 return f"{len(words)} words"
+428 135 match words:
+432 152 def pair(t: tuple[int, int]) -> str:
+434 153 match t:
+436 154 case (0, 0):
+437 155 return "origin"
+440 156 case (0, y):
+442 157 return f"y {y}"
+445 158 case (x, 0) if x > 0:
+449 159 return f"positive x {x}"
+452 158 case (x, 0) if x > 0:
+453 160 case (x, y):
+455 161 return f"{x}, {y}"
+459 153 match t:
+463 164 def nested(points: list[Point]) -> str:
+465 165 match points:
+466 166 case [Point(x=0, y=0), *rest]:
+471 167 return f"starts at the origin, {len(rest)} more"
+474 166 case [Point(x=0, y=0), *rest]:
+475 168 case [Point(x=x), Point(x=x2)] if x == x2:
+482 169 return "two in a column"
+485 168 case [Point(x=x), Point(x=x2)] if x == x2:
+486 170 case [p, *_]:
+488 171 return f"starts at {p.x} {p.y}"
+490 173 return "none"
+494 165 match points:
+498 176 def grid(x: int, y: int) -> str:
+500 177 match x, y:
+501 178 case 0, 0:
+502 179 return "corner"
+503 180 case 0, _:
+504 181 return "left edge"
+505 182 case _, 0:
+506 183 return "top edge"
+508 184 case (a, b) if a == b:
+512 185 return "diagonal"
+514 184 case (a, b) if a == b:
+515 187 return "inside"
+518 177 match x, y:
+522 190 def settings(d: dict[str, int]) -> str:
+525 192 case {"width": w, "height": h, **others}:
+535 193 return f"{w}x{h} and {len(others)} more"
+536 194 case {"width": 0}:
+537 195 return "no width"
+538 196 case {"width": w}:
+540 197 return f"width {w}"
+542 199 return f"{len(d)} other settings"
+547 202 def maybe(n: int | None) -> int:
+549 204 case None:
+550 205 return -1
+552 206 case int(k):
+553 207 return k * 2
+558 210 def rows(table: list[tuple[str, int]]) -> list[str]:
+561 211 out: list[str] = []
+562 212 for row in table:
+563 213 match row:
+565 214 case (name, 0):
+567 215 out.append(name + " has none")
+568 216 continue
 570 217 case (name, count) if count > 100:
-571 219 case (name, count):
-573 220 out.append(f"{name} has {count}")
-577 221 return out
-581 224 def main() -> None:
-583 225 for s in [200, 301, 302, 404, 503, 418]:
-584 226 print(s, http(s))
-586 227 for c in Color:
-587 228 print(color_name(c), warm(c))
-589 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
-594 230 print(where(p))
-596 231 shapes: list[Point | Line | Circle | Box | None] = [
-628 234 for sh in shapes:
-629 235 print(shape(sh))
-631 236 print(flag(True), flag(False))
-632 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
-672 238 for v in values:
-673 239 print(value(v))
-675 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
-684 242 for ws in commands:
-685 243 print(command(ws))
-687 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
-689 245 print(pair(t))
-691 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-694 247 print(nested([Point(3, 1), Point(3, 7)]))
-696 248 print(nested([Point(3, 1)]))
-697 249 print(nested([]))
-698 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
-700 251 print(grid(x, y))
-702 252 print(settings({"width": 3, "height": 4, "depth": 5}))
-704 253 print(settings({"width": 0}))
-705 254 print(settings({"width": 7}))
-706 255 print(settings({"depth": 1, "color": 2}))
-707 256 print(maybe(None), maybe(21))
-709 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+574 218 out.append(name + " has many")
+576 217 case (name, count) if count > 100:
+577 219 case (name, count):
+579 220 out.append(f"{name} has {count}")
+583 221 return out
+587 224 def main() -> None:
+589 225 for s in [200, 301, 302, 404, 503, 418]:
+590 226 print(s, http(s))
+592 227 for c in Color:
+593 228 print(color_name(c), warm(c))
+595 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
+600 230 print(where(p))
+602 231 shapes: list[Point | Line | Circle | Box | None] = [
+642 234 for sh in shapes:
+643 235 print(shape(sh))
+645 236 print(flag(True), flag(False))
+646 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
+686 238 for v in values:
+687 239 print(value(v))
+689 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
+698 242 for ws in commands:
+699 243 print(command(ws))
+701 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
+703 245 print(pair(t))
+705 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
+708 247 print(nested([Point(3, 1), Point(3, 7)]))
+710 248 print(nested([Point(3, 1)]))
+712 249 print(nested([]))
+713 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
+715 251 print(grid(x, y))
+717 252 print(settings({"width": 3, "height": 4, "depth": 5}))
+719 253 print(settings({"width": 0}))
+720 254 print(settings({"width": 7}))
+721 255 print(settings({"depth": 1, "color": 2}))
+723 256 print(maybe(None), maybe(21))
+725 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))

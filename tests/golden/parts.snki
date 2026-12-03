@@ -1,0 +1,10 @@
+snakehead-interface 1
+module parts (parts.py)
+imports 
+class Part: heap
+  field n: int
+  field label: str
+  def __init__(n: int) -> None: may fault; not realtime; escapes n
+  def describe() -> str: virtual; may fault; not realtime; overridden in skipped.Maybe
+def show(p: Part) -> str: may fault; not realtime
+cpp-interface 89f71eedc7109e3329fb9d5b11df5aaf

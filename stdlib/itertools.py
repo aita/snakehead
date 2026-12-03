@@ -5,7 +5,7 @@ an Iterable[T] parameter of a standard module is the iterator of the argument, a
 code calls iter() on it) and gives an iterator. Arguments are checked where CPython checks them,
 when the function is called.
 
-Combinatoric functions give tuple[T, ...] (snakehead cannot type a tuple whose length is an
+Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
 argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
 elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
 (an attribute of a function), starmap and zip_longest of other numbers or types of iterables

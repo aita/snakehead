@@ -1,0 +1,13 @@
+snakehead-interface 1
+module walker (walker.py)
+imports 
+class Bad(Exception): heap
+class Node: heap
+  field n: int
+  def __init__(n: int) -> None: realtime; escapes n
+  def visit(depth: int) -> int: virtual; may fault; realtime; overridden in cycles.Deep, cycles.Shallow
+def walk(node: Node, depth: int) -> int: may fault; realtime; escapes depth
+def countdown(n: int) -> int: may raise walker.Bad; may fault; not realtime
+def leaf(n: int) -> int: may fault; realtime
+def twice(n: int) -> int: may fault; realtime
+cpp-interface 77d4f2c00fbb8dcd00ff4f7c102fc7d9

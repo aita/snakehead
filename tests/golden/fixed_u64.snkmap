@@ -12,12 +12,12 @@ g 64
 102 27 bump(c, 10)
 104 28 c.misses = u64(2**40)
 109 29 print(c.hits, c.misses, total(c), c)
-110 30 big = u64(9223372036854775807)
-111 31 print(big, big - 1)
-112 32 w = wrap_u64(12345)
-113 33 print(w, w * 2)
-114 34 xs: list[u64] = [u64(1), u64(2)]
-115 35 xs.append(u64(3))
-116 36 print(xs[0] + xs[2], len(xs))
-117 37 n = -3
-119 38 print(u64(n))
+111 30 big = u64(9223372036854775807)
+112 31 print(big, big - 1)
+113 32 w = wrap_u64(12345)
+114 33 print(w, w * 2)
+115 34 xs: list[u64] = [u64(1), u64(2)]
+116 35 xs.append(u64(3))
+117 36 print(xs[0] + xs[2], len(xs))
+119 37 n = -3
+121 38 print(u64(n))

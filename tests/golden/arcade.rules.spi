@@ -1,6 +1,0 @@
-snakehead-interface 1
-module arcade.rules (arcade/rules.py)
-imports arcade arcade.board
-enum Move(Enum): RIGHT = 1, DOWN = 2
-def walk(b: Board, moves: list[Move]) -> int: may fault; realtime
-cpp-interface a9aa31e03eb1e35d5df8e05e97002b20

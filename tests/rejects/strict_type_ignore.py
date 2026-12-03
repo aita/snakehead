@@ -1,4 +1,4 @@
-# error: 3:17: is not supported: snakehead checks every line
+# error: 3:17: is not supported: Snakehead checks every line
 def f() -> int:
     x: int = 1  # type: ignore
     return x

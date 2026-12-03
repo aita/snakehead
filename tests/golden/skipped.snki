@@ -1,0 +1,11 @@
+snakehead-interface 1
+module skipped (skipped.py)
+imports parts
+class Maybe(parts.Part): heap
+  field ready: bool
+  def __init__(n: int, ready: bool) -> None: may fault; not realtime; escapes n, ready
+  def describe() -> str: may fault; not realtime
+class Own(parts.Part): heap
+  def __init__() -> None: realtime
+def main() -> None: may fault; not realtime
+cpp-interface 2465fda4fb90424fb794ac50b8c63cb4

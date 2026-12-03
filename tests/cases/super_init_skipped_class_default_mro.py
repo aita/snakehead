@@ -13,7 +13,7 @@ of the topmost dataclass's type:
   slots one is readable only where it declares the default again.
 hasattr(), a read guarded by it, getattr() with a default and by a computed name, a read
 through a Protocol, a computed hasattr(), repr(), += and a
-class pattern; vars() lists only what the object set (not taken of a slots object, which snakehead
+class pattern; vars() lists only what the object set (not taken of a slots object, which Snakehead
 rejects at run time)."""
 
 from dataclasses import dataclass, field

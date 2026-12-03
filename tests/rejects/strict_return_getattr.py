@@ -11,7 +11,7 @@ class Circle(Shape):
 def diameter(s: Shape) -> float:
     if not isinstance(s, Circle):
         return 0.0
-    # snakehead knows s.r is a float; mypy's getattr gives Any, which --strict will not return
+    # Snakehead knows s.r is a float; mypy's getattr gives Any, which --strict will not return
     return getattr(s, "r") * 2
 
 

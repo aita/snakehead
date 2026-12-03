@@ -1,5 +1,0 @@
-snakehead-interface 1
-module arcade (arcade/__init__.py)
-imports 
-const SIZE: int = 4
-cpp-interface f74a0bfac44e34dd32339020ac7b30c8

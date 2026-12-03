@@ -207,7 +207,7 @@ let percent loc (fmt : string) ~(lit : string -> 'p) ~(conversion : conversion -
   List.rev !parts
 
 (* What is wrong with a format spec for a value of type t, as CPython would raise it (or
-   what snakehead does not do yet): None when it is fine. *)
+   what Snakehead does not do yet): None when it is fine. *)
 let spec_error t (s : string) =
   let n = String.length s in
   let i = ref 0 in

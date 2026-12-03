@@ -115,10 +115,10 @@ def _key_value() -> str:
 
 def new_spellings() -> None:
     # the C++ names hidden locals have now, as a program's names
-    __snakehead_comp_120_8, __snakehead_v_x_120_8 = [1, 2], 5
+    __snk_comp_120_8, __snk_v_x_120_8 = [1, 2], 5
     xs = [1, 2, 3]
     r = [x + 1 for x in xs]
-    print(r, __snakehead_comp_120_8, __snakehead_v_x_120_8)
+    print(r, __snk_comp_120_8, __snk_v_x_120_8)
 
 
 def two(n: int) -> Iterator[tuple[int, int]]:

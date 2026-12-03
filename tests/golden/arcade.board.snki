@@ -1,0 +1,10 @@
+snakehead-interface 1
+module arcade.board (arcade/board.py)
+imports arcade
+class Board: heap
+  field cells: list[int]
+  def __init__() -> None: not realtime
+  def put(row: int, col: int, value: int) -> None: may fault; realtime; escapes value
+  def get(row: int, col: int) -> int: may fault; realtime
+  def score() -> int: may fault; realtime
+cpp-interface db37fb7dad29a29ca9fb645e99ad9f7d

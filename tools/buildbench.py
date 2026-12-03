@@ -1,4 +1,4 @@
-"""Build speed: snakehead against Rust on the same generated game code (COMPILER.md "Build speed").
+"""Build speed: Snakehead against Rust on the same generated game code (COMPILER.md "Build speed").
 
     python tools/buildbench.py                      # chain and wide, 100 modules
     python tools/buildbench.py -n 400               # the release-condition size (minutes)
@@ -9,12 +9,12 @@
 Generates two programs of N modules each, in Snakehead and as a Rust twin (one crate, one
 `mod` per module), and times on each:
 
-- a clean build (the build directory removed first; snakehead's includes its runtime module),
+- a clean build (the build directory removed first; Snakehead's includes its runtime module),
 - a build with nothing changed,
 - a function body edit (`helper_0` in `mod_0`),
 - a method body edit in `mod_0` (`Walker0.score`),
 - a method body edit of the base class in `core` (`Entity.base_score`, which `Entity.score`
-  and `Runner_i.score` call: snakehead takes `super()` only as `super().__init__()`),
+  and `Runner_i.score` call: Snakehead takes `super()` only as `super().__init__()`),
 - the front end alone (`snakehead check`, `cargo check`), after the builds.
 
 Each module has two classes deriving from `core.Entity` and overriding `update` and `score`,
@@ -42,7 +42,7 @@ one run each. With --results FILE (a relative path is taken from snakehead/) the
 replaced, with what follows it kept). The report's last column is decision 5's criterion for the
 edit rows: under 1 s and faster than Rust's debug build ("n/a" when Rust was not measured).
 
-snakehead builds with its default number of parallel compiles (the cores, or SNAKEHEAD_JOBS) unless
+Snakehead builds with its default number of parallel compiles (the cores, or SNAKEHEAD_JOBS) unless
 --jobs N is given (passed as `-j N`). Run one at a time on a shared machine: a 400-module build
 takes minutes.
 """
@@ -484,7 +484,7 @@ def output_of(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | Non
 
 @dataclass
 class Row:
-    """One step's times: snakehead's (with the files it compiled again), Rust's debug and release."""
+    """One step's times: Snakehead's (with the files it compiled again), Rust's debug and release."""
     step: str
     snakehead: list[float] = field(default_factory=list)
     files: int | None = None
@@ -501,7 +501,7 @@ class Snakehead:
         self.exe = exe
         self.cc = cc
         self.flags = flags
-        self.env = {k: v for k, v in os.environ.items() if k != "SNAKEHEADPATH"}
+        self.env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH")}
 
     def build(self, src: Path, out: Path) -> tuple[float, int, str]:
         """Build; return the time, the files compiled again (--explain) and the executable."""
@@ -748,7 +748,7 @@ def main() -> int:
                     try:
                         bench_rust(args.cargo, work, n, shape, args.repeat, rows, output)
                     except BenchError as e:
-                        # keep snakehead's numbers: the Rust columns stay partial, and the report says why
+                        # keep Snakehead's numbers: the Rust columns stay partial, and the report says why
                         rust_failed = str(e).splitlines()[0]
                         say(f"rust {shape} {n}: {e}")
                 lines = table(n, shape, nlines, rows, rust)

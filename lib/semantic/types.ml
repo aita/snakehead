@@ -249,7 +249,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name n when List.mem n fctx.type_vars -> TVar n
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
-  | A.Attribute ({ desc = A.Name "snakehead"; _ }, n) when fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
+  | A.Attribute ({ desc = A.Name m; _ }, n) when Syntax.Compat.is_language_module m && fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
   | A.Subscript ({ desc = A.Name n; _ }, args)
     when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> c.tparams <> [] | _ -> false) ->
     (* an instance of a generic class: Box[int] *)
@@ -517,7 +517,7 @@ let enum_as_value (e : expr) =
 
 (* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
 let any_use loc what =
-  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (snakehead is stricter than mypy here)" what
+  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" what
 
 let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 
@@ -740,7 +740,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
         error loc "a plain %s where %s is expected: write %s(x), which checks the range" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
       | _ when mentions_any target && not (mentions_any e.ty) ->
-        error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, snakehead does not)"
+        error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, Snakehead does not)"
           (ty_name target) (ty_name e.ty) (ty_name target)
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
     end;

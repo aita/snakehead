@@ -1,6 +1,6 @@
 # expect: TypeError: a field narrowed by isinstance() holds another type where it is read
 """A field narrowed by isinstance() to a subclass, changed by a call before it is read again:
-Python's typing does not see the call, and CPython would read the other object; snakehead reads a
+Python's typing does not see the call, and CPython would read the other object; Snakehead reads a
 narrowed field again through its descriptor (snakehead::narrowed_as), which faults."""
 
 

@@ -1,7 +1,7 @@
 (* The standard library as Snakehead source: modules shipped with the
    compiler in snakehead/stdlib/, found by the loader as the program's own modules are (their
    directory is the last of the search path, Project) and compiled with the program, so the
-   build cache keys them as it keys those; and the CPython modules snakehead does not support,
+   build cache keys them as it keys those; and the CPython modules Snakehead does not support,
    whose import is an error naming the engine API to use instead. *)
 
 module A = Syntax.Ast
@@ -11,7 +11,7 @@ module W = Syntax.Ast_walk
    executable (then from the current directory), as the runtime is found. *)
 let dir : string option Lazy.t =
   lazy
-    (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
+    (match Syntax.Compat.getenv "SNAKEHEAD_STDLIB" with
      | Some d when d <> "" -> Some d
      | _ ->
        let rec up d =
@@ -91,9 +91,9 @@ let trivial_abstract_body (body : A.stmt list) =
       | _ -> false) body in
   if ok then Some !msg else None
 
-(* -- modules snakehead does not support -------------------------------------------------- *)
+(* -- modules Snakehead does not support -------------------------------------------------- *)
 
-(* The CPython modules snakehead does not support, with what to use instead (no OS, file
+(* The CPython modules Snakehead does not support, with what to use instead (no OS, file
    or network modules; no asyncio or threading). *)
 let files = "use the engine's platform API for files and storage"
 let jobs = "use the engine's coroutine and job APIs"
@@ -109,7 +109,7 @@ let unsupported = [
 let top n = List.hd (String.split_on_char '.' n)
 
 let unsupported_message n =
-  Option.map (fun why -> Printf.sprintf "import of %s: snakehead does not support the module %s (%s)" n (top n) why)
+  Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n (top n) why)
     (List.assoc_opt (top n) unsupported)
 
 (* The imports of unsupported modules in [body], nested ones too: each statement's place and
@@ -129,7 +129,7 @@ let within (outer : A.loc) (l : A.loc) =
   && (l.end_line < outer.end_line || (l.end_line = outer.end_line && l.end_col <= outer.end_col))
 
 (* An error the loader or the checker gave at [l] in [file]: where it is on an import of a
-   module snakehead does not support (which neither knows), the error that says so and what to use
+   module Snakehead does not support (which neither knows), the error that says so and what to use
    instead; otherwise the error as it is. *)
 let explain ~file (l : A.loc) msg =
   match Syntax.Parse.module_ (Syntax.Parse.read_file file) with
@@ -143,7 +143,7 @@ let explain ~file (l : A.loc) msg =
    io are loaded before the program runs), so it is an error. *)
 let check_module_name ~pyname =
   if List.mem_assoc (top pyname) unsupported then
-    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which snakehead does not support: rename it" (top pyname)
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
 
 (* open(): no files. *)
 let open_message = "open() is not supported: " ^ files

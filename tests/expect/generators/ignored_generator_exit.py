@@ -2,7 +2,7 @@
 """A loop that lets go of a generator closes it; a generator that yields again instead of
 finishing is reported as CPython reports it ("Exception ignored while closing generator"),
 and the program goes on. CPython's report also names the line where the loop let go, which
-snakehead's does not, so this is not a case compared with CPython. The program then faults on
+Snakehead's does not, so this is not a case compared with CPython. The program then faults on
 purpose, so that it stops unsuccessfully as this test needs."""
 from collections.abc import Iterator
 

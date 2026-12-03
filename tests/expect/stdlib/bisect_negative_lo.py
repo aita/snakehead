@@ -1,5 +1,5 @@
 # expect: lo must be non-negative
-"""bisect_left() with a negative lo: CPython's ValueError (a fault, raised by snakehead's
+"""bisect_left() with a negative lo: CPython's ValueError (a fault, raised by Snakehead's
 bisect.py)."""
 
 from bisect import bisect_left

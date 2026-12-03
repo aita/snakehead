@@ -1,6 +1,6 @@
 (* snakehead stubgen: a host API's Python stub from its C++ (a header or a module
    interface unit), read through clang's JSON AST dump, as a .snkstub file
-   directs. The stub tells snakehead (and mypy) the API's Python types, the C++ name
+   directs. The stub tells Snakehead (and mypy) the API's Python types, the C++ name
    of each function and which host calls can re-enter script code. *)
 
 module P = Semantic.Project
@@ -102,7 +102,7 @@ and key_type ~classes (t : string) : (string, string) result =
   | Ok p ->
     let rec hashable p =
       List.mem p [ "int"; "float"; "str"; "bool" ]
-      || (String.length p > 6 && String.sub p 0 6 = "snakehead.")
+      || String.starts_with ~prefix:"snakehead." p
       || (let n = String.length p in
           n > 7 && String.sub p 0 6 = "tuple[" && p.[n - 1] = ']'
           && List.for_all hashable (split_top (String.sub p 6 (n - 7)))) in

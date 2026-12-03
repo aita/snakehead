@@ -1,6 +1,6 @@
 """operator: the operators as functions, to pass as values (reduce(operator.add, xs)).
 
-Each is typed for the values snakehead's operators take: + of ints, floats and strs; - * / // % of
+Each is typed for the values Snakehead's operators take: + of ints, floats and strs; - * / // % of
 ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints; contains,
 countOf, indexOf and getitem of lists. Not yet (COMPILER.md, Not yet): itemgetter, attrgetter
 and methodcaller (their results' types depend on the arguments' values), pow (an int to a

@@ -3,64 +3,64 @@ file any_structural.cppm any_structural.py
 22 9 class Shape:
 28 10 def __init__(self, name: str) -> None:
 30 11 self.name = name
-45 14 class Polygon(Shape):
-51 15 def __init__(self, name: str, sides: int) -> None:
-53 16 super().__init__(name)
-54 17 self.sides = sides
-71 20 class Square(Polygon):
-76 21 def __init__(self) -> None:
-78 22 super().__init__("square", 4)
-95 26 class Version:
-g 111
-133 33 class Release(Version):
-g 149
-170 37 class Span(NamedTuple):
-198 42 class Oops(Exception):
-212 49 def classify(v: Any) -> str:
-214 51 if isinstance(v, Square):
-215 52 return f"Square({v.sides})"
-217 53 if isinstance(v, Polygon):
-218 54 return f"Polygon({v.name}, {v.sides})"
-221 55 if isinstance(v, Shape):
-222 56 return f"Shape({v.name})"
-224 57 if isinstance(v, Release):
-225 58 return f"Release({v.title}, {v.major}.{v.minor})"
-229 59 if isinstance(v, Version):
-230 60 return f"Version({v.major}.{v.minor})"
-233 61 if isinstance(v, Span):
-234 62 return f"Span({v.label}, {len(v.parts)})"
-237 63 if isinstance(v, Oops):
-238 64 return "Oops"
-240 65 if isinstance(v, str):
-241 66 return "str " + v
-243 67 return "other"
-247 70 def shape_name(v: Any) -> str:
-249 71 if isinstance(v, Shape):
-250 72 return type(v).__name__ + " " + v.name
-253 73 return "-"
-257 80 def parse(text: str, as_int: bool) -> Any:
-259 81 if as_int:
-260 82 return int(text)
-262 83 return text
-266 86 def mode_of(m: Mode) -> Any:
-268 87 return m
-272 90 def main() -> None:
-276 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
-284 93 for t in things:
-285 94 print(classify(t))
-287 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-288 97 keep: Any = None
-289 98 first = things[0]
-290 99 if isinstance(first, Polygon):
-291 100 print("a polygon of", first.sides)
-292 101 keep = first   # a narrowed Any stored as Any again: still a Square
-294 102 print(classify(keep))
-295 104 v: Any = Release(3, 1)
-296 105 if isinstance(v, Version):
-297 106 print(v.major, v.tags, v == Release(3, 1))
-300 108 m = mode_of("w")
-301 109 if isinstance(m, str):
-302 110 print("mode", m)
-304 112 n = parse("41", True)
-305 113 s = parse("41", False)
-306 114 print(n + 1, s + "!")
+46 14 class Polygon(Shape):
+52 15 def __init__(self, name: str, sides: int) -> None:
+54 16 super().__init__(name)
+55 17 self.sides = sides
+74 20 class Square(Polygon):
+79 21 def __init__(self) -> None:
+81 22 super().__init__("square", 4)
+99 26 class Version:
+g 115
+137 33 class Release(Version):
+g 153
+176 37 class Span(NamedTuple):
+205 42 class Oops(Exception):
+222 49 def classify(v: Any) -> str:
+224 51 if isinstance(v, Square):
+225 52 return f"Square({v.sides})"
+227 53 if isinstance(v, Polygon):
+228 54 return f"Polygon({v.name}, {v.sides})"
+231 55 if isinstance(v, Shape):
+232 56 return f"Shape({v.name})"
+234 57 if isinstance(v, Release):
+235 58 return f"Release({v.title}, {v.major}.{v.minor})"
+239 59 if isinstance(v, Version):
+240 60 return f"Version({v.major}.{v.minor})"
+243 61 if isinstance(v, Span):
+244 62 return f"Span({v.label}, {len(v.parts)})"
+247 63 if isinstance(v, Oops):
+248 64 return "Oops"
+250 65 if isinstance(v, str):
+251 66 return "str " + v
+253 67 return "other"
+257 70 def shape_name(v: Any) -> str:
+259 71 if isinstance(v, Shape):
+260 72 return type(v).__name__ + " " + v.name
+264 73 return "-"
+268 80 def parse(text: str, as_int: bool) -> Any:
+270 81 if as_int:
+271 82 return int(text)
+273 83 return text
+277 86 def mode_of(m: Mode) -> Any:
+279 87 return m
+283 90 def main() -> None:
+287 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+296 93 for t in things:
+297 94 print(classify(t))
+299 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+300 97 keep: Any = None
+301 98 first = things[0]
+302 99 if isinstance(first, Polygon):
+303 100 print("a polygon of", first.sides)
+304 101 keep = first   # a narrowed Any stored as Any again: still a Square
+306 102 print(classify(keep))
+307 104 v: Any = Release(3, 1)
+309 105 if isinstance(v, Version):
+310 106 print(v.major, v.tags, v == Release(3, 1))
+314 108 m = mode_of("w")
+315 109 if isinstance(m, str):
+316 110 print("mode", m)
+318 112 n = parse("41", True)
+319 113 s = parse("41", False)
+320 114 print(n + 1, s + "!")

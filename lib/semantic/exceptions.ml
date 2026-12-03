@@ -11,7 +11,7 @@ let generator_exit = builtin_class "GeneratorExit" (Some base_exc)
 
 let stop_iteration = builtin_class "StopIteration" (Some exc)
 
-(* the tasks' exceptions (SPEC.md 9.4 C6, D6), from the support package: `from snakehead import TaskFailed` *)
+(* the tasks' exceptions (SPEC.md 9.4 C6, D6), the engine's: `from engine import TaskFailed` *)
 let task_failed = builtin_class "TaskFailed" (Some exc)
 
 let task_cancelled = builtin_class "TaskCancelled" (Some exc)

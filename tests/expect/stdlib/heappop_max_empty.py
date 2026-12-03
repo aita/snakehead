@@ -1,6 +1,6 @@
 # expect: IndexError
 """heappop_max() of an empty heap: CPython's IndexError (CPython 3.14's max-heap functions),
-reported at the line of snakehead's heapq.py."""
+reported at the line of Snakehead's heapq.py."""
 
 from heapq import heappop_max
 

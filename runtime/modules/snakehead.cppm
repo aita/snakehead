@@ -28,8 +28,8 @@ module;
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
 #endif
-// the engine's collector (gc): plain headers, not attached to the module; snakehead's
-// headers name it as snakehead::gc. Its debug checks are on with snakehead's.
+// the engine's collector (gc): plain headers, not attached to the module; Snakehead's
+// headers name it as snakehead::gc. Its debug checks are on with Snakehead's.
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif

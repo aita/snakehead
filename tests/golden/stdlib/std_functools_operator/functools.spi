@@ -1,6 +1,0 @@
-snakehead-interface 1
-module functools (../../stdlib/functools.py)
-imports 
-def reduce[T](function: Callable[[T, T], T], iterable: Iterator[T], initial: T | None) -> T: may fault; not realtime; escapes initial
-def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
-cpp-interface a95c6256988ec26d51e507d654c98d9e

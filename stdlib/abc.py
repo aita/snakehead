@@ -1,7 +1,7 @@
 """abc: abstract base classes.
 
 A class with a method decorated @abstractmethod cannot be instantiated until a subclass
-implements every abstract method: CPython's TypeError (for an ABC), which snakehead reports when
+implements every abstract method: CPython's TypeError (for an ABC), which Snakehead reports when
 compiling, as mypy does (the compiler knows these two names, Stdmods). An abstract method's body
 may only say that it is abstract (`...`, pass, a docstring, raise NotImplementedError): compiled,
 it is a NotImplementedError fault, which only a call through super() could reach. Not yet

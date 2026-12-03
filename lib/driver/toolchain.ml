@@ -72,7 +72,7 @@ let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc 
 
 let exe_ext t = match t.kind with Emscripten _ -> ".js" | Clang _ | Gcc _ | Msvc _ -> ".exe"
 
-(* GCC builds the header form only: snakehead's module build is written for clang's and MSVC's
+(* GCC builds the header form only: Snakehead's module build is written for clang's and MSVC's
    module flags (and GCC 13 crashed on the runtime module). *)
 let modules_supported t = match t.kind with Gcc _ -> false | Clang _ | Msvc _ | Emscripten _ -> true
 
@@ -270,7 +270,7 @@ let msvc ~build_dir ?(profile = Dev) ~debug () =
 (* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
    analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 let extra_clang_flags () =
-  match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
+  match Syntax.Compat.getenv "SNAKEHEAD_CLANG_FLAGS" with
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []
 

@@ -100,10 +100,12 @@ let rec rewrite_with ?(from = 0) ~frames ~smap report =
                    (String.length report - start - String.length whole) in
     rewrite_with ~from:(start + String.length r) ~frames ~smap report
 
-(* The program's .wasm and .snkmap beside its .js (either name may be given). *)
+(* The program's .wasm and .snkmap beside its .js (either name may be given). The source map
+   is optional. *)
 let program_files exe =
   let base = Filename.remove_extension exe in
-  (base ^ ".wasm", base ^ ".snkmap")
+  let smap = if (not (Sys.file_exists (base ^ ".snkmap"))) && Sys.file_exists (base ^ ".snkmap") then base ^ ".snkmap" else base ^ ".snkmap" in
+  (base ^ ".wasm", smap)
 
 (* snakehead run's rewriting, and snakehead symbolize's: a report the program printed when something
    other than `snakehead run` ran it (node directly, a browser, a host embedding it). *)

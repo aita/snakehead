@@ -1,0 +1,28 @@
+snakehead-interface 1
+module creatures (creatures.py)
+imports 
+class Animal: heap
+  field name: str
+  def __init__(name: str) -> None: realtime; escapes name
+  def sound() -> str: virtual; realtime; overridden in creatures.Dog, kinds.Cat
+class Dog(Animal): heap
+  field tricks: int
+  def __init__(name: str, tricks: int) -> None: realtime; escapes name, tricks
+  def sound() -> str: realtime
+class Puppy(Dog): heap
+  field age_weeks: int
+  def __init__(name: str) -> None: realtime; escapes name
+class Tag: heap dataclass
+  field label: str
+  dataclass eq repr; init(label: str)
+  classvar KIND: int = 4
+class Badge(Tag): heap dataclass
+  field level: int
+  dataclass eq repr; init(label: str, level: int = 1)
+class Spot: value dataclass frozen
+  field x: int
+  field y: int
+  dataclass eq repr; init(x: int, y: int)
+def tricks_of(a: Animal) -> int: realtime
+def kind(a: Animal) -> str: not realtime
+cpp-interface 972965f35aea494694a9e4a9db04241a

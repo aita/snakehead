@@ -3,7 +3,7 @@
 # expect-line: 11
 # expect-cpython: NotImplementedError
 """raise of a fault's type without a message (a bare name, or a call with no argument): CPython
-prints the type alone, without a colon, and so does snakehead."""
+prints the type alone, without a colon, and so does Snakehead."""
 
 
 class Shape:

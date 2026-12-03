@@ -3,65 +3,65 @@ file dataclass_compare.cppm dataclass_compare.py
 93 15 class Card:
 g 99
 g 105
-121 21 class Cell:
-g 128
-g 134
-151 28 class Move:
-g 157
-g 163
-179 34 class Tag:
-g 195
-g 202
-225 41 class Version:
-g 241
-g 247
-g 262
-g 277
-g 292
-322 48 class Release:
-g 336
-g 342
-g 357
-g 372
-g 387
-416 54 class Stamp:
-g 422
-g 425
-g 437
-g 449
-g 461
-483 60 class Handle:
-507 65 class Group:
-g 524
-544 71 def main() -> None:
-557 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
-559 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
-561 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
-562 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
-563 76 seen[Cell(1, 2)] = "other"
-564 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
-565 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
-567 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
-568 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
-569 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
-572 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
-575 83 by_tag: dict[Tag, int] = {}
-576 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
-579 85 by_tag[t] = by_tag.get(t, 0) + 1
-581 86 print(by_tag)
-582 88 v1 = Version(1, 2, "beta")
-583 89 v2 = Version(1, 10)
-584 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
-588 91 r1 = Release(v1, 0.5)
-589 92 r2 = Release(Version(1, 2, "rc"), 0.25)
-591 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
-595 94 s1 = Stamp(1, 0.5)
-596 95 nan = float("nan")
-597 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
-599 98 h1 = Handle(1)
-600 99 h2 = Handle(1)
-601 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
-603 102 g1 = Group({"ann", "bob"}, 1)
-606 103 g2 = Group({"bob", "ann"}, 1)
-609 104 g3 = Group({"ann"}, "1")
-612 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+122 21 class Cell:
+g 129
+g 135
+153 28 class Move:
+g 159
+g 165
+182 34 class Tag:
+g 198
+g 205
+229 41 class Version:
+g 245
+g 251
+g 266
+g 281
+g 296
+326 48 class Release:
+g 340
+g 346
+g 361
+g 376
+g 391
+420 54 class Stamp:
+g 426
+g 429
+g 441
+g 453
+g 465
+488 60 class Handle:
+513 65 class Group:
+g 530
+551 71 def main() -> None:
+564 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
+566 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
+568 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
+570 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
+571 76 seen[Cell(1, 2)] = "other"
+572 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
+573 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
+575 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
+576 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
+577 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
+580 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
+584 83 by_tag: dict[Tag, int] = {}
+585 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
+588 85 by_tag[t] = by_tag.get(t, 0) + 1
+590 86 print(by_tag)
+591 88 v1 = Version(1, 2, "beta")
+592 89 v2 = Version(1, 10)
+593 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
+597 91 r1 = Release(v1, 0.5)
+598 92 r2 = Release(Version(1, 2, "rc"), 0.25)
+600 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
+604 94 s1 = Stamp(1, 0.5)
+605 95 nan = float("nan")
+606 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
+608 98 h1 = Handle(1)
+609 99 h2 = Handle(1)
+610 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
+613 102 g1 = Group({"ann", "bob"}, 1)
+617 103 g2 = Group({"bob", "ann"}, 1)
+621 104 g3 = Group({"ann"}, "1")
+624 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))

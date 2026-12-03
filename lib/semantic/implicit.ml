@@ -105,7 +105,7 @@ let wanted : (string * int, string) Hashtbl.t = Hashtbl.create 4
 
 (* Whether inference reuses instances across runs (SNAKEHEAD_INFER_RESTART=1: every run checks the
    whole program, the reference the reuse is tested against). *)
-let reuse_enabled () = Sys.getenv_opt "SNAKEHEAD_INFER_RESTART" = None
+let reuse_enabled () = Syntax.Compat.getenv "SNAKEHEAD_INFER_RESTART" = None
 
 (* This run may reuse instances of the run before, and records its own for the run after. *)
 let reuse = ref false

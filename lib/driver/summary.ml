@@ -1,5 +1,5 @@
 (* Interface summaries (specification 7.2, 7.6): what the modules importing a module depend
-   on, written beside its .cppm as <module>.spi and part of their build cache keys.
+   on, written beside its .cppm as <module>.snki and part of their build cache keys.
 
    A summary has two parts:
    - the module's facts as the checker and the whole-program analyses left them: signatures,

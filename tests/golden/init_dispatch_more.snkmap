@@ -9,61 +9,61 @@ file init_dispatch_more.cppm init_dispatch_more.py
 43 14 self.out = f(n)
 47 16 def step(self) -> int:
 47 17 return 1
-62 20 class BigLam(Lam):
-67 21 def step(self) -> int:
-67 22 return 100
-82 25 class Shown:
-g 90
-g 93
-96 26 def __init__(self) -> None:
-98 27 self.r = ""
-99 28 self.f = ""
-100 29 self.s = ""
-101 30 self.r = repr(self)
-102 31 self.f = f"{self!r}|{self}"
-103 32 self.s = str(self)
-107 34 def __repr__(self) -> str:
-107 35 return "Shown()"
-123 38 class Shown2(Shown):
-128 39 def __repr__(self) -> str:
-128 40 return "Shown2()"
-143 43 class Box[T]:
-151 44 def __init__(self, item: T) -> None:
-153 45 self.item = item
-154 46 self.text = ""
-155 47 self.text = self.show()
-159 49 def show(self) -> str:
-159 50 return "box"
-176 53 class Labelled:
-182 54 def __init__(self) -> None:
-184 55 self.label = ""
-185 56 self.label = self.show()
-189 58 def show(self) -> str:
-189 59 return "labelled"
-204 62 class GBox[T](Labelled):
-211 63 def __init__(self, item: T) -> None:
-213 64 self.items = [item, item]
-214 65 super().__init__()
-218 67 def show(self) -> str:
-218 68 return "gbox of " + str(len(self.items))
-238 71 class Root:
-244 72 def __init__(self) -> None:
-246 73 self.tag = ""
-247 74 self.tag = self.kind()
-251 76 def kind(self) -> str:
-251 77 return "root"
-265 80 class Mid(Root):
-270 81 def kind(self) -> str:
-270 82 return "mid"
-284 85 class Tip(Mid):
-290 86 def __init__(self, k: str) -> None:
-292 87 self.k = k
-293 88 super().__init__()
-309 13 f: Callable[[int], int] = lambda k: self.step() * k
-315 91 def main() -> None:
-332 92 print(BigLam(2).out, Lam(2).out)
-335 93 print(Shown().r, Shown().f, Shown().s)
-337 94 print(Shown2().r, Shown2().f, Shown2().s)
-340 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-346 96 t = Tip("t")
-348 97 print(t.tag, t.k, Mid().tag, Root().tag)
+63 20 class BigLam(Lam):
+68 21 def step(self) -> int:
+68 22 return 100
+84 25 class Shown:
+g 92
+g 95
+98 26 def __init__(self) -> None:
+100 27 self.r = ""
+101 28 self.f = ""
+102 29 self.s = ""
+103 30 self.r = repr(self)
+104 31 self.f = f"{self!r}|{self}"
+105 32 self.s = str(self)
+109 34 def __repr__(self) -> str:
+109 35 return "Shown()"
+126 38 class Shown2(Shown):
+131 39 def __repr__(self) -> str:
+131 40 return "Shown2()"
+147 43 class Box[T]:
+155 44 def __init__(self, item: T) -> None:
+157 45 self.item = item
+158 46 self.text = ""
+159 47 self.text = self.show()
+163 49 def show(self) -> str:
+163 50 return "box"
+181 53 class Labelled:
+187 54 def __init__(self) -> None:
+189 55 self.label = ""
+190 56 self.label = self.show()
+194 58 def show(self) -> str:
+194 59 return "labelled"
+210 62 class GBox[T](Labelled):
+217 63 def __init__(self, item: T) -> None:
+219 64 self.items = [item, item]
+220 65 super().__init__()
+224 67 def show(self) -> str:
+226 68 return "gbox of " + str(len(self.items))
+248 71 class Root:
+254 72 def __init__(self) -> None:
+256 73 self.tag = ""
+257 74 self.tag = self.kind()
+261 76 def kind(self) -> str:
+261 77 return "root"
+276 80 class Mid(Root):
+281 81 def kind(self) -> str:
+281 82 return "mid"
+297 85 class Tip(Mid):
+303 86 def __init__(self, k: str) -> None:
+305 87 self.k = k
+306 88 super().__init__()
+323 13 f: Callable[[int], int] = lambda k: self.step() * k
+329 91 def main() -> None:
+346 92 print(BigLam(2).out, Lam(2).out)
+349 93 print(Shown().r, Shown().f, Shown().s)
+351 94 print(Shown2().r, Shown2().f, Shown2().s)
+354 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+360 96 t = Tip("t")
+362 97 print(t.tag, t.k, Mid().tag, Root().tag)

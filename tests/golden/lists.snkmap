@@ -23,21 +23,21 @@ file lists.cppm lists.py
 48 27 words = ["pear", "fig", "apple", "fig"]
 49 28 words.sort()
 50 29 print(words, min(words), max(words), words.index("fig"))
-51 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
-52 31 fs.sort(reverse=True)
-53 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
-56 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
-60 34 flags = [True, False, True]
-61 35 flags[1] = True
-62 36 flags.append(False)
-63 37 print(flags, flags[0], flags.count(True), True in flags)
-64 38 grow = [1, 2]
-65 39 alias = grow
-66 40 grow += [3]
-67 41 grow += grow
-68 42 alias *= 2
-69 43 print(grow, alias, len(alias))
-70 44 zs: list[int] = []
-71 45 zs.clear()
-72 46 if len(sys.argv) > 0:
-73 47 print(zs.pop())
+52 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
+53 31 fs.sort(reverse=True)
+54 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+58 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+64 34 flags = [True, False, True]
+65 35 flags[1] = True
+66 36 flags.append(False)
+67 37 print(flags, flags[0], flags.count(True), True in flags)
+68 38 grow = [1, 2]
+69 39 alias = grow
+70 40 grow += [3]
+71 41 grow += grow
+72 42 alias *= 2
+73 43 print(grow, alias, len(alias))
+74 44 zs: list[int] = []
+75 45 zs.clear()
+76 46 if len(sys.argv) > 0:
+77 47 print(zs.pop())

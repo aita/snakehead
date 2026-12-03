@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Coroutine, Generator
 from typing import Any
 
-from snakehead import TaskCancelled, TaskFailed
+from engine import TaskCancelled, TaskFailed
 
 # what compiled code reports as faults (SPEC.md 4.1)
 FAULTS = (IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, RecursionError,

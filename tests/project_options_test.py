@@ -54,7 +54,7 @@ def build_library(cc: str) -> Path:
         env["CXX"] = "g++" if cc.split("=")[0] == "gcc" else "clang++"
     cfg = ["cmake", "-S", str(REPO / "engine"), "-B", str(cmake_dir), "-DENGINE_CORE_ONLY=ON",
            "-DCMAKE_BUILD_TYPE=Release",
-           # snakehead's toolchains link the static runtime on Windows (clang and cl's default)
+           # Snakehead's toolchains link the static runtime on Windows (clang and cl's default)
            "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"]
     r = run(cfg, env=env)
     if r.returncode != 0:

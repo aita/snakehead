@@ -1,6 +1,0 @@
-snakehead-interface 1
-module itertools (../../stdlib/itertools.py)
-imports 
-def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may fault; not realtime; escapes iterable, func, initial
-def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
-cpp-interface afee4970c23bc1af05f86510d4e310bf

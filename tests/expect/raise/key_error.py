@@ -1,7 +1,7 @@
 # expect: KeyError: 'zz'
 # expect-line: 9
 # expect-cpython: KeyError
-"""raise KeyError(k) in a user program: CPython prints the argument's repr, and so does snakehead."""
+"""raise KeyError(k) in a user program: CPython prints the argument's repr, and so does Snakehead."""
 
 
 def lookup(d: dict[str, int], k: str) -> int:

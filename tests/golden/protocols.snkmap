@@ -1,64 +1,64 @@
 snakehead-sourcemap 1
 file protocols.cppm protocols.py
-99 23 class Square:
-106 24 def __init__(self, side: float) -> None:
-108 25 self.name = "square"
-109 26 self.side = side
-113 28 def area(self) -> float:
-113 29 return self.side * self.side
-116 31 def scale(self, k: float) -> None:
-118 32 self.side *= k
-135 36 class Circle:
-149 40 def area(self) -> float:
-149 41 return 3.0 * self.r * self.r
-152 43 def scale(self, k: float) -> None:
-154 44 self.r *= k
-170 47 class Ring(Square):
-175 48 def area(self) -> float:
-175 49 return 1.0
-190 52 class TooBig(Exception):
-206 56 class Fragile:
-212 57 def __init__(self) -> None:
-214 58 self.name = "fragile"
-218 60 def area(self) -> float:
-221 61 raise TooBig()
-226 63 def scale(self, k: float) -> None:
-241 67 class Scene:
-248 68 def __init__(self, main: Shape) -> None:
-250 69 self.main = main
-251 70 self.all: list[Shape] = [main]
-255 72 def add(self, s: Shape) -> None:
-257 73 self.all.append(s)
-273 76 def describe(s: Shape) -> str:
-276 77 return s.name + " " + str(s.area())
-285 80 def label(n: Named) -> str:
-287 81 return "<" + n.name + ">"
-291 84 def grow(s: Shape) -> Shape:
-293 85 s.scale(2.0)
-294 86 s.name = s.name.upper()
-295 87 return s
-299 90 def total(shapes: list[Shape]) -> float:
-301 91 t = 0.0
-302 92 for s in shapes:
-304 93 t += s.area()
-309 94 return t
-313 97 def safe_area(s: Shape) -> float:
-316 98 try:
-319 99 return s.area()
-325 101 return -1.0
-327 98 try:
-331 104 def main() -> None:
-335 105 sq = Square(2.0)
-336 106 c = Circle("circle", 1.0)
-338 107 print(describe(sq), describe(c), label(sq), label(c))
-345 108 scene = Scene(sq)
-346 109 scene.add(c)
-347 110 scene.add(Ring(5.0))
-349 111 print(total(scene.all), describe(scene.main))
-356 112 g = grow(c)
-358 113 print(g.name, c.name, c.r, g.area())
-365 114 first: Shape = scene.all[0]
-367 115 print(label(first), describe(first))
-373 116 print(safe_area(Fragile()), safe_area(sq))
-376 117 shapes: list[Shape] = [Square(1.0), Fragile()]
-379 118 print(safe_area(shapes[1]), len(shapes))
+101 23 class Square:
+108 24 def __init__(self, side: float) -> None:
+110 25 self.name = "square"
+111 26 self.side = side
+115 28 def area(self) -> float:
+115 29 return self.side * self.side
+118 31 def scale(self, k: float) -> None:
+120 32 self.side *= k
+138 36 class Circle:
+152 40 def area(self) -> float:
+152 41 return 3.0 * self.r * self.r
+155 43 def scale(self, k: float) -> None:
+157 44 self.r *= k
+174 47 class Ring(Square):
+179 48 def area(self) -> float:
+179 49 return 1.0
+195 52 class TooBig(Exception):
+212 56 class Fragile:
+218 57 def __init__(self) -> None:
+220 58 self.name = "fragile"
+224 60 def area(self) -> float:
+227 61 raise TooBig()
+232 63 def scale(self, k: float) -> None:
+247 67 class Scene:
+254 68 def __init__(self, main: Shape) -> None:
+256 69 self.main = main
+257 70 self.all: list[Shape] = [main]
+261 72 def add(self, s: Shape) -> None:
+263 73 self.all.append(s)
+280 76 def describe(s: Shape) -> str:
+283 77 return s.name + " " + str(s.area())
+292 80 def label(n: Named) -> str:
+294 81 return "<" + n.name + ">"
+298 84 def grow(s: Shape) -> Shape:
+300 85 s.scale(2.0)
+301 86 s.name = s.name.upper()
+302 87 return s
+306 90 def total(shapes: list[Shape]) -> float:
+308 91 t = 0.0
+309 92 for s in shapes:
+311 93 t += s.area()
+316 94 return t
+320 97 def safe_area(s: Shape) -> float:
+323 98 try:
+326 99 return s.area()
+332 101 return -1.0
+334 98 try:
+338 104 def main() -> None:
+342 105 sq = Square(2.0)
+343 106 c = Circle("circle", 1.0)
+345 107 print(describe(sq), describe(c), label(sq), label(c))
+352 108 scene = Scene(sq)
+353 109 scene.add(c)
+354 110 scene.add(Ring(5.0))
+356 111 print(total(scene.all), describe(scene.main))
+363 112 g = grow(c)
+365 113 print(g.name, c.name, c.r, g.area())
+372 114 first: Shape = scene.all[0]
+374 115 print(label(first), describe(first))
+380 116 print(safe_area(Fragile()), safe_area(sq))
+383 117 shapes: list[Shape] = [Square(1.0), Fragile()]
+386 118 print(safe_area(shapes[1]), len(shapes))

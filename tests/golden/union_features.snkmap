@@ -17,58 +17,58 @@ file union_features.cppm union_features.py
 159 31 return "nothing"
 163 33 def unlink(self) -> None:
 165 34 self.next = None
-183 104 class Spot:
-g 188
-199 97 class Holder:
-205 99 def __init__(self, p: "Spot | int") -> None:
-207 100 self.p = p
-222 37 def show(x: int | str) -> str:
-224 38 if isinstance(x, int):
-225 39 return "number " + str(x)
-227 40 return "text " + x
-231 43 def kind(x: int | str | float | None) -> str:
-233 44 if x is None:
-234 45 return "none"
-236 46 if isinstance(x, (int, float)):
-237 47 return "numeric " + str(x)
-239 48 return show(x)
-243 51 def total(xs: list[int | str]) -> int:
-245 52 t = 0
-246 53 for x in xs:
-247 54 if isinstance(x, int):
-248 55 t += x
-251 56 return t
-255 59 def first_word(n: Node) -> str:
-257 60 v = n.value
-258 61 if v is not None:
-259 62 return show(v)
-261 63 return "-"
-265 66 def main() -> None:
-267 67 a = Node("a")
-268 68 b = Node("b")
-269 69 print(a.describe(), b.describe())
-270 70 a.next = b
-271 71 print(a.describe())
-272 72 a.value = 41
-274 73 b.value = "hi"
-276 74 print(a.value_text(), b.value_text(), Node("c").value_text())
-278 75 if a.next is not None and a.next.value is not None:
-279 76 print("next has", a.next.value)
-281 77 print(first_word(a), first_word(b), first_word(Node("z")))
-282 78 print(kind(3), kind(2.5), kind("s"), kind(None))
-286 79 mixed: list[int | str] = [1, "two", 3]
-292 80 print(mixed, total(mixed))
-293 81 maybe: list[int | None] = [None, 4]
-297 82 print(maybe, {"k": mixed})
-299 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
-301 84 tags[2] = Color.BLUE
-302 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
-307 86 seen: set[str | int | None] = {1, "a", None}
-316 87 seen.add(1)
-317 88 seen.add("b")
-318 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
-322 90 h = Holder(Spot(1))
-324 91 print(isinstance(h.p, int), Holder(2).p)
-326 92 if a.next is not None:
-327 93 a.unlink()
-328 94 print(a.next.name)
+184 104 class Spot:
+g 189
+201 97 class Holder:
+207 99 def __init__(self, p: "Spot | int") -> None:
+209 100 self.p = p
+225 37 def show(x: int | str) -> str:
+227 38 if isinstance(x, int):
+228 39 return "number " + str(x)
+230 40 return "text " + x
+234 43 def kind(x: int | str | float | None) -> str:
+236 44 if x is None:
+237 45 return "none"
+239 46 if isinstance(x, (int, float)):
+240 47 return "numeric " + str(x)
+242 48 return show(x)
+247 51 def total(xs: list[int | str]) -> int:
+249 52 t = 0
+250 53 for x in xs:
+251 54 if isinstance(x, int):
+252 55 t += x
+255 56 return t
+259 59 def first_word(n: Node) -> str:
+261 60 v = n.value
+262 61 if v is not None:
+263 62 return show(v)
+265 63 return "-"
+269 66 def main() -> None:
+271 67 a = Node("a")
+272 68 b = Node("b")
+273 69 print(a.describe(), b.describe())
+274 70 a.next = b
+275 71 print(a.describe())
+276 72 a.value = 41
+278 73 b.value = "hi"
+280 74 print(a.value_text(), b.value_text(), Node("c").value_text())
+282 75 if a.next is not None and a.next.value is not None:
+283 76 print("next has", a.next.value)
+285 77 print(first_word(a), first_word(b), first_word(Node("z")))
+287 78 print(kind(3), kind(2.5), kind("s"), kind(None))
+291 79 mixed: list[int | str] = [1, "two", 3]
+297 80 print(mixed, total(mixed))
+298 81 maybe: list[int | None] = [None, 4]
+302 82 print(maybe, {"k": mixed})
+304 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
+306 84 tags[2] = Color.BLUE
+307 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
+312 86 seen: set[str | int | None] = {1, "a", None}
+321 87 seen.add(1)
+323 88 seen.add("b")
+325 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
+329 90 h = Holder(Spot(1))
+331 91 print(isinstance(h.p, int), Holder(2).p)
+333 92 if a.next is not None:
+334 93 a.unlink()
+335 94 print(a.next.name)

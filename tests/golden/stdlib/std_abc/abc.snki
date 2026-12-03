@@ -1,0 +1,6 @@
+snakehead-interface 1
+module abc (../../stdlib/abc.py)
+imports 
+class ABC: heap
+def abstractmethod[F](funcobj: F) -> F: realtime; escapes funcobj
+cpp-interface 0e09fd41f1ac28f256f582e92d7325cd

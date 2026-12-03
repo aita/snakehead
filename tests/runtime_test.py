@@ -29,7 +29,7 @@ DISCARDABLE = ("linkonce", "linkonce_odr", "weak", "weak_odr", "internal", "priv
 
 def interface_functions(cxx: str, out: Path) -> list[str] | None:
     """The functions the module interface defines as its own (not inline), by their mangled
-    names, from the LLVM IR of an -O2 build of it (the flags below: snakehead's language flags and -O2,
+    names, from the LLVM IR of an -O2 build of it (the flags below: Snakehead's language flags and -O2,
     none of the other options a snakehead build adds); None where it could not be built. A definition
     LLVM may drop or merge (DISCARDABLE) is not counted.
 

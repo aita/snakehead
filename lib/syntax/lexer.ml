@@ -406,9 +406,9 @@ let indentation st =
     end
   end
 
-(* A comment mypy reads (`# type: ignore`, `# type: list[int]`), which snakehead would not: the
-   program snakehead accepts must pass mypy --strict as it is, and mypy reports an ignore that is not
-   needed (warn_unused_ignores) and checks a type comment snakehead never sees. [text] is the comment
+(* A comment mypy reads (`# type: ignore`, `# type: list[int]`), which Snakehead would not: the
+   program Snakehead accepts must pass mypy --strict as it is, and mypy reports an ignore that is not
+   needed (warn_unused_ignores) and checks a type comment Snakehead never sees. [text] is the comment
    from its #. *)
 let type_comment st start text =
   let n = String.length text in
@@ -421,8 +421,8 @@ let type_comment st start text =
     else find (i + 1) in
   match find 0 with
   | Some k when k + 6 <= n && String.sub text k 6 = "ignore" ->
-    err st start "`# type: ignore` is not supported: snakehead checks every line, and mypy --strict reports an ignore it does not need"
-  | Some _ -> err st start "type comments are not supported: write an annotation (mypy reads `# type:` comments; snakehead does not)"
+    err st start "`# type: ignore` is not supported: Snakehead checks every line, and mypy --strict reports an ignore it does not need"
+  | Some _ -> err st start "type comments are not supported: write an annotation (mypy reads `# type:` comments; Snakehead does not)"
   | None -> ()
 
 let rec scan st =

@@ -1,4 +1,4 @@
-// snakehead's list operations against a list the collector is partway through tracing (
+// Snakehead's list operations against a list the collector is partway through tracing (
 // ListObject::trace_from and list<T>::moving()). Built and run by tests/runtime_test.py.
 // Each scenario: a long list<list<Int>> L is partly traced by collect_until slices,
 // a mutator runs, the mark is finished; test mode compares with a stop-the-world mark

@@ -31,7 +31,7 @@ let reserved name =
 
 (* The locals the compiler makes itself (Context.Hidden) are named with a leading '$', which
    no Python name holds, so the checker's scopes never mix them with a program's names. In C++
-   they begin with "__snakehead_", which no Python name becomes: a name with two leading
+   they begin with "__snk_", which no Python name becomes: a name with two leading
    underscores moves them to the end (below), and only a name of underscores alone keeps them
    in front. *)
 let hidden s = "$" ^ s
@@ -39,7 +39,7 @@ let hidden s = "$" ^ s
 let is_hidden name = name <> "" && name.[0] = '$'
 
 let cpp name =
-  if is_hidden name then "__snakehead_" ^ String.sub name 1 (String.length name - 1)
+  if is_hidden name then "__snk_" ^ String.sub name 1 (String.length name - 1)
   else if List.mem name cpp_keywords then name ^ "_"
   else if reserved name then begin
     let k = ref 0 in

@@ -3,240 +3,240 @@ file super_init_skipped_wide.cppm super_init_skipped_wide.py
 82 16 class Wide:
 223 17 def __init__(self, k: int) -> None:
 225 18 self.f000 = k + 0
-226 19 self.f001 = k + 1
-227 20 self.f002 = k + 2
-228 21 self.f003 = k + 3
-229 22 self.f004 = k + 4
-230 23 self.f005 = k + 5
-231 24 self.f006 = k + 6
-232 25 self.f007 = k + 7
-233 26 self.f008 = k + 8
-234 27 self.f009 = k + 9
-235 28 self.f010 = k + 10
-237 29 self.f011 = k + 11
-239 30 self.f012 = k + 12
-241 31 self.f013 = k + 13
-243 32 self.f014 = k + 14
-245 33 self.f015 = k + 15
-247 34 self.f016 = k + 16
-249 35 self.f017 = k + 17
-251 36 self.f018 = k + 18
-253 37 self.f019 = k + 19
-255 38 self.f020 = k + 20
-257 39 self.f021 = k + 21
-259 40 self.f022 = k + 22
-261 41 self.f023 = k + 23
-263 42 self.f024 = k + 24
-265 43 self.f025 = k + 25
-267 44 self.f026 = k + 26
-269 45 self.f027 = k + 27
-271 46 self.f028 = k + 28
-273 47 self.f029 = k + 29
-275 48 self.f030 = k + 30
-277 49 self.f031 = k + 31
-279 50 self.f032 = k + 32
-281 51 self.f033 = k + 33
-283 52 self.f034 = k + 34
-285 53 self.f035 = k + 35
-287 54 self.f036 = k + 36
-289 55 self.f037 = k + 37
-291 56 self.f038 = k + 38
-293 57 self.f039 = k + 39
-295 58 self.f040 = k + 40
-297 59 self.f041 = k + 41
-299 60 self.f042 = k + 42
-301 61 self.f043 = k + 43
-303 62 self.f044 = k + 44
-305 63 self.f045 = k + 45
-307 64 self.f046 = k + 46
-309 65 self.f047 = k + 47
-311 66 self.f048 = k + 48
-313 67 self.f049 = k + 49
-315 68 self.f050 = k + 50
-317 69 self.f051 = k + 51
-319 70 self.f052 = k + 52
-321 71 self.f053 = k + 53
-323 72 self.f054 = k + 54
-325 73 self.f055 = k + 55
-327 74 self.f056 = k + 56
-329 75 self.f057 = k + 57
-331 76 self.f058 = k + 58
-333 77 self.f059 = k + 59
-335 78 self.f060 = k + 60
-337 79 self.f061 = k + 61
-339 80 self.f062 = k + 62
-341 81 self.f063 = k + 63
-343 82 self.f064 = k + 64
-345 83 self.f065 = k + 65
-347 84 self.f066 = k + 66
-349 85 self.f067 = k + 67
-351 86 self.f068 = k + 68
-353 87 self.f069 = k + 69
-355 88 self.f070 = k + 70
-357 89 self.f071 = k + 71
-359 90 self.f072 = k + 72
-361 91 self.f073 = k + 73
-363 92 self.f074 = k + 74
-365 93 self.f075 = k + 75
-367 94 self.f076 = k + 76
-369 95 self.f077 = k + 77
-371 96 self.f078 = k + 78
-373 97 self.f079 = k + 79
-375 98 self.f080 = k + 80
-377 99 self.f081 = k + 81
-379 100 self.f082 = k + 82
-381 101 self.f083 = k + 83
-383 102 self.f084 = k + 84
-385 103 self.f085 = k + 85
-387 104 self.f086 = k + 86
-389 105 self.f087 = k + 87
-391 106 self.f088 = k + 88
-393 107 self.f089 = k + 89
-395 108 self.f090 = k + 90
-397 109 self.f091 = k + 91
-399 110 self.f092 = k + 92
-401 111 self.f093 = k + 93
-403 112 self.f094 = k + 94
-405 113 self.f095 = k + 95
-407 114 self.f096 = k + 96
-409 115 self.f097 = k + 97
-411 116 self.f098 = k + 98
-413 117 self.f099 = k + 99
-415 118 self.f100 = k + 100
-417 119 self.f101 = k + 101
-419 120 self.f102 = k + 102
-421 121 self.f103 = k + 103
-423 122 self.f104 = k + 104
-425 123 self.f105 = k + 105
-427 124 self.f106 = k + 106
-429 125 self.f107 = k + 107
-431 126 self.f108 = k + 108
-433 127 self.f109 = k + 109
-435 128 self.f110 = k + 110
-437 129 self.f111 = k + 111
-439 130 self.f112 = k + 112
-441 131 self.f113 = k + 113
-443 132 self.f114 = k + 114
-445 133 self.f115 = k + 115
-447 134 self.f116 = k + 116
-449 135 self.f117 = k + 117
-451 136 self.f118 = k + 118
-453 137 self.f119 = k + 119
-455 138 self.f120 = k + 120
-457 139 self.f121 = k + 121
-459 140 self.f122 = k + 122
-461 141 self.f123 = k + 123
-463 142 self.f124 = k + 124
-465 143 self.f125 = k + 125
-467 144 self.f126 = k + 126
-469 145 self.f127 = k + 127
-471 146 self.f128 = k + 128
-473 147 self.f129 = k + 129
-928 150 class Lazy(Wide):
-934 151 def __init__(self, ready: bool) -> None:
-936 152 self.ready = ready
-937 153 if ready:
-938 154 super().__init__(1000)
-1000 157 class Base:
-1006 158 def __init__(self) -> None:
-1008 159 self.ok = True
-1009 160 self.hook()
-1013 162 def hook(self) -> None:
-1044 166 class Late(Base):
-1121 167 def __init__(self) -> None:
-1123 168 super().__init__()
-1125 169 self.g00 = 0
-1126 170 self.g01 = 1
-1127 171 self.g02 = 2
-1128 172 self.g03 = 3
-1129 173 self.g04 = 4
-1130 174 self.g05 = 5
-1131 175 self.g06 = 6
-1132 176 self.g07 = 7
-1133 177 self.g08 = 8
-1134 178 self.g09 = 9
-1135 179 self.g10 = 10
-1136 180 self.g11 = 11
-1137 181 self.g12 = 12
-1138 182 self.g13 = 13
-1139 183 self.g14 = 14
-1140 184 self.g15 = 15
-1141 185 self.g16 = 16
-1142 186 self.g17 = 17
-1143 187 self.g18 = 18
-1144 188 self.g19 = 19
-1145 189 self.g20 = 20
-1146 190 self.g21 = 21
-1147 191 self.g22 = 22
-1148 192 self.g23 = 23
-1149 193 self.g24 = 24
-1150 194 self.g25 = 25
-1151 195 self.g26 = 26
-1152 196 self.g27 = 27
-1153 197 self.g28 = 28
-1154 198 self.g29 = 29
-1155 199 self.g30 = 30
-1156 200 self.g31 = 31
-1157 201 self.g32 = 32
-1158 202 self.g33 = 33
-1159 203 self.g34 = 34
-1160 204 self.g35 = 35
-1161 205 self.g36 = 36
-1162 206 self.g37 = 37
-1163 207 self.g38 = 38
-1164 208 self.g39 = 39
-1165 209 self.g40 = 40
-1166 210 self.g41 = 41
-1167 211 self.g42 = 42
-1168 212 self.g43 = 43
-1169 213 self.g44 = 44
-1170 214 self.g45 = 45
-1171 215 self.g46 = 46
-1172 216 self.g47 = 47
-1173 217 self.g48 = 48
-1174 218 self.g49 = 49
-1175 219 self.g50 = 50
-1176 220 self.g51 = 51
-1177 221 self.g52 = 52
-1178 222 self.g53 = 53
-1179 223 self.g54 = 54
-1180 224 self.g55 = 55
-1181 225 self.g56 = 56
-1182 226 self.g57 = 57
-1183 227 self.g58 = 58
-1184 228 self.g59 = 59
-1185 229 self.g60 = 60
-1186 230 self.g61 = 61
-1187 231 self.g62 = 62
-1188 232 self.g63 = 63
-1189 233 self.g64 = 64
-1190 234 self.g65 = 65
-1191 235 self.g66 = 66
-1192 236 self.g67 = 67
-1193 237 self.g68 = 68
-1194 238 self.g69 = 69
-1198 240 def hook(self) -> None:
-1200 241 print("hook", hasattr(self, "g00"), hasattr(self, "g69"))
-1459 244 def f100_of(x: HasF100) -> int:
-1461 245 return x.f100
-1465 248 def describe(w: Wide) -> str:
-1467 250 case Wide(f129=0):
-1469 251 return "zero"
-1470 252 case Wide(f129=n):
-1472 253 return f"f129={n}"
-1474 255 return "no f129"
-1479 258 def main() -> None:
-1481 259 a = Lazy(True)
-1482 260 b = Lazy(False)
-1484 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-1491 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
-1495 263 b.f064 = 7
-1496 264 setattr(b, ["f128"][0], 8)
-1505 265 print(
-1512 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-1514 274 b.f129 = 0
-1515 275 print(describe(b))
-1516 276 c = Late()
-1518 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-1525 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-1529 279 print(f100_of(b))
+227 19 self.f001 = k + 1
+229 20 self.f002 = k + 2
+231 21 self.f003 = k + 3
+233 22 self.f004 = k + 4
+235 23 self.f005 = k + 5
+237 24 self.f006 = k + 6
+239 25 self.f007 = k + 7
+241 26 self.f008 = k + 8
+243 27 self.f009 = k + 9
+245 28 self.f010 = k + 10
+247 29 self.f011 = k + 11
+249 30 self.f012 = k + 12
+251 31 self.f013 = k + 13
+253 32 self.f014 = k + 14
+255 33 self.f015 = k + 15
+257 34 self.f016 = k + 16
+259 35 self.f017 = k + 17
+261 36 self.f018 = k + 18
+263 37 self.f019 = k + 19
+265 38 self.f020 = k + 20
+267 39 self.f021 = k + 21
+269 40 self.f022 = k + 22
+271 41 self.f023 = k + 23
+273 42 self.f024 = k + 24
+275 43 self.f025 = k + 25
+277 44 self.f026 = k + 26
+279 45 self.f027 = k + 27
+281 46 self.f028 = k + 28
+283 47 self.f029 = k + 29
+285 48 self.f030 = k + 30
+287 49 self.f031 = k + 31
+289 50 self.f032 = k + 32
+291 51 self.f033 = k + 33
+293 52 self.f034 = k + 34
+295 53 self.f035 = k + 35
+297 54 self.f036 = k + 36
+299 55 self.f037 = k + 37
+301 56 self.f038 = k + 38
+303 57 self.f039 = k + 39
+305 58 self.f040 = k + 40
+307 59 self.f041 = k + 41
+309 60 self.f042 = k + 42
+311 61 self.f043 = k + 43
+313 62 self.f044 = k + 44
+315 63 self.f045 = k + 45
+317 64 self.f046 = k + 46
+319 65 self.f047 = k + 47
+321 66 self.f048 = k + 48
+323 67 self.f049 = k + 49
+325 68 self.f050 = k + 50
+327 69 self.f051 = k + 51
+329 70 self.f052 = k + 52
+331 71 self.f053 = k + 53
+333 72 self.f054 = k + 54
+335 73 self.f055 = k + 55
+337 74 self.f056 = k + 56
+339 75 self.f057 = k + 57
+341 76 self.f058 = k + 58
+343 77 self.f059 = k + 59
+345 78 self.f060 = k + 60
+347 79 self.f061 = k + 61
+349 80 self.f062 = k + 62
+351 81 self.f063 = k + 63
+353 82 self.f064 = k + 64
+355 83 self.f065 = k + 65
+357 84 self.f066 = k + 66
+359 85 self.f067 = k + 67
+361 86 self.f068 = k + 68
+363 87 self.f069 = k + 69
+365 88 self.f070 = k + 70
+367 89 self.f071 = k + 71
+369 90 self.f072 = k + 72
+371 91 self.f073 = k + 73
+373 92 self.f074 = k + 74
+375 93 self.f075 = k + 75
+377 94 self.f076 = k + 76
+379 95 self.f077 = k + 77
+381 96 self.f078 = k + 78
+383 97 self.f079 = k + 79
+385 98 self.f080 = k + 80
+387 99 self.f081 = k + 81
+389 100 self.f082 = k + 82
+391 101 self.f083 = k + 83
+393 102 self.f084 = k + 84
+395 103 self.f085 = k + 85
+397 104 self.f086 = k + 86
+399 105 self.f087 = k + 87
+401 106 self.f088 = k + 88
+403 107 self.f089 = k + 89
+405 108 self.f090 = k + 90
+407 109 self.f091 = k + 91
+409 110 self.f092 = k + 92
+411 111 self.f093 = k + 93
+413 112 self.f094 = k + 94
+415 113 self.f095 = k + 95
+417 114 self.f096 = k + 96
+419 115 self.f097 = k + 97
+421 116 self.f098 = k + 98
+423 117 self.f099 = k + 99
+425 118 self.f100 = k + 100
+427 119 self.f101 = k + 101
+429 120 self.f102 = k + 102
+431 121 self.f103 = k + 103
+433 122 self.f104 = k + 104
+435 123 self.f105 = k + 105
+437 124 self.f106 = k + 106
+439 125 self.f107 = k + 107
+441 126 self.f108 = k + 108
+443 127 self.f109 = k + 109
+445 128 self.f110 = k + 110
+447 129 self.f111 = k + 111
+449 130 self.f112 = k + 112
+451 131 self.f113 = k + 113
+453 132 self.f114 = k + 114
+455 133 self.f115 = k + 115
+457 134 self.f116 = k + 116
+459 135 self.f117 = k + 117
+461 136 self.f118 = k + 118
+463 137 self.f119 = k + 119
+465 138 self.f120 = k + 120
+467 139 self.f121 = k + 121
+469 140 self.f122 = k + 122
+471 141 self.f123 = k + 123
+473 142 self.f124 = k + 124
+475 143 self.f125 = k + 125
+477 144 self.f126 = k + 126
+479 145 self.f127 = k + 127
+481 146 self.f128 = k + 128
+483 147 self.f129 = k + 129
+942 150 class Lazy(Wide):
+948 151 def __init__(self, ready: bool) -> None:
+950 152 self.ready = ready
+951 153 if ready:
+952 154 super().__init__(1000)
+1017 157 class Base:
+1023 158 def __init__(self) -> None:
+1025 159 self.ok = True
+1026 160 self.hook()
+1030 162 def hook(self) -> None:
+1063 166 class Late(Base):
+1140 167 def __init__(self) -> None:
+1142 168 super().__init__()
+1144 169 self.g00 = 0
+1145 170 self.g01 = 1
+1146 171 self.g02 = 2
+1147 172 self.g03 = 3
+1148 173 self.g04 = 4
+1149 174 self.g05 = 5
+1150 175 self.g06 = 6
+1151 176 self.g07 = 7
+1152 177 self.g08 = 8
+1153 178 self.g09 = 9
+1154 179 self.g10 = 10
+1156 180 self.g11 = 11
+1158 181 self.g12 = 12
+1160 182 self.g13 = 13
+1162 183 self.g14 = 14
+1164 184 self.g15 = 15
+1166 185 self.g16 = 16
+1168 186 self.g17 = 17
+1170 187 self.g18 = 18
+1172 188 self.g19 = 19
+1174 189 self.g20 = 20
+1176 190 self.g21 = 21
+1178 191 self.g22 = 22
+1180 192 self.g23 = 23
+1182 193 self.g24 = 24
+1184 194 self.g25 = 25
+1186 195 self.g26 = 26
+1188 196 self.g27 = 27
+1190 197 self.g28 = 28
+1192 198 self.g29 = 29
+1194 199 self.g30 = 30
+1196 200 self.g31 = 31
+1198 201 self.g32 = 32
+1200 202 self.g33 = 33
+1202 203 self.g34 = 34
+1204 204 self.g35 = 35
+1206 205 self.g36 = 36
+1208 206 self.g37 = 37
+1210 207 self.g38 = 38
+1212 208 self.g39 = 39
+1214 209 self.g40 = 40
+1216 210 self.g41 = 41
+1218 211 self.g42 = 42
+1220 212 self.g43 = 43
+1222 213 self.g44 = 44
+1224 214 self.g45 = 45
+1226 215 self.g46 = 46
+1228 216 self.g47 = 47
+1230 217 self.g48 = 48
+1232 218 self.g49 = 49
+1234 219 self.g50 = 50
+1236 220 self.g51 = 51
+1238 221 self.g52 = 52
+1240 222 self.g53 = 53
+1242 223 self.g54 = 54
+1244 224 self.g55 = 55
+1246 225 self.g56 = 56
+1248 226 self.g57 = 57
+1250 227 self.g58 = 58
+1252 228 self.g59 = 59
+1254 229 self.g60 = 60
+1256 230 self.g61 = 61
+1258 231 self.g62 = 62
+1260 232 self.g63 = 63
+1262 233 self.g64 = 64
+1264 234 self.g65 = 65
+1266 235 self.g66 = 66
+1268 236 self.g67 = 67
+1270 237 self.g68 = 68
+1272 238 self.g69 = 69
+1277 240 def hook(self) -> None:
+1279 241 print("hook", hasattr(self, "g00"), hasattr(self, "g69"))
+1540 244 def f100_of(x: HasF100) -> int:
+1542 245 return x.f100
+1546 248 def describe(w: Wide) -> str:
+1548 250 case Wide(f129=0):
+1550 251 return "zero"
+1551 252 case Wide(f129=n):
+1553 253 return f"f129={n}"
+1555 255 return "no f129"
+1560 258 def main() -> None:
+1562 259 a = Lazy(True)
+1563 260 b = Lazy(False)
+1565 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
+1572 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+1576 263 b.f064 = 7
+1577 264 setattr(b, ["f128"][0], 8)
+1587 265 print(
+1594 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+1596 274 b.f129 = 0
+1597 275 print(describe(b))
+1598 276 c = Late()
+1600 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+1607 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+1611 279 print(f100_of(b))

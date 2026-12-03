@@ -1,4 +1,4 @@
-"""The corpus, compiled by snakehead, against CPython (specification 8).
+"""The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
                                 [--poison-frames] [--release [--require-lld]]
@@ -8,7 +8,7 @@ clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if e
 its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
 CPython's for the same arguments, and that the uncaught exception is reported at
-CPython's line (the innermost one in the program's own files, where snakehead builds the files
+CPython's line (the innermost one in the program's own files, where Snakehead builds the files
 CPython runs). Programs of several modules are in tests/modules: a file, or a package
 directory, which CPython runs as `python -m package` from its parent.
 
@@ -27,14 +27,14 @@ in storage of ones, default-initialised, instead of zeroed and value-initialised
 (-flifetime-dse) drops the zeroing past a base class's constructor. Its
 builds go to their own directories.
 
-The programs are built in snakehead's default profile, dev (no optimisation). With --release they are
+The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
 fault locations come from optimised code: until a traceback's frames come from constants the
 compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
 build whose executable was not linked with link-time optimisation fails, so that a release run
 tests ThinLTO and not the fallback: the build's record of its options (`<program>.inputs` beside
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
-(snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
+(Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "corpus"
 
-# (name, the file CPython runs, the file snakehead builds, arguments). A file under a
+# (name, the file CPython runs, the file Snakehead builds, arguments). A file under a
 # directory with a snakehead.build is built as that project says (host APIs, main).
 PROGRAMS = [
     ("aobench", "corpus/aobench.py", "corpus/aobench.py", ["16", "1"]),
@@ -109,7 +109,7 @@ PROGRAMS += [
 MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
-# more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for snakehead)
+# more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
 
 CLANG23 = Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "llvm-23.1.6", "LLVM", "bin", "clang++.exe")
@@ -125,8 +125,8 @@ def exception_type(stderr: str) -> str:
 def fault_line(stderr: str, root: Path) -> tuple[str, int] | None:
     """The file (relative to [root], the program's directory) and line of the innermost
     traceback frame in the program's own files (not a host's CPython twin, a .py beside its
-    .pyi: snakehead reports a host's fault at its call). CPython names a file by its whole path,
-    snakehead by its path from the program's directory."""
+    .pyi: Snakehead reports a host's fault at its call). CPython names a file by its whole path,
+    Snakehead by its path from the program's directory."""
     found = None
     for m in re.finditer(r'File "([^"]*)", line (\d+)', stderr):
         path = Path(m.group(1))
@@ -157,7 +157,7 @@ def needs_python(py_file: str) -> tuple[int, int] | None:
 
 
 # CPython finds the support package (`from snakehead import realtime`) in python/
-# PYTHONHASHSEED=0: CPython's str hash with the key snakehead's hash() uses (a fixed one; CPython's
+# PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
 # default is random per process)
 PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONHASHSEED": "0"}
 

@@ -60,7 +60,7 @@ let first_length_change (body : stmt list) : string option =
     | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname
     | Ctor (c, _) -> c.cname
     | Builtin { info = { bcall = CFunc n; _ }; _ } ->
-      if String.starts_with ~prefix:"snakehead::" n then String.sub n 7 (String.length n - 7) else n
+      if String.starts_with ~prefix:"snakehead::" n then String.sub n 11 (String.length n - 11) else n
     | Builtin { info = { bcall = CMethod n; _ }; _ } -> n
     | Builtin _ -> "a built-in"
   in

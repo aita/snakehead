@@ -210,7 +210,7 @@ let generator_of loc (f : A.funcdef) (fsig : signature) =
     | _ -> error loc "a generator must be annotated -> Iterator[T] or Generator[Y, S, R]"
   else (fsig, None)
 
-(* @realtime (from snakehead): a claim checked by the effects pass, not run at import time *)
+(* @realtime (from snakehead import realtime): a claim checked by the effects pass, not run at import time *)
 let is_realtime (d : A.expr) = match d.desc with A.Name "realtime" -> true | _ -> false
 
 (* A function's or method's ([what]) decorators: none, or @realtime, whose place it gives. *)

@@ -3,14 +3,14 @@
  * HG11; the decision N1 (b), N2, N3, N5, A5 (a'); XD-R1' as settled
  * under N1 (b); the corrections of the promotion model, tests/core/models/
  * promotion). The collector's part of "any object may be shared; local is the
- * explicit case". Where snakehead places an allocation (the shared heap from birth,
+ * explicit case". Where Snakehead places an allocation (the shared heap from birth,
  * or a region's heap) is its analysis's business (HG1); these are the entries
  * its code calls, and they are sound whatever it decides.
  *
  * - **Three kinds of object.** *Data* (the default): a region's until a shared
  *   object refers to it, then promoted. *Region-bound* (Type::region_bound, or
  *   a type that rescans: a node, a task, a generator): never promoted; only its
- *   region uses it. *Local* (mark_local(), snakehead's `local(...)`): a data object
+ *   region uses it. *Local* (mark_local(), Snakehead's `local(...)`): a data object
  *   promised to stay in its region.
  * - **The shared heap.** Objects every region may use, with no synchronisation
  *   of their own. allocate_shared() takes cells from pages of the shared space

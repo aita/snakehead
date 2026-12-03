@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# file (relative to the snakehead directory) -> why its output may differ from ruff's
+# file (relative to the Snakehead directory) -> why its output may differ from ruff's
 KNOWN_GAPS: dict[str, str] = {
     # ruff ends a split type parameter list with a comma; the subset's grammar has no trailing
     # comma there, so snakehead fmt writes none (its output must parse again)
