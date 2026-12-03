@@ -333,7 +333,9 @@ and inner ctx (e : expr) : D.t =
   | BinOp _ | BoolOp _ | Compare _ -> binary ctx e
   | UnaryOp (op, o) ->
     let ops = match op with Not -> "not" | USub -> "-" | UAdd -> "+" | Invert -> "~" in
-    D.concat [ D.text ops; (if op = Not then D.space else D.Nil); expr ctx o ]
+    (* a power as the operand is put in parentheses, as ruff does: -(x**y), not -x**y *)
+    let operand = match o.desc with BinOp (_, Pow, _) -> expr_always ctx o | _ -> expr ctx o in
+    D.concat [ D.text ops; (if op = Not then D.space else D.Nil); operand ]
   | Lambda (a, b) ->
     let params = lambda_params ctx a in
     let empty = param_items ctx ~lambda:true a = [] in

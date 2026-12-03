@@ -7,6 +7,7 @@ values=[1,2 ,3,4]
 first,second=values[0],values [ 1 ]
 print(values[1:2],values[x+1 :],values[: -1],values[::2],values[lower(x):upper(y)],values[x:y:z])
 print(-x,+x,~x,not x,x**2,x ** -y,5**f(x),(-1)**2,a.b**c,x if x>0 else-x)
+print(-x**2,~x ** -y,not x**2,- -x**2,-(x)**2,-x.y**f(z),-m < -2.0**53,-x**2+1)  # unary of a power
 n=0XFF+0O17+0B1010+1_000_000+0xabcdef
 f=1E5+1.5E-3+.5+10.+1.5J+0.0
 flags = a and b or not c and d is not None
