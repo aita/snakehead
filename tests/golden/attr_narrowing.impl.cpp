@@ -189,7 +189,7 @@ snakehead::Int Top::tag_length()
 snakehead::Int Top::speed()
 {
     if (mode == "walk") {
-        return walk_speed(mode);
+        return ::attr_narrowing::walk_speed(mode);
     } else if (mode == "run") {
         return 8;
     } else if (mode == "swim") {
@@ -204,7 +204,7 @@ snakehead::Int Top::speed()
 snakehead::Int Top::deep_speed()
 {
     if (cfg->mode == "walk" || cfg->mode == "run") {
-        return on_land(cfg->mode);
+        return ::attr_narrowing::on_land(cfg->mode);
     }
     return 1;
 }
@@ -213,7 +213,7 @@ snakehead::Int Top::deep_speed()
 snakehead::str Top::gear_name()
 {
     if (cfg->gear == Gear::LOW) {
-        return low_name(cfg->gear);
+        return ::attr_narrowing::low_name(cfg->gear);
     }
     return "high";
 }
@@ -222,7 +222,7 @@ snakehead::str Top::gear_name()
 snakehead::str Top::not_swimming()
 {
     if (mode != "swim") {
-        return land_name(mode);
+        return ::attr_narrowing::land_name(mode);
     }
     return "wet";
 }
@@ -319,7 +319,7 @@ snakehead::str early(Top* t)
     if (t->mode == "swim") {
         return "swim";
     }
-    return land_name(t->mode);
+    return ::attr_narrowing::land_name(t->mode);
 }
 
 // L123: def through_union(x: Mid | int) -> int:
@@ -367,7 +367,7 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
         snakehead::print("walking");
         snakehead::Int n = snakehead::len(xs) + 1;
         snakehead::print(snakehead::to_str(n), snakehead::len(xs));
-        return land_name(t->mode) + snakehead::to_str(n);
+        return ::attr_narrowing::land_name(t->mode) + snakehead::to_str(n);
     }
     return "-";
 }
@@ -376,7 +376,7 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
 snakehead::Int one_constant(Top* t)
 {
     if (t->mode == "walk") {
-        return walk_speed(t->mode);
+        return ::attr_narrowing::walk_speed(t->mode);
     }
     return 0;
 }
@@ -388,7 +388,7 @@ snakehead::str leaving_branch_runs_code(Top* t)
         snakehead::print("swimming", t->leaf_value());
         return "s";
     }
-    return land_name(t->mode);
+    return ::attr_narrowing::land_name(t->mode);
 }
 
 // L193: def elif_after_call(t: Top) -> int:
@@ -400,7 +400,7 @@ snakehead::Int elif_after_call(Top* t)
     } else if (t->mode == "run") {
         return 8;
     } else {
-        return walk_speed(t->mode);
+        return ::attr_narrowing::walk_speed(t->mode);
     }
 }
 
@@ -408,29 +408,29 @@ snakehead::Int elif_after_call(Top* t)
 void show(Top* t)
 {
     snakehead::print(t->leaf_value(), t->leaf_or_zero(), t->radius(), t->tag_length());
-    snakehead::print(t->speed(), t->deep_speed(), t->gear_name(), t->not_swimming(), early(t),
-                     chained(t));
+    snakehead::print(t->speed(), t->deep_speed(), t->gear_name(), t->not_swimming(),
+                     ::attr_narrowing::early(t), ::attr_narrowing::chained(t));
     if (t->mid->leaf != nullptr) {
         snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);
     }
     t->cfg->gear = Gear::LOW;
     snakehead::print(t->gear_name(),
-                     through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<0>, t->mid}),
-                     through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<1>, 5}));
+                     ::attr_narrowing::through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<0>, t->mid}),
+                     ::attr_narrowing::through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<1>, 5}));
 }
 
 // L213: def more(t: Top) -> None:
 void more(Top* t)
 {
     // L214: print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-    snakehead::Int leaf_else_1 = leaf_else(t);
-    snakehead::str survives_plain_code_1 = survives_plain_code(t,
-                                                               snakehead::list<snakehead::Int>{1, 2});
-    snakehead::print(leaf_else_1, survives_plain_code_1, one_constant(t));
+    snakehead::Int leaf_else_1 = ::attr_narrowing::leaf_else(t);
+    snakehead::str survives_plain_code_1 = ::attr_narrowing::survives_plain_code(t,
+                                                                                 snakehead::list<snakehead::Int>{1, 2});
+    snakehead::print(leaf_else_1, survives_plain_code_1, ::attr_narrowing::one_constant(t));
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
-    snakehead::str leaving_branch_runs_code_1 = leaving_branch_runs_code(t);
-    snakehead::Int elif_after_call_1 = elif_after_call(t);
-    snakehead::Int assigned_path_1 = assigned_path(t);
+    snakehead::str leaving_branch_runs_code_1 = ::attr_narrowing::leaving_branch_runs_code(t);
+    snakehead::Int elif_after_call_1 = ::attr_narrowing::elif_after_call(t);
+    snakehead::Int assigned_path_1 = ::attr_narrowing::assigned_path(t);
     snakehead::print(leaving_branch_runs_code_1, elif_after_call_1, assigned_path_1);
 }
 
@@ -441,8 +441,8 @@ void main()
     for (Top* t : snakehead::list<Top*>{snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 3), "walk"),
                                         snakehead::init(snakehead::make<Top>(), nullptr, "run"),
                                         snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 7), "swim")}) {
-        show(t);
-        more(t);
+        ::attr_narrowing::show(t);
+        ::attr_narrowing::more(t);
     }
     snakehead::print(snakehead::init(cursor_obj.make(),
                                      snakehead::init(snakehead::make<Node>(), 1, snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, nullptr))))->walk_to_end());

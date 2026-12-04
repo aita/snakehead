@@ -185,7 +185,7 @@ void closing()
     std::pair<snakehead::Int, snakehead::Int> p;
     // L41: for p in zip(guarded(), [10, 20]):
     //          print(p)
-    snakehead::Iterator<snakehead::Int>* guarded_1 = snakehead::make<guarded>();
+    snakehead::Iterator<snakehead::Int>* guarded_1 = snakehead::make<::enumerate_zip::guarded>();
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snakehead::zip_iter(guarded_1,
                                                                                                       snakehead::iter_list(snakehead::list<snakehead::Int>{10, 20}));
     snakehead::try_(
@@ -205,7 +205,7 @@ void closing()
     //          print(q)
     snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::iter_list(snakehead::list<snakehead::Int>{10,
                                                                                                       20});
-    snakehead::Iterator<snakehead::Int>* guarded_2 = snakehead::make<guarded>();
+    snakehead::Iterator<snakehead::Int>* guarded_2 = snakehead::make<::enumerate_zip::guarded>();
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_2 = snakehead::zip_iter(tmp_1,
                                                                                                       guarded_2);
     snakehead::try_(
@@ -224,8 +224,8 @@ void closing()
     snakehead::list<snakehead::Int> __snk_comp_47_15;
     snakehead::Int __snk_elt_47_15;
     // L47: map(plus, guarded(), [10])))
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> tmp_2 = plus;
-    snakehead::Iterator<snakehead::Int>* guarded_3 = snakehead::make<guarded>();
+    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> tmp_2 = ::enumerate_zip::plus;
+    snakehead::Iterator<snakehead::Int>* guarded_3 = snakehead::make<::enumerate_zip::guarded>();
     snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::map_iter(tmp_2, guarded_3,
                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{10}));
     snakehead::try_(
@@ -377,7 +377,7 @@ void main()
     snakehead::Int __snk_count86_16 = 0;
     snakehead::Int __snk_counted86_16;
     snakehead::Int n;
-    countdown* countdown_1 = snakehead::make<countdown>(3);
+    ::enumerate_zip::countdown* countdown_1 = snakehead::make<::enumerate_zip::countdown>(3);
     while (countdown_1->next(__snk_counted86_16)) {
         // L86: for i, n in enumerate(countdown(3)):
         auto values_6 = std::pair<snakehead::Int, snakehead::Int>{__snk_count86_16,
@@ -390,7 +390,7 @@ void main()
     std::pair<snakehead::Int, snakehead::str> __snk_item90_8;
     // L90: for n, name in zip(countdown(5), names):
     //          print(n, name)
-    snakehead::Iterator<snakehead::Int>* countdown_2 = snakehead::make<countdown>(5);
+    snakehead::Iterator<snakehead::Int>* countdown_2 = snakehead::make<::enumerate_zip::countdown>(5);
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>* generator_4 = snakehead::zip_iter(countdown_2,
                                                                                                       snakehead::iter_list(names));
     snakehead::try_(
@@ -575,8 +575,8 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(__snk_comp_111_15);
-    closing();
-    start_cell();
+    ::enumerate_zip::closing();
+    ::enumerate_zip::start_cell();
 }
 
 }  // namespace enumerate_zip

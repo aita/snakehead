@@ -72,7 +72,7 @@ void Widget::init_(snakehead::Int n)
     this->n = n;
     label = snakehead::shaded("");
     size = 0;
-    label = snakehead::shaded(label_of(this));
+    label = snakehead::shaded(::init_dispatch::label_of(this));
     snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_35_8{this};
     size = grow(n);
 }
@@ -332,7 +332,7 @@ void Box::init_(snakehead::list<snakehead::Int> xs)
 {
     // L124: self.n = xs[0] + grow_list(xs)
     snakehead::Int tmp_1 = xs[0];
-    snakehead::Int grow_list_1 = grow_list(xs);
+    snakehead::Int grow_list_1 = ::init_dispatch::grow_list(xs);
     n = tmp_1 + grow_list_1;
 }
 
@@ -371,7 +371,7 @@ void FromOrder::init_(snakehead::list<snakehead::Int> xs)
 {
     // L134: super().__init__(xs[0] + grow_list(xs))
     snakehead::Int tmp_1 = xs[0];
-    snakehead::Int grow_list_1 = grow_list(xs);
+    snakehead::Int grow_list_1 = ::init_dispatch::grow_list(xs);
     Counted::init_(tmp_1 + grow_list_1);
 }
 

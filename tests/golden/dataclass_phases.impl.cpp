@@ -239,8 +239,8 @@ void main()
     snakehead::stack<Dial> dial_obj;
     snakehead::stack<Panel> panel_obj;
     snakehead::stack<Panel> panel_obj_1;
-    make("v", 1.5);
-    make("w", -1.0);
+    ::dataclass_phases::make("v", 1.5);
+    ::dataclass_phases::make("w", -1.0);
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
     snakehead::print(d->str_(), d->history);
     snakehead::try_(

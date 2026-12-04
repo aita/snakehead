@@ -130,7 +130,7 @@ bool summer::next(snakehead::Int& out)
         }
         sent_2 = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
-        s = show(operand_1, sent_2, box->n);
+        s = ::generator_expressions::show(operand_1, sent_2, box->n);
         snakehead::print(s);
         operand_2 = box->n;
         // L49: yield 3), 10]
@@ -368,7 +368,7 @@ bool outer::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L80: yield from inner(7))
-        inner_1 = snakehead::make<inner>(7);
+        inner_1 = snakehead::make<::generator_expressions::inner>(7);
     case 1:;
         inner_1->sent = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
@@ -383,7 +383,7 @@ bool outer::next(snakehead::Int& out)
         returned_1 = inner_1->returned;
         a = 1 + returned_1;
         // L81: yield from inner(8)))
-        inner_2 = snakehead::make<inner>(8);
+        inner_2 = snakehead::make<::generator_expressions::inner>(8);
     case 2:;
         inner_2->sent = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
@@ -589,7 +589,7 @@ void main()
 {
     Box* box = snakehead::init(snakehead::make<Box>());
     box->items.append(100);
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<summer>(box);
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::generator_expressions::summer>(box);
     // L106: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     if (snakehead::raised())
@@ -675,7 +675,7 @@ void main()
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("done");
         }));
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<outer>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::generator_expressions::outer>();
     // L132: print(next(o))
     snakehead::Int tmp_15 = snakehead::next_or_stop(o);
     if (snakehead::raised())
@@ -695,7 +695,7 @@ void main()
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("outer done");
         }));
-    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<with_raise>();
+    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_expressions::with_raise>();
     // L140: print(next(w))
     snakehead::str tmp_17 = snakehead::next_or_stop(w);
     if (snakehead::raised())
@@ -715,7 +715,7 @@ void main()
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("with done");
         }));
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<calls>(snakehead::init(snakehead::make<Box>()));
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(snakehead::init(snakehead::make<Box>()));
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
     if (snakehead::raised())

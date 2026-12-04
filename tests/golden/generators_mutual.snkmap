@@ -32,7 +32,7 @@ file generators_mutual.impl.cpp generators_mutual.py
 326 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
 328 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
 331 51 for line in walk_group(root, 0):
-335 52 print(line)
-341 53 for line in walk_group(root, 0):
-345 54 print("first only:", line)
-346 55 break
+336 52 print(line)
+342 53 for line in walk_group(root, 0):
+347 54 print("first only:", line)
+348 55 break

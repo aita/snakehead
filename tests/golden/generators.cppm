@@ -151,7 +151,7 @@ struct shifted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int s;
-    squares* squares_1 = nullptr;
+    ::generators::squares* squares_1 = nullptr;
 
     explicit shifted(snakehead::Int n);
 

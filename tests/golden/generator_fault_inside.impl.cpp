@@ -181,7 +181,7 @@ bool middle::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L35: for v in inner(xs):
-        inner_1 = snakehead::make<inner>(xs);
+        inner_1 = snakehead::make<::generator_fault_inside::inner>(xs);
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_2(out); },
                                         [&] { snakehead::close_generator(inner_1); })) {
@@ -294,7 +294,8 @@ void main()
     snakehead::try_(
         [&] {
             snakehead::Int m;
-            middle* middle_1 = snakehead::make<middle>(snakehead::list<snakehead::Int>{1, 2});
+            ::generator_fault_inside::middle* middle_1 = snakehead::make<::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                           2});
             snakehead::try_(
                 [&] {
                     while (middle_1->next(m)) {

@@ -64,7 +64,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     int tstate_2 = 0;
-    leaf* leaf_1 = nullptr;
+    ::generator_fault_outside::leaf* leaf_1 = nullptr;
     int tstate_3 = 0;
     Scope* with_4 = nullptr;
     int tstate_4 = 0;

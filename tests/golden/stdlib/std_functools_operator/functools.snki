@@ -3,4 +3,4 @@ module functools (../../stdlib/functools.py)
 imports 
 def reduce[T](function: Callable[[T, T], T], iterable: Iterator[T], initial: T | None) -> T: may fault; not realtime; escapes initial
 def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
-cpp-interface 774dee69b1b162b2548f034bc8e982cf
+cpp-interface b06c28b7ec37ff2058a5aeb578aec88a

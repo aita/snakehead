@@ -85,9 +85,9 @@ void run()
     Mem* n = snakehead::init(snakehead::make<Mem>(), std::variant<Reg,
                              std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
     snakehead::print(m, n, m->base.index() == 1, n->base.index() != 1);
-    snakehead::print(describe(std::variant<Reg, std::monostate>{std::in_place_index<1>}),
-                     describe(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}}),
-                     describe(n->base),
+    snakehead::print(::value_optional_alias::describe(std::variant<Reg, std::monostate>{std::in_place_index<1>}),
+                     ::value_optional_alias::describe(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}}),
+                     ::value_optional_alias::describe(n->base),
                      m->eq_(snakehead::init(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4)));
 }
 

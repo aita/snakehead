@@ -154,11 +154,11 @@ snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monost
 // L65: def main() -> None:
 void main()
 {
-    snakehead::print(same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}),
-                     same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}),
-                     same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}),
-                     same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}),
-                     same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3}));
+    snakehead::print(::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}),
+                     ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}),
+                     ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}),
+                     ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}),
+                     ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3}));
     snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> keys{std::variant<snakehead::Int,
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<2>},
@@ -180,7 +180,7 @@ void main()
     // L68: print([describe(k) for k in keys])
     snakehead::list<snakehead::str> __snk_comp_68_10;
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> __snk_v_k_68_10 : keys) {
-        __snk_comp_68_10.append(describe(__snk_v_k_68_10));
+        __snk_comp_68_10.append(::union_operations::describe(__snk_v_k_68_10));
     }
     snakehead::print(__snk_comp_68_10);
     std::variant<Color, snakehead::Int> shade = std::variant<Color, snakehead::Int>{std::in_place_index<0>,

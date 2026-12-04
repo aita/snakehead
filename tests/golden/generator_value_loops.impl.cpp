@@ -391,9 +391,9 @@ snakehead::Iterator<snakehead::Int>* Square::corners()
 // L45: def main() -> None:
 void main()
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<count>(4);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::generator_value_loops::count>(4);
     snakehead::Int v;
-    doubled* doubled_1 = snakehead::make<doubled>(src);
+    ::generator_value_loops::doubled* doubled_1 = snakehead::make<::generator_value_loops::doubled>(src);
     snakehead::try_(
         [&] {
             while (doubled_1->next(v)) {
@@ -410,7 +410,7 @@ void main()
     snakehead::print("left", tmp_1);
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     snakehead::Int c;
-    all_corners* all_corners_1 = snakehead::make<all_corners>(shapes);
+    ::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
             while (all_corners_1->next(c)) {
@@ -420,7 +420,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_1);
         }));
-    all_corners* all_corners_2 = snakehead::make<all_corners>(shapes);
+    ::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
             while (all_corners_2->next(c)) {

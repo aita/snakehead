@@ -126,7 +126,7 @@ template <class T> bool accumulate<T>::next(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = _take<T>(it);
+            first = ::itertools::_take<T>(it);
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;

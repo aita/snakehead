@@ -102,25 +102,25 @@ std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehea
 // L57: def main() -> None:
 void main()
 {
-    snakehead::Int n = snakehead::overload_member<0>(double_(std::variant<snakehead::Int,
-                                                             snakehead::str>{std::in_place_index<0>, 21}));
-    snakehead::str s = snakehead::overload_member<1>(double_(std::variant<snakehead::Int,
-                                                             snakehead::str>{std::in_place_index<1>, "ab"}));
+    snakehead::Int n = snakehead::overload_member<0>(::overloads::double_(std::variant<snakehead::Int,
+                                                                          snakehead::str>{std::in_place_index<0>, 21}));
+    snakehead::str s = snakehead::overload_member<1>(::overloads::double_(std::variant<snakehead::Int,
+                                                                          snakehead::str>{std::in_place_index<1>, "ab"}));
     snakehead::print(n + 1, s.upper());
-    Box* b = snakehead::overload_not_none(find("key", false));
+    Box* b = snakehead::overload_not_none(::overloads::find("key", false));
     snakehead::print(b->label);
-    Box* maybe = find("", true);
-    snakehead::print(maybe == nullptr, find("x", false));
-    snakehead::print(snakehead::overload_member<1>(scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 3)),
-                     snakehead::overload_member<0>(scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5}, 3)),
-                     snakehead::overload_member<1>(scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 10)),
-                     snakehead::overload_member<0>(scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.5}, 4)));
-    std::variant<snakehead::Int, snakehead::str> v = snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse(std::variant<snakehead::Int,
-                                                                                                                               snakehead::str>{std::in_place_index<1>, "12"},
-                                                                                                                               true));
+    Box* maybe = ::overloads::find("", true);
+    snakehead::print(maybe == nullptr, ::overloads::find("x", false));
+    snakehead::print(snakehead::overload_member<1>(::overloads::scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 3)),
+                     snakehead::overload_member<0>(::overloads::scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5}, 3)),
+                     snakehead::overload_member<1>(::overloads::scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 10)),
+                     snakehead::overload_member<0>(::overloads::scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.5}, 4)));
+    std::variant<snakehead::Int, snakehead::str> v = snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(::overloads::parse(std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>{std::in_place_index<1>, "12"},
+                                                                                                                                            true));
     snakehead::print(union_text_(v),
-                     snakehead::overload_member<1>(parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 7}, true)) + 1,
-                     union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "ab"}, false))));
+                     snakehead::overload_member<1>(::overloads::parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 7}, true)) + 1,
+                     union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(::overloads::parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "ab"}, false))));
 }
 
 }  // namespace overloads

@@ -128,7 +128,7 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
-    dogs* inner_1 = nullptr;
+    ::generator_kinds::dogs* inner_1 = nullptr;
 
     animals();
 
@@ -144,8 +144,8 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
 struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    count* inner_1 = nullptr;
-    words* inner_2 = nullptr;
+    ::generator_kinds::count* inner_1 = nullptr;
+    ::generator_kinds::words* inner_2 = nullptr;
 
     mixed();
 
@@ -161,7 +161,7 @@ struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead
 struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    mixed* inner_1 = nullptr;
+    ::generator_kinds::mixed* inner_1 = nullptr;
 
     maybe();
 
@@ -200,7 +200,7 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
 struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    stubborn* inner_1 = nullptr;
+    ::generator_kinds::stubborn* inner_1 = nullptr;
 
     wrapper();
 
@@ -234,7 +234,7 @@ struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::
 struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    greeter* inner_1 = nullptr;
+    ::generator_kinds::greeter* inner_1 = nullptr;
 
     dog_greeter();
 

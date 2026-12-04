@@ -89,12 +89,12 @@ void main()
     snakehead::Int double_2 = ::tools::double_(5);
     snakehead::print(double_1, triple_1, bump_1, double_2);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-    snakehead::Int count_items_1 = count_items(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::Int shadowed_1 = shadowed();
-    double lazy_area_1 = lazy_area(2.0, 3.5);
-    double lazy_root_1 = lazy_root(16.0);
-    snakehead::Int lazy_module_1 = lazy_module(21);
-    snakehead::Int nested_1 = nested(4);
+    snakehead::Int count_items_1 = ::shelf::count_items(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::Int shadowed_1 = ::shelf::shadowed();
+    double lazy_area_1 = ::shelf::lazy_area(2.0, 3.5);
+    double lazy_root_1 = ::shelf::lazy_root(16.0);
+    snakehead::Int lazy_module_1 = ::shelf::lazy_module(21);
+    snakehead::Int nested_1 = ::shelf::nested(4);
     snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     snakehead::list<snakehead::Int> __snk_comp_59_10;

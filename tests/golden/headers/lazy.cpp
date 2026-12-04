@@ -21,7 +21,7 @@ snakehead::list<snakehead::Int> made()
 void __snk_top()
 {
     ::registry::__snk_init();
-    ::lazy::calls = snakehead::shaded(made());
+    ::lazy::calls = snakehead::shaded(::lazy::made());
 }
 
 // The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -83,10 +83,10 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
 // L13: def main() -> None:
 void main()
 {
-    describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
+    ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
     if (snakehead::raised())
         return;
-    describe(snakehead::tuple_of<snakehead::Int>{5, 4});
+    ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{5, 4});
     if (snakehead::raised())
         return;
 }

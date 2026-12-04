@@ -293,7 +293,7 @@ void main()
     // L51: print(any(noisy(x) > 3 for x in xs))
     bool __snk_comp_51_10 = false;
     for (snakehead::Int __snk_v_x_51_10 : xs) {
-        if (noisy(__snk_v_x_51_10) > 3) {
+        if (::comprehensions::noisy(__snk_v_x_51_10) > 3) {
             __snk_comp_51_10 = true;
             break;
         }
@@ -302,7 +302,7 @@ void main()
     // L52: print(all(noisy(x) < 4 for x in xs))
     bool __snk_comp_52_10 = true;
     for (snakehead::Int __snk_v_x_52_10 : xs) {
-        if (!(noisy(__snk_v_x_52_10) < 4)) {
+        if (!(::comprehensions::noisy(__snk_v_x_52_10) < 4)) {
             __snk_comp_52_10 = false;
             break;
         }
@@ -328,7 +328,7 @@ void main()
     bool __snk_comp_54_10 = false;
     for (snakehead::Int __snk_v_x_54_10 : xs) {
         for (snakehead::Int __snk_v_y_54_10 : snakehead::list<snakehead::Int>{5, 9}) {
-            if (noisy(__snk_v_x_54_10) > 0) {
+            if (::comprehensions::noisy(__snk_v_x_54_10) > 0) {
                 if (__snk_v_x_54_10 == __snk_v_y_54_10) {
                     __snk_comp_54_10 = true;
                     break;
@@ -392,16 +392,16 @@ void main()
     } else {
         snakehead::list<snakehead::Int> __snk_comp_62_39;
         for (snakehead::Int __snk_v_x_62_39 : xs) {
-            __snk_comp_62_39.append(noisy(__snk_v_x_62_39));
+            __snk_comp_62_39.append(::comprehensions::noisy(__snk_v_x_62_39));
         }
         value_1 = __snk_comp_62_39;
     }
     snakehead::list<snakehead::Int> ys = value_1;
     // L63: print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
-    snakehead::Int noisy_1 = noisy(1);
+    snakehead::Int noisy_1 = ::comprehensions::noisy(1);
     snakehead::list<snakehead::Int> __snk_comp_63_29;
     for (snakehead::Int __snk_v_x_63_29 : snakehead::list<snakehead::Int>{7, 8}) {
-        __snk_comp_63_29.append(noisy(__snk_v_x_63_29));
+        __snk_comp_63_29.append(::comprehensions::noisy(__snk_v_x_63_29));
     }
     snakehead::Int tmp_9 = snakehead::len(__snk_comp_63_29);
     snakehead::print(ys, noisy_1 + tmp_9);
@@ -454,7 +454,7 @@ void main()
             snakehead::list<snakehead::Int> __snk_comp_72_18;
             for (snakehead::Int __snk_v_x_72_18 : ws) {
                 // L72: [check(x) for x in ws]))
-                snakehead::Int check_1 = check(__snk_v_x_72_18);
+                snakehead::Int check_1 = ::comprehensions::check(__snk_v_x_72_18);
                 if (snakehead::raised())
                     return;
                 __snk_comp_72_18.append(check_1);
@@ -470,7 +470,7 @@ void main()
             bool __snk_comp_76_14 = false;
             for (snakehead::Int __snk_v_x_76_14 : ws) {
                 // L76: any(check(x) > 3 for x in ws))
-                snakehead::Int check_2 = check(__snk_v_x_76_14);
+                snakehead::Int check_2 = ::comprehensions::check(__snk_v_x_76_14);
                 if (snakehead::raised())
                     return;
                 if (check_2 > 3) {
@@ -488,7 +488,7 @@ void main()
     snakehead::list<snakehead::Int> tmp_11 = f(snakehead::Int(2));
     snakehead::list<snakehead::Int> __snk_comp_80_16;
     snakehead::Int __snk_v_g_80_16;
-    gen* gen_1 = snakehead::make<gen>(ws);
+    ::comprehensions::gen* gen_1 = snakehead::make<::comprehensions::gen>(ws);
     while (gen_1->next(__snk_v_g_80_16)) {
         __snk_comp_80_16.append(__snk_v_g_80_16);
     }

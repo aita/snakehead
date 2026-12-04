@@ -53,18 +53,18 @@ file generics.impl.cpp generics.py
 92 70 def main() -> None:
 94 71 nums = [3, 1, 4, 1, 5]
 95 72 print(first(nums), last(nums), first(["a", "b"]))
-98 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-104 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-107 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
-110 76 alive = keep(units, lambda u: u.hp > 0)
-112 77 print(len(alive), map_list(alive, lambda u: u.name))
-116 78 s1, n1 = swap((1, "x"))
-118 79 f2, s2 = swap(("y", 2.5))
-119 80 print(s1, n1, f2, s2)
-120 81 ages = {"ann": 31, "bob": 42}
-122 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
-125 83 print(repeat("ha", 3), repeat(0.5, 2))
-129 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
-134 85 print(first(map_list(units, lambda u: u.hp)))
-136 86 empty: list[int] = []
-138 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+99 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+105 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+108 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
+111 76 alive = keep(units, lambda u: u.hp > 0)
+113 77 print(len(alive), map_list(alive, lambda u: u.name))
+117 78 s1, n1 = swap((1, "x"))
+119 79 f2, s2 = swap(("y", 2.5))
+121 80 print(s1, n1, f2, s2)
+122 81 ages = {"ann": 31, "bob": 42}
+124 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
+127 83 print(repeat("ha", 3), repeat(0.5, 2))
+131 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
+136 85 print(first(map_list(units, lambda u: u.hp)))
+138 86 empty: list[int] = []
+140 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))

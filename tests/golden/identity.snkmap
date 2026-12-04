@@ -20,14 +20,14 @@ file identity.impl.cpp identity.py
 73 30 leaf.parent = a
 74 31 print(a is b, a is not b, a == b)
 75 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-77 33 base: Node = leaf
-78 34 print(base is leaf, leaf is base, leaf is not a)
-80 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-82 36 seen: list[Node] = [a, b]
-84 37 print([n.name for n in seen if n is b])
-91 38 same = seen[0] is a
-92 39 print(same)
-93 41 p = Node("p")
-94 42 q = p
-95 43 r = Leaf("r")
-96 44 print(p is q, p is r, r is not q)
+78 33 base: Node = leaf
+79 34 print(base is leaf, leaf is base, leaf is not a)
+81 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+83 36 seen: list[Node] = [a, b]
+85 37 print([n.name for n in seen if n is b])
+92 38 same = seen[0] is a
+93 39 print(same)
+94 41 p = Node("p")
+95 42 q = p
+96 43 r = Leaf("r")
+97 44 print(p is q, p is r, r is not q)

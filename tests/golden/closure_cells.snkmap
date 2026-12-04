@@ -126,31 +126,31 @@ g 58
 364 139 acct = Account("ann")
 365 140 dep = acct.deposit
 368 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-371 142 sav: Account = Savings("bob")
-372 143 print(apply_twice(sav.deposit, 1))
-373 144 dot_v: Callable[[Vec], float] = v.dot
-374 145 print(dot_v(Vec(3.0, 4.0)))
-375 146 seen: list[int] = []
-376 148 def remember(k: int) -> None:
-377 150 for i in range(3):
-378 151 remember(i * i)
-380 152 total = 0
-381 154 def add_seen() -> None:
-382 158 add_seen()
-383 159 print(assigned_inside())
-384 160 print(seen, total, seen[total])
-387 169 def setk(v: int) -> None:
-389 171 k = v
-397 174 def deep() -> None:
-399 176 total = 7
-407 173 def outer() -> int:
-409 174 def deep() -> None:
-410 177 deep()
-411 178 return total
-420 163 def assigned_inside() -> tuple[int, int]:
-424 166 k = 1
-425 167 total = 0
-426 169 def setk(v: int) -> None:
-427 173 def outer() -> int:
-428 179 setk(5)
-430 180 return (k, outer() + total)
+372 142 sav: Account = Savings("bob")
+373 143 print(apply_twice(sav.deposit, 1))
+375 144 dot_v: Callable[[Vec], float] = v.dot
+376 145 print(dot_v(Vec(3.0, 4.0)))
+377 146 seen: list[int] = []
+378 148 def remember(k: int) -> None:
+379 150 for i in range(3):
+380 151 remember(i * i)
+382 152 total = 0
+383 154 def add_seen() -> None:
+384 158 add_seen()
+385 159 print(assigned_inside())
+386 160 print(seen, total, seen[total])
+389 169 def setk(v: int) -> None:
+391 171 k = v
+399 174 def deep() -> None:
+401 176 total = 7
+409 173 def outer() -> int:
+411 174 def deep() -> None:
+412 177 deep()
+413 178 return total
+422 163 def assigned_inside() -> tuple[int, int]:
+426 166 k = 1
+427 167 total = 0
+428 169 def setk(v: int) -> None:
+429 173 def outer() -> int:
+430 179 setk(5)
+432 180 return (k, outer() + total)

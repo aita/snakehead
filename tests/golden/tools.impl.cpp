@@ -20,7 +20,7 @@ void Counter::init_(snakehead::Int n)
 // L21: def bump(self) -> int:
 snakehead::Int Counter::bump()
 {
-    n = helper(n);
+    n = ::tools::helper(n);
     return n;
 }
 

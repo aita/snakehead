@@ -148,7 +148,7 @@ snakehead::list<snakehead::Int> squares(std::uint64_t bb)
 {
     snakehead::list<snakehead::Int> out_;
     while (snakehead::cmp_ne(bb, 0)) {
-        out_.append(lsb(bb));
+        out_.append(::fixed_wrap::lsb(bb));
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
     }
@@ -160,9 +160,10 @@ std::uint64_t king_moves(snakehead::Int sq)
 {
     std::uint64_t k = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1),
                                                              sq.value());
-    std::uint64_t ring = snakehead::fixed_or<std::uint64_t>(east(k), west(k));
+    std::uint64_t ring = snakehead::fixed_or<std::uint64_t>(::fixed_wrap::east(k),
+                                                            ::fixed_wrap::west(k));
     std::uint64_t row = snakehead::fixed_or<std::uint64_t>(k, ring);
-    return snakehead::fixed_or<std::uint64_t>(snakehead::fixed_or<std::uint64_t>(ring, north(row)),
+    return snakehead::fixed_or<std::uint64_t>(snakehead::fixed_or<std::uint64_t>(ring, ::fixed_wrap::north(row)),
                                               snakehead::fixed_rshift<std::uint64_t>(row, 8));
 }
 
@@ -188,7 +189,7 @@ void kept()
                      static_cast<std::int64_t>(b));
     bool c = static_cast<std::int64_t>(q) == 1;
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(c ? static_cast<std::uint8_t>(250) : static_cast<std::uint8_t>(1), static_cast<std::uint8_t>(10))),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(pick(c), static_cast<std::uint8_t>(10))),
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(::fixed_wrap::pick(c), static_cast<std::uint8_t>(10))),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(snakehead::max_of(static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(100)), static_cast<std::uint8_t>(100))),
                      static_cast<std::int64_t>(snakehead::fixed_sub<std::uint8_t>(snakehead::min_of(snakehead::min_of(static_cast<std::uint8_t>(3), static_cast<std::uint8_t>(9)), static_cast<std::uint8_t>(1)), static_cast<std::uint8_t>(2))));
     std::uint64_t m = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
@@ -261,23 +262,23 @@ void main()
                      snakehead::cmp_gt(ALL, 0), snakehead::cmp_gt(RANK_8, FILE_A),
                      snakehead::cmp_eq(ALL, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     std::uint64_t h8 = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
-    snakehead::print(h8, snakehead::fixed_lshift<std::uint64_t>(h8, 1), north(RANK_8), west(h8),
-                     east(h8));
+    snakehead::print(h8, snakehead::fixed_lshift<std::uint64_t>(h8, 1), ::fixed_wrap::north(RANK_8),
+                     ::fixed_wrap::west(h8), ::fixed_wrap::east(h8));
     Board* b = snakehead::init(board_obj.make(), static_cast<std::uint64_t>(65535),
                                snakehead::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
     std::uint64_t occ = b->occupied();
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     snakehead::str __str___1 = b->str_();
-    snakehead::Int popcount_1 = popcount(occ);
-    snakehead::Int popcount_2 = popcount(snakehead::fixed_xor<std::uint64_t>(occ,
-                                                                             static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
-    snakehead::Int lsb_1 = lsb(b->black);
-    snakehead::Int tmp_1 = squares(RANK_8)[-1];
+    snakehead::Int popcount_1 = ::fixed_wrap::popcount(occ);
+    snakehead::Int popcount_2 = ::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
+                                                                                           static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    snakehead::Int lsb_1 = ::fixed_wrap::lsb(b->black);
+    snakehead::Int tmp_1 = ::fixed_wrap::squares(RANK_8)[-1];
     snakehead::print(__str___1, popcount_1, popcount_2, lsb_1, tmp_1);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-    snakehead::list<snakehead::Int> squares_1 = squares(king_moves(0));
-    snakehead::list<snakehead::Int> squares_2 = squares(king_moves(63));
-    snakehead::Int popcount_3 = popcount(king_moves(27));
+    snakehead::list<snakehead::Int> squares_1 = ::fixed_wrap::squares(::fixed_wrap::king_moves(0));
+    snakehead::list<snakehead::Int> squares_2 = ::fixed_wrap::squares(::fixed_wrap::king_moves(63));
+    snakehead::Int popcount_3 = ::fixed_wrap::popcount(::fixed_wrap::king_moves(27));
     snakehead::print(squares_1, squares_2, popcount_3);
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
@@ -324,7 +325,7 @@ void main()
     snakehead::reflect::set(d, "armour",
                             snakehead::box(snakehead::lshift(snakehead::Int(1), snakehead::Int(40)) + 7));
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
-    kept();
+    ::fixed_wrap::kept();
 }
 
 }  // namespace fixed_wrap

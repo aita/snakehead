@@ -275,7 +275,7 @@ void main()
     snakehead::print(x + y);
     snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
                      p.gt_(q));
-    snakehead::print(shift(p, 2), Point{p.x, 9});
+    snakehead::print(::named_tuples::shift(p, 2), Point{p.x, 9});
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::Int total = 0;
     for (const Point& __snk_item50_8 : points) {

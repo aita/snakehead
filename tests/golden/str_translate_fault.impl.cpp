@@ -22,8 +22,8 @@ snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
 // L9: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::str_translate("abc", table(1114112)));
-    snakehead::print(snakehead::str_translate("xyz", table(1114112)));
+    snakehead::print(snakehead::str_translate("abc", ::str_translate_fault::table(1114112)));
+    snakehead::print(snakehead::str_translate("xyz", ::str_translate_fault::table(1114112)));
 }
 
 }  // namespace str_translate_fault

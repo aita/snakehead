@@ -42,7 +42,7 @@ export namespace heapq {
 template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
     heap.append(item);
-    _siftdown_max<T>(heap, 0, snakehead::len(heap) - 1);
+    ::heapq::_siftdown_max<T>(heap, 0, snakehead::len(heap) - 1);
 }
 
 // L192: def heappop_max[T: Ordered](heap: list[T], /) -> T:
@@ -53,7 +53,7 @@ template <class T> T heappop_max(snakehead::list<T> heap)
     if (snakehead::len(heap) != 0) {
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(lastelt);
-        _siftup_max<T>(heap, 0);
+        ::heapq::_siftup_max<T>(heap, 0);
         return returnitem;
     }
     return lastelt;
@@ -65,7 +65,7 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
 {
     T returnitem = heap[0];
     heap.store(0) = snakehead::shaded(item);
-    _siftup_max<T>(heap, 0);
+    ::heapq::_siftup_max<T>(heap, 0);
     return returnitem;
 }
 
@@ -76,7 +76,7 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
     if (snakehead::len(heap) != 0 && item < heap[0]) {
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(item);
-        _siftup_max<T>(heap, 0);
+        ::heapq::_siftup_max<T>(heap, 0);
         return returnitem;
     }
     return item;
@@ -89,7 +89,7 @@ template <class T> void heapify_max(snakehead::list<T> heap)
     snakehead::Int n = snakehead::len(heap);
     for (std::int64_t i = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)),
                                                 1).value(); i > 0 - 1; i--) {
-        _siftup_max<T>(heap, i);
+        ::heapq::_siftup_max<T>(heap, i);
     }
 }
 
@@ -132,7 +132,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
         childpos = 2 * pos + 1;
     }
     heap.store(pos) = snakehead::shaded(newitem);
-    _siftdown_max<T>(heap, startpos, pos);
+    ::heapq::_siftdown_max<T>(heap, startpos, pos);
 }
 
 }  // namespace heapq

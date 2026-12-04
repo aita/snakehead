@@ -163,7 +163,7 @@ struct delegating final : snakehead::Generator<double, double, snakehead::NoneTy
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
-    averager* inner_1 = nullptr;
+    ::generator_values::averager* inner_1 = nullptr;
 
     delegating();
 
@@ -199,7 +199,7 @@ struct inner_catch final : snakehead::Generator<snakehead::Int, snakehead::NoneT
 struct outer_catch final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    inner_catch* inner_1 = nullptr;
+    ::generator_values::inner_catch* inner_1 = nullptr;
 
     outer_catch();
 
@@ -215,7 +215,7 @@ struct outer_catch final : snakehead::Generator<snakehead::Int, snakehead::NoneT
 struct outer_close final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    stubborn* inner_1 = nullptr;
+    ::generator_values::stubborn* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
@@ -244,7 +244,7 @@ struct chain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int x;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
-    count* inner_1 = nullptr;
+    ::generator_values::count* inner_1 = nullptr;
 
     chain(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b);
 
@@ -261,7 +261,7 @@ struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
-    countdown* inner_1 = nullptr;
+    ::generator_values::countdown* inner_1 = nullptr;
 
     explicit countdown(snakehead::Int n);
 
@@ -279,7 +279,7 @@ struct leaves final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::str s;
-    leaves* leaves_1 = nullptr;
+    ::generator_values::leaves* leaves_1 = nullptr;
 
     explicit leaves(snakehead::Int n);
 

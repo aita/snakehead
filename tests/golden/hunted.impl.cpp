@@ -262,7 +262,7 @@ bool accumulate_twice::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L253: yield from accumulate()
-        inner_1 = snakehead::make<accumulate>();
+        inner_1 = snakehead::make<::hunted::accumulate>();
     case 1:;
         inner_1->sent = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
@@ -349,11 +349,11 @@ void removed_between_reads()
                               snakehead::init(snakehead::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
-    snakehead::Int drop_1 = drop(xs, snakehead::init(snakehead::make<Item>(), 2));
+    snakehead::Int drop_1 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
     snakehead::print(tmp_1, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     snakehead::Int tmp_2 = xs[-1]->v;
-    snakehead::Int tmp_3 = drop(xs, snakehead::init(snakehead::make<Item>(), 4)) * 100;
+    snakehead::Int tmp_3 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4)) * 100;
     snakehead::Int t = tmp_2 + tmp_3 + xs[-1]->v * 10000;
     snakehead::print(t, snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3)),
                      snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
@@ -466,15 +466,15 @@ void subclass_branches()
     snakehead::stack<Light> light_obj;
     snakehead::stack<Dark> dark_obj;
     Shade* b = snakehead::len("x") == 1 ? static_cast<Shade*>(light_obj.make()) : static_cast<Shade*>(dark_obj.make());
-    Shade* p = maybe_shade(2);
+    Shade* p = ::hunted::maybe_shade(2);
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
     snakehead::list<snakehead::str> __snk_comp_168_20;
     for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; __snk_v_k_168_20++) {
-        __snk_comp_168_20.append(shade_of(__snk_v_k_168_20)->name());
+        __snk_comp_168_20.append(::hunted::shade_of(__snk_v_k_168_20)->name());
     }
     snakehead::str tmp_1 = p != nullptr ? p->name() : "-";
-    snakehead::print(name_1, __snk_comp_168_20, tmp_1, maybe_shade(0) == nullptr);
+    snakehead::print(name_1, __snk_comp_168_20, tmp_1, ::hunted::maybe_shade(0) == nullptr);
 }
 
 // L171: def literal_chains() -> None:
@@ -562,8 +562,8 @@ void self_holding_dataclass()
 // L256: def none_sent() -> None:
 void none_sent()
 {
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<accumulate>();
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<accumulate_twice>();
+    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<::hunted::accumulate>();
+    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<::hunted::accumulate_twice>();
     // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     if (snakehead::raised())
@@ -618,9 +618,9 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
 void negative_literal_index()
 {
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-    snakehead::list<snakehead::Int> tmp_1 = triangle(6)[-1];
-    snakehead::Int tmp_2 = triangle(60)[-1][30];
-    snakehead::Int tmp_3 = triangle(3)[-2][-1];
+    snakehead::list<snakehead::Int> tmp_1 = ::hunted::triangle(6)[-1];
+    snakehead::Int tmp_2 = ::hunted::triangle(60)[-1][30];
+    snakehead::Int tmp_3 = ::hunted::triangle(3)[-2][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
 
@@ -628,34 +628,34 @@ void negative_literal_index()
 void constant_indexes()
 {
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-    snakehead::list<snakehead::Int> tmp_1 = triangle(5)[1 + 1];
-    snakehead::Int tmp_2 = triangle(5)[0 - 1][2 * 2 - 5];
-    snakehead::Int tmp_3 = triangle(4)[3][-1];
+    snakehead::list<snakehead::Int> tmp_1 = ::hunted::triangle(5)[1 + 1];
+    snakehead::Int tmp_2 = ::hunted::triangle(5)[0 - 1][2 * 2 - 5];
+    snakehead::Int tmp_3 = ::hunted::triangle(4)[3][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
 
 // L285: def main() -> None:
 void main()
 {
-    narrowed_updates();
-    removed_between_reads();
-    repeated_text();
-    zero_padding();
-    smallest_int();
-    flag_updates();
-    narrowed_in_values();
-    subclass_branches();
-    literal_chains();
-    empty_strs();
-    empty_into_unions();
-    unicode_decimals();
-    converted_with_spec();
-    self_holding_dataclass();
-    none_sent();
+    ::hunted::narrowed_updates();
+    ::hunted::removed_between_reads();
+    ::hunted::repeated_text();
+    ::hunted::zero_padding();
+    ::hunted::smallest_int();
+    ::hunted::flag_updates();
+    ::hunted::narrowed_in_values();
+    ::hunted::subclass_branches();
+    ::hunted::literal_chains();
+    ::hunted::empty_strs();
+    ::hunted::empty_into_unions();
+    ::hunted::unicode_decimals();
+    ::hunted::converted_with_spec();
+    ::hunted::self_holding_dataclass();
+    ::hunted::none_sent();
     if (snakehead::raised())
         return;
-    negative_literal_index();
-    constant_indexes();
+    ::hunted::negative_literal_index();
+    ::hunted::constant_indexes();
 }
 
 }  // namespace hunted

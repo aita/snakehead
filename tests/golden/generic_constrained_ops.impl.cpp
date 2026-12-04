@@ -20,13 +20,17 @@ namespace generic_constrained_ops {
 // L31: def main() -> None:
 void main()
 {
-    snakehead::print(ratio<snakehead::Int>(7, 2), ratio<double>(7.5, 2.5),
-                     ratio<snakehead::Int>(-7, 2));
-    snakehead::print(split<snakehead::Int>(7, 2), split<snakehead::Int>(-7, 2),
-                     split<double>(7.5, 2.0), split<double>(-7.5, 2.0));
-    snakehead::print(negated<snakehead::Int>(3), negated<double>(-2.5));
-    snakehead::print(mean<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 4}),
-                     mean<double>(snakehead::list<double>{0.5, 1.5}));
+    snakehead::print(::generic_constrained_ops::ratio<snakehead::Int>(7, 2),
+                     ::generic_constrained_ops::ratio<double>(7.5, 2.5),
+                     ::generic_constrained_ops::ratio<snakehead::Int>(-7, 2));
+    snakehead::print(::generic_constrained_ops::split<snakehead::Int>(7, 2),
+                     ::generic_constrained_ops::split<snakehead::Int>(-7, 2),
+                     ::generic_constrained_ops::split<double>(7.5, 2.0),
+                     ::generic_constrained_ops::split<double>(-7.5, 2.0));
+    snakehead::print(::generic_constrained_ops::negated<snakehead::Int>(3),
+                     ::generic_constrained_ops::negated<double>(-2.5));
+    snakehead::print(::generic_constrained_ops::mean<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 4}),
+                     ::generic_constrained_ops::mean<double>(snakehead::list<double>{0.5, 1.5}));
 }
 
 }  // namespace generic_constrained_ops

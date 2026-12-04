@@ -102,8 +102,8 @@ snakehead::Int generator_case()
 // L35: def main() -> None:
 void main()
 {
-    snakehead::print(enum_case());
-    snakehead::print(generator_case());
+    snakehead::print(::composed_names::enum_case());
+    snakehead::print(::composed_names::generator_case());
 }
 
 // L12: def __str__(self) -> str:

@@ -381,7 +381,7 @@ bool outer::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L77: for v in inner(seed):
-        inner_1 = snakehead::make<inner>(seed);
+        inner_1 = snakehead::make<::regions::inner>(seed);
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_2(out); },
                                         [&] { snakehead::close_generator(inner_1); })) {

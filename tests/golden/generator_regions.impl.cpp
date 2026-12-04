@@ -141,7 +141,7 @@ bool nested::body_2(snakehead::Int& out)
             x = *x_it_1;
             ++x_it_1;
             // L46: yield check(x)
-            check_1 = check(x);
+            check_1 = ::generator_regions::check(x);
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
@@ -284,7 +284,7 @@ bool nested_except::body_3(snakehead::Int& out)
     switch (tstate_3) {
     case 0:
         // L58: yield check(x)
-        check_1 = check(x);
+        check_1 = ::generator_regions::check(x);
         if (snakehead::raised()) {
             tstate_3 = 0;
             return false;
@@ -373,7 +373,7 @@ bool scoped::body_1(snakehead::Int& out)
             x = *x_it_1;
             ++x_it_1;
             // L74: yield check(x)
-            check_1 = check(x);
+            check_1 = ::generator_regions::check(x);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -539,7 +539,7 @@ bool in_clauses::body_2(snakehead::str& out)
 {
     switch (tstate_2) {
     case 0:
-        check(x);
+        ::generator_regions::check(x);
         if (snakehead::raised()) {
             tstate_2 = 0;
             return false;
@@ -618,7 +618,7 @@ bool raising_finally::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L96: yield check(x)
-        check_1 = check(x);
+        check_1 = ::generator_regions::check(x);
         if (snakehead::raised()) {
             tstate_1 = 0;
             return false;
@@ -891,7 +891,7 @@ bool clause_jumps::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L130: yield check(x)
-        check_1 = check(x);
+        check_1 = ::generator_regions::check(x);
         if (snakehead::raised()) {
             tstate_1 = 0;
             return false;
@@ -1203,7 +1203,7 @@ bool outer::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L169: for b in inner("second"):
-        inner_2 = snakehead::make<inner>("second");
+        inner_2 = snakehead::make<::generator_regions::inner>("second");
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_3(out); },
                                         [&] { snakehead::close_generator(inner_2); })) {
@@ -1252,7 +1252,7 @@ bool outer::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L164: for a in inner("first"):
-        inner_1 = snakehead::make<inner>("first");
+        inner_1 = snakehead::make<::generator_regions::inner>("first");
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                         [&] { snakehead::close_generator(inner_1); })) {
@@ -1307,7 +1307,7 @@ bool drain::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         total = 0;
-        inner_1 = snakehead::make<inner>("drain");
+        inner_1 = snakehead::make<::generator_regions::inner>("drain");
         snakehead::try_(
             [&] {
                 while (inner_1->next(v)) {
@@ -1329,7 +1329,7 @@ bool drain::next(snakehead::Int& out)
             state = -1;
             return false;
         }
-        inner_2 = snakehead::make<inner>("drain again");
+        inner_2 = snakehead::make<::generator_regions::inner>("drain again");
         snakehead::try_(
             [&] {
                 while (inner_2->next(v)) {
@@ -1408,7 +1408,7 @@ bool deep::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L189: for c in outer():
-        outer_1 = snakehead::make<outer>();
+        outer_1 = snakehead::make<::generator_regions::outer>();
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                         [&] { snakehead::close_generator(outer_1); })) {
@@ -1450,7 +1450,8 @@ snakehead::Int check(snakehead::Int x)
 void main()
 {
     snakehead::Int n;
-    nested* nested_1 = snakehead::make<nested>(snakehead::list<snakehead::Int>{5, 6});
+    ::generator_regions::nested* nested_1 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
+                                                                                                                         6});
     snakehead::try_(
         [&] {
             while (nested_1->next(n)) {
@@ -1462,7 +1463,8 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    nested* nested_2 = snakehead::make<nested>(snakehead::list<snakehead::Int>{5, 6});
+    ::generator_regions::nested* nested_2 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
+                                                                                                                         6});
     snakehead::try_(
         [&] {
             while (nested_2->next(n)) {
@@ -1479,7 +1481,9 @@ void main()
         return;
     snakehead::try_(
         [&] {
-            nested* nested_3 = snakehead::make<nested>(snakehead::list<snakehead::Int>{7, -1, 8});
+            ::generator_regions::nested* nested_3 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{7,
+                                                                                                                                 -1,
+                                                                                                                                 8});
             snakehead::try_(
                 [&] {
                     while (nested_3->next(n)) {
@@ -1495,9 +1499,9 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("stopped", e->code);
         }));
-    nested_except* nested_except_1 = snakehead::make<nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                    -2,
-                                                                                                    3});
+    ::generator_regions::nested_except* nested_except_1 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                              -2,
+                                                                                                                                              3});
     snakehead::try_(
         [&] {
             while (nested_except_1->next(n)) {
@@ -1507,9 +1511,9 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_1);
         }));
-    nested_except* nested_except_2 = snakehead::make<nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                    -9,
-                                                                                                    3});
+    ::generator_regions::nested_except* nested_except_2 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                              -9,
+                                                                                                                                              3});
     snakehead::try_(
         [&] {
             while (nested_except_2->next(n)) {
@@ -1519,8 +1523,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_2);
         }));
-    nested_except* nested_except_3 = snakehead::make<nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                    2});
+    ::generator_regions::nested_except* nested_except_3 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                              2});
     snakehead::try_(
         [&] {
             while (nested_except_3->next(n)) {
@@ -1531,7 +1535,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_3);
         }));
-    scoped* scoped_1 = snakehead::make<scoped>(snakehead::list<snakehead::Int>{1, 2}, false);
+    ::generator_regions::scoped* scoped_1 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                         false);
     snakehead::try_(
         [&] {
             while (scoped_1->next(n)) {
@@ -1543,7 +1548,8 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    scoped* scoped_2 = snakehead::make<scoped>(snakehead::list<snakehead::Int>{1, -3, 2}, true);
+    ::generator_regions::scoped* scoped_2 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -3, 2},
+                                                                                         true);
     snakehead::try_(
         [&] {
             while (scoped_2->next(n)) {
@@ -1557,8 +1563,8 @@ void main()
         return;
     snakehead::try_(
         [&] {
-            scoped* scoped_3 = snakehead::make<scoped>(snakehead::list<snakehead::Int>{1, -4},
-                                                       false);
+            ::generator_regions::scoped* scoped_3 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -4},
+                                                                                                 false);
             snakehead::try_(
                 [&] {
                     while (scoped_3->next(n)) {
@@ -1574,7 +1580,8 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("scoped stopped", e->code);
         }));
-    scoped* scoped_4 = snakehead::make<scoped>(snakehead::list<snakehead::Int>{1, 2}, false);
+    ::generator_regions::scoped* scoped_4 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                         false);
     snakehead::try_(
         [&] {
             while (scoped_4->next(n)) {
@@ -1589,7 +1596,8 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    scoped* scoped_5 = snakehead::make<scoped>(snakehead::list<snakehead::Int>{1, 2}, false);
+    ::generator_regions::scoped* scoped_5 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                         false);
     snakehead::try_(
         [&] {
             while (scoped_5->next(n)) {
@@ -1603,7 +1611,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::str s;
-    in_clauses* in_clauses_1 = snakehead::make<in_clauses>(4);
+    ::generator_regions::in_clauses* in_clauses_1 = snakehead::make<::generator_regions::in_clauses>(4);
     snakehead::try_(
         [&] {
             while (in_clauses_1->next(s)) {
@@ -1613,7 +1621,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_1);
         }));
-    in_clauses* in_clauses_2 = snakehead::make<in_clauses>(-4);
+    ::generator_regions::in_clauses* in_clauses_2 = snakehead::make<::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
             while (in_clauses_2->next(s)) {
@@ -1623,7 +1631,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_2);
         }));
-    in_clauses* in_clauses_3 = snakehead::make<in_clauses>(-4);
+    ::generator_regions::in_clauses* in_clauses_3 = snakehead::make<::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
             while (in_clauses_3->next(s)) {
@@ -1636,7 +1644,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_3);
         }));
-    in_clauses* in_clauses_4 = snakehead::make<in_clauses>(4);
+    ::generator_regions::in_clauses* in_clauses_4 = snakehead::make<::generator_regions::in_clauses>(4);
     snakehead::try_(
         [&] {
             while (in_clauses_4->next(s)) {
@@ -1652,7 +1660,7 @@ void main()
     snakehead::try_(
         [&] {
             snakehead::Int r;
-            raising_finally* raising_finally_1 = snakehead::make<raising_finally>(-6);
+            ::generator_regions::raising_finally* raising_finally_1 = snakehead::make<::generator_regions::raising_finally>(-6);
             snakehead::try_(
                 [&] {
                     while (raising_finally_1->next(r)) {
@@ -1669,7 +1677,7 @@ void main()
             snakehead::print("raising_finally stopped", e->code);
         }));
     snakehead::Int b;
-    broad* broad_1 = snakehead::make<broad>();
+    ::generator_regions::broad* broad_1 = snakehead::make<::generator_regions::broad>();
     snakehead::try_(
         [&] {
             while (broad_1->next(b)) {
@@ -1681,7 +1689,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    broad* broad_2 = snakehead::make<broad>();
+    ::generator_regions::broad* broad_2 = snakehead::make<::generator_regions::broad>();
     snakehead::try_(
         [&] {
             while (broad_2->next(b)) {
@@ -1695,7 +1703,11 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::Int j;
-    jumps* jumps_1 = snakehead::make<jumps>(snakehead::list<snakehead::Int>{1, 0, 2, 3, 4});
+    ::generator_regions::jumps* jumps_1 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                      0,
+                                                                                                                      2,
+                                                                                                                      3,
+                                                                                                                      4});
     snakehead::try_(
         [&] {
             while (jumps_1->next(j)) {
@@ -1705,7 +1717,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(jumps_1);
         }));
-    jumps* jumps_2 = snakehead::make<jumps>(snakehead::list<snakehead::Int>{9, 4});
+    ::generator_regions::jumps* jumps_2 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{9,
+                                                                                                                      4});
     snakehead::try_(
         [&] {
             while (jumps_2->next(j)) {
@@ -1715,7 +1728,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(jumps_2);
         }));
-    jumps* jumps_3 = snakehead::make<jumps>(snakehead::list<snakehead::Int>{1, 2});
+    ::generator_regions::jumps* jumps_3 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                      2});
     snakehead::try_(
         [&] {
             while (jumps_3->next(j)) {
@@ -1729,27 +1743,28 @@ void main()
             snakehead::close_generator(jumps_3);
         }));
     snakehead::Int c;
-    clause_jumps* clause_jumps_1 = snakehead::make<clause_jumps>(snakehead::list<snakehead::Int>{1,
-                                                                                                 -1,
-                                                                                                 2,
-                                                                                                 -2,
-                                                                                                 3});
+    ::generator_regions::clause_jumps* clause_jumps_1 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                           -1,
+                                                                                                                                           2,
+                                                                                                                                           -2,
+                                                                                                                                           3});
     while (clause_jumps_1->next(c)) {
         snakehead::print("clause_jumps", c);
     }
-    clause_jumps* clause_jumps_2 = snakehead::make<clause_jumps>(snakehead::list<snakehead::Int>{-3,
-                                                                                                 4});
+    ::generator_regions::clause_jumps* clause_jumps_2 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{-3,
+                                                                                                                                           4});
     while (clause_jumps_2->next(c)) {
         snakehead::print("clause_jumps", c);
     }
-    clause_jumps* clause_jumps_3 = snakehead::make<clause_jumps>(snakehead::list<snakehead::Int>{7,
-                                                                                                 8});
+    ::generator_regions::clause_jumps* clause_jumps_3 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{7,
+                                                                                                                                           8});
     while (clause_jumps_3->next(c)) {
         snakehead::print("clause_jumps", c);
     }
     snakehead::Int w;
-    with_jumps* with_jumps_1 = snakehead::make<with_jumps>(snakehead::list<snakehead::Int>{1, 2,
-                                                                                           3});
+    ::generator_regions::with_jumps* with_jumps_1 = snakehead::make<::generator_regions::with_jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                     2,
+                                                                                                                                     3});
     snakehead::try_(
         [&] {
             while (with_jumps_1->next(w)) {
@@ -1760,7 +1775,7 @@ void main()
             snakehead::close_generator(with_jumps_1);
         }));
     snakehead::Int o;
-    outer* outer_1 = snakehead::make<outer>();
+    ::generator_regions::outer* outer_1 = snakehead::make<::generator_regions::outer>();
     snakehead::try_(
         [&] {
             while (outer_1->next(o)) {
@@ -1770,7 +1785,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(outer_1);
         }));
-    outer* outer_2 = snakehead::make<outer>();
+    ::generator_regions::outer* outer_2 = snakehead::make<::generator_regions::outer>();
     snakehead::try_(
         [&] {
             while (outer_2->next(o)) {
@@ -1784,12 +1799,12 @@ void main()
             snakehead::close_generator(outer_2);
         }));
     snakehead::Int t;
-    drain* drain_1 = snakehead::make<drain>();
+    ::generator_regions::drain* drain_1 = snakehead::make<::generator_regions::drain>();
     while (drain_1->next(t)) {
         snakehead::print("drain", t);
     }
     snakehead::Int d;
-    deep* deep_1 = snakehead::make<deep>();
+    ::generator_regions::deep* deep_1 = snakehead::make<::generator_regions::deep>();
     snakehead::try_(
         [&] {
             while (deep_1->next(d)) {

@@ -160,7 +160,7 @@ void main()
         __snk_comp_53_11.append(__snk_v_c_53_11);
     }
     snakehead::list<snakehead::Int> left = __snk_comp_53_11;
-    snakehead::print(take_all(stocks, 2), left);
+    snakehead::print(::zoo::take_all(stocks, 2), left);
     // L55: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
     snakehead::str Kind_label_1 = ::inventory::Kind_label(::inventory::Kind::FOOD);
     int member_1 = enum_index_(::inventory::Kind{}, 2);
@@ -174,7 +174,7 @@ void main()
     snakehead::print(::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30}, 4),
                      ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"}, 3),
                      ::inventory::LIMIT, ::inventory::LIMIT);
-    snakehead::print(capped(9), capped(2));
+    snakehead::print(::zoo::capped(9), ::zoo::capped(2));
     snakehead::Int c;
     ::inventory::guarded* guarded_1 = snakehead::make<::inventory::guarded>(stocks);
     snakehead::try_(
@@ -201,7 +201,7 @@ void main()
         }));
     snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
     snakehead::print(snakehead::list_sum(seen));
-    guarded* guarded_3 = snakehead::make<guarded>(stocks);
+    ::zoo::guarded* guarded_3 = snakehead::make<::zoo::guarded>(stocks);
     snakehead::try_(
         [&] {
             while (guarded_3->next(c)) {

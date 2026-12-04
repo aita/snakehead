@@ -129,8 +129,8 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
     snakehead::Int a;
     snakehead::Int returned_2;
     snakehead::str b;
-    inner* inner_1 = nullptr;
-    inner* inner_2 = nullptr;
+    ::generator_expressions::inner* inner_1 = nullptr;
+    ::generator_expressions::inner* inner_2 = nullptr;
 
     outer();
 

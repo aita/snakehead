@@ -26,8 +26,8 @@ void main()
     snakehead::print("start",
             xs[2],
             snakehead::floordiv(a, b));
-    snakehead::print(pick(xs, 2));
-    snakehead::print(pick(xs, 7));
+    snakehead::print(::fault_continuation_line::pick(xs, 2));
+    snakehead::print(::fault_continuation_line::pick(xs, 7));
 }
 
 }  // namespace fault_continuation_line

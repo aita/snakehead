@@ -184,7 +184,7 @@ void main()
                                               snakehead::init(snakehead::make<::creatures::Animal>(), "blob")};
     for (::creatures::Animal* a : zoo) {
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-        snakehead::str describe_1 = describe(a);
+        snakehead::str describe_1 = ::kinds::describe(a);
         snakehead::str sound_1 = a->sound();
         snakehead::print(describe_1, "|", sound_1, "|", ::creatures::tricks_of(a), "|",
                          ::creatures::kind(a));
@@ -192,13 +192,13 @@ void main()
                          snakehead::type_attr_name(snakehead::type_of(a)),
                          snakehead::type_of(a) == &Cat::descriptor,
                          snakehead::is<::creatures::Dog>(a));
-        attributes(a);
+        ::kinds::attributes(a);
         snakehead::print(a->name);
     }
     ::creatures::Animal* leo = zoo[3];
     snakehead::print(snakehead::attr_as<Lion, ::creatures::Animal>(leo, "mane")->mane);
     snakehead::print("creatures", "__main__", "Lion");
-    tags();
+    ::kinds::tags();
 }
 
 }  // namespace kinds

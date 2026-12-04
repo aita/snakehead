@@ -116,8 +116,8 @@ g 290
 506 189 maybe_named(Labelled())
 507 190 either(3)
 508 191 either(Root())
-509 192 either(Leaf())
-513 124 def __repr__(self) -> str:
-515 125 return "<color " + self.name.lower() + ">"
-519 131 def __str__(self) -> str:
-521 132 return "dark shade"
+510 192 either(Leaf())
+515 124 def __repr__(self) -> str:
+517 125 return "<color " + self.name.lower() + ">"
+521 131 def __str__(self) -> str:
+523 132 return "dark shade"

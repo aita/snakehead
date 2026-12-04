@@ -46,7 +46,7 @@ void main()
     snakehead::list<snakehead::str> __snk_comp_19_10;
     for (snakehead::Int __snk_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90,
                                                                           100}) {
-        __snk_comp_19_10.append(grade(__snk_v_s_19_10));
+        __snk_comp_19_10.append(::std_bisect::grade(__snk_v_s_19_10));
     }
     snakehead::print(__snk_comp_19_10);
     snakehead::list<snakehead::Int> ys;

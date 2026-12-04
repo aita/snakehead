@@ -118,7 +118,7 @@ const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc
 void main()
 {
     snakehead::Int n;
-    fragile* fragile_1 = snakehead::make<fragile>();
+    ::generator_close_raises::fragile* fragile_1 = snakehead::make<::generator_close_raises::fragile>();
     snakehead::try_(
         [&] {
             while (fragile_1->next(n)) {
@@ -134,7 +134,7 @@ void main()
     snakehead::print("went on");
     snakehead::try_(
         [&] {
-            fragile* fragile_2 = snakehead::make<fragile>();
+            ::generator_close_raises::fragile* fragile_2 = snakehead::make<::generator_close_raises::fragile>();
             snakehead::try_(
                 [&] {
                     while (fragile_2->next(n)) {

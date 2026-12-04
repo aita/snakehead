@@ -7,4 +7,4 @@ def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse
 def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may fault; realtime
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
-cpp-interface 9f6d5215157ea135966ccb99e8d6093d
+cpp-interface f7a4cc28e0928f7de21584d51d5d9144

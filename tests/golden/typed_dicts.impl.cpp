@@ -180,9 +180,10 @@ void main()
     snakehead::stack<Options> options_obj;
     snakehead::stack<Shelf> shelf_obj;
     Movie* m = snakehead::make<Movie>(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);
-    snakehead::print(m, describe(m), snakehead::key_count(m));
-    Movie* n = make("Heat");
-    snakehead::print(n, describe(n), snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
+    snakehead::print(m, ::typed_dicts::describe(m), snakehead::key_count(m));
+    Movie* n = ::typed_dicts::make("Heat");
+    snakehead::print(n, ::typed_dicts::describe(n), snakehead::has_key(n, 1),
+                     !snakehead::has_key(n, 1),
                      union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
     snakehead::key_add(n, 1)->year = 1995;
@@ -203,7 +204,7 @@ void main()
     snakehead::print(o);
     Shelf* shelf = shelf_obj.make(snakehead::KeyOrder<2>{0, 1}, "sci-fi",
                                   snakehead::list<Movie*>{m, snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, "Dune", snakehead::Int{})});
-    shelf->movies.append(make("Moon"));
+    shelf->movies.append(::typed_dicts::make("Moon"));
     snakehead::print(shelf, snakehead::len(shelf->movies));
     snakehead::print(snakehead::key_check(n, 1, "'year'")->year);
 }

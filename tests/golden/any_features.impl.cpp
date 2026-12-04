@@ -182,14 +182,15 @@ std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::In
 
 snakehead::str lambda_closure_104_30::operator()(snakehead::Any x)
 {
-    return snakehead::any_is_int(x) || snakehead::any_is_float(x) ? "num" : kind_of(x);
+    return snakehead::any_is_int(x) ||
+           snakehead::any_is_float(x) ? "num" : ::any_features::kind_of(x);
 }
 
 void lambda_closure_104_30::trace_fields(snakehead::Tracer&) const {}
 
 void note_closure_109_4::operator()(snakehead::Any v)
 {
-    seen.append(kind_of(v));
+    seen.append(::any_features::kind_of(v));
 }
 
 void note_closure_109_4::trace_fields(snakehead::Tracer& t) const
@@ -205,8 +206,8 @@ void main()
     snakehead::stack<Node> node_obj;
     snakehead::stack<Holder<snakehead::Any>> holder_obj;
     Event* e = snakehead::init(event_obj.make(), "click", snakehead::box(snakehead::Int(3)));
-    snakehead::print(e->kind, kind_of(e->payload),
-                     kind_of(snakehead::init(event_obj_1.make(), "none", snakehead::Any())->payload));
+    snakehead::print(e->kind, ::any_features::kind_of(e->payload),
+                     ::any_features::kind_of(snakehead::init(event_obj_1.make(), "none", snakehead::Any())->payload));
     if (snakehead::any_is_int(e->payload)) {
         snakehead::print("payload", snakehead::unbox_int(e->payload) * 7);
     }
@@ -224,7 +225,7 @@ void main()
     if (snakehead::any_is_int(value)) {
         snakehead::print(name, snakehead::unbox_int(value));
     }
-    snakehead::fn<snakehead::str(snakehead::Any)> f = kind_of;
+    snakehead::fn<snakehead::str(snakehead::Any)> f = ::any_features::kind_of;
     snakehead::fn<snakehead::str(snakehead::Any)> g = lambda_closure_104_30{};
     // L105: print(f(1.5), f([1]), g(2), g("s"), g(None))
     snakehead::str tmp_1 = f(snakehead::box(1.5));
@@ -236,12 +237,12 @@ void main()
     snakehead::list<snakehead::str> seen;
     snakehead::fn<void(snakehead::Any)> note = note_closure_109_4{seen};
     snakehead::Any v;
-    values* values_1 = snakehead::make<values>();
+    ::any_features::values* values_1 = snakehead::make<::any_features::values>();
     while (values_1->next(v)) {
         note(v);
     }
     snakehead::print(seen);
-    snakehead::Any k = keep<snakehead::Any>(e->payload);
+    snakehead::Any k = ::any_features::keep<snakehead::Any>(e->payload);
     if (snakehead::any_is_int(k)) {
         snakehead::print("kept", snakehead::unbox_int(k));
     }
@@ -251,10 +252,11 @@ void main()
     if (snakehead::any_is_str(held)) {
         snakehead::print(snakehead::unbox_str(held));
     }
-    snakehead::print(kind_of(tag(5)), kind_of(tag(0)));
+    snakehead::print(::any_features::kind_of(::any_features::tag(5)),
+                     ::any_features::kind_of(::any_features::tag(0)));
     for (snakehead::Int i : snakehead::list<snakehead::Int>{1, -1, 0}) {
-        snakehead::print(kind_of(std::visit([](const auto& v) { return snakehead::box(v); },
-                                            maybe(i))));
+        snakehead::print(::any_features::kind_of(std::visit([](const auto& v) { return snakehead::box(v); },
+                                                            ::any_features::maybe(i))));
     }
     snakehead::list<snakehead::Any> flags{snakehead::box(true), snakehead::box(snakehead::Int(1)),
                                           snakehead::box(false), snakehead::box(snakehead::Int(0))};
@@ -274,9 +276,9 @@ void main()
     m.set("n", snakehead::box(snakehead::Int(1)));
     m.set("n", m["n"]);
     snakehead::Any c = m.setdefault("c", snakehead::box(snakehead::str("x")));
-    snakehead::print(kind_of(c), snakehead::len(m), m.contains("n"));
+    snakehead::print(::any_features::kind_of(c), snakehead::len(m), m.contains("n"));
     snakehead::Any p = m.pop("n");
-    snakehead::print(kind_of(p), snakehead::len(m));
+    snakehead::print(::any_features::kind_of(p), snakehead::len(m));
     snakehead::list<snakehead::Any> mixed{snakehead::box(snakehead::Int(3)),
                                           snakehead::box(snakehead::str("a")), snakehead::box(4.0),
                                           snakehead::box(true), snakehead::box(snakehead::Int(5))};
@@ -287,7 +289,7 @@ void main()
         }
     }
     snakehead::list<snakehead::Int> small = __snk_comp_149_12;
-    snakehead::print(small, kind_of(snakehead::Any()));
+    snakehead::print(small, ::any_features::kind_of(snakehead::Any()));
     snakehead::list<snakehead::Any> again;
     for (snakehead::Any x_item_2 : mixed) {
         x = x_item_2;
@@ -298,7 +300,7 @@ void main()
     // L155: print([kind_of(x) for x in again])
     snakehead::list<snakehead::str> __snk_comp_155_10;
     for (snakehead::Any __snk_v_x_155_10 : again) {
-        __snk_comp_155_10.append(kind_of(__snk_v_x_155_10));
+        __snk_comp_155_10.append(::any_features::kind_of(__snk_v_x_155_10));
     }
     snakehead::print(__snk_comp_155_10);
 }

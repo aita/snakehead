@@ -233,7 +233,7 @@ bool generator_with_check::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
-            if (trace("check", i) >= 1) {
+            if (::regressions::trace("check", i) >= 1) {
                 // L90: yield i
                 out = i;
                 state = 1;
@@ -348,16 +348,16 @@ void nested_same_counter()
 bool chain_order()
 {
     // L72: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-    snakehead::Int tmp_1 = trace("first", 5);
-    snakehead::Int tmp_2 = trace("middle", 2);
-    return tmp_1 < tmp_2 && tmp_2 < trace("last", 3);
+    snakehead::Int tmp_1 = ::regressions::trace("first", 5);
+    snakehead::Int tmp_2 = ::regressions::trace("middle", 2);
+    return tmp_1 < tmp_2 && tmp_2 < ::regressions::trace("last", 3);
 }
 
 // L75: def aug_target_once(xs: list[int]) -> None:
 void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
     // L76: xs[trace("index", 1)] //= 3   # the index is evaluated once
-    snakehead::Int target_1 = trace("index", 1);
+    snakehead::Int target_1 = ::regressions::trace("index", 1);
     xs[target_1] = snakehead::floordiv(xs[target_1], snakehead::Int(3));
     snakehead::print(xs[0], xs[1], xs[2]);
 }
@@ -368,8 +368,8 @@ snakehead::Int range_bounds()
     snakehead::Int s = 0;
     // L82: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
     //          s += k
-    std::int64_t k_start_1 = trace("start", 0).value();
-    snakehead::Int k_stop_1 = trace("stop", 3);
+    std::int64_t k_start_1 = ::regressions::trace("start", 0).value();
+    snakehead::Int k_stop_1 = ::regressions::trace("stop", 3);
     for (std::int64_t k = k_start_1; k < k_stop_1; k++) {
         s += k;
     }
@@ -435,38 +435,39 @@ void main()
     snakehead::stack<Link> link_obj;
     snakehead::stack<Grabber> grabber_obj;
     snakehead::stack<Relay> relay_obj;
-    snakehead::print(b_obj.make()->name(), uses_later());
+    snakehead::print(b_obj.make()->name(), ::regressions::uses_later());
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
-    snakehead::str narrowed_branch_1 = narrowed_branch(b_obj_1.make());
-    snakehead::str narrowed_branch_2 = narrowed_branch(nullptr);
-    snakehead::Int with_plain_1 = with_plain();
+    snakehead::str narrowed_branch_1 = ::regressions::narrowed_branch(b_obj_1.make());
+    snakehead::str narrowed_branch_2 = ::regressions::narrowed_branch(nullptr);
+    snakehead::Int with_plain_1 = ::regressions::with_plain();
     snakehead::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
     Link* chain = snakehead::init(link_obj.make(), 2,
                                   snakehead::init(snakehead::make<Link>(), 1, nullptr));
-    snakehead::print(field_or_local(chain, true), field_or_local(chain, false));
+    snakehead::print(::regressions::field_or_local(chain, true),
+                     ::regressions::field_or_local(chain, false));
     snakehead::try_(
         [&] {
-            comment_ends_in_backslash(1);
+            ::regressions::comment_ends_in_backslash(1);
             if (snakehead::raised())
                 return;
         },
         snakehead::except<Stop>([&](Stop*) {
             snakehead::print("caught");
         }));
-    else_after_jumps();
-    literal_ints(true);
-    nested_same_counter();
-    snakehead::print(chain_order());
-    aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
-    snakehead::print(range_bounds());
+    ::regressions::else_after_jumps();
+    ::regressions::literal_ints(true);
+    ::regressions::nested_same_counter();
+    snakehead::print(::regressions::chain_order());
+    ::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
+    snakehead::print(::regressions::range_bounds());
     snakehead::Int g;
-    generator_with_check* generator_with_check_1 = snakehead::make<generator_with_check>(3);
+    ::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::regressions::generator_with_check>(3);
     while (generator_with_check_1->next(g)) {
         snakehead::print("yield", g);
     }
-    snakehead::print(shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
-    snakehead::print(literal_choice(true), literal_choice(false));
-    checked_once();
+    snakehead::print(::regressions::shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
+    snakehead::print(::regressions::literal_choice(true), ::regressions::literal_choice(false));
+    ::regressions::checked_once();
     snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
     Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
     snakehead::print(relay->y, relay->z);
@@ -531,22 +532,22 @@ void lambda_closure_192_27::trace_fields(snakehead::Tracer&) const {}
 void checked_once()
 {
     snakehead::stack<Bag> bag_obj;
-    snakehead::Int y = apply_int(lambda_closure_185_18{}, 3) | 4;
-    snakehead::list<snakehead::Int> xs{apply_int(lambda_closure_186_20{}, 5), 1};
+    snakehead::Int y = ::regressions::apply_int(lambda_closure_185_18{}, 3) | 4;
+    snakehead::list<snakehead::Int> xs{::regressions::apply_int(lambda_closure_186_20{}, 5), 1};
     // L187: d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-    snakehead::Int apply_int_1 = apply_int(lambda_closure_187_19{}, 3);
-    snakehead::Int apply_int_2 = apply_int(lambda_closure_187_50{}, 2);
+    snakehead::Int apply_int_1 = ::regressions::apply_int(lambda_closure_187_19{}, 3);
+    snakehead::Int apply_int_2 = ::regressions::apply_int(lambda_closure_187_50{}, 2);
     snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_1,
                                                                                                          apply_int_2}};
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int(lambda_closure_188_19{},
-                                                                                0)};
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{::regressions::apply_int(lambda_closure_188_19{},
+                                                                                               0)};
     snakehead::Int total = 0;
     for (auto [k, v] : snakehead::dict<snakehead::Int,
-         snakehead::Int>{{apply_int(lambda_closure_190_27{}, 1), 2}}.items()) {
+         snakehead::Int>{{::regressions::apply_int(lambda_closure_190_27{}, 1), 2}}.items()) {
         total += k + v;
     }
     for (snakehead::Int n : snakehead::init(bag_obj.make(),
-                                            apply_int(lambda_closure_192_27{}, 1))->items()) {
+                                            ::regressions::apply_int(lambda_closure_192_27{}, 1))->items()) {
         total += n;
     }
     snakehead::Int a = 1;

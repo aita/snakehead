@@ -206,7 +206,7 @@ bool animals::next(Animal*& out)
             return false;
         }
         // L38: n = yield from dogs()
-        inner_1 = snakehead::make<dogs>();
+        inner_1 = snakehead::make<::generator_kinds::dogs>();
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -247,7 +247,7 @@ bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
     switch (__snk_resume) {
     case 0:
         // L43: yield from count(2)
-        inner_1 = snakehead::make<count>(2);
+        inner_1 = snakehead::make<::generator_kinds::count>(2);
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
@@ -258,7 +258,7 @@ bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
             return false;
         }
         // L44: yield from words()
-        inner_2 = snakehead::make<words>();
+        inner_2 = snakehead::make<::generator_kinds::words>();
     case 2:;
         if (snakehead::delegate(inner_2, out)) {
             state = 2;
@@ -315,7 +315,7 @@ bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& o
             return false;
         }
         // L50: yield from mixed()
-        inner_1 = snakehead::make<mixed>();
+        inner_1 = snakehead::make<::generator_kinds::mixed>();
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -427,7 +427,7 @@ bool wrapper::next(Animal*& out)
     switch (__snk_resume) {
     case 0:
         // L62: yield from stubborn()
-        inner_1 = snakehead::make<stubborn>();
+        inner_1 = snakehead::make<::generator_kinds::stubborn>();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
@@ -520,7 +520,7 @@ bool dog_greeter::next(snakehead::str& out)
     switch (__snk_resume) {
     case 0:
         // L73: yield from greeter()
-        inner_1 = snakehead::make<greeter>();
+        inner_1 = snakehead::make<::generator_kinds::greeter>();
     case 1:;
         inner_1->sent = snakehead::as_element<decltype(inner_1->sent)>(sent);
         sent = snakehead::nothing_sent<decltype(sent)>();
@@ -553,7 +553,7 @@ const snakehead::Descriptor dog_greeter::descriptor{"dog_greeter", nullptr, &dog
 // L76: def main() -> None:
 void main()
 {
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<count>(2);
+    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_kinds::count>(2);
     std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
@@ -570,7 +570,7 @@ void main()
     if (c.index() == 1) {
         snakehead::print("finished");
     }
-    snakehead::Iterator<snakehead::str>* w = snakehead::make<words>();
+    snakehead::Iterator<snakehead::str>* w = snakehead::make<::generator_kinds::words>();
     // L87: print(next(w, 0), next(w, 0))
     std::variant<snakehead::Int, snakehead::str> tmp_1 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
@@ -580,7 +580,7 @@ void main()
                                                                             snakehead::str>{std::in_place_index<0>, 0});
     snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
     Animal* an;
-    animals* animals_1 = snakehead::make<animals>();
+    ::generator_kinds::animals* animals_1 = snakehead::make<::generator_kinds::animals>();
     while (animals_1->next(an)) {
         // L89: print(an.name, an.sound())
         snakehead::str tmp_3 = an->name;
@@ -588,16 +588,16 @@ void main()
         snakehead::print(tmp_3, sound_1);
     }
     std::variant<snakehead::Int, snakehead::str> m;
-    mixed* mixed_1 = snakehead::make<mixed>();
+    ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
     while (mixed_1->next(m)) {
         snakehead::print("mixed", union_text_(m));
     }
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
-    maybe* maybe_1 = snakehead::make<maybe>();
+    ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
     while (maybe_1->next(v)) {
         snakehead::print("maybe", union_text_(v));
     }
-    snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<dog_greeter>();
+    snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
     // L95: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
     if (snakehead::raised())
@@ -613,7 +613,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_6);
-    snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<wrapper>();
+    snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::generator_kinds::wrapper>();
     // L99: print(next(wr).name)
     Animal* tmp_7 = snakehead::next_or_stop(wr);
     if (snakehead::raised())

@@ -144,7 +144,7 @@ snakehead::Int ping(snakehead::Int n)
     if (n <= 0) {
         return 0;
     }
-    return pong(n - 1);
+    return ::cycles::pong(n - 1);
 }
 
 // L32: def pong(n: int) -> int:
@@ -157,7 +157,7 @@ snakehead::Int pong(snakehead::Int n)
         return 0;
     }
     // L35: return ping(n - 1) + countdown(n)
-    snakehead::Int ping_1 = ping(n - 1);
+    snakehead::Int ping_1 = ::cycles::ping(n - 1);
     if (snakehead::raised())
         return 0;
     snakehead::Int countdown_1 = ::walker::countdown(n);
@@ -170,7 +170,7 @@ snakehead::Int pong(snakehead::Int n)
 snakehead::Int caller(snakehead::Int n)
 {
     // L39: return ping(n) + twice(n)
-    snakehead::Int ping_1 = ping(n);
+    snakehead::Int ping_1 = ::cycles::ping(n);
     if (snakehead::raised())
         return 0;
     return ping_1 + ::walker::twice(n);
@@ -190,7 +190,7 @@ void main()
     snakehead::Int walk_3 = ::walker::walk(snakehead::init(node_obj.make(), 3), 0);
     snakehead::print(walk_1, walk_2, walk_3);
     // L67: print(caller(4))
-    snakehead::Int caller_1 = caller(4);
+    snakehead::Int caller_1 = ::cycles::caller(4);
     if (snakehead::raised())
         return;
     snakehead::print(caller_1);
@@ -198,7 +198,7 @@ void main()
         snakehead::try_(
             [&] {
                 // L70: print(ping(n), countdown(n))
-                snakehead::Int ping_1 = ping(n);
+                snakehead::Int ping_1 = ::cycles::ping(n);
                 if (snakehead::raised())
                     return;
                 snakehead::Int countdown_1 = ::walker::countdown(n);

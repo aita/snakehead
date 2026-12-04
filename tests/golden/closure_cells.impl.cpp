@@ -330,28 +330,28 @@ void add_seen_closure_154_4::trace_fields(snakehead::Tracer& t) const
 void main()
 {
     snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto [bump, peek] = make_counter(10);
+    auto [bump, peek] = ::closure_cells::make_counter(10);
     // L124: print(bump(), bump(), peek())
     snakehead::Int tmp_1 = bump();
     snakehead::Int tmp_2 = bump();
     snakehead::Int tmp_3 = peek();
     snakehead::print(tmp_1, tmp_2, tmp_3);
-    auto [bump2, peek2] = make_counter(0);
+    auto [bump2, peek2] = ::closure_cells::make_counter(0);
     // L126: print(bump2(), peek(), peek2())
     snakehead::Int tmp_4 = bump2();
     snakehead::Int tmp_5 = peek();
     snakehead::Int tmp_6 = peek2();
     snakehead::print(tmp_4, tmp_5, tmp_6);
-    snakehead::fn<snakehead::str(snakehead::str)> add = running_text();
+    snakehead::fn<snakehead::str(snakehead::str)> add = ::closure_cells::running_text();
     add("a");
     add("b");
     snakehead::print(add("c"));
     // L131: print(late_binding(), factorial(10), fib_memo(30))
-    snakehead::list<snakehead::Int> late_binding_1 = late_binding();
-    snakehead::Int factorial_1 = factorial(10);
-    snakehead::Int fib_memo_1 = fib_memo(30);
+    snakehead::list<snakehead::Int> late_binding_1 = ::closure_cells::late_binding();
+    snakehead::Int factorial_1 = ::closure_cells::factorial(10);
+    snakehead::Int fib_memo_1 = ::closure_cells::fib_memo(30);
     snakehead::print(late_binding_1, factorial_1, fib_memo_1);
-    snakehead::print(greet_all(snakehead::list<snakehead::str>{"ann"}));
+    snakehead::print(::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"}));
     Button* b = snakehead::init(snakehead::make<Button>(), "ok");
     b->click();
     snakehead::print(b->click());
@@ -366,10 +366,12 @@ void main()
                                                                                &Account::deposit);
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
     snakehead::Int tmp_8 = dep(snakehead::Int(5));
-    snakehead::Int apply_twice_1 = apply_twice(snakehead::bind_method(acct, &Account::deposit), 10);
+    snakehead::Int apply_twice_1 = ::closure_cells::apply_twice(snakehead::bind_method(acct, &Account::deposit),
+                                                                10);
     snakehead::print(tmp_8, apply_twice_1, acct->balance);
     Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
-    snakehead::print(apply_twice(snakehead::bind_method(sav, &Account::deposit), 1));
+    snakehead::print(::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
+                                                  1));
     snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
     snakehead::print(dot_v(Vec{3.0, 4.0}));
     snakehead::list<snakehead::Int> seen;
@@ -380,7 +382,7 @@ void main()
     total->value = 0;
     snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};
     add_seen();
-    snakehead::print(assigned_inside());
+    snakehead::print(::closure_cells::assigned_inside());
     snakehead::print(seen, total->value, seen[total->value]);
 }
 

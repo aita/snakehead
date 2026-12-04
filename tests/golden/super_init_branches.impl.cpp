@@ -441,22 +441,22 @@ void main()
     Half* h = snakehead::init(half_obj.make(), true);
     snakehead::print(snakehead::get_field(h, &Base::n, &Base::fields_set_, 0, "n"), h->on);
     snakehead::set_field(h, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("late");
-    snakehead::print(show(h),
+    snakehead::print(::super_init_branches::show(h),
                      snakehead::get_field(snakehead::init(half_obj_1.make(), false), &Base::label, &Base::fields_set_, 1, "label"));
     // L166: print(show(Matched("one")), Matched("two").n)
-    snakehead::str show_1 = show(snakehead::init(matched_obj.make(), "one"));
+    snakehead::str show_1 = ::super_init_branches::show(snakehead::init(matched_obj.make(), "one"));
     snakehead::Int tmp_1 = snakehead::get_field(snakehead::init(matched_obj_1.make(), "two"),
                                                 &Base::n, &Base::fields_set_, 0, "n");
     snakehead::print(show_1, tmp_1);
     // L167: print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-    snakehead::str show_2 = show(snakehead::init(tried_obj.make(), 4));
+    snakehead::str show_2 = ::super_init_branches::show(snakehead::init(tried_obj.make(), 4));
     bool tmp_2 = snakehead::init(tried_obj_1.make(), 4)->ok;
     snakehead::Int tmp_3 = snakehead::get_field(snakehead::init(tried_obj_2.make(), -3), &Base::n,
                                                 &Base::fields_set_, 0, "n");
     bool tmp_4 = snakehead::init(tried_obj_3.make(), -3)->ok;
     snakehead::print(show_2, tmp_2, tmp_3, tmp_4);
     // L168: print(show(Within(3)), Within(3).extra)
-    snakehead::str show_3 = show(snakehead::init(within_obj.make(), 3));
+    snakehead::str show_3 = ::super_init_branches::show(snakehead::init(within_obj.make(), 3));
     snakehead::Int tmp_5 = snakehead::init(within_obj_1.make(), 3)->extra;
     snakehead::print(show_3, tmp_5);
     // L169: print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
@@ -473,7 +473,7 @@ void main()
                                                  &A::fields_set_, 0, "a");
     snakehead::print(tmp_9, tmp_10, snakehead::init(d_obj.make())->d,
                      snakehead::get_field(snakehead::init(b_obj.make()), &A::a, &A::fields_set_, 0, "a"));
-    churn(30000);
+    ::super_init_branches::churn(30000);
     snakehead::print(snakehead::get_field(snakehead::init(half_obj_2.make(), true), &Base::label,
                                           &Base::fields_set_, 1, "label"));
 }

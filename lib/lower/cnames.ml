@@ -68,15 +68,16 @@ let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
   else qualify en.emod (Semantic.Names.cpp en.ename)
-(* A function with a composed name (Suit_str_, Foo_gen) is fully qualified in its own module too:
-   a local of the same spelling (_Suit_str, Foo_gen) would hide the unqualified name. *)
 (* The name a function is declared and defined under: its own, unqualified (a declarator is not
    qualified inside its namespace). *)
 let func_decl_cpp (f : func) = Semantic.Context.func_cname f
+(* A module function as code names it: fully qualified, in its own module too. A local of the
+   same spelling would hide the unqualified name (a composed one: _Suit_str beside Suit_str_),
+   and an unqualified call also looks in the namespaces of its arguments' classes, so another
+   module's function of the same name taking the same class made it ambiguous. *)
 let func_cpp (f : func) =
-  match f.fcname with
-  | Some n -> module_var_cpp f.fmod n
-  | None -> qualify f.fmod (Semantic.Context.func_cname f)
+  let n = Semantic.Context.func_cname f in
+  if f.fmod = "" then n else module_var_cpp f.fmod n
 
 (* -- C++ types -------------------------------------------------------------------- *)
 

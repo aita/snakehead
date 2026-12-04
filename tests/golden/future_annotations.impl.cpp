@@ -167,7 +167,7 @@ snakehead::Int depth(Node* node)
     snakehead::recursion_guard depth_1;
     snakehead::Int d = 1;
     for (Node* c : node->children) {
-        d = snakehead::max_of<snakehead::Int>(d, 1 + depth(c));
+        d = snakehead::max_of<snakehead::Int>(d, 1 + ::future_annotations::depth(c));
     }
     return d;
 }
@@ -175,14 +175,14 @@ snakehead::Int depth(Node* node)
 // L69: def main() -> None:
 void main()
 {
-    Tree* tree = build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
+    Tree* tree = ::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
     // L71: print(tree.count, total(tree))
     snakehead::Int tmp_1 = tree->count;
-    snakehead::Int total_1 = total(tree);
+    snakehead::Int total_1 = ::future_annotations::total(tree);
     snakehead::print(tmp_1, total_1);
     // L72: print(tree.deepest().value, depth(tree.root))
     snakehead::Int tmp_2 = tree->deepest()->value;
-    snakehead::Int depth_1 = depth(tree->root);
+    snakehead::Int depth_1 = ::future_annotations::depth(tree->root);
     snakehead::print(tmp_2, depth_1);
     // L73: print([n.value for n in tree.root.walk()])
     snakehead::list<snakehead::Int> __snk_comp_73_10;

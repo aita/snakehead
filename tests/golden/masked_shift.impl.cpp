@@ -91,7 +91,7 @@ void main()
                                                             BIG, LOW, BIG - 1, LOW + 1}) {
         for (snakehead::Int n : snakehead::list<snakehead::Int>{0, 1, 5, 13, 31, 32, 33, 62, 63, 64,
                                                                 70, 200}) {
-            snakehead::print(x, n, masked(x, n));
+            snakehead::print(x, n, ::masked_shift::masked(x, n));
         }
     }
     snakehead::print(snakehead::lshift_masked(snakehead::Int(BIG), snakehead::Int(13), std::int64_t{4294967295}),
@@ -101,11 +101,11 @@ void main()
                      snakehead::lshift_masked(snakehead::Int(-1), snakehead::Int(64), std::int64_t{9223372036854775807}));
     snakehead::list<snakehead::Int> log;
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
-    snakehead::Int calls_1 = calls(log, 3);
-    snakehead::Int calls_2 = calls(log, 4);
+    snakehead::Int calls_1 = ::masked_shift::calls(log, 3);
+    snakehead::Int calls_2 = ::masked_shift::calls(log, 4);
     snakehead::Int tmp_1 = snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295});
-    snakehead::Int calls_3 = calls(log, 5);
-    snakehead::Int calls_4 = calls(log, 6);
+    snakehead::Int calls_3 = ::masked_shift::calls(log, 5);
+    snakehead::Int calls_4 = ::masked_shift::calls(log, 6);
     snakehead::Int tmp_2 = snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295});
     snakehead::print(tmp_1, tmp_2, log);
     snakehead::print(snakehead::lshift(snakehead::Int(12345), snakehead::Int(13)) & -256,
@@ -131,12 +131,12 @@ void main()
     for (snakehead::Int a : snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345, BIG, BIG - 1}) {
         for (snakehead::Int b_item_1 : snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345, BIG}) {
             b = b_item_1;
-            snakehead::print(a, b, mods(a, b));
+            snakehead::print(a, b, ::masked_shift::mods(a, b));
         }
     }
     for (snakehead::Int b_item_2 : snakehead::list<snakehead::Int>{7, -7, BIG, -1, LOW}) {
         b = b_item_2;
-        snakehead::print(b, lowest(LOW, b), lowest(b, LOW));
+        snakehead::print(b, ::masked_shift::lowest(LOW, b), ::masked_shift::lowest(b, LOW));
     }
 }
 

@@ -37,10 +37,13 @@ snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
 void main()
 {
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
-    std::pair<double, double> grow_1 = grow(std::pair<double, double>{1.0, 2.0});
-    std::pair<double, double> grow_2 = grow(std::pair<double, double>{0.5, 0.5});
+    std::pair<double, double> grow_1 = ::alias_beside_module_var::grow(std::pair<double,
+                                                                       double>{1.0, 2.0});
+    std::pair<double, double> grow_2 = ::alias_beside_module_var::grow(std::pair<double,
+                                                                       double>{0.5, 0.5});
     snakehead::print(grow_1, grow_2);
-    snakehead::print(count(::alias_beside_module_var::history), ::alias_beside_module_var::history);
+    snakehead::print(::alias_beside_module_var::count(::alias_beside_module_var::history),
+                     ::alias_beside_module_var::history);
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.
@@ -74,8 +77,8 @@ void __snk_init()
 // L24: def main() -> None:
 void __snk_start()
 {
-    __snk_init();
-    main();
+    ::alias_beside_module_var::__snk_init();
+    ::alias_beside_module_var::main();
 }
 
 }  // namespace alias_beside_module_var

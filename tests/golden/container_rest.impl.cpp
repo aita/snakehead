@@ -232,45 +232,45 @@ void chains()
     }
     snakehead::print(chain_1, chain_2);
     // L113: print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-    snakehead::Int tmp_2 = count(1);
-    bool tmp_3 = 5 < tmp_2 && tmp_2 < count(2);
+    snakehead::Int tmp_2 = ::container_rest::count(1);
+    bool tmp_3 = 5 < tmp_2 && tmp_2 < ::container_rest::count(2);
     bool chain_3 = false;
-    snakehead::Int tmp_4 = count(3);
+    snakehead::Int tmp_4 = ::container_rest::count(3);
     chain_3 = 0 < tmp_4;
     if (chain_3) {
-        snakehead::Int tmp_5 = count(4);
+        snakehead::Int tmp_5 = ::container_rest::count(4);
         chain_3 = tmp_4 < tmp_5;
         if (chain_3) {
-            snakehead::Int tmp_6 = count(1);
+            snakehead::Int tmp_6 = ::container_rest::count(1);
             chain_3 = tmp_5 < tmp_6;
             if (chain_3) {
-                chain_3 = tmp_6 < count(9);
+                chain_3 = tmp_6 < ::container_rest::count(9);
             }
         }
     }
     snakehead::print(tmp_3, chain_3);
     // L114: print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
     bool chain_4 = false;
-    snakehead::Int tmp_7 = count(1);
+    snakehead::Int tmp_7 = ::container_rest::count(1);
     chain_4 = 5 < tmp_7;
     if (chain_4) {
-        snakehead::Int tmp_8 = count(2);
+        snakehead::Int tmp_8 = ::container_rest::count(2);
         chain_4 = tmp_7 < tmp_8;
         if (chain_4) {
-            chain_4 = tmp_8 < count(3);
+            chain_4 = tmp_8 < ::container_rest::count(3);
         }
     }
     bool chain_5 = false;
-    snakehead::Int tmp_9 = count(1);
+    snakehead::Int tmp_9 = ::container_rest::count(1);
     chain_5 = 0 < tmp_9;
     if (chain_5) {
-        snakehead::Int tmp_10 = count(2);
+        snakehead::Int tmp_10 = ::container_rest::count(2);
         chain_5 = tmp_9 < tmp_10;
         if (chain_5) {
-            snakehead::Int tmp_11 = count(3);
+            snakehead::Int tmp_11 = ::container_rest::count(3);
             chain_5 = tmp_10 < tmp_11;
             if (chain_5) {
-                chain_5 = tmp_11 < count(0);
+                chain_5 = tmp_11 < ::container_rest::count(0);
             }
         }
     }
@@ -280,7 +280,7 @@ void chains()
             [&] {
                 // L117: print(1 < middle(k) < 3, 9 < k < middle(k))
                 bool chain_6 = false;
-                snakehead::Int middle_1 = middle(k);
+                snakehead::Int middle_1 = ::container_rest::middle(k);
                 if (snakehead::raised())
                     return;
                 snakehead::Int tmp_12 = middle_1;
@@ -291,7 +291,7 @@ void chains()
                 bool chain_7 = false;
                 chain_7 = 9 < k;
                 if (chain_7) {
-                    snakehead::Int middle_2 = middle(k);
+                    snakehead::Int middle_2 = ::container_rest::middle(k);
                     if (snakehead::raised())
                         return;
                     chain_7 = k < middle_2;
@@ -349,13 +349,13 @@ void flags()
 // L134: def main() -> None:
 void main()
 {
-    equality();
-    keys();
-    fixed();
-    no_key();
-    empty();
-    chains();
-    flags();
+    ::container_rest::equality();
+    ::container_rest::keys();
+    ::container_rest::fixed();
+    ::container_rest::no_key();
+    ::container_rest::empty();
+    ::container_rest::chains();
+    ::container_rest::flags();
 }
 
 }  // namespace container_rest

@@ -112,7 +112,7 @@ snakehead::Int total(snakehead::Int limit)
         snakehead::try_(
             [&] {
                 // L43: s += check(i)
-                snakehead::Int check_1 = check(i);
+                snakehead::Int check_1 = ::errors::check(i);
                 if (snakehead::raised())
                     return;
                 s += check_1;
@@ -168,10 +168,10 @@ snakehead::Int relay(snakehead::Int n)
     snakehead::try_(
         [&] {
             // L68: return check(n) + check(n + 1)
-            snakehead::Int check_1 = check(n);
+            snakehead::Int check_1 = ::errors::check(n);
             if (snakehead::raised())
                 return;
-            snakehead::Int check_2 = check(n + 1);
+            snakehead::Int check_2 = ::errors::check(n + 1);
             if (snakehead::raised())
                 return;
             result = check_1 + check_2;
@@ -193,7 +193,7 @@ snakehead::Int outer(snakehead::Int n)
     snakehead::try_(
         [&] {
             // L76: return relay(n)
-            snakehead::Int relay_1 = relay(n);
+            snakehead::Int relay_1 = ::errors::relay(n);
             if (snakehead::raised())
                 return;
             result = relay_1;
@@ -215,7 +215,7 @@ snakehead::Int count_down(snakehead::Int n)
         snakehead::try_(
             [&] {
                 // L87: n = n - check(n) // 2 - 1
-                snakehead::Int check_1 = check(n);
+                snakehead::Int check_1 = ::errors::check(n);
                 if (snakehead::raised())
                     return;
                 n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
@@ -231,17 +231,18 @@ snakehead::Int count_down(snakehead::Int n)
 // L94: def main() -> None:
 void main()
 {
-    snakehead::print("total", total(20));
-    snakehead::print("first_big", first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12}, 8));
-    snakehead::print("first_big", first_big(snakehead::list<snakehead::Int>{1, 2}, 8));
+    snakehead::print("total", ::errors::total(20));
+    snakehead::print("first_big",
+                     ::errors::first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12}, 8));
+    snakehead::print("first_big", ::errors::first_big(snakehead::list<snakehead::Int>{1, 2}, 8));
     for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 2, 4, 6, 9}) {
-        snakehead::print("outer", n, outer(n));
+        snakehead::print("outer", n, ::errors::outer(n));
     }
-    snakehead::print("count_down", count_down(17));
+    snakehead::print("count_down", ::errors::count_down(17));
     snakehead::try_(
         [&] {
             snakehead::with_(snakehead::init(snakehead::make<Scope>(), "fails"), [&](Scope*) {
-                check(3);
+                ::errors::check(3);
                 if (snakehead::raised())
                     return;
                 snakehead::print("not reached");

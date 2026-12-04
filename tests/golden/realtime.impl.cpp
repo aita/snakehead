@@ -100,7 +100,7 @@ snakehead::Int fib(snakehead::Int n)
     if (n < 2) {
         return n;
     }
-    return fib(n - 1) + fib(n - 2);
+    return ::realtime::fib(n - 1) + ::realtime::fib(n - 2);
 }
 
 // L57: @realtime
@@ -126,13 +126,15 @@ void main()
         b->step(0.25);
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
-    snakehead::print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0));
-    snakehead::print(fib(20));
-    snakehead::print(count_in(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
-                              snakehead::list<snakehead::str>{"a", "c", "b", "b"}));
+    snakehead::print(::realtime::clamp(3.5, 0.0, 1.0), ::realtime::clamp(-2.0, 0.0, 1.0),
+                     ::realtime::clamp(0.25, 0.0, 1.0));
+    snakehead::print(::realtime::fib(20));
+    snakehead::print(::realtime::count_in(snakehead::dict<snakehead::str,
+                                          snakehead::Int>{{"a", 1}, {"b", 2}},
+                                          snakehead::list<snakehead::str>{"a", "c", "b", "b"}));
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::print(total(xs, 3));
-    snakehead::print(total(xs, 4));
+    snakehead::print(::realtime::total(xs, 3));
+    snakehead::print(::realtime::total(xs, 4));
 }
 
 }  // namespace realtime

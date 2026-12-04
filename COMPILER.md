@@ -199,9 +199,15 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   and the name: one ending in two underscores (`x__`); one ending in one whose stem is a
   keyword a Python name can spell or begins with a capital (`type_`, `OFFSET_`); a reserved
   one ending in an underscore (`__x_`, against `___x`), whose stem is a keyword (`_NULL`) or
-  begins with a digit (`__1`). No hidden name begins with `u_` (tests/cases/name_spellings.py).
+  begins with a digit (`__1`); one spelled as a member a class struct gets for a dunder method
+  or a generated one (`repr_`, `init_`, `eq_`, `Names.member_stems`). The members every
+  class struct has (`gc_type`, `trace_fields`, `descriptor`) are treated as keywords. No hidden
+  name begins with `u_` (tests/cases/name_spellings.py).
   A name the compiler composes from a class's name (an Enum's `Suit_str_`) is composed from
-  its C++ name, so it is not escaped again.
+  its C++ name, so it is not escaped again. Code names a module function fully qualified, in
+  its own module too (`::pk::m2::name(r)`, `Cnames.func_cpp`): unqualified, a call also looks
+  in the namespaces of its arguments' classes, where another module's function of the same
+  name could match as well. Declarations and definitions stay unqualified.
 - **Module variables** (SPEC.md 3.4):
   - **What a module can hold.** Any name its top assigns that is not a constant (a constant is `NAME: Final = ...` of literals and constants) is a module variable, of any type: tables (`NAMES: list[str] = [...]`, `LOOKUP = {...}`), objects (`HERO = Player("hero")`), the results of calls.
     - A `Final` whose value names a module variable is a variable too (`Y: Final = X + 1` with `X: int = 3`; `Ast_walk.module_var_names`), and so is one naming another module's variable (`from m import X`, `m.X`: the loader's `unit_.foreign`, the checker's from its bindings).

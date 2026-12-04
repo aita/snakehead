@@ -65,14 +65,14 @@ file errors.impl.cpp errors.py
 232 94 def main() -> None:
 234 95 print("total", total(20))
 235 96 print("first_big", first_big([1, 5, 9, 12], 8))
-236 97 print("first_big", first_big([1, 2], 8))
-237 98 for n in [1, 2, 4, 6, 9]:
-238 99 print("outer", n, outer(n))
-240 100 print("count_down", count_down(17))
-241 101 try:
-243 102 with Scope("fails"):
-244 103 check(3)
-247 104 print("not reached")
-249 102 with Scope("fails"):
-253 106 print("after with", e.code)
-255 107 print("done")
+237 97 print("first_big", first_big([1, 2], 8))
+238 98 for n in [1, 2, 4, 6, 9]:
+239 99 print("outer", n, outer(n))
+241 100 print("count_down", count_down(17))
+242 101 try:
+244 102 with Scope("fails"):
+245 103 check(3)
+248 104 print("not reached")
+250 102 with Scope("fails"):
+254 106 print("after with", e.code)
+256 107 print("done")

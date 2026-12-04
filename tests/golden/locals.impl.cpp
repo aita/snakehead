@@ -121,14 +121,14 @@ snakehead::Int first_value(Node* node)
 // L70: def main() -> None:
 void main()
 {
-    snakehead::print(sign(-3), sign(0), sign(8));
-    auto [lo, hi] = bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
-    snakehead::print(lo, hi, last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
+    snakehead::print(::locals::sign(-3), ::locals::sign(0), ::locals::sign(8));
+    auto [lo, hi] = ::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
+    snakehead::print(lo, hi, ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-    snakehead::Int total_1 = total(chain(5));
-    snakehead::Int total_2 = total(nullptr);
-    snakehead::Int first_value_1 = first_value(nullptr);
-    snakehead::Int first_value_2 = first_value(chain(2));
+    snakehead::Int total_1 = ::locals::total(::locals::chain(5));
+    snakehead::Int total_2 = ::locals::total(nullptr);
+    snakehead::Int first_value_1 = ::locals::first_value(nullptr);
+    snakehead::Int first_value_2 = ::locals::first_value(::locals::chain(2));
     snakehead::print(total_1, total_2, first_value_1, first_value_2);
 }
 

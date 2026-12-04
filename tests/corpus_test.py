@@ -115,6 +115,9 @@ PROGRAMS += [
     # imported again, a Final of a variable, a variable holding a function, the main guard's
     # call before the statements after it
     ("initorder", "tests/modules/initorder/initorder.py", "tests/modules/initorder/initorder.py", []),
+    # a module's call of its own function beside an imported module's function of the same
+    # name taking the same class (C++ argument-dependent lookup found both)
+    ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build

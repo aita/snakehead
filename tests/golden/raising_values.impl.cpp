@@ -193,14 +193,14 @@ void main()
 {
     snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
     // L65: print(apply(check_positive, 3))
-    snakehead::Int apply_1 = apply(check_positive, 3);
+    snakehead::Int apply_1 = ::raising_values::apply(::raising_values::check_positive, 3);
     if (snakehead::raised())
         return;
     snakehead::print(apply_1);
     snakehead::try_(
         [&] {
             // L67: print(apply(check_positive, -1))
-            snakehead::Int apply_2 = apply(check_positive, -1);
+            snakehead::Int apply_2 = ::raising_values::apply(::raising_values::check_positive, -1);
             if (snakehead::raised())
                 return;
             snakehead::print(apply_2);
@@ -211,17 +211,17 @@ void main()
     snakehead::Int limit = 10;
     snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_72_4{limit};
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = check_positive;
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::raising_values::check_positive;
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_76_45{};
-    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
-                               20));
-    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{check_positive, capped},
-                               -5));
+    snakehead::print(::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
+                                                 20));
+    snakehead::print(::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::raising_values::check_positive, capped},
+                                                 -5));
     attempts->value = 0;
     snakehead::fn<void()> flaky = flaky_closure_80_4{attempts};
     // L85: print(run(flaky), run(flaky), attempts)
-    snakehead::str run_1 = run(flaky);
-    snakehead::str run_2 = run(flaky);
+    snakehead::str run_1 = ::raising_values::run(flaky);
+    snakehead::str run_2 = ::raising_values::run(flaky);
     snakehead::print(run_1, run_2, attempts->value);
     Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
     snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
@@ -229,7 +229,7 @@ void main()
     snakehead::Int result_1 = check(snakehead::Int(4));
     if (snakehead::raised())
         return;
-    snakehead::Int apply_3 = apply(snakehead::bind_method(g, &Gate::pass_), 5);
+    snakehead::Int apply_3 = ::raising_values::apply(snakehead::bind_method(g, &Gate::pass_), 5);
     if (snakehead::raised())
         return;
     snakehead::print(result_1, apply_3);
@@ -245,14 +245,14 @@ void main()
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
     snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};
-    snakehead::Int first_of_1 = first_of<snakehead::Int>(xs, test);
+    snakehead::Int first_of_1 = ::raising_values::first_of<snakehead::Int>(xs, test);
     if (snakehead::raised())
         return;
     snakehead::print(first_of_1);
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
     snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_94_31{};
-    snakehead::str first_of_2 = first_of<snakehead::str>(xs_1, test_1);
+    snakehead::str first_of_2 = ::raising_values::first_of<snakehead::str>(xs_1, test_1);
     if (snakehead::raised())
         return;
     snakehead::print(first_of_2);

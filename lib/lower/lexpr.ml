@@ -194,7 +194,8 @@ let callee_name = function
   | Ctor (c, _) -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
 
-(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators. *)
+(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators. Keep
+   in sync with Names.member_stems, which escapes a program's names spelled as these. *)
 let method_cpp_name (m : meth) =
   match m.mname with
   | "__enter__" -> "enter_"

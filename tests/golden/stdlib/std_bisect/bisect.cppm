@@ -78,7 +78,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
                                      std::monostate> hi = std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>})
 {
-    a.insert(bisect_right<T>(a, x, lo, hi), x);
+    a.insert(::bisect::bisect_right<T>(a, x, lo, hi), x);
 }
 
 // L52: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -88,7 +88,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
                                     std::monostate> hi = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>})
 {
-    a.insert(bisect_left<T>(a, x, lo, hi), x);
+    a.insert(::bisect::bisect_left<T>(a, x, lo, hi), x);
 }
 
 // L57: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -98,7 +98,7 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
                                          std::monostate> hi = std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<1>})
 {
-    return bisect_right<T>(a, x, lo, hi);
+    return ::bisect::bisect_right<T>(a, x, lo, hi);
 }
 
 // L62: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -108,7 +108,7 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::monostate> hi = std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<1>})
 {
-    insort_right<T>(a, x, lo, hi);
+    ::bisect::insort_right<T>(a, x, lo, hi);
 }
 
 }  // namespace bisect

@@ -132,7 +132,7 @@ bool outer::next(snakehead::Int& out)
         result_145_12 = "r";
         snakehead::print(result_145_12);
         // L145: return (yield from inner())
-        inner_1 = snakehead::make<inner>();
+        inner_1 = snakehead::make<::hidden_names::inner>();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
@@ -334,7 +334,8 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
     } else {
         snakehead::print("no a");
     }
-    snakehead::print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value);
+    snakehead::print(_subject_89_4, _matched_89_4, _subject0_96_4, ::hidden_names::_key_value(),
+                     _value);
 }
 
 }  // namespace hidden_names
@@ -374,7 +375,7 @@ void gen_item()
     snakehead::str _item132_8 = "mine";
     snakehead::Int total = 0;
     std::pair<snakehead::Int, snakehead::Int> __snk_item132_8;
-    two* two_1 = snakehead::make<two>(3);
+    ::hidden_names::two* two_1 = snakehead::make<::hidden_names::two>(3);
     while (two_1->next(__snk_item132_8)) {
         auto [a, b] = __snk_item132_8;
         total += a + b;
@@ -385,7 +386,7 @@ void gen_item()
 // L148: def suspend_result() -> None:
 void suspend_result()
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* g = snakehead::make<outer>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* g = snakehead::make<::hidden_names::outer>();
     // L150: print(list(g))
     snakehead::list<snakehead::Int> __snk_comp_150_15;
     snakehead::Int __snk_elt_150_15;
@@ -429,32 +430,33 @@ void main()
     snakehead::stack<Point> point_obj;
     snakehead::stack<Point> point_obj_1;
     snakehead::stack<Point> point_obj_2;
-    comp_nested();
-    comp_same_block();
-    comp_variable();
-    unpacked_item();
-    formatted();
-    reversed_start(0, 5);
-    reversed_start(2, 2);
-    any_all(snakehead::list<snakehead::Int>{1, 2, 0});
-    any_all(snakehead::list<snakehead::Int>());
-    sort_key(snakehead::list<snakehead::str>{"ccc", "a", "bb"});
-    subject_and_parts(snakehead::init(point_obj.make(), 0, 3), std::pair<snakehead::Int,
-                      snakehead::Int>{0, 9}, snakehead::dict<snakehead::str,
-                      snakehead::Int>{{"a", 1}, {"b", 2}});
-    subject_and_parts(snakehead::init(point_obj_1.make(), 5, 0), std::pair<snakehead::Int,
-                      snakehead::Int>{1, 2}, snakehead::dict<snakehead::str,
-                      snakehead::Int>{{"b", 2}});
-    subject_and_parts(snakehead::init(point_obj_2.make(), 5, 5), std::pair<snakehead::Int,
-                      snakehead::Int>{1, 2}, snakehead::dict<snakehead::str,
-                      snakehead::Int>{{"a", 2}});
-    new_spellings();
-    gen_item();
-    suspend_result();
-    nested_parts(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
-                                                                  snakehead::list<snakehead::Int>{3}});
-    nested_parts(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
-                                                                  snakehead::list<snakehead::Int>{3}});
+    ::hidden_names::comp_nested();
+    ::hidden_names::comp_same_block();
+    ::hidden_names::comp_variable();
+    ::hidden_names::unpacked_item();
+    ::hidden_names::formatted();
+    ::hidden_names::reversed_start(0, 5);
+    ::hidden_names::reversed_start(2, 2);
+    ::hidden_names::any_all(snakehead::list<snakehead::Int>{1, 2, 0});
+    ::hidden_names::any_all(snakehead::list<snakehead::Int>());
+    ::hidden_names::sort_key(snakehead::list<snakehead::str>{"ccc", "a", "bb"});
+    ::hidden_names::subject_and_parts(snakehead::init(point_obj.make(), 0, 3),
+                                      std::pair<snakehead::Int, snakehead::Int>{0, 9},
+                                      snakehead::dict<snakehead::str,
+                                      snakehead::Int>{{"a", 1}, {"b", 2}});
+    ::hidden_names::subject_and_parts(snakehead::init(point_obj_1.make(), 5, 0),
+                                      std::pair<snakehead::Int, snakehead::Int>{1, 2},
+                                      snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}});
+    ::hidden_names::subject_and_parts(snakehead::init(point_obj_2.make(), 5, 5),
+                                      std::pair<snakehead::Int, snakehead::Int>{1, 2},
+                                      snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}});
+    ::hidden_names::new_spellings();
+    ::hidden_names::gen_item();
+    ::hidden_names::suspend_result();
+    ::hidden_names::nested_parts(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
+                                                                                  snakehead::list<snakehead::Int>{3}});
+    ::hidden_names::nested_parts(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
+                                                                                  snakehead::list<snakehead::Int>{3}});
 }
 
 }  // namespace hidden_names

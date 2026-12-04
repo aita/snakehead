@@ -136,8 +136,10 @@ void main()
                          enum_value_(s));
     }
     snakehead::print(4, 2, enum_value_(State::DEAD));
-    snakehead::print(next_state(State::IDLE), next_state(State::WALKING), next_state(State::DEAD));
-    snakehead::print(describe(State::WALKING, Mode::SAFE), describe(State::DEAD, Mode::FAST));
+    snakehead::print(::enums::next_state(State::IDLE), ::enums::next_state(State::WALKING),
+                     ::enums::next_state(State::DEAD));
+    snakehead::print(::enums::describe(State::WALKING, Mode::SAFE),
+                     ::enums::describe(State::DEAD, Mode::FAST));
     Unit* u = snakehead::init(unit_obj.make(), "orc");
     for (std::int64_t _ = 0; _ < 4; _++) {
         u->hit();
@@ -173,14 +175,14 @@ void main()
     snakehead::print(Level::MID, snakehead::str(repr_text(Level::MID)),
                      enum_value_(Level::HIGH) + 1, enum_value_(Level::LOW) == snakehead::len("a"),
                      enum_value_(Level::MID) < enum_value_(Level::HIGH),
-                     weight(enum_value_(Level::HIGH)));
+                     ::enums::weight(enum_value_(Level::HIGH)));
     snakehead::print(::enums::Level_doubled(Level::MID),
                      ::enums::Level_above(Level::HIGH, Level::LOW),
                      ::enums::Level_above(Level::LOW, Level::MID),
                      snakehead::format(Level::HIGH, "-", snakehead::format_int(enum_value_(Level::MID), "03d")));
     snakehead::print(Color::RED, snakehead::str(repr_text(Color::GREEN)), enum_value_(Color::RED),
                      enum_value_(Color::GREEN) == snakehead::str("G").lower(),
-                     enum_value_(Color::RED) + "dish", greet(enum_value_(Color::GREEN)));
+                     enum_value_(Color::RED) + "dish", ::enums::greet(enum_value_(Color::GREEN)));
     snakehead::print(::enums::Color_shout(Color::RED), enum_value_(Color::GREEN).upper(),
                      snakehead::len(enum_value_(Color::RED)),
                      snakehead::format("[", Color::RED, "]"));

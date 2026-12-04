@@ -124,29 +124,30 @@ snakehead::str first_word(snakehead::str w)
 void main()
 {
     snakehead::str m = "fast";
-    snakehead::print(m, speed(m), speed("slow"));
-    snakehead::str x = pick(5);
-    snakehead::print(x, speed(x));
-    x = pick(1);
+    snakehead::print(m, ::literals::speed(m), ::literals::speed("slow"));
+    snakehead::str x = ::literals::pick(5);
+    snakehead::print(x, ::literals::speed(x));
+    x = ::literals::pick(1);
     snakehead::print(x, snakehead::len(x), x.upper());
     for (Color c : enum_members_(Color{})) {
-        snakehead::print(shade(c));
+        snakehead::print(::literals::shade(c));
     }
     for (snakehead::Int d : snakehead::list<snakehead::Int>{1, 4}) {
-        snakehead::print(d == 1 ? dice(1) : dice(6));
+        snakehead::print(d == 1 ? ::literals::dice(1) : ::literals::dice(6));
     }
-    snakehead::print(warm(Color::RED), warm(Color::GREEN), flag(true));
-    snakehead::print(first_word("b"), first_word("c"));
+    snakehead::print(::literals::warm(Color::RED), ::literals::warm(Color::GREEN),
+                     ::literals::flag(true));
+    snakehead::print(::literals::first_word("b"), ::literals::first_word("c"));
     Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
     snakehead::print(j->str_());
     j->mode = snakehead::shaded("fast");
-    snakehead::print(j->mode, speed(j->mode));
+    snakehead::print(j->mode, ::literals::speed(j->mode));
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
     snakehead::list<snakehead::Int> __snk_comp_92_17;
     for (snakehead::str __snk_v_k_92_17 : modes) {
-        __snk_comp_92_17.append(speed(__snk_v_k_92_17));
+        __snk_comp_92_17.append(::literals::speed(__snk_v_k_92_17));
     }
     snakehead::print(modes, __snk_comp_92_17);
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",

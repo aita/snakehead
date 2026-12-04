@@ -51,14 +51,14 @@ file int_comparisons.impl.cpp int_comparisons.py
 145 80 def main() -> None:
 147 81 n = 2**53
 148 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-149 83 literals(n)
-150 84 literals(n + 2)
-151 85 top = 2**62 - 1 + 2**62
-153 86 limits(top, -top - 1)
-154 87 negatives(-n)
-155 88 negatives(-n - 1)
-156 89 counters(n + 1)
-157 90 constants(n)
-158 91 constants(n + 1)
-159 92 floats(n, n + 1)
-160 93 fixed(top)
+151 83 literals(n)
+152 84 literals(n + 2)
+153 85 top = 2**62 - 1 + 2**62
+155 86 limits(top, -top - 1)
+156 87 negatives(-n)
+157 88 negatives(-n - 1)
+158 89 counters(n + 1)
+159 90 constants(n)
+160 91 constants(n + 1)
+161 92 floats(n, n + 1)
+162 93 fixed(top)

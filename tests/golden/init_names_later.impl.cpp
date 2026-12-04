@@ -110,7 +110,7 @@ const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc
 // L7: def __init__(self, n: int, step: int = 10) -> None:
 void Bag::init_(snakehead::Int n, snakehead::Int step)
 {
-    items = snakehead::shaded(snakehead::make<numbers>(n, step));
+    items = snakehead::shaded(snakehead::make<::init_names_later::numbers>(n, step));
     tag = snakehead::init(snakehead::make<Tag>(), "bag");
 }
 

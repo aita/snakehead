@@ -26,5 +26,5 @@ file generator_fault_inside.impl.cpp generator_fault_inside.py
 292 42 def main() -> None:
 294 43 try:
 297 44 for m in middle([1, 2]):
-301 45 print("got", m)
-309 47 print("main finally")
+302 45 print("got", m)
+310 47 print("main finally")

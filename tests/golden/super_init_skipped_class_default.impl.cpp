@@ -233,36 +233,37 @@ void main()
     bool tmp_1 = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
     snakehead::str tmp_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-    snakehead::list<snakehead::str> names_1 = names(c);
-    snakehead::str what_1 = what(c);
+    snakehead::list<snakehead::str> names_1 = ::super_init_skipped_class_default::names(c);
+    snakehead::str what_1 = ::super_init_skipped_class_default::what(c);
     snakehead::print(tmp_1, tmp_2, tmp_3, names_1, what_1);
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     snakehead::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L83: print(repr(c), c == d, names(c), what(c))
     snakehead::str tmp_4 = snakehead::str(repr_text(c));
-    snakehead::list<snakehead::str> names_2 = names(c);
-    snakehead::str what_2 = what(c);
+    snakehead::list<snakehead::str> names_2 = ::super_init_skipped_class_default::names(c);
+    snakehead::str what_2 = ::super_init_skipped_class_default::what(c);
     snakehead::print(tmp_4, c->eq_(d), names_2, what_2);
     snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
                            1) += "e";
     // L85: print(c.y, names(c), what(c), c == d)
     snakehead::str tmp_5 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-    snakehead::list<snakehead::str> names_3 = names(c);
-    snakehead::str what_3 = what(c);
+    snakehead::list<snakehead::str> names_3 = ::super_init_skipped_class_default::names(c);
+    snakehead::str what_3 = ::super_init_skipped_class_default::what(c);
     snakehead::print(tmp_5, names_3, what_3, c->eq_(d));
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
     snakehead::str tmp_6 = snakehead::str(repr_text(snakehead::init(maybe_obj_1.make(), true)));
-    snakehead::str what_4 = what(snakehead::init(maybe_obj_2.make(), true));
-    snakehead::list<snakehead::str> names_4 = names(snakehead::init(snakehead::make<Maybe>(),
-                                                                    true));
+    snakehead::str what_4 = ::super_init_skipped_class_default::what(snakehead::init(maybe_obj_2.make(),
+                                                                                     true));
+    snakehead::list<snakehead::str> names_4 = ::super_init_skipped_class_default::names(snakehead::init(snakehead::make<Maybe>(),
+                                                                                                        true));
     snakehead::print(tmp_6, what_4, names_4);
     Point* a = snakehead::init(snakehead::make<Some>(), true, 7);
     Point* b = snakehead::init(snakehead::make<Some>(), true, 3);
     Point* e = snakehead::init(snakehead::make<Some>(), false, 0);
     // L90: print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-    snakehead::list<snakehead::str> pnames_1 = pnames(a);
-    snakehead::list<snakehead::str> pnames_2 = pnames(b);
-    snakehead::list<snakehead::str> pnames_3 = pnames(e);
+    snakehead::list<snakehead::str> pnames_1 = ::super_init_skipped_class_default::pnames(a);
+    snakehead::list<snakehead::str> pnames_2 = ::super_init_skipped_class_default::pnames(b);
+    snakehead::list<snakehead::str> pnames_3 = ::super_init_skipped_class_default::pnames(e);
     snakehead::Int tmp_7 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::Int tmp_8 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::Int tmp_9 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
@@ -272,14 +273,14 @@ void main()
     snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}[0],
                                 snakehead::box(snakehead::Int(1)));
     // L93: print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-    snakehead::list<snakehead::str> pnames_4 = pnames(b);
-    snakehead::list<snakehead::str> pnames_5 = pnames(e);
+    snakehead::list<snakehead::str> pnames_4 = ::super_init_skipped_class_default::pnames(b);
+    snakehead::list<snakehead::str> pnames_5 = ::super_init_skipped_class_default::pnames(e);
     snakehead::Int tmp_11 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::print(pnames_4, pnames_5, tmp_11,
                      snakehead::field_is_readable(e, &Point::fields_set_, 2, 1));
     Point* late = snakehead::init(snakehead::make<Late>());
     // L95: print(pnames(late), late.w)
-    snakehead::list<snakehead::str> pnames_6 = pnames(late);
+    snakehead::list<snakehead::str> pnames_6 = ::super_init_skipped_class_default::pnames(late);
     snakehead::Int tmp_12 = snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::print(pnames_6, tmp_12);
 }

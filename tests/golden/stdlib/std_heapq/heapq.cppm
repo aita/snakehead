@@ -143,7 +143,7 @@ template <class T> bool merge<T>::next(T& out)
             iterable = *iterable_it_1;
             ++iterable_it_1;
             it = iterable;
-            first = _take<T>(it);
+            first = ::heapq::_take<T>(it);
             if (snakehead::len(first) == 1) {
                 h.append(snakehead::len(values));
                 values.append(first[0]);
@@ -154,7 +154,7 @@ template <class T> bool merge<T>::next(T& out)
         }
         for (i = snakehead::range_last(0, snakehead::floordiv(snakehead::len(h), snakehead::Int(2)),
                                        1).value(); i > 0 - 1; i--) {
-            _merge_siftup<T>(h, i, values, orders, reverse);
+            ::heapq::_merge_siftup<T>(h, i, values, orders, reverse);
         }
         while (snakehead::len(h) > 1) {
             s = h[0];
@@ -167,15 +167,15 @@ template <class T> bool merge<T>::next(T& out)
                 state = -1;
                 return false;
             }
-            got = _take<T>(sources[s]);
+            got = ::heapq::_take<T>(sources[s]);
             if (snakehead::len(got) == 1) {
                 values.store(s) = snakehead::shaded(got[0]);
-                _merge_siftup<T>(h, 0, values, orders, reverse);
+                ::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
             } else {
                 last = h.pop();
                 if (snakehead::len(h) != 0) {
                     h.store(0) = last;
-                    _merge_siftup<T>(h, 0, values, orders, reverse);
+                    ::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
                 }
             }
         }
@@ -248,7 +248,7 @@ template <class T> const snakehead::Descriptor merge<T>::descriptor{"merge", nul
 template <class T> void heappush(snakehead::list<T> heap, T item)
 {
     heap.append(item);
-    _siftdown<T>(heap, 0, snakehead::len(heap) - 1);
+    ::heapq::_siftdown<T>(heap, 0, snakehead::len(heap) - 1);
 }
 
 // L34: def heappop[T: Ordered](heap: list[T], /) -> T:
@@ -259,7 +259,7 @@ template <class T> T heappop(snakehead::list<T> heap)
     if (snakehead::len(heap) != 0) {
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(lastelt);
-        _siftup<T>(heap, 0);
+        ::heapq::_siftup<T>(heap, 0);
         return returnitem;
     }
     return lastelt;
@@ -271,7 +271,7 @@ template <class T> T heapreplace(snakehead::list<T> heap, T item)
 {
     T returnitem = heap[0];
     heap.store(0) = snakehead::shaded(item);
-    _siftup<T>(heap, 0);
+    ::heapq::_siftup<T>(heap, 0);
     return returnitem;
 }
 
@@ -282,7 +282,7 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
     if (snakehead::len(heap) != 0 && heap[0] < item) {
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(item);
-        _siftup<T>(heap, 0);
+        ::heapq::_siftup<T>(heap, 0);
         return returnitem;
     }
     return item;
@@ -295,7 +295,7 @@ template <class T> void heapify(snakehead::list<T> heap)
     snakehead::Int n = snakehead::len(heap);
     for (std::int64_t i = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)),
                                                 1).value(); i > 0 - 1; i--) {
-        _siftup<T>(heap, i);
+        ::heapq::_siftup<T>(heap, i);
     }
 }
 
@@ -338,7 +338,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::list<snakehead::Int> h = __snk_comp_84_8;
     for (std::int64_t i = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)),
                                                 1).value(); i > 0 - 1; i--) {
-        _merge_siftup<T>(h, i, values, orders, true);
+        ::heapq::_merge_siftup<T>(h, i, values, orders, true);
     }
     T top = values[h[0]];
     snakehead::Int order = n;
@@ -346,12 +346,12 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         if (elem < top) {
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
-            _merge_siftup<T>(h, 0, values, orders, true);
+            ::heapq::_merge_siftup<T>(h, 0, values, orders, true);
             top = values[h[0]];
             order += 1;
         }
     }
-    return _sorted_entries<T>(h, values, orders, false);
+    return ::heapq::_sorted_entries<T>(h, values, orders, false);
 }
 
 // L99: def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
@@ -393,7 +393,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::list<snakehead::Int> h = __snk_comp_113_8;
     for (std::int64_t i = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)),
                                                 1).value(); i > 0 - 1; i--) {
-        _merge_siftup<T>(h, i, values, orders, false);
+        ::heapq::_merge_siftup<T>(h, i, values, orders, false);
     }
     T top = values[h[0]];
     snakehead::Int order = -n;
@@ -401,12 +401,12 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         if (top < elem) {
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
-            _merge_siftup<T>(h, 0, values, orders, false);
+            ::heapq::_merge_siftup<T>(h, 0, values, orders, false);
             top = values[h[0]];
             order -= 1;
         }
     }
-    return _sorted_entries<T>(h, values, orders, true);
+    return ::heapq::_sorted_entries<T>(h, values, orders, true);
 }
 
 }  // namespace heapq
@@ -530,7 +530,7 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
         childpos = 2 * pos + 1;
     }
     heap.store(pos) = snakehead::shaded(newitem);
-    _siftdown<T>(heap, startpos, pos);
+    ::heapq::_siftdown<T>(heap, startpos, pos);
 }
 
 // L294: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
@@ -555,7 +555,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
     while (pos > startpos) {
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
         snakehead::Int parent = h[parentpos];
-        if (_merge_before<T>(values, orders, newitem, parent, reverse)) {
+        if (::heapq::_merge_before<T>(values, orders, newitem, parent, reverse)) {
             h.store(pos) = parent;
             pos = parentpos;
             continue;
@@ -576,8 +576,8 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     snakehead::Int childpos = 2 * pos + 1;
     while (childpos < endpos) {
         snakehead::Int rightpos = childpos + 1;
-        if (rightpos < endpos && !_merge_before<T>(values, orders, h[childpos], h[rightpos],
-                                                   reverse)) {
+        if (rightpos < endpos && !::heapq::_merge_before<T>(values, orders, h[childpos],
+                                                            h[rightpos], reverse)) {
             childpos = rightpos;
         }
         h.store(pos) = h[childpos];
@@ -585,7 +585,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         childpos = 2 * pos + 1;
     }
     h.store(pos) = newitem;
-    _merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
+    ::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
 }
 
 // L332: def _take[T](it: Iterator[T]) -> list[T]:

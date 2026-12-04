@@ -322,7 +322,7 @@ void main()
     // L58: print(list(counter(3)))
     snakehead::list<snakehead::Int> __snk_comp_58_15;
     snakehead::Int __snk_elt_58_15;
-    counter* counter_1 = snakehead::make<counter>(3);
+    ::written_names::counter* counter_1 = snakehead::make<::written_names::counter>(3);
     while (counter_1->next(__snk_elt_58_15)) {
         __snk_comp_58_15.append(__snk_elt_58_15);
     }

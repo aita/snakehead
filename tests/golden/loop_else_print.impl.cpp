@@ -56,10 +56,10 @@ snakehead::Int first_square_above(snakehead::Int n)
 void main()
 {
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
-    snakehead::Int find_1 = find(snakehead::list<snakehead::Int>{3, 1, 4}, 4);
-    snakehead::Int find_2 = find(snakehead::list<snakehead::Int>{3, 1, 4}, 9);
+    snakehead::Int find_1 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 4);
+    snakehead::Int find_2 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 9);
     snakehead::print(find_1, find_2);
-    snakehead::print(first_square_above(10));
+    snakehead::print(::loop_else_print::first_square_above(10));
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                 snakehead::list<snakehead::Int>{3, 4}}) {
         bool __snk_broke32_8 = false;

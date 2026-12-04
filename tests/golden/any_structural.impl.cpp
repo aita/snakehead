@@ -248,16 +248,18 @@ void main()
                                            snakehead::box(snakehead::str("text")),
                                            snakehead::box(snakehead::Int(4))};
     for (snakehead::Any t : things) {
-        snakehead::print(classify(t));
+        snakehead::print(::any_structural::classify(t));
     }
-    snakehead::print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]));
+    snakehead::print(::any_structural::shape_name(things[0]),
+                     ::any_structural::shape_name(things[1]),
+                     ::any_structural::shape_name(things[3]));
     snakehead::Any keep = snakehead::Any();
     snakehead::Any first = things[0];
     if (snakehead::any_is_object<Polygon>(first)) {
         snakehead::print("a polygon of", snakehead::unbox_object<Polygon>(first)->sides);
         keep = first;
     }
-    snakehead::print(classify(keep));
+    snakehead::print(::any_structural::classify(keep));
     snakehead::Any v = snakehead::box(snakehead::init(release_obj.make(), 3, 1,
                                                       snakehead::list<snakehead::str>(), ""));
     if (snakehead::any_is_object<Version>(v)) {
@@ -265,12 +267,12 @@ void main()
                          snakehead::unbox_object<Version>(v)->tags,
                          snakehead::unbox_object<Version>(v)->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
-    snakehead::Any m = mode_of("w");
+    snakehead::Any m = ::any_structural::mode_of("w");
     if (snakehead::any_is_str(m)) {
         snakehead::print("mode", snakehead::unbox_str(m));
     }
-    snakehead::Int n = snakehead::unbox_int(parse("41", true));
-    snakehead::str s = snakehead::unbox_str(parse("41", false));
+    snakehead::Int n = snakehead::unbox_int(::any_structural::parse("41", true));
+    snakehead::str s = snakehead::unbox_str(::any_structural::parse("41", false));
     snakehead::print(n + 1, s + "!");
 }
 

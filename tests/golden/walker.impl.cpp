@@ -71,7 +71,7 @@ snakehead::Int countdown(snakehead::Int n)
     if (n == 0) {
         return 0;
     }
-    return countdown(n - 1);
+    return ::walker::countdown(n - 1);
 }
 
 // L32: def leaf(n: int) -> int:
@@ -83,7 +83,7 @@ snakehead::Int leaf(snakehead::Int n)
 // L36: def twice(n: int) -> int:
 snakehead::Int twice(snakehead::Int n)
 {
-    return leaf(leaf(n));
+    return ::walker::leaf(::walker::leaf(n));
 }
 
 }  // namespace walker

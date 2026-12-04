@@ -33,12 +33,12 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
 // L15: def main() -> None:
 void main()
 {
-    snakehead::dict<snakehead::str, snakehead::Int> counts = word_counts(snakehead::list<snakehead::str>{"b",
-                                                                                                         "a",
-                                                                                                         "b",
-                                                                                                         "c",
-                                                                                                         "a",
-                                                                                                         "b"});
+    snakehead::dict<snakehead::str, snakehead::Int> counts = ::containers::word_counts(snakehead::list<snakehead::str>{"b",
+                                                                                                                       "a",
+                                                                                                                       "b",
+                                                                                                                       "c",
+                                                                                                                       "a",
+                                                                                                                       "b"});
     snakehead::Int n;
     for (std::pair<snakehead::str, snakehead::Int> __snk_item17_8 : counts.items()) {
         // L17: for word, n in counts.items():

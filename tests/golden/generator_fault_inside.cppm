@@ -82,7 +82,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int v;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
-    inner* inner_1 = nullptr;
+    ::generator_fault_inside::inner* inner_1 = nullptr;
     int tstate_2 = 0;
     Scope* with_3 = nullptr;
     int tstate_3 = 0;

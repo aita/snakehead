@@ -137,13 +137,13 @@ void main()
 {
     snakehead::stack<Point> point_obj;
     snakehead::stack<Circle> circle_obj;
-    snakehead::print(describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
-                     describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 41}),
-                     describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "hi"}));
-    snakehead::print(size(std::variant<Circle*, Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)}),
-                     size(std::variant<Circle*, Point*>{std::in_place_index<0>, snakehead::init(circle_obj.make(), 1.0)}));
+    snakehead::print(::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
+                     ::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 41}),
+                     ::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "hi"}));
+    snakehead::print(::unions::size(std::variant<Circle*, Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)}),
+                     ::unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>, snakehead::init(circle_obj.make(), 1.0)}));
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
-        std::variant<snakehead::Int, snakehead::str> p = parse(t);
+        std::variant<snakehead::Int, snakehead::str> p = ::unions::parse(t);
         snakehead::print(union_text_(p), snakehead::str(union_repr_(p)),
                          snakehead::str(union_text_(p)),
                          snakehead::format("<", union_text_(p), ">"));
@@ -151,12 +151,12 @@ void main()
             snakehead::print("big", *std::get_if<0>(&p) * 2);
         }
     }
-    std::variant<snakehead::str, std::monostate> w = first_word(snakehead::list<snakehead::str>{"one",
-                                                                                                "two"});
+    std::variant<snakehead::str, std::monostate> w = ::unions::first_word(snakehead::list<snakehead::str>{"one",
+                                                                                                          "two"});
     if (w.index() != 1) {
         snakehead::print(snakehead::len(*std::get_if<0>(&w)), *std::get_if<0>(&w));
     }
-    snakehead::print(union_text_(first_word(snakehead::list<snakehead::str>())));
+    snakehead::print(union_text_(::unions::first_word(snakehead::list<snakehead::str>())));
     Slot* s = snakehead::init(snakehead::make<Slot>());
     snakehead::print(union_text_(s->held));
     s->put(std::variant<double, snakehead::Int>{std::in_place_index<1>, 3});

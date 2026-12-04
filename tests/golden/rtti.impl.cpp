@@ -346,8 +346,8 @@ void main()
                                    snakehead::init(snakehead::make<Cube>(), 4.0, 5),
                                    snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
-        snakehead::print(describe(s), "|", exact(s), "|", either(s));
-        attributes(s);
+        snakehead::print(::rtti::describe(s), "|", ::rtti::exact(s), "|", ::rtti::either(s));
+        ::rtti::attributes(s);
         snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
                          snakehead::type_attr_name(snakehead::type_of(s)),
                          snakehead::type_attr_name(snakehead::type_of(s)),
@@ -357,15 +357,15 @@ void main()
         double area_1 = s->area();
         snakehead::print(snakehead::format(tmp_1, " ", area_1));
     }
-    snakehead::print(either(nullptr));
+    snakehead::print(::rtti::either(nullptr));
     const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
     snakehead::print(t == &Square::descriptor, t == &Shape::descriptor,
                      t == snakehead::type_of(shapes[2]), snakehead::type_repr(t),
                      snakehead::type_repr(t));
-    snakehead::print(held(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Square>(), 7.0))),
-                     held(snakehead::init(holder_obj_1.make(), snakehead::init(snakehead::make<Circle>(), 2.5))),
-                     held(snakehead::init(holder_obj_2.make(), snakehead::init(snakehead::make<Circle>(), 0.5))),
-                     held(snakehead::init(holder_obj_3.make(), nullptr)));
+    snakehead::print(::rtti::held(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Square>(), 7.0))),
+                     ::rtti::held(snakehead::init(holder_obj_1.make(), snakehead::init(snakehead::make<Circle>(), 2.5))),
+                     ::rtti::held(snakehead::init(holder_obj_2.make(), snakehead::init(snakehead::make<Circle>(), 0.5))),
+                     ::rtti::held(snakehead::init(holder_obj_3.make(), nullptr)));
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
     Point p{1, 2};
     Color c = Color::GREEN;
@@ -387,7 +387,7 @@ void main()
                      &snakehead::bool_type == &snakehead::int_type,
                      &snakehead::int_type == &snakehead::int_type);
     snakehead::print("Shape", "Cube", "__main__");
-    structural();
+    ::rtti::structural();
 }
 
 }  // namespace rtti

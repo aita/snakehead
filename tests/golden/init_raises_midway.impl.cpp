@@ -136,7 +136,7 @@ void main()
          snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", -1}, std::pair<snakehead::str, snakehead::Int>{"s1", 3}, std::pair<snakehead::str, snakehead::Int>{"s2", 30}, std::pair<snakehead::str, snakehead::Int>{"c", 2}}) {
         snakehead::try_(
             [&] {
-                p = build(name, size, seen);
+                p = ::init_raises_midway::build(name, size, seen);
                 if (snakehead::raised())
                     return;
                 snakehead::print("made", p->name, p->size, p->parts);
@@ -167,7 +167,8 @@ void main()
     for (std::int64_t i = 0; i < 20000; i++) {
         snakehead::try_(
             [&] {
-                build("s" + snakehead::to_str(snakehead::Int(i)), snakehead::Int(i) % 40, seen);
+                ::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
+                                            snakehead::Int(i) % 40, seen);
                 if (snakehead::raised())
                     return;
             },

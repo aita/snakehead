@@ -125,26 +125,26 @@ file generators.impl.cpp generators.py
 955 169 for s in shifted(4):
 957 170 print("shifted", s)
 960 171 for p in positives([3, -1, 4]):
-962 172 print("positive", p)
-965 173 for u in until_zero([5, 7, 0, 9]):
-968 174 print("until", u)
-970 175 for u in until_zero([1, 80, 2]):
-973 176 print("until", u)
-976 177 for g in guarded([1, 2]):
-980 178 print("guarded", g)
-986 179 for g in guarded([1, -2, 3]):
-990 180 print("guarded", g)
-996 181 for g in guarded([4, 5]):
-1000 182 print("guarded", g)
-1001 183 break
-1008 184 for k in caught([7, -7, 8]):
-1010 185 print("caught", k)
-1012 186 for k in scoped(2):
-1014 187 print("scoped", k)
-1016 188 for k in indexed([5, 6]):
-1018 189 print("indexed", k)
-1020 190 try:
-1022 191 for k in leaky([1, -5, 2]):
-1024 192 print("leaky", k)
-1026 191 for k in leaky([1, -5, 2]):
-1030 194 print("leaked", e.code)
+964 172 print("positive", p)
+967 173 for u in until_zero([5, 7, 0, 9]):
+972 174 print("until", u)
+974 175 for u in until_zero([1, 80, 2]):
+978 176 print("until", u)
+981 177 for g in guarded([1, 2]):
+986 178 print("guarded", g)
+992 179 for g in guarded([1, -2, 3]):
+998 180 print("guarded", g)
+1004 181 for g in guarded([4, 5]):
+1009 182 print("guarded", g)
+1010 183 break
+1017 184 for k in caught([7, -7, 8]):
+1021 185 print("caught", k)
+1023 186 for k in scoped(2):
+1025 187 print("scoped", k)
+1027 188 for k in indexed([5, 6]):
+1030 189 print("indexed", k)
+1032 190 try:
+1034 191 for k in leaky([1, -5, 2]):
+1038 192 print("leaky", k)
+1040 191 for k in leaky([1, -5, 2]):
+1044 194 print("leaked", e.code)

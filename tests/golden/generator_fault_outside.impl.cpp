@@ -161,7 +161,7 @@ bool stack::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L32: for v in leaf():
-        leaf_1 = snakehead::make<leaf>();
+        leaf_1 = snakehead::make<::generator_fault_outside::leaf>();
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_3(out); },
                                         [&] { snakehead::close_generator(leaf_1); })) {
@@ -269,7 +269,7 @@ void main()
     snakehead::list<snakehead::Int> xs{10};
     snakehead::Int k = 0;
     snakehead::Int s;
-    stack* stack_1 = snakehead::make<stack>();
+    ::generator_fault_outside::stack* stack_1 = snakehead::make<::generator_fault_outside::stack>();
     snakehead::try_(
         [&] {
             while (stack_1->next(s)) {

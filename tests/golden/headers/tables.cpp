@@ -77,11 +77,11 @@ void main()
     snakehead::str tmp_2 = snakehead::init(snakehead::make<::registry::Player>(), "z")->name;
     snakehead::print(where_1, tmp_1, tmp_2, snakehead::len(::registry::REGISTRY));
     ::tables::NAMES.append("c");
-    snakehead::print(::tables::NAMES, ::tables::LOOKUP, area(), ::tables::START);
+    snakehead::print(::tables::NAMES, ::tables::LOOKUP, ::tables::area(), ::tables::START);
     snakehead::print(::rules::RULES, ::rules::rule_count());
     // L56: print(counted(), counted())
-    snakehead::Int counted_1 = counted();
-    snakehead::Int counted_2 = counted();
+    snakehead::Int counted_1 = ::tables::counted();
+    snakehead::Int counted_2 = ::tables::counted();
     snakehead::print(counted_1, counted_2);
     snakehead::print(::registry::EVENTS);
 }
@@ -126,8 +126,8 @@ void __snk_init()
 // L47: def main() -> None:
 void __snk_start()
 {
-    __snk_init();
-    main();
+    ::tables::__snk_init();
+    ::tables::main();
 }
 
 }  // namespace tables

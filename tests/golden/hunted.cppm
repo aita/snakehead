@@ -399,7 +399,7 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
 struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    accumulate* inner_1 = nullptr;
+    ::hunted::accumulate* inner_1 = nullptr;
 
     accumulate_twice();
 

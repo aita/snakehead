@@ -112,7 +112,7 @@ snakehead::Int Box::guarded(bool fail)
             leaf = snakehead::init(snakehead::make<Leaf>(), 4);
             // L57: n = self.leaf.v + step(fail)
             snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
-            snakehead::Int step_1 = step(fail);
+            snakehead::Int step_1 = ::decided::step(fail);
             if (snakehead::raised())
                 return;
             n = tmp_1 + step_1;
@@ -319,18 +319,20 @@ void assigned_fields()
     snakehead::Int guarded_2 = b->guarded(true);
     snakehead::print(refill_1, guarded_1, guarded_2);
     // L87: print(link(b, Box()), link(b, b))
-    snakehead::Int link_1 = link(b, snakehead::init(snakehead::make<Box>()));
-    snakehead::Int link_2 = link(b, b);
+    snakehead::Int link_1 = ::decided::link(b, snakehead::init(snakehead::make<Box>()));
+    snakehead::Int link_2 = ::decided::link(b, b);
     snakehead::print(link_1, link_2);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
-    snakehead::str tested_again_1 = tested_again(b, std::variant<snakehead::Int,
-                                                 std::monostate>{std::in_place_index<0>, 1},
-                                                 std::variant<snakehead::Int, snakehead::str,
-                                                 std::monostate>{std::in_place_index<0>, 2});
-    snakehead::str tested_again_2 = tested_again(b, std::variant<snakehead::Int,
-                                                 std::monostate>{std::in_place_index<1>},
-                                                 std::variant<snakehead::Int, snakehead::str,
-                                                 std::monostate>{std::in_place_index<1>, "x"});
+    snakehead::str tested_again_1 = ::decided::tested_again(b, std::variant<snakehead::Int,
+                                                            std::monostate>{std::in_place_index<0>, 1},
+                                                            std::variant<snakehead::Int,
+                                                            snakehead::str,
+                                                            std::monostate>{std::in_place_index<0>, 2});
+    snakehead::str tested_again_2 = ::decided::tested_again(b, std::variant<snakehead::Int,
+                                                            std::monostate>{std::in_place_index<1>},
+                                                            std::variant<snakehead::Int,
+                                                            snakehead::str,
+                                                            std::monostate>{std::in_place_index<1>, "x"});
     snakehead::print(tested_again_1, tested_again_2);
 }
 
@@ -449,8 +451,8 @@ snakehead::list<snakehead::str> nothing()
 // L165: def empty_branches() -> None:
 void empty_branches()
 {
-    snakehead::print(pick(3), pick(0));
-    snakehead::print(table(0), table(2), nothing());
+    snakehead::print(::decided::pick(3), ::decided::pick(0));
+    snakehead::print(::decided::table(0), ::decided::table(2), ::decided::nothing());
     snakehead::Int n = 4;
     snakehead::list<snakehead::Int> ys = n != 0 ? snakehead::list<snakehead::Int>{n} : snakehead::list<snakehead::Int>();
     ys.append(5);
@@ -468,10 +470,10 @@ void empty_branches()
 // L181: def main() -> None:
 void main()
 {
-    assigned_fields();
-    sorted_without_key();
-    optional_fields_printed();
-    empty_branches();
+    ::decided::assigned_fields();
+    ::decided::sorted_without_key();
+    ::decided::optional_fields_printed();
+    ::decided::empty_branches();
 }
 
 }  // namespace decided

@@ -40,11 +40,11 @@ file generic_constrained_mono.cppm generic_constrained_mono.py
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 16 40 def main() -> None:
 18 41 print(double(21), double(1.25))
-19 42 print(halve(7), halve(7.0))
-20 43 print(shout("hi"), shout(3))
-21 44 print(total([1, 2, 3]), total([0.5, 0.25]))
-23 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-26 46 print(countdown(3), countdown(2.5))
-27 47 print(rem3(10), rem3(-7.5))
-28 48 g: Callable[[int], int] = double
-29 49 print(g(4))
+20 42 print(halve(7), halve(7.0))
+22 43 print(shout("hi"), shout(3))
+24 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+26 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+30 46 print(countdown(3), countdown(2.5))
+32 47 print(rem3(10), rem3(-7.5))
+34 48 g: Callable[[int], int] = double
+35 49 print(g(4))

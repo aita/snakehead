@@ -249,19 +249,19 @@ void main()
                                                            std::variant<Say*,
                                                            snakehead::Int>{std::in_place_index<1>, 7}};
     for (std::variant<Say*, snakehead::Int> v : vs) {
-        snakehead::print(first(v));
+        snakehead::print(::super_init_skipped_pattern::first(v));
     }
     snakehead::list<Say*> ws{snakehead::init(snakehead::make<Say>(), 0),
                              snakehead::init(snakehead::make<Quiet>(), 3),
                              snakehead::init(snakehead::make<Quiet>(), 0), nullptr};
     for (Say* w : ws) {
-        snakehead::print(last(w));
+        snakehead::print(::super_init_skipped_pattern::last(w));
     }
     for (Say* x : snakehead::list<Say*>{snakehead::init(snakehead::make<Say>(), 0),
                                         snakehead::init(snakehead::make<Say>(), 5),
                                         snakehead::init(snakehead::make<Quiet>(), 1),
                                         snakehead::init(snakehead::make<Quiet>(), 0)}) {
-        snakehead::print(again(x));
+        snakehead::print(::super_init_skipped_pattern::again(x));
     }
     Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
     bool __snk_matched_115_4 = false;
@@ -297,7 +297,7 @@ void main()
                                          snakehead::box(snakehead::init(snakehead::make<Quiet>(), 0)),
                                          snakehead::box(snakehead::Int(3))};
     for (snakehead::Any y : anys) {
-        snakehead::print(of_any(y));
+        snakehead::print(::super_init_skipped_pattern::of_any(y));
     }
 }
 

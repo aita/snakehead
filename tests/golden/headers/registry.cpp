@@ -49,7 +49,7 @@ void __snk_top()
     ::registry::LEVELS = snakehead::shaded(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
     ::registry::items = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
     ::registry::HERO = snakehead::shaded(snakehead::init(snakehead::make<Player>(), "hero"));
-    ::registry::FIRST = log("registry");
+    ::registry::FIRST = ::registry::log("registry");
 }
 
 // The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).

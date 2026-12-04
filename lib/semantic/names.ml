@@ -16,6 +16,8 @@ let cpp_keywords =
     "unsigned"; "using"; "virtual"; "void"; "volatile"; "wchar_t"; "while"; "xor"; "xor_eq";
     (* names the generated code itself uses *)
     "snakehead"; "std"; "state"; "out"; "descriptor"; "type";
+    (* members every class struct has *)
+    "gc_type"; "trace_fields";
     (* macros of the C and C++ standard headers *)
     "NULL"; "EOF"; "errno"; "assert"; "stdin"; "stdout"; "stderr"; "offsetof"; "setjmp"; "longjmp";
     "va_start"; "va_arg"; "va_end"; "va_copy"; "BUFSIZ"; "FILENAME_MAX"; "CHAR_BIT"; "RAND_MAX";
@@ -49,14 +51,25 @@ let python_keywords = [ "and"; "assert"; "break"; "class"; "continue"; "else"; "
 
 let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_keywords)
 
+(* The stems of the members a struct the compiler writes gets: a class's for its dunder methods
+   and the methods @dataclass generates (Lexpr.method_cpp_name: __repr__ -> repr_, __init__ ->
+   init_; the comparisons lt_ ... ge_), "keys" for a TypedDict's field keys_, and "self" for a
+   closure's field self_ holding the captured self. A program's own name spelled so
+   (repr_, self_) is escaped, so it meets none of them. Keep in sync with
+   Lexpr.method_cpp_name. *)
+let member_stems =
+  [ "init"; "repr"; "str"; "format"; "eq"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
+    "post_init"; "keys"; "self" ]
+
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
    takes a trailing underscore (type -> type_); a reserved name moves its leading underscores
    to the end (_OFFSET -> OFFSET_, __pin -> pin__). The names those forms could meet, or that
    would not be identifiers, are escaped instead: a name ending in two underscores (x__,
    against __x); a name ending in one whose stem is a keyword a Python name can spell or
    begins with a capital (type_, OFFSET_); a reserved name ending in an underscore (__init__,
-   __x_ against ___x), whose stem is a keyword (_NULL) or begins with a digit (__1, not 1__).
-   They become "__snk_u_" and the name, which no other name becomes. *)
+   __x_ against ___x), whose stem is a keyword (_NULL) or begins with a digit (__1, not 1__);
+   a member's name a struct the compiler writes gets (repr_, member_stems). They become
+   "__snk_u_" and the name, which no other name becomes. *)
 let cpp name =
   let len = String.length name in
   let a = ref 0 in
@@ -73,5 +86,5 @@ let cpp name =
     else stem ^ String.make a '_'
   else if a > 0 then name
   else if b = 0 then (if List.mem name cpp_keywords then name ^ "_" else name)
-  else if b >= 2 || is_upper stem.[0] || keyword_name stem then escaped ()
+  else if b >= 2 || is_upper stem.[0] || keyword_name stem || (b = 1 && List.mem stem member_stems) then escaped ()
   else name

@@ -77,16 +77,16 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 // L43: def main() -> None:
 void main()
 {
-    snakehead::print(checked_sqrt(16.0));
-    snakehead::print(kind(3), kind(0), kind(-2));
-    snakehead::print(pick(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
-                          "b"));
+    snakehead::print(::raise_fault::checked_sqrt(16.0));
+    snakehead::print(::raise_fault::kind(3), ::raise_fault::kind(0), ::raise_fault::kind(-2));
+    snakehead::print(::raise_fault::pick(snakehead::dict<snakehead::str,
+                                         snakehead::Int>{{"a", 1}, {"b", 2}}, "b"));
     for (snakehead::list<snakehead::Int> xs : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
                                                                                                snakehead::list<snakehead::Int>()}) {
         snakehead::try_(
             [&] {
                 // L49: print(first(xs))
-                snakehead::Int first_1 = first(xs);
+                snakehead::Int first_1 = ::raise_fault::first(xs);
                 if (snakehead::raised())
                     return;
                 snakehead::print(first_1);

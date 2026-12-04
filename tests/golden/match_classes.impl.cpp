@@ -244,7 +244,7 @@ void main()
                                    snakehead::init(snakehead::make<Rect>(), "wide", 200.0, 1.0),
                                    snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
-        snakehead::print(s->name, area(s));
+        snakehead::print(s->name, ::match_classes::area(s));
     }
     // L94: values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
     snakehead::Any tmp_1 = snakehead::Any();
@@ -264,12 +264,12 @@ void main()
                                            tmp_9, tmp_10, tmp_11,
                                            snakehead::box(snakehead::init(snakehead::make<Shape>(), "x"))};
     for (snakehead::Any v : values) {
-        snakehead::print(describe(v));
+        snakehead::print(::match_classes::describe(v));
     }
     for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),
                                           snakehead::init(snakehead::make<Pair>(), 9, "x"),
                                           snakehead::init(snakehead::make<Pair>(), 2, "x")}) {
-        snakehead::print(pair_text(p));
+        snakehead::print(::match_classes::pair_text(p));
     }
 }
 

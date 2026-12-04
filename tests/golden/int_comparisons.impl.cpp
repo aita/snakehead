@@ -145,19 +145,21 @@ void fixed(snakehead::Int top)
 void main()
 {
     snakehead::Int n = snakehead::ipow(snakehead::Int(2), 53);
-    snakehead::print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2));
-    literals(n);
-    literals(n + 2);
+    snakehead::print(::int_comparisons::same(n), ::int_comparisons::same(n + 1),
+                     ::int_comparisons::count_below(n - 2, n + 4, n + 1),
+                     ::int_comparisons::count_range(n + 2));
+    ::int_comparisons::literals(n);
+    ::int_comparisons::literals(n + 2);
     snakehead::Int top = snakehead::ipow(snakehead::Int(2),
                                          62) - 1 + snakehead::ipow(snakehead::Int(2), 62);
-    limits(top, -top - 1);
-    negatives(-n);
-    negatives(-n - 1);
-    counters(n + 1);
-    constants(n);
-    constants(n + 1);
-    floats(n, n + 1);
-    fixed(top);
+    ::int_comparisons::limits(top, -top - 1);
+    ::int_comparisons::negatives(-n);
+    ::int_comparisons::negatives(-n - 1);
+    ::int_comparisons::counters(n + 1);
+    ::int_comparisons::constants(n);
+    ::int_comparisons::constants(n + 1);
+    ::int_comparisons::floats(n, n + 1);
+    ::int_comparisons::fixed(top);
 }
 
 }  // namespace int_comparisons

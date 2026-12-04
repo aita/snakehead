@@ -117,7 +117,7 @@ snakehead::Int depth(snakehead::Int n)
     if (n == 0) {
         return snakehead::to_int(v->x);
     }
-    return depth(n - 1) + snakehead::to_int(v->y);
+    return ::frames::depth(n - 1) + snakehead::to_int(v->y);
 }
 
 // L53: def main() -> None:
@@ -131,13 +131,13 @@ void main()
     double acc = 0.0;
     for (std::int64_t i = 0; i < 5; i++) {
         Vec* v = snakehead::init(vec_obj.make(), static_cast<double>(i), 2.0);
-        scale(v, 0.5);
+        ::frames::scale(v, 0.5);
         acc += v->length2();
     }
     snakehead::print(acc);
     Vec* a = snakehead::init(vec_obj_1.make(), 1.0, 1.0);
     Vec* b = a;
-    scale(b, 3.0);
+    ::frames::scale(b, 3.0);
     snakehead::print(a->x, b->y);
     double shapes = 0.0;
     for (std::int64_t k = 0; k < 3; k++) {
@@ -145,10 +145,10 @@ void main()
         if (snakehead::Int(k) % 2 == 0) {
             s = snakehead::init(circle_obj.make(), static_cast<double>(k));
         }
-        shapes += total_area(s);
+        shapes += ::frames::total_area(s);
         snakehead::print(k, s->area());
     }
-    snakehead::print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5));
+    snakehead::print(shapes, ::frames::dist2(0.0, 0.0, 3.0, 4.0), ::frames::depth(5));
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     Vec* w = snakehead::init(vec_obj_2.make(), 7.0, 8.0);
     snakehead::print(w->x, w->length2());

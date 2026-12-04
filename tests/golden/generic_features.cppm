@@ -174,7 +174,7 @@ struct count_closure_79_4 {
 
 template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
 {
-    return snakehead::len(pad<T>(xs, y, snakehead::len(xs) + 2));
+    return snakehead::len(::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2));
 }
 
 template <class T> void count_closure_79_4<T>::trace_fields(snakehead::Tracer& t) const

@@ -66,19 +66,19 @@ file sequences.impl.cpp sequences.py
 221 59 noints: list[int] = []
 222 60 best = max(empty, key=lambda u: u.hp, default=None)
 223 61 print(best is None, max(empty, default=units[0], key=score).name)
-225 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-231 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-234 64 fs = [0.1] * 10
-235 65 print(sum(fs), sum([1e100, 1.0, -1e100]), sum([0.1, 0.2, 0.3]), sum(fs, 0.0), sum(fs, 1), sum([-0.0]), sum([-0.0], -0.0))
-242 66 print(sum([1.5, float("inf"), 2.0]), sum([float("inf"), float("-inf")]), sum(x / 3 for x in range(10)), sum([1, 2], 10))
-253 67 print(sum([1e308, 1e308, -1e308]), sum([2.0 ** 53, 1.0, 1.0]), sum([1.0, 2.0 ** 53, 1.0]))
-256 68 k = 3
-257 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-261 70 for i in range(-1, 2):
-262 71 if i >= 0:
-263 72 print(2 ** i)
-266 73 zs = [5, 3]
-267 74 zs.sort(key=lambda z: len(zs))
-268 75 print(zs)
-269 76 if len(sys.argv) > 0:
-270 77 zs[::2] = [1, 2]
+226 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+232 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+235 64 fs = [0.1] * 10
+236 65 print(sum(fs), sum([1e100, 1.0, -1e100]), sum([0.1, 0.2, 0.3]), sum(fs, 0.0), sum(fs, 1), sum([-0.0]), sum([-0.0], -0.0))
+243 66 print(sum([1.5, float("inf"), 2.0]), sum([float("inf"), float("-inf")]), sum(x / 3 for x in range(10)), sum([1, 2], 10))
+254 67 print(sum([1e308, 1e308, -1e308]), sum([2.0 ** 53, 1.0, 1.0]), sum([1.0, 2.0 ** 53, 1.0]))
+257 68 k = 3
+258 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+262 70 for i in range(-1, 2):
+263 71 if i >= 0:
+264 72 print(2 ** i)
+267 73 zs = [5, 3]
+268 74 zs.sort(key=lambda z: len(zs))
+269 75 print(zs)
+270 76 if len(sys.argv) > 0:
+271 77 zs[::2] = [1, 2]

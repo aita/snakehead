@@ -32,7 +32,7 @@ void main()
                      snakehead::Int(std::int64_t{2654435761}) * x,
                      x * snakehead::Int(-std::int64_t{2654435761}));
     snakehead::print(x * snakehead::Int(GOLDEN), snakehead::Int(GOLDEN) * x);
-    snakehead::print(mix(1), mix(12345));
+    snakehead::print(::int_wide_products::mix(1), ::int_wide_products::mix(12345));
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
         snakehead::print(snakehead::Int(i) * x, x * snakehead::Int(i),
                          snakehead::Int(3) * snakehead::Int(i), snakehead::Int(i) * 3);

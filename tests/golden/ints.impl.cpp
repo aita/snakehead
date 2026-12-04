@@ -87,11 +87,11 @@ snakehead::Int countdown(snakehead::Int n)
 // L57: def main() -> None:
 void main()
 {
-    snakehead::print(triangle(LIMIT), mixed(5),
-                     weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5}));
-    floors();
-    snakehead::print(last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9}, 2), countdown(10),
-                     LIMIT * 2);
+    snakehead::print(::ints::triangle(LIMIT), ::ints::mixed(5),
+                     ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5}));
+    ::ints::floors();
+    snakehead::print(::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9}, 2),
+                     ::ints::countdown(10), LIMIT * 2);
     snakehead::Int k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
         snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),

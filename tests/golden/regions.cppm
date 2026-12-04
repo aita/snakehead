@@ -161,7 +161,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int v;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
-    inner* inner_1 = nullptr;
+    ::regions::inner* inner_1 = nullptr;
     int tstate_2 = 0;
 
     explicit outer(snakehead::Int seed);

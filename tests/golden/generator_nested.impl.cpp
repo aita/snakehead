@@ -294,7 +294,7 @@ namespace generator_nested {
 
 snakehead::Iterator<snakehead::Int>* each_closure_11_4::operator()(snakehead::Int extra)
 {
-    return snakehead::make<each_gen>(xs, offset, k, extra);
+    return snakehead::make<::generator_nested::each_gen>(xs, offset, k, extra);
 }
 
 void each_closure_11_4::trace_fields(snakehead::Tracer& t) const
@@ -331,7 +331,7 @@ snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snake
 
 snakehead::Iterator<snakehead::str>* walk_closure_21_4::operator()()
 {
-    return snakehead::make<walk_gen>(xs, label);
+    return snakehead::make<::generator_nested::walk_gen>(xs, label);
 }
 
 void walk_closure_21_4::trace_fields(snakehead::Tracer& t) const
@@ -372,7 +372,7 @@ void first_two(snakehead::list<snakehead::str> xs)
 
 snakehead::Iterator<snakehead::Int>* count_closure_37_4::operator()(snakehead::Int n)
 {
-    return snakehead::make<count_gen>(start, n);
+    return snakehead::make<::generator_nested::count_gen>(start, n);
 }
 
 void count_closure_37_4::trace_fields(snakehead::Tracer& t) const
@@ -389,7 +389,7 @@ snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> make_counter
 
 snakehead::Iterator<snakehead::str>* inner_closure_48_8::operator()()
 {
-    return snakehead::make<inner_gen>(names, prefix);
+    return snakehead::make<::generator_nested::inner_gen>(names, prefix);
 }
 
 void inner_closure_48_8::trace_fields(snakehead::Tracer& t) const
@@ -434,7 +434,7 @@ void outer(snakehead::list<snakehead::str> names)
 
 snakehead::Generator<double, double, snakehead::NoneType>* avg_closure_61_4::operator()()
 {
-    return snakehead::make<avg_gen>(scale);
+    return snakehead::make<::generator_nested::avg_gen>(scale);
 }
 
 void avg_closure_61_4::trace_fields(snakehead::Tracer& t) const
@@ -468,9 +468,9 @@ void averages()
 // L75: def main() -> None:
 void main()
 {
-    snakehead::print(scaled(snakehead::list<snakehead::Int>{1, 2, 3}, 2));
-    first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
-    snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = make_counter(10);
+    snakehead::print(::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3}, 2));
+    ::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
+    snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::generator_nested::make_counter(10);
     snakehead::Int v;
     // L79: for v in c(3):
     //          print("count", v)
@@ -486,8 +486,8 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    outer(snakehead::list<snakehead::str>{"x", "y"});
-    averages();
+    ::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
+    ::generator_nested::averages();
     if (snakehead::raised())
         return;
 }

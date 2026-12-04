@@ -102,7 +102,7 @@ bool gen::body_2(snakehead::Int& out)
 // L20: finally: (when a fault unwinds the try)
 void gen::finally_2()
 {
-    fail();
+    ::jump_cancelled::fail();
     if (snakehead::raised())
         return;
 }
@@ -221,7 +221,7 @@ bool gen_continue::body_2(snakehead::Int& out)
 // L33: finally: (when a fault unwinds the try)
 void gen_continue::finally_2()
 {
-    fail();
+    ::jump_cancelled::fail();
     if (snakehead::raised())
         return;
 }
@@ -341,7 +341,7 @@ bool gen_with::body_2(snakehead::Int& out)
 // L110: finally: (when a fault unwinds the try)
 void gen_with::finally_2()
 {
-    fail();
+    ::jump_cancelled::fail();
     if (snakehead::raised())
         return;
 }
@@ -462,7 +462,7 @@ bool gen_with_continue::body_2(snakehead::Int& out)
 // L123: finally: (when a fault unwinds the try)
 void gen_with_continue::finally_2()
 {
-    fail();
+    ::jump_cancelled::fail();
     if (snakehead::raised())
         return;
 }
@@ -555,7 +555,7 @@ snakehead::Int plain()
                         }
                     },
                     snakehead::finally([&] {
-                        fail();
+                        ::jump_cancelled::fail();
                         if (snakehead::raised())
                             return;
                     }));
@@ -591,7 +591,7 @@ snakehead::Int loop_break()
                         }
                     },
                     snakehead::finally([&] {
-                        fail();
+                        ::jump_cancelled::fail();
                         if (snakehead::raised())
                             return;
                     }));
@@ -627,7 +627,7 @@ snakehead::Int with_return()
                     }
                 },
                 snakehead::finally([&] {
-                    fail();
+                    ::jump_cancelled::fail();
                     if (snakehead::raised())
                         return;
                 }));
@@ -664,7 +664,7 @@ snakehead::Int with_break()
                     }
                 },
                 snakehead::finally([&] {
-                    fail();
+                    ::jump_cancelled::fail();
                     if (snakehead::raised())
                         return;
                 }));
@@ -687,7 +687,7 @@ snakehead::Int with_break()
 void main()
 {
     snakehead::Int g;
-    gen* gen_1 = snakehead::make<gen>();
+    ::jump_cancelled::gen* gen_1 = snakehead::make<::jump_cancelled::gen>();
     snakehead::try_(
         [&] {
             while (gen_1->next(g)) {
@@ -697,7 +697,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(gen_1);
         }));
-    gen_continue* gen_continue_1 = snakehead::make<gen_continue>();
+    ::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::jump_cancelled::gen_continue>();
     snakehead::try_(
         [&] {
             while (gen_continue_1->next(g)) {
@@ -707,19 +707,19 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(gen_continue_1);
         }));
-    snakehead::print("plain", plain());
-    snakehead::print("loop_break", loop_break());
+    snakehead::print("plain", ::jump_cancelled::plain());
+    snakehead::print("loop_break", ::jump_cancelled::loop_break());
     // L138: print("with_return", with_return())
-    snakehead::Int with_return_1 = with_return();
+    snakehead::Int with_return_1 = ::jump_cancelled::with_return();
     if (snakehead::raised())
         return;
     snakehead::print("with_return", with_return_1);
     // L139: print("with_break", with_break())
-    snakehead::Int with_break_1 = with_break();
+    snakehead::Int with_break_1 = ::jump_cancelled::with_break();
     if (snakehead::raised())
         return;
     snakehead::print("with_break", with_break_1);
-    gen_with* gen_with_1 = snakehead::make<gen_with>();
+    ::jump_cancelled::gen_with* gen_with_1 = snakehead::make<::jump_cancelled::gen_with>();
     snakehead::try_(
         [&] {
             while (gen_with_1->next(g)) {
@@ -731,7 +731,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    gen_with_continue* gen_with_continue_1 = snakehead::make<gen_with_continue>();
+    ::jump_cancelled::gen_with_continue* gen_with_continue_1 = snakehead::make<::jump_cancelled::gen_with_continue>();
     snakehead::try_(
         [&] {
             while (gen_with_continue_1->next(g)) {

@@ -137,13 +137,13 @@ const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc
 void main()
 {
     snakehead::Int t;
-    counter* counter_1 = snakehead::make<counter>(4);
+    ::generator_closures::counter* counter_1 = snakehead::make<::generator_closures::counter>(4);
     while (counter_1->next(t)) {
         snakehead::print("total", t);
     }
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
     snakehead::fn<snakehead::Int()> p;
-    watcher* watcher_1 = snakehead::make<watcher>();
+    ::generator_closures::watcher* watcher_1 = snakehead::make<::generator_closures::watcher>();
     while (watcher_1->next(p)) {
         snakehead::print("peek now", p());
         peeks.append(p);

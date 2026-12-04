@@ -170,8 +170,8 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     snakehead::list<snakehead::str> texts;
     Counter* c = nullptr;
     snakehead::Int n;
-    nap* awaited_1 = nullptr;
-    load_all* awaited_2 = nullptr;
+    ::tasks::nap* awaited_1 = nullptr;
+    ::tasks::load_all* awaited_2 = nullptr;
     Span* with_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
@@ -473,19 +473,19 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_1;
     snakehead::Int tmp_3;
     std::int64_t frame_2;
-    nap* awaited_9 = nullptr;
-    nap* awaited_10 = nullptr;
+    ::tasks::nap* awaited_9 = nullptr;
+    ::tasks::nap* awaited_10 = nullptr;
     mockcore::Fetch* awaiting_1 = nullptr;
     mockcore::Sleep* awaiting_2 = nullptr;
-    load_all* awaited_11 = nullptr;
+    ::tasks::load_all* awaited_11 = nullptr;
     mockcore::Sleep* awaiting_3 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
-    failing* awaited_12 = nullptr;
+    ::tasks::failing* awaited_12 = nullptr;
     int tstate_2 = 0;
     mockcore::Sleep* awaiting_4 = nullptr;
-    twice<snakehead::str>* awaited_13 = nullptr;
-    twice<snakehead::Int>* awaited_14 = nullptr;
+    ::tasks::twice<snakehead::str>* awaited_13 = nullptr;
+    ::tasks::twice<snakehead::Int>* awaited_14 = nullptr;
 
     explicit scorer(Score* sc);
 

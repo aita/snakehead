@@ -79,18 +79,18 @@ file generic_features.impl.cpp generic_features.py
 143 112 print(big.side, big.area())
 144 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
 147 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-151 115 print(total([1, 2, 3, 4]))
-152 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
-156 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-165 118 pick: Callable[[list[str]], str] = first
-166 119 print(pick(["p", "q"]))
-167 120 get_int: Callable[[list[int]], int] = first
-168 121 print(apply(get_int, [4, 5]))
-170 122 words = ["a", "b", "a"]
-171 123 c = counter_of(words)
-173 124 print(c(words[0]), c(words[1]))
-177 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-184 126 lab = Labeler("#")
-186 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-191 128 empty: list[int] = []
-192 129 print(first(empty))
+152 115 print(total([1, 2, 3, 4]))
+155 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
+161 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
+170 118 pick: Callable[[list[str]], str] = first
+171 119 print(pick(["p", "q"]))
+172 120 get_int: Callable[[list[int]], int] = first
+173 121 print(apply(get_int, [4, 5]))
+175 122 words = ["a", "b", "a"]
+176 123 c = counter_of(words)
+178 124 print(c(words[0]), c(words[1]))
+182 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+192 126 lab = Labeler("#")
+194 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
+199 128 empty: list[int] = []
+200 129 print(first(empty))

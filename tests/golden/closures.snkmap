@@ -93,23 +93,23 @@ file closures.impl.cpp closures.py
 344 105 half = make_scaler(0.5)
 345 106 print(half(3.0))
 346 107 both = compose(double, add5)
-348 108 print(both(4), compose(add5, double)(4))
-351 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
-354 110 limit = 100
-356 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-359 112 t = make_counter_text("row")
-360 113 print(t(3))
-361 114 b = Button("ok", say_hello)
-362 115 b.click()
-363 116 greeting = "bye"
-364 117 b2 = Button("quit", lambda: print(greeting))
-365 118 b2.click()
-366 119 f: Callable[[int], int] = lambda x: x * x
-367 120 print(f(9))
-368 121 c = Counter(3)
-369 122 add = c.adder()
-370 123 print(add(2))
-371 124 c.bump_all([1, 2])
-373 125 print(c.total, add(2), c.label()("n"))
-377 126 get = pick([1, 2, 3])
-380 127 print(get(0), get(len(sys.argv) + 5))
+349 108 print(both(4), compose(add5, double)(4))
+352 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
+355 110 limit = 100
+357 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+360 112 t = make_counter_text("row")
+361 113 print(t(3))
+362 114 b = Button("ok", say_hello)
+363 115 b.click()
+364 116 greeting = "bye"
+365 117 b2 = Button("quit", lambda: print(greeting))
+366 118 b2.click()
+367 119 f: Callable[[int], int] = lambda x: x * x
+368 120 print(f(9))
+369 121 c = Counter(3)
+370 122 add = c.adder()
+371 123 print(add(2))
+372 124 c.bump_all([1, 2])
+374 125 print(c.total, add(2), c.label()("n"))
+378 126 get = pick([1, 2, 3])
+382 127 print(get(0), get(len(sys.argv) + 5))

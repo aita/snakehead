@@ -75,7 +75,7 @@ bool ping::next(snakehead::Int& out)
     case 0:
         if (n > 0) {
             // L10: yield from pong(n - 1)
-            inner_1 = snakehead::make<pong>(n - 1);
+            inner_1 = snakehead::make<::generators_mutual::pong>(n - 1);
         case 1:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 1;
@@ -134,7 +134,7 @@ bool walk_group::body_1(snakehead::str& out)
             it = *it_it_1;
             ++it_it_1;
             // L34: for line in walk_item(it, depth + 1):
-            walk_item_1 = snakehead::make<walk_item>(it, depth + 1);
+            walk_item_1 = snakehead::make<::generators_mutual::walk_item>(it, depth + 1);
         case 2:;
             if (snakehead::cleanup_on_fault([&] { return body_2(out); },
                                             [&] { snakehead::close_generator(walk_item_1); })) {
@@ -242,7 +242,7 @@ bool pong::next(snakehead::Int& out)
             return false;
         }
         // L15: yield from ping(n)
-        inner_1 = snakehead::make<ping>(n);
+        inner_1 = snakehead::make<::generators_mutual::ping>(n);
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -288,7 +288,7 @@ bool walk_item::next(snakehead::str& out)
             g = *g_it_1;
             ++g_it_1;
             // L43: yield from walk_group(g, depth + 1)
-            inner_1 = snakehead::make<walk_group>(g, depth + 1);
+            inner_1 = snakehead::make<::generators_mutual::walk_group>(g, depth + 1);
         case 2:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 2;
@@ -319,7 +319,7 @@ void walk_item::trace_fields(snakehead::Tracer& t) const
 void main()
 {
     snakehead::Int x;
-    ping* ping_1 = snakehead::make<ping>(3);
+    ::generators_mutual::ping* ping_1 = snakehead::make<::generators_mutual::ping>(3);
     while (ping_1->next(x)) {
         snakehead::print(x);
     }
@@ -328,7 +328,8 @@ void main()
     Group* root = snakehead::init(snakehead::make<Group>(), "root",
                                   snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf}), snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>())});
     snakehead::str line;
-    walk_group* walk_group_1 = snakehead::make<walk_group>(root, 0);
+    ::generators_mutual::walk_group* walk_group_1 = snakehead::make<::generators_mutual::walk_group>(root,
+                                                                                                     0);
     snakehead::try_(
         [&] {
             while (walk_group_1->next(line)) {
@@ -338,7 +339,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_1);
         }));
-    walk_group* walk_group_2 = snakehead::make<walk_group>(root, 0);
+    ::generators_mutual::walk_group* walk_group_2 = snakehead::make<::generators_mutual::walk_group>(root,
+                                                                                                     0);
     snakehead::try_(
         [&] {
             while (walk_group_2->next(line)) {

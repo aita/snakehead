@@ -449,42 +449,42 @@ void main()
     snakehead::print(snakehead::init(shown_obj.make())->s);
     // L155: print(str(t), as_text(t), f"{t}")
     snakehead::str __str___1 = t->str_();
-    snakehead::str as_text_1 = as_text(t);
+    snakehead::str as_text_1 = ::str_repr_family::as_text(t);
     snakehead::str tmp_1 = snakehead::format(t->format_(""));
     snakehead::print(__str___1, as_text_1, tmp_1);
     // L156: print(as_text(Shown()), str(Shown()), f"{Shown()}")
-    snakehead::str as_text_2 = as_text(snakehead::init(shown_obj_1.make()));
+    snakehead::str as_text_2 = ::str_repr_family::as_text(snakehead::init(shown_obj_1.make()));
     snakehead::str __str___2 = snakehead::init(shown_obj_2.make())->str_();
     snakehead::str tmp_2 = snakehead::format(snakehead::init(shown_obj_3.make())->format_(""));
     snakehead::print(as_text_2, __str___2, tmp_2);
     // L158: print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
-    snakehead::str named_text_1 = named_text(named_obj.make());
-    snakehead::str named_text_2 = named_text(tagged_obj.make());
-    snakehead::str named_text_3 = named_text(labelled_obj.make());
+    snakehead::str named_text_1 = ::str_repr_family::named_text(named_obj.make());
+    snakehead::str named_text_2 = ::str_repr_family::named_text(tagged_obj.make());
+    snakehead::str named_text_3 = ::str_repr_family::named_text(labelled_obj.make());
     snakehead::print(named_text_1, "|", named_text_2, "|", named_text_3);
     // L159: print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
-    snakehead::str tagged_text_1 = tagged_text(tagged_obj_1.make());
-    snakehead::str tagged_text_2 = tagged_text(labelled_obj_1.make());
+    snakehead::str tagged_text_1 = ::str_repr_family::tagged_text(tagged_obj_1.make());
+    snakehead::str tagged_text_2 = ::str_repr_family::tagged_text(labelled_obj_1.make());
     snakehead::print(tagged_text_1, "|", tagged_text_2);
     snakehead::print(snakehead::list<Tagged*>{snakehead::make<Tagged>(),
                                               snakehead::make<Labelled>()});
     for (Root* r : snakehead::list<Root*>{snakehead::make<Root>(), snakehead::make<Middle>(),
                                           snakehead::make<Leaf>()}) {
-        snakehead::print(root_text(r));
-        show_root(r);
+        snakehead::print(::str_repr_family::root_text(r));
+        ::str_repr_family::show_root(r);
     }
     snakehead::print(snakehead::list<Root*>{snakehead::make<Root>(), snakehead::make<Middle>(),
                                             snakehead::make<Leaf>()});
     Money* m = snakehead::init(money_obj.make(), 250);
     Euros* e = snakehead::init(snakehead::make<Euros>(), 1999);
-    snakehead::print(money_text(m));
-    snakehead::print(money_text(e));
-    snakehead::print(euros_text(e, "8.1f"));
+    snakehead::print(::str_repr_family::money_text(m));
+    snakehead::print(::str_repr_family::money_text(e));
+    snakehead::print(::str_repr_family::euros_text(e, "8.1f"));
     snakehead::print(e->str_(), snakehead::list<Euros*>{e});
     Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);
     Pixel* q = snakehead::init(snakehead::make<Pixel>(), 3, 4);
-    snakehead::print(point_text(p));
-    snakehead::print(point_text(q));
+    snakehead::print(::str_repr_family::point_text(p));
+    snakehead::print(::str_repr_family::point_text(q));
     // L178: print(p, q, [p, q])
     snakehead::str __str___3 = p->str_();
     snakehead::print(__str___3, q->str_(), snakehead::list<Point*>{p, q});
@@ -497,16 +497,18 @@ void main()
                      snakehead::format(::str_repr_family::Shade_str_(Shade::DARK)),
                      snakehead::format(::str_repr_family::Shade_str_(Shade::DARK)),
                      snakehead::list<Shade>{Shade::DARK});
-    maybe(nullptr);
-    maybe(root_obj.make());
-    maybe(middle_obj.make());
-    maybe(leaf_obj.make());
-    maybe_named(nullptr);
-    maybe_named(named_obj_1.make());
-    maybe_named(labelled_obj_2.make());
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<1>, 3});
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<0>, root_obj_1.make()});
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<0>, leaf_obj_1.make()});
+    ::str_repr_family::maybe(nullptr);
+    ::str_repr_family::maybe(root_obj.make());
+    ::str_repr_family::maybe(middle_obj.make());
+    ::str_repr_family::maybe(leaf_obj.make());
+    ::str_repr_family::maybe_named(nullptr);
+    ::str_repr_family::maybe_named(named_obj_1.make());
+    ::str_repr_family::maybe_named(labelled_obj_2.make());
+    ::str_repr_family::either(std::variant<Root*, snakehead::Int>{std::in_place_index<1>, 3});
+    ::str_repr_family::either(std::variant<Root*,
+                              snakehead::Int>{std::in_place_index<0>, root_obj_1.make()});
+    ::str_repr_family::either(std::variant<Root*,
+                              snakehead::Int>{std::in_place_index<0>, leaf_obj_1.make()});
 }
 
 // L124: def __repr__(self) -> str:

@@ -147,7 +147,7 @@ void main()
                      ::initorder::NO_LATER);
     snakehead::try_(
         [&] {
-            load();
+            ::initorder::load();
             if (snakehead::raised())
                 return;
         },
@@ -155,10 +155,10 @@ void main()
             snakehead::print("the first import failed");
         }));
     // L99: print(load(), load())
-    snakehead::Int load_1 = load();
+    snakehead::Int load_1 = ::initorder::load();
     if (snakehead::raised())
         return;
-    snakehead::Int load_2 = load();
+    snakehead::Int load_2 = ::initorder::load();
     if (snakehead::raised())
         return;
     snakehead::print(load_1, load_2);
@@ -203,7 +203,7 @@ void __snk_top()
                                                                                                    "b"}));
     ::initorder::HANDLERS = snakehead::shaded(snakehead::dict<snakehead::str,
                                               snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_54_47{}}});
-    ::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{helper});
+    ::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{::initorder::helper});
     ::initorder::ONE = snakehead::shaded(snakehead::init(snakehead::make<Point>(), 1));
     ::initorder::BY_NAME = snakehead::shaded(snakehead::dict<snakehead::str,
                                              Point*>{{"one", ::initorder::ONE}});
@@ -217,11 +217,11 @@ void __snk_top()
     ::initorder::ORIGIN = snakehead::shaded(snakehead::list<snakehead::Int>{0});
     ::initorder::FROM_HANDLER = ::initorder::HANDLERS["a"]();
     ::initorder::FROM_CALLBACK = ::initorder::CALLBACKS[0]();
-    ::initorder::NO_LATER = no_later();
-    main();
+    ::initorder::NO_LATER = ::initorder::no_later();
+    ::initorder::main();
     if (snakehead::raised())
         return;
-    ::initorder::AFTER = log("after the main guard");
+    ::initorder::AFTER = ::initorder::log("after the main guard");
 }
 
 // The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -246,7 +246,7 @@ void __snk_init()
 // L89: def main() -> None:
 void __snk_start()
 {
-    __snk_init();
+    ::initorder::__snk_init();
     if (snakehead::raised())
         return;
 }

@@ -216,23 +216,23 @@ void main()
     snakehead::str __snk_formatted_51_77 = snakehead::format(__snk_arg0_51_77);
     snakehead::print(tmp_1, tmp_2, __snk_formatted_51_77);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::Int __snk_arg0_52_10 = noisy(1);
-    snakehead::Int __snk_arg1_52_10 = noisy(2);
-    snakehead::Int __snk_arg2_52_10 = noisy(3);
+    snakehead::Int __snk_arg0_52_10 = ::formatting::noisy(1);
+    snakehead::Int __snk_arg1_52_10 = ::formatting::noisy(2);
+    snakehead::Int __snk_arg2_52_10 = ::formatting::noisy(3);
     snakehead::str __snk_formatted_52_10 = snakehead::format(__snk_arg0_52_10, " ",
                                                              __snk_arg1_52_10, " ",
                                                              __snk_arg2_52_10);
-    snakehead::Int __snk_arg0_52_59 = noisy(4);
-    snakehead::Int __snk_arg1_52_59 = noisy(5);
+    snakehead::Int __snk_arg0_52_59 = ::formatting::noisy(4);
+    snakehead::Int __snk_arg1_52_59 = ::formatting::noisy(5);
     snakehead::str __snk_formatted_52_59 = snakehead::format(__snk_arg1_52_59, " ",
                                                              __snk_arg0_52_59);
-    snakehead::Int __snk_arg0_52_97 = noisy(6);
-    snakehead::Int __snk_arg1_52_97 = noisy(7);
+    snakehead::Int __snk_arg0_52_97 = ::formatting::noisy(6);
+    snakehead::Int __snk_arg1_52_97 = ::formatting::noisy(7);
     snakehead::str __snk_formatted_52_97 = snakehead::format(__snk_arg1_52_97, __snk_arg0_52_97);
     snakehead::print(__snk_formatted_52_10, __snk_formatted_52_59, __snk_formatted_52_97);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     snakehead::str tmp_3 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
-    snakehead::Int __snk_arg0_53_30 = noisy(8);
+    snakehead::Int __snk_arg0_53_30 = ::formatting::noisy(8);
     snakehead::str __snk_formatted_53_30 = snakehead::format(__snk_arg0_53_30, __snk_arg0_53_30);
     snakehead::print(tmp_3, __snk_formatted_53_30);
     snakehead::str code = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("q") : snakehead::str("d");

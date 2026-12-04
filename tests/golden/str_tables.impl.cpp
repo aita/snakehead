@@ -52,7 +52,7 @@ snakehead::str label(snakehead::Int n)
 std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
 {
     snakehead::print("pair", a);
-    return {a, label(a)};
+    return {a, ::str_tables::label(a)};
 }
 
 // L23: def translating() -> None:
@@ -173,7 +173,7 @@ void percent()
                                        "|"));
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
-    snakehead::str __snk_arg2_80_10 = label(1);
+    snakehead::str __snk_arg2_80_10 = ::str_tables::label(1);
     snakehead::str __snk_formatted_80_10 = snakehead::format("[",
                                                              snakehead::format_str(__snk_arg2_80_10, snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0))),
                                                              "]");
@@ -187,7 +187,7 @@ void percent()
     snakehead::print(snakehead::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
                                        std::get<2>(names)));
     // L85: print("%d:%s" % pair(4))
-    std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = pair(4);
+    std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = ::str_tables::pair(4);
     snakehead::str __snk_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(__snk_arg0_85_10), "d"),
                                                              ":", std::get<1>(__snk_arg0_85_10));
     snakehead::print(__snk_formatted_85_10);
@@ -250,11 +250,11 @@ void indexing()
 // L106: def main() -> None:
 void main()
 {
-    translating();
-    mapping();
-    lookups();
-    percent();
-    indexing();
+    ::str_tables::translating();
+    ::str_tables::mapping();
+    ::str_tables::lookups();
+    ::str_tables::percent();
+    ::str_tables::indexing();
 }
 
 }  // namespace str_tables

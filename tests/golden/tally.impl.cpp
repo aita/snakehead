@@ -30,7 +30,7 @@ namespace tally {
 void main()
 {
     for (std::int64_t i = 0; i < 10; i++) {
-        snakehead::host_call(counter::add, _square(i).value());
+        snakehead::host_call(counter::add, ::tally::_square(i).value());
     }
     // L14: print("total", total(), total() * total())
     std::int64_t total_1 = snakehead::host_call(counter::total);

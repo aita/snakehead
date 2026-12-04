@@ -40,7 +40,7 @@ void outer(snakehead::Int base)
 // L18: def main() -> None:
 void main()
 {
-    outer(10);
+    ::closure_varargs::outer(10);
 }
 
 }  // namespace closure_varargs

@@ -164,26 +164,26 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 // L72: def main() -> None:
 void main()
 {
-    Item* a = make(3, 2.5, 7);
-    Item* b = make(4, 2.5, 9);
-    Item* c = make(5, 0.25, 7);
+    Item* a = ::mixed::make(3, 2.5, 7);
+    Item* b = ::mixed::make(4, 2.5, 9);
+    Item* c = ::mixed::make(5, 0.25, 7);
     snakehead::print(a->str_(), b->str_(), c->str_());
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    snakehead::Int tick_1 = tick("ab", 2);
-    snakehead::Int tick_2 = tick("cde", 3);
-    snakehead::Int tick_3 = tick("f", 1);
+    snakehead::Int tick_1 = ::mixed::tick("ab", 2);
+    snakehead::Int tick_2 = ::mixed::tick("cde", 3);
+    snakehead::Int tick_3 = ::mixed::tick("f", 1);
     snakehead::print(tick_1 + tick_2 * tick_3);
     // L78: print(length(chain(5)), length(None))
-    snakehead::Int length_1 = length(chain(5));
-    snakehead::print(length_1, length(nullptr));
-    auto [lo, hi] = minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    snakehead::Int length_1 = ::mixed::length(::mixed::chain(5));
+    snakehead::print(length_1, ::mixed::length(nullptr));
+    auto [lo, hi] = ::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
                          snakehead::floordiv(-x, snakehead::Int(3)), x % -4);
     }
     snakehead::Int v;
-    evens* evens_1 = snakehead::make<evens>(7);
+    ::mixed::evens* evens_1 = snakehead::make<::mixed::evens>(7);
     while (evens_1->next(v)) {
         snakehead::print("even", v);
     }

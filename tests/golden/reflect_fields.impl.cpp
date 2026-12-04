@@ -242,9 +242,9 @@ void main()
 {
     Drone* d = snakehead::init(snakehead::make<Drone>(), 100.0, "drone", 3, Team::RED,
                                static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>());
-    inspect_rows(d);
-    load(d, snakehead::dict<snakehead::str,
-         snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
+    ::reflect_fields::inspect_rows(d);
+    ::reflect_fields::load(d, snakehead::dict<snakehead::str,
+                           snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
     snakehead::print(d->speed, d->hp, d->label);
     for (snakehead::str n : snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"}) {
         snakehead::print(n, snakehead::reflect::hasattr(d, n));
@@ -314,9 +314,9 @@ void main()
         snakehead::print("range_km", snakehead::unbox_float(rk));
     }
     snakehead::print("Point");
-    names(snakehead::init(snakehead::make<Point>(), 1, 2));
+    ::reflect_fields::names(snakehead::init(snakehead::make<Point>(), 1, 2));
     snakehead::print("Point3");
-    names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
+    ::reflect_fields::names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
     Secret* sc = snakehead::init(snakehead::make<Secret>());
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
     snakehead::list<bool> __snk_comp_154_10;

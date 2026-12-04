@@ -409,7 +409,7 @@ struct again final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int r;
-    last_of<snakehead::Int>* inner_1 = nullptr;
+    ::generator_generic::last_of<snakehead::Int>* inner_1 = nullptr;
 
     explicit again(snakehead::list<snakehead::Int> xs);
 

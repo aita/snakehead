@@ -1,0 +1,10 @@
+W.__init__: realtime
+W.__repr__: realtime
+W.repr_: realtime
+W.str_: realtime
+K.__init__: realtime
+K.make: not realtime: line 34 makes a function value, which allocates
+NoInit.init_: realtime
+P.format_: realtime
+run: may fault; not realtime: line 57 allocates a str
+f (line 34): may fault; realtime

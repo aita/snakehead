@@ -53,14 +53,14 @@ void main()
     for (snakehead::Int a_item_1 : ::number_sweeps::INTS) {
         a = a_item_1;
         for (snakehead::Int b : ::number_sweeps::DIVISORS) {
-            quotient(a, b);
+            ::number_sweeps::quotient(a, b);
         }
     }
     double x;
     for (double x_item_1 : ::number_sweeps::FLOATS) {
         x = x_item_1;
         for (double y : ::number_sweeps::FLOATS) {
-            float_quotient(x, y);
+            ::number_sweeps::float_quotient(x, y);
         }
     }
     for (snakehead::Int a_item_2 : ::number_sweeps::INTS) {
@@ -74,7 +74,7 @@ void main()
                                                        snakehead::fpow(2.0, 63.0),
                                                        -snakehead::fpow(2.0, 63.0), 0.0, -0.0}) {
             x = x_item_2;
-            compare(a, x);
+            ::number_sweeps::compare(a, x);
         }
     }
 }
@@ -141,8 +141,8 @@ void __snk_init()
 // L35: def main() -> None:
 void __snk_start()
 {
-    __snk_init();
-    main();
+    ::number_sweeps::__snk_init();
+    ::number_sweeps::main();
 }
 
 }  // namespace number_sweeps

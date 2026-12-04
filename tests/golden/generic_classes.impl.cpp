@@ -87,7 +87,7 @@ void main()
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     b->put(4);
     b->apply(lambda_closure_70_12{});
-    snakehead::print(b->get(), b->history, unbox<snakehead::Int>(b));
+    snakehead::print(b->get(), b->history, ::generic_classes::unbox<snakehead::Int>(b));
     Box<snakehead::str>* s = snakehead::init(box_obj_1.make(), "hi");
     s->put(s->get() + "!");
     snakehead::print(s->get(), s->history, s->pair_with<double>(2.5),
@@ -105,8 +105,8 @@ void main()
     snakehead::Int size_1 = st->size();
     double pop_1 = st->pop();
     snakehead::print(size_1, pop_1, st->size());
-    Stack<snakehead::Int>* ints = fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
-                                                       snakehead::list<snakehead::Int>{1, 2, 3});
+    Stack<snakehead::Int>* ints = ::generic_classes::fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
+                                                                          snakehead::list<snakehead::Int>{1, 2, 3});
     // L85: print(ints.pop(), ints.items)
     snakehead::Int pop_2 = ints->pop();
     snakehead::print(pop_2, ints->items);

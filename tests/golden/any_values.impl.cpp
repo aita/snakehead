@@ -106,7 +106,7 @@ snakehead::str describe(snakehead::Any v)
                                                  snakehead::len(snakehead::unbox_list(v)), ": ");
         snakehead::list<snakehead::str> __snk_comp_40_49;
         for (snakehead::Any __snk_v_x_40_49 : snakehead::unbox_list(v)) {
-            __snk_comp_40_49.append(describe(__snk_v_x_40_49));
+            __snk_comp_40_49.append(::any_values::describe(__snk_v_x_40_49));
         }
         snakehead::str tmp_2 = snakehead::str(", ").join(__snk_comp_40_49);
         return tmp_1 + tmp_2;
@@ -115,7 +115,7 @@ snakehead::str describe(snakehead::Any v)
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
         snakehead::list<snakehead::str> __snk_comp_42_35;
         for (snakehead::str __snk_v_k_42_35 : snakehead::unbox_dict(v)) {
-            __snk_comp_42_35.append(__snk_v_k_42_35 + "=" + describe(snakehead::unbox_dict(v)[__snk_v_k_42_35]));
+            __snk_comp_42_35.append(__snk_v_k_42_35 + "=" + ::any_values::describe(snakehead::unbox_dict(v)[__snk_v_k_42_35]));
         }
         return "dict " + snakehead::str(", ").join(__snk_comp_42_35);
     }
@@ -165,12 +165,12 @@ void main()
                                        snakehead::Any(), snakehead::box(sq),
                                        snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::str("four"))})};
     for (snakehead::Any x : xs) {
-        snakehead::print(describe(x));
+        snakehead::print(::any_values::describe(x));
     }
     xs.append(snakehead::box(snakehead::dict<snakehead::str,
                              snakehead::Any>{{"k", snakehead::box(snakehead::Int(1))}, {"j", snakehead::box(snakehead::list<snakehead::Any>{snakehead::Any()})}}));
-    snakehead::print(describe(xs[-1]));
-    snakehead::print(snakehead::len(xs), total(xs));
+    snakehead::print(::any_values::describe(xs[-1]));
+    snakehead::print(snakehead::len(xs), ::any_values::total(xs));
     snakehead::dict<snakehead::str, snakehead::Any> config = snakehead::dict<snakehead::str, snakehead::Any>{{"width", snakehead::box(snakehead::Int(640))},
                                                                                                              {"title", snakehead::box(snakehead::str("game"))},
                                                                                                              {"scale", snakehead::box(1.5)},
@@ -187,7 +187,7 @@ void main()
     snakehead::Any missing = config.get("depth", snakehead::Any());
     snakehead::print("depth missing", missing.is_none());
     for (auto [key, value] : config.items()) {
-        snakehead::print(key, describe(value));
+        snakehead::print(key, ::any_values::describe(value));
     }
     Slot* s = snakehead::init(slot_obj.make(), snakehead::box(snakehead::Int(5)));
     if (snakehead::any_is_int(s->value)) {
@@ -203,13 +203,13 @@ void main()
     if (snakehead::any_is_object<Square>(s->value)) {
         snakehead::print("side", snakehead::unbox_object<Square>(s->value)->side);
     }
-    snakehead::Any a = first(xs);
+    snakehead::Any a = ::any_values::first(xs);
     if (snakehead::any_is_int(a)) {
         snakehead::print("first", snakehead::unbox_int(a));
     }
     // L102: print(describe(bump(5)), describe(bump("x")))
-    snakehead::str describe_1 = describe(bump(snakehead::box(snakehead::Int(5))));
-    snakehead::str describe_2 = describe(bump(snakehead::box(snakehead::str("x"))));
+    snakehead::str describe_1 = ::any_values::describe(::any_values::bump(snakehead::box(snakehead::Int(5))));
+    snakehead::str describe_2 = ::any_values::describe(::any_values::bump(snakehead::box(snakehead::str("x"))));
     snakehead::print(describe_1, describe_2);
     snakehead::list<snakehead::Any> nested{snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                                           snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))})})})};
@@ -219,7 +219,7 @@ void main()
         depth += 1;
         cur = snakehead::unbox_list(cur)[-1];
     }
-    snakehead::print("depth", depth, describe(cur));
+    snakehead::print("depth", depth, ::any_values::describe(cur));
 }
 
 }  // namespace any_values

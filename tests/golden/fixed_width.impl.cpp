@@ -104,8 +104,9 @@ std::uint8_t channel(std::uint8_t v, snakehead::Int by)
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
 Pixel* brighter(Pixel* p, snakehead::Int by)
 {
-    return snakehead::init(snakehead::make<Pixel>(), channel(p->r, by), channel(p->g, by),
-                           channel(p->b, by), p->alpha);
+    return snakehead::init(snakehead::make<Pixel>(), ::fixed_width::channel(p->r, by),
+                           ::fixed_width::channel(p->g, by), ::fixed_width::channel(p->b, by),
+                           p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
@@ -141,8 +142,8 @@ void main()
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
                      snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
                      static_cast<std::int64_t>(snakehead::fixed_sub<std::int32_t>(LIMIT, u->hp)));
-    Pixel* p = brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
-                        10);
+    Pixel* p = ::fixed_width::brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
+                                       10);
     snakehead::print(p->str_(),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g)),
                      static_cast<double>(p->alpha));
@@ -153,8 +154,9 @@ void main()
                                      static_cast<std::int32_t>(30000)};
     xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
     xs.store(0) = snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100));
-    snakehead::print(xs, total(xs), snakehead::len(xs));
-    snakehead::print(static_cast<std::int64_t>(halve(static_cast<std::uint16_t>(65535))), big(3),
+    snakehead::print(xs, ::fixed_width::total(xs), snakehead::len(xs));
+    snakehead::print(static_cast<std::int64_t>(::fixed_width::halve(static_cast<std::uint16_t>(65535))),
+                     ::fixed_width::big(3),
                      static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
     snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),

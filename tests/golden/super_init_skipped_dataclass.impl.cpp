@@ -112,31 +112,31 @@ void main()
     // L35: print(p, p == Pair(3, "c"), names(p))
     snakehead::str __str___1 = p->str_();
     bool tmp_1 = p->eq_(snakehead::init(pair_obj.make(), 3, "c"));
-    snakehead::list<snakehead::str> names_1 = names(p);
+    snakehead::list<snakehead::str> names_1 = ::super_init_skipped_dataclass::names(p);
     snakehead::print(__str___1, tmp_1, names_1);
     Pair* a = snakehead::init(snakehead::make<Maybe>(), true);
     Pair* b = snakehead::init(maybe_obj.make(), true);
     // L38: print(a, a == b, names(a))
     snakehead::str __str___2 = a->str_();
-    snakehead::list<snakehead::str> names_2 = names(a);
+    snakehead::list<snakehead::str> names_2 = ::super_init_skipped_dataclass::names(a);
     snakehead::print(__str___2, a->eq_(b), names_2);
     Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
     // L40: print(hasattr(c, "x"), hasattr(c, "y"), names(c))
     bool tmp_2 = snakehead::field_is_set(c, &Pair::fields_set_, 0);
     bool tmp_3 = snakehead::field_is_set(c, &Pair::fields_set_, 1);
-    snakehead::list<snakehead::str> names_3 = names(c);
+    snakehead::list<snakehead::str> names_3 = ::super_init_skipped_dataclass::names(c);
     snakehead::print(tmp_2, tmp_3, names_3);
     snakehead::set_field(c, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::shaded("b");
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L43: print(c, c == a, names(c))
     snakehead::str __str___3 = c->str_();
-    snakehead::list<snakehead::str> names_4 = names(c);
+    snakehead::list<snakehead::str> names_4 = ::super_init_skipped_dataclass::names(c);
     snakehead::print(__str___3, c->eq_(a), names_4);
     Pair* d = snakehead::init(snakehead::make<Maybe>(), false);
     snakehead::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::shaded("z");
-    snakehead::print(names(d));
+    snakehead::print(::super_init_skipped_dataclass::names(d));
     snakehead::print(snakehead::str(repr_text(d)));
 }
 

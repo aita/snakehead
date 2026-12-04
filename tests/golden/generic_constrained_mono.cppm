@@ -100,7 +100,7 @@ template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
     if (x <= 0) {
         return 0;
     }
-    return 1 + countdown<snakehead::Int>(x - 1);
+    return 1 + ::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
 }
 
 template <> inline snakehead::Int countdown<double>(double x)
@@ -109,7 +109,7 @@ template <> inline snakehead::Int countdown<double>(double x)
     if (x <= 0) {
         return 0;
     }
-    return 1 + countdown<double>(x - 1.0);
+    return 1 + ::generic_constrained_mono::countdown<double>(x - 1.0);
 }
 
 // L40: def main() -> None:

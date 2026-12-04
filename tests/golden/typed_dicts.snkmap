@@ -15,20 +15,20 @@ file typed_dicts.impl.cpp typed_dicts.py
 183 37 print(m, describe(m), len(m))
 184 38 n = make("Heat")
 185 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-188 40 n["year"] = 1995
-189 41 print(n, n.get("year"), n["year"] + 1)
-192 42 del n["year"]
-193 43 print(n, len(n))
-194 44 late: Movie = {"year": 2001, "title": "Late"}
-195 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
-197 46 alias = late
-198 47 alias["title"] = "Later"
-199 48 print(late["title"], late.get("title"))
-200 49 o = Options(name="run", level=2)
-201 50 print(o, "verbose" in o)
-202 51 o["verbose"] = True
-203 52 print(o)
-204 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-206 54 shelf["movies"].append(make("Moon"))
-207 55 print(shelf, len(shelf["movies"]))
-208 56 print(n["year"])
+189 40 n["year"] = 1995
+190 41 print(n, n.get("year"), n["year"] + 1)
+193 42 del n["year"]
+194 43 print(n, len(n))
+195 44 late: Movie = {"year": 2001, "title": "Late"}
+196 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
+198 46 alias = late
+199 47 alias["title"] = "Later"
+200 48 print(late["title"], late.get("title"))
+201 49 o = Options(name="run", level=2)
+202 50 print(o, "verbose" in o)
+203 51 o["verbose"] = True
+204 52 print(o)
+205 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+207 54 shelf["movies"].append(make("Moon"))
+208 55 print(shelf, len(shelf["movies"]))
+209 56 print(n["year"])

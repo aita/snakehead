@@ -158,18 +158,19 @@ void main()
     snakehead::stack<Lazy> lazy_obj_1;
     snakehead::stack<Named_of<Lazy*>> named_of_obj_2;
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
-    snakehead::str show_1 = show<Lazy*>(snakehead::init(lazy_obj.make(), true));
-    snakehead::str show_2 = show<Plain*>(snakehead::init(plain_obj.make()));
-    snakehead::str show_3 = show<Later*>(snakehead::init(later_obj.make()));
+    snakehead::str show_1 = ::super_init_skipped_protocol::show<Lazy*>(snakehead::init(lazy_obj.make(),
+                                                                                       true));
+    snakehead::str show_2 = ::super_init_skipped_protocol::show<Plain*>(snakehead::init(plain_obj.make()));
+    snakehead::str show_3 = ::super_init_skipped_protocol::show<Later*>(snakehead::init(later_obj.make()));
     snakehead::print(show_1, show_2, show_3);
     Named* a = named_of_obj.make(snakehead::init(snakehead::make<Lazy>(), true));
     snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
     Named* p = named_of_obj_1.make(snakehead::init(snakehead::make<Plain>()));
     snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
     Lazy* late = snakehead::init(lazy_obj_1.make(), false);
-    rename<Lazy*>(late, "set later");
+    ::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
     snakehead::print(snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name"),
-                     show<Lazy*>(late));
+                     ::super_init_skipped_protocol::show<Lazy*>(late));
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
     Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(snakehead::init(snakehead::make<Lazy>(),
                                                                                   true));
@@ -177,9 +178,9 @@ void main()
     Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(snakehead::init(snakehead::make<Later>()));
     snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};
     for (Labelled* h : held) {
-        snakehead::print(both<Labelled*>(h),
-                         snakehead::proto_get(Named_name_(keep<Labelled*>(h)), "name"),
-                         show<Labelled*>(h));
+        snakehead::print(::super_init_skipped_protocol::both<Labelled*>(h),
+                         snakehead::proto_get(Named_name_(::super_init_skipped_protocol::keep<Labelled*>(h)), "name"),
+                         ::super_init_skipped_protocol::show<Labelled*>(h));
     }
     Named* b = named_of_obj_2.make(snakehead::init(snakehead::make<Lazy>(), false));
     snakehead::proto_set(Named_name_(b)) = snakehead::shaded("via the protocol");

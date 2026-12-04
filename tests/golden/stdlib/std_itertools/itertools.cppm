@@ -451,7 +451,7 @@ template <class T> bool accumulate<T>::next(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = _take<T>(it);
+            first = ::itertools::_take<T>(it);
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;
@@ -556,7 +556,7 @@ template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
             batch.append(element);
             if (snakehead::len(batch) == n) {
                 // L111: yield _as_tuple(*batch)
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
+                out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -601,7 +601,7 @@ template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
                 snakehead::raise_fault<snakehead::FaultKind::ValueError>("batched(): incomplete batch");
             }
             // L116: yield _as_tuple(*batch)
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
             state = 2;
             return true;
         case 2:;
@@ -1194,7 +1194,7 @@ template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::mono
             x = fillvalue;
             y = fillvalue;
             if (!adone) {
-                got = _take<T>(ia);
+                got = ::itertools::_take<T>(ia);
                 if (snakehead::len(got) == 0) {
                     adone = true;
                 } else {
@@ -1202,7 +1202,7 @@ template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::mono
                 }
             }
             if (!bdone) {
-                got = _take<T>(ib);
+                got = ::itertools::_take<T>(ib);
                 if (snakehead::len(got) == 0) {
                     bdone = true;
                 } else {
@@ -1307,7 +1307,7 @@ template <class T> bool _islice<T>::next(T& out)
         at = start;
         while (true) {
             while (taken < at) {
-                skipped = _advance<T>(it);
+                skipped = ::itertools::_advance<T>(it);
                 if (!skipped) {
                     state = -1;
                     return false;
@@ -1318,7 +1318,7 @@ template <class T> bool _islice<T>::next(T& out)
                 state = -1;
                 return false;
             }
-            found = _take<T>(it);
+            found = ::itertools::_take<T>(it);
             if (snakehead::len(found) == 0) {
                 state = -1;
                 return false;
@@ -1438,7 +1438,7 @@ template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
     switch (__snk_resume) {
     case 0:
         it = iterable;
-        first = _take<T>(it);
+        first = ::itertools::_take<T>(it);
         if (snakehead::len(first) == 0) {
             state = -1;
             return false;
@@ -1687,7 +1687,7 @@ template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
             prod = *prod_it_1;
             ++prod_it_1;
             // L376: yield _as_tuple(*prod)
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(prod)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(prod)));
             state = 1;
             return true;
         case 1:;
@@ -1809,7 +1809,7 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
         for (__snk_v_k_396_21 = 0; __snk_v_k_396_21 < r; __snk_v_k_396_21++) {
             __snk_comp_396_21.append(pool[indices[__snk_v_k_396_21]]);
         }
-        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_396_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_396_21)));
         state = 1;
         return true;
     case 1:;
@@ -1838,7 +1838,7 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
                     for (__snk_v_k_412_33 = 0; __snk_v_k_412_33 < r; __snk_v_k_412_33++) {
                         __snk_comp_412_33.append(pool[indices[__snk_v_k_412_33]]);
                     }
-                    out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_412_33)));
+                    out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_412_33)));
                     state = 2;
                     return true;
                 case 2:;
@@ -1965,7 +1965,7 @@ template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
             ++__snk_v_i_431_21_it_1;
             __snk_comp_431_21.append(pool[__snk_v_i_431_21]);
         }
-        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_431_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_431_21)));
         state = 1;
         return true;
     case 1:;
@@ -1998,7 +1998,7 @@ template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
                 ++__snk_v_i_443_25_it_1;
                 __snk_comp_443_25.append(pool[__snk_v_i_443_25]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_443_25)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_443_25)));
             state = 2;
             return true;
         case 2:;
@@ -2117,7 +2117,7 @@ template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple
             ++__snk_v_i_458_21_it_1;
             __snk_comp_458_21.append(pool[__snk_v_i_458_21]);
         }
-        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_458_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_458_21)));
         state = 1;
         return true;
     case 1:;
@@ -2150,7 +2150,7 @@ template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple
                 ++__snk_v_i_470_25_it_1;
                 __snk_comp_470_25.append(pool[__snk_v_i_470_25]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_470_25)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_470_25)));
             state = 2;
             return true;
         case 2:;
@@ -2454,7 +2454,7 @@ template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead
 // L178: def advance(self) -> bool:
 template <class T> bool GroupBy_<T>::advance()
 {
-    snakehead::list<T> got = _take<T>(it);
+    snakehead::list<T> got = ::itertools::_take<T>(it);
     if (snakehead::len(got) == 0) {
         return false;
     }
@@ -2497,7 +2497,7 @@ template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
 template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 {
     while (snakehead::len(values) <= i && !done) {
-        snakehead::list<T> got = _take<T>(it);
+        snakehead::list<T> got = ::itertools::_take<T>(it);
         if (snakehead::len(got) == 0) {
             done = true;
         } else {
@@ -2532,7 +2532,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(snakehea
     if (n < 1) {
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("n must be at least one");
     }
-    return snakehead::make<_batched<T>>(iterable, n, strict);
+    return snakehead::make<::itertools::_batched<T>>(iterable, n, strict);
 }
 
 // L155: def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
@@ -2573,9 +2573,9 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
     if (by < 1) {
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("Step for islice() must be a positive integer or None.");
     }
-    return snakehead::make<_islice<T>>(iterable, first,
-                                       stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
-                                       by);
+    return snakehead::make<::itertools::_islice<T>>(iterable, first,
+                                                    stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
+                                                    by);
 }
 
 }  // namespace itertools
@@ -2629,7 +2629,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     for (std::int64_t _ = 0; _ < n; _++) {
         its.append(shared->reader());
     }
-    return _as_tuple<snakehead::Iterator<T>*>(snakehead::tuple_of<snakehead::Iterator<T>*>::of(snakehead::spread(its)));
+    return ::itertools::_as_tuple<snakehead::Iterator<T>*>(snakehead::tuple_of<snakehead::Iterator<T>*>::of(snakehead::spread(its)));
 }
 
 // L353: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
@@ -2654,7 +2654,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
             return {};
         pools.append(__snk_comp_359_21);
     }
-    return snakehead::make<_product<T>>(pools, repeat);
+    return snakehead::make<::itertools::_product<T>>(pools, repeat);
 }
 
 // L379: def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
@@ -2679,7 +2679,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
     if (k < 0) {
         snakehead::raise_fault<snakehead::FaultKind::ValueError>("r must be non-negative");
     }
-    return snakehead::make<_permutations<T>>(pool, k);
+    return snakehead::make<::itertools::_permutations<T>>(pool, k);
 }
 
 // L419: def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
@@ -2700,7 +2700,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     }
     if (snakehead::raised())
         return {};
-    return snakehead::make<_combinations<T>>(__snk_comp_423_25, r);
+    return snakehead::make<::itertools::_combinations<T>>(__snk_comp_423_25, r);
 }
 
 // L446: def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
@@ -2721,7 +2721,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_wit
     }
     if (snakehead::raised())
         return {};
-    return snakehead::make<_combinations_with_replacement<T>>(__snk_comp_450_42, r);
+    return snakehead::make<::itertools::_combinations_with_replacement<T>>(__snk_comp_450_42, r);
 }
 
 }  // namespace itertools

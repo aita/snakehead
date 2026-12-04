@@ -50,12 +50,12 @@ g 51
 246 84 c.y += "e"
 249 85 print(c.y, names(c), what(c), c == d)
 254 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-259 87 a: Point = Some(True, 7)
-260 88 b: Point = Some(True, 3)
-261 89 e: Point = Some(False, 0)
-263 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-271 91 b.w = 4
-272 92 setattr(e, ["w"][0], 1)
-275 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-280 94 late: Point = Late()
-282 95 print(pnames(late), late.w)
+260 87 a: Point = Some(True, 7)
+261 88 b: Point = Some(True, 3)
+262 89 e: Point = Some(False, 0)
+264 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+272 91 b.w = 4
+273 92 setattr(e, ["w"][0], 1)
+276 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+281 94 late: Point = Late()
+283 95 print(pnames(late), late.w)

@@ -189,7 +189,7 @@ void main()
     words.sort_by(lambda_closure_50_19{}, true);
     snakehead::print(words);
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(words, by_len, false);
+    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(words, ::sequences::by_len, false);
     snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(words, lambda_closure_52_69{},
                                                                  true);
     snakehead::print(tmp_1, tmp_2, words);
@@ -210,7 +210,7 @@ void main()
     }
     snakehead::print(__snk_comp_55_10);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-    snakehead::str tmp_3 = snakehead::list_max_by(units, score)->name;
+    snakehead::str tmp_3 = snakehead::list_max_by(units, ::sequences::score)->name;
     snakehead::str tmp_4 = snakehead::list_min_by(units, lambda_closure_56_53{})->name;
     snakehead::print(tmp_3, tmp_4);
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
@@ -220,7 +220,8 @@ void main()
     snakehead::list<Unit*> empty;
     snakehead::list<snakehead::Int> noints;
     Unit* best = snakehead::list_max_by(empty, lambda_closure_60_26{}, nullptr);
-    snakehead::print(best == nullptr, snakehead::list_max_by(empty, score, units[0])->name);
+    snakehead::print(best == nullptr,
+                     snakehead::list_max_by(empty, ::sequences::score, units[0])->name);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
     snakehead::Int tmp_7 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
     snakehead::Int tmp_8 = snakehead::list_max_or(noints, 7);

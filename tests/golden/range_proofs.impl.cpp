@@ -209,35 +209,40 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
 // L150: def main() -> None:
 void main()
 {
-    snakehead::print(pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0}),
-                     pairs(snakehead::list<double>()), pairs(snakehead::list<double>{5.0}));
-    snakehead::print(steps(snakehead::list<snakehead::Int>{1, 4, 9, 16}),
-                     steps(snakehead::list<snakehead::Int>()),
-                     steps(snakehead::list<snakehead::Int>{7}));
-    snakehead::print(from_one(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     from_one(snakehead::list<snakehead::Int>()),
-                     backwards(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     backwards(snakehead::list<snakehead::Int>()));
-    snakehead::print(reversed_ranges(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     reversed_ranges(snakehead::list<snakehead::Int>()),
-                     prefix_pairs(snakehead::list<snakehead::Int>{3, 1, 2, 5}));
+    snakehead::print(::range_proofs::pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0}),
+                     ::range_proofs::pairs(snakehead::list<double>()),
+                     ::range_proofs::pairs(snakehead::list<double>{5.0}));
+    snakehead::print(::range_proofs::steps(snakehead::list<snakehead::Int>{1, 4, 9, 16}),
+                     ::range_proofs::steps(snakehead::list<snakehead::Int>()),
+                     ::range_proofs::steps(snakehead::list<snakehead::Int>{7}));
+    snakehead::print(::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2, 3}),
+                     ::range_proofs::from_one(snakehead::list<snakehead::Int>()),
+                     ::range_proofs::backwards(snakehead::list<snakehead::Int>{1, 2, 3}),
+                     ::range_proofs::backwards(snakehead::list<snakehead::Int>()));
+    snakehead::print(::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1, 2, 3}),
+                     ::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>()),
+                     ::range_proofs::prefix_pairs(snakehead::list<snakehead::Int>{3, 1, 2, 5}));
     snakehead::list<snakehead::Int> ys{1, 2, 3};
-    smooth(ys);
-    snakehead::print(ys, rounds(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     rounds(snakehead::list<snakehead::Int>()));
+    ::range_proofs::smooth(ys);
+    snakehead::print(ys, ::range_proofs::rounds(snakehead::list<snakehead::Int>{1, 2, 3}),
+                     ::range_proofs::rounds(snakehead::list<snakehead::Int>()));
     // L158: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-    snakehead::Int negative_start_1 = negative_start(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::Int other_list_1 = other_list(snakehead::list<snakehead::Int>{1, 2},
-                                             snakehead::list<snakehead::Int>{5, 6, 7});
-    snakehead::Int append_in_loop_1 = append_in_loop(snakehead::list<snakehead::Int>{1, 2});
+    snakehead::Int negative_start_1 = ::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
+                                                                                                     2,
+                                                                                                     3});
+    snakehead::Int other_list_1 = ::range_proofs::other_list(snakehead::list<snakehead::Int>{1, 2},
+                                                             snakehead::list<snakehead::Int>{5, 6, 7});
+    snakehead::Int append_in_loop_1 = ::range_proofs::append_in_loop(snakehead::list<snakehead::Int>{1,
+                                                                                                     2});
     snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
-    snakehead::print(alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, false),
-                     alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, true),
-                     wide_step(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}));
+    snakehead::print(::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, false),
+                     ::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, true),
+                     ::range_proofs::wide_step(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}));
     // L160: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-    snakehead::Int first_1 = first(snakehead::list<snakehead::Int>{4, 5, 6});
-    snakehead::Int doubled_then_summed_1 = doubled_then_summed(snakehead::list<snakehead::Int>{1, 2,
-                                                                                               3});
+    snakehead::Int first_1 = ::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
+    snakehead::Int doubled_then_summed_1 = ::range_proofs::doubled_then_summed(snakehead::list<snakehead::Int>{1,
+                                                                                                               2,
+                                                                                                               3});
     snakehead::print(first_1, doubled_then_summed_1);
 }
 

@@ -289,41 +289,45 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
 // L99: def show(name: str, o: Base | Point | Root) -> None:
 void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
 {
-    snakehead::print(name, names(o));
+    snakehead::print(name, ::vars_assignment_order::names(o));
 }
 
 // L103: def main() -> None:
 void main()
 {
-    show("Child", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<0>, snakehead::init(snakehead::make<Child>())});
-    show("Lazy", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Lazy>(), true)});
+    ::vars_assignment_order::show("Child", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<0>, snakehead::init(snakehead::make<Child>())});
+    ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Lazy>(), true)});
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
+    ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, b});
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
     snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
                          1) = snakehead::shaded("late");
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
+    ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, b});
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}[0],
                                 snakehead::box(snakehead::Int(3)));
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
+    ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, b});
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
-    show("Twice", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 0)});
-    show("Twice", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 1)});
-    show("Early", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Early>())});
-    show("Point", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Point>(), 4)});
-    show("Leaf", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), true)});
-    show("Leaf", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), false)});
-    show("Mid", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Mid>())});
+    ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, b});
+    ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 0)});
+    ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 1)});
+    ::vars_assignment_order::show("Early", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Early>())});
+    ::vars_assignment_order::show("Point", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Point>(), 4)});
+    ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), true)});
+    ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), false)});
+    ::vars_assignment_order::show("Mid", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Mid>())});
 }
 
 }  // namespace vars_assignment_order

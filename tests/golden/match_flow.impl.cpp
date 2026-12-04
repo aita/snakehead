@@ -214,7 +214,7 @@ snakehead::Int guard_binds(snakehead::Int n)
 // L72: def evaluated_once(n: int) -> str:
 snakehead::str evaluated_once(snakehead::Int n)
 {
-    snakehead::Int __snk_subject_73_4 = next_value(n);
+    snakehead::Int __snk_subject_73_4 = ::match_flow::next_value(n);
     if (__snk_subject_73_4 == 10) {
         return "ten";
     } else if (__snk_subject_73_4 == 20) {
@@ -312,47 +312,51 @@ void main()
     for (std::int64_t _ = 0; _ < 6; _++) {
         snakehead::print(m->step());
     }
-    snakehead::print(guard_binds(7), guard_binds(700));
+    snakehead::print(::match_flow::guard_binds(7), ::match_flow::guard_binds(700));
     // L144: print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
-    snakehead::str evaluated_once_1 = evaluated_once(1);
-    snakehead::str evaluated_once_2 = evaluated_once(2);
-    snakehead::str evaluated_once_3 = evaluated_once(3);
+    snakehead::str evaluated_once_1 = ::match_flow::evaluated_once(1);
+    snakehead::str evaluated_once_2 = ::match_flow::evaluated_once(2);
+    snakehead::str evaluated_once_3 = ::match_flow::evaluated_once(3);
     snakehead::print(evaluated_once_1, evaluated_once_2, evaluated_once_3);
-    snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                         Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 2)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 0, 0)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "hi")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 3, 3)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, snakehead::init(snakehead::make<Quit>(), 4)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 100, 100)}}));
-    snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                         Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 1)}}));
+    snakehead::print(::match_flow::run(snakehead::list<std::variant<Move*, Quit*,
+                                       Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 2)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 0, 0)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "hi")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 3, 3)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, snakehead::init(snakehead::make<Quit>(), 4)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 100, 100)}}));
+    snakehead::print(::match_flow::run(snakehead::list<std::variant<Move*, Quit*,
+                                       Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 1)}}));
     snakehead::list<snakehead::str> out_;
     snakehead::str t;
-    tokens* tokens_1 = snakehead::make<tokens>(snakehead::list<snakehead::str>{"(", "a", "+", "12",
-                                                                               ")", "-"});
+    ::match_flow::tokens* tokens_1 = snakehead::make<::match_flow::tokens>(snakehead::list<snakehead::str>{"(",
+                                                                                                           "a",
+                                                                                                           "+",
+                                                                                                           "12",
+                                                                                                           ")",
+                                                                                                           "-"});
     while (tokens_1->next(t)) {
         out_.append(t);
     }
     snakehead::print(out_);
     // L151: print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-    snakehead::str nested_1 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, 5},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::str nested_2 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, 5},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 6});
-    snakehead::str nested_3 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, -1},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::str nested_4 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<1>, "x"},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 1});
-    snakehead::str nested_5 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<2>},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
+    snakehead::str nested_1 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, 5},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::str nested_2 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, 5},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<0>, 6});
+    snakehead::str nested_3 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, -1},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::str nested_4 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<1>, "x"},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<0>, 1});
+    snakehead::str nested_5 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<2>},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<1>});
     snakehead::print(nested_1, nested_2, nested_3, nested_4, nested_5);
-    snakehead::print(level(Level::LOW), level(Level::HIGH));
+    snakehead::print(::match_flow::level(Level::LOW), ::match_flow::level(Level::HIGH));
 }
 
 }  // namespace match_flow

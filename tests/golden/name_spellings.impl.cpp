@@ -96,9 +96,10 @@ snakehead::Int __snk_u_Foo_()
 // L62: def main() -> None:
 void main()
 {
-    pairs();
-    nested();
-    snakehead::print(params(1, 2), OFFSET_, __snk_u_OFFSET_, Foo_(), __snk_u_Foo_());
+    ::name_spellings::pairs();
+    ::name_spellings::nested();
+    snakehead::print(::name_spellings::params(1, 2), OFFSET_, __snk_u_OFFSET_,
+                     ::name_spellings::Foo_(), ::name_spellings::__snk_u_Foo_());
 }
 
 }  // namespace name_spellings

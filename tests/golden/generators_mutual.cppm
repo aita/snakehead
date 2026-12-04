@@ -51,7 +51,7 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
-    ping* inner_1 = nullptr;
+    ::generators_mutual::ping* inner_1 = nullptr;
 
     explicit pong(snakehead::Int n);
 
@@ -65,7 +65,7 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
-    pong* inner_1 = nullptr;
+    ::generators_mutual::pong* inner_1 = nullptr;
 
     explicit ping(snakehead::Int n);
 
@@ -86,7 +86,7 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     Group* g = nullptr;
     snakehead::list<Group*> g_seq_1;
     snakehead::iterator_of<snakehead::list<Group*>> g_it_1;
-    walk_group* inner_1 = nullptr;
+    ::generators_mutual::walk_group* inner_1 = nullptr;
 
     walk_item(Item* it, snakehead::Int depth);
 
@@ -107,7 +107,7 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::iterator_of<snakehead::list<Item*>> it_it_1;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
-    walk_item* walk_item_1 = nullptr;
+    ::generators_mutual::walk_item* walk_item_1 = nullptr;
     int tstate_2 = 0;
 
     walk_group(Group* g, snakehead::Int depth);

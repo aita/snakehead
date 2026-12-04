@@ -37,4 +37,4 @@ file recursion.impl.cpp recursion.py
 98 49 return n * n
 102 52 def main() -> None:
 104 53 print(fib(20), is_even(10), is_odd(7), square(9))
-105 54 print(build(6).size())
+106 54 print(build(6).size())

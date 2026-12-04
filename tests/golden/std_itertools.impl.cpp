@@ -118,7 +118,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_1, tmp_2, tmp_3);
-    snakehead::Iterator<snakehead::Int>* first = ::itertools::islice<snakehead::Int>(snakehead::make<squares>(),
+    snakehead::Iterator<snakehead::Int>* first = ::itertools::islice<snakehead::Int>(snakehead::make<::std_itertools::squares>(),
                                                                                      std::variant<snakehead::Int,
                                                                                      std::monostate>{std::in_place_index<0>, 5},
                                                                                      std::variant<snakehead::Int,
@@ -236,7 +236,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_28_49;
     snakehead::Int __snk_v_x_28_49;
     ::itertools::accumulate<snakehead::Int>* accumulate_2 = snakehead::make<::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 4}),
-                                                                                                                     larger,
+                                                                                                                     ::std_itertools::larger,
                                                                                                                      std::variant<snakehead::Int,
                                                                                                                      std::monostate>{std::in_place_index<1>});
     snakehead::try_(
@@ -387,7 +387,7 @@ void main()
     snakehead::Int __snk_v_x_35_10;
     // L35: [x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
     snakehead::fn<bool(snakehead::Int)> predicate_2 = lambda_closure_35_44{};
-    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(range_list(10));
+    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(::std_itertools::range_list(10));
     ::itertools::filterfalse<snakehead::Int>* filterfalse_1 = snakehead::make<::itertools::filterfalse<snakehead::Int>>(predicate_2,
                                                                                                                         iterable_1);
     snakehead::try_(

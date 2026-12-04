@@ -30,7 +30,7 @@ void __snk_top()
 {
     ::state_::__snk_init();
     // L13: VALUE = check()
-    snakehead::Int check_1 = check();
+    snakehead::Int check_1 = ::flaky::check();
     if (snakehead::raised())
         return;
     ::flaky::VALUE = check_1;

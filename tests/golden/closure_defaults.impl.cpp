@@ -103,13 +103,13 @@ snakehead::Int keywords_in_order_written()
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int,
                                  snakehead::Int)> three = three_closure_42_4{};
     // L45: x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
-    snakehead::Int trace_1 = trace("c", 3);
-    snakehead::Int trace_2 = trace("a", 1);
-    snakehead::Int trace_3 = trace("b", 2);
+    snakehead::Int trace_1 = ::closure_defaults::trace("c", 3);
+    snakehead::Int trace_2 = ::closure_defaults::trace("a", 1);
+    snakehead::Int trace_3 = ::closure_defaults::trace("b", 2);
     snakehead::Int x = three(trace_2, trace_3, trace_1);
     // L46: y = three(b=trace("b", 5), a=trace("a", 4))
-    snakehead::Int trace_4 = trace("b", 5);
-    snakehead::Int trace_5 = trace("a", 4);
+    snakehead::Int trace_4 = ::closure_defaults::trace("b", 5);
+    snakehead::Int trace_5 = ::closure_defaults::trace("a", 4);
     snakehead::Int y = three(trace_5, trace_4, snakehead::Int(0));
     return x + y;
 }
@@ -117,10 +117,11 @@ snakehead::Int keywords_in_order_written()
 // L50: def main() -> None:
 void main()
 {
-    snakehead::print(computed_defaults(snakehead::list<snakehead::Int>{1, 2, 3}));
-    snakehead::print(defaults_per_def());
-    snakehead::print(default_read_in_closure(7)());
-    snakehead::print(keywords_in_order_written());
+    snakehead::print(::closure_defaults::computed_defaults(snakehead::list<snakehead::Int>{1, 2,
+                                                                                           3}));
+    snakehead::print(::closure_defaults::defaults_per_def());
+    snakehead::print(::closure_defaults::default_read_in_closure(7)());
+    snakehead::print(::closure_defaults::keywords_in_order_written());
 }
 
 }  // namespace closure_defaults

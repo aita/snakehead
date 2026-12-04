@@ -365,7 +365,7 @@ bool delegating::next(double& out)
     switch (__snk_resume) {
     case 0:
         // L56: n = yield from averager()
-        inner_1 = snakehead::make<averager>();
+        inner_1 = snakehead::make<::generator_values::averager>();
     case 1:;
         inner_1->sent = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
@@ -490,7 +490,7 @@ bool outer_catch::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L70: yield from inner_catch()
-        inner_1 = snakehead::make<inner_catch>();
+        inner_1 = snakehead::make<::generator_values::inner_catch>();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
@@ -535,7 +535,7 @@ bool outer_close::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L76: yield from stubborn()
-        inner_1 = snakehead::make<stubborn>();
+        inner_1 = snakehead::make<::generator_values::stubborn>();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             tstate_1 = 1;
@@ -607,7 +607,7 @@ bool chain::next(snakehead::Int& out)
     switch (__snk_resume) {
     case 0:
         // L82: yield from count(len(a))
-        inner_1 = snakehead::make<count>(snakehead::len(a));
+        inner_1 = snakehead::make<::generator_values::count>(snakehead::len(a));
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
@@ -676,7 +676,7 @@ bool countdown::next(snakehead::Int& out)
                 return false;
             }
             // L90: yield from countdown(n - 1)
-            inner_1 = snakehead::make<countdown>(n - 1);
+            inner_1 = snakehead::make<::generator_values::countdown>(n - 1);
         case 2:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 2;
@@ -729,7 +729,7 @@ bool leaves::next(snakehead::str& out)
             state = -1;
             return false;
         }
-        leaves_1 = snakehead::make<leaves>(n - 1);
+        leaves_1 = snakehead::make<::generator_values::leaves>(n - 1);
         while (leaves_1->next(s)) {
             // L98: yield s + "<"
             out = s + "<";
@@ -1096,7 +1096,7 @@ snakehead::Iterator<snakehead::Int>* Square::corners()
 // L144: def main() -> None:
 void main()
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<count>(4);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::generator_values::count>(4);
     // L146: print(next(g), next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     if (snakehead::raised())
@@ -1130,7 +1130,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    snakehead::Generator<double, double, snakehead::Int>* avg = snakehead::make<averager>();
+    snakehead::Generator<double, double, snakehead::Int>* avg = snakehead::make<::generator_values::averager>();
     // L156: print(next(avg))
     double tmp_4 = snakehead::next_or_stop(avg);
     if (snakehead::raised())
@@ -1157,7 +1157,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* gd = snakehead::make<guarded>();
+    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* gd = snakehead::make<::generator_values::guarded>();
     // L165: print(next(gd))
     snakehead::str tmp_7 = snakehead::next_or_stop(gd);
     if (snakehead::raised())
@@ -1177,7 +1177,7 @@ void main()
     snakehead::try_(
         [&] {
             // L170: guarded().throw(Stop(1))
-            snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* guarded_1 = snakehead::make<guarded>();
+            snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* guarded_1 = snakehead::make<::generator_values::guarded>();
             snakehead::throw_into(guarded_1, snakehead::init(snakehead::make<Stop>(), 1));
             if (snakehead::raised())
                 return;
@@ -1187,7 +1187,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* fresh = snakehead::make<guarded>();
+    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* fresh = snakehead::make<::generator_values::guarded>();
     snakehead::close_by_hand(fresh);
     if (snakehead::raised())
         return;
@@ -1196,7 +1196,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_9);
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* done = snakehead::make<count>(1);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* done = snakehead::make<::generator_values::count>(1);
     snakehead::Int _;
     // L177: for _ in done:
     //           pass
@@ -1216,7 +1216,7 @@ void main()
         }));
     if (snakehead::raised())
         return;
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* s = snakehead::make<stubborn>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* s = snakehead::make<::generator_values::stubborn>();
     // L185: print(next(s))
     snakehead::Int tmp_10 = snakehead::next_or_stop(s);
     if (snakehead::raised())
@@ -1228,7 +1228,7 @@ void main()
     snakehead::close_by_hand(s);
     if (snakehead::raised())
         return;
-    snakehead::Generator<double, double, snakehead::NoneType>* d = snakehead::make<delegating>();
+    snakehead::Generator<double, double, snakehead::NoneType>* d = snakehead::make<::generator_values::delegating>();
     // L190: print(next(d))
     double tmp_11 = snakehead::next_or_stop(d);
     if (snakehead::raised())
@@ -1244,7 +1244,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_13);
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* o = snakehead::make<outer_catch>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* o = snakehead::make<::generator_values::outer_catch>();
     // L195: print(next(o))
     snakehead::Int tmp_14 = snakehead::next_or_stop(o);
     if (snakehead::raised())
@@ -1260,7 +1260,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_16);
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* oc = snakehead::make<outer_close>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* oc = snakehead::make<::generator_values::outer_close>();
     // L199: print(next(oc))
     snakehead::Int tmp_17 = snakehead::next_or_stop(oc);
     if (snakehead::raised())
@@ -1270,18 +1270,18 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::Int v;
-    chain* chain_1 = snakehead::make<chain>(snakehead::list<snakehead::Int>{5, 6},
-                                            snakehead::list<snakehead::Int>{7});
+    ::generator_values::chain* chain_1 = snakehead::make<::generator_values::chain>(snakehead::list<snakehead::Int>{5, 6},
+                                                                                    snakehead::list<snakehead::Int>{7});
     while (chain_1->next(v)) {
         snakehead::print("chain", v);
     }
     snakehead::Int c;
-    countdown* countdown_1 = snakehead::make<countdown>(3);
+    ::generator_values::countdown* countdown_1 = snakehead::make<::generator_values::countdown>(3);
     while (countdown_1->next(c)) {
         snakehead::print("countdown", c);
     }
     snakehead::str leaf;
-    leaves* leaves_1 = snakehead::make<leaves>(2);
+    ::generator_values::leaves* leaves_1 = snakehead::make<::generator_values::leaves>(2);
     while (leaves_1->next(leaf)) {
         snakehead::print("leaves", leaf);
     }
@@ -1318,7 +1318,7 @@ void main()
         if (snakehead::raised())
             return;
     }
-    snakehead::Iterator<snakehead::Int>* fb = snakehead::make<fib>();
+    snakehead::Iterator<snakehead::Int>* fb = snakehead::make<::generator_values::fib>();
     // L219: print([next(fb) for _ in range(10)])
     snakehead::list<snakehead::Int> __snk_comp_219_10;
     for (std::int64_t __snk_v___219_10 = 0; __snk_v___219_10 < 10; __snk_v___219_10++) {
@@ -1329,7 +1329,7 @@ void main()
         __snk_comp_219_10.append(tmp_18);
     }
     snakehead::print(__snk_comp_219_10);
-    snakehead::Iterator<snakehead::Int>* it = snakehead::make<squares>();
+    snakehead::Iterator<snakehead::Int>* it = snakehead::make<::generator_values::squares>();
     // L221: for v in it:
     //           print("squares", v)
     snakehead::Iterator<snakehead::Int>* generator_4 = it;

@@ -74,7 +74,7 @@ void main()
         ::heapq::heappush<snakehead::Int>(h, x);
     }
     snakehead::print(h);
-    snakehead::print(drain(h));
+    snakehead::print(::std_heapq::drain(h));
     snakehead::list<snakehead::Int> xs{9, 4, 7, 1, 8, 2, 6, 3, 5, 0};
     ::heapq::heapify<snakehead::Int>(xs);
     snakehead::print(xs);
@@ -121,9 +121,9 @@ void main()
     snakehead::print(::heapq::heappushpop<snakehead::Int>(empty, 4), empty);
     // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
     snakehead::list<snakehead::Int> nsmallest_3 = ::heapq::nsmallest<snakehead::Int>(3,
-                                                                                     snakehead::make<sevens>(10));
+                                                                                     snakehead::make<::std_heapq::sevens>(10));
     snakehead::list<snakehead::Int> nlargest_3 = ::heapq::nlargest<snakehead::Int>(2,
-                                                                                   snakehead::make<sevens>(10));
+                                                                                   snakehead::make<::std_heapq::sevens>(10));
     snakehead::list<snakehead::str> nsmallest_4 = ::heapq::nsmallest<snakehead::str>(2,
                                                                                      snakehead::iter_list(snakehead::str("hello").chars()));
     snakehead::list<snakehead::Int> nlargest_4 = ::heapq::nlargest<snakehead::Int>(5,
@@ -189,7 +189,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_50_61;
     snakehead::Int __snk_v_x_50_61;
     // L50: [x for x in heapq.merge(sevens(4), [2, 3])])
-    snakehead::Iterator<snakehead::Int>* sevens_1 = snakehead::make<sevens>(4);
+    snakehead::Iterator<snakehead::Int>* sevens_1 = snakehead::make<::std_heapq::sevens>(4);
     ::heapq::merge<snakehead::Int>* merge_5 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{sevens_1, snakehead::iter_list(snakehead::list<snakehead::Int>{2, 3})},
                                                                                               false);
     snakehead::try_(

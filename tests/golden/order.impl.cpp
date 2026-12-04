@@ -84,17 +84,17 @@ void main()
 {
     snakehead::stack<Counter> counter_obj;
     // L41: print(pair(trace("a", 1), trace("b", 2)))
-    snakehead::Int first = trace("a", 1);
-    snakehead::Int second = trace("b", 2);
-    snakehead::print(pair(first, second));
+    snakehead::Int first = ::order::trace("a", 1);
+    snakehead::Int second = ::order::trace("b", 2);
+    snakehead::print(::order::pair(first, second));
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
-    snakehead::Int second_1 = trace("c", 3);
-    snakehead::Int first_1 = trace("d", 4);
-    snakehead::print(pair(first_1, second_1));
+    snakehead::Int second_1 = ::order::trace("c", 3);
+    snakehead::Int first_1 = ::order::trace("d", 4);
+    snakehead::print(::order::pair(first_1, second_1));
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-    snakehead::Int trace_1 = trace("e", 5);
-    snakehead::Int trace_2 = trace("f", 6);
-    snakehead::Int trace_3 = trace("g", 7);
+    snakehead::Int trace_1 = ::order::trace("e", 5);
+    snakehead::Int trace_2 = ::order::trace("f", 6);
+    snakehead::Int trace_3 = ::order::trace("g", 7);
     snakehead::print(trace_1 - trace_2 * trace_3);
     Counter* c = snakehead::init(counter_obj.make());
     // L45: c.n += c.bump(5)
@@ -107,9 +107,9 @@ void main()
     snakehead::try_(
         [&] {
             // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-            bool and_1 = trace("h", 1) > 0;
+            bool and_1 = ::order::trace("h", 1) > 0;
             if (and_1) {
-                snakehead::Int must_1 = must(trace("i", 0));
+                snakehead::Int must_1 = ::order::must(::order::trace("i", 0));
                 if (snakehead::raised())
                     return;
                 and_1 = must_1 > 0;

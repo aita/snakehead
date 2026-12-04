@@ -94,7 +94,7 @@ snakehead::Int middle(snakehead::Int n)
     snakehead::try_(
         [&] {
             // L33: return inner(n)
-            snakehead::Int inner_1 = inner(n);
+            snakehead::Int inner_1 = ::uncaught::inner(n);
             if (snakehead::raised())
                 return;
             result = inner_1;
@@ -118,12 +118,12 @@ void main()
     snakehead::try_(
         [&] {
             // L43: print(middle(1))
-            snakehead::Int middle_1 = middle(1);
+            snakehead::Int middle_1 = ::uncaught::middle(1);
             if (snakehead::raised())
                 return;
             snakehead::print(middle_1);
             // L44: print(middle(5))
-            snakehead::Int middle_2 = middle(5);
+            snakehead::Int middle_2 = ::uncaught::middle(5);
             if (snakehead::raised())
                 return;
             snakehead::print(middle_2);

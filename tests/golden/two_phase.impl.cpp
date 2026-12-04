@@ -228,14 +228,14 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::Int area_1 = grid_1->area();
-    snakehead::Int make_grid_1 = make_grid(4);
+    snakehead::Int make_grid_1 = ::two_phase::make_grid(4);
     if (snakehead::raised())
         return;
     snakehead::print(area_1, make_grid_1);
     snakehead::try_(
         [&] {
             // L69: print(make_grid(0))
-            snakehead::Int make_grid_2 = make_grid(0);
+            snakehead::Int make_grid_2 = ::two_phase::make_grid(0);
             if (snakehead::raised())
                 return;
             snakehead::print(make_grid_2);

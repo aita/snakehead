@@ -471,7 +471,7 @@ void main()
                                 snakehead::list<snakehead::str>{"a"}, 5);
     Labeled* lab = snakehead::init(snakehead::make<Labeled>(), "lab", 0, "L");
     for (Shape* x : snakehead::list<Shape*>{s, p, q, t, lab}) {
-        show(x);
+        ::dataclass_inheritance::show(x);
     }
     Plain* pl = snakehead::init(plain_obj.make(), "plain", 3, "red", 2.0, 1.0);
     // L105: print(pl, pl.area(), pl.describe())

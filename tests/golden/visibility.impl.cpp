@@ -54,13 +54,13 @@ namespace visibility {
 snakehead::Int compute(snakehead::Int x)
 {
     snakehead::stack<Helper_> _helper_obj;
-    return snakehead::init(_helper_obj.make(), _shifted(x))->apply(x);
+    return snakehead::init(_helper_obj.make(), ::visibility::_shifted(x))->apply(x);
 }
 
 // L25: def main() -> None:
 void main()
 {
-    snakehead::print(compute(2), compute(-1));
+    snakehead::print(::visibility::compute(2), ::visibility::compute(-1));
 }
 
 }  // namespace visibility

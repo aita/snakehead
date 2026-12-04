@@ -44,7 +44,7 @@ template <class N> double mean(snakehead::list<N> xs)
     for (N x : xs) {
         total = total + x;
     }
-    return sum_ratio<N>(total, xs);
+    return ::generic_constrained_ops::sum_ratio<N>(total, xs);
 }
 
 // L24: def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:

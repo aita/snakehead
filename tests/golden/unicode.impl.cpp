@@ -51,13 +51,13 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
         snakehead::str ch = snakehead::chr(c);
         for (snakehead::str s : snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ", "AΣ" + ch,
                                                                 "a" + ch + "b"}) {
-            h = mix(h, s.upper());
-            h = mix(h, s.lower());
-            h = mix(h, s.title());
-            h = mix(h, s.capitalize());
-            h = mix(h, s.swapcase());
-            h = mix(h, s.casefold());
-            h = (h * 8191 + flags(s)) % MODULUS;
+            h = ::unicode::mix(h, s.upper());
+            h = ::unicode::mix(h, s.lower());
+            h = ::unicode::mix(h, s.title());
+            h = ::unicode::mix(h, s.capitalize());
+            h = ::unicode::mix(h, s.swapcase());
+            h = ::unicode::mix(h, s.casefold());
+            h = (h * 8191 + ::unicode::flags(s)) % MODULUS;
         }
     }
     return h;
@@ -96,12 +96,12 @@ void main()
     for (snakehead::str w : words) {
         snakehead::print(snakehead::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(),
                          w.swapcase(), w.casefold());
-        snakehead::print("   ", flags(w), snakehead::len(w.upper()), snakehead::len(w.lower()),
-                         w.upper().lower() == w.lower());
+        snakehead::print("   ", ::unicode::flags(w), snakehead::len(w.upper()),
+                         snakehead::len(w.lower()), w.upper().lower() == w.lower());
     }
     for (snakehead::str d : digits) {
         snakehead::print(d, d.isdigit_(), d.isdecimal_(), d.isnumeric_(), d.isalnum_(),
-                         d.isalpha_(), flags(d));
+                         d.isalpha_(), ::unicode::flags(d));
     }
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
@@ -119,7 +119,7 @@ void main()
     //          print(starts[k], block(starts[k], stops[k]))
     snakehead::Int k_stop_1 = snakehead::len(starts);
     for (std::int64_t k = 0; k < k_stop_1; k++) {
-        snakehead::print(starts[k], block(starts[k], stops[k]));
+        snakehead::print(starts[k], ::unicode::block(starts[k], stops[k]));
     }
 }
 

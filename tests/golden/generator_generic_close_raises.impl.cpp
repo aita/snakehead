@@ -30,7 +30,7 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 void main()
 {
     snakehead::Int n;
-    fragile<snakehead::Int>* fragile_1 = snakehead::make<fragile<snakehead::Int>>(3);
+    ::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::Int>>(3);
     snakehead::try_(
         [&] {
             while (fragile_1->next(n)) {
@@ -44,7 +44,7 @@ void main()
     if (snakehead::raised())
         return;
     snakehead::str s;
-    fragile<snakehead::str>* fragile_2 = snakehead::make<fragile<snakehead::str>>("a");
+    ::generator_generic_close_raises::fragile<snakehead::str>* fragile_2 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::str>>("a");
     snakehead::try_(
         [&] {
             while (fragile_2->next(s)) {

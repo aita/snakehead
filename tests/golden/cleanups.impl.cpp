@@ -18,7 +18,7 @@ void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
 {
     snakehead::try_(
         [&] {
-            inner(xs);
+            ::cleanups::inner(xs);
         },
         snakehead::finally([&] {
             snakehead::print("outer cleanup", snakehead::floordiv(snakehead::Int(10), zero));
@@ -47,7 +47,7 @@ void main()
         snakehead::finally([&] {
             snakehead::print("calm cleanup");
         }));
-    outer(snakehead::list<snakehead::Int>{1, 2}, 0);
+    ::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
 }
 
 }  // namespace cleanups

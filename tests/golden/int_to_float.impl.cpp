@@ -98,7 +98,8 @@ void main()
     snakehead::stack<Mover> mover_obj;
     double x = 2.0;
     x += 0.5;
-    snakehead::print(x, scale(3.0, 2.0) * 1.0, scale(1.5, 4.0), half(0) + 0.0, half(5));
+    snakehead::print(x, ::int_to_float::scale(3.0, 2.0) * 1.0, ::int_to_float::scale(1.5, 4.0),
+                     ::int_to_float::half(0) + 0.0, ::int_to_float::half(5));
     Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);
     m->step(1.0);
     m->step(0.5);
@@ -121,7 +122,7 @@ void main()
     snakehead::print(b->mass * 1.0,
                      snakehead::init(snakehead::make<Body>(), 1.0, std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
                      snakehead::init(snakehead::make<Body>(), 2.0, std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
-    snakehead::print(union_text_(maybe(-1)), maybe(4).index() == 1);
+    snakehead::print(union_text_(::int_to_float::maybe(-1)), ::int_to_float::maybe(4).index() == 1);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
     snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);
     snakehead::Int n = 7;

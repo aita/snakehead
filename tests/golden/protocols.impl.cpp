@@ -194,25 +194,26 @@ void main()
     Square* sq = snakehead::init(snakehead::make<Square>(), 2.0);
     Circle* c = snakehead::init(snakehead::make<Circle>(), "circle", 1.0);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
-    snakehead::str describe_1 = describe<Square*>(sq);
+    snakehead::str describe_1 = ::protocols::describe<Square*>(sq);
     if (snakehead::raised())
         return;
-    snakehead::str describe_2 = describe<Circle*>(c);
+    snakehead::str describe_2 = ::protocols::describe<Circle*>(c);
     if (snakehead::raised())
         return;
-    snakehead::print(describe_1, describe_2, label<Square*>(sq), label<Circle*>(c));
+    snakehead::print(describe_1, describe_2, ::protocols::label<Square*>(sq),
+                     ::protocols::label<Circle*>(c));
     Scene* scene = snakehead::init(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
     scene->add(snakehead::make<Shape_of<Circle*>>(c));
     scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::init(snakehead::make<Ring>(), 5.0)));
     // L111: print(total(scene.all), describe(scene.main))
-    double total_1 = total(scene->all);
+    double total_1 = ::protocols::total(scene->all);
     if (snakehead::raised())
         return;
-    snakehead::str describe_3 = describe<Shape*>(scene->main);
+    snakehead::str describe_3 = ::protocols::describe<Shape*>(scene->main);
     if (snakehead::raised())
         return;
     snakehead::print(total_1, describe_3);
-    Shape* g = grow<Circle*>(c);
+    Shape* g = ::protocols::grow<Circle*>(c);
     // L113: print(g.name, c.name, c.r, g.area())
     snakehead::str tmp_1 = g->name;
     snakehead::str tmp_2 = c->name;
@@ -223,19 +224,19 @@ void main()
     snakehead::print(tmp_1, tmp_2, tmp_3, area_1);
     Shape* first = scene->all[0];
     // L115: print(label(first), describe(first))
-    snakehead::str label_1 = label<Shape*>(first);
-    snakehead::str describe_4 = describe<Shape*>(first);
+    snakehead::str label_1 = ::protocols::label<Shape*>(first);
+    snakehead::str describe_4 = ::protocols::describe<Shape*>(first);
     if (snakehead::raised())
         return;
     snakehead::print(label_1, describe_4);
     // L116: print(safe_area(Fragile()), safe_area(sq))
-    double safe_area_1 = safe_area<Fragile*>(snakehead::init(fragile_obj.make()));
-    double safe_area_2 = safe_area<Square*>(sq);
+    double safe_area_1 = ::protocols::safe_area<Fragile*>(snakehead::init(fragile_obj.make()));
+    double safe_area_2 = ::protocols::safe_area<Square*>(sq);
     snakehead::print(safe_area_1, safe_area_2);
     snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 1.0)),
                                    snakehead::make<Shape_of<Fragile*>>(snakehead::init(snakehead::make<Fragile>()))};
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = safe_area<Shape*>(shapes[1]);
+    double safe_area_3 = ::protocols::safe_area<Shape*>(shapes[1]);
     snakehead::print(safe_area_3, snakehead::len(shapes));
 }
 

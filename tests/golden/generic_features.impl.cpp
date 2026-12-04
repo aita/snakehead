@@ -139,36 +139,41 @@ void main()
     snakehead::list<Square*> sq{snakehead::init(snakehead::make<Square>(), 2.0),
                                 snakehead::init(snakehead::make<Square>(), 3.0),
                                 snakehead::init(snakehead::make<Square>(), 1.5)};
-    Square* big = largest<Square*>(sq);
+    Square* big = ::generic_features::largest<Square*>(sq);
     snakehead::print(big->side, big->area());
     snakehead::list<Shape*> mixed{snakehead::init(snakehead::make<Circle>(), 1.0),
                                   snakehead::init(snakehead::make<Square>(), 2.0)};
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-    snakehead::str tmp_1 = largest<Shape*>(mixed)->name;
-    snakehead::str describe_1 = describe<Circle*>(snakehead::init(circle_obj.make(), 2.0));
-    snakehead::str describe_2 = describe<Square*>(big);
+    snakehead::str tmp_1 = ::generic_features::largest<Shape*>(mixed)->name;
+    snakehead::str describe_1 = ::generic_features::describe<Circle*>(snakehead::init(circle_obj.make(),
+                                                                                      2.0));
+    snakehead::str describe_2 = ::generic_features::describe<Square*>(big);
     snakehead::print(tmp_1, describe_1, describe_2);
-    snakehead::print(total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3, 4}));
-    snakehead::print(twice<snakehead::Int>(21), twice<snakehead::str>("ab"),
-                     biggest<snakehead::Int>(3, 7), biggest<double>(2.5, -1.0),
-                     biggest<snakehead::str>("pear", "apple"));
+    snakehead::print(::generic_features::total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2,
+                                                                                               3,
+                                                                                               4}));
+    snakehead::print(::generic_features::twice<snakehead::Int>(21),
+                     ::generic_features::twice<snakehead::str>("ab"),
+                     ::generic_features::biggest<snakehead::Int>(3, 7),
+                     ::generic_features::biggest<double>(2.5, -1.0),
+                     ::generic_features::biggest<snakehead::str>("pear", "apple"));
     // L117: print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-    snakehead::list<snakehead::Int> pad_1 = pad<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
-                                                                0, 3);
-    snakehead::list<snakehead::str> pad_2 = pad<snakehead::str>(snakehead::list<snakehead::str>{"a"},
-                                                                "-", 4);
-    snakehead::list<snakehead::Int> pad_3 = pad<snakehead::Int>(snakehead::list<snakehead::Int>{5},
-                                                                9, 3);
-    snakehead::list<snakehead::str> pad_4 = pad<snakehead::str>(snakehead::list<snakehead::str>{"x"},
-                                                                "z", 2);
+    snakehead::list<snakehead::Int> pad_1 = ::generic_features::pad<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                    0, 3);
+    snakehead::list<snakehead::str> pad_2 = ::generic_features::pad<snakehead::str>(snakehead::list<snakehead::str>{"a"},
+                                                                                    "-", 4);
+    snakehead::list<snakehead::Int> pad_3 = ::generic_features::pad<snakehead::Int>(snakehead::list<snakehead::Int>{5},
+                                                                                    9, 3);
+    snakehead::list<snakehead::str> pad_4 = ::generic_features::pad<snakehead::str>(snakehead::list<snakehead::str>{"x"},
+                                                                                    "z", 2);
     snakehead::print(pad_1, pad_2, pad_3, pad_4);
-    snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)> pick = first<snakehead::str>;
+    snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)> pick = ::generic_features::first<snakehead::str>;
     snakehead::print(pick(snakehead::list<snakehead::str>{"p", "q"}));
-    snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> get_int = first<snakehead::Int>;
-    snakehead::print(apply<snakehead::list<snakehead::Int>,
+    snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> get_int = ::generic_features::first<snakehead::Int>;
+    snakehead::print(::generic_features::apply<snakehead::list<snakehead::Int>,
                      snakehead::Int>(get_int, snakehead::list<snakehead::Int>{4, 5}));
     snakehead::list<snakehead::str> words{"a", "b", "a"};
-    snakehead::fn<snakehead::Int(snakehead::str)> c = counter_of<snakehead::str>(words);
+    snakehead::fn<snakehead::Int(snakehead::str)> c = ::generic_features::counter_of<snakehead::str>(words);
     // L124: print(c(words[0]), c(words[1]))
     snakehead::Int tmp_2 = c(words[0]);
     snakehead::Int tmp_3 = c(words[1]);
@@ -176,10 +181,13 @@ void main()
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 2};
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_125_27{};
-    snakehead::list<snakehead::Int> map_with_1 = map_with<snakehead::Int>(xs, f, 2);
+    snakehead::list<snakehead::Int> map_with_1 = ::generic_features::map_with<snakehead::Int>(xs, f,
+                                                                                              2);
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"x"};
     snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_125_64{};
-    snakehead::list<snakehead::str> map_with_2 = map_with<snakehead::str>(xs_1, f_1, 3);
+    snakehead::list<snakehead::str> map_with_2 = ::generic_features::map_with<snakehead::str>(xs_1,
+                                                                                              f_1,
+                                                                                              3);
     snakehead::print(map_with_1, map_with_2);
     Labeler* lab = snakehead::init(labeler_obj.make(), "#");
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
@@ -189,7 +197,7 @@ void main()
     snakehead::str pick_2 = lab->pick<snakehead::str>(snakehead::list<snakehead::str>{"k"}, 0);
     snakehead::print(tag_1, tag_2, pick_1, pick_2, lab->count);
     snakehead::list<snakehead::Int> empty;
-    snakehead::print(first<snakehead::Int>(empty));
+    snakehead::print(::generic_features::first<snakehead::Int>(empty));
 }
 
 }  // namespace generic_features

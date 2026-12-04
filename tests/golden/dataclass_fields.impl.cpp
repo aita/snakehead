@@ -381,11 +381,11 @@ void main()
     snakehead::stack<Rgb> rgb_obj;
     Inventory* a = snakehead::init(inventory_obj.make(), "ann", snakehead::list<Item*>(),
                                    snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), starter_items(),
+                                   snakehead::Int>(), ::dataclass_fields::starter_items(),
                                    snakehead::list<snakehead::Int>{0, 0, 0});
     Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", snakehead::list<Item*>(),
                                    snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), starter_items(),
+                                   snakehead::Int>(), ::dataclass_fields::starter_items(),
                                    snakehead::list<snakehead::Int>{0, 0, 0});
     a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     a->items[0]->weight = 2.5;
@@ -407,7 +407,8 @@ void main()
                                    snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "cup", Kind::FOOD, 1.0)},
                                    snakehead::set<snakehead::str>{"blue"},
                                    snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}},
-                                   starter_items(), snakehead::list<snakehead::Int>{0, 0, 0});
+                                   ::dataclass_fields::starter_items(),
+                                   snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
                      c->slots);
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);

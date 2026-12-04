@@ -347,11 +347,11 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::Int a;
     snakehead::Int b;
-    inner* inner_1 = nullptr;
+    ::generator_regions::inner* inner_1 = nullptr;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;
-    inner* inner_2 = nullptr;
+    ::generator_regions::inner* inner_2 = nullptr;
     int tstate_3 = 0;
 
     outer();
@@ -382,8 +382,8 @@ struct drain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::Int total;
     snakehead::Int v;
-    inner* inner_1 = nullptr;
-    inner* inner_2 = nullptr;
+    ::generator_regions::inner* inner_1 = nullptr;
+    ::generator_regions::inner* inner_2 = nullptr;
     bool returning = false;
 
     drain();
@@ -401,7 +401,7 @@ struct deep final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int c;
-    outer* outer_1 = nullptr;
+    ::generator_regions::outer* outer_1 = nullptr;
     int tstate_1 = 0;
 
     deep();

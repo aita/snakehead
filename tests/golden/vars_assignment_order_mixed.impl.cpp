@@ -179,18 +179,18 @@ void main()
     Leaf* a = snakehead::init(snakehead::make<Leaf>(), true);
     Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
     // L66: print(names(a), names(b), names(Root()))
-    snakehead::list<snakehead::str> names_1 = names(a);
-    snakehead::list<snakehead::str> names_2 = names(b);
-    snakehead::list<snakehead::str> names_3 = names(snakehead::init(snakehead::make<Root>()));
+    snakehead::list<snakehead::str> names_1 = ::vars_assignment_order_mixed::names(a);
+    snakehead::list<snakehead::str> names_2 = ::vars_assignment_order_mixed::names(b);
+    snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(snakehead::init(snakehead::make<Root>()));
     snakehead::print(names_1, names_2, names_3);
-    retag<Leaf*>(b, "p");
+    ::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
     // L68: print(names(b), b.tag)
-    snakehead::list<snakehead::str> names_4 = names(b);
+    snakehead::list<snakehead::str> names_4 = ::vars_assignment_order_mixed::names(b);
     snakehead::str tmp_1 = snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag");
     snakehead::print(names_4, tmp_1);
-    retag<Leaf*>(a, "q");
+    ::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     // L70: print(names(a), a.tag)
-    snakehead::list<snakehead::str> names_5 = names(a);
+    snakehead::list<snakehead::str> names_5 = ::vars_assignment_order_mixed::names(a);
     snakehead::str tmp_2 = snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag");
     snakehead::print(names_5, tmp_2);
     Slot* s = snakehead::init(skips_obj.make(), true);

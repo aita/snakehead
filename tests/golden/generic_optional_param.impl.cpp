@@ -17,9 +17,9 @@ void main()
     snakehead::stack<Node<snakehead::Int>> node_obj;
     snakehead::stack<Node<snakehead::str>> node_obj_1;
     snakehead::stack<Holder<double>> holder_obj;
-    snakehead::print(get<snakehead::Int>(snakehead::init(box_obj.make(), 3), 0),
-                     get<snakehead::str>(nullptr, "d"),
-                     get<snakehead::str>(snakehead::init(box_obj_1.make(), "x"), "y"));
+    snakehead::print(::generic_optional_param::get<snakehead::Int>(snakehead::init(box_obj.make(), 3), 0),
+                     ::generic_optional_param::get<snakehead::str>(nullptr, "d"),
+                     ::generic_optional_param::get<snakehead::str>(snakehead::init(box_obj_1.make(), "x"), "y"));
     Node<snakehead::Int>* n = snakehead::init(node_obj.make(), 1,
                                               snakehead::init(snakehead::make<Node<snakehead::Int>>(), 2, snakehead::init(snakehead::make<Node<snakehead::Int>>(), 3, nullptr)));
     snakehead::print(n->v, n->total(), n->nxt == nullptr);

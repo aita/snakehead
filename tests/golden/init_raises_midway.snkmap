@@ -46,7 +46,7 @@ file init_raises_midway.impl.cpp init_raises_midway.py
 167 63 for i in range(20000):
 168 64 try:
 170 65 build("s" + str(i), i % 40, seen)
-175 67 refused += 1
-177 68 if i % 100 != 0:
-178 69 seen.pop()
-182 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+176 67 refused += 1
+178 68 if i % 100 != 0:
+179 69 seen.pop()
+183 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))

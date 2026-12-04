@@ -79,7 +79,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::str result_145_12;
     snakehead::str __snk_result_145_12;
-    inner* inner_1 = nullptr;
+    ::hidden_names::inner* inner_1 = nullptr;
 
     outer();
 

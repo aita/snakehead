@@ -125,18 +125,18 @@ void main()
 {
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
-    show(a);
-    show(b);
+    ::super_init_skipped_vars::show(a);
+    ::super_init_skipped_vars::show(b);
     snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
-    show(b);
+    ::super_init_skipped_vars::show(b);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
-    show(c);
-    show(snakehead::init(snakehead::make<Patch>(), 1));
-    show(snakehead::init(snakehead::make<Patch>(), 0));
-    show(snakehead::init(snakehead::make<Top>()));
-    show(snakehead::init(snakehead::make<Base>(), 2));
+    ::super_init_skipped_vars::show(c);
+    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
+    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
+    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Top>()));
+    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
 }
 
 }  // namespace super_init_skipped_vars

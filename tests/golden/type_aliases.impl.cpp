@@ -88,19 +88,19 @@ snakehead::str mode_name(snakehead::str m)
 // L62: def main() -> None:
 void main()
 {
-    snakehead::print(add(std::pair<double, double>{1.0, 2.0}, std::pair<double,
-                         double>{0.5, 0.25}));
-    snakehead::print(length(snakehead::list<std::pair<double,
-                            double>>{std::pair<double, double>{1.0, -1.0}, std::pair<double, double>{2.0, 0.5}}));
+    snakehead::print(::type_aliases::add(std::pair<double, double>{1.0, 2.0}, std::pair<double,
+                                         double>{0.5, 0.25}));
+    snakehead::print(::type_aliases::length(snakehead::list<std::pair<double,
+                                            double>>{std::pair<double, double>{1.0, -1.0}, std::pair<double, double>{2.0, 0.5}}));
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> g = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{{std::pair<snakehead::Int,
                                                                                                                                                                snakehead::Int>{0, 0},
                                                                                                                                                                1}};
     g.set(std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3);
     snakehead::print(g[std::pair<snakehead::Int, snakehead::Int>{1, 2}], snakehead::len(g));
-    snakehead::print(describe(first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(), "a"), snakehead::init(snakehead::make<Ship>(), "b")})),
-                     describe(first(snakehead::list<Ship*>())));
-    snakehead::print(show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3}),
-                     show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}));
+    snakehead::print(::type_aliases::describe(::type_aliases::first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(), "a"), snakehead::init(snakehead::make<Ship>(), "b")})),
+                     ::type_aliases::describe(::type_aliases::first(snakehead::list<Ship*>())));
+    snakehead::print(::type_aliases::show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3}),
+                     ::type_aliases::show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}));
     snakehead::list<Box<snakehead::Int>*> bs{snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
                                              snakehead::init(snakehead::make<Box<snakehead::Int>>(), 2)};
     // L71: print(sum(b.item for b in bs))
@@ -111,7 +111,7 @@ void main()
     snakehead::print(snakehead::list_sum(__snk_comp_71_13));
     snakehead::dict<snakehead::str, Ship*> names = snakehead::dict<snakehead::str, Ship*>{{"s",
                                                                                            snakehead::init(snakehead::make<Ship>(), "s")}};
-    snakehead::print(names["s"]->name, mode_name("run"));
+    snakehead::print(names["s"]->name, ::type_aliases::mode_name("run"));
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     std::variant<snakehead::Int, std::monostate> u = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};
@@ -119,7 +119,7 @@ void main()
     Ship* w = nullptr;
     snakehead::Int k = 3;
     snakehead::print(w == nullptr, k + 1,
-                     describe(first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(), "z")})));
+                     ::type_aliases::describe(::type_aliases::first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(), "z")})));
 }
 
 }  // namespace type_aliases

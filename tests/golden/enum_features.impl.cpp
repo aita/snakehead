@@ -69,7 +69,7 @@ void main()
         __snk_comp_81_12.append(enum_name_or_none_(__snk_v_m_81_12));
     }
     snakehead::list<std::variant<snakehead::str, std::monostate>> names = __snk_comp_81_12;
-    snakehead::print(describe(rx), describe(Perm::RW), names);
+    snakehead::print(::enum_features::describe(rx), ::enum_features::describe(Perm::RW), names);
     snakehead::dict<Perm, snakehead::str> flags = snakehead::dict<Perm, snakehead::str>{{Perm::R, "read"},
                                                                                         {rw, "read-write"}};
     snakehead::print(flags[Perm::RW], flags.contains(Perm::R | Perm::W));

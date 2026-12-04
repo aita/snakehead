@@ -279,26 +279,27 @@ void big_cases()
                                                                "nan_dups"}) {
         snakehead::list<snakehead::Int> row;
         for (snakehead::Int n : sizes) {
-            xs->value = snakehead::shaded(make(kind, n, 7 * n + snakehead::len(kind)));
-            row.append(signature(snakehead::sorted(xs->value, false)));
-            row.append(signature(snakehead::sorted(xs->value, true)));
+            xs->value = snakehead::shaded(::sort_listsort::make(kind, n,
+                                                                7 * n + snakehead::len(kind)));
+            row.append(::sort_listsort::signature(snakehead::sorted(xs->value, false)));
+            row.append(::sort_listsort::signature(snakehead::sorted(xs->value, true)));
             snakehead::list<snakehead::Int> __snk_comp_112_18;
             for (std::int64_t __snk_v_i_112_18 = 0; __snk_v_i_112_18 < n; __snk_v_i_112_18++) {
                 __snk_comp_112_18.append(__snk_v_i_112_18);
             }
             snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
             idx.sort_by(lambda_closure_113_25{xs}, false);
-            row.append(index_signature(idx));
+            row.append(::sort_listsort::index_signature(idx));
             snakehead::list<snakehead::Int> __snk_comp_115_18;
             for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; __snk_v_i_115_18++) {
                 __snk_comp_115_18.append(__snk_v_i_115_18);
             }
             idx = __snk_comp_115_18;
             idx.sort_by(lambda_closure_116_25{xs}, true);
-            row.append(index_signature(idx));
+            row.append(::sort_listsort::index_signature(idx));
             snakehead::list<double> ys = xs->value.copy();
             ys.sort(false);
-            row.append(signature(ys));
+            row.append(::sort_listsort::signature(ys));
         }
         snakehead::print(kind, row);
     }
@@ -341,8 +342,10 @@ void heapq_cases()
             zs.append(g->next() % 10 == 0 ? snakehead::parse_float("nan") : snakehead::to_float(g->next() % 7));
         }
         snakehead::Int n = 2 + g->next() % size;
-        snakehead::Int small = signature(::heapq::nsmallest<double>(n, snakehead::iter_list(zs)));
-        snakehead::Int large = signature(::heapq::nlargest<double>(n, snakehead::iter_list(zs)));
+        snakehead::Int small = ::sort_listsort::signature(::heapq::nsmallest<double>(n,
+                                                                                     snakehead::iter_list(zs)));
+        snakehead::Int large = ::sort_listsort::signature(::heapq::nlargest<double>(n,
+                                                                                    snakehead::iter_list(zs)));
         total = (total * 31 + small * 7 + large) % 1000000007;
     }
     snakehead::print("heap paths", total);
@@ -351,9 +354,9 @@ void heapq_cases()
 // L147: def main() -> None:
 void main()
 {
-    small_cases();
-    heapq_cases();
-    big_cases();
+    ::sort_listsort::small_cases();
+    ::sort_listsort::heapq_cases();
+    ::sort_listsort::big_cases();
 }
 
 }  // namespace sort_listsort
