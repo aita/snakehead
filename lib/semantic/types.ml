@@ -135,13 +135,22 @@ let wrap_of_name n =
     | _ -> None
   else None
 
-(* A type whose == CPython takes from a dataclass's fields, where the generated code would
-   compare objects: `in`, index(), count() and remove() on it are rejected. *)
-let rec has_dataclass = function
-  | TClass k -> k.dataclass
-  | TTuple ts -> List.exists has_dataclass ts
-  | TOptional t -> has_dataclass t
-  | TUnion ts -> List.exists has_dataclass ts
+(* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
+   generated code would compare objects by identity: `in`, index(), count() and remove() on a
+   list of it call each element's __eq__ in order (snakehead::py_contains). *)
+let rec compared_by_eq = function
+  | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TTuple ts -> List.exists compared_by_eq ts
+  | TOptional t -> compared_by_eq t
+  | TUnion ts -> List.exists compared_by_eq ts
+  | _ -> false
+
+(* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
+   fault): the runtime call comparing it is then ordered as a call and may fault. *)
+let rec own_eq = function
+  | TClass k -> find_method k "__eq__" <> None
+  | TTuple ts | TUnion ts -> List.exists own_eq ts
+  | TOptional t -> own_eq t
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)

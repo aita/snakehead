@@ -862,14 +862,16 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
   let x = expect_read a.loc ~target:elt x in
-  if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
+  if compared_by_eq elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
      | TList _ -> ()
-     | t -> error c.loc "`in` on a %s of dataclasses is not supported yet (on a list it is)" (ty_name t));
+     | t -> error c.loc "`in` on a %s of objects compared by __eq__ is not supported yet (on a list it is)" (ty_name t));
     if not (eq_comparable elt) then error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty);
     mark_compared elt;
-    let has = call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
+    let has =
+      if own_eq elt then call_rt_ (runtime ~faults:true ~level:Heap (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ]
+      else call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
   end;
   if u64_as_int x then begin
@@ -2686,14 +2688,16 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
   | Some _ when t = TList TAny && List.mem attr [ "remove"; "index"; "count" ] ->
     error loc "%s.%s() is not supported: it compares the elements, and Any values must be narrowed before they are compared" (ty_name t) attr
-  | Some (ptys, ret, writes, faults) when (match t with TList e -> has_dataclass e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
+  | Some (ptys, ret, writes, faults) when (match t with TList e -> compared_by_eq e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
     if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
     mark_compared e;
     let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
     (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
-    call_rt (runtime ~faults ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
+    (* a class's own __eq__ may have effects and fault: ordered as a call *)
+    let own = own_eq e in
+    call_rt (runtime ~faults:(faults || own) ~writes ~level:(if writes || own then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
   | Some (ptys, ret, writes, faults) ->
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
