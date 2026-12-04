@@ -684,7 +684,10 @@ and field_access fs loc (b : expr) attr =
       | None -> (
         match Reflect_types.later_attribute c attr with
         | Some why -> error loc "%s" why
-        | None -> error loc "%s has no attribute %s" c.cname attr)))
+        | None -> (
+          match field_of_implicit_init c attr with
+          | Some why -> error loc "%s" why
+          | None -> error loc "%s has no attribute %s" c.cname attr))))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("reading its attribute " ^ attr)
   | TType _ -> (
@@ -706,6 +709,44 @@ and field_access fs loc (b : expr) attr =
     | "value" -> call_builtin EnumValue (enum_value_ty en) loc [ b ]
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
+
+(* Why [c] has no field [attr] yet where its __init__, whose types an inference run fills, does
+   assign self.[attr]: the field's type is not known before a call of the constructor
+   fills the __init__'s parameters, so the field is not declared yet. None where the __init__
+   has its hints or does not assign self.[attr]: the class does not have the field. *)
+and field_of_implicit_init (c : cls) attr =
+  match find_method c "__init__" with
+  | Some m when implicit_meth m -> (
+    match m.mast.fargs.args with
+    | [] -> None
+    | self :: _ ->
+      let rec values (body : A.stmt list) =
+        List.concat_map (fun (s : A.stmt) ->
+            let own = match s.s with
+              | A.Assign (ts, v) ->
+                List.filter_map (fun (t : A.expr) -> match t.desc with
+                    | A.Attribute ({ desc = A.Name n; _ }, f) when n = self.name && f = attr -> Some (Some v)
+                    | _ -> None) ts
+              | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name n; _ }, f); _ }, _, v, _) when n = self.name && f = attr -> [ v ]
+              | _ -> [] in
+            own @ List.concat_map values (W.blocks s)) body in
+      let init = m.mcls.cname ^ ".__init__" in
+      match values m.mast.body with
+      | [] -> None
+      | vs ->
+        (* the parameter the field is assigned from, where it is one without a hint *)
+        let param = List.find_map (function
+            | Some ({ desc = A.Name n; _ } : A.expr) ->
+              List.find_map (fun p -> if p.pname = n && Implicit.is_placeholder p.pty then Some n else None) m.msig.params
+            | _ -> None) vs in
+        Some (match param with
+            | Some p ->
+              Printf.sprintf "the type of %s.%s is not known yet here (%s's parameter %s has no hint and no call before this use fills it): annotate %s in %s"
+                c.cname attr init p p init
+            | None ->
+              Printf.sprintf "the type of %s.%s is not known yet here (%s has parameters without hints and no call before this use fills them): annotate the parameters of %s"
+                c.cname attr init init))
+  | _ -> None
 
 (* x where a value of [target] is only read: compared (`n in xs`, xs.remove(n), a dict key looked
    up) or taken as an index or a count (xs.pop(n)). A fixed-width int reads as an int there, and
