@@ -12,8 +12,9 @@ CPython's line (the innermost one in the program's own files, where Snakehead bu
 CPython runs; on Windows, WINDOWS_STATEMENT_LINES lists the known differences of CodeView). Programs of several modules are in tests/modules: a file, or a package
 directory, which CPython runs as `python -m package` from its parent.
 
+CPython 3.14 is the oracle (oracle.py): the test stops, saying so, under any other version.
 A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap
-functions): under an older CPython (the oracle's 3.12) it is skipped, with a row that says so.
+functions); the oracle has it.
 
 With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
 header and a source per module instead of a C++20 module). The programs against a host given as
@@ -45,6 +46,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "corpus"
@@ -236,6 +239,7 @@ def main() -> int:
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     args = ap.parse_args()
+    require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = (["--no-modules"] if args.no_modules else []) + (["--release"] if args.release else [])
     build_env = None

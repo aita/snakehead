@@ -63,6 +63,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+from oracle import require_oracle  # noqa: E402
+
 DEFAULT_SNAKEHEAD = ROOT / "_build" / "default" / "bin" / "main.exe"
 SHAPES = ("chain", "wide")
 FRAMES = 12
@@ -694,6 +697,7 @@ def main() -> int:
     ap.add_argument("--generate", type=Path, metavar="OUT",
                     help="only write the programs to OUT/<shape>-<n>/{snakehead,rust} and stop")
     args = ap.parse_args()
+    require_oracle("tools/buildbench.py")
     sizes = args.n or [100]
     shapes = args.shape or list(SHAPES)
 

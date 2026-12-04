@@ -7,13 +7,13 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 - `# expect-line: N`: the fault is reported at line N of the program (P6: a reflective
   operation's fault names the Python line of its call, not a line in the runtime);
 - `# expect-cpython: EXCEPTION`: CPython, running the same file, stops with that exception at the
-  same line (P3: snakehead.reflect raises what compiled code faults with). Run with every
-  CPython the oracle uses (--python, more than once);
+  same line (P3: snakehead.reflect raises what compiled code faults with). The CPython is
+  3.14, the oracle (oracle.py; --python names another 3.14 than this one, more than once);
 - `# expect-cpython-line: any`: with expect-cpython, CPython's line is not compared (a
   RecursionError: Snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
   may be passed at another call of the cycle);
-- `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions), so
-  an older CPython skips its expect-cpython check (corpus_test.py skips such a program too).
+- `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions); the
+  oracle, 3.14, has it.
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
 
@@ -27,6 +27,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -63,6 +65,8 @@ def main() -> int:
     ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
     args = ap.parse_args()
     pythons = args.python or [sys.executable]
+    for py in pythons:
+        require_oracle("tests/expect_test.py", py)
     form = ["--no-modules"] if args.no_modules else []
     failed = 0
     skipped = 0

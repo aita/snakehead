@@ -49,6 +49,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from oracle import require_oracle
+
 ROOT = Path(__file__).resolve().parent.parent
 FARM = ROOT / "tests" / "cache" / "farm"
 
@@ -155,6 +157,7 @@ def main() -> int:
     ap.add_argument("--keep", type=Path, help="work in this directory (emptied first) and keep it")
     ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     args = ap.parse_args()
+    require_oracle("tests/cache_test.py")
     form = ["--no-modules"] if args.no_modules else []
     # GCC builds the header form alone (--cc gcc chooses it without --no-modules)
     headers = args.no_modules or args.cc.split("=")[0] == "gcc"

@@ -49,6 +49,7 @@ from pathlib import Path
 from corpus_test import PROGRAMS as CORPUS_PROGRAMS
 from corpus_test import PY_ENV
 from infer_test import code_lines
+from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -848,6 +849,7 @@ def main() -> int:
     ap.add_argument("--print-gaps", action="store_true", help="print every gap met as a KNOWN_GAPS entry")
     ap.add_argument("files", nargs="*", type=Path)
     args = ap.parse_args()
+    require_oracle("tests/infer_roundtrip_test.py")
     files = [f.resolve() for f in args.files] or programs()
     snakehead = str(args.snakehead.resolve())
     with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(args.jobs) as pool:

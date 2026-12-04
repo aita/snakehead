@@ -44,6 +44,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from oracle import require_oracle
+
 ROOT = Path(__file__).resolve().parent.parent
 FFI = ROOT / "tests" / "ffi"
 BUILD = ROOT / "build" / "ffi"
@@ -142,7 +144,10 @@ def msvc_env() -> dict[str, str] | None:
 
 
 def have_cffi() -> bool:
-    return run([sys.executable, "-c", "import cffi"]).returncode == 0
+    if run([sys.executable, "-c", "import cffi"]).returncode != 0:
+        return False
+    require_oracle("tests/ffi_test.py")   # CPython's cffi is the oracle: 3.14's
+    return True
 
 
 def build_cpython_modules() -> str | None:
