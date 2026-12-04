@@ -70,28 +70,32 @@ let init_shape (c : cls) (body : A.stmt list) =
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
   let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) -> Some f | _ -> None in
-  let top_fields = List.filter_map (fun (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ t ], _) | A.AnnAssign (t, _, _, _) -> self_target t
-      | _ -> None) body in
+  (* the targets a statement assigns, in order: those of `a = b = v` and the leaves of
+     `self.x, (self.y, z) = v` too *)
+  let rec leaves (t : A.expr) = match t.desc with
+    | A.Tuple xs | A.List xs -> List.concat_map leaves xs
+    | A.Starred x -> leaves x
+    | _ -> [ t ] in
+  let targets (s : A.stmt) = match s.s with
+    | A.Assign (ts, _) -> List.concat_map leaves ts
+    | A.AnnAssign (t, _, _, _) -> [ t ]
+    | _ -> [] in
+  let top_fields = List.concat_map (fun s -> List.filter_map self_target (targets s)) body in
   (* index of the last top-level statement that assigns a new field *)
   let last = ref (-1) and seen = Hashtbl.create 8 in
   List.iteri (fun i (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ t ], _) | A.AnnAssign (t, _, _, _) -> (
-        match self_target t with
-        | Some f when not (Hashtbl.mem seen f) -> Hashtbl.replace seen f (); last := i
-        | _ -> ())
-      | _ -> ()) body;
+      List.iter (fun t ->
+          match self_target t with
+          | Some f when not (Hashtbl.mem seen f) -> Hashtbl.replace seen f (); last := i
+          | _ -> ()) (targets s)) body;
   let rec nested_assigns (s : A.stmt) =
     List.iter (List.iter (fun (st : A.stmt) ->
-        (match st.s with
-         | A.Assign ([ t ], _) | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> (
-           match self_target t with
-           | Some f when not (List.mem f top_fields) && not (List.mem f inherited) ->
-             error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
-           | _ -> ())
-         | _ -> ());
+        let ts = match st.s with A.AugAssign (t, _, _) -> [ t ] | _ -> targets st in
+        List.iter (fun t ->
+            match self_target t with
+            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) ->
+              error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
+            | _ -> ()) ts;
         nested_assigns st)) (W.blocks s)
   in
   List.iter nested_assigns body;
@@ -109,9 +113,9 @@ let init_shape (c : cls) (body : A.stmt list) =
   List.iteri (fun i (s : A.stmt) ->
       if i <= !last then begin
         match s.s with
-        | A.Assign ([ t ], v) | A.AnnAssign (t, _, Some v, _) -> (
+        | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
           uses_self v;
-          match self_target t with Some f -> Hashtbl.replace assigned f () | None -> uses_self t)
+          List.iter (fun t -> match self_target t with Some f -> Hashtbl.replace assigned f () | None -> uses_self t) (targets s)
         | A.Expr _ when W.is_super_init s ->
           let args, kws = Option.get (W.super_init s) in
           List.iter uses_self (args @ List.map (fun (k : A.keyword) -> k.value) kws);
@@ -299,6 +303,14 @@ let module_shape (body : A.stmt list) =
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | A.Assign (_, v) when is_literal_alias v -> ()
+      | A.Assign ((_ :: _ :: _ | [ { desc = A.Tuple _ | A.List _; _ } ]) as ts, _) ->
+        (* A = B = v, A, B = v: module variables (a constant is one NAME: Final = v) *)
+        let rec first (t : A.expr) = match t.desc with
+          | A.Name n -> Some n
+          | A.Tuple xs | A.List xs -> List.find_map first xs
+          | _ -> None in
+        error s.sloc "module variable %s: only constants (NAME: Final = ...) are supported yet"
+          (Option.value (List.find_map first ts) ~default:"")
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()

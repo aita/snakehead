@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file assign_targets.cppm assign_targets.py
+21 6 class Body:
+file assign_targets.impl.cpp assign_targets.py
+21 7 def __init__(self, x: float, y: float) -> None:
+23 8 self.x, self.y = x, y
+26 9 self.vx = self.vy = 0.0
+28 10 self.hits = 0
+32 12 def push(self, d: tuple[float, float]) -> None:
+34 13 self.vx, self.vy = d
+37 14 self.x, self.y = self.x + self.vx, self.y + self.vy
+59 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
+61 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
+70 21 def noted(calls: list[str], s: str, v: int) -> int:
+72 22 calls.append(s)
+73 23 return v
+77 26 def scoped() -> None:
+79 28 n = 100
+80 29 out = [n * f for n, (s, f) in pairs()]
+87 30 print("outer", out, n)
+88 31 label = "outer"
+90 32 print([s for label, (s, _) in pairs()], label)
+100 35 def main() -> None:
+103 36 b = Body(1.0, 2.0)
+104 37 b.push((0.5, -0.5))
+105 38 print(b.x, b.y, b.vx, b.vy)
+106 40 xs = [3, 1, 2]
+107 41 i, j = 0, 2
+108 42 xs[i], xs[j] = xs[j], xs[i]
+112 43 print(xs)
+113 45 xs[xs[0] - 1], xs[0] = 9, 1
+117 46 print(xs)
+118 47 a, (s, f) = 1, ("s", 2.5)
+123 48 print(a, s, f)
+124 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
+134 50 print(a, b.hits, xs, f)
+135 51 [u, v] = 4, 5
+136 52 print(u, v)
+137 53 d = {"k": 0}
+139 54 d["k"], u = u, d["k"]
+143 55 print(d, u)
+145 56 for n, (s, f) in pairs():
+151 57 print(n, s, f)
+153 58 for [n, (s, f)] in pairs():
+159 59 print(n + 1, s)
+162 60 print([n * f for n, (s, f) in pairs()])
+170 61 print({s: n for n, (s, _) in pairs()})
+177 63 calls: list[str] = []
+178 64 q = r = "same"
+180 65 print(q, r)
+181 66 m = k = noted(calls, "once", len(xs))
+184 67 print(m, k, calls)
+185 68 b.hits = xs[1] = noted(calls, "again", 7)
+188 69 print(b.hits, xs, calls)
+189 70 t1 = t2 = (1, 2)
+193 71 print(t1, t2)
+194 72 scoped()

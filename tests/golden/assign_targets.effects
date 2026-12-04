@@ -1,0 +1,6 @@
+Body.__init__: realtime
+Body.push: realtime
+pairs: not realtime: line 18 allocates a list
+noted: not realtime: line 22 appends to a list, which can allocate
+scoped: not realtime: line 29 allocates a list
+main: may fault; not realtime: line 40 allocates a list

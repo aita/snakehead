@@ -3932,7 +3932,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Return (Some ({ desc = A.Await _ | A.YieldFrom _; _ } as v)) -> return_suspend fs st v
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ target ], value) -> check_assign fs loc target value
-  | A.Assign (_, _) -> error loc "chained assignment (a = b = c) is not supported yet"
+  | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value
   | A.AugAssign (target, op, value) -> check_aug_assign fs loc target op value
   | A.If (test, body, orelse) -> check_if fs loc test body orelse
@@ -4342,12 +4342,13 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) =
 and loop_target fs loc (target : A.expr) (body : A.stmt list) =
   match target.desc with
   | A.Name n -> (n, body)
-  | A.Tuple names when List.for_all (fun (n : A.expr) -> match n.desc with A.Name _ -> true | _ -> false) names ->
+  | A.Tuple _ | A.List _ ->
+    (* (a nested one, `for i, (a, b) in ...`, as its assignment unpacks it) *)
     let item = Hidden.item target.loc in
     let first_line = { loc with end_line = loc.line; end_col = loc.col } in
     Hashtbl.replace fs.local_names item ();
     (item, { A.s = A.Assign ([ target ], A.mk (A.Name item) target.loc); sloc = first_line } :: body)
-  | _ -> error target.loc "only a name or a tuple of names is supported as a loop target yet"
+  | _ -> error target.loc "only a name or a tuple is supported as a loop target yet"
 
 (* A for loop's body, and the loop [make] makes of it: the body runs again after itself, so no
    narrowing it may undo holds in it or after it. *)
@@ -5455,7 +5456,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Attribute (_, f) -> assign_field fs loc target f value
   | A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }) -> assign_slice fs loc v lo hi st value
   | A.Subscript _ -> assign_item fs loc target value
-  | A.Tuple names -> assign_unpack fs loc names value
+  | A.Tuple names | A.List names -> assign_unpack fs loc names value
   | _ -> error loc "unsupported assignment target"
 
 (* A host class's property a script may assign (its stub gives it a setter) *)
@@ -5569,8 +5570,52 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     one (SetIndex (l, i, x))
   | _ -> error loc "unsupported assignment target"
 
-(* a, b = t: a tuple unpacked into names *)
+(* a, b = t: a tuple unpacked into names; into other targets through hidden names *)
 and assign_unpack fs loc (names : A.expr list) (value : A.expr) =
+  let is_name (n : A.expr) = match n.desc with A.Name _ -> true | _ -> false in
+  match List.find_opt (fun (n : A.expr) -> match n.desc with A.Starred _ -> true | _ -> false) names with
+  | Some s -> error s.loc "starred unpacking (first, *rest = xs) is not supported yet: index or slice the value"
+  | None when List.for_all is_name names -> assign_unpack_names fs loc names value
+  | None ->
+    (* self.x, self.y = v; xs[i], xs[j] = xs[j], xs[i]; a, (b, c) = v: as CPython does it, v
+       first (unpacked into hidden names), then each target from left to right, its own
+       operands (an object, an index) evaluated when it is assigned *)
+    (* (named from each target's place: a nested tuple's own targets get other names) *)
+    let tmps = List.mapi (fun k (n : A.expr) -> (Hidden.unpacked n.loc k, n)) names in
+    List.iter (fun (t, _) -> Hashtbl.replace fs.local_names t ()) tmps;
+    let unpack = { A.s = A.Assign ([ A.mk (A.Tuple (List.map (fun (t, (n : A.expr)) -> a_name t n.loc) tmps)) loc ], value); sloc = loc } in
+    let first = check_stmt fs unpack in
+    List.concat_map (fun (t, (n : A.expr)) ->
+        match n.desc with
+        | A.Name nm when fs.comp_state <> None ->
+          (* a comprehension's target: its own scope (declare_var), as the plain names' are,
+             never the enclosing function's local of that name *)
+          let x = unwiden (check_expr fs (a_name t n.loc)) in
+          let v = declare_var fs n.loc nm x.ty in
+          [ mk_stmt (Assign (v, x)) loc ]
+        | _ -> check_stmt fs { A.s = A.Assign ([ n ], a_name t n.loc); sloc = loc }) tmps
+    |> List.append first
+
+(* `a = b = v`: v evaluated once, then assigned to each target from left to right (a constant
+   is assigned as itself) *)
+and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
+  let constant = match value.desc with
+    | A.Constant _ | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant _; _ }) -> true
+    | _ -> false in
+  if constant then List.concat_map (fun t -> check_stmt fs { A.s = A.Assign ([ t ], value); sloc = loc }) targets
+  else begin
+    (match value.desc with
+     | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) ->
+       error value.loc "a = b = [] (one empty container for several targets) is not supported: give each its own, or annotate a first and write b = a"
+     | _ -> ());
+    let tmp = Hidden.chained loc in
+    Hashtbl.replace fs.local_names tmp ();
+    List.concat_map (check_stmt fs)
+      ({ A.s = A.Assign ([ a_name tmp value.loc ], value); sloc = loc }
+       :: List.map (fun (t : A.expr) -> { A.s = A.Assign ([ t ], a_name tmp value.loc); sloc = loc }) targets)
+  end
+
+and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
   no_any x "unpacking it";

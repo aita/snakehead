@@ -1925,6 +1925,17 @@ from the end) is the item, of its own type (`std::get<k>(t)`); an index known on
 program runs needs items of one type (`snakehead::tuple_index`: an IndexError fault past either
 end).
 
+**Unpacking** (`a, b = t`, `[a, b] = t`) takes a tuple (or a NamedTuple) of as many items. Its
+targets may be fields, items and nested tuples as well as names (`self.x, self.y = x, y`,
+`xs[i], xs[j] = xs[j], xs[i]`, `a, (b, c) = v`, `for i, (a, b) in ...`, in comprehensions too):
+the checker unpacks the value into hidden locals (`Context.Hidden.unpacked`) and then assigns
+each target from left to right, its own operands (an object, an index) evaluated when it is
+assigned, which is CPython's order. In `__init__` a field assigned so is declared as by
+`self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
+(`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
+right; an empty container there (`a = b = []`) is rejected, since its type would come from
+neither target. Starred targets (`first, *rest = xs`) are not supported yet.
+
 ## Dicts and sets
 
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of

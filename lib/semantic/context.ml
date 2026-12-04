@@ -77,6 +77,14 @@ module Hidden = struct
   (* start of reversed(range(start, ...)) in a for loop, read twice *)
   let start (loc : A.loc) = h (Printf.sprintf "start%d_%d" loc.line loc.col)
 
+  (* value [k] of `t1, t2 = v` whose targets are not all names (a field, an item, a nested
+     tuple): v is unpacked into these first, then each is assigned to its target; named from
+     the target's place *)
+  let unpacked (loc : A.loc) k = h (Printf.sprintf "unpacked%d_%d_%d" loc.line loc.col k)
+
+  (* the value of `a = b = v`, evaluated once and assigned to each target *)
+  let chained (loc : A.loc) = h (Printf.sprintf "chained%d_%d" loc.line loc.col)
+
   (* the element of any(it) and all(it) over an iterable *)
   let elt = h "elt"
 
