@@ -1,10 +1,10 @@
 [../../stdlib/bisect.py]
 bisect_right: may fault; realtime
 bisect_left: may fault; realtime
-insort_right: may fault; not realtime: line 43 grows a list, which can allocate
-insort_left: may fault; not realtime: line 48 grows a list, which can allocate
+insort_right: may fault; not realtime: line 49 grows a list, which can allocate
+insort_left: may fault; not realtime: line 54 grows a list, which can allocate
 bisect: may fault; realtime
-insort: may fault; not realtime: line 58 calls insort_right, which grows a list, which can allocate (line 43)
+insort: may fault; not realtime: line 64 calls insort_right, which grows a list, which can allocate (line 49)
 [std_bisect.py]
 grade: may fault; not realtime: line 9 allocates a list
 main: may fault; not realtime: line 14 allocates a list

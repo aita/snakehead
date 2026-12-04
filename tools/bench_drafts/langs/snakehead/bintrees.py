@@ -1,6 +1,9 @@
 """binary-trees (the Computer Language Benchmarks Game): allocate and walk many small trees.
 
     python bintrees.py [max_depth]
+
+After the Computer Language Benchmarks Game's program, under its Revised BSD license: Copyright (c)
+2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 """
 import sys
 import time

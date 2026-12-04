@@ -1,3 +1,5 @@
+// n-body after the Computer Language Benchmarks Game's program, under its Revised BSD license:
+// Copyright (c) 2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 use std::time::Instant;
 const PI: f64 = 3.141592653589793; const SOLAR_MASS: f64 = 4.0 * PI * PI; const DPY: f64 = 365.24;
 struct Body { x: f64, y: f64, z: f64, vx: f64, vy: f64, vz: f64, mass: f64 }

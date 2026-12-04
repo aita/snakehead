@@ -1,3 +1,5 @@
+// binary-trees after the Computer Language Benchmarks Game's program, under its Revised BSD
+// license: Copyright (c) 2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 use std::time::Instant;
 struct Node { left: Option<Box<Node>>, right: Option<Box<Node>> }
 fn make(d: u32) -> Box<Node> { if d == 0 { Box::new(Node { left: None, right: None }) } else { Box::new(Node { left: Some(make(d - 1)), right: Some(make(d - 1)) }) } }

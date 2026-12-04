@@ -194,7 +194,13 @@ def generate() -> tuple[str, str]:
 // full case mappings (a delta, or `length << 24 | offset` into `special` when the flag ext_*
 // says so) and its properties: {len(rows)} records of 20 bytes, {len(special)} code points of special
 // casings, and a three-level index up to U+{last:04X} (shifts {mid} and {low}; {len(level1)}, {len(level2)}
-// and {len(level3)} entries, {index_size} bytes). {size} bytes in all.
+// and {len(level3)} entries, {index_size} bytes). {size} bytes in all. The packing of the case mappings
+// follows CPython's Objects/unicodectype.c (see str.cpp's notice).
+//
+// The tables are derived from the Unicode Character Database through CPython's str methods,
+// and so are used under the Unicode License v3 (snakehead/runtime/LICENSE-UNICODE):
+/*
+{unicode_notice()}*/
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cstdint>
 #endif
@@ -238,6 +244,11 @@ const Record& record(char32_t c)
 
 }}  // namespace snakehead::unicode
 """, flag_lines
+
+
+def unicode_notice() -> str:
+    """The Unicode License v3 text (runtime/LICENSE-UNICODE), which the tables carry."""
+    return (ROOT / "runtime" / "LICENSE-UNICODE").read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
 def header(flag_lines: str) -> str:

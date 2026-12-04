@@ -12,6 +12,17 @@ elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.f
 (their types depend on the number of iterables), groupby with a key of another type (generic
 overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
 with a function of two types, count() of floats.
+
+Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
+groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
+pairwise(), product(), permutations(), combinations() and combinations_with_replacement(), among
+others, the equivalents in Doc/library/itertools.rst. Copyright (c) 2001 Python Software
+Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
+CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). The documentation's code
+is also under the Zero-Clause BSD license. Changes: written in Python (the C functions) in the
+Snakehead subset, with type annotations; groupby's state in a class whose lists stand for
+CPython's NULL pointers; tuples built with a helper, and slice assignment and for-else as plain
+loops.
 """
 
 from collections.abc import Callable, Iterable, Iterator

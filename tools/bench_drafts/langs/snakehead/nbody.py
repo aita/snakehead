@@ -1,6 +1,9 @@
 """n-body (the Computer Language Benchmarks Game): five planets, float arithmetic on fields.
 
     python nbody.py [steps]
+
+After the Computer Language Benchmarks Game's program, under its Revised BSD license: Copyright (c)
+2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 """
 import math
 import sys

@@ -226,6 +226,19 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
   the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a
   documented difference (decision 5).
+- **Licence notices**. The default is Snakehead's own code that
+  follows CPython's documented behaviour; CPython's code may be taken where it fits the subset.
+  A module that takes or closely adapts it says so at the end of its docstring: the CPython file
+  and version, the copyright lines of that file, "Copyright (c) 2001 Python Software Foundation;
+  All Rights Reserved", the licence by its repository path (`snakehead/stdlib/LICENSE-CPYTHON`,
+  CPython's whole LICENSE) and a short list of the changes. The docstring travels into the
+  generated C++, so the notice does too (hence a path, not "beside this file"). The runtime
+  does the same in comments (`runtime/LICENSE-CPYTHON`, and `runtime/LICENSE-UNICODE` for the
+  Unicode tables, which `tools/unicode_tables.py` writes with the notice); code CPython itself
+  carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
+  that notice verbatim. The canonical texts are in the repository's `licenses/`;
+  `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools and
+  textwrap.
 - **The modules** (`tests/cases/std_*.py` against CPython):
   - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
     `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of

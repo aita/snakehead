@@ -3,6 +3,14 @@
 The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
 admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
 and nlargest() (a key of another type than the elements needs generic overloads).
+
+Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim
+Peters and Raymond Hettinger): the push, pop, replace and heapify functions, their max-heap
+forms, the sifts, merge() and some docstrings. Copyright (c) 2001 Python Software Foundation;
+All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
+(stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; merge()
+adapted: its heap entries are indices into three lists, with sifts of their own; nsmallest() and
+nlargest() as slices of sorted(); no key=.
 """
 
 from collections.abc import Iterable, Iterator

@@ -71,41 +71,41 @@ file string.cppm ../../stdlib/string.py
 26 20 joiner = " " if sep is None or sep == "" else sep
 29 21 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
-32 14 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], initial: T | None = None, /) -> T:
-36 17 it = iter(iterable)
-38 18 if initial is None:
-39 19 first = _take(it)
-40 20 if len(first) == 0:
-41 21 raise TypeError("reduce() of empty iterable with no initial value")
-43 22 value = first[0]
-45 24 value = initial
-50 25 for element in it:
-52 26 value = function(value, element)
-54 25 for element in it:
-56 27 return value
-64 30 def _take[T](it: Iterable[T]) -> list[T]:
-69 31 for x in it:
-71 32 return [x]
-73 31 for x in it:
-75 33 return []
+39 21 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], initial: T | None = None, /) -> T:
+43 24 it = iter(iterable)
+45 25 if initial is None:
+46 26 first = _take(it)
+47 27 if len(first) == 0:
+48 28 raise TypeError("reduce() of empty iterable with no initial value")
+50 29 value = first[0]
+52 31 value = initial
+57 32 for element in it:
+59 33 value = function(value, element)
+61 32 for element in it:
+63 34 return value
+71 37 def _take[T](it: Iterable[T]) -> list[T]:
+76 38 for x in it:
+78 39 return [x]
+80 38 for x in it:
+82 40 return []
 file itertools.cppm ../../stdlib/itertools.py
-40 71 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
-72 84 total = total + element if func is None else func(total, element)
-74 85 yield total
-100 74 it = iter(iterable)
-101 75 if initial is not None:
-102 76 total = initial
-104 78 first = _take(it)
-105 79 if len(first) == 0:
-106 80 return
-109 81 total = first[0]
-112 82 yield total
-121 83 for element in it:
-165 276 def _take[T](it: Iterator[T]) -> list[T]:
-170 277 for x in it:
-172 278 return [x]
-174 277 for x in it:
-176 279 return []
+51 82 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+83 95 total = total + element if func is None else func(total, element)
+85 96 yield total
+111 85 it = iter(iterable)
+112 86 if initial is not None:
+113 87 total = initial
+115 89 first = _take(it)
+116 90 if len(first) == 0:
+117 91 return
+120 92 total = first[0]
+123 93 yield total
+132 94 for element in it:
+176 287 def _take[T](it: Iterator[T]) -> list[T]:
+181 288 for x in it:
+183 289 return [x]
+185 288 for x in it:
+187 290 return []
 file std_functools_operator.cppm std_functools_operator.py
 25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 32 10 def main() -> None:

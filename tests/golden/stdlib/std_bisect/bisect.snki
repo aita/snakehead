@@ -7,4 +7,4 @@ def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may faul
 def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may fault; not realtime; escapes x, lo
 def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may fault; realtime; escapes lo
 def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may fault; not realtime; escapes x, lo
-cpp-interface 68bff0bb9a1a5f637deefb9582deb002
+cpp-interface f9c7634876d69d00e1a6dd44bf184022

@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file textwrap.cppm ../../stdlib/textwrap.py
-20 12 def dedent(text: str) -> str:
-22 15 lines = text.split("\n")
-23 18 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-30 19 l1 = min(non_blank_lines) if non_blank_lines else ""
-31 20 l2 = max(non_blank_lines) if non_blank_lines else ""
-32 21 margin = 0
-33 24 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-34 25 margin += 1
-37 26 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-48 29 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-51 32 prefixed_lines: list[str] = []
-52 33 for line in text.splitlines(True):
-53 34 if (not line.isspace()) if predicate is None else predicate(line):
-54 35 prefixed_lines.append(prefix)
-56 36 prefixed_lines.append(line)
-58 37 return "".join(prefixed_lines)
+30 22 def dedent(text: str) -> str:
+32 25 lines = text.split("\n")
+33 28 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
+40 29 l1 = min(non_blank_lines) if non_blank_lines else ""
+41 30 l2 = max(non_blank_lines) if non_blank_lines else ""
+42 31 margin = 0
+43 34 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+44 35 margin += 1
+47 36 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+58 39 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+61 42 prefixed_lines: list[str] = []
+62 43 for line in text.splitlines(True):
+63 44 if (not line.isspace()) if predicate is None else predicate(line):
+64 45 prefixed_lines.append(prefix)
+66 46 prefixed_lines.append(line)
+68 47 return "".join(prefixed_lines)
 file std_textwrap.cppm std_textwrap.py
 16 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
 23 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))

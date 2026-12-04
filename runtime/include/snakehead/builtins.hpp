@@ -1,6 +1,15 @@
 // Built-in functions of Python's beyond the containers' methods: round, divmod, pow with a
 // modulus, hash (CPython 3.14's values on 64-bit platforms), frozenset, and the iterators of
 // iter(), reversed(), map() and filter().
+//
+// The hashes of tuples and frozensets (detail::tuple_lane, tuple_finish, shuffle_bits and
+// hash_of of a frozenset) are adapted from CPython 3.14's Objects/tupleobject.c (tuple_hash),
+// Include/internal/pycore_tuple.h (its constants) and Objects/setobject.c (_shuffle_bits,
+// frozenset_hash_impl): Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
+// Used under the PSF License Agreement, with the rest of CPython's LICENSE
+// (snakehead/runtime/LICENSE-CPYTHON). Changes: C++ templates over
+// the elements' static types, the 64-bit constants only, and a frozenset's live entries
+// visited directly (no correction for empty and dummy slots).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment

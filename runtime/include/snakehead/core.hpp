@@ -4,6 +4,14 @@
 // The heap and the collector are snakehead::gc's (snakehead/gc/gc.hpp): this runtime adds what
 // Snakehead needs on top of them (make<T>, Handle<T>, the descriptor's names and ancestors,
 // faults for what the collector reports as a status).
+//
+// mod(double, double) and floordiv(double, double) are adapted from CPython 3.14's
+// Objects/floatobject.c (float_rem and _float_div_mod), and the slice positions (slice_range,
+// core.cpp) from Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim
+// Hugunin and Chris Chase): Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
+// Used under the PSF License Agreement, with the rest of CPython's LICENSE
+// (snakehead/runtime/LICENSE-CPYTHON). Changes: two C++ functions instead of one with two
+// results, and a zero divisor a fault; a slice's bounds given or not, its step already checked.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment

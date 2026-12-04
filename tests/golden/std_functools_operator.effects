@@ -28,11 +28,11 @@ getitem: may fault; realtime
 [../../stdlib/string.py]
 capwords: may fault; not realtime: line 19 allocates a list
 [../../stdlib/functools.py]
-reduce: may fault; not realtime: line 19 calls _take, which allocates a list (line 32)
-_take: may fault; not realtime: line 32 allocates a list
+reduce: may fault; not realtime: line 26 calls _take, which allocates a list (line 39)
+_take: may fault; not realtime: line 39 allocates a list
 [../../stdlib/itertools.py]
-accumulate: may fault; not realtime: line 71 is a generator, whose call allocates its frame
-_take: may fault; not realtime: line 278 allocates a list
+accumulate: may fault; not realtime: line 82 is a generator, whose call allocates its frame
+_take: may fault; not realtime: line 289 allocates a list
 [std_functools_operator.py]
 main: may fault; not realtime: line 11 allocates a list
 lambda (line 12): realtime

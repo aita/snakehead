@@ -1,4 +1,13 @@
 // Snakehead runtime, core: the context, what the collector reports as faults, faults.
+//
+// slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
+// PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase), and neumaier's last step (the
+// compensation added only when it is non-zero and finite) from Python/bltinmodule.c
+// (cs_to_double): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under
+// the PSF License Agreement, with the rest of CPython's LICENSE
+// (snakehead/runtime/LICENSE-CPYTHON). Changes: C++ over 64-bit ints, the bounds given or not
+// (Bound) and the step already checked, one function giving the first, the step and the count;
+// the compensated sum as one loop over a list of doubles.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"

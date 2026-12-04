@@ -4,45 +4,55 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// textwrap (tier 2): dedent and indent, CPython 3.14's code.
+// textwrap (tier 2): dedent and indent, adapted from CPython 3.14's.
 //
 // Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
 // re, tier 3).
+//
+// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent), which says:
+// Copyright (C) 1999-2001 Gregory P. Ward.
+// Copyright (C) 2002 Python Software Foundation.
+// Written by Greg Ward <gward@python.net>
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+// this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
+// loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
+// checker refuses one).
 export module textwrap;
 
 import snakehead;
 
 export namespace textwrap {
 
-// L12: def dedent(text: str) -> str:
+// L22: def dedent(text: str) -> str:
 // text without the whitespace every line begins with (tabs and spaces are not equal);
 // lines of whitespace alone become empty.
 snakehead::str dedent(snakehead::str text)
 {
     snakehead::list<snakehead::str> lines = text.split("\n");
-    snakehead::list<snakehead::str> __snk_comp_18_22;
-    for (snakehead::str __snk_v_ln_18_22 : lines) {
-        if (snakehead::len(__snk_v_ln_18_22) != 0 && !__snk_v_ln_18_22.isspace_()) {
-            __snk_comp_18_22.append(__snk_v_ln_18_22);
+    snakehead::list<snakehead::str> __snk_comp_28_22;
+    for (snakehead::str __snk_v_ln_28_22 : lines) {
+        if (snakehead::len(__snk_v_ln_28_22) != 0 && !__snk_v_ln_28_22.isspace_()) {
+            __snk_comp_28_22.append(__snk_v_ln_28_22);
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = __snk_comp_18_22;
+    snakehead::list<snakehead::str> non_blank_lines = __snk_comp_28_22;
     snakehead::str l1 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_min(non_blank_lines) : "";
     snakehead::str l2 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_max(non_blank_lines) : "";
     snakehead::Int margin = 0;
     while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
         margin += 1;
     }
-    // L26: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> __snk_comp_26_21;
-    for (snakehead::str __snk_v_ln_26_21 : lines) {
-        __snk_comp_26_21.append(!__snk_v_ln_26_21.isspace_() ? __snk_v_ln_26_21.slice(margin,
-                                                                                      snakehead::len(__snk_v_ln_26_21)) : "");
+    // L36: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+    snakehead::list<snakehead::str> __snk_comp_36_21;
+    for (snakehead::str __snk_v_ln_36_21 : lines) {
+        __snk_comp_36_21.append(!__snk_v_ln_36_21.isspace_() ? __snk_v_ln_36_21.slice(margin,
+                                                                                      snakehead::len(__snk_v_ln_36_21)) : "");
     }
-    return snakehead::str("\n").join(__snk_comp_26_21);
+    return snakehead::str("\n").join(__snk_comp_36_21);
 }
 
-// L29: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // prefix added to the lines of text for which predicate is true (by default, the lines
 // that are not whitespace alone).
 snakehead::str indent(snakehead::str text, snakehead::str prefix,

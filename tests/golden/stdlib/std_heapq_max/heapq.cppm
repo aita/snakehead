@@ -9,6 +9,14 @@
 // The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
 // admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
 // and nlargest() (a key of another type than the elements needs generic overloads).
+//
+// Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim
+// Peters and Raymond Hettinger): the push, pop, replace and heapify functions, their max-heap
+// forms, the sifts, merge() and some docstrings. Copyright (c) 2001 Python Software Foundation;
+// All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
+// (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; merge()
+// adapted: its heap entries are indices into three lists, with sifts of their own; nsmallest() and
+// nlargest() as slices of sorted(); no key=.
 module;
 
 #include <cstdint>
@@ -27,7 +35,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 
 export namespace heapq {
 
-// L119: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
+// L127: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto max heap, maintaining the heap invariant.
 template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
@@ -35,7 +43,7 @@ template <class T> void heappush_max(snakehead::list<T> heap, T item)
     _siftdown_max<T>(heap, 0, snakehead::len(heap) - 1);
 }
 
-// L125: def heappop_max[T: Ordered](heap: list[T], /) -> T:
+// L133: def heappop_max[T: Ordered](heap: list[T], /) -> T:
 // Pop the largest item off the max heap, maintaining the heap invariant.
 template <class T> T heappop_max(snakehead::list<T> heap)
 {
@@ -49,7 +57,7 @@ template <class T> T heappop_max(snakehead::list<T> heap)
     return lastelt;
 }
 
-// L136: def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// L144: def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
 // Pop and return the current largest value, and add the new item.
 template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
 {
@@ -59,7 +67,7 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
     return returnitem;
 }
 
-// L144: def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// L152: def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
 // Fast version of a heappush_max followed by a heappop_max.
 template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
 {
@@ -72,7 +80,7 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
     return item;
 }
 
-// L154: def heapify_max[T: Ordered](heap: list[T], /) -> None:
+// L162: def heapify_max[T: Ordered](heap: list[T], /) -> None:
 // Transform list into a max heap, in-place, in O(len(heap)) time.
 template <class T> void heapify_max(snakehead::list<T> heap)
 {
@@ -87,7 +95,7 @@ template <class T> void heapify_max(snakehead::list<T> heap)
 
 namespace heapq {
 
-// L193: def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+// L201: def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
 template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int startpos,
                                       snakehead::Int pos)
 {
@@ -105,7 +113,7 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
     heap.store(pos) = snakehead::shaded(newitem);
 }
 
-// L206: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+// L214: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
 template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 {
     snakehead::Int endpos = snakehead::len(heap);

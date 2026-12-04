@@ -1,4 +1,11 @@
 // Snakehead runtime, built-in functions: round with ndigits, pow with a modulus, hash.
+//
+// hash_double and siphash13 are adapted from CPython 3.14's Python/pyhash.c (_Py_HashDouble,
+// siphash13): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the
+// PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
+// Changes: C++, the constants spelled out, a nan left to the caller, the rounds as lambdas and
+// the tail read bytewise (little-endian on every host). siphash13 also keeps the MIT notice of
+// the SipHash code CPython's is based on (beside it, below).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <charconv>
 #include <cmath>
@@ -191,7 +198,34 @@ constexpr std::uint64_t hash_modulus = (std::uint64_t(1) << 61) - 1;
 
 std::int64_t finish(std::int64_t h) { return h == -1 ? -2 : h; }
 
-// SipHash-1-3 (Python/pyhash.c), little-endian
+// SipHash-1-3 (Python/pyhash.c), little-endian. CPython's siphash13 is based on csiphash,
+// whose notice, as CPython keeps it, is:
+/*
+ <MIT License>
+ Copyright (c) 2013  Marek Majkowski <marek@popcount.org>
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+ </MIT License>
+
+ Original location:
+    https://github.com/majek/csiphash/
+*/
 inline std::uint64_t rotl(std::uint64_t x, int b) { return (x << b) | (x >> (64 - b)); }
 
 std::uint64_t siphash13(std::uint64_t k0, std::uint64_t k1, const unsigned char* in, std::size_t size)

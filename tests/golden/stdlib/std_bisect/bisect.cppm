@@ -9,6 +9,12 @@
 // The values are compared with < only, as CPython's bisect compares them: the types snakehead.Ordered
 // admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= (the value searched for is
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
+//
+// Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and
+// Modules/_bisectmodule.c (hi == -1 standing for "not given", converted to C by Dmitry Vasiliev).
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+// this repository). Changes: type annotations; no key=; lists only; hi of None or -1.
 module;
 
 #include <variant>
@@ -19,7 +25,7 @@ import snakehead;
 
 export namespace bisect {
 
-// L13: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L19: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // The index where to insert x in the sorted list a, after the items equal to x.
 template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                                std::variant<snakehead::Int,
@@ -42,7 +48,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     return lo;
 }
 
-// L27: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L33: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // The index where to insert x in the sorted list a, before the items equal to x.
 template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                               std::variant<snakehead::Int,
@@ -65,7 +71,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     return lo;
 }
 
-// L41: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L47: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // Insert x in the sorted list a, after the items equal to x.
 template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                      std::variant<snakehead::Int,
@@ -75,7 +81,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
     a.insert(bisect_right<T>(a, x, lo, hi), x);
 }
 
-// L46: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L52: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // Insert x in the sorted list a, before the items equal to x.
 template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                     std::variant<snakehead::Int,
@@ -85,7 +91,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
     a.insert(bisect_left<T>(a, x, lo, hi), x);
 }
 
-// L51: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L57: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // bisect_right.
 template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                          std::variant<snakehead::Int,
@@ -95,7 +101,7 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
     return bisect_right<T>(a, x, lo, hi);
 }
 
-// L56: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L62: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // insort_right.
 template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::variant<snakehead::Int,

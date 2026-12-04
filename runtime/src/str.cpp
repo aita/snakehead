@@ -1,4 +1,50 @@
 // Snakehead runtime, str: construction, the methods, repr(), float().
+//
+// Adapted from CPython 3.14:
+// - grouped() (format()'s thousands separators) from Objects/unicodeobject.c's
+//   _PyUnicode_InsertThousandsGrouping: one fixed group size and a one-byte separator, built
+//   into a std::string from the right and reversed, with no separate counting pass;
+// - adjust() from its ADJUST_INDICES macro: a function over 64-bit ints and optional bounds;
+// - final_sigma() and append_lower() from its handle_capital_sigma and lower_ucs4: over UTF-8
+//   bytes instead of code point indexes, with our own tables (unicode_data.cpp);
+// - the full case mappings' packing (`length << 24 | offset` into `special`, the ext_* flags)
+//   from Objects/unicodectype.c (EXTENDED_CASE_MASK and the >> 24 length): our own records;
+// - g_form()'s choice of exponent notation (decpt <= -4 or decpt > precision, one less with
+//   no type) from Python/pystrtod.c's format_float_short: digits from std::to_chars.
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Copyright (c) Corporation
+// for National Research Initiatives (unicodeobject.c and unicodectype.c say so). Used under the
+// PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
+// unicodeobject.c also carries this notice for the original string type, kept here as it
+// keeps it:
+/*
+--------------------------------------------------------------------
+The original string type implementation is:
+
+  Copyright (c) 1999 by Secret Labs AB
+  Copyright (c) 1999 by Fredrik Lundh
+
+By obtaining, using, and/or copying this software and/or its
+associated documentation, you agree that you have read, understood,
+and will comply with the following terms and conditions:
+
+Permission to use, copy, modify, and distribute this software and its
+associated documentation for any purpose and without fee is hereby
+granted, provided that the above copyright notice appears in all
+copies, and that both that copyright notice and this permission notice
+appear in supporting documentation, and that the name of Secret Labs
+AB or the author not be used in advertising or publicity pertaining to
+distribution of the software without specific, written prior
+permission.
+
+SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
+THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+--------------------------------------------------------------------
+*/
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <charconv>

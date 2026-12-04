@@ -7,6 +7,9 @@ compiled program must draw the same rays). It prints checksums of the image
 instead of writing it.
 
     python aobench.py [size] [subsamples]
+
+Ported from Syoyo Fujita's aobench (https://github.com/syoyo/aobench): Copyright 2024 Syoyo
+Fujita, under the BSD 3-Clause License (corpus/LICENSE-AOBENCH in this repository).
 """
 import math
 import random

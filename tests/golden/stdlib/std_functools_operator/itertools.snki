@@ -3,4 +3,4 @@ module itertools (../../stdlib/itertools.py)
 imports 
 def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may fault; not realtime; escapes iterable, func, initial
 def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
-cpp-interface 9068963b7f95516c2330c2abd793e8ec
+cpp-interface b803cdc36955c1932fb1a12fdeae0e98

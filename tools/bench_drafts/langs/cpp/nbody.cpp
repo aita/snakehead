@@ -1,3 +1,5 @@
+// n-body after the Computer Language Benchmarks Game's program, under its Revised BSD license:
+// Copyright (c) 2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 #include "../c/mt.h"
 #include <cmath>
 #include <vector>

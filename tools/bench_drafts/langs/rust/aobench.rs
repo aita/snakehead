@@ -1,3 +1,5 @@
+// A port of Syoyo Fujita's aobench (https://github.com/syoyo/aobench), Copyright 2024 Syoyo Fujita,
+// under the BSD 3-Clause License (snakehead/tools/bench_drafts/langs/LICENSE-AOBENCH).
 #[path = "mt.rs"] mod mt;
 use std::ops::{Add, Sub};
 use std::time::Instant;

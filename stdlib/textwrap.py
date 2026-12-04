@@ -1,7 +1,17 @@
-"""textwrap (tier 2): dedent and indent, CPython 3.14's code.
+"""textwrap (tier 2): dedent and indent, adapted from CPython 3.14's.
 
 Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
 re, tier 3).
+
+Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent), which says:
+Copyright (C) 1999-2001 Gregory P. Ward.
+Copyright (C) 2002 Python Software Foundation.
+Written by Greg Ward <gward@python.net>
+Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
+loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
+checker refuses one).
 """
 
 from collections.abc import Callable
