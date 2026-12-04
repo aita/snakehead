@@ -100,4 +100,8 @@ static void py_repr(char *out, double v) {
     if (!strpbrk(out, ".eni")) strcat(out, ".0");
 }
 #include <time.h>
+#ifdef _WIN32   /* the UCRT has no clock_gettime */
+static double now(void) { struct timespec t; timespec_get(&t, TIME_UTC); return t.tv_sec + t.tv_nsec * 1e-9; }
+#else
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
+#endif

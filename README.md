@@ -18,3 +18,6 @@ compatibility promise. The specification is `SPEC.md`; how the compiler implemen
   and classes declared in stubs (`snakehead stubgen`), and part of the standard library
   (`stdlib/`, `COMPILER.md` "Standard modules").
 - Tests that compare every compiled program with CPython (`COMPILER.md` "Tests").
+- Benchmarks against hand-written C++ and CPython, one with the collector running
+  (`bench/`, `python bench/bench.py`). On three programs, on one Windows machine, the
+  compiled code ran within 0.99 to 1.27 times the hand-written C++'s time.

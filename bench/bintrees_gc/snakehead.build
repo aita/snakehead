@@ -1,0 +1,2 @@
+"""binary-trees with the collector running: the script and its hand-written driver."""
+build(main="bintrees_run.cpp")

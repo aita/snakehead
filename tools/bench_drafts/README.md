@@ -1,5 +1,8 @@
 # Benchmark drafts (not tools yet)
 
+`bench/bench.py` (see `bench/README.md`) now builds and runs `langs/`'s C++ programs against
+Snakehead and CPython, with the outputs checked; the drafts below stay as they were run.
+
 The scripts behind two measurements, kept as they were run so that the numbers
 can be reproduced. The language comparison is.
 
