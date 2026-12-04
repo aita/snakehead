@@ -85,8 +85,8 @@ type unit_ = {
 (* Modules Snakehead knows itself, and the first parts of their names. *)
 let builtin_modules = [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
 
-type state = { root_dir : string; dirs : string list; stubs : Project.stubspec list;
-               units : (string, unit_) Hashtbl.t;
+type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
+               stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *) }
 
@@ -296,10 +296,23 @@ let top_use (u : unit_) n =
   | _ -> ()
 
 (* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
-   being loaded is a cycle, rejected at [loc] in [u]'s file. *)
+   being loaded is a cycle, rejected at [loc] in [u]'s file. A package's __init__.py naming
+   itself (`from . import sub`, a submodule) is no cycle: [u] is what it finds. *)
+(* Whether module [m] is still being loaded by a module that [u]'s loading started (a package
+   whose __init__.py imports the submodule [u]): not [u] itself. *)
+let still_loading st (u : unit_) m = m <> u.pyname && List.mem m st.stack
+
+(* Whether `from absolute import names` in [u] takes only submodules of a package still being
+   loaded (`from . import b` in pkg/a.py while pkg/__init__.py imports a): CPython imports each
+   submodule, so the loader loads pkg.b itself and needs nothing of the package. *)
+let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
+  still_loading st u absolute
+  && List.for_all (fun (a : A.alias) -> a.aname <> "*" && find_file st (absolute ^ "." ^ a.aname) <> None) names
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   if not (List.mem n u.deps) && n <> u.pyname then u.deps <- u.deps @ [ n ];
   match Hashtbl.find_opt st.units n with
+  | Some v when n = u.pyname && u.package = Some u.pyname -> v
   | Some _ when List.mem n st.stack ->
     (* the stack holds the modules being loaded, innermost first: n ... u *)
     let rec upto acc = function [] -> acc | x :: rest -> if x = n then x :: acc else upto (x :: acc) rest in
@@ -432,7 +445,7 @@ and load st (u : unit_) =
         end
         else begin
           if missing then error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
-          let src = if find_file st absolute <> None then Some (require st u absolute s.sloc) else None in
+          let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
           let own = if src <> None then [ marker s absolute ] else [] in
           (* the submodules it imports (from pkg import sub), each after the package *)
           let subs () = List.filter_map (fun (a : A.alias) ->
@@ -470,6 +483,26 @@ and load st (u : unit_) =
         end
       | _ -> [ s ]) ast.body in
   u.ast <- { body };
+  (* __name__ assigned at the top: rejected, a compile-time difference (the loader takes each
+     module's __name__ as a constant, for m.__name__ and the main guard) *)
+  let rec no_dunder_name (s : A.stmt) =
+    let targets = match s.s with
+      | A.Assign (ts, _) -> List.concat_map W.target_names ts
+      | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) -> W.target_names t
+      | A.For (t, _, _, _) -> W.target_names t
+      | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
+      | _ -> [] in
+    if List.mem "__name__" targets then
+      error s.sloc "assigning __name__ at a module's top is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
+    match s.s with
+    | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter no_dunder_name b; List.iter no_dunder_name e
+    | A.With (_, b) -> List.iter no_dunder_name b
+    | A.Try (b, hs, e, f) ->
+      List.iter no_dunder_name b; List.iter (fun (h : A.handler) -> List.iter no_dunder_name h.hbody) hs;
+      List.iter no_dunder_name e; List.iter no_dunder_name f
+    | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter no_dunder_name c.mbody) cases
+    | _ -> () in
+  List.iter no_dunder_name body;
   (* a name the top both imports and assigns: rejected, as in a function (the imported
      module's variable and this module's would be one) *)
   List.iter (fun (s : A.stmt) ->
@@ -488,10 +521,13 @@ and load st (u : unit_) =
             @ Hashtbl.fold (fun k m acc -> (k, { bind = BMod m; since = None; top = true }) :: acc) u.aliases [] in
   (* m.x in expressions: the name "m.x" *)
   (* a top-level def's decorators and defaults run where the def is, its body where it is called:
-     two scopes (W.def_time) *)
+     two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
+     written (its __name__ too) *)
   u.ast <- { body = List.map (fun (s : A.stmt) ->
-      let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
-      in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
+      if W.is_main_guard s <> None then s
+      else
+        let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
+        in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
   (* the definitions as rewritten: what the program reaches is found from them *)
   List.iter (fun (s : A.stmt) -> match W.def_name s with
       | Some n when Hashtbl.mem u.defs n -> Hashtbl.replace u.defs n s
@@ -582,7 +618,7 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
       error s.sloc "from %s import ... inside a function is not supported: import it at the top of the module" absolute;
     if find_file st absolute = None && not (is_namespace st absolute) then
       error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
-    let src = if find_file st absolute <> None then Some (require st u absolute s.sloc) else None in
+    let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
     List.map (fun (a : A.alias) ->
         let local = Option.value a.asname ~default:a.aname in
         match import_target st u absolute src a with
@@ -602,6 +638,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         let here = prefix ^ "." ^ x in
         let found =
           match find_file st m with
+          | Some _ when still_loading st u m && module_of env here <> None -> None
           | Some _ -> resolve (require st u m loc) x
           | None -> None in
         match found with
@@ -624,9 +661,40 @@ and check_since env n (loc : A.loc) =
     error loc "%s is imported later in this function (line %d): CPython would raise UnboundLocalError here" n at.line
   | _ -> ()
 
+(* The module a dotted chain a.b.c names, all its parts modules (after `import a.b.c`, `from a
+   import b`...), as its Python name: for m.__name__. *)
+and module_path st (u : unit_) (env : env) (parts : string list) loc =
+  match parts with
+  | first :: rest when module_of env first <> None ->
+    check_since env first loc;
+    let rec walk m prefix = function
+      | [] -> Some m
+      | x :: tail ->
+        let here = prefix ^ "." ^ x in
+        let found = match find_file st m with
+          | Some _ when still_loading st u m && module_of env here <> None -> None
+          | Some _ -> resolve (require st u m loc) x
+          | None -> None in
+        match (found, module_of env here) with
+        | Some (Mod m'), _ -> walk m' here tail
+        | Some (Def _), _ -> None
+        | None, Some m' -> walk m' here tail
+        | None, None -> None
+    in
+    walk (Option.get (module_of env first)) first rest
+  | _ -> None
+
+(* A module's __name__: "__main__" in the program's first module (as CPython runs it, also a
+   package's __main__.py), its dotted name in the others. A constant, as each module's is. *)
+and dunder_name st pyname = if pyname = st.root_py then "__main__" else pyname
+
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
   match e.desc with
+  | A.Attribute (b, "__name__") when (match W.dotted_parts b with Some parts -> module_path st u env parts e.loc <> None | None -> false) ->
+    let m = Option.get (module_path st u env (Option.get (W.dotted_parts b)) e.loc) in
+    { e with desc = A.Constant (A.Str (dunder_name st m)) }
+  | A.Name "__name__" when lookup env "__name__" = None -> { e with desc = A.Constant (A.Str (dunder_name st u.pyname)) }
   | A.Attribute _ when (match W.dotted_parts e with Some (p :: _ :: _) -> module_of env p <> None | _ -> false) -> (
     (match W.dotted_parts e with
      | Some (p :: _) when (match lookup env p with Some { top = true; _ } -> true | _ -> false) -> top_use u p
@@ -903,7 +971,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   attr_checks := [];
   program_reflects := false;
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
-  let st = { root_dir; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
+  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = [] } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in

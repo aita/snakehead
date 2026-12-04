@@ -118,6 +118,10 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
+    # importing its own submodule (from . import inner), and names.kin's submodule importing
+    # its sibling while the package is still loading (from . import b, import names.kin.b)
+    ("names", "tests/modules/names/names", "tests/modules/names/names", []),
 ]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build

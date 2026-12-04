@@ -167,6 +167,23 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   module is loaded and compiled as any other (it has no import-time effects to delay). An import
   of math, random, sys or time inside a function becomes one at the module's top under a name of
   the function's own; `import math as m` works at the top too.
+- **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
+  package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
+  (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import
+  m`) is that module's. The loader writes both as the literal; the main guard keeps its
+  `__name__` as written. Compile-time differences: assigning `__name__` at a module's top
+  (`__name__ = "x"`, `__name__: str = "x"`, also as a `for` or `with` target) is rejected,
+  in the run module too, since the constant would no longer be the module's; `from m import
+  __name__` is rejected (module m has no name `__name__`; write `m.__name__`), and so is a
+  built-in module's (`math.__name__`). A package's `__init__.py` may import its own
+  submodules (`from . import board`): the package naming itself is no cycle. Any other
+  module importing itself (`import prog` in prog.py) is a circular import. A submodule may
+  import a sibling while its package's `__init__.py` is still loading it (`from . import
+  b` or `import pkg.b` in pkg/a.py, which pkg/__init__.py imports), as CPython does: the
+  loader loads pkg.b and needs nothing else of the package; reaching the package's own
+  names from there is still a cycle. The package has to be what is loading pkg/a.py:
+  unlike CPython, `import pkg.a` elsewhere loads pkg.a before pkg/__init__.py, so there
+  a.py's `from . import b` loads the package, and that is a cycle when it imports a.
 - **Scopes as Python's.** A parameter, local, comprehension or lambda variable named like an
   imported module hides the module in its scope (`def f(tools: list[int])` after `import
   tools`): the loader follows Python's rule that a name assigned anywhere in a function is its
@@ -269,9 +286,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - **Errors and tracebacks** name the module's file. An uncaught exception of a class from
   another module prints as CPython prints it, `inventory.StockError`.
 - `tests/modules/`: `zoo` (a first module beside a package and a module), `arcade` (a whole
-  package with relative imports) and `shelf` (star imports, imports inside functions, names
-  hiding modules, a module on snakehead.build's paths); `tests/hosts/counter/report.py` is two
-  modules against one host API, whose stub they share; `tests/rejects/modules/` the rejects.
+  package with relative imports), `shelf` (star imports, imports inside functions, names
+  hiding modules, a module on snakehead.build's paths) and `names` (`__name__` and
+  `m.__name__`, a submodule of `names.kin` importing its sibling while the package loads); `tests/hosts/counter/report.py` is two
+  modules against one host API, whose stub they share; `tests/rejects/modules/` the rejects
+  (`self_import.py` and `assign_name_imported.py` among them, with
+  `tests/rejects/module_assign_name.py`).
 
 ## Standard modules
 
