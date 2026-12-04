@@ -385,6 +385,23 @@ let notices_text ~runtime ~(project : Semantic.Project.t) =
 let write_notices ~runtime ~project dir =
   write_if_changed (Filename.concat dir "THIRD-PARTY-NOTICES.txt") (notices_text ~runtime ~project)
 
+(* snakehead.ffi's library files on desktop (snakehead.build's ffi_library entries that are
+   files, of the generated modules the program imports), copied next to the executable, where the
+   program opens them by their absolute path (the library is a build input). Copied when
+   changed; two files of one name would be one file there. A WebAssembly build links them. *)
+let copy_ffi_libraries dir =
+  let files = if !Semantic.Ffi.web then [] else Semantic.Ffi.files () in
+  List.iter (fun f ->
+      if not (Sys.file_exists f) then
+        failwith (Printf.sprintf "snakehead.ffi: the library %s (snakehead.build's ffi_library) does not exist" f);
+      match List.find_opt (fun g -> g <> f && Filename.basename g = Filename.basename f) files with
+      | Some g -> failwith (Printf.sprintf "snakehead.ffi: the libraries %s and %s would both be %s next to the executable" f g (Filename.basename f))
+      | None ->
+        let data = In_channel.with_open_bin f In_channel.input_all in
+        let dest = Filename.concat dir (Filename.basename f) in
+        let same = Sys.file_exists dest && In_channel.with_open_bin dest In_channel.input_all = data in
+        if not same then Out_channel.with_open_bin dest (fun oc -> Out_channel.output_string oc data)) files
+
 (* Build FILE into DIR/<toolchain>/<program>.exe, with the source map beside it:
    the runtime module, the host's module interfaces, the program's modules (each interface
    after the ones it imports, each implementation unit after its interface), the other host
@@ -403,6 +420,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
          prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
+  (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
+  Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);
   Toolchain.mkdir_p dir;
   Toolchain.with_lock dir @@ fun () ->
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
@@ -521,6 +540,32 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
               let _, h, c = List.find (fun (n, _, _) -> n = name) g.headers in
               Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure [] name))) ~waits:[] file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~waits:all_bmis src (obj_of src)) others in
+    (* snakehead.ffi: the C translation unit of each generated module the program imports
+       (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
+       project's; keyed by its text and the headers it read *)
+    let ffi_objs = List.map (fun (m : Semantic.Ffi.cmod) ->
+        let base = g.program ^ "_ffi_" ^ Semantic.Ffi.mangle m in
+        let src = Filename.concat dir (base ^ ".c") in
+        let text = Semantic.Ffi.c_unit m in
+        write_if_changed src text;
+        let obj = o base in
+        let includes = m.include_dirs @ project.include_dirs in
+        let k = key [ "ffi"; Summary.digest text; String.concat " " includes ] in
+        all_objs := obj :: !all_objs;
+        if not (up_to_date obj k && deps_current obj) then begin
+          unmark obj;
+          compiled := true;
+          let steps = Toolchain.c_compile_steps t ~includes ~deps:(obj ^ ".d") src obj in
+          jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ~waits:[]
+                                         ~on_success:(fun () -> write_deps t obj; mark_built obj k) steps) !jobs_rev
+        end;
+        obj) (Semantic.Ffi.used ()) in
+    (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
+    let libraries = project.libraries @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
+    (* the looked-up functions, pulled from a static archive of the project's libraries when one
+       defines them (Toolchain.link ~undefined) *)
+    let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
+        if Semantic.Ffi.looked_up m then List.map (fun (f : Semantic.Cdef.fn) -> f.name) m.fns else []) (Semantic.Ffi.used ())) in
     let root_deps = deps_of (g.root_name :: closure [] g.root_name) in
     let main_obj = match (main_cpp, project.main) with
       | Some m, _ -> compile ~key:(key (Summary.digest (Option.get g.main_cpp) :: root_deps)) ~waits:all_bmis m (o (g.program ^ "_main"))
@@ -530,15 +575,15 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     Syntax.Timing.since "plan" plan_start;
     Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ List.rev !jobs_rev));
     let compiled = !compiled || runtime_jobs <> [] in
-    let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ runtime_objs in
+    let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ ffi_objs @ runtime_objs in
     Syntax.Timing.phase "link" (fun () ->
-        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t
+        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
-                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
+                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) libraries)) in
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
-          Toolchain.link t ~libraries:project.libraries objs exe;
+          Toolchain.link t ~libraries ~undefined objs exe;
           mark_built exe link_key
         end);
     let record_start = Syntax.Timing.now () in
@@ -549,6 +594,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
          @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs
          (* the record of written hints: which of them are inferred again *)
          @ List.filter Sys.file_exists project.libraries
+         (* snakehead.ffi's build files and library files *)
+         @ project.cffi_modules @ List.filter Sys.file_exists (Semantic.Ffi.files ())
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
@@ -558,6 +605,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     exe
   end in
   write_notices ~runtime ~project dir;
+  copy_ffi_libraries dir;
   if !Syntax.Timing.enabled then
     Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions
       ~context:[ ("toolchain", t.name); ("compiler", compiler); ("profile", Toolchain.profile_name t.profile);

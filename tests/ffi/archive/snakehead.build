@@ -1,0 +1,12 @@
+"""snakehead.ffi's test of a looked-up function that a static archive of the project defines
+(tests/ffi_test.py): set_source's library, tiny, lacks q_twice, which the
+archive libq.a (built by the test from q.c) has, as build(libraries=) gives it."""
+
+cffi_modules("q_build.py")
+ffi_library(
+    "tiny",
+    windows="../../../build/ffi/tiny.dll",
+    linux="../../../build/ffi/libtiny.so",
+    macos="../../../build/ffi/libtiny.dylib",
+)
+build(libraries=["../../../build/ffi/archive/libq.a"])

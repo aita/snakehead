@@ -6,7 +6,11 @@ open Hir
 
 (* -- module-level names ----------------------------------------------------------- *)
 
-type modref = MRandom | MMath | MSys | MTime
+type modref =
+  | MRandom | MMath | MSys | MTime
+  | MCffi of string * bool
+      (** what a module that cffi generates gives (snakehead.ffi, Ffi): its lib (true), whose
+          attributes are the C functions, or its ffi (false); by the module's name *)
 
 type global =
   | GClass of cls
@@ -218,7 +222,12 @@ let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8
    in full are gone, as mypy narrows it. *)
 let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
 
+(* The C functions of the generated modules the module imports (snakehead.ffi): host functions
+   of the module, by the generated module's name and the function's (Check.import_cffi). *)
+let cffi_funcs : (string * string, func) Hashtbl.t = Hashtbl.create 8
+
 let reset_module () =
+  Hashtbl.reset cffi_funcs;
   mctx.closures <- [];
   mctx.method_closures <- [];
   mctx.lifted <- [];

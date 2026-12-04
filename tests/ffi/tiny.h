@@ -1,0 +1,48 @@
+/* A tiny C library for snakehead.ffi's tests (tests/ffi_test.py builds it from tiny.c): one
+   function per scalar C type of tier 1's first step. tiny_build.py's cdef declares them, and the
+   C of the module it generates includes this header. */
+#ifndef TINY_H
+#define TINY_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#if defined(_WIN32) && defined(TINY_BUILD)
+#define TINY_API __declspec(dllexport)
+#elif defined(_WIN32)
+#define TINY_API __declspec(dllimport)
+#elif defined(__GNUC__)
+#define TINY_API __attribute__((visibility("default")))
+#else
+#define TINY_API
+#endif
+
+TINY_API int8_t tiny_add_i8(int8_t a, int8_t b);
+TINY_API uint8_t tiny_add_u8(uint8_t a, uint8_t b);
+TINY_API int16_t tiny_add_i16(int16_t a, int16_t b);
+TINY_API uint16_t tiny_add_u16(uint16_t a, uint16_t b);
+TINY_API int32_t tiny_add_i32(int32_t a, int32_t b);
+TINY_API uint32_t tiny_add_u32(uint32_t a, uint32_t b);
+TINY_API int64_t tiny_add_i64(int64_t a, int64_t b);
+TINY_API uint64_t tiny_mul_u64(uint64_t a, uint64_t b);
+TINY_API uint64_t tiny_u64_max(void);
+TINY_API size_t tiny_twice(size_t n);
+TINY_API ptrdiff_t tiny_negate(ptrdiff_t n);
+TINY_API unsigned int tiny_uint(unsigned int n);
+TINY_API unsigned long tiny_ulong(unsigned long n);
+TINY_API short tiny_short(short n);
+TINY_API signed char tiny_schar(signed char n);
+TINY_API float tiny_half(float x);
+TINY_API double tiny_mix(int a, double b, long long c);
+TINY_API bool tiny_not(bool b);
+TINY_API void tiny_store(int v);
+TINY_API int tiny_load(void);
+
+/* declared, not defined: tiny.c leaves it out (missing_build.py, missing.py) */
+TINY_API int tiny_absent(void);
+
+typedef uint32_t tiny_flags;
+TINY_API tiny_flags tiny_flip(tiny_flags f);
+
+#endif

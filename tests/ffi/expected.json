@@ -1,0 +1,80 @@
+{
+ "args i16 -40000": {
+  "error": "OverflowError: integer -40000 does not fit '16-bit int'",
+  "line": 19,
+  "status": 1,
+  "stdout": "calling i16 -40000\n"
+ },
+ "args i32 1099511627776": {
+  "error": "OverflowError: integer 1099511627776 does not fit '32-bit int'",
+  "line": 23,
+  "status": 1,
+  "stdout": "calling i32 1099511627776\n"
+ },
+ "args i64 -9223372036854775808": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "calling i64 -9223372036854775808\n-9223372036854775808\n"
+ },
+ "args i8 -129": {
+  "error": "OverflowError: integer -129 does not fit '8-bit int'",
+  "line": 15,
+  "status": 1,
+  "stdout": "calling i8 -129\n"
+ },
+ "args i8 127": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "calling i8 127\n127\n"
+ },
+ "args i8 128": {
+  "error": "OverflowError: integer 128 does not fit '8-bit int'",
+  "line": 15,
+  "status": 1,
+  "stdout": "calling i8 128\n"
+ },
+ "args size_t -1": {
+  "error": "OverflowError: can't convert negative number to unsigned",
+  "line": 27,
+  "status": 1,
+  "stdout": "calling size_t -1\n"
+ },
+ "args u32 4294967296": {
+  "error": "OverflowError: integer 4294967296 does not fit '32-bit unsigned int'",
+  "line": 21,
+  "status": 1,
+  "stdout": "calling u32 4294967296\n"
+ },
+ "args u8 -1": {
+  "error": "OverflowError: can't convert negative number to unsigned",
+  "line": 17,
+  "status": 1,
+  "stdout": "calling u8 -1\n"
+ },
+ "args u8 256": {
+  "error": "OverflowError: integer 256 does not fit '8-bit unsigned int'",
+  "line": 17,
+  "status": 1,
+  "stdout": "calling u8 256\n"
+ },
+ "crt": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "5 7 0\n123456 4611686018427387904\n1.4142135623730951 4.0\n1024.0 1.4142135623730951\n-3.0 3.0\n1.4142135381698608\n42 6.48074069840786\n1001000\n"
+ },
+ "helper": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "0\n42\n7\n"
+ },
+ "tiny": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "127 -128 127\n255 0 255\n-32768 1\n-2147483648 0\n-9223372036854775808 9223372036854775807\n4611686018427387904 15\n42 -42 7\n4000000000 7 -32768 -100\n1.5 0.0005000000237487257\n11.5 -1099511627778.5\nFalse True\n4294967295 0\n42\n"
+ }
+}

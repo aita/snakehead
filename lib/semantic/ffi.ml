@@ -1,0 +1,389 @@
+(* snakehead.ffi, tier 1 step 1 (decision D6; COMPILER.md,
+   "snakehead.ffi"): a static subset of cffi's API mode. A build file, which CPython runs with
+   the real cffi and the compiler only reads,
+
+     from cffi import FFI
+     ffibuilder = FFI()
+     ffibuilder.cdef("""
+         int tiny_add(int a, int b);
+     """)
+     ffibuilder.set_source("_tiny", '#include "tiny.h"', libraries=["tiny"], include_dirs=["."])
+
+   is named by snakehead.build's cffi_modules("tiny_build.py"); a module of the program imports
+   what it generates, `from _tiny import ffi, lib`, and calls `lib.tiny_add(1, 2)`.
+
+   [read_build_file] reads the build file with literals only (the compiler runs no Python);
+   Cdef parses its declarations. [scan] records which generated modules a module of the
+   program imports; the checker sees `lib` as a module whose functions are host functions
+   (Check.call_module_fn, [signature_text]); the lowering writes how each is reached and a
+   wrapper per function (Lower.Ffi_cpp); the build compiles the C translation unit [c_unit],
+   which includes the real header, checks every declaration against it and holds the
+   set_source code, and puts the libraries next to the executable (desktop) or links them
+   (WebAssembly). *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+let error = Syntax.Diag.error
+
+(* -- a build file ------------------------------------------------------------------ *)
+
+(* A library of set_source's libraries=, for the build's target: snakehead.build's
+   ffi_library(key, ...) entry. *)
+type lib = {
+  key : string;
+  path : string;  (** a file of the project's (absolute), or a name the system's loader finds *)
+  beside : bool;
+      (** a file: on desktop the build copies it next to the executable, which opens it there by
+          its absolute path (the library is a build input on desktop too) *)
+}
+
+(* A module a build file generates. *)
+type cmod = {
+  mname : string;  (** set_source's module name, which the program imports *)
+  build_file : string;  (** absolute *)
+  fns : Cdef.fn list;
+  tdefs : Cdef.tdef list;  (** the cdef's typedefs, which the C translation unit checks *)
+  csource : string;  (** set_source's C source *)
+  keys : (string * A.loc) list;  (** set_source's libraries=: keys of snakehead.build's ffi_library *)
+  include_dirs : string list;  (** set_source's include_dirs=, absolute (against the build file's directory) *)
+  sloc : A.loc;  (** the set_source call *)
+}
+
+(* Whether an entry of ffi_library is a file (Project.ffi_library_path made it absolute) *)
+let is_file p = String.contains p '/' || String.contains p (Char.chr 92)
+
+(* set_source's keywords this step reads, and the ones of cffi's it does not yet (with why). *)
+let set_source_later = [
+  ("sources", "more C sources come later: write C helpers in the source string");
+  ("define_macros", "define_macros comes later: write #define in the source string");
+  ("undef_macros", "undef_macros comes later");
+  ("extra_compile_args", "extra_compile_args comes later");
+  ("extra_link_args", "extra_link_args comes later");
+  ("extra_objects", "extra_objects comes later: name the library in snakehead.build's ffi_library");
+  ("runtime_library_dirs", "the library goes next to the executable (snakehead.build's ffi_library), so runtime_library_dirs is not read");
+  ("source_extension", "the source is compiled as C");
+  ("py_limited_api", "py_limited_api is CPython's");
+]
+
+let lit_str what (e : A.expr) =
+  match e.desc with
+  | A.Constant (A.Str s) -> s
+  | _ -> error e.loc "%s is a literal string in a build file (the compiler reads it without running it)" what
+
+let lit_strs what (e : A.expr) =
+  match e.desc with
+  | A.List xs | A.Tuple xs -> List.map (fun x -> (lit_str what x, x.A.loc)) xs
+  | _ -> error e.loc "%s is a literal list of strings in a build file" what
+
+let resolve dir p =
+  let p = if Filename.is_relative p then Filename.concat dir p else p in
+  if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p
+
+(* The columns a string literal at [at] in [text] takes before its contents: its prefix
+   letters and its opening quotes (one or three). *)
+let opening text (at : A.loc) =
+  match List.nth_opt (String.split_on_char '
+' text) (at.line - 1) with
+  | None -> 0
+  | Some l ->
+    let n = String.length l in
+    let rec prefix i = if i < n && String.contains "rRbBuUfF" l.[i] then prefix (i + 1) else i in
+    let i = prefix at.col in
+    let triple = i + 2 < n && (l.[i] = '"' || l.[i] = '\'') && l.[i + 1] = l.[i] && l.[i + 2] = l.[i] in
+    i - at.col + if triple then 3 else 1
+
+(* The build file [path] (absolute), read with literals only. *)
+let read_build_file path : cmod =
+  let saved = !Syntax.Diag.file in
+  Syntax.Diag.file := path;
+  let dir = Filename.dirname path in
+  let file_text = Syntax.Parse.read_file path in
+  let m = Syntax.Parse.module_ file_text in
+  let imported = ref false and builder = ref None in
+  let cdefs = ref [] and source = ref None in
+  let is_builder n = !builder = Some n in
+  let none_yet loc = if !builder = None then error loc "the build file makes its FFI() first: ffibuilder = FFI()" in
+  List.iteri (fun i (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
+      | A.ImportFrom (Some "cffi", names, 0) ->
+        List.iter (fun (a : A.alias) ->
+            if a.aname <> "FFI" || a.asname <> None then error a.alias_loc "a build file imports FFI alone: from cffi import FFI") names;
+        imported := true
+      | A.Import names when List.exists (fun (a : A.alias) -> a.aname = "cffi") names ->
+        error s.sloc "write `from cffi import FFI` in a build file"
+      | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Call ({ desc = A.Name "FFI"; _ }, args, kws); loc }) ->
+        if not !imported then error loc "FFI is imported first: from cffi import FFI";
+        if args <> [] || kws <> [] then error loc "FFI() takes no arguments";
+        if !builder <> None then error s.sloc "a build file makes one FFI()";
+        builder := Some n
+      | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, "cdef"); _ }, args, kws); loc } when is_builder b -> (
+        if kws <> [] then error loc "cdef(...) takes the declarations alone in this step (no override=, packed=, pack=)";
+        match args with
+        | [ { desc = A.Constant (A.Str text); loc = at } ] -> cdefs := !cdefs @ [ Cdef.parse { Cdef.text; at; skip = opening file_text at } ]
+        | [ { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "open"; _ }, _, _); _ }, "read"); _ }, _, _); loc } ] ->
+          error loc "cdef(open(...).read()): a cdef file comes later; write the declarations as a literal string"
+        | _ -> error loc "cdef(...) takes the declarations as a literal string (tier 2, a cdef built by code, is not supported)")
+      | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, "set_source"); _ }, args, kws); loc } when is_builder b ->
+        if !source <> None then error loc "a build file calls set_source once";
+        let mname, csource = match args with
+          | [ n; c ] -> (lit_str "set_source's module name" n, lit_str "set_source's C source" c)
+          | _ -> error loc "set_source(...) takes the module's name and the C source (literal strings), then keywords" in
+        let ident p = p <> "" && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) p
+                      && not (p.[0] >= '0' && p.[0] <= '9') in
+        if not (List.for_all ident (String.split_on_char '.' mname)) then error loc "%S is not a module name" mname;
+        let keys = ref [] and include_dirs = ref [] in
+        List.iter (fun (k : A.keyword) ->
+            match k.arg with
+            | Some "libraries" -> keys := lit_strs "libraries=" k.value
+            | Some "include_dirs" -> include_dirs := List.map (fun (d, _) -> resolve dir d) (lit_strs "include_dirs=" k.value)
+            | Some "library_dirs" ->
+              (* CPython's linker reads them; the compiler finds each library by its key *)
+              ignore (lit_strs "library_dirs=" k.value)
+            | Some n -> (
+              match List.assoc_opt n set_source_later with
+              | Some why -> error k.kloc "set_source's %s= is not supported: %s" n why
+              | None -> error k.kloc "set_source(...) has no %s= that this step reads (libraries, include_dirs, library_dirs)" n)
+            | None -> error k.kloc "** is not allowed in a build file") kws;
+        source := Some (mname, csource, !keys, !include_dirs, loc)
+      | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, meth); _ }, _, _); loc } when is_builder b ->
+        error loc "%s.%s(...) is not read by the compiler: a build file has cdef and set_source (and compile under the main guard)" b meth
+      | A.If ({ desc = A.Compare ({ desc = A.Name "__name__"; _ }, [ A.Eq ], [ { desc = A.Constant (A.Str "__main__"); _ } ]); _ }, _, []) ->
+        (* CPython's: it builds the extension module (ffibuilder.compile()) *)
+        ()
+      | _ ->
+        none_yet s.sloc;
+        error s.sloc "a build file has `from cffi import FFI`, `ffibuilder = FFI()`, cdef and set_source calls with literals, and the main guard: the compiler reads it without running it") m.body;
+  let mname, csource, keys, include_dirs, sloc = match !source with
+    | Some x -> x
+    | None -> error A.no_loc "the build file calls no set_source(\"module\", \"C source\", ...)" in
+  let fns = List.concat_map (fun (d : Cdef.decls) -> d.fns) !cdefs in
+  let tdefs = List.concat_map (fun (d : Cdef.decls) -> d.tdefs) !cdefs in
+  let rec dups = function
+    | [] -> ()
+    | (f : Cdef.fn) :: rest ->
+      if List.exists (fun (g : Cdef.fn) -> g.name = f.name) rest then error f.floc "cdef: %s is declared twice" f.name;
+      dups rest in
+  dups fns;
+  Syntax.Diag.file := saved;
+  { mname; build_file = path; fns; tdefs; csource; keys; include_dirs; sloc }
+
+(* -- the program's modules ------------------------------------------------------------ *)
+
+(* The generated modules of the program's project (snakehead.build's cffi_modules), by name;
+   the ffi_library resolution for the build's target; which of them each module of the program
+   imports (by its C++ module name), in order. Lifetime: one program (Front.load_program sets
+   them). *)
+let modules : (string, cmod) Hashtbl.t = Hashtbl.create 4
+let library_of : (string -> lib option option) ref = ref (fun _ -> None)
+let web = ref false
+let imports : (string, string list) Hashtbl.t = Hashtbl.create 4
+
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports
+
+let is_module n = Hashtbl.mem modules n
+let find n = Hashtbl.find modules n
+let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
+
+(* The generated modules the program imports, each once, in the order first imported. *)
+let used () =
+  let seen = Hashtbl.create 4 in
+  Hashtbl.fold (fun _ ms acc -> ms :: acc) imports [] |> List.concat
+  |> List.sort_uniq compare
+  |> List.filter_map (fun n -> if Hashtbl.mem seen n then None else (Hashtbl.replace seen n (); Some (find n)))
+
+(* [m]'s libraries for the target: each key's ffi_library entry. *)
+let libs (m : cmod) =
+  let saved = !Syntax.Diag.file in
+  Syntax.Diag.file := m.build_file;
+  let ls = List.map (fun (k, loc) ->
+      match !library_of k with
+      | Some (Some l) -> l
+      | Some None ->
+        error loc "snakehead.build's ffi_library(%S, ...) names no library for %s" k (if !web then "web" else Project.ffi_system ())
+      | None ->
+        error loc "the library %S is not in snakehead.build for %s: add ffi_library(%S, \"path or name\") (the library is a build input; its key is the name set_source's libraries= gives)"
+          k (if !web then "web" else Project.ffi_system ()) k) m.keys in
+  Syntax.Diag.file := saved;
+  ls
+
+(* Whether [m]'s functions are looked up at run time in its libraries (desktop, with
+   libraries=), or linked (WebAssembly, or no libraries: the C runtime and the set_source
+   code). *)
+let looked_up (m : cmod) = (not !web) && m.keys <> []
+
+(* The library files the program loads on desktop (snakehead build copies them next to the
+   executable) or links on the web, each once. *)
+let files () =
+  List.concat_map (fun m -> List.filter_map (fun l -> if l.beside then Some l.path else None) (libs m)) (used ())
+  |> List.sort_uniq compare
+
+(* -- reading a module of the program --------------------------------------------------- *)
+
+(* The imports of generated modules in a module of the program (the loader's view: it treats
+   them as it treats host APIs, Front.is_builtin). Records them under [cname]; an import the
+   compiler does not read is an error. *)
+let scan ~cname (body : A.stmt list) =
+  let found = ref [] in
+  let rec stmt top (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some m, names, 0) when is_module m ->
+       if not top then error s.sloc "from %s import ... inside a function: import a generated module at the top of the module" m;
+       List.iter (fun (a : A.alias) ->
+           if a.aname <> "lib" && a.aname <> "ffi" then
+             error a.alias_loc "the module %s that cffi generates has ffi and lib: write `from %s import ffi, lib`" m m) names;
+       if not (List.mem m !found) then found := !found @ [ m ]
+     | A.Import names ->
+       List.iter (fun (a : A.alias) ->
+           if is_module a.aname then error a.alias_loc "import %s: write `from %s import ffi, lib`" a.aname a.aname;
+           if a.aname = "snakehead.ffi" then
+             error a.alias_loc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)";
+           if a.aname = "cffi" then
+             error a.alias_loc "cffi is imported by a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates (ABI mode, ffi.dlopen, is not supported)") names
+     | A.ImportFrom (Some "snakehead.ffi", _, 0) ->
+       error s.sloc "snakehead.ffi follows cffi's API mode (D6): write a build file with cdef and set_source, name it in snakehead.build's cffi_modules(...), and import the module it generates, `from _mod import ffi, lib`"
+     | A.ImportFrom (Some "snakehead", names, 0) when List.exists (fun (a : A.alias) -> a.aname = "ffi") names ->
+       error s.sloc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)"
+     | A.ImportFrom (Some "cffi", _, 0) ->
+       error s.sloc "cffi's FFI is used in a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates, `from _mod import ffi, lib` (ABI mode, ffi.dlopen, is not supported)"
+     | _ -> ());
+    List.iter (List.iter (stmt false)) (W.blocks s);
+    match s.s with
+    | A.FunctionDef fd -> List.iter (stmt false) fd.body
+    | A.ClassDef c -> List.iter (stmt false) c.cbody
+    | _ -> () in
+  List.iter (stmt true) body;
+  if !found <> [] then Hashtbl.replace imports cname !found
+
+(* -- names and signatures ---------------------------------------------------------------- *)
+
+let py_type (t : Cdef.ctype) = match t.kind with KInt -> "int" | KFloat -> "float" | KBool -> "bool"
+
+(* The Python signature the checker reads for [f], as a stub would write it: positional-only
+   parameters (cffi's functions take no keywords), int, float or bool for each C type. *)
+let signature_text (f : Cdef.fn) =
+  let ps = List.mapi (fun i t -> Printf.sprintf "a%d: %s" i (py_type t)) f.args in
+  let ps = if ps = [] then [] else ps @ [ "/" ] in
+  let ret = match f.ret with None -> "None" | Some t -> py_type t in
+  Printf.sprintf "def %s(%s) -> %s: ...\n" f.name (String.concat ", " ps) ret
+
+(* The C++ names of the generated pieces (Lower.Ffi_cpp), in the importing module's namespace,
+   and the C names of the C translation unit's (global: the generated module's name in them);
+   the trailing _ keeps the former apart from the program's names, as the other helpers'. *)
+let mangle (m : cmod) = String.map (fun c -> if c = '.' then '_' else c) m.mname
+let lib_cpp (m : cmod) i = Printf.sprintf "ffi_lib_%s_%d_" (mangle m) i
+let sym_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_sym_%s_%s_" (mangle m) f.name
+let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangle m) f.name
+let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
+
+(* A function type, spelled for C or C++: ret ( *name)(args). *)
+let fn_type ~spell (f : Cdef.fn) name =
+  let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
+  Printf.sprintf "%s (*%s)(%s)" (match f.ret with None -> "void" | Some t -> spell t) name args
+
+(* The C name of the stand-in of a looked-up function on Windows (one per function name in the
+   program: the linker takes one /alternatename per symbol), and of its pointer, which stands in
+   for the import's (__imp_f, a function the header declares __declspec(dllimport)). *)
+let absent_c (f : Cdef.fn) = "snakehead_ffi_absent_" ^ f.name
+let absent_ptr_c (f : Cdef.fn) = "snakehead_ffi_absent_ptr_" ^ f.name
+
+(* The looked-up module of the program that defines [f]'s stand-in: the first, by name, that
+   declares it ([m] itself when it is not one of the program's, as in a test). *)
+let absent_owner (m : cmod) (f : Cdef.fn) =
+  match List.find_opt (fun o -> looked_up o && List.exists (fun (g : Cdef.fn) -> g.name = f.name) o.fns) (used ()) with
+  | Some o -> o.mname = m.mname
+  | None -> true
+
+(* The C translation unit of [m]: set_source's code (with the real header), a check of each
+   typedef and declaration against the header (a cdef that does not match it is a compile
+   error, which names its line in the build file), and the functions' slots, which
+   Lower.Ffi_cpp reaches as extern "C" pointers. Compiled as C, it is the only unit that sees
+   the library's header.
+
+   A function's slot is the address of what this unit sees under its name. In a linked module
+   that is the function. In a looked-up module the slot is where a call goes when no library
+   has the function (Lower.Ffi_cpp): every function of the cdef that cffi can call is callable,
+   on every system. That is a function this unit or the linked program defines: set_source's
+   code, an inline function of the header, the C runtime (which GetProcAddress does not find in
+   a library, where Linux's dlsym does). For the rest the slot is null on ELF and Mach-O (a
+   weak reference) and a stand-in on Windows (/alternatename, the linker's fallback for a
+   symbol nothing defines), which raises the same AttributeError. *)
+let c_unit (m : cmod) =
+  let b = Buffer.create 1024 in
+  let p fmt = Printf.bprintf b fmt in
+  let spell (t : Cdef.ctype) = t.c in
+  let file = Filename.basename m.build_file in
+  p "/* The C of %s, which cffi generates from %s: written by snakehead; do not edit. */
+" m.mname m.build_file;
+  p "#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+";
+  p "/* set_source's code */
+%s
+
+" m.csource;
+  p "/* the cdef, checked against the declarations above */
+";
+  List.iter (fun (t : Cdef.tdef) ->
+      p "_Static_assert(_Generic((%s)0, %s: 1, default: 0), \"%s:%d: the cdef declares typedef %s %s, which the header declares otherwise\");
+"
+        t.tname t.base.c file t.tloc.line t.base.c t.tname) m.tdefs;
+  List.iter (fun (f : Cdef.fn) ->
+      p "_Static_assert(_Generic(&%s, %s: 1, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
+"
+        f.name (fn_type ~spell f "") file f.floc.line (fn_type ~spell f f.name)) m.fns;
+  if not (looked_up m) then begin
+    p "
+/* the functions, linked */
+";
+    List.iter (fun (f : Cdef.fn) -> p "%s = &%s;
+" (fn_type ~spell f ("const " ^ slot_c m f)) f.name) m.fns
+  end
+  else begin
+    p "
+/* the functions no library has, if this unit or the program defines them */
+";
+    p "#if defined(_WIN32)
+";
+    p "void snakehead_host_fault(const char* kind, const char* text, size_t size);
+";
+    List.iter (fun (f : Cdef.fn) ->
+        if absent_owner m f then begin
+          let params = List.mapi (fun i t -> Printf.sprintf "%s a%d" (spell t) i) f.args in
+          let ret = match f.ret with None -> "void" | Some t -> spell t in
+          let text = Printf.sprintf "cffi library '%s' has no function '%s': its libraries do not define it" m.mname f.name in
+          p "%s %s(%s)
+{
+" ret (absent_c f) (match params with [] -> "void" | ps -> String.concat ", " ps);
+          List.iteri (fun i _ -> p "    (void)a%d;
+" i) f.args;
+          p "    snakehead_host_fault(\"AttributeError\", \"%s\", %d);
+" text (String.length text);
+          (match f.ret with None -> () | Some t -> p "    return (%s)0;
+" (spell t));
+          p "}
+%s = &%s;
+" (fn_type ~spell f ("const " ^ absent_ptr_c f)) (absent_c f);
+          p "#pragma comment(linker, \"/alternatename:%s=%s\")
+" f.name (absent_c f);
+          p "#pragma comment(linker, \"/alternatename:__imp_%s=%s\")
+" f.name (absent_ptr_c f)
+        end;
+        p "%s = &%s;
+" (fn_type ~spell f ("const " ^ slot_c m f)) f.name) m.fns;
+    p "#else
+";
+    List.iter (fun (f : Cdef.fn) ->
+        let r = "snakehead_ffi_ref_" ^ f.name in
+        let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
+        p "static %s %s(%s) __attribute__((weakref(\"%s\")));
+" (match f.ret with None -> "void" | Some t -> spell t) r args f.name;
+        p "%s = &%s;
+" (fn_type ~spell f ("const " ^ slot_c m f)) r) m.fns;
+    p "#endif
+"
+  end;
+  Buffer.contents b

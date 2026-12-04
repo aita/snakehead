@@ -104,6 +104,7 @@ let unsupported = [
   ("socket", "use the engine's platform API for the network");
   ("signal", "the engine owns the process and its signals");
   ("asyncio", jobs); ("threading", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
+  ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
 ]
 
 let top n = List.hd (String.split_on_char '.' n)

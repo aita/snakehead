@@ -212,6 +212,8 @@ let emscripten ?(profile = Dev) ~debug () =
     | None -> (
       match Sys.getenv_opt "EMSDK" with
       | Some d when Sys.file_exists (Filename.concat d "upstream/emscripten/em++") -> Filename.concat d "upstream/emscripten/em++"
+      (* Windows: emsdk's launcher, em++.exe *)
+      | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
   { kind = Emscripten exe; name = "wasm"; debug; profile; lld = None }
 
@@ -337,6 +339,22 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
                                 @ List.map (fun d -> "/D" ^ d) defines
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
+(* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
+   [obj] as C11, with the profile's optimisation and debug information, [includes] and the
+   headers it read written to [deps] (as compile_steps does). *)
+let c_compile_steps t ~includes ~deps src obj =
+  let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
+  match t.kind with
+  | Clang exe | Gcc exe | Emscripten exe ->
+    let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
+    let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+                @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
+  | Msvc { cl; env } ->
+    let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+                                @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
+
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
    information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
@@ -430,7 +448,44 @@ let link_flags_key t = String.concat " " ("link" :: stack_link_flags t)
    ThinLTO the code is generated in the link: it gets the optimisation level and, with debug
    information, no_tail_merge, given to lld itself (clang's driver does not pass -mllvm on to
    lld-link). *)
-let link t ?(libraries = []) objs exe =
+(* The symbols an ar archive at [path] defines, from its symbol table (the System V / GNU form
+   of ELF archives: a first member "/" or "/SYM64/", a count, the members' offsets and the names);
+   none for any other file. *)
+let archive_symbols path =
+  match In_channel.with_open_bin path In_channel.input_all with
+  | exception Sys_error _ -> []
+  | data ->
+    let n = String.length data in
+    if n < 68 || String.sub data 0 8 <> "!<arch>\n" then []
+    else
+      let name = String.trim (String.sub data 8 16) in
+      let size = try int_of_string (String.trim (String.sub data 56 10)) with _ -> 0 in
+      let body = 68 in
+      let word w at =
+        let rec go i acc = if i = w then acc else go (i + 1) ((acc lsl 8) lor Char.code data.[at + i]) in
+        go 0 0 in
+      let w = match name with "/" -> 4 | "/SYM64/" -> 8 | _ -> 0 in
+      if w = 0 || body + size > n || size < w then []
+      else
+        let count = word w body in
+        let names_at = body + w + (count * w) in
+        let stop = body + size in
+        let rec names at k acc =
+          if k = 0 || at >= stop then List.rev acc
+          else
+            let e = try String.index_from data at '\000' with Not_found -> stop in
+            names (e + 1) (k - 1) (String.sub data at (e - at) :: acc) in
+        if names_at > stop then [] else names names_at count []
+
+(* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
+let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
+
+(* [undefined]: symbols the link pulls from the static archives among [libraries] (-u), as if an
+   object referenced them strongly: each one an archive defines (archive_symbols), since -u of a
+   symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
+   (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
+   alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
+let link t ?(libraries = []) ?(undefined = []) objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -449,7 +504,12 @@ let link t ?(libraries = []) objs exe =
     let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
     let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
     let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
-    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ objs @ libraries @ [ "-o"; exe ])
+    let pulls =
+      if undefined = [] || not (Lazy.force elf) then []
+      else
+        let defined = List.concat_map archive_symbols (List.filter Sys.file_exists libraries) in
+        List.filter_map (fun f -> if List.mem f defined then Some ("-Wl,-u," ^ f) else None) undefined in
+    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ objs @ libraries @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
     run_exn e (emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ objs @ libraries @ [ "-o"; exe ])

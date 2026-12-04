@@ -882,6 +882,8 @@ implemented and tested.
   sources("host.cppm")
   stubgen_files("host.snkstub")
   notices("THIRD-PARTY-NOTICES.txt")   # the host's notices, appended to the program's
+  cffi_modules("tiny_build.py")        # snakehead.ffi's cffi build files (below)
+  ffi_library("tiny", windows="tiny.dll", linux="libtiny.so")   # the library their libraries=["tiny"] names
   ```
 
   `build(...)` also takes the C++ options of a host that is more than a few sources (all lists
@@ -930,6 +932,202 @@ implemented and tested.
   library is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
+
+## snakehead.ffi
+
+C functions of a library, called from compiled code and from CPython with one file: tier 1,
+step 1 (decisions D1 to D6; the issue keeps the design and the
+measurements). Since D6, `snakehead.ffi` is a static subset of **cffi's API mode**
+under its own name (D4): a build file, which CPython runs with the real cffi and the compiler
+only reads, declares the C functions (`cdef`) and the C code that reaches them (`set_source`,
+the real header included); the program imports the module it generates. Under CPython that
+module is cffi's extension module; compiled, a C function is a pointer and a direct call.
+`snakehead.ffi` is the feature's name: there is no module of that name (D6, open point 9).
+
+```python
+# tiny_build.py: CPython runs it with the real cffi, the compiler reads it
+from cffi import FFI
+
+ffibuilder = FFI()
+ffibuilder.cdef("""
+    int tiny_add(int a, int b);
+""")
+ffibuilder.set_source("_tiny", '#include "tiny.h"', libraries=["tiny"], include_dirs=["."])
+
+if __name__ == "__main__":
+    ffibuilder.compile(verbose=True)
+```
+
+```python
+# the program: the same file under CPython and compiled
+from _tiny import ffi, lib
+
+print(lib.tiny_add(1, 2))
+```
+
+- **The project file names the build files**, as setuptools' `cffi_modules=` does
+  (`"x_build.py:ffibuilder"` is read too), and the libraries their `libraries=` give by key:
+
+  ```python
+  cffi_modules("tiny_build.py")
+  ffi_library("tiny", windows="../../build/ffi/tiny.dll", linux="../../build/ffi/libtiny.so",
+              web="../../build/ffi/wasm/libtiny.a")
+  ffi_library("m", linux="libm.so.6")   # a name the system's loader finds
+  ```
+
+  A key is the name `set_source(libraries=[...])` gives, which is also the name CPython's
+  linker reads (`tiny.lib`, `libtiny.so`), so one build file serves both. `ffi_library` takes a
+  positional entry for every desktop system and `windows=`, `linux=`, `macos=` for one; `web=`
+  is the static library a WebAssembly build links (only `web=` is read there). A key the
+  project does not have for the target is a compile error at `libraries=` in the build file.
+- **The build file is read, never run** (`Ffi.read_build_file`): `from cffi import FFI`,
+  `ffibuilder = FFI()`, `ffibuilder.cdef("""...""")` (one or more, each a literal string),
+  `ffibuilder.set_source("module", "C source", libraries=[...], include_dirs=[...],
+  library_dirs=[...])` with literals, and the main guard (CPython's: it builds the extension;
+  not read). Anything else is a compile error. `include_dirs` are read against the build
+  file's directory; under CPython cffi reads them against the directory it is run from, so a
+  build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
+  `set_source` are errors that say they come later.
+- **The cdef** (`lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
+  preprocessor. Step 1 reads function declarations of scalar types and typedefs of scalar
+  types (comments are dropped). Everything else is an error that says what brings it: pointers,
+  structs, unions, enums, arrays, globals, `#define` and the `...` forms (step 2, as cdata and
+  from the header), function pointers and `extern "Python"` (callbacks, step 2), variadic
+  functions (open point 7), `char` (a bytes of length 1 in cffi; `bytes` joins the language but
+  is not implemented yet), `wchar_t`, `long double`, `ssize_t` (not standard C: Windows has
+  none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are reported at
+  their line in the build file.
+- **The types** and the Python values they take and give, as cffi converts:
+
+  | C types | parameter | result |
+  |---|---|---|
+  | `signed char`, `unsigned char`, `short`, `int`, `long`, `long long` (each also `unsigned`), `int8_t` ... `uint64_t`, `intptr_t`, `uintptr_t`, `size_t`, `ptrdiff_t`, `intmax_t`, `uintmax_t`, and typedefs of them | `int`; one that does not fit the C type is cffi's OverflowError with cffi's message (`integer 300 does not fit '8-bit unsigned int'`, `can't convert negative number to unsigned`) | `int` |
+  | `float`, `double` | `float` (an int is a compile error, as everywhere in the subset: write `16.0`) | `float` (`float`'s rounded to float32 first) |
+  | `_Bool`, `bool` | `bool` | `bool` |
+  | `void` (result) | | the call is a statement |
+
+- **Typing** (SPEC.md 3.1): the compiler types each call from the cdef, so a
+  wrong argument or a result used as the wrong type is a compile error. mypy sees cffi's
+  module as untyped; the binding generator (step 4) will write typed stubs (`.pyi`) for
+  the modules cffi generates. The tests' stubs are written by hand (`tests/ffi/typing/`).
+- **The checker** (`Front.load` calls `Ffi.scan`; `Check.import_cffi`): a generated module is
+  imported at a module's top level as `from _mod import ffi, lib` (aliases are fine). `lib` is a
+  module whose attributes are the cdef's functions, each a host function of the importing
+  module (its signature written as a stub would write it, `Ffi.signature_text`), so a call is
+  checked and counted as a host call is (`snakehead::host_call`; the C function allocates
+  nothing and raises nothing of its own). A call takes its arguments by position, as cffi's
+  (cffi rejects keywords too). `ffi` is imported for the program's sake (step 2's cdata); any
+  use of it is an error in step 1.
+- **The C translation unit** (`Ffi.c_unit`, compiled by `snakehead build` as C11 with
+  `set_source`'s and the project's include directories, keyed by its text and the headers it
+  read): `set_source`'s C code, which includes the real header, then a `_Static_assert` per
+  typedef of the cdef that the header gives it the same type (`_Generic((tiny_flags)0,
+  uint32_t: 1, default: 0)`) and per function that the header declares it as the cdef does
+  (`_Generic` on its address, which is not evaluated: no reference to the symbol), so a cdef
+  that drifts from the library does not build, and the error names the line of the build file
+  (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
+  otherwise`); and a pointer per function, the slot, `int (*const
+  snakehead_ffi__tiny_tiny_add)(int, int) = &tiny_add;` (looked up: the fallback below). It is the only unit that sees the
+  library's header, so the generated C++ never sees `<windows.h>` (open point 10).
+- **How a function is reached**:
+  - *looked up* (desktop, `set_source` with `libraries=`): each library is opened and each
+    function looked up once, when the program starts. A library given as a file is copied next
+    to the executable by `snakehead build` (when it changed; two files of one name are an
+    error) and opened there by its absolute path, made from the executable's own
+    (`GetModuleFileNameW`, `/proc/self/exe`); no path of the build machine is in the program
+     (the library is a build input on desktop too). Any other entry is a name
+    the system's loader finds; on Windows only in the safe directories
+    (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`: the executable's, System32 and those added with
+    `AddDllDirectory`), never the current directory or `PATH`. A function is looked up in the
+    libraries in order. On Linux a library's own dependencies next to the executable are not
+    found (no `$ORIGIN`): a follow-up.
+  - *linked* (a WebAssembly build, which links the `web=` static libraries, or `set_source`
+    without `libraries=`: the C runtime and the C code of `set_source`): the C translation
+    unit's pointer.
+- **Every function of the cdef that cffi can call is callable, on every system** (central
+  session, from D6: a program behaves as under cffi). A looked-up function no
+  library has is called through the C translation unit's slot, the address of what that unit
+  and the linked program define under its name: a function of `set_source`'s code (a `static`
+  one too), an inline function of the header, a static archive of the project's
+  (`build(libraries=)`), the C runtime (`abs`: `GetProcAddress` searches
+  only the named DLL, where Linux's `dlsym` also searches the library's dependencies; the slot
+  makes the two agree). The slot never makes the program link the library: on ELF and Mach-O it
+  is a weak reference (`__attribute__((weakref("f")))`, null when nothing defines `f`); on
+  Windows the linker's `/alternatename:f=...` (and `__imp_f`, for a header that declares the
+  function `__declspec(dllimport)`) gives it a stand-in when nothing defines `f`, which raises
+  the AttributeError below. A weak reference alone never pulls a member of a static archive
+  (GNU ld, lld), so on ELF the link names with `-Wl,-u,f` each looked-up function that a static
+  archive among the project's libraries defines (`Toolchain.link ~undefined`, read from the
+  archive's symbol table: `-u` of a symbol nothing defines is a link error with lld), which
+  pulls the member (a library given by name, `-lq` or `q`, is not read: a follow-up);
+  `/alternatename` pulls it from a `.lib` already. One stand-in per function name in
+  a program (the linker takes one `/alternatename` per symbol), defined by the first looked-up
+  module that declares it, whose name its message carries. x64 only (x86 decorates C names).
+  `set_source`'s code calling a library function is not supported in a looked-up module: the
+  library is not linked. On Linux that does not link; on Windows (a follow-up) the call reaches
+  the stand-in, which reports the AttributeError but returns 0, so the C code goes on with 0
+  until the wrapper returns and the fault is raised. A failed check of the C translation unit is
+  reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
+  build file's line (a follow-up: say so in the build's own words).
+- **The C++** (`lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
+  functions, per generated module it imports: for looked-up functions a `void* const
+  ffi_lib_<mod>_<i>_` per library (`snakehead::ffi::open(name, key, beside)`) and a `void* const
+  ffi_sym_<mod>_<f>_` per function (`snakehead::ffi::symbol`, `either` over several libraries);
+  an `extern "C"` declaration of each slot of the C unit; and a wrapper
+  `ffi_fn_<mod>_<f>_`, a plain `noexcept` function that host_call calls, which checks each int
+  argument (`snakehead::ffi::fits<T>`), calls through the pointer (looked up: the library's,
+  else the slot) and converts the result
+  (`snakehead::ffi::result`: a `std::int64_t` for an int, as a host function returns one). The
+  variables and declarations are what the implementation unit (the header form: the source)
+  holds (`Cppgen.Split.is_ffi_definition`; an inline variable of a module interface is not
+  emitted by MSVC unless the interface uses it), initialized in order, before `main`. The
+  wrappers are declared in the interface (header) and defined beside them. The loader is the
+  runtime's `runtime/src/ffi.cpp` (`LoadLibraryExW` and `GetProcAddress`, or `dlopen` and
+  `dlsym`), declared in `runtime/include/snakehead/ffi.hpp`.
+- **A function nothing defines is a weak symbol** (looked up: no library has it and the C
+  translation unit's slot has nothing either): calling it raises `AttributeError` ("cffi library '_mod' has no function 'f': its
+  libraries do not define it") at the line of the call, reported as a host function reports a
+  fault (`snakehead_host_fault`). With cffi, CPython's extension does not link (or import), and
+  a linked build does not link either: a documented difference, which run-time guards (step 2
+  and later) will rely on. A program that never calls the function runs.
+- **A library that does not load** stops the program before `main` with
+  `fatal: snakehead.ffi: the library 'key' (path) could not be loaded: ...` and exit status 1
+  (under CPython the extension module does not import); no fault can be raised before the
+  program's first frame.
+- **Other differences from CPython**: an unsigned 64-bit result above 2**63 - 1 is an
+  OverflowError at the call (CPython gives the int; ints past 64 bits wait); an int
+  argument's OverflowError is a fault, which compiled code cannot catch (CPython can).
+- **Rejected, each with what is missing**: in a program (`tests/rejects/ffi/`), `import
+  ctypes` and `from ctypes import ...` (`Stdmods`: they point here; `ctypes` itself waits for
+  the register VM), `from cffi import ...` and `import cffi` (a build file's; ABI mode,
+  `ffi.dlopen`, is not supported), `from snakehead.ffi import ...` and `from snakehead import
+  ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
+  function called with keywords or `*args` or the wrong number of arguments, used as a value,
+  or not in the cdef, `lib` as a value, any use of `ffi`, and a key `snakehead.build` lacks; in
+  a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
+- **Planned** (order): step 2, structs, unions, enums and pointers as cdata, `ffi.new`,
+  `cast`, `string`, `buffer` and `from_buffer`, the `...` forms filled from the header, how a
+  library opened by path or a function looked up after a context exists is spelled (open point
+  1), `extern "Python"` callbacks; `bytes` (for `char` and `char *`); a cdef file; `sources=` and
+  the other `set_source` options; the binding generator and its typed stubs (step 4); the
+  sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
+  `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
+  (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from
+  CPython's cffi), and checks with each toolchain, in both forms: `crt.py` (the C runtime's
+  `abs`, `labs`, `llabs`, `sqrt`, `pow`, `floor`, `sqrtf`, linked) and `tiny.py` (every type
+  above, looked up) print the same as CPython; `tiny.py` still runs after it is moved with its
+  library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
+  CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
+  C runtime's `abs`) prints the same as CPython; `missing.py` (a weak symbol; on the web, a link
+  error) and `overflow.py`; `drift.py` (a typedef and a function's result that the header
+  declares otherwise) does not build, and the errors name both lines; `archive/archive.py` (a
+  looked-up function only a static archive of the project defines) is linked from it.
+  `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
+  programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
+  `tests/ffi/typing/`.
 
 ## The collector
 
@@ -3218,8 +3416,10 @@ compiles one program, or `snakehead build` one program per run):
 | `Hir.mod_files`, `mod_private`, `mod_pynames` | each module's file, private names, Python name | one program: reset by `Front.load_program` |
 | `Hir.next_id`, `Hir.next_site` | statement ids (the source map) and allocation site ids | the process: unique across programs |
 | `Context.fctx`, `mctx`, `pctx` | the checker's body, module and program state | as `context.ml` says: a body, a module (`reset_module`), the program |
+| `Context.cffi_funcs` | the C functions of the generated modules a module imports (snakehead.ffi) | one module: `reset_module` |
 | `Narrow.path_ids`, `path_info` | field narrowings' ids | the program, as variable ids |
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
+| `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
@@ -3232,7 +3432,8 @@ compiles one program, or `snakehead build` one program per run):
 
 ```
 dune test                                           # tests/hir: Hir.children reaches every HIR constructor;
-                                                    # tests/wasm: a wasm fault report rewritten with the source map
+                                                    # tests/wasm: a wasm fault report rewritten with the source map;
+                                                    # tests/cdef: snakehead.ffi's cdef grammar and build files
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
                                                     # (snakehead check's one CPython for all of a program's files) as the single dumps
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
@@ -3242,6 +3443,7 @@ python tests/corpus_test.py --no-modules            # the same in the header for
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
+python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
 python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)

@@ -48,6 +48,14 @@ let is_member_definition (f : func) = contains f.name "::"
 let is_gc_type_definition t = String.starts_with ~prefix:"const snakehead::GcType " t
 let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::Descriptor " t
 
+(* snakehead.ffi's libraries and symbols (Lowering.Ffi_cpp: `void* const ffi_lib_x_ = ...`),
+   looked up when the program starts, defined once, in the source; and the pointers the C
+   translation unit defines (`extern "C" int ( *const snakehead_ffi_x_f)(int);`), declared
+   there beside the wrappers that use them. *)
+let is_ffi_definition t =
+  String.starts_with ~prefix:"void* const ffi_" t
+  || (String.starts_with ~prefix:"extern \"C\" " t && contains t "(*const snakehead_ffi_")
+
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest
   | d :: rest -> d :: collapse_blanks rest
@@ -140,6 +148,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
      [ DBlank; DFunc { f with params = List.map strip_default f.params } ])
   | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
   | DText t when is_descriptor_definition t -> ([], [ d ])
+  | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
   | DStruct (comment, name, base, ms, src) when members && not (is_template_struct name) -> split_struct (comment, name, base, ms, src)
   | DStruct (comment, name, base, ms, src) when templates && String.starts_with ~prefix:"template <" name ->

@@ -18,6 +18,7 @@ module;
 #include <cstring>
 #include <initializer_list>
 #include <iterator>
+#include <limits>
 #include <new>
 #include <string>
 #include <string_view>

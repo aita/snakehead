@@ -1,0 +1,342 @@
+"""snakehead.ffi (tier 1 step 1, cffi's API mode), compiled by Snakehead,
+against CPython's cffi.
+
+    python tests/ffi_test.py [--cc clang] [--cc msvc] [--cc gcc] [--cc wasm] [--no-modules]
+                             [--snakehead PATH] [--update-expected]
+
+Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.build's
+ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --cc wasm, as a static
+library with emcc. When cffi is installed, CPython builds the modules of crt_build.py,
+tiny_build.py and helper_build.py with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
+toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of tests/ffi with
+`snakehead build` and checks:
+
+- crt.py (the C runtime's abs, labs, llabs, sqrt, pow, floor, sqrtf, linked) and tiny.py (every
+  scalar type of the step, looked up in the library on desktop, linked on the web): the same
+  stdout and exit status as CPython; tiny.py also after its executable and the library the build
+  copied next to it are moved to another directory (desktop);
+- helper.py, a looked-up module's functions outside its library (a static function of
+  set_source's code, the C runtime's abs): the same as CPython, on every system;
+- args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
+  and error line (cffi's OverflowError) at the same line as CPython;
+- missing.py, a function the library does not have: an AttributeError at the line of the call
+  (a weak symbol; on the web a link error, as cffi's);
+- overflow.py, an unsigned 64-bit result above 2**63 - 1: an OverflowError at the call (CPython
+  gives the int; ints past 64 bits wait);
+- archive/archive.py, a looked-up function that set_source's library lacks and a static archive
+  of the project (build(libraries=)) defines: linked from the archive, as cffi links it
+  (desktop);
+- drift.py, a cdef that the header declares otherwise (a typedef, a function's result): the
+  build fails, naming each line of the build file.
+
+Without cffi, the CPython side is tests/ffi/expected.json, which --update-expected writes from a
+CPython that has it (and which a run with cffi checks is current). With --no-modules every
+program is built in the header form.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FFI = ROOT / "tests" / "ffi"
+BUILD = ROOT / "build" / "ffi"
+# CPython's modules: built where tests/ffi's build files are copied, as deep as tests/ffi, so that
+# their relative directories (include_dirs, library_dirs) name the same places
+CPYTHON = ROOT / "build" / "ffi-cpython"
+EXPECTED = FFI / "expected.json"
+
+# args.py's cases: (what, n)
+ARGS = [("i8", 127), ("i8", 128), ("i8", -129), ("u8", 256), ("u8", -1), ("i16", -40000),
+        ("u32", 2**32), ("i32", 2**40), ("i64", -(2**63)), ("size_t", -1)]
+
+
+def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, cwd=cwd)
+
+
+def build_tiny() -> str | None:
+    """build/ffi/tiny.dll and tiny.lib (libtiny.so, libtiny.dylib); None, or why it was not built."""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        out, cc, flags = BUILD / "tiny.dll", shutil.which("clang"), ["-shared"]
+    elif sys.platform == "darwin":
+        out, cc, flags = BUILD / "libtiny.dylib", shutil.which("cc"), ["-dynamiclib"]
+    else:
+        out, cc, flags = BUILD / "libtiny.so", shutil.which("cc") or shutil.which("clang"), ["-shared", "-fPIC"]
+    if cc is None:
+        return "no C compiler (clang, or cc) on PATH to build tests/ffi/tiny.c"
+    r = run([cc, *flags, "-O1", "-o", str(out), str(FFI / "tiny.c")])
+    if r.returncode != 0:
+        return f"tests/ffi/tiny.c did not build:\n{r.stdout}{r.stderr}"
+    # tests/ffi/archive's static archive, libq.a (the name on every system: the linkers read an
+    # archive by its contents)
+    d = BUILD / "archive"
+    d.mkdir(parents=True, exist_ok=True)
+    ar = shutil.which("llvm-ar") or shutil.which("ar")
+    if ar is None:
+        return "no ar (llvm-ar, or ar) on PATH to build tests/ffi/archive/libq.a"
+    pic = [] if sys.platform == "win32" else ["-fPIC"]
+    r = run([cc, *pic, "-O1", "-c", "-o", str(d / "q.o"), str(FFI / "archive" / "q.c")])
+    if r.returncode == 0:
+        (d / "libq.a").unlink(missing_ok=True)
+        r = run([ar, "rcs", str(d / "libq.a"), str(d / "q.o")])
+    if r.returncode != 0:
+        return f"tests/ffi/archive/libq.a did not build:\n{r.stdout}{r.stderr}"
+    return None
+
+
+def emsdk_tool(name: str) -> str | None:
+    found = shutil.which(name)
+    if found:
+        return found
+    emsdk = os.environ.get("EMSDK")
+    if emsdk:
+        for ext in ("", ".exe", ".bat"):
+            p = Path(emsdk, "upstream", "emscripten", name + ext)
+            if p.exists():
+                return str(p)
+    return None
+
+
+def build_tiny_wasm() -> str | None:
+    """build/ffi/wasm/libtiny.a, for a WebAssembly build to link; None, or why it was not built."""
+    emcc, emar = emsdk_tool("emcc"), emsdk_tool("emar")
+    if emcc is None or emar is None:
+        return "emcc and emar not found (source emsdk_env.sh, or set EMSDK)"
+    d = BUILD / "wasm"
+    d.mkdir(parents=True, exist_ok=True)
+    r = run([emcc, "-O1", "-c", str(FFI / "tiny.c"), "-o", str(d / "tiny.o")])
+    if r.returncode == 0:
+        (d / "libtiny.a").unlink(missing_ok=True)
+        r = run([emar, "rcs", str(d / "libtiny.a"), str(d / "tiny.o")])
+    return None if r.returncode == 0 else f"tests/ffi/tiny.c did not build for WebAssembly:\n{r.stdout}{r.stderr}"
+
+
+def msvc_env() -> dict[str, str] | None:
+    """MSVC's environment (vcvars64.bat), which setuptools needs to build a cffi module here."""
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if not vswhere.exists():
+        return None
+    r = run([str(vswhere), "-latest", "-products", "*", "-property", "installationPath"])
+    vcvars = Path(r.stdout.strip(), "VC", "Auxiliary", "Build", "vcvars64.bat")
+    if not vcvars.exists():
+        return None
+    # a batch file of its own: cmd's quoting of a command line with quotes inside is not Python's
+    BUILD.mkdir(parents=True, exist_ok=True)
+    bat = BUILD / "vcvars_env.bat"
+    bat.write_text(f'@call "{vcvars}" >nul\r\n@set\r\n', encoding="mbcs")
+    r = subprocess.run(["cmd", "/c", str(bat)], capture_output=True, text=True, encoding="mbcs", errors="replace")
+    env = dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line and not line.startswith("="))
+    if not any(k.upper() == "INCLUDE" for k in env):
+        return None
+    env["DISTUTILS_USE_SDK"] = "1"
+    env["MSSdk"] = "1"
+    return env
+
+
+def have_cffi() -> bool:
+    return run([sys.executable, "-c", "import cffi"]).returncode == 0
+
+
+def build_cpython_modules() -> str | None:
+    """CPython's _crt and _tiny, built with cffi in build/ffi-cpython/: the build files and the
+    header copied there, each build file run from there with cffi's default tmpdir (the
+    directory it is run from, which its relative directories are read against, as running
+    `python tiny_build.py` in tests/ffi would); None, or why they were not built."""
+    CPYTHON.mkdir(parents=True, exist_ok=True)
+    for f in list(FFI.glob("*_build.py")) + list(FFI.glob("*.h")):
+        shutil.copy2(f, CPYTHON / f.name)
+    env = dict(os.environ)
+    if sys.platform == "win32":
+        menv = msvc_env()
+        if menv is None:
+            return "MSVC not found: CPython's cffi needs it to build the modules"
+        env = menv
+    for build_file in ("crt_build.py", "tiny_build.py", "helper_build.py"):
+        code = "import runpy, sys; runpy.run_path(sys.argv[1])['ffibuilder'].compile(verbose=False)"
+        r = run([sys.executable, "-c", code, build_file], env=env, cwd=CPYTHON)
+        if r.returncode != 0:
+            return f"cffi did not build {build_file}:\n{r.stdout}{r.stderr}"
+    # the library beside the extension module (Windows looks there), or on LD_LIBRARY_PATH
+    for name in ("tiny.dll", "libtiny.so", "libtiny.dylib"):
+        if (BUILD / name).exists():
+            shutil.copy2(BUILD / name, CPYTHON / name)
+    return None
+
+
+def cpython_env() -> dict[str, str]:
+    env = {**os.environ, "PYTHONPATH": str(CPYTHON)}
+    if sys.platform != "win32":
+        env["LD_LIBRARY_PATH"] = str(CPYTHON) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+        env["DYLD_LIBRARY_PATH"] = str(CPYTHON)
+    return env
+
+
+def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, object]:
+    """What is compared of a run: stdout, the exit status, the error line and its line number."""
+    lines = [l for l in r.stderr.splitlines() if l.strip()]
+    error = lines[-1].strip() if r.returncode != 0 and lines else ""
+    at = re.findall(rf'File "[^"]*{re.escape(program)}\.py", line (\d+)', r.stderr)
+    return {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at else 0}
+
+
+def cpython_outcomes() -> dict[str, dict[str, object]]:
+    env = cpython_env()
+    out = {}
+    for program in ("crt", "tiny", "helper"):
+        out[program] = outcome(run([sys.executable, str(FFI / f"{program}.py")], env=env), program)
+    for what, n in ARGS:
+        out[f"args {what} {n}"] = outcome(run([sys.executable, str(FFI / "args.py"), what, str(n)], env=env), "args")
+    return out
+
+
+def default_toolchains() -> list[str]:
+    out = []
+    if shutil.which("clang++"):
+        out.append("clang")
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                   "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if vswhere.exists():
+        out.append("msvc")
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--cc", action="append", default=[])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--update-expected", action="store_true", help="write tests/ffi/expected.json from CPython's cffi")
+    args = ap.parse_args()
+    toolchains = args.cc or default_toolchains()
+    form = ["--no-modules"] if args.no_modules else []
+    why = build_tiny()
+    if why is None and "wasm" in toolchains:
+        why = build_tiny_wasm()
+    if why is not None:
+        print(f"FAIL {why}")
+        return 1
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else {}
+    ok = True
+    rows = ["| program | toolchain | result |", "|---|---|---|"]
+
+    def row(program: str, cc: str, good: bool, text: str, detail: str = "") -> None:
+        nonlocal ok
+        ok = ok and good
+        rows.append(f"| {program} | {cc} | {text} |")
+        if not good and detail:
+            sys.stderr.write(detail)
+
+    if have_cffi():
+        why = build_cpython_modules()
+        if why is not None:
+            print(f"FAIL {why}")
+            return 1
+        reference = cpython_outcomes()
+        source = "CPython"
+        if args.update_expected:
+            EXPECTED.write_text(json.dumps(reference, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+            print(f"wrote {EXPECTED.relative_to(ROOT)}")
+            expected = reference
+        current = reference == expected
+        row("expected.json", "CPython", current, "current" if current else "OUT OF DATE (--update-expected)",
+            f"--- CPython\n{json.dumps(reference, indent=1)}\n--- expected.json\n{json.dumps(expected, indent=1)}\n")
+    elif expected:
+        reference = expected
+        source = "expected.json (cffi is not installed)"
+    else:
+        print("FAIL cffi is not installed and tests/ffi/expected.json is missing")
+        return 1
+    rows.insert(0, f"The CPython side: {source}.\n")
+
+    for cc in toolchains:
+        out = BUILD / (cc.replace("=", "-").replace("/", "-").replace("\\", "-").replace(":", "") + ("-headers" if args.no_modules else ""))
+        wasm = cc == "wasm"
+
+        def run_exe(exe: str, src: Path, *pargs: str) -> subprocess.CompletedProcess[str]:
+            if not exe.endswith(".js"):
+                return run([exe, *pargs])
+            # WebAssembly: node runs it; a fault's wasm offset is turned into the Python line by
+            # `snakehead run` (as tests/corpus_test.py does)
+            r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
+            if "wasm offset" in r.stderr:
+                r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
+            return r
+
+        for program in ("crt", "tiny", "helper", "args", "missing", "overflow", "drift", "archive"):
+            if program == "archive" and wasm:
+                continue
+            src = FFI / "archive" / "archive.py" if program == "archive" else FFI / f"{program}.py"
+            b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out), *form])
+            if program == "missing" and wasm:
+                # linked statically: a function the library does not have does not link (as cffi's)
+                good = b.returncode != 0 and "tiny_absent" in b.stdout + b.stderr
+                row(program, cc, good, "a link error (as cffi's)" if good else "LINKED", b.stdout + b.stderr)
+                continue
+            if program == "drift":
+                # the C of the module checks the cdef against the header: each line that differs
+                text = b.stdout + b.stderr
+                good = (b.returncode != 0
+                        and "drift_build.py:7: the cdef declares typedef uint64_t tiny_flags" in text
+                        and "drift_build.py:9: the cdef declares long (*tiny_load)(void)" in text)
+                row(program, cc, good, "does not build: the typedef's line and the function's" if good else "BUILT", text)
+                continue
+            if b.returncode != 0:
+                row(program, cc, False, "BUILD FAILED", b.stdout + b.stderr)
+                continue
+            exe = b.stdout.strip().splitlines()[-1]
+            if program in ("crt", "tiny", "helper"):
+                got = outcome(run_exe(exe, src), program)
+                want = reference[program]
+                same = got == want and got["status"] == 0
+                row(program, cc, same, "same as CPython" if same else "DIFFERENT", f"--- CPython\n{want}\n--- compiled\n{got}\n")
+                if program == "tiny" and same and not wasm:
+                    # the library is next to the executable, which opens it there: both moved
+                    # elsewhere still run (no path of the build machine in the program)
+                    moved = out / "moved"
+                    shutil.rmtree(moved, ignore_errors=True)
+                    moved.mkdir(parents=True)
+                    lib = next(p for p in Path(exe).parent.iterdir() if p.name in ("tiny.dll", "libtiny.so", "libtiny.dylib"))
+                    shutil.copy2(exe, moved)
+                    shutil.copy2(lib, moved)
+                    m = outcome(run([str(moved / Path(exe).name)]), program)
+                    good = m == want
+                    row("tiny (moved)", cc, good, "same, from another directory" if good else "DIFFERENT", f"--- moved: {m}\n")
+            elif program == "args":
+                bad = []
+                for what, n in ARGS:
+                    got = outcome(run_exe(exe, src, what, str(n)), "args")
+                    want = reference[f"args {what} {n}"]
+                    if got != want:
+                        bad.append(f"--- args {what} {n}\nCPython:  {want}\ncompiled: {got}\n")
+                row(f"args ({len(ARGS)} cases)", cc, not bad, "same error line, at the same line" if not bad else "DIFFERENT", "".join(bad))
+            elif program == "archive":
+                got = outcome(run_exe(exe, src), program)
+                good = got["status"] == 0 and got["stdout"] == "0\n42\n"
+                row(program, cc, good, "linked from the static archive" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "missing":
+                got = outcome(run_exe(exe, src), program)
+                good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9
+                        and got["error"] == "AttributeError: cffi library '_tiny_missing' has no function 'tiny_absent': its libraries do not define it")
+                row(program, cc, good, "AttributeError at the call (a weak symbol)" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            else:
+                got = outcome(run_exe(exe, src), program)
+                good = (got["status"] == 1 and got["stdout"] == "9223372032559808512\n" and got["line"] == 9
+                        and str(got["error"]).startswith("OverflowError"))
+                row(program, cc, good, "OverflowError at the call (CPython: the int)" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+    if args.no_modules:
+        rows.insert(0, "Built without C++ modules (--no-modules).\n")
+    print("\n".join(rows))
+    print("\nAll as expected." if ok else "\n**Differences found.**")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -234,6 +234,7 @@ let rec path_ty fs (e : A.expr) =
   | A.Attribute ({ desc = A.Name n; _ }, _) when not (is_local fs n) -> (
     match Hashtbl.find_opt fs.menv.globals n with
     | Some (GEnum en) -> Some (TEnum en)
+    | Some (GModule (MCffi _)) -> None
     | Some (GModule _) -> Some TFloat
     | _ -> None)
   | A.Attribute (b, f) -> (

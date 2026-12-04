@@ -605,6 +605,10 @@ and check_attribute fs loc (base : A.expr) attr =
     match global_of fs m with
     | Some (GModule MMath) when attr = "pi" -> builtin_const MathPi TFloat loc (mk (Float (Float.pi, "")) TFloat loc)
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
+    | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
+      error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
+    | Some (GModule (MCffi (cm, true))) -> cffi_unknown loc cm m attr
+    | Some (GModule (MCffi (_, false))) -> cffi_ffi loc m attr
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
@@ -2436,7 +2440,29 @@ and call_module_fn fs loc m attr args kws =
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
   | GModule MTime, "perf_counter" -> call_builtin PerfCounter TFloat loc (simple_args fs loc attr args kws 0)
+  | GModule (MCffi (cm, true)), _ -> (
+    match Hashtbl.find_opt cffi_funcs (cm, attr) with
+    | Some fn ->
+      (* cffi's functions take their arguments by position *)
+      if kws <> [] then error loc "the C function %s.%s() takes no keyword arguments" m attr;
+      if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args then
+        error loc "the C function %s.%s() takes its arguments written out (no *args)" m attr;
+      let n = List.length fn.fsig.params and k = List.length args in
+      if n <> k then error loc "the C function %s.%s() takes %d argument%s (%d given)" m attr n (if n = 1 then "" else "s") k;
+      let xs, order = bind_args fs loc fn.fsig.params args kws in
+      mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+    | None -> cffi_unknown loc cm m attr)
+  | GModule (MCffi (_, false)), _ -> cffi_ffi loc m attr
   | _ -> error loc "%s.%s() is not supported" m attr
+
+(* lib.name of a generated module whose cdef has no function [attr] *)
+and cffi_unknown loc cm m attr =
+  error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s (constants, enums and globals come step 2)"
+    m attr cm (Filename.basename (Ffi.find cm).build_file) attr
+
+(* ffi.name: what step 2 brings *)
+and cffi_ffi loc m attr =
+  error loc "%s.%s: ffi's cdata (new, cast, sizeof, typeof, string, buffer, from_buffer, NULL, addressof) comes step 2" m attr
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
@@ -6052,6 +6078,25 @@ let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
         | None -> error a.alias_loc "the host API %s has no %s" modname a.aname)) names;
   origin
 
+(* `from m import ffi, lib` of a module that cffi generates (snakehead.ffi, Ffi): lib a module
+   whose C functions are host functions of this module (called through host_call; their C++ the
+   wrapper Lower.Ffi_cpp writes into this module), their signatures read as a stub's. *)
+let import_cffi menv mod_name modname (names : A.alias list) =
+  let m = Ffi.find modname in
+  (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
+  ignore (Ffi.libs m);
+  if not (Hashtbl.fold (fun (mn, _) _ acc -> acc || mn = modname) cffi_funcs false) then
+    List.iter (fun (f : Cdef.fn) ->
+        let fd = match (Syntax.Parse.module_ (Ffi.signature_text f)).body with
+          | [ { s = A.FunctionDef fd; _ } ] -> fd
+          | _ -> failwith "internal error: Ffi.signature_text" in
+        let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
+        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = false } in
+        Hashtbl.replace cffi_funcs (modname, f.name)
+          (make_func ~faults:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
+  List.iter (fun (a : A.alias) ->
+      Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
+
 (* `from m import x` of the typing names, dataclasses, enum, collections.abc, types, Snakehead
    (`snakehead`) and the tasks' exceptions of the engine. *)
 let import_names menv modname (names : A.alias list) =
@@ -6090,7 +6135,7 @@ let import_names menv modname (names : A.alias list) =
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it
    imports, __all__, the main guard's function and the definitions. *)
-let module_top menv ~stubs ~root (body : A.stmt list) =
+let module_top menv ~mod_name ~stubs ~root (body : A.stmt list) =
   let main = ref None and all = ref None and host_imports = ref [] and defs = Hashtbl.create 32 in
   let stub_for n = List.find_opt (fun (sp : Project.stubspec) -> sp.module_name = n) stubs in
   List.iteri (fun i (s : A.stmt) ->
@@ -6099,6 +6144,7 @@ let module_top menv ~stubs ~root (body : A.stmt list) =
       | A.ImportFrom (Some modname, names, 0) when stub_for modname <> None ->
         let origin = import_stub menv (Option.get (stub_for modname)) modname names in
         if not (List.mem origin !host_imports) then host_imports := !host_imports @ [ origin ]
+      | A.ImportFrom (Some modname, names, 0) when Ffi.is_module modname -> import_cffi menv mod_name modname names
       | A.ImportFrom (Some modname, names, 0) -> import_names menv modname names
       | A.ImportFrom _ -> error s.sloc "relative imports are not supported"
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> ()
@@ -6568,6 +6614,7 @@ let () = ensure_fields_hook := fun c ->
     if not c.fields_done then
       ensure_fields { globals = Hashtbl.create 1 } c ~reader:(make_scope { globals = Hashtbl.create 1 } ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [])
 
+
 let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ~reachable ~root ?(imports = [])
     ?(imported = []) (m : A.module_) : module_ =
   reset_module ();
@@ -6580,7 +6627,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
   let menv = module_env mod_name bindings in
   let doc = W.docstring m.body in
-  let host_imports, all, main, defs = module_top menv ~stubs ~root m.body in
+  let host_imports, all, main, defs = module_top menv ~mod_name ~stubs ~root m.body in
   (* nothing may run at import time that the compiled program would skip *)
   module_shape m.body;
   (* public names: __all__, or those not starting with _ *)

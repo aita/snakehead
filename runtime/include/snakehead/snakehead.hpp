@@ -5,6 +5,7 @@
 #include "any.hpp"
 #include "core.hpp"
 #include "dict.hpp"
+#include "ffi.hpp"
 #include "list.hpp"
 #include "modules.hpp"
 #include "reflect.hpp"

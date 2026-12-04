@@ -32,6 +32,8 @@ module;
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <unistd.h>
+#elif !defined(_WIN32)
+#include <dlfcn.h>   // snakehead.ffi's loader (ffi.cpp) on other systems
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -51,6 +53,7 @@ module snakehead;
 #define SNAKEHEAD_IN_MODULE
 #include "../src/builtins.cpp"
 #include "../src/core.cpp"
+#include "../src/ffi.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
 #include "../src/reflect.cpp"

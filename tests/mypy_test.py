@@ -1,5 +1,5 @@
 """mypy --strict over the support package, the standard modules Snakehead ships (stdlib/), the
-corpus, the test programs (cases, modules, expect, escapes) and the host tests (specification 8,
+corpus, the test programs (cases, modules, expect, escapes, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).
 
     python tests/mypy_test.py
@@ -43,6 +43,10 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/typing;
+    # the build files are CPython's, read by the compiler, not programs)
+    ffi_dir = ROOT / "tests" / "ffi"
+    groups.append(("tests/ffi", sorted(p for p in ffi_dir.glob("*.py") if not p.name.endswith("_build.py")), ffi_dir, [ffi_dir / "typing"]))
     # the programs that must stop with a fault: valid programs too, each from its own directory,
     # against the stubs their .snkstub files write (which may be another test's)
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):

@@ -85,13 +85,15 @@ type unit_ = {
 (* Modules Snakehead knows itself, and the first parts of their names. *)
 let builtin_modules = [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
 
-type state = { root_dir : string; dirs : string list; stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
+type state = { root_dir : string; dirs : string list; stubs : Project.stubspec list;
+               units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *) }
 
 let is_builtin st n =
   List.mem (List.hd (String.split_on_char '.' n)) builtin_modules
   || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
+  || Ffi.is_module n  (* a module a cffi build file generates (snakehead.ffi) *)
 
 let is_stub st n = List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
 
@@ -375,6 +377,10 @@ and load st (u : unit_) =
   Syntax.Diag.file := u.display;
   let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
   let ast = { A.body = strip_future ast.body } in
+  (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
+     host functions *)
+  Ffi.scan ~cname:u.cname ast.body;
+
   List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
   let bound_at (s : A.stmt) import n = if not (Hashtbl.mem u.top_lines n) then Hashtbl.replace u.top_lines n (s.sloc.line, import) in
   W.with_module_body ast.body (fun () ->
@@ -880,6 +886,19 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Context.overloads;
   Hashtbl.reset Context.pctx.module_globals;
   Hashtbl.reset Stubs.cache;
+  (* snakehead.ffi's build files, read once for the program; each set_source library key
+     resolved for the build's target (a WebAssembly build takes only web= entries) *)
+  Ffi.reset ();
+  List.iter (fun f ->
+      let m = Ffi.read_build_file f in
+      if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.build: two build files generate the module %s" m.mname);
+      Hashtbl.replace Ffi.modules m.mname m) project.cffi_modules;
+  Ffi.library_of := (fun key ->
+      let system = if !Ffi.web then "web" else Project.ffi_system () in
+      let entry = if !Ffi.web then
+          Option.map (fun _ -> List.assoc_opt "web" (fst (List.assoc key project.ffi_libraries))) (List.assoc_opt key project.ffi_libraries)
+        else Project.ffi_library_for project ~system key in
+      Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
   all_classes := [];
   attr_checks := [];
   program_reflects := false;

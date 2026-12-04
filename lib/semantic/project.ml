@@ -136,6 +136,26 @@ let read_snkstub path : stubspec =
 
 (* -- snakehead.build ---------------------------------------------------------------- *)
 
+(* The system snakehead.ffi's libraries are chosen for (ffi_library's keywords) in a desktop
+   build: the one the compiler runs on, which builds for it. A WebAssembly build takes the web=
+   entry (Ffi.web). *)
+let ffi_system () =
+  if Sys.win32 then "windows"
+  else if Sys.file_exists "/System/Library/CoreServices" then "macos"
+  else "linux"
+
+(* A library of ffi_library: an entry with a directory part is a file of the project's, made
+   absolute (with forward slashes; the loader turns them round on Windows); any other is a name
+   the system's loader finds (ucrtbase.dll, libm.so.6), kept as written. *)
+let ffi_library_path dir l =
+  let is_path = String.contains l '/' || String.contains l (Char.chr 92) in
+  if not is_path then l
+  else begin
+    let f = resolve dir l in
+    let f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f in
+    String.map (fun c -> if c = Char.chr 92 then '/' else c) f
+  end
+
 type t = {
   pfile : string option;
   entry : string option;  (** the C++ function the generated main calls *)
@@ -159,10 +179,16 @@ type t = {
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
+  ffi_libraries : (string * ((string * string) list * string option)) list;
+      (** snakehead.ffi's libraries, ffi_library(key, ...): the key a cffi build file's
+          set_source(libraries=[...]) names, each system's entry (windows, linux, macos, web) and
+          the one for every other system; an entry is an absolute path or a name the system's
+          loader finds (ffi_library_path) *)
+  cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
-          include_dirs = []; defines = []; libraries = []; release = false; notices = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; notices = []; ffi_libraries = []; cffi_modules = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -211,7 +237,32 @@ let read path : t =
       | "notices" ->
         if kws <> [] then error loc "notices(...) takes file names";
         p := { !p with notices = !p.notices @ List.map (fun v -> resolve dir (str loc "a notices file" v)) args }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files, notices)" f) (calls path);
+      | "ffi_library" ->
+        (* ffi_library("key", "path or name", windows=..., linux=..., macos=..., web=...): the
+           library a cffi build file's libraries=["key"] names; a keyword is that system's (web:
+           a static library a WebAssembly build links), the positional entry every other's *)
+        let key, common = match args with
+          | [ k ] -> (str loc "ffi_library's key" k, None)
+          | [ k; v ] -> (str loc "ffi_library's key" k, Some (ffi_library_path dir (str loc "ffi_library's library" v)))
+          | _ -> error loc "ffi_library(...) takes a key, then a library (a path or a name) or windows=, linux=, macos=, web=" in
+        let entries = List.map (fun (k, v) ->
+            if not (List.mem k [ "windows"; "linux"; "macos"; "web" ]) then error loc "unknown ffi_library argument %s (windows, linux, macos, web)" k;
+            (k, ffi_library_path dir (str loc ("ffi_library's " ^ k) v))) kws in
+        if List.mem_assoc key !p.ffi_libraries then error loc "ffi_library: the key %S is given twice" key;
+        p := { !p with ffi_libraries = !p.ffi_libraries @ [ (key, (entries, common)) ] }
+      | "cffi_modules" ->
+        (* cffi_modules("x_build.py", ...): the build files, as setuptools' cffi_modules= names
+           them ("x_build.py:ffibuilder" is read too) *)
+        if kws <> [] then error loc "cffi_modules(...) takes the build files' names";
+        let files = List.map (fun v ->
+            let f = str loc "a build file" v in
+            let f = match String.rindex_opt f ':' with
+              | Some k when k > 1 && Filename.check_suffix (String.sub f 0 k) ".py" -> String.sub f 0 k
+              | _ -> f in
+            let f = resolve dir f in
+            if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) args in
+        p := { !p with cffi_modules = !p.cffi_modules @ files }
+      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()
@@ -235,6 +286,13 @@ let find_for source =
   in
   let dir = Filename.dirname source in
   up (if Filename.is_relative dir then Filename.concat (Sys.getcwd ()) dir else dir)
+
+(* snakehead.build's ffi_library entry for [key] on [system]: None when the key is not there,
+   Some None when it names no library for that system. *)
+let ffi_library_for (p : t) ~system key =
+  match List.assoc_opt key p.ffi_libraries with
+  | None -> None
+  | Some (entries, common) -> Some (match List.assoc_opt system entries with Some e -> Some e | None -> common)
 
 let load ?project source = match (match project with Some p -> Some p | None -> find_for source) with
   | Some f -> read f

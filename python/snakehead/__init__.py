@@ -27,6 +27,8 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
   beside this file).
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
+- C functions of a library ("snakehead.ffi"): a static subset of cffi's API mode; under
+  CPython, the real cffi (COMPILER.md, "snakehead.ffi"). There is no module of this package for it.
 
 The tasks' exceptions, `TaskFailed` and `TaskCancelled` (specification 9.4 C6), are the engine's:
 `from engine import TaskFailed`.

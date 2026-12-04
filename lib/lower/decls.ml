@@ -1125,6 +1125,9 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         (helper "union_text_" "str_text" "None" @ [ "" ] @ helper "union_repr_" "repr_text" "None" @ [ "" ])
       @ pre
     end in
+  (* snakehead.ffi's libraries, symbols and wrappers (Ffi_cpp), before the functions that call
+     them *)
+  let pre = List.map (fun d -> (false, d)) (Ffi_cpp.decls m.mod_name) @ pre in
   (* reflection's string pool, which the member tables point into (N6) *)
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = if last_class = None then var_pieces @ pieces else pieces in

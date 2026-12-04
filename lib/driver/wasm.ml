@@ -48,6 +48,8 @@ let generated_line records cpp_line =
 (* emsymbolizer's frames for an offset, innermost first: "file:line:column" lines. *)
 let symbolize em wasm offset =
   let tool = Filename.concat (Filename.dirname em) "emsymbolizer" in
+  (* Windows: emsdk's launcher, emsymbolizer.exe *)
+  let tool = if Sys.win32 && not (Sys.file_exists tool) then tool ^ ".exe" else tool in
   if not (Sys.file_exists tool) then []
   else
     let out = Toolchain.capture tool [ wasm; offset ] in
