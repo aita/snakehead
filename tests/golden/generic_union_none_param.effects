@@ -1,0 +1,11 @@
+opt: realtime
+lst: may fault; realtime
+maybe: may fault; realtime
+first: realtime
+later: realtime
+is_or_s: realtime
+is_s_or_none: realtime
+Node.__init__: realtime
+maybe_node: not realtime: line 57 allocates a Node object (it escapes: returned at line 57)
+node_text: not realtime: line 64 allocates a str
+main: may fault; not realtime: line 72 allocates a list

@@ -3001,15 +3001,35 @@ and infer_generic fs ?home loc name (tps : A.type_param list) (params : param li
     | TClass g when g.origin = None && g.tparams == tps -> TClass (instantiate g (List.map (fun (_, m) -> TVar m) fresh))
     | t -> map_ty rename t in
   let bound : (string * ty) list ref = ref [] in
+  let open_ t = List.exists (fun (_, m) -> mentions_var m t) fresh in
   let rec subst = function
     | TVar n as t when List.exists (fun (_, m) -> m = n) fresh -> (match List.assoc_opt n !bound with Some b -> b | None -> t)
+    (* T | None with T bound to a union (int | str, int | None): one union of all the members,
+       as Python's union is flat (a nested one would be a variant of a variant) *)
+    | TUnion ts ->
+      let ts' = List.map subst ts in
+      (* a member substituted: the union written anew (Node | None is a null pointer) *)
+      if not (List.for_all2 (==) ts ts') && not (List.exists open_ ts') then Types.union_ty loc (List.map (fun t -> (loc, t)) ts')
+      else TUnion ts'
     | t -> map_ty subst t in
-  let open_ t = List.exists (fun (_, m) -> mentions_var m t) fresh in
   (* C[T] | None given a C[int] (not an optional or None): T from the C[int] *)
   let rec unify (a : A.expr) p t =
     match (p, t) with
     | TOptional p, t when open_ p && (match t with TOptional _ | TNone -> false | _ -> true) -> unify a p t
     | TOptional p, TNone when open_ p -> ()   (* None: tells nothing of T *)
+    (* the same through a union with None (T | None, list[T] | None): the argument binds the
+       member that is not None; None binds nothing; a union with None, its other members *)
+    | TUnion ps, t when open_ p && List.mem TNone ps -> (
+      match List.filter (fun q -> q <> TNone) ps, t with
+      | [ _ ], TNone -> ()
+      | [ q ], TUnion us when List.mem TNone us -> (
+        match List.filter (fun u -> u <> TNone) us with
+        | [ u ] -> unify a q u
+        | [] -> unify_ a p t
+        | us -> unify a q (Types.union_ty a.loc (List.map (fun u -> (a.loc, u)) us)))   (* int | str | None: T = int | str *)
+      | [ q ], (TOptional u) -> unify a q u
+      | [ q ], t -> unify a q t
+      | _ -> unify_ a p t)
     | _ -> unify_ a p t
   and unify_ (a : A.expr) =
     Types.unify ~unknown:(fun n -> List.exists (fun (_, m) -> m = n) fresh)

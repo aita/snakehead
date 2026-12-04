@@ -426,6 +426,16 @@ What the modules needed of the language, generally available now:
 - `X | None` parameters of generic functions may default to None (typed at each call); `T |
   None` of a type parameter is a union; `Callable[...] | None` is a null `snakehead::fn`, and a
   lambda or a generic function may go where one is expected.
+- A generic parameter that is a union with None (`T | None`, `list[T] | None`, `C[T] | None`)
+  binds its type parameter from the argument's member that is not None; a None argument binds
+  nothing, and an argument that is itself a union with None binds its other members (`int |
+  str | None` gives T = `int | str`). A type parameter bound to a union, an optional or
+  an object makes `T | None` one flat union, as Python's is (`int | str | None`, `Node | None`);
+  the C++ template's parameter is `std::variant<T, std::monostate>`, so the call passes the
+  argument nested (`snakehead::nest_union`) and takes a `T | None` result back flat
+  (`snakehead::flat_union`). This is done for a parameter or result that is `T | None` itself,
+  of a generic function (not a method); one nested in another type (`tuple[T | None, int]`)
+  with T bound to a union is not supported yet.
 - A lambda whose parameter types are still open, and a generic function given as a value, are
   checked after a generic call's other arguments, which may fix them
   (`takewhile(lambda x: x < 5, xs)`, `reduce(operator.add, xs)`); evaluation order is

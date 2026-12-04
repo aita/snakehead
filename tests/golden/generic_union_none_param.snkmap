@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file generic_union_none_param.cppm generic_union_none_param.py
+52 50 class Node:
+64 8 def opt[T](x: T | None, d: T) -> T:
+66 9 if x is None:
+67 10 return d
+69 11 return x
+73 14 def lst[T](xs: list[T] | None, d: T) -> T:
+75 15 if xs is None or not xs:
+76 16 return d
+78 17 return xs[0]
+85 26 def first[T](x: T | None) -> T | None:
+87 27 return x
+91 30 def later[T](d: T, x: T | None) -> T:
+93 31 if x is None:
+94 32 return d
+96 33 return x
+file generic_union_none_param.impl.cpp generic_union_none_param.py
+24 51 def __init__(self, v: int) -> None:
+26 52 self.v = v
+42 20 def maybe(n: int) -> int | None:
+44 21 if n > 2:
+45 22 return n * 10
+47 23 return None
+51 36 def is_or_s(n: int) -> int | str:
+53 37 if n > 1:
+54 38 return n
+56 39 return "a"
+60 42 def is_s_or_none(n: int) -> int | str | None:
+62 43 if n > 2:
+63 44 return n
+66 45 if n > 0:
+67 46 return "s"
+70 47 return None
+74 55 def maybe_node(n: int) -> Node | None:
+76 56 if n > 2:
+77 57 return Node(n)
+79 58 return None
+83 61 def node_text(n: Node | None) -> str:
+85 62 if n is None:
+86 63 return "none"
+88 64 return "node " + str(n.v)
+92 67 def main() -> None:
+94 68 print(opt(3, 4))
+97 69 print(opt(None, "z"))
+100 70 print(opt("a", "b"))
+103 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
+105 72 print(lst([5], 0))
+108 73 print(lst(None, 1.5))
+111 74 empty: list[str] = []
+112 75 print(lst(empty, "empty"))
+115 76 words: list[str] | None = ["x", "y"]
+117 77 print(lst(words, "none"))
+118 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+120 79 print(first(is_or_s(2)), first(is_or_s(0)))
+122 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+124 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+126 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+128 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))

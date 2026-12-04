@@ -1062,7 +1062,25 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (C.Id ("snakehead::make<" ^ func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">>"), cargs)
     | Generic (f, tys) ->
       (* the type arguments are given: deduction would take an int literal as int, not snakehead::Int *)
-      C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs)
+      let binds = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) f.fast.type_params) tys in
+      (* T | None with T bound to a union, an optional or an object: C++'s variant of T, Python's
+         flat union (a null pointer for an object's) *)
+      let nested = function
+        | TUnion [ TVar v; TNone ] -> (
+          match List.assoc_opt v binds with
+          | Some b when (match b with TUnion _ | TOptional _ -> true | b -> Semantic.Types.is_reference b) ->
+            Some ("std::variant<" ^ cty b ^ ", std::monostate>")
+          | _ -> None)
+        | _ -> None in
+      let cargs = if List.length f.fsig.params <> List.length cargs then cargs
+        else List.map2 (fun (p : param) c ->
+            match nested p.pty with
+            | Some t -> C.Call (C.Id ("snakehead::nest_union<" ^ t ^ ">"), [ c ])
+            | None -> c) f.fsig.params cargs in
+      let call = C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs) in
+      (match nested f.fsig.ret with
+       | Some _ -> C.Call (C.Id ("snakehead::flat_union<" ^ cty e.ty ^ ">"), [ call ])
+       | None -> call)
     | Method _ | GenericMethod _ ->
       let m, targs = match callee with
         | GenericMethod (m, tys) -> (m, "<" ^ String.concat ", " (List.map cty tys) ^ ">")

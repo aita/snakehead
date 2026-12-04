@@ -82,6 +82,7 @@ SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item
 INT_FOR_FLOAT = "an int where the hint says float (numeric promotion: a default, argument or return of an int): inference writes int, or cannot join it with a float"
 TYPE_ALIASES = "a hint written as a type alias (Vec = tuple[float, float], TypeAlias): inference writes the type the alias names, not the alias"
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
+UNION_RESULTS = "returns of different types (int, str) where a union is written: inference does not join them into the union"
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 
@@ -250,6 +251,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_optional_param.py::Node.__init__": GENERIC_CLASSES,
     "tests/cases/generic_optional_param.py::Node.total": GENERIC_CLASSES,
     "tests/cases/generic_optional_param.py::get": NARROWED_UNIONS,
+    "tests/cases/generic_union_none_param.py::opt": NARROWED_UNIONS,
+    "tests/cases/generic_union_none_param.py::lst": NARROWED_UNIONS,
+    "tests/cases/generic_union_none_param.py::first": NARROWED_UNIONS,
+    "tests/cases/generic_union_none_param.py::later": NARROWED_UNIONS,
+    "tests/cases/generic_union_none_param.py::is_or_s": UNION_RESULTS,
+    "tests/cases/generic_union_none_param.py::is_s_or_none": UNION_RESULTS,
     "tests/cases/generics.py::map_list": GENERIC_CLASSES,
     "tests/cases/generics.py::keep": GENERIC_CLASSES,
     "tests/cases/generics.py::swap": LINKED_POSITIONS,

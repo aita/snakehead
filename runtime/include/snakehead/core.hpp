@@ -868,6 +868,43 @@ Target union_cast(const std::variant<Ts...>& v)
     }, v);
 }
 
+// A generic function's `T | None` parameter (std::variant<T, std::monostate>) where the call
+// binds T to a union or an optional: Python's union is flat, the C++ one nested. The
+// flat argument in the nested form (None: the outer None), and a nested result back flat.
+template <class Target, class... Ts>
+Target nest_union(const std::variant<Ts...>& v)
+{
+    if (std::holds_alternative<std::monostate>(v))
+        return Target{std::in_place_index<1>};
+    return Target{std::in_place_index<0>, union_cast<std::variant_alternative_t<0, Target>>(v)};
+}
+template <class Target, class P>
+Target nest_union(P* p)
+{
+    if (p == nullptr)
+        return Target{std::in_place_index<1>};
+    return Target{std::in_place_index<0>, p};
+}
+template <class V>
+inline constexpr bool is_variant_v = false;
+template <class... Ts>
+inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
+template <class Flat, class Inner>
+Flat flat_union(const std::variant<Inner, std::monostate>& n)
+{
+    if (n.index() == 1) {
+        if constexpr (std::is_pointer_v<Flat>)
+            return nullptr;
+        else
+            return Flat{std::in_place_type<std::monostate>};
+    }
+    const Inner& x = *std::get_if<0>(&n);
+    if constexpr (is_variant_v<Inner>)
+        return union_cast<Flat>(x);
+    else
+        return Flat{x};
+}
+
 // A field narrowed by isinstance(): the member it holds, read again where it is used. A call
 // since the test may have stored another member (Python's typing does not see it): a fault.
 template <std::size_t K, class... Ts>
