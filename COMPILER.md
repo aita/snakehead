@@ -181,9 +181,10 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   import a sibling while its package's `__init__.py` is still loading it (`from . import
   b` or `import pkg.b` in pkg/a.py, which pkg/__init__.py imports), as CPython does: the
   loader loads pkg.b and needs nothing else of the package; reaching the package's own
-  names from there is still a cycle. The package has to be what is loading pkg/a.py:
-  unlike CPython, `import pkg.a` elsewhere loads pkg.a before pkg/__init__.py, so there
-  a.py's `from . import b` loads the package, and that is a cycle when it imports a.
+  names from there is still a cycle. `import pkg.a` from elsewhere runs pkg/__init__.py
+  first, as CPython does, so the same holds there. Binding `__name__` by an import (`import
+  h as __name__`, `from h import f as __name__`), a `def` or a `class` is rejected the same
+  way as assigning it.
 - **Scopes as Python's.** A parameter, local, comprehension or lambda variable named like an
   imported module hides the module in its scope (`def f(tools: list[int])` after `import
   tools`): the loader follows Python's rule that a name assigned anywhere in a function is its
@@ -231,12 +232,13 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - A variable holding a function (`F: Callable[[], int] = lambda: 1`) is called as `F()`.
     - An annotation types it. Without one, its first assignment does, and a body checked before the initialisation would need the annotation.
     - `X: Final = v` is X inferred from v, and `X: Final[T] = v` is `X: T = v`.
-    - Its contents can change (`REGISTRY.append(p)`), and so can its binding at the top. `global` follows, as do module-level statements other than assignments.
+    - Its contents can change (`REGISTRY.append(p)`), and so can its binding at the top. `global` follows.
     - A bare `x: int` is rejected: it binds nothing.
   - **Who reads it.** Functions and methods of the module, and other modules through `m.x` and `from m import x`.
   - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `__snk_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
-    - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), then its assignments, in source order.
+    - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), its assignments and its other statements, in source order.
     - A top that raised runs again at the next import, as in CPython, which does not keep a module whose top raised: the flag is cleared when it raises.
+    - Importing `a.b.c` runs the `__init__.py` of `a`, then of `a.b`, before `a.b.c` (`Front.parent_packages`), as CPython does; a package whose `__init__.py` is still running (it imports its own submodule) is not run again.
     - So the order is CPython's: an imported module's top runs before the next statement of the module importing it, and a diamond of imports runs one top once.
     - An import inside a function runs the module's initialisation where it is, at the first call that reaches it. The generated main runs `__snk_start`: the first module's initialisation, then the main guard's function.
     - When statements of the initialisation follow the main guard, the guard's call runs where the guard is, inside the initialisation, as in CPython: the statements after it run after the call.
@@ -258,7 +260,13 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - a read of another module's variable before the import that runs that module's top: at the top, an import above (or one a module imported above runs); inside a function, also the function's own import.
     - a name the top both imports and assigns (`from lib import X`, then `X = 2`): "imported and assigned at the module's top", as in a function. The two modules' variables would be one.
   - Rejected conservatively, though CPython runs them: a call of a generator function at the top whose body reads a later variable (making a generator runs none of its body; the check follows the body where the generator is made, not where it is iterated).
-  - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_store_item.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
+  - **Statements at the top.** Besides assignments to names, the top may hold expression statements (`print(...)`, calls), `if`, `for`, `while`, `try`, `with`, `match`, `assert`, `raise`, and assignments to other targets (`a, b = ...`, `x += 1`, `t[i] = v`).
+    - The names they bind are module variables, readable from other modules too: a `for` loop's target, a `with`'s `as`, a tuple or chained assignment's names (`A = B = []`, both bound to one list; `Front.statement_defs`). A name an `except ... as e` binds stays the initialisation's own: CPython deletes it after the handler.
+    - The first module's main guard: one that only calls a function (`if __name__ == "__main__": main()`) is the start's call, as before, unless statements of the initialisation follow it: then the call runs where the guard is. One with any other body runs where it is, inside the initialisation (`Ast_walk.main_block`). Another module's main guard does not run.
+    - A `with` whose target is a module variable stores the guard's parameter into it first, so the variable keeps the value after the block, as in CPython.
+    - What stays rejected at the top: `del`, a bare `x: int` and `global` ("this statement at module level is not supported"), and an import inside an `if`, loop, `try` or `with` (a standard module is always there, so `try: import m except ImportError` has nothing to catch).
+    - **A variable the top assigns only on some paths** (in one branch of an `if`, in a loop's body or as its target, in a `try`), then read by a function: a run-time difference resolved as CPython's. Where the top may leave it unassigned when a function reads it (a call at the top after the statement, the main guard's call, or any later call where the top's end does not assign it on every path: `Check.check_init_order`, following Defassign's paths), the variable has a flag, a bool module variable the top sets where it assigns it, and each read from a function tests it (`snakehead::module_var`): not set, CPython's `NameError: name 'S' is not defined` as a fault at the read, or `AttributeError: module 'm' has no attribute 'S'` for another module's (CPython raises ImportError at `from m import S` instead; here the fault is at the read). A variable every path assigns before any call can read it has no flag and costs nothing. A read in the top itself is still checked when compiling ("S may be used before it is assigned"; a compile-time difference: CPython raises NameError there only on the path that runs).
+  - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/modules/toplevel` covers the statements: loops, tuple and augmented assignments, `if`, `try`/`finally`, `with` and `except` in another module, a main guard with more than a call, and a package's `__init__.py` run before its submodule. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_statement.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
 - **No cycles yet.** C++ modules cannot import each other, so modules that import each other in a
   cycle are rejected at the import that closes the cycle (the maintainer decided,, that they are to be accepted
   in CPython's order, SPEC.md 3.4; one way is to compile a cycle's modules into one C++ module) ("circular
@@ -3559,11 +3567,10 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
 - Modules beyond the supported part:
   - Waiting on later steps:
     - circular imports (to be accepted, SPEC.md 3.4);
-    - module-level statements other than assignments, and assignments to other targets (`a, b = ...`, `x += 1`, `T[k] = v`, `o.f = v`): rejected when compiling;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
     - `global`;
-    - running a package's `__init__.py` when only its submodule is imported (`import pkg.m`).
+    - running a package's `__init__.py` before its `__main__.py` (`python -m pkg`).
   - Rejected:
     - a module as a value (only `m.name`);
     - another module's private names;

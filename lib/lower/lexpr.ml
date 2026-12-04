@@ -460,6 +460,15 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
+  | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
+    (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
+    let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
+    let kind, message =
+      if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
+      else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
+                                (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
+    ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
+     if v.raw then KRaw else int_k e)
   | Local v -> ([], C.Id (var_id v), if v.raw then KRaw else int_k e)
   | TypeRef t -> ([], C.Id (type_desc t), KNone)
   | TypeOf x -> (

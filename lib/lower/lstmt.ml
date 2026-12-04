@@ -111,7 +111,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
     let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
-    split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier *)
     let pre, cx = lexpr fx sx x in
@@ -123,9 +123,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let main =
       if decl then C.s (C.Decl (var_ty v, v.cname_, init))
       else match init with
-        | C.Eq e -> C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, e)))
-        | C.Brace xs -> C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Braced (None, xs))))
-        | C.NoInit -> C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Call (C.Id (cty v.vty), []))))
+        | C.Eq e -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), e)))
+        | C.Brace xs -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Braced (None, xs))))
+        | C.NoInit -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id (cty v.vty), []))))
     in
     split pre (main :: (if raises_call x then [ check_stmt fx sx ] else []))
   | SetField (obj, _, f, x) ->
@@ -153,8 +153,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | TList _ -> unchecked_at (List.nth xs 1) (List.nth xs 2) ki
       | _ -> C.Index (List.nth xs 1, List.nth xs 2) in
     split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
+  | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
+    (* a module variable holding references: the new value goes through the barrier, as a store does *)
+    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ C.Id (var_id v) ])))) in
+    aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split pre (main @ [ reshade ]))
   | AugLocal (v, op, x) ->
-    aug fx sx s (if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id v.cname_) (mk (Local v) v.vty s.sloc) op x [] split
+    aug fx sx s (if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] split
   | AugField (obj, c, f, op, x) ->
     let target_h = mk (Field (obj, c, f)) f.fty s.sloc in
     let pre, co, ko = lexpr_k fx sx obj in
@@ -197,7 +201,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (List.mapi (fun k v ->
              if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id) && fx.gen = None
              then C.s (C.Decl (var_ty v, v.cname_, C.Eq (get k)))
-             else C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, get k)))) vs)
+             else if v.vglobal <> None && holds_references v.vty then
+               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ get k ]))))   (* a root: the barrier *)
+             else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
   | ExprStmt x -> (
     match x.e with
@@ -246,7 +252,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         [ C.s (C.Decl (t, seq, C.Eq cl));
           C.s (C.Decl ("snakehead::iterator_of<" ^ t ^ ">", it, C.Eq (C.Call (C.Dot (C.Id seq, "begin"), []))));
           C.s (C.While (C.Bin ("!=", C.Id it, C.Call (C.Dot (C.Id seq, "end"), [])),
-                        C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Un ("*", C.Id it))))
+                        C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Un ("*", C.Id it))))
                         :: C.s (C.ExprS (C.Un ("++", C.Id it))) :: body)) ]
     end else
     (* `for k, v in ...`: the hidden loop variable unpacked first becomes a structured binding *)
@@ -269,7 +275,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if header then split pre [ C.s (C.ForEach (elem_ty, v.cname_, cl, body)) ]
       else begin
         let it = fresh fx (v.cname_ ^ "_item") in
-        split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id it))) :: body)) ]
+        split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) ]
       end)
   | ForIter (v, g, b) when direct_gen g = None -> lfor_value fx sx s v g b
   | ForIter (v, g, b) when fx.gen <> None && has_yield b && gen_closes (iterated g) -> lgen_for_closing fx sx s v (snd (Option.get (direct_gen g))) b
@@ -282,7 +288,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
     let gv = fresh fx fn.name in
     let decl = C.s (C.Decl (gen_struct g ^ "*", gv, C.Eq cg)) in
-    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx'' b))) in
+    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id (var_id v) ]), loop_flags lp (lblock fx sx'' b))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
       let after = if fn.raises <> [] then [ check_stmt fx sx ] else [] in
@@ -320,7 +326,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Raise (x, v) ->
     let pre, ce = match (x, v) with
       | Some x, _ -> lexpr fx sx x
-      | None, Some v -> ([], C.Id v.cname_)
+      | None, Some v -> ([], C.Id (var_id v))
       | None, None -> assert false
     in
     comment () :: mark (pre @ (C.s (C.ExprS (C.Call (C.Id "snakehead::raise", [ ce ])))) :: exit_stmt fx sx)
@@ -343,7 +349,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let pending = [ { (check_stmt fx sx) with C.src = Some s.id } ] in
       (* what send() passed: the yield's value, taken (a later next() sends nothing) *)
       let take = if not g.shared.sends then []
-        else (match v with Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id "sent"))) ] | None -> [])
+        else (match v with Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id "sent"))) ] | None -> [])
              @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::nothing_sent<decltype(sent)>", [])))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
@@ -366,7 +372,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         let r = C.Call (C.Arrow (C.Id w, "result"), []) in
         (* a str result is the host's text (std::string_view), copied into a snakehead::str *)
         let r = if v.vty = TStr then C.Call (C.Id "snakehead::str", [ r ]) else r in
-        [ C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, r))) ]
+        [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), r))) ]
       | None -> [] in
     comment ()
     :: mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id w, cx)));
@@ -488,7 +494,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     let set =
       if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
       then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq (C.Id counter)))
-      else C.s (C.ExprS (C.Bin ("=", C.Id v.cname_, C.Id counter)))
+      else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id counter)))
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
@@ -583,13 +589,18 @@ and lguard fx sx (s : stmt) =
     | With (m, v, enter, exit_, b) ->
       let pre, cm = lexpr fx sx m in
       let t = cty enter.msig.ret in
-      let name = match v with
+      let name, into_global = match v with
+        | Some v when v.vglobal <> None ->
+          (* a module variable: the guard's parameter is stored into it first *)
+          let p = fresh fx v.cname_ in
+          let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ C.Id p ]) else C.Id p in
+          (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
-            | Some (An.Param id) when id = s.id -> Some v.cname_
+            | Some (An.Param id) when id = s.id -> (Some v.cname_, [])
             | _ -> internal "line %d: a with target used after the block (Restrictions rejects it)" s.sloc.line)
-        | None -> None
+        | None -> (None, [])
       in
-      let body = body_of b in
+      let body = into_global @ body_of b in
       (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
       let suppressed = if exit_.msig.ret = TBool && not is_tail then cancel_jumps fx sx b else [] in
       (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed)), pre)

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module zoo (zoo.py)
-imports geometry.shapes inventory geometry geometry.vec
+imports geometry geometry.shapes inventory geometry.vec
 class Circle(geometry.shapes.Shape): heap
   field radius: float
   def __init__(at: Vec, radius: float) -> None: realtime; escapes at, radius

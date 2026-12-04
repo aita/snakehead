@@ -67,6 +67,11 @@ type sctx = {
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
 let in_init = ref false
 
+(* Lowering a module's initialisation (Decls.lower_init): the module. Its own variables are
+   read there directly; elsewhere one the top may leave unassigned is read through its flag
+   (Hir.var.vmaybe, Lexpr). *)
+let init_of : string option ref = ref None
+
 let fresh fx base =
   let base = if base = "" then "tmp" else base in
   let rec go k =

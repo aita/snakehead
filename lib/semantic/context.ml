@@ -267,7 +267,7 @@ let pending_vars : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 let new_var name ty =
   pctx.var_count <- pctx.var_count + 1;
-  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None }
+  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None; vmaybe = false }
 
 (* A local, or in a closure an outer local, which the closure then captures. *)
 let rec lookup_local fs name =

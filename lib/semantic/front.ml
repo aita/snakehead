@@ -243,6 +243,16 @@ let not_reexported loc m x =
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
    module's initialisation (or the function) runs that one's there (W.import_marker). *)
+(* The packages above module [m] that have an __init__.py, outermost first: importing
+   a.b.c runs a's, then a.b's, as CPython runs them. A package being loaded is left out: its
+   __init__.py is running already (CPython finds it in sys.modules). *)
+let parent_packages st m =
+  let parts = String.split_on_char '.' m in
+  let n = List.length parts in
+  List.filter_map (fun i ->
+      let p = String.concat "." (List.filteri (fun j _ -> j <= i) parts) in
+      if i < n - 1 && find_file st p <> None && not (List.mem p st.stack) then Some p else None) (List.init n Fun.id)
+
 let marker (s : A.stmt) pyname =
   let l = s.sloc in
   { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name W.import_marker) l, [ A.mk (A.Constant (A.Str (cpp_module_name pyname))) l ], [])) l); sloc = l }
@@ -250,13 +260,14 @@ let marker (s : A.stmt) pyname =
 (* The markers of an import inside a function: each of the program's modules it imports (a
    package before the submodules taken from it), whose initialisation runs there, at the first
    call that reaches it, as CPython runs it. *)
-let function_markers st (s : A.stmt) absolute_of =
+let function_markers st (s : A.stmt) ~need absolute_of =
   let has m = find_file st m <> None in
+  let with_parents m = List.map (fun p -> need p; marker s p) (parent_packages st m) @ [ marker s m ] in
   match s.s with
-  | A.Import aliases -> List.filter_map (fun (a : A.alias) -> if has a.aname then Some (marker s a.aname) else None) aliases
+  | A.Import aliases -> List.concat_map (fun (a : A.alias) -> if has a.aname then with_parents a.aname else []) aliases
   | A.ImportFrom (modname, names, level) ->
     let absolute = absolute_of modname level in
-    (if has absolute then [ marker s absolute ] else [])
+    (if has absolute then with_parents absolute else List.map (fun p -> need p; marker s p) (parent_packages st absolute))
     @ List.filter_map (fun (a : A.alias) -> let sub = absolute ^ "." ^ a.aname in if has sub then Some (marker s sub) else None) names
   | _ -> []
 
@@ -402,6 +413,8 @@ and load st (u : unit_) =
           | A.ClassDef c -> bound_at s false c.cname
           | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) when W.is_module_constant s -> bound_at s false n
           | _ -> ()) ast.body);
+
+  statement_defs u ast.body;
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.Import aliases ->
@@ -414,6 +427,10 @@ and load st (u : unit_) =
             end
             else begin
               if find_file st a.aname <> None then begin
+                (* the packages above it first: their __init__.py run before it *)
+                List.iter (fun p ->
+                    ignore (require st u p a.alias_loc);
+                    markers := !markers @ [ marker s p ]) (parent_packages st a.aname);
                 ignore (require st u a.aname a.alias_loc);
                 markers := !markers @ [ marker s a.aname ]
               end;
@@ -445,8 +462,9 @@ and load st (u : unit_) =
         end
         else begin
           if missing then error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
+          let above = List.map (fun p -> ignore (require st u p s.sloc); marker s p) (parent_packages st absolute) in
           let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
-          let own = if src <> None then [ marker s absolute ] else [] in
+          let own = above @ if src <> None then [ marker s absolute ] else [] in
           (* the submodules it imports (from pkg import sub), each after the package *)
           let subs () = List.filter_map (fun (a : A.alias) ->
               let sub = absolute ^ "." ^ a.aname in
@@ -491,9 +509,13 @@ and load st (u : unit_) =
       | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) -> W.target_names t
       | A.For (t, _, _, _) -> W.target_names t
       | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
+      | A.Import aliases -> List.map (fun (a : A.alias) -> match a.asname with Some x -> x | None -> List.hd (String.split_on_char '.' a.aname)) aliases
+      | A.ImportFrom (_, aliases, _) -> List.map (fun (a : A.alias) -> Option.value a.asname ~default:a.aname) aliases
+      | A.FunctionDef f -> [ f.fname ]
+      | A.ClassDef c -> [ c.cname ]
       | _ -> [] in
     if List.mem "__name__" targets then
-      error s.sloc "assigning __name__ at a module's top is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
+      error s.sloc "binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
     match s.s with
     | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter no_dunder_name b; List.iter no_dunder_name e
     | A.With (_, b) -> List.iter no_dunder_name b
@@ -502,7 +524,7 @@ and load st (u : unit_) =
       List.iter no_dunder_name e; List.iter no_dunder_name f
     | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter no_dunder_name c.mbody) cases
     | _ -> () in
-  List.iter no_dunder_name body;
+  List.iter no_dunder_name ast.body;
   (* a name the top both imports and assigns: rejected, as in a function (the imported
      module's variable and this module's would be one) *)
   List.iter (fun (s : A.stmt) ->
@@ -522,9 +544,14 @@ and load st (u : unit_) =
   (* m.x in expressions: the name "m.x" *)
   (* a top-level def's decorators and defaults run where the def is, its body where it is called:
      two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
-     written (its __name__ too) *)
+     written (its __name__ too); a guard with any other body keeps its test as written, for
+     W.main_block, and has its body rewritten *)
   u.ast <- { body = List.map (fun (s : A.stmt) ->
       if W.is_main_guard s <> None then s
+      else if W.main_block s <> None then
+        match s.s, (in_scope s.sloc (fun () -> rewrite_stmt st u env ~fn_env:env s)).s with
+        | A.If (test, _, _), A.If (_, body, orelse) -> { s with s = A.If (test, body, orelse) }
+        | _, r -> { s with s = r }
       else
         let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
         in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
@@ -532,10 +559,27 @@ and load st (u : unit_) =
   List.iter (fun (s : A.stmt) -> match W.def_name s with
       | Some n when Hashtbl.mem u.defs n -> Hashtbl.replace u.defs n s
       | _ -> ()) u.ast.body;
+  statement_defs ~again:true u u.ast.body;
   u.ast <- { body = u.ast.body @ st.hoisted };
   st.hoisted <- saved_hoisted;
   st.stack <- List.tl st.stack;
   st.order <- st.order @ [ u ]
+
+(* The names a module statement of the top binds (a for loop's target, a with's `as`, a tuple
+   assignment's names), not defined otherwise: each is a module variable, its definition the
+   first such statement. A main guard's block is left out: it runs only in the first module.
+   [again]: the statements as rewritten replace those first found. *)
+and statement_defs ?(again = false) (u : unit_) (body : A.stmt list) =
+  let found = Hashtbl.create 8 in
+  List.iteri (fun i (s : A.stmt) ->
+      if W.is_module_statement ~first:(i = 0) s && W.main_block s = None && W.is_main_guard s = None then
+        Hashtbl.iter (fun n () ->
+            if not (Hashtbl.mem found n) && (again || not (Hashtbl.mem u.defs n)) then begin
+              Hashtbl.replace found n ();
+              match Hashtbl.find_opt u.defs n with
+              | Some d when again && W.def_name d = Some n -> ()   (* defined by an assignment of its own *)
+              | _ -> Hashtbl.replace u.defs n s
+            end) (W.assigned_names [ s ])) body
 
 (* What `from absolute import a` binds: a definition of the module (or one it re-exports), or
    a submodule. *)
@@ -826,7 +870,8 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
       let body = in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> (
-            match function_markers st st' (fun modname level -> from_module u st' modname level) with
+            match function_markers st st' ~need:(fun p -> ignore (require st u p st'.sloc))
+                    (fun modname level -> from_module u st' modname level) with
             | [] -> [ { st' with s = A.Pass } ]
             | ms -> ms)
           | _ -> [ rewrite_stmt st u inner ~fn_env:inner st' ]) f.body) in
@@ -880,7 +925,16 @@ let is_private_in (u : unit_) n =
    or (a module a host drives) its public names. Only these are checked and compiled. *)
 let reach st (root : unit_) =
   let seen : (string * string, unit) Hashtbl.t = Hashtbl.create 64 in
-  let rec visit (u : unit_) n =
+  let rec visit_stmt (u : unit_) (s : A.stmt) =
+    let acc = Hashtbl.create 16 in
+    W.names_in_stmt acc s;
+    Hashtbl.iter (fun k () -> visit_name u k) acc
+  and visit_name (u : unit_) k =
+    if Hashtbl.mem u.defs k then visit u k
+    else match Hashtbl.find_opt u.names k with
+      | Some (Def (m, x), _) -> visit (Hashtbl.find st.units m) x
+      | _ -> ()
+  and visit (u : unit_) n =
     if Hashtbl.mem u.defs n && not (Hashtbl.mem seen (u.pyname, n)) then begin
       Hashtbl.replace seen (u.pyname, n) ();
       let acc = Hashtbl.create 16 in
@@ -910,9 +964,15 @@ let reach st (root : unit_) =
     | None -> Hashtbl.fold (fun k _ acc -> if is_private_in root k then acc else k :: acc) root.defs []
   in
   List.iter (visit root) roots;
-  (* each module's variables: its initialisation computes them all, as CPython does *)
+  (* each module's top: its initialisation runs it all (its variables, its statements), as
+     CPython does *)
   List.iter (fun (u : unit_) ->
-      List.iter (fun (s : A.stmt) -> if W.with_module_body ~foreign:u.foreign u.ast.body (fun () -> W.is_module_var s) then Option.iter (visit u) (W.def_name s)) u.ast.body) st.order;
+      W.with_module_body ~foreign:u.foreign u.ast.body (fun () ->
+          List.iteri (fun i (s : A.stmt) ->
+              if W.is_module_var s then Option.iter (visit u) (W.def_name s)
+              else if (W.is_module_statement ~first:(i = 0) s && W.is_main_guard s = None)
+                   && (W.main_block s = None || u == root) then
+                visit_stmt u s) u.ast.body)) st.order;
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- the program ------------------------------------------------------------------ *)
@@ -997,7 +1057,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           | Def (m, x) -> (
             let v = Hashtbl.find st.units m in
             match Hashtbl.find_opt v.defs x with
-            | Some d when W.with_module_body ~foreign:v.foreign v.ast.body (fun () -> W.is_module_var d) -> Hashtbl.replace u.foreign k ()
+            | Some d when W.with_module_body ~foreign:v.foreign v.ast.body (fun () -> W.is_module_var d || W.is_module_statement ~first:false d) ->
+              Hashtbl.replace u.foreign k ()
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
   let reached = reach st root in

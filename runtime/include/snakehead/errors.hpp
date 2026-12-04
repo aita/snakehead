@@ -27,6 +27,7 @@ enum class FaultKind : std::uint8_t {
     TypeError,      // ord() of a string whose length is not 1
     AttributeError, // a field tested `is not None` that is None again where it is read
     NotImplementedError, // an abstract method's body (raise NotImplementedError, or `...`)
+    NameError,      // a module variable read where the module's top left it unassigned
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 

@@ -1,0 +1,16 @@
+[counts.py]
+$init: not realtime: line 1 allocates a list
+[guarded.py]
+Oops.__init__: realtime
+Box.__init__: realtime
+Box.__enter__: realtime
+Box.__exit__: realtime
+$init: not realtime: line 23 allocates a Box object (it escapes: kept by its __enter__ or __exit__ at line 23)
+[stage/__init__.py]
+$init: not realtime: line 3 allocates a list
+[stage/lights.py]
+$init: not realtime: line 1 calls $init, which allocates a list (line 3)
+[toplevel.py]
+main: realtime
+$init: may fault; not realtime: line 4 calls $init, which allocates a list (line 1)
+$start: may fault; not realtime: line 4 calls $init, which calls $init, which allocates a list (line 1)

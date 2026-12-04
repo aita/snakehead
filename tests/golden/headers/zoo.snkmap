@@ -10,33 +10,37 @@ file geometry.vec.cpp geometry/vec.py
 36 22 return a.x * b.x + a.y * b.y
 40 25 def is_zero(v: Vec) -> bool:
 42 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
+file geometry.hpp geometry/__init__.py
+file geometry.cpp geometry/__init__.py
+14 7 def unit_x() -> Vec:
+16 8 return Vec(1.0, 0.0)
 file geometry.shapes.hpp geometry/shapes.py
-16 5 class Shape:
-35 17 class Square(Shape):
+17 5 class Shape:
+36 17 class Square(Shape):
 file geometry.shapes.cpp geometry/shapes.py
-14 6 def __init__(self, name: str, at: Vec) -> None:
-16 7 self.name = name
-17 8 self.at = at
-21 10 def area(self) -> float:
-23 11 return 0.0
-27 13 def describe(self) -> str:
-30 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-53 18 def __init__(self, at: Vec, side: float) -> None:
-55 19 super().__init__("square", at)
-56 20 self.side = side
-60 22 def area(self) -> float:
-62 23 return self.side * self.side
-81 26 def total_area(shapes: list[Shape]) -> float:
-83 27 total = 0.0
-84 28 for s in shapes:
-85 29 total += s.area()
-87 30 return total
-92 33 def spread(shapes: list[Shape]) -> float:
-94 35 best = 0.0
-95 36 for a in shapes:
-96 37 for b in shapes:
-97 38 best = max(best, dot(a.at, b.at))
-100 39 return best
+15 6 def __init__(self, name: str, at: Vec) -> None:
+17 7 self.name = name
+18 8 self.at = at
+22 10 def area(self) -> float:
+24 11 return 0.0
+28 13 def describe(self) -> str:
+31 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
+54 18 def __init__(self, at: Vec, side: float) -> None:
+56 19 super().__init__("square", at)
+57 20 self.side = side
+61 22 def area(self) -> float:
+63 23 return self.side * self.side
+82 26 def total_area(shapes: list[Shape]) -> float:
+84 27 total = 0.0
+85 28 for s in shapes:
+86 29 total += s.area()
+88 30 return total
+93 33 def spread(shapes: list[Shape]) -> float:
+95 35 best = 0.0
+96 36 for a in shapes:
+97 37 for b in shapes:
+98 38 best = max(best, dot(a.at, b.at))
+101 39 return best
 file inventory.hpp inventory.py
 157 25 class StockError(Exception):
 165 29 class Stock:
@@ -63,10 +67,6 @@ file inventory.cpp inventory.py
 183 61 return min(n, LIMIT)
 187 16 def label(self) -> str:
 189 17 return self.name.lower()
-file geometry.hpp geometry/__init__.py
-file geometry.cpp geometry/__init__.py
-14 7 def unit_x() -> Vec:
-16 8 return Vec(1.0, 0.0)
 file zoo.hpp zoo.py
 25 20 class Circle(Shape):
 41 69 def guarded(stocks: list[Stock]) -> Iterator[int]:

@@ -118,6 +118,9 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
+    # guard with more than a call of main
+    ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)

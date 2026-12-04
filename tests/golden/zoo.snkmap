@@ -10,33 +10,37 @@ file geometry.vec.impl.cpp geometry/vec.py
 42 22 return a.x * b.x + a.y * b.y
 46 25 def is_zero(v: Vec) -> bool:
 48 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
+file geometry.cppm geometry/__init__.py
+file geometry.impl.cpp geometry/__init__.py
+16 7 def unit_x() -> Vec:
+18 8 return Vec(1.0, 0.0)
 file geometry.shapes.cppm geometry/shapes.py
-16 5 class Shape:
-35 17 class Square(Shape):
+17 5 class Shape:
+36 17 class Square(Shape):
 file geometry.shapes.impl.cpp geometry/shapes.py
-16 6 def __init__(self, name: str, at: Vec) -> None:
-18 7 self.name = name
-19 8 self.at = at
-23 10 def area(self) -> float:
-25 11 return 0.0
-29 13 def describe(self) -> str:
-32 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-55 18 def __init__(self, at: Vec, side: float) -> None:
-57 19 super().__init__("square", at)
-58 20 self.side = side
-62 22 def area(self) -> float:
-64 23 return self.side * self.side
-83 26 def total_area(shapes: list[Shape]) -> float:
-85 27 total = 0.0
-86 28 for s in shapes:
-87 29 total += s.area()
-89 30 return total
-94 33 def spread(shapes: list[Shape]) -> float:
-96 35 best = 0.0
-97 36 for a in shapes:
-98 37 for b in shapes:
-99 38 best = max(best, dot(a.at, b.at))
-102 39 return best
+17 6 def __init__(self, name: str, at: Vec) -> None:
+19 7 self.name = name
+20 8 self.at = at
+24 10 def area(self) -> float:
+26 11 return 0.0
+30 13 def describe(self) -> str:
+33 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
+56 18 def __init__(self, at: Vec, side: float) -> None:
+58 19 super().__init__("square", at)
+59 20 self.side = side
+63 22 def area(self) -> float:
+65 23 return self.side * self.side
+84 26 def total_area(shapes: list[Shape]) -> float:
+86 27 total = 0.0
+87 28 for s in shapes:
+88 29 total += s.area()
+90 30 return total
+95 33 def spread(shapes: list[Shape]) -> float:
+97 35 best = 0.0
+98 36 for a in shapes:
+99 37 for b in shapes:
+100 38 best = max(best, dot(a.at, b.at))
+103 39 return best
 file inventory.cppm inventory.py
 159 25 class StockError(Exception):
 167 29 class Stock:
@@ -63,10 +67,6 @@ file inventory.impl.cpp inventory.py
 191 61 return min(n, LIMIT)
 195 16 def label(self) -> str:
 197 17 return self.name.lower()
-file geometry.cppm geometry/__init__.py
-file geometry.impl.cpp geometry/__init__.py
-16 7 def unit_x() -> Vec:
-18 8 return Vec(1.0, 0.0)
 file zoo.cppm zoo.py
 25 20 class Circle(Shape):
 41 69 def guarded(stocks: list[Stock]) -> Iterator[int]:

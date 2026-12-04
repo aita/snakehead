@@ -6,6 +6,7 @@
 //
 // Classes other modules use and subclass; a relative import of a sibling module.
 #include "geometry.vec.hpp"
+#include "geometry.hpp"
 #include "geometry.shapes.hpp"
 
 namespace geometry::shapes {

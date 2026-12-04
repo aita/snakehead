@@ -364,16 +364,8 @@ let module_shape (body : A.stmt list) =
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | _ when type_alias body s <> None -> ()
-      | A.Assign ((_ :: _ :: _ | [ { desc = A.Tuple _ | A.List _; _ } ]) as ts, _) ->
-        (* A = B = v, A, B = v: module variables, one name per assignment for now *)
-        let rec first (t : A.expr) = match t.desc with
-          | A.Name n -> Some n
-          | A.Tuple xs | A.List xs -> List.find_map first xs
-          | _ -> None in
-        error s.sloc "module variable %s: a chained or tuple assignment at module level is not supported yet (assign each name on its own line)"
-          (Option.value (List.find_map first ts) ~default:"")
-      | A.Assign (ts, _) when List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts ->
-        error s.sloc "statements at module level are not supported (only imports, definitions, constants and the main guard)"
+      (* an assignment to anything but names (`a, b = ...`, `T[k] = v`): a statement of the top *)
+      | A.Assign (ts, _) when List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts -> ()
       (* a module variable, computed by the module's initialisation; an import of one of the
          program's modules, which runs that one's *)
       | _ when W.is_module_var s || W.marker_module s <> None -> ()
@@ -382,7 +374,9 @@ let module_shape (body : A.stmt list) =
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
-      | _ -> error s.sloc "statements at module level are not supported (only imports, definitions, constants and the main guard)") body
+      (* a statement of the module's top: the initialisation runs it (Check.module_init) *)
+      | _ when W.is_module_statement ~first:(i = 0) s -> ()
+      | _ -> error s.sloc "this statement at module level is not supported") body
 
 (* The kind of Enum a class is, by its base (Enum, IntEnum, StrEnum, Flag, IntFlag): None
    for a class that is not one. *)

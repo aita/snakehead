@@ -21,7 +21,8 @@ let fault_types =
     ("AttributeError", "an attribute missing where it is read (by name too: getattr()) is a fault: test hasattr(obj, name) first, or give getattr() a default");
     ("TypeError", "a raise TypeError(...) (or ord() of a str whose length is not 1) is a fault: check the argument first");
     ("RuntimeError", "a raise RuntimeError(...) (or a dict changed during iteration) is a fault");
-    ("NotImplementedError", "a raise NotImplementedError (an abstract method's placeholder too) is a fault") ]
+    ("NotImplementedError", "a raise NotImplementedError (an abstract method's placeholder too) is a fault");
+    ("NameError", "a module variable the module's top left unassigned, read by a function, is a fault: assign it on every path of the top") ]
 
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)

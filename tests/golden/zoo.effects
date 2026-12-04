@@ -3,6 +3,8 @@ Vec.__add__: realtime
 Vec.scaled: realtime
 dot: realtime
 is_zero: realtime
+[geometry/__init__.py]
+unit_x: realtime
 [geometry/shapes.py]
 Shape.__init__: realtime
 Shape.area: realtime
@@ -19,8 +21,6 @@ guarded: not realtime: line 46 is a generator, whose call allocates its frame
 pick: may fault; realtime
 clamp: realtime
 Kind_label: not realtime: line 17 allocates a str
-[geometry/__init__.py]
-unit_x: realtime
 [zoo.py]
 Circle.__init__: realtime
 Circle.area: realtime

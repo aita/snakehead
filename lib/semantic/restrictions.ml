@@ -137,7 +137,7 @@ and stmt ctx (s : stmt) =
     v m;
     (* the guard's lambda takes the value as its parameter *)
     (match target with
-     | Some t when Hashtbl.find_opt ctx.decisions t.vid <> Some (Cpp_shape.Param s.id) ->
+     | Some t when t.vglobal = None && Hashtbl.find_opt ctx.decisions t.vid <> Some (Cpp_shape.Param s.id) ->
        error s.sloc "using the with target after the block is not supported yet"
      | _ -> ());
     block guarded b
@@ -284,7 +284,8 @@ let program (p : program) = List.iter module_ p.modules
 (* The first module of a program built with a generated main: it needs an entry point (its
    main guard, or build(entry=...)), unless snakehead.build names a hand-written main. *)
 let entry_point ~has_entry (m : module_) =
-  if (not has_entry) && m.main = None then begin
+  let start = List.exists (function IFunc f -> f.name = Names.hidden "start" | _ -> false) m.items in
+  if (not has_entry) && m.main = None && not start then begin
     enter_mod m.mod_name;
     error Syntax.Ast.no_loc
       "no entry point: add `if __name__ == \"__main__\": main()`, or build(entry=...) or build(main=...) in snakehead.build"

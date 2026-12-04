@@ -208,7 +208,9 @@ let module_var_names () =
         match (final_scalar s, s.s) with
         | Some f, _ -> finals := f :: !finals
         | None, _ when type_alias !module_body s <> None -> ()
-        | None, (A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) | A.Assign ([ { desc = A.Name n; _ } ], _)) -> Hashtbl.replace t n ()
+        | None, A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> Hashtbl.replace t n ()
+        | None, A.Assign (ts, _) -> List.iter (fun x -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)) ts
+        | None, (A.AugAssign (x, _, _) | A.For (x, _, _, _)) -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)
         | _ -> ()) !module_body;
     let changed = ref true in
     while !changed do
@@ -269,6 +271,30 @@ let top_uses : (string * int * int, top_use list) Hashtbl.t = Hashtbl.create 64
 let def_time (loc : A.loc) = { loc with col = -1 - loc.col }
 
 let uses_in_scope cname (loc : A.loc) = Option.value (Hashtbl.find_opt top_uses (cname, loc.line, loc.col)) ~default:[]
+
+(* `if __name__ == "__main__":` with any body (the main guard is the one that only calls a
+   function, is_main_guard): its body. *)
+let main_block (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Compare ({ desc = A.Name "__name__"; _ }, [ A.Eq ], [ { desc = A.Constant (A.Str "__main__"); _ } ]); _ }, body, []) ->
+    Some body
+  | _ -> None
+
+(* A statement of a module's top that runs when the module is initialised and binds no
+   definition: an expression, a compound statement, an assignment to anything but a single
+   name (`a, b = ...`, `x += 1`, `TABLE[0] = v`, `obj.f = v`). Not a docstring (the first
+   statement, a string). *)
+let is_module_statement ~first (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Constant (A.Str _); _ } when first -> false
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = "$import" -> false
+  | A.Expr _ | A.For _ | A.While _ | A.With _ | A.Try _ | A.Match _ | A.AugAssign _ | A.Assert _ | A.Raise _ | A.Pass -> true
+  | A.If _ -> true
+  | A.Assign ([ { desc = A.Name _; _ } ], _) -> false
+  | A.Assign _ -> true
+  | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) -> false
+  | A.AnnAssign _ -> true
+  | _ -> false
 
 (* The statement the loader leaves where a module's top imports one of the program's modules:
    `$import("cname")`, which becomes a call of that module's initialisation. *)

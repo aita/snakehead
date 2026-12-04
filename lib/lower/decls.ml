@@ -903,9 +903,13 @@ let module_vars (m : module_) =
   | None -> ([], None)
   | Some f ->
     let vs = ref [] in
+    let add (v : var) = if v.vglobal = Some m.mod_name && not (List.memq v !vs) then vs := !vs @ [ v ] in
     List.iter (iter_stmt (fun (s : stmt) ->
         match s.s with
-        | Assign (v, _) when v.vglobal = Some m.mod_name && not (List.memq v !vs) -> vs := !vs @ [ v ]
+        | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> add v
+        | Unpack (vs', _) -> List.iter add vs'
+        | With (_, Some v, _, _, _) -> add v
+        | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter add h.hvar) hs
         | _ -> ())) f.body;
     (!vs, Some f)
 
@@ -941,7 +945,8 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
                      params = [ "snakehead::Tracer& t"; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
                      body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id v.cname_ ])))) traced };
            C.DBlank ] in
-  match lower_func m src f with
+  let lowered = Lctx.init_of := Some m.mod_name; Fun.protect ~finally:(fun () -> Lctx.init_of := None) (fun () -> lower_func m src f) in
+  match lowered with
   | C.DFunc d ->
     let done_ = Semantic.Names.cpp (Semantic.Names.hidden "done") in
     let rooted = Semantic.Names.cpp (Semantic.Names.hidden "rooted") in
@@ -1161,7 +1166,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                imports = ("snakehead" :: host_modules) @ user_modules; decls } in
   let entry = match (entry, m.main) with
     | Some e, _ -> Some e
-    | None, Some _ when List.exists (function IFunc f -> f.name = start_name | _ -> false) m.items ->
+    | None, _ when List.exists (function IFunc f -> f.name = start_name | _ -> false) m.items ->
       Some (ns ^ "::" ^ Semantic.Names.cpp start_name)   (* the initialisation, then main *)
     | None, Some f -> Some (ns ^ "::" ^ f.name)
     | None, None -> None

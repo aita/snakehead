@@ -969,6 +969,18 @@ SNAKEHEAD_INLINE T* attr_as(U* o, const char* attr)
     return static_cast<T*>(o);
 }
 
+// A module variable the module's top assigns only on some paths: its flag,
+// set where the top assigns it, is tested where a function reads it. Not set: CPython's
+// NameError (name 'x' is not defined), or AttributeError (module 'm' has no attribute 'x') for
+// another module's, as a fault; inlined where it is read, so the fault is reported there.
+template <class T>
+SNAKEHEAD_INLINE T& module_var(T& v, bool set, FaultKind kind, const char* message)
+{
+    if (!set) [[unlikely]]
+        fault(kind, message);
+    return v;
+}
+
 // A field that may be read before it is set: assigned after
 // super().__init__(), whose __init__ lets self be seen, or after a return. It has a bit in its
 // class's fields_set_ that a write sets: a std::uint64_t, or an array of them where the class has

@@ -1,0 +1,74 @@
+snakehead-sourcemap 1
+file counts.cppm counts.py
+file counts.impl.cpp counts.py
+13 1 COUNTS: list[int] = [0]
+16 2 print("counts", len(COUNTS))
+20 1 COUNTS: list[int] = [0]
+file guarded.cppm guarded.py
+13 4 class Oops(Exception):
+25 10 class Box:
+file guarded.impl.cpp guarded.py
+13 5 def __init__(self, why: str) -> None:
+15 7 self.why = why
+34 11 def __init__(self, tag: str) -> None:
+36 12 self.tag = tag
+40 14 def __enter__(self) -> "Box":
+42 15 print("enter", self.tag)
+43 16 return self
+47 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+49 20 print("exit", self.tag)
+66 23 with Box("b") as OPENED:
+70 24 print("inside", OPENED.tag)
+71 25 TAG = OPENED.tag
+73 26 try:
+76 27 raise Oops("bad")
+79 29 print("caught", err.why)
+81 30 LAST = OPENED.tag + "!"
+85 23 with Box("b") as OPENED:
+file stage.cppm stage/__init__.py
+file stage.impl.cpp stage/__init__.py
+15 2 print("stage")
+18 3 OPENED_AT: list[str] = ["stage"]
+22 2 print("stage")
+file stage.lights.cppm stage/lights.py
+file stage.lights.impl.cpp stage/lights.py
+14 1 import stage
+17 3 stage.OPENED_AT.append("lights")
+18 4 BRIGHT = len(stage.OPENED_AT)
+22 1 import stage
+file toplevel.cppm toplevel.py
+file toplevel.impl.cpp toplevel.py
+26 36 def main() -> None:
+28 37 print(TOTAL, NAMES, A, B, C, D, WORDS, k, MODE, VAL, i, w)
+33 38 print(counts.COUNTS, COUNTS)
+34 39 print(guarded.LAST, guarded.TAG)
+35 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
+39 4 import counts
+42 5 import guarded
+43 6 import stage.lights
+45 9 print("top starts")
+46 10 TOTAL = 0
+47 11 for i in range(4):
+50 12 TOTAL += i
+52 13 NAMES: list[str] = []
+53 14 for w in ["a", "bb", "ccc"]:
+56 15 NAMES.append(w)
+59 16 A, B = 1, "two"
+62 17 C = D = [0]
+65 18 WORDS = "x"
+66 19 WORDS += "yz"
+68 20 k = 0
+69 21 while k < 3:
+70 22 k += 1
+72 23 if TOTAL > 3:
+73 24 MODE = "big"
+75 26 MODE = "small"
+77 27 try:
+79 28 VAL = int("12")
+82 30 print("finally")
+84 31 COUNTS.append(TOTAL)
+85 32 C.append(1)
+86 33 assert TOTAL == 6
+89 44 print("guard")
+90 45 main()
+94 4 import counts

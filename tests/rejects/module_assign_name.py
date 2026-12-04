@@ -1,4 +1,4 @@
-# error: 3:1: assigning __name__ at a module's top is not supported (a compile-time difference
+# error: 3:1: binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference
 # the run module's own __name__ too: the main guard and m.__name__ read the constant
 __name__: str = "renamed"
 

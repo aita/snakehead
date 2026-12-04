@@ -12,9 +12,9 @@
 // running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
 // uncaught.
 #include "geometry.vec.hpp"
+#include "geometry.hpp"
 #include "geometry.shapes.hpp"
 #include "inventory.hpp"
-#include "geometry.hpp"
 #include "zoo.hpp"
 
 namespace zoo {

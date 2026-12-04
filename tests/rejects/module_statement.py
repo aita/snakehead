@@ -1,2 +1,3 @@
-# error: 2:1: statements at module level are not supported
-print("at import")
+# error: 3:1: this statement at module level is not supported
+X = [1]
+del X

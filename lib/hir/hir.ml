@@ -233,6 +233,10 @@ and var = {
   mutable vglobal : string option;
       (** a module variable: the C++ module it belongs to (declared at namespace scope there,
           assigned by the module's initialisation, read from any function) *)
+  mutable vmaybe : bool;
+      (** a module variable the module's top may leave unassigned when a function reads it (on
+          some paths only, Check.check_init_order): a flag the top sets with it is tested where
+          a function reads it, CPython's NameError where it is not set *)
 }
 
 (* -- functions -------------------------------------------------------------------- *)

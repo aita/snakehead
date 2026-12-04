@@ -1,6 +1,6 @@
 snakehead-interface 1
 module geometry.shapes (geometry/shapes.py)
-imports geometry.vec
+imports geometry geometry.vec
 class Shape: heap
   field name: str
   field at: Vec
@@ -13,4 +13,4 @@ class Square(Shape): heap
   def area() -> float: realtime
 def total_area(shapes: list[Shape]) -> float: realtime
 def spread(shapes: list[Shape]) -> float: realtime
-cpp-interface 3cdb5275ed6a4bcab2b758c2cb800e2e
+cpp-interface f029049e1106e4967e4380c99de363de

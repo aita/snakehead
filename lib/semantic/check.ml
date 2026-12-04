@@ -4140,7 +4140,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
        error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
      | _ -> error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f)
   | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
-  | A.Import _ | A.ImportFrom _ -> error loc "imports inside functions are not supported"
+  | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
   | A.ClassDef _ -> error loc "nested classes are not supported"
 
@@ -6283,19 +6283,26 @@ let check_type_ids () =
    (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
    outside the module's top rebinds a variable) and the markers of its imports of the program's
    modules (W.import_marker), which run theirs. *)
-let init_statements (body : A.stmt list) =
-  List.filter_map (fun (s : A.stmt) ->
-      if W.marker_module s <> None then Some s
-      else if not (W.is_module_var s) then None
-      else match s.s with
-        | A.AnnAssign (t, { desc = A.Name "Final"; _ }, Some v, _) -> Some { s with s = A.Assign ([ t ], v) }
-        | A.AnnAssign (t, { desc = A.Subscript ({ desc = A.Name "Final"; _ }, a); _ }, v, simple) ->
-          Some { s with s = A.AnnAssign (t, a, v, simple) }
-        | _ -> Some s) body
+let init_statements ~root (body : A.stmt list) =
+  List.concat (List.mapi (fun i (s : A.stmt) ->
+      if W.marker_module s <> None then [ s ]
+      else if W.is_main_guard s <> None then []   (* the generated main calls its function *)
+      else match W.main_block s with
+        | Some b -> if root then b else []   (* `if __name__ == "__main__":` runs in the first module only *)
+        | None ->
+          if W.is_module_statement ~first:(i = 0) s then [ s ]
+          else if not (W.is_module_var s) then []
+          else match s.s with
+            | A.AnnAssign (t, { desc = A.Name "Final"; _ }, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
+            | A.AnnAssign (t, { desc = A.Subscript ({ desc = A.Name "Final"; _ }, a); _ }, v, simple) ->
+              [ { s with s = A.AnnAssign (t, a, v, simple) } ]
+            | _ -> [ s ]) body)
 
 (* The module variables an annotation types, declared before the bodies (which may read them);
    one without is typed by its first assignment, when the initialisation is checked (a body
    checked before that, an __init__, asks for an annotation). *)
+let is_gvar menv n = match Hashtbl.find_opt menv.globals n with Some (GVar _) -> true | _ -> false
+
 let declare_module_vars menv mod_name (stmts : A.stmt list) =
   Hashtbl.reset pending_vars;
   List.iter (fun (s : A.stmt) ->
@@ -6307,9 +6314,9 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
           let v = new_var n (ann_ty menv ann) in
           v.vglobal <- Some mod_name;
           Hashtbl.replace menv.globals n (GVar v))
-      | A.Assign ([ { desc = A.Name n; _ } ], _) ->
-        if not (match Hashtbl.find_opt menv.globals n with Some (GVar _) -> true | _ -> false) then Hashtbl.replace pending_vars n ()
-      | _ -> ()) stmts
+      | _ -> ()) stmts;
+  (* the names the top assigns without an annotation: typed by the initialisation *)
+  Hashtbl.iter (fun n () -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace pending_vars n ()) (W.assigned_names stmts)
 
 (* The module's initialisation, checked as the body of a function of no parameters whose
    locals are the module variables: the function `$init` (C++ __snk_init), which the lowering
@@ -6318,7 +6325,10 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
    with an initialisation. Gives it and the closures in it. The variables become the module's
    (Hir.var.vglobal), read as such by its functions and by other modules. *)
 let module_init menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
-  let names = List.filter_map (fun s -> if W.is_module_var s then W.def_name s else None) stmts in
+  (* the module variables: every name the top assigns (a loop's variable, a with target, a
+     name unpacked...), not a definition's *)
+  let names = Hashtbl.fold (fun n () acc -> if Hashtbl.mem menv.globals n && not (is_gvar menv n) then acc else n :: acc)
+      (W.assigned_names stmts) [] in
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] stmts in
   List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
   let saved = mctx.closures in
@@ -6368,7 +6378,7 @@ let cmp_dunders (o : A.cmpop) =
 
 (* What the module's top uses before CPython would have it, found when compiling (CPython
    raises NameError there). [stmts]: the initialisation's statements, then the main guard's
-   call where it runs after them. Following the code each statement runs (the calls, a
+   call where it runs after them; [tops]: where the statements of the module's top start. Following the code each statement runs (the calls, a
    method's overrides in the subclasses, a constructor's __init__ and a dataclass's
    __post_init__, and the dunder methods an operation calls implicitly: those of hashing and
    equality for a dict's or a set's keys, of order for sorting, of text for str() and print();
@@ -6381,10 +6391,18 @@ let cmp_dunders (o : A.cmpop) =
      binds it ([defs_at]: the line of each top-level def and class);
    - a variable of another module before the import that runs that module's top (directly, or
      through the imports of a module imported above; inside a function, its own import). *)
-let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+  (* the statement of the module's top a statement of the initialisation comes from (one of a
+     main block's): the scope its uses are recorded under *)
+  let top_of (l : loc) = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
   let py_name md = Option.value (Hashtbl.find_opt mod_pynames md) ~default:md in
   let mine (v : var) = List.memq v vars in
   let assigned = ref [] in
+  (* the variables every path through the statements so far has assigned (Defassign): one the
+     code a statement calls reads, assigned before only on some paths, is checked where it is
+     read (var.vmaybe); so is one the top may leave unassigned at its end *)
+  let paths = ref [ (Defassign.S.empty, []) ] in
+  let definite (v : var) = Defassign.S.mem v.vid (Defassign.assigned !paths) in
   let inited = Hashtbl.create 8 in
   let init_name = Names.hidden "init" in
   let is_init (f : func) = f.name = init_name && f.extern = None in
@@ -6463,6 +6481,7 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~mod_name ?init (stmts
          | Local v when (not direct) && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)
+         | Local v when (not direct) && mine v && not (definite v) -> v.vmaybe <- true
          | Local { vglobal = Some md; vname; _ } when md <> mod_name && not (Hashtbl.mem inited md || List.mem md !local_inited) ->
            let what = if who = "" then "this line reads" else who ^ " reads" in
            note ~foreign:true (Printf.sprintf "%s %s of module %s before the import that runs that module's top: CPython raises NameError here (import %s before this line)"
@@ -6544,14 +6563,60 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~mod_name ?init (stmts
         end in
       (* the statement's uses, its own expressions (its reads of this module's variables are
          Defassign's), then the code it calls *)
-      uses "" mod_name s.sloc;
+      uses "" mod_name (top_of s.sloc);
       List.iter (expr ~direct:true "") (block_exprs [ s ]);
       List.iter (iter_stmt (stmt_ops "")) [ s ];
       (match (!hir, !use) with
        | (None | Some (_, true)), Some (msg, true) -> error s.sloc "%s" msg
        | Some (msg, _), _ | None, Some (msg, _) -> error s.sloc "%s" msg
        | None, None -> ());
-      iter_stmt (fun (st : stmt) -> match st.s with Assign (v, _) when mine v -> assigned := v :: !assigned | _ -> ()) s) stmts
+      (* what the statement assigns, in any of its blocks *)
+      let set (v : var) = if mine v then assigned := v :: !assigned in
+      iter_stmt (fun (st : stmt) ->
+          match st.s with
+          | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> set v
+          | Unpack (vs, _) -> List.iter set vs
+          | With (_, Some v, _, _, _) -> set v
+          | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter set h.hvar) hs
+          | _ -> ()) s;
+      Defassign.quiet := true;
+      paths := Fun.protect ~finally:(fun () -> Defassign.quiet := false) (fun () -> Defassign.block !paths [ s ])) stmts;
+  List.iter (fun (v : var) -> if not (definite v) then v.vmaybe <- true) vars
+
+(* The flag of a module variable the top may leave unassigned (var.vmaybe): a bool module
+   variable, false until the top assigns the variable, which a function's read tests
+   (Lexpr: snakehead::module_var). *)
+let flag_name (v : var) = Names.hidden ("set_" ^ v.vname)
+
+let flags : (int, var) Hashtbl.t = Hashtbl.create 8
+
+let flag_var (v : var) =
+  match Hashtbl.find_opt flags v.vid with
+  | Some f -> f
+  | None ->
+    let f = new_var (flag_name v) TBool in
+    f.vglobal <- v.vglobal;
+    Hashtbl.replace flags v.vid f;
+    f
+
+(* The initialisation's statements with each such variable's flag set where it is assigned:
+   after an assignment, at the start of a loop's body (its target), a with's body, a handler. *)
+let rec set_flags (b : stmt list) =
+  List.concat_map (fun (s : stmt) ->
+      let set vs = List.filter_map (fun (v : var) ->
+          if v.vmaybe then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
+      let s' = match s.s with
+        | If (c, a, o) -> { s with s = If (c, set_flags a, set_flags o) }
+        | While (c, body) -> { s with s = While (c, set_flags body) }
+        | ForRange (v, a, z, st, body) -> { s with s = ForRange (v, a, z, st, set [ v ] @ set_flags body) }
+        | ForList (v, l, body) -> { s with s = ForList (v, l, set [ v ] @ set_flags body) }
+        | ForIter (v, g, body) -> { s with s = ForIter (v, g, set [ v ] @ set_flags body) }
+        | With (m, v, en, ex, body) -> { s with s = With (m, v, en, ex, set (Option.to_list v) @ set_flags body) }
+        | Try (body, hs, o, f) ->
+          { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ set_flags h.hbody }) hs,
+                            set_flags o, set_flags f) }
+        | _ -> s in
+      s' :: (match s.s with Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
 
 (* What the top's definitions run where they are, which the initialisation does not: a def's
    decorators and defaults, a class's bases, decorators and body (its fields' defaults, its
@@ -6583,8 +6648,9 @@ let check_def_time ~mod_name (body : A.stmt list) =
               what u.tu_name u.tu_line) scope) body
 
 (* The first module's start, `$start` (C++ __snk_start), when it has an initialisation: the
-   initialisation, then the function the main guard calls (unless the initialisation calls it,
-   where the guard is: [main] None). The generated main runs it. *)
+   initialisation (the module's top, `if __name__ == "__main__":` blocks included), then the
+   function the main guard calls, if it has one (unless the initialisation calls it, where the
+   guard is: [main] None). The generated main runs it. *)
 let module_start mod_name ~(loc : A.loc) (init : func) (main : func option) =
   let name = Names.hidden "start" in
   let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
@@ -6681,7 +6747,7 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   two_phase_classes classes;
   resolve_tags menv classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in
-  let init_stmts = init_statements m.body in
+  let init_stmts = init_statements ~root m.body in
   (* the first module's main guard with statements of the initialisation after it: its call
      runs where the guard is, inside the initialisation, as in CPython (those statements run
      after it) *)
@@ -6717,13 +6783,15 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
       [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
     | _ -> [] in
   let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
-  if order_stmts <> [] then check_init_order ~defs_at ~mod_name ?init:init_fn order_stmts init_vars;
+  if order_stmts <> [] then check_init_order ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+  Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
   check_def_time ~mod_name m.body;
   let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
   List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
   let main = main_function menv main in
-  let start = match (init_fn, main) with
-    | Some i, Some mf when root -> Some (module_start mod_name ~loc:mf.floc_ i (if guard_in_init = None then Some mf else None))
+  let start = match init_fn with
+    | Some i when root ->
+      Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) i (if guard_in_init = None then main else None))
     | _ -> None in
   let items = module_items menv ordered enum_methods gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
               @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in

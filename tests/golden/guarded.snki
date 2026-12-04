@@ -1,0 +1,13 @@
+snakehead-interface 1
+module guarded (guarded.py)
+imports 
+class Oops(Exception): heap
+  field why: str
+  def __init__(why: str) -> None: realtime; escapes why
+class Box: heap
+  field tag: str
+  def __init__(tag: str) -> None: realtime; escapes tag
+  def __enter__() -> Box: realtime; escapes self
+  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: realtime
+def $init() -> None: not realtime
+cpp-interface bb25ef64d2964dbd36de248707365277

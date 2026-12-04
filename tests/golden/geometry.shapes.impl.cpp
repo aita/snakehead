@@ -8,6 +8,7 @@
 module geometry.shapes;
 
 import snakehead;
+import geometry;
 import geometry.vec;
 
 namespace geometry::shapes {
