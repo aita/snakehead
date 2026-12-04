@@ -268,6 +268,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/locals.py::Node.__init__:self.next": PARTIAL_TYPES,
     "tests/cases/locals.py::total": PARTIAL_TYPES,
     "tests/cases/locals.py::first_value": PLACEHOLDER_USE,
+    "tests/cases/loop_else_print.py::main:none": PARTIAL_TYPES,
     "tests/cases/match_classes.py::Circle.__init__": MATCH_PATTERNS,
     "tests/cases/match_classes.py::describe": NARROWED_UNIONS,
     "tests/cases/match_closures.py::describe_all": PLACEHOLDER_USE,

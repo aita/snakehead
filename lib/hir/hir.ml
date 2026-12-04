@@ -365,7 +365,7 @@ and callee =
 and builtin = { bk : bkind; info : builtin_info }
 
 and bkind =
-  | Print of bool  (** to stderr *)
+  | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
   | Len
   | ParseInt
   | FloatToInt

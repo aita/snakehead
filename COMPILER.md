@@ -414,7 +414,7 @@ so the exceptions are compared by `tests/expect/stdlib`.
 | `math` | `sqrt`, `sin`, `cos`, `fabs`, `pi` | | everything else: `math` is the checker's own module (`call_module_fn`), not a `stdlib/` one: `floor`, `ceil`, `trunc`, `exp`, `log*`, `pow`, the trigonometric and hyperbolic functions, `atan2`, `hypot`, `dist`, `copysign`, `fmod`, `remainder`, `modf`, `frexp`, `ldexp`, `fma`, `fsum`, `prod`, `sumprod`, `isclose`, `isfinite`, `isinf`, `isnan`, `nextafter`, `ulp`, `erf`, `erfc`, `gamma`, `lgamma`, `degrees`, `radians`, `cbrt`, `exp2`, `factorial`, `gcd`, `lcm`, `isqrt`, `comb`, `perm`, `e`, `tau`, `inf`, `nan` (a way for a `stdlib/` module to call libm, and the loader taking `math` from `stdlib/`) | |
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (as `math`: the checker's module; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter` | | `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` (as `math`) | |
-| `sys` | `argv`, `print(file=sys.stderr)` | | `exit`, `maxsize`, `float_info`, `print(file=sys.stdout)` (as `math`) | |
+| `sys` | `argv`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | | `exit`, `maxsize`, `float_info` (as `math`) | |
 | `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
@@ -1819,6 +1819,13 @@ that needs the type expected to be checked (a lambda, an empty literal).
 
 ## Operators, assert and comprehensions
 
+- `for ... else` and `while ... else`: the else block runs when the loop ends without a break
+  of its own. A loop with no such break is followed by the block; otherwise a hidden flag
+  (`Context.Hidden.broke`) is set before each break (not those of a nested loop, but those of a
+  nested loop's else block) and tested after the loop. Definite assignment does not follow the
+  flag: a variable the loop assigns before its break, read after an else block that returns, is
+  "may be used before it is assigned".
+
 - `**`: `int ** n` for a constant `n` (an int for `n >= 0`, a float for a negative one, as
   CPython gives); any power with a float operand. `int ** n` for an `n` known only when the
   program runs is an int, and a negative `n` there is a ValueError fault: CPython gives a float,
@@ -2072,6 +2079,12 @@ float object in both (its identity check), as for dataclass fields.
 Besides those of the sections above (`print`, `len`, `abs`, `int`, `float`, `str`, `repr`,
 `bool`, `ord`, `chr`, `sorted`, `min`, `max`, `sum`, `any`, `all`, `isinstance`, `next`), with
 their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
+
+- `print(..., sep=s, end=e)`: strs (or None, the default), evaluated after the values in the
+  order written (`snakehead::print_with`, `print_stderr_with` with `file=sys.stderr`). The text
+  goes to the stream as it is, so a line may be written in parts (`end=""`); a line sink
+  (`set_line_sink`, a host collecting each thread's lines) gets a line once its newline is
+  written. In the browser build without node each write is shown as a line of its own.
 
 - `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity or a value
   beyond 64 bits an OverflowError); of an int, the int. `round(x, n)` of a float is x correctly

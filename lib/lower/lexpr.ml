@@ -305,9 +305,12 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc n, _ -> C.Call (C.Id n, cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
-  | CForm, Print stderr ->
+  | CForm, Print (stderr, sep_end) ->
     let cargs = List.map2 (fun (a : expr) c -> match a.ty with TUnion _ -> union_text "union_text_" c | _ -> c) args cargs in
-    C.Call (C.Id (if stderr then "snakehead::print_stderr" else "snakehead::print"), cargs)
+    let name = match (stderr, sep_end) with
+      | false, false -> "snakehead::print" | true, false -> "snakehead::print_stderr"
+      | false, true -> "snakehead::print_with" | true, true -> "snakehead::print_stderr_with" in
+    C.Call (C.Id name, cargs)
   | CForm, Contains neg ->
     let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
     if neg then C.Un ("!", c) else c

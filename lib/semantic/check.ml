@@ -1431,13 +1431,33 @@ and call_builtin_fn fs loc n args kws =
 
 and builtin_print fs loc args (kws : A.keyword list) =
   let stderr = ref false in
+  (* sep= and end=: strs (None is the default), evaluated after the values in their own order *)
+  let seps = ref [] in
   List.iter (fun (k : A.keyword) ->
       match (k.arg, k.value.desc) with
       | Some "file", A.Attribute ({ desc = A.Name "sys"; _ }, "stderr") -> stderr := true
+      | Some "file", A.Attribute ({ desc = A.Name "sys"; _ }, "stdout") -> ()
+      | Some (("sep" | "end") as a), _ ->
+        if List.mem_assoc a !seps then error k.kloc "print() takes %s= once" a;
+        seps := !seps @ [ (a, k.value) ]
       | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
       | None, _ -> error k.kloc "** arguments are not supported") kws;
   let xs = List.map (fun a -> let x = as_bound (check_expr fs a) in no_any x "printing it"; printable_check a.A.loc x.ty; via_str x) args in
-  call_builtin (Print !stderr) TNone loc xs
+  if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc xs
+  else begin
+    let checked = List.map (fun (a, (v : A.expr)) ->
+        let x = match v.desc with
+          | A.Constant A.None_ -> mk (Str (if a = "sep" then " " else "\n")) TStr v.loc
+          | _ -> check_expr fs v in
+        if x.ty <> TStr then error v.loc "print()'s %s must be a str or None (CPython raises TypeError)" a;
+        (a, x)) !seps in
+    let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
+    let n = List.length xs in
+    (* evaluated: the values, then sep and end in the order they are written *)
+    let written = List.map (fun (a, _) -> if a = "sep" then 0 else 1) checked in
+    let order = List.init n (fun i -> i + 2) @ written @ List.filter (fun i -> not (List.mem i written)) [ 0; 1 ] in
+    call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: xs) order
+  end
 
 and builtin_next fs loc args kws =
   if kws <> [] then error loc "next() takes no keyword arguments";
@@ -4029,6 +4049,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value
   | A.AugAssign (target, op, value) -> check_aug_assign fs loc target op value
   | A.If (test, body, orelse) -> check_if fs loc test body orelse
+  | A.While (test, body, orelse) when orelse <> [] ->
+    loop_else fs loc body orelse (fun b -> A.While (test, b, []))
+  | A.For (target, iter, body, orelse) when orelse <> [] ->
+    loop_else fs loc body orelse (fun b -> A.For (target, iter, b, []))
   | A.While (test, body, orelse) -> check_while fs loc test body orelse
   | A.For (target, iter, body, orelse) -> check_for fs loc target iter body orelse
   | A.Return v -> check_return fs loc v
@@ -4341,6 +4365,40 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let ends = (if exits body then [] else [ then_end ]) @ (if exits orelse then [] else [ else_end ]) in
   fs.narrowed <- add_missing kept (meet ends);
   one (If (c, b, o))
+
+(* for ... else, while ... else: the else block runs when the loop ends without a break.
+   Without a break of the loop's own, it is the statements after the loop; with one, a hidden
+   flag the breaks set:
+     broke = False
+     for t in it:  ...  broke = True; break  ...
+     if not broke: <else block>
+   (a break of a nested loop is that loop's; one in a nested loop's else block is this one's) *)
+and loop_else fs loc (body : A.stmt list) (orelse : A.stmt list) (make : A.stmt list -> A.stmt_desc) =
+  let flag = Hidden.broke loc in
+  let found = ref false in
+  let rec block (b : A.stmt list) = List.concat_map stmt b
+  and stmt (s : A.stmt) =
+    let re d = [ { s with s = d } ] in
+    match s.s with
+    | A.Break ->
+      found := true;
+      [ { s with s = A.Assign ([ a_name flag s.sloc ], A.mk (A.Constant (A.Bool true)) s.sloc) }; s ]
+    | A.If (c, b, o) -> re (A.If (c, block b, block o))
+    | A.With (items, b) -> re (A.With (items, block b))
+    | A.Try (b, hs, o, f) -> re (A.Try (block b, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block o, block f))
+    | A.Match (x, cases) -> re (A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases))
+    | A.For (t, it, b, o) -> re (A.For (t, it, b, block o))
+    | A.While (c, b, o) -> re (A.While (c, b, block o))
+    | _ -> [ s ] in
+  let body' = block body in
+  let loop = { A.s = make body'; sloc = loc } in
+  if not !found then List.concat_map (check_stmt fs) (loop :: orelse)
+  else begin
+    Hashtbl.replace fs.local_names flag ();
+    let init = { A.s = A.Assign ([ a_name flag loc ], A.mk (A.Constant (A.Bool false)) loc); sloc = loc } in
+    let after = { A.s = A.If (A.mk (A.UnaryOp (A.Not, a_name flag loc)) loc, orelse, []); sloc = loc } in
+    List.concat_map (check_stmt fs) [ init; loop; after ]
+  end
 
 (* A while loop *)
 and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) =

@@ -1,0 +1,3 @@
+find: may fault; realtime
+first_square_above: may fault; realtime
+main: may fault; not realtime: line 29 allocates a list

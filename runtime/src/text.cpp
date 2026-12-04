@@ -106,6 +106,10 @@ namespace {
 // The calling thread's sink for print()'s lines (set_line_sink): null, the stream itself.
 thread_local LineSink line_sink = nullptr;
 thread_local void* line_sink_data = nullptr;
+// With a sink: the start of a line print(end=...) wrote, until its newline (stdout's, stderr's).
+thread_local std::string sink_pending[2];
+
+std::string& pending_of(std::FILE* stream) { return sink_pending[stream == stderr ? 1 : 0]; }
 }  // namespace
 
 void set_line_sink(LineSink sink, void* data)
@@ -117,7 +121,14 @@ void set_line_sink(LineSink sink, void* data)
 void write_line(std::FILE* stream, const std::string& line)
 {
     if (line_sink != nullptr) {
-        line_sink(stream, line, line_sink_data);
+        std::string& pending = pending_of(stream);
+        if (pending.empty())
+            line_sink(stream, line, line_sink_data);
+        else {
+            const std::string whole = pending + line;
+            pending.clear();
+            line_sink(stream, whole, line_sink_data);
+        }
         return;
     }
 #if defined(__EMSCRIPTEN__)
@@ -126,6 +137,26 @@ void write_line(std::FILE* stream, const std::string& line)
 #else
     std::fwrite(line.data(), 1, line.size(), stream);
     std::fputc('\n', stream);
+#endif
+}
+
+void write_text(std::FILE* stream, const std::string& text)
+{
+    if (line_sink != nullptr) {
+        std::string& pending = pending_of(stream);
+        pending += text;
+        std::size_t start = 0;
+        for (std::size_t nl = pending.find('\n'); nl != std::string::npos; nl = pending.find('\n', start)) {
+            line_sink(stream, pending.substr(start, nl - start), line_sink_data);
+            start = nl + 1;
+        }
+        pending.erase(0, start);
+        return;
+    }
+#if defined(__EMSCRIPTEN__)
+    snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
+#else
+    std::fwrite(text.data(), 1, text.size(), stream);
 #endif
 }
 

@@ -770,4 +770,31 @@ void print_stderr(const Args&... args)
     write_line(stderr, line);
 }
 
+// Text that may hold newlines and need not end with one (print's sep= and end=): written as it
+// is to the stream; a line sink (set_line_sink) gets each line once its newline is written,
+// the start of a line written by an earlier call put before it.
+void write_text(std::FILE* stream, const std::string& text);
+
+// print(a, b, ..., sep=s, end=e)
+template <class S, class E, class... Args>
+void print_to(std::FILE* stream, const S& sep, const E& end, const Args&... args)
+{
+    const std::string between = str_text(sep);
+    std::string text;
+    bool first = true;
+    ((text += (first ? std::string() : between), text += str_text(args), first = false), ...);
+    text += str_text(end);
+    write_text(stream, text);
+}
+template <class S, class E, class... Args>
+void print_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to(stdout, sep, end, args...);
+}
+template <class S, class E, class... Args>
+void print_stderr_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to(stderr, sep, end, args...);
+}
+
 }  // namespace snakehead

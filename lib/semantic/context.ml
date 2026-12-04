@@ -81,6 +81,9 @@ module Hidden = struct
   (* start of reversed(range(start, ...)) in a for loop, read twice *)
   let start (loc : A.loc) = h (Printf.sprintf "start%d_%d" loc.line loc.col)
 
+  (* whether the loop of `for ... else` / `while ... else` at loc ended by a break *)
+  let broke (loc : A.loc) = h (Printf.sprintf "broke%d_%d" loc.line loc.col)
+
   (* the count and the element of `for t in enumerate(xs)`, a loop over xs itself *)
   let count (loc : A.loc) = h (Printf.sprintf "count%d_%d" loc.line loc.col)
 
