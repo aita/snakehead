@@ -40,6 +40,17 @@ double perf_counter();
 
 }  // namespace snakehead::time
 
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// snakehead.third_party_notices(): the text of THIRD-PARTY-NOTICES.txt, which snakehead build
+// writes beside every program (the runtime's and the standard modules' notices, from
+// licenses/notices.toml; src/notices.cpp is generated), followed by what the program's hosts
+// added with add_third_party_notices (an engine's own, before main runs), for a credits screen.
+str third_party_notices();
+void add_third_party_notices(const char* text);
+
+}  // namespace snakehead
+
 SNAKEHEAD_EXPORT namespace snakehead::sys {
 
 extern snakehead::list<snakehead::str> argv;

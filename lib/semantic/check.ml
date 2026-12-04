@@ -1183,6 +1183,9 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "third_party_notices") ->
+    (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
+    call_builtin ThirdPartyNotices TStr loc (simple_args fs loc n args kws 0)
   | A.Name n when builtin_name fs n -> call_builtin_fn fs loc n args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
@@ -5817,6 +5820,10 @@ let import_names menv modname (names : A.alias list) =
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("realtime" | "reflect") when lang -> true
+        | "snakehead", "third_party_notices" -> true
+        | "snakehead", "third_party_notices" ->
+          (* Not part of the language module. *)
+          error a.alias_loc "third_party_notices is not in this module: write `from snakehead import third_party_notices`"
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
           error a.alias_loc "typing.%s is not supported%s" n

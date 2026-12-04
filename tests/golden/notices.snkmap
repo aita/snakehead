@@ -1,0 +1,9 @@
+snakehead-sourcemap 1
+file notices.cppm notices.py
+19 11 def main() -> None:
+21 12 text = third_party_notices()
+22 13 lines = text.split("\n")
+23 14 print(lines[0])
+24 15 print("Copyright (c) 2001 Python Software Foundation; All Rights Reserved." in text)
+25 16 print("UNICODE LICENSE V3" in text)
+26 17 print(len(text) > 1000)

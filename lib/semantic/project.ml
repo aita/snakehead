@@ -156,10 +156,13 @@ type t = {
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
+  notices : string list;
+      (** the hosts' third-party notices (text files): snakehead build appends them to the
+          runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
-          include_dirs = []; defines = []; libraries = []; release = false }
+          include_dirs = []; defines = []; libraries = []; release = false; notices = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -205,7 +208,10 @@ let read path : t =
         if kws <> [] then error loc "stubgen_files(...) takes file names";
         let files = List.map (fun v -> resolve dir (str loc "a .snkstub file" v)) args in
         p := { !p with stubs = !p.stubs @ List.map read_snkstub files }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files)" f) (calls path);
+      | "notices" ->
+        if kws <> [] then error loc "notices(...) takes file names";
+        p := { !p with notices = !p.notices @ List.map (fun v -> resolve dir (str loc "a notices file" v)) args }
+      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files, notices)" f) (calls path);
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()

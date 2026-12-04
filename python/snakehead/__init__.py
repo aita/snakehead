@@ -20,6 +20,11 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
 - `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
   as the standard modules heapq and bisect take them. Snakehead admits the types `sorted()` orders:
   int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
+- `third_party_notices()`: the third-party notices a program carries, for a credits screen.
+  Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
+  program (the runtime's and the standard modules' notices, then what the program's hosts
+  added, such as the engine's); here, under CPython, the Snakehead part alone (the copy
+  beside this file).
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
 
@@ -29,13 +34,14 @@ The tasks' exceptions, `TaskFailed` and `TaskCancelled` (specification 9.4 C6), 
 from __future__ import annotations
 
 import struct
+from pathlib import Path
 from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
 __all__ = [
     "allocates", "cpp", "not_overridable", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
-    "Ordered",
+    "Ordered", "third_party_notices",
 ]
 
 T = TypeVar("T")
@@ -80,6 +86,13 @@ def not_overridable(reason: str) -> Callable[[T], T]:
 def realtime(f: T) -> T:
     """The function claims to be realtime: snakehead build fails when it is not."""
     return f
+
+
+def third_party_notices() -> str:
+    """The third-party notices of Snakehead's runtime and standard modules (licenses/notices.toml).
+
+    A compiled program returns its whole THIRD-PARTY-NOTICES.txt, with what its hosts added."""
+    return (Path(__file__).with_name("THIRD-PARTY-NOTICES.txt")).read_text(encoding="utf-8")
 
 
 # -- type parameters ----------------------------------------------------------------------

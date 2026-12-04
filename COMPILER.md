@@ -239,6 +239,19 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
   `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools and
   textwrap.
+- **THIRD-PARTY-NOTICES.txt** . A program contains the runtime and the standard modules
+  it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
+  beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
+  runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
+  files (a host's own, such as the engine's). `from snakehead import third_party_notices`
+  gives a program the same text for a credits screen (compiled: the runtime's part, then what
+  each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
+  the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
+  by the repository's `tools/notices.py` from one manifest, `licenses/notices.toml`, which
+  names every adapted piece with its source and changes; `tests/licenses/test_notices.py`
+  checks that they are current and that every file bearing a notice is listed. Whoever ships
+  a program keeps the file with it (the licences ask for the notices in binary
+  distributions).
 - **The modules** (`tests/cases/std_*.py` against CPython):
   - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
     `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of
@@ -707,6 +720,7 @@ implemented and tested.
   build(main="reentry_run.cpp")          # or build(entry="game::main")
   sources("host.cppm")
   stubgen_files("host.snkstub")
+  notices("THIRD-PARTY-NOTICES.txt")   # the host's notices, appended to the program's
   ```
 
   `build(...)` also takes the C++ options of a host that is more than a few sources (all lists
@@ -2960,6 +2974,7 @@ python tests/infer_test.py [--update]               # tests/infer (no hints): --
 python tests/annotate_test.py                       # snakehead annotate on tests/infer: mypy, the same C++, idempotent, only hint lines; --check, --diff, the record
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
+python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/python         # the support package

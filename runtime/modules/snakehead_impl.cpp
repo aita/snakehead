@@ -52,6 +52,7 @@ module snakehead;
 #include "../src/builtins.cpp"
 #include "../src/core.cpp"
 #include "../src/modules.cpp"
+#include "../src/notices.cpp"
 #include "../src/reflect.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"

@@ -35,6 +35,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | RandomRandom -> fact ~level:Ordered (CFunc "snakehead::random::random")
   | RandomSeed -> fact ~level:Ordered (CFunc "snakehead::random::seed")
   | PerfCounter -> fact ~level:Ordered (CFunc "snakehead::time::perf_counter")
+  | ThirdPartyNotices -> fact ~allocates:"allocates a str" (CFunc "snakehead::third_party_notices")
   | Append ->
     fact ~allocates:"appends to a list, which can allocate" ~level:Heap ~writes:true
       ~escape:(ArgsStored "stored in a list") (CMethod "append")
