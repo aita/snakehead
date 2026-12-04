@@ -199,6 +199,39 @@ let rec nested_imports (body : A.stmt list) =
             error st.sloc "an import inside a function must be a statement of the function's body itself (not inside if, for, while, try or with): whether it ran would decide what its names are"
           | _ -> nested_imports [ st ])) (W.blocks s)) body
 
+(* The module's `from __future__ import ...` statements (specification 3.2), as CPython 3.14
+   takes them: only as the module's first statements after its docstring, and only the
+   features CPython defines. `annotations` postpones every annotation (PEP 563), which changes
+   nothing here: Snakehead already reads annotations as CPython 3.14 evaluates them, lazily
+   (PEP 649), so a class defined below may be named unquoted in either case. The features
+   always on in Python 3 (generator_stop, division...) are no-ops, as in CPython.
+   barry_as_FLUFL, which changes the grammar (`<>` for `!=`), is not supported. Gives the
+   module's body without them. *)
+let future_noops = [ "nested_scopes"; "generators"; "division"; "absolute_import"; "with_statement"; "print_function";
+                     "unicode_literals"; "generator_stop"; "annotations" ]
+
+let strip_future (body : A.stmt list) =
+  let is_future (s : A.stmt) = match s.s with A.ImportFrom (Some "__future__", _, 0) -> true | _ -> false in
+  let feature (a : A.alias) =
+    if List.mem a.aname future_noops then ()
+    else if a.aname = "barry_as_FLUFL" then
+      error a.alias_loc "from __future__ import barry_as_FLUFL is not supported: it changes the grammar (`<>` for `!=`), which Snakehead's parser does not"
+    else error a.alias_loc "future feature %s is not defined" a.aname in
+  let doc, rest = match body with
+    | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)
+    | _ -> ([], body) in
+  let rec leading = function
+    | { A.s = A.ImportFrom (Some "__future__", names, 0); _ } :: rest -> List.iter feature names; leading rest
+    | rest -> rest in
+  let rest = leading rest in
+  let rec misplaced (b : A.stmt list) =
+    List.iter (fun (s : A.stmt) ->
+        if is_future s then error s.sloc "from __future__ imports must occur at the beginning of the file";
+        (match s.s with A.FunctionDef f -> misplaced f.body | A.ClassDef c -> misplaced c.cbody | _ -> ());
+        List.iter misplaced (W.blocks s)) b in
+  misplaced rest;
+  doc @ rest
+
 (* -- loading ---------------------------------------------------------------------- *)
 
 (* [x], which module [m] imports, named through [m]: mypy --strict takes it as private to [m]. *)
@@ -341,6 +374,7 @@ and load st (u : unit_) =
   st.stack <- u.pyname :: st.stack;
   Syntax.Diag.file := u.display;
   let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
+  let ast = { A.body = strip_future ast.body } in
   List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
   let bound_at (s : A.stmt) import n = if not (Hashtbl.mem u.top_lines n) then Hashtbl.replace u.top_lines n (s.sloc.line, import) in
   W.with_module_body ast.body (fun () ->
