@@ -1,7 +1,7 @@
 (* C++ toolchains (specification 7.6): clang++, MSVC, GCC (the header form only) and Emscripten
    (WebAssembly, run by node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
    its sources as ordinary translation units) and reused;
-   MSVC's environment (vcvars64.bat) is taken once and cached. *)
+   MSVC's environment (vcvars64.bat) is taken once and cached, as the step-0 tool did. *)
 
 let clang_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti" ]
 

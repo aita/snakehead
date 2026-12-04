@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file number_sweeps.cppm number_sweeps.py
+file number_sweeps.impl.cpp number_sweeps.py
+23 17 def quotient(a: int, b: int) -> None:
+25 18 if b == 0:   # a fault in Snakehead, not an exception to catch: the divisor is checked
+26 19 print(a, b, "ZeroDivisionError")
+28 21 print(a, b, a / b)
+33 24 def float_quotient(x: float, y: float) -> None:
+35 25 if y == 0.0:
+36 26 print(x, y, "ZeroDivisionError")
+38 28 print(x, y, x / y)
+43 31 def compare(a: int, x: float) -> None:
+45 32 print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a, x <= a, x > a, x >= a)
+50 35 def main() -> None:
+53 36 for a in INTS:
+55 37 for b in DIVISORS:
+56 38 quotient(a, b)
+60 39 for x in FLOATS:
+62 40 for y in FLOATS:
+63 41 float_quotient(x, y)
+66 42 for a in INTS:
+68 43 f = float(a)
+69 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
+77 46 compare(a, x)
+83 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+86 7 BOTTOM = -TOP - 1
+87 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
+104 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
+112 12 INF = float("inf")
+113 13 NAN = float("nan")
+114 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
+123 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+142 35 def main() -> None:

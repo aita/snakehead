@@ -1,0 +1,6 @@
+quotient: may fault; realtime
+float_quotient: may fault; realtime
+compare: realtime
+main: may fault; not realtime: line 44 allocates a list
+$init: may fault; not realtime: line 8 allocates a list
+$start: may fault; not realtime: line 35 calls $init, which allocates a list (line 8)

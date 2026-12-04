@@ -1,6 +1,5 @@
 // The mock engine of the reentry test, as a C++ module (hand-written host code,
 // not generated), in the shape a real host API takes: it names only its own types.
-// movers.cppm in the shape a real host API takes: it names only its own types.
 // Script classes derive from host::Node and override its virtual functions;
 // `snakehead stubgen` (host.snkstub) describes the API to the script as host.pyi.
 module;

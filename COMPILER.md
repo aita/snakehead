@@ -5782,7 +5782,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - A fault's location does not depend on optimisation: since (P1, "The frames of a
   traceback") the frames come from constants the compiler writes, not from return addresses.
   Until that lands, the check of the fault location runs in both profiles (corpus_test).
-  Run times are measured on `release` (`tools/xm1_native`).
+  Run times are measured on `release` (`tools/xm1_native`); the step-0 tool did not go through
 - Estimate: a module compile drops from 0.70 to 0.43 s, and a link from 0.5 to 0.21 s.
 - **Built (B1).** As above, with a ThinLTO cache beside the executable (a release
   link after an edit generated the whole runtime's code again, about 40% longer than
