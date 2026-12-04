@@ -18,9 +18,36 @@ let same_signature (a : signature) (b : signature) =
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
 
+(* The shape of a constant expression (Check.const_expr folds it): literals, names of
+   constants, i32(3), operators on them, and tuples of them (a tuple is immutable, so one
+   default value every call shares is still the same value). *)
+let rec const_shape (e : A.expr) =
+  match e.desc with
+  | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when fixed_of_name n <> None -> const_shape a   (* i32(3) *)
+  | A.BinOp (a, _, b) -> const_shape a && const_shape b
+  | A.UnaryOp (_, a) -> const_shape a
+  | A.Tuple xs -> List.for_all const_shape xs
+  | _ -> false
+
+(* A parameter's default of a shape that is not a constant: the error says why. A list, dict
+   or set is one object CPython makes when the def runs, which every call shares and may
+   change. Module_shape and the signature both check with it. *)
+let check_default (d : A.expr) =
+  match d.desc with
+  | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
+    error d.loc "a default value must be a constant: a mutable default (a list, dict or set) is one object CPython makes when the def runs and every call shares; not supported, default to None and make it in the body"
+  | _ when not (const_shape d) ->
+    error d.loc "a default value must be a constant: literals, names of constants, operators on them, or a tuple of them"
+  | _ -> ()
+
 (* What a field made by default_factory takes as its default in a parameter list: a mark the
    checker replaces at each call by a new value (Check.fill_factories), since a default is
    otherwise one constant expression shared by every call. *)
+(* Whether the expression being checked is a dataclass field's default (dc_field), for the
+   advice of Check's error on a module variable read there. *)
+let in_field_default = ref false
+
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 
 let is_factory_default (d : expr option) = match d with Some d -> d == factory_default | None -> false
@@ -173,6 +200,7 @@ and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : s
     if ty = TNone then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
+    Option.iter check_default d;
     let pdefault = Option.map (fun d -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d)) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
@@ -290,9 +318,10 @@ let module_shape (body : A.stmt list) =
     | _ -> error d.loc "this decorator would run at import time; only @dataclass is supported"
   in
   let defaults (f : A.funcdef) =
-    List.iter (fun (d : A.expr) -> if not (pure d) then error d.loc "a default value must be a constant") f.fargs.defaults;
-    List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> error d.loc "a default value must be a constant" | _ -> ())
-      f.fargs.kw_defaults
+    (* what would run at import time; the shapes pure_expr lets through are checked again with
+       the signature *)
+    List.iter (fun (d : A.expr) -> if not (pure d) then check_default d) f.fargs.defaults;
+    List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> check_default d | _ -> ()) f.fargs.kw_defaults
   in
   List.iteri (fun i (s : A.stmt) ->
       match s.s with
@@ -761,8 +790,12 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
      | A.List _ | A.Dict _ | A.Set _ ->
        let k = match v.desc with A.List _ -> "list" | A.Dict _ -> "dict" | _ -> "set" in
        error v.loc "mutable default %s for field %s is not allowed: use default_factory" k f
+     | _ when not (const_shape v) ->
+       error v.loc "the default of field %s must be a constant: literals, names of constants, operators on them, or a tuple of them (default_factory for others)" f
      | _ -> ());
-    default := Some (expect_ty v.loc ~target:ty (const menv v)) in
+    in_field_default := true;
+    let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> const menv v) in
+    default := Some (expect_ty v.loc ~target:ty x) in
   (match d with
    | None -> ()
    | Some { desc = A.Call ({ desc = A.Name "field"; _ }, args, kws); loc = cl } when typing_name menv "field" ->
@@ -1045,6 +1078,34 @@ let overrides classes =
                 | _ -> ())
               | _ -> ()) cls.methods
       | _ -> ()) classes
+
+(* Value structs, decided first from the field annotations alone, before class_members types
+   the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap
+   class an optional pointer (Types.union_ty), so the classes' annotations need to know which
+   is which (a field `base: Reg | None` of a value struct Reg was a null pointer). A
+   union with None is never a value, however it is held, so the annotations decide alone;
+   value_structs decides again from the fields. *)
+let early_value_structs menv classes =
+  let fields = List.map (fun (cls, (c : A.classdef), _) ->
+      if not (cls.frozen && cls.base = None) then (cls, [])
+      else begin
+        fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
+        Fun.protect ~finally:(fun () -> fctx.type_vars <- []) @@ fun () ->
+        (cls, List.filter_map (fun (s : A.stmt) ->
+             match s.s with
+             | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)
+               when wrapped_ann menv "ClassVar" ann = None && wrapped_ann menv "InitVar" ann = None
+                    && (match ann.desc with A.Name "KW_ONLY" -> false | _ -> true) ->
+               Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
+             | _ -> None) c.cbody)
+      end) classes in
+  List.iter (fun (cls, _) -> cls.value <- cls.frozen && cls.base = None) fields;
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    List.iter (fun (cls, tys) ->
+        if cls.value && not (List.for_all is_value_ty tys) then (cls.value <- false; changed := true)) fields
+  done
 
 (* Value structs: frozen dataclasses of value fields (a fixed point: a field of another such
    class is a value only while that class stays one). *)

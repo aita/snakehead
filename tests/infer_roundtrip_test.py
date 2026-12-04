@@ -330,6 +330,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/two_phase.py::Range.__post_init__": POST_INIT,
     "tests/cases/type_aliases.py::Ship.__init__": PLACEHOLDER_USE,
     "tests/cases/type_aliases.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/value_optional_alias.py::describe": TYPE_ALIASES,
     "tests/cases/type_aliases.py::add": TYPE_ALIASES,
     "tests/cases/type_aliases.py::length": TYPE_ALIASES,
     "tests/cases/type_aliases.py::first": TYPE_ALIASES,

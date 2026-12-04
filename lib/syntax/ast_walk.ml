@@ -222,6 +222,14 @@ let module_var_names () =
     var_cache := ((!module_body, !module_foreign), t) :: !var_cache;
     t
 
+(* Whether the module's top binds [n] by `n: Final = ...` (a variable all the same when its value
+   is not a constant of literals, names and operators: a call, a list). *)
+let final_value n =
+  List.find_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign ({ desc = A.Name m; _ }, { desc = A.Name "Final" | A.Subscript ({ desc = A.Name "Final"; _ }, _); _ }, Some v, _) when m = n -> Some v
+      | _ -> None) !module_body
+
 let with_module_body ?(foreign = no_foreign) body f =
   let saved = !module_body and saved_foreign = !module_foreign in
   module_body := body;

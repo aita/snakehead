@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file value_optional_alias.cppm value_optional_alias.py
+51 9 class Reg:
+66 17 class Mem:
+file value_optional_alias.impl.cpp value_optional_alias.py
+g 22
+g 28
+g 49
+g 55
+75 22 def describe(r: OptReg = None) -> str:
+77 23 return "none" if r is None else f"r{r.num}"
+81 26 def run() -> None:
+83 27 m = Mem(None, 4)
+85 28 n = Mem(Reg(3), 8)
+87 29 print(m, n, m.base is None, n.base is not None)
+88 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))

@@ -538,6 +538,8 @@ let repr_method (c : cls) : C.member =
          | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])
          | TClass _ -> C.Call (C.Arrow (v, "repr_"), [])
          | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
+         (* a union's (a value struct or None): the repr of the member it holds *)
+         | TUnion _ -> union_text "union_repr_" v
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)
          | TVar _ -> C.Call (C.Id "repr_text", [ v ])
          | TFixed U64 -> v   (* to_text(std::uint64_t): the whole range *)

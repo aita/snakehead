@@ -1,0 +1,3 @@
+Mem.with_base: not realtime: line 21 allocates a Mem object (its field base is a Reg | None)
+describe: may fault; not realtime: line 32 allocates a str
+main: may fault; not realtime: line 36 allocates a Mem object (its field base is a Reg | None)

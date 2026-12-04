@@ -593,7 +593,21 @@ and check_name fs loc n =
         | _ when Hashtbl.mem (W.module_var_names ()) n && not (Hashtbl.mem pending_vars n) ->
           (* read where CPython runs it when the def or class statement runs: a parameter's default,
              a field's default, a decorator *)
-          error loc "module variable %s read where the def or class statement runs (a default value, a field's default): not supported yet (make %s a Final constant, or read it in the body)" n n
+          let field = !Decl.in_field_default in
+          let where = if field then "a field's default" else "a default value" in
+          let read_later =
+            if field then Printf.sprintf "make the field with field(default_factory=lambda: %s), or default it to None and set it in __post_init__" n
+            else Printf.sprintf "read it in the body (a default of None, then `x = %s if x is None else x`)" n in
+          (match W.final_value n with
+          | Some { desc = A.Tuple _; _ } ->
+            (* only a Final of a scalar is a constant (Ast_walk.final_scalar) *)
+            error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but only a Final of an int, float, bool or str is a constant yet, so a tuple is a variable here: write the tuple itself in the default, or %s" n where n read_later
+          | Some _ ->
+            (* `NOREG: Final = Reg(-1)` is Final, but a call is computed when the module is
+               initialised, so it is a variable here *)
+            error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but its value is not a constant of literals, names and operators (a call is computed when the module is initialised), so it is a variable here: %s" n where n read_later
+          | None ->
+            error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later)
         | _ when Hashtbl.mem pending_vars n ->
           error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
         | _ -> error loc "unknown name %s" n)
@@ -5957,15 +5971,7 @@ and check_function menv (f : func) : stmt list =
 (* A constant expression (folded from literals and other constants). *)
 let rec const_expr menv (e : A.expr) : expr =
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
-  let rec pure (e : A.expr) =
-    match e.desc with
-    | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true
-    | A.Call ({ desc = A.Name n; _ }, [ a ], []) when fixed_of_name n <> None -> pure a   (* i32(3) *)
-    | A.BinOp (a, _, b) -> pure a && pure b
-    | A.UnaryOp (_, a) -> pure a
-    | _ -> false
-  in
-  if not (pure e) then error e.loc "a module constant must be a constant expression";
+  if not (Decl.const_shape e) then error e.loc "a module constant must be a constant expression";
   check_expr fs e
 
 (* The Annotated extras and the metadata of the classes' dataclass fields as constants (
@@ -6653,6 +6659,10 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   declare_aliases menv ~ordered m.body;
   List.iter (class_header menv) classes;
   declare_constants menv ~const:const_expr mod_name ordered;
+  early_value_structs menv classes;
+  (* again, now that the value structs are known: `OptReg: TypeAlias = Reg | None` of a value
+     struct Reg is a union, not a pointer *)
+  declare_aliases menv ~ordered m.body;
   let gen_methods = List.concat_map (class_members menv ~const:const_expr) classes in
   check_bases classes;
   overrides classes;
