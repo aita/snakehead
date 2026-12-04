@@ -6,6 +6,13 @@
  * memory for them stops the program, as the engine core's own containers do.
  * Running out of memory for the heap itself is a Status.
  */
+/* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
+ * compiles, this one included) turn the collector's debug checks on, as the runtime's headers
+ * do (snakehead/core.hpp): the headers' inline checks and this file's agree. */
+#if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_GC_DEBUG 1
+#endif
+
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/shared.hpp"
 
@@ -32,6 +39,22 @@
 #endif
 #if defined(SNAKEHEAD_GC_ASAN) && defined(__linux__)
 #define SNAKEHEAD_GC_LSAN_ROOTS 1
+#endif
+
+/* Freed cells are filled with a pattern (fill_freed()) where the collector's
+ * debug checks are on, so that a pointer kept across an idle point against the
+ * contract reads garbage at once instead of a dead object's stale bytes
+ * (README.md, the contract's rule 5). -DSNAKEHEAD_GC_POISON=0 turns it off in a
+ * debug build, -DSNAKEHEAD_GC_POISON=1 on in a release one. Off, it is not
+ * compiled: release builds pay nothing. */
+#if !defined(SNAKEHEAD_GC_POISON)
+#if defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_GC_POISON 1
+#else
+#define SNAKEHEAD_GC_POISON 0
+#endif
+#elif (0 - SNAKEHEAD_GC_POISON - 1) == 1  /* (true only when it is defined as nothing) */
+#error "SNAKEHEAD_GC_POISON is defined as nothing: define it as 0 or 1"
 #endif
 
 /* A hint that the line at p is read soon (the log's drain reads page headers
@@ -403,6 +426,7 @@ void give_block(detail::BlockClass *blocks, void *p, std::size_t bytes, std::uin
         release_pages(pg, pg->run_pages, true, pg->used);
         return;
     }
+    /* (a medium cell comes here from the spares: its bytes were filled as it became one) */
     detail::BlockClass &c = blocks[medium_class(bytes)];
     *static_cast<void **>(p) = c.free;
     c.free = p;
@@ -460,6 +484,27 @@ void poison(void *, std::size_t) noexcept {}
 void unpoison(void *, std::size_t) noexcept {}
 #endif
 
+/* A freed cell's bytes (or those after its free-list link) filled with
+ * freed_byte, under SNAKEHEAD_GC_POISON. Allocation zeroes what it hands out,
+ * so nothing else changes: a stale header read through a freed cell names the
+ * free list or the pattern, never the dead object's type. */
+#if SNAKEHEAD_GC_POISON
+constexpr unsigned char freed_byte = 0xdb;
+void fill_freed(void *p, std::size_t size) noexcept { std::memset(p, freed_byte, size); }
+
+/* A whole page (or run) filled as it goes back to the range: its cells, or a
+ * run's object as far as the run is committed. */
+void fill_freed_page(PageHeader *pg) noexcept
+{
+    std::size_t end = page_size;
+    if (pg->kind == detail::PageKind::run)
+        end = pg->used != 0 ? std::size_t{pg->used} * os_page : std::size_t{pg->run_pages} * page_size;
+    fill_freed(reinterpret_cast<char *>(pg) + page_header, end - page_header);
+}
+#else
+void fill_freed(void *, std::size_t) noexcept {}
+#endif
+
 /* -- spare large objects ----------------------------------------------------------- */
 
 /* The least cap of the spares. */
@@ -485,6 +530,7 @@ void *take_spare(Records &r, std::size_t bytes) noexcept
  * (back to the system a few per slice, never many in one go). */
 void give_spare(Records &r, void *p, std::size_t bytes) noexcept
 {
+    fill_freed(p, bytes);
     poison(p, bytes);
     if (r.reusable_bytes + bytes <= r.spare_cap) {
         r.spares[bytes].push_back(p);
@@ -869,6 +915,7 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
             pg->shifted[w] &= ~bit;
             *reinterpret_cast<void **>(cell) = c.free;
             c.free = cell;
+            fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
         }
         pg->mark[w] = 0;
         const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
@@ -1392,6 +1439,13 @@ Heap::~Heap() noexcept
     /* if anything of the region is still referred to by shared objects, its
      * pages stay until the shared cycle has dealt with them (shared.inc) */
     if (state.id != 0 && !close_owner(*this, r)) {
+#if SNAKEHEAD_GC_POISON
+        /* what was still in it is freed too (the spares were filled already) */
+        for (PageHeader *pg : r.pages)
+            fill_freed_page(pg);
+        for (auto &[a, l] : r.larges)
+            fill_freed(reinterpret_cast<void *>(a), l.size);
+#endif
         /* its memory back: the pages of cells, and the runs of large objects */
         for (PageHeader *pg : r.pages)
             release_pages(pg, 1, false);

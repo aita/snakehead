@@ -12,6 +12,7 @@
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -199,6 +200,34 @@ TEST(gc_heaps_on_8_threads)
 {
     heaps_on_threads(8, 2000);
 }
+
+#if defined(SNAKEHEAD_GC_DEBUG)
+/* A heap's end frees what is left in it, and fills it as the sweep would:
+ * a small cell and a run, freed with the heap, hold the pattern. */
+TEST(gc_heap_end_poisons_what_was_left_in_a_debug_build)
+{
+    constexpr unsigned char freed_byte = 0xdb;  /* gc.cpp's */
+    const auto filled = [](const void *p, std::size_t n) noexcept {
+        for (std::size_t k = 0; k < n; ++k)
+            if (static_cast<const unsigned char *>(p)[k] != freed_byte)
+                return false;
+        return true;
+    };
+    void *small = nullptr;
+    void *large = nullptr;
+    {
+        Heap h;
+        Heap::Scope scope(h);
+        CHECK(snakehead::gc::allocate(48, &small) == Status::ok);
+        CHECK(snakehead::gc::allocate(70000, &large) == Status::ok);
+        std::memset(small, 0x5a, 48);
+        std::memset(large, 0x5a, 70000);
+    }
+    /* (their pages wait, committed, among the range's cached ones) */
+    CHECK(filled(small, 48));
+    CHECK(filled(large, 70000));
+}
+#endif
 
 TEST(gc_heap_scope_switches_the_current_heap)
 {

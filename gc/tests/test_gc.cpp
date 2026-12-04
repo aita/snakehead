@@ -196,6 +196,85 @@ TEST(gc_allocates_zeroed_aligned_cells)
     CHECK(snakehead::gc::status_text(Status::out_of_memory) != nullptr);
 }
 
+#if defined(SNAKEHEAD_GC_DEBUG)
+namespace {
+
+/* Under AddressSanitizer a spare large object is poisoned while it waits (gc.cpp):
+ * reading it is reported, so its pattern is not read there. */
+#if defined(__SANITIZE_ADDRESS__)
+constexpr bool asan = true;
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+constexpr bool asan = true;
+#else
+constexpr bool asan = false;
+#endif
+#else
+constexpr bool asan = false;
+#endif
+
+/* gc.cpp's freed_byte: what a freed cell is filled with in a debug build. */
+constexpr unsigned char freed_byte = 0xdb;
+
+/* Whether bytes [from, to) of p all hold the pattern. */
+bool filled(const void *p, std::size_t from, std::size_t to) noexcept
+{
+    for (std::size_t k = from; k < to; ++k)
+        if (static_cast<const unsigned char *>(p)[k] != freed_byte)
+            return false;
+    return true;
+}
+
+}  // namespace
+
+/* The contract's rule 5 (README.md): a debug build fills a freed cell past
+ * its free-list link, so that a pointer kept across an idle point reads the
+ * pattern, not the dead object. */
+TEST(gc_debug_build_poisons_freed_cells)
+{
+    full_collection();
+    /* a small cell, a medium one and a run, unreached: freed by the next collection */
+    const std::size_t sizes[] = {48, 4096, 70000};
+    void *cells[3] = {};
+    for (std::size_t i = 0; i < 3; ++i) {
+        CHECK(snakehead::gc::allocate(sizes[i], &cells[i]) == Status::ok);
+        std::memset(cells[i], 0x5a, sizes[i]);
+    }
+    Node *stale = make<Node>();
+    CHECK(stale != nullptr);
+    full_collection();
+    /* a small cell holds its free-list link in its first word, the rest the pattern */
+    CHECK(filled(cells[0], sizeof(void *), sizes[0]));
+    CHECK(filled(stale, sizeof(void *), sizeof(Node)));
+    /* a stale header read through it names no type: the free list, or the pattern */
+    CHECK(stale->type != &Node::info);
+    CHECK(stale->magic != MAGIC);
+    /* the large ones wait as spares, all pattern (and poisoned under ASan) */
+    if (!asan) {
+        CHECK(filled(cells[1], 0, sizes[1]));
+        CHECK(filled(cells[2], 0, sizes[2]));
+    }
+    /* allocation zeroes a freed cell again */
+    for (int round = 0; round < 2; ++round) {
+        void *p = nullptr;
+        CHECK(snakehead::gc::allocate(48, &p) == Status::ok);
+        bool zero = true;
+        for (std::size_t k = 0; k < 48; ++k)
+            zero = zero && static_cast<unsigned char *>(p)[k] == 0;
+        CHECK(zero);
+    }
+    for (std::size_t n : {std::size_t{4096}, std::size_t{70000}}) {
+        void *p = nullptr;
+        CHECK(snakehead::gc::allocate(n, &p) == Status::ok);
+        bool zero = true;
+        for (std::size_t k = 0; k < n; ++k)
+            zero = zero && static_cast<unsigned char *>(p)[k] == 0;
+        CHECK(zero);
+    }
+    full_collection();
+}
+#endif
+
 TEST(gc_marks_through_types)
 {
     full_collection();

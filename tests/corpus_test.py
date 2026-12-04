@@ -76,6 +76,9 @@ PROGRAMS = [
     ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
     # host fields, constructors as __init__, module variables and a runner owning main (tests/hosts/attrs)
     ("attrs", "tests/hosts/attrs/attrs.py", "tests/hosts/attrs/attrs.py", []),
+    # a freed object read through a pointer kept against the collector's contract: a build with
+    # debug information poisons freed cells (tests/hosts/poison:)
+    ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

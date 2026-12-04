@@ -16,7 +16,7 @@ returned as a `Status` (`docs/design/snakehead-layout.md` in the engine's reposi
 | `bench/`, `models/` | benchmarks and the promotion model, built by hand (see each file) |
 
 ```cmake
-add_subdirectory(snakehead/gc)          # or, installed: find_package(snakehead_gc)
+add_subdirectory(snakehead/gc)          # or, installed: find_package(snakehead_gc 0.1)
 target_link_libraries(app PRIVATE snakehead::gc)
 ```
 
@@ -24,9 +24,23 @@ target_link_libraries(app PRIVATE snakehead::gc)
 #include "snakehead/gc/gc.hpp"
 ```
 
+The install rules (`cmake --install`: the library, the headers and the package
+`snakehead_gc-config.cmake` with its version file) are there when `snakehead/gc` is the top-level
+project, and when another project sets `SNAKEHEAD_GC_INSTALL=ON`. The package's version is the
+library's (0.1.0); while it is 0.x, `find_package(snakehead_gc 0.1)` takes 0.1.* alone.
+
 Snakehead's driver does not use the CMake file. It compiles `src/gc.cpp` itself, beside the runtime
-and with the program's flags. The collector's debug checks are on with `SNAKEHEAD_GC_DEBUG`, which
-Snakehead's debug builds define. It changes nothing the headers declare.
+and with the program's flags. The collector's debug checks are on with `SNAKEHEAD_GC_DEBUG`. It
+changes nothing the headers declare. `SNAKEHEAD_DEBUG` implies it, in `gc.cpp` as in the runtime's
+headers: Snakehead's builds with debug information (the default in both profiles, off with
+`--no-debug`) have the checks and the poisoning. So a `--release` build poisons too unless it is also given
+`--no-debug`, the same as it has always had the checks; benchmarks such as xm1 pass both.
+
+| Macro | What |
+|---|---|
+| `SNAKEHEAD_GC_DEBUG` | the debug checks (a heap destroyed while current, allocating in a finalizer, ...), and the poisoning of freed cells below. Implied by `SNAKEHEAD_DEBUG` |
+| `SNAKEHEAD_GC_POISON` | freed cells filled with `0xdb` (the contract, rule 5). On with `SNAKEHEAD_GC_DEBUG`; `=0` turns it off there, `=1` on in a release build; defined as nothing, it is an error. Off, none of it is compiled |
+| `SNAKEHEAD_GC_MUTANTS` | tests only: parts of the design that a test can leave out, to show that it fails without them (`tests/test_gc_promotion.cpp`) |
 
 ## The contract
 
@@ -38,9 +52,12 @@ users keep to these rules. Breaking one is a use after free, not a leak.
    or a root tracer (`add_root_tracer()`: a function that marks many), and from there through the
    types' trace functions.
 2. **It runs only at idle points, which the host chooses.** Nothing collects behind the caller's
-   back. Allocation never collects; only `collect_step()`, `collect()` and `collect_until()` do. They
-   refuse with `Status::not_idle` while `unrooted_frames()` is not 0, that is, while a frame that may
-   hold a reference in no root is under way. Snakehead's runtime counts script depth there, and the
+   back. Allocation never collects. Only these free objects: `collect_step()`, `collect()` and
+   `collect_until()` on the current heap; `shared_collect_until()` on the shared heap (`shared.hpp`,
+   a unit of the frame's boundary); and a heap's destruction, which runs the finalizers of what is
+   left in it and frees it all. The three on the current heap refuse with `Status::not_idle` while
+   `unrooted_frames()` is not 0, that is, while a frame that may hold a reference in no root is
+   under way. Snakehead's runtime counts script depth there, and the
    engine runs its boxes at the frame's boundary. How long a box is, and what a frame is, is the
    host's business. The engine's pacer is `the engine's region/pacer.hpp`.
 3. **A reference held across an idle point must be a `Root` or be reachable from a root tracer.**
@@ -50,11 +67,20 @@ users keep to these rules. Breaking one is a use after free, not a leak.
 4. **References stored into heap objects go through the write barrier** (`Ref<T>`'s assignment,
    or `shade()`) while a mark may be under way. That is what keeps an incremental mark from missing
    an object moved behind it. New objects start grey, so a freshly made object is safe.
-5. **Debug builds should poison freed cells**, so that a broken rule shows at once instead of
-   reading a dead object's stale bytes. **Not done yet:**.
-   Today a freed cell keeps
-   its bytes, past a free-list link, until it is reused and zeroed. Under AddressSanitizer a freed
-   large object is poisoned while it waits as a spare.
+5. **Debug builds poison freed cells**, so that a broken rule shows at once instead of reading a
+   dead object's stale bytes.
+   With `SNAKEHEAD_GC_POISON` (on with `SNAKEHEAD_GC_DEBUG`), every free fills with `0xdb`:
+   - the sweep, a freed cell past its free-list link;
+   - a freed large object, as it becomes a spare;
+   - the shared cycle's sweep, its cells and its runs;
+   - a heap's destruction, what was left in it, and the release of an ended region's pages
+     (execution model v4), the region's own objects.
+
+   Allocation zeroes the bytes it hands out; the rest of the cell, past the object's size, keeps
+   the pattern. A stale header read through a freed cell names the free list or the pattern,
+   never the dead object's type. Under AddressSanitizer a freed large object is also poisoned
+   while it waits as a spare, so a read of it is reported. A build without the debug checks
+   compiles none of it.
 
 These rules are what make the collector work in WebAssembly, where the stack cannot be scanned.
 They also keep it from retaining garbage conservatively, because no word of the stack is ever

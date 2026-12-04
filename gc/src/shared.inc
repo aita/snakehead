@@ -1239,6 +1239,15 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
             for (std::size_t i = 0; i < bitmap_words; ++i) {
                 const std::uint64_t keep = pg->alloc[i] & b->shared[i].load(std::memory_order_acquire) &
                                            ~b->dead[i].load(std::memory_order_acquire);
+#if SNAKEHEAD_GC_POISON
+                /* the region's own objects end with it (a live block page's free
+                 * cells are filled below, as they are threaded) */
+                if (pg->kind == detail::PageKind::small)
+                    for (std::uint64_t d = pg->alloc[i] & ~keep; d != 0; d &= d - 1)
+                        fill_freed(reinterpret_cast<char *>(pg) + page_header +
+                                       (i * 64 + static_cast<std::size_t>(std::countr_zero(d))) * pg->cell,
+                                   pg->cell);
+#endif
                 pg->alloc[i] = keep;
                 pg->shifted[i] &= keep;
                 pg->mark[i] = 0;
@@ -1247,6 +1256,9 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
         }
         const bool run = pg->kind == detail::PageKind::run;
         if (!live) {
+#if SNAKEHEAD_GC_POISON
+            fill_freed_page(pg);
+#endif
             free_bits(pg);
             release_pages(pg, pg->run_pages, run, pg->used);
             continue;
@@ -1276,10 +1288,13 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
             char *cells = reinterpret_cast<char *>(pg) + page_header;
             for (std::size_t i = 0; i < pg->cells; ++i)
                 if ((pg->alloc[i >> 6] & (std::uint64_t{1} << (i & 63))) == 0) {
-                    void *cell_at = cells + i * pg->cell;
+                    char *cell_at = cells + i * pg->cell;
                     unpoison(cell_at, pg->cell);
-                    *static_cast<void **>(cell_at) = c.free;
+                    *reinterpret_cast<void **>(cell_at) = c.free;
                     c.free = cell_at;
+#if SNAKEHEAD_GC_POISON
+                    fill_freed(cell_at + sizeof(void *), pg->cell - sizeof(void *));
+#endif
                 }
         } else {
             s.pages.push_back(pg);
@@ -1443,17 +1458,31 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
             while (d != 0) {
                 const int bit = std::countr_zero(d);
                 d &= d - 1;
-                void *cell_at = cells + (i * 64 + static_cast<std::size_t>(bit)) * pg->cell;
+                char *cell_at = cells + (i * 64 + static_cast<std::size_t>(bit)) * pg->cell;
                 detail::BlockClass &c = s.blocks[medium_class(pg->cell)];
-                *static_cast<void **>(cell_at) = c.free;
+                *reinterpret_cast<void **>(cell_at) = c.free;
                 c.free = cell_at;
+                fill_freed(cell_at + sizeof(void *), pg->cell - sizeof(void *));
             }
+#if SNAKEHEAD_GC_POISON
+        /* (a small cell is threaded into a free list when a heap takes its page) */
+        if (pg->kind == detail::PageKind::small)
+            while (d != 0) {
+                const int bit = std::countr_zero(d);
+                d &= d - 1;
+                fill_freed(cells + (i * 64 + static_cast<std::size_t>(bit)) * pg->cell, pg->cell);
+            }
+#endif
     }
     if (taking)
         return true;  /* (the sweep's own pass counts the page when it reaches it) */
     s.sweep_objects += live;
     s.sweep_bytes += live * bytes;
     if (live == 0 && !pg->held && !fresh && (run || (pg->kind == detail::PageKind::small && !pg->listed))) {
+#if SNAKEHEAD_GC_POISON
+        if (run)
+            fill_freed_page(pg);  /* (a small page's cells were filled above) */
+#endif
         s.page_count -= pg->run_pages;
         free_bits(pg);
         release_pages(pg, pg->run_pages, run, pg->used);

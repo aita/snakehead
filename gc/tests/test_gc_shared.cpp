@@ -11,7 +11,10 @@
 #include "check.hpp"
 #include "shared_test.hpp"
 
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <memory>
 #include <vector>
 
 using namespace sharedtest;
@@ -120,6 +123,96 @@ TEST(shared_cycle_keeps_what_slots_and_regions_reach)
     CHECK(shared_cycle({&a, &b}));
     CHECK(!allocated(by_slot) && !allocated(below));
 }
+
+#if defined(SNAKEHEAD_GC_DEBUG)
+/* The shared cycle's sweep fills what it frees too: a small cell whole
+ * (threaded when a heap takes its page), a medium cell past its free-list link. */
+TEST(shared_sweep_poisons_freed_cells_in_a_debug_build)
+{
+    constexpr unsigned char freed_byte = 0xdb;  /* gc.cpp's */
+    const auto filled = [](const void *p, std::size_t from, std::size_t to) noexcept {
+        for (std::size_t k = from; k < to; ++k)
+            if (static_cast<const unsigned char *>(p)[k] != freed_byte)
+                return false;
+        return true;
+    };
+    TestRegion a(1);
+    Thing *small = nullptr;
+    void *medium = nullptr;
+    a.in([&] {
+        small = make_shared();
+        static const Type blob{0, nullptr};
+        CHECK(gc::allocate_shared(2000, &medium) == Status::ok);
+        const Type *type = &blob;
+        std::memcpy(medium, &type, sizeof type);
+        CHECK(gc::adopt_shared(medium, static_cast<Object *>(medium)) == Status::ok);
+        std::memset(static_cast<char *>(medium) + sizeof type, 0x5a, 2000 - sizeof type);
+        return 0;
+    });
+    CHECK(small != nullptr && medium != nullptr);
+    CHECK(shared_cycle({&a}));
+    CHECK(!allocated(small) && !allocated(static_cast<Object *>(medium)));
+    CHECK(filled(small, 0, sizeof(Thing)));
+    CHECK(filled(medium, sizeof(void *), 2000));
+}
+
+/* A dead run of the shared space is filled before it goes back to the range
+ * (where it waits, committed, among the cached runs). */
+TEST(shared_sweep_poisons_a_freed_run_in_a_debug_build)
+{
+    constexpr unsigned char freed_byte = 0xdb;  /* gc.cpp's */
+    TestRegion a(1);
+    void *run = nullptr;
+    a.in([&] {
+        static const Type blob{0, nullptr};
+        CHECK(gc::allocate_shared(20000, &run) == Status::ok);
+        const Type *type = &blob;
+        std::memcpy(run, &type, sizeof type);
+        CHECK(gc::adopt_shared(run, static_cast<Object *>(run)) == Status::ok);
+        std::memset(static_cast<char *>(run) + sizeof type, 0x5a, 20000 - sizeof type);
+        return 0;
+    });
+    CHECK(run != nullptr);
+    CHECK(shared_cycle({&a}));
+    bool filled = true;
+    for (std::size_t k = 0; k < 20000; ++k)
+        filled = filled && static_cast<unsigned char *>(run)[k] == freed_byte;
+    CHECK(filled);
+}
+
+/* An ended region's own objects are freed when the shared cycle releases the
+ * region (release_owner()); a page kept for a promoted object holds them as the
+ * pattern. */
+TEST(shared_released_region_poisons_its_own_objects_in_a_debug_build)
+{
+    constexpr unsigned char freed_byte = 0xdb;  /* gc.cpp's */
+    Globals globals;
+    Thing *kept = nullptr;
+    Thing *own = nullptr;
+    const std::uint64_t released = gc::shared_stats().released_regions;
+    {
+        auto a = std::make_unique<TestRegion>(1);
+        a->in([&] {
+            kept = make();
+            own = make();  /* the region's alone: unreached when it ends */
+            CHECK(kept != nullptr && own != nullptr);
+            CHECK(globals.set(0, kept) == Access::ok);  /* promoted */
+            return 0;
+        });
+    }
+    CHECK(gc::detail::page_of(kept) == gc::detail::page_of(own));
+    for (int i = 0; i < 4 && gc::shared_stats().released_regions == released; ++i)
+        CHECK(shared_cycle({}));
+    CHECK_EQ(gc::shared_stats().released_regions - released, 1);
+    CHECK(intact(kept));
+    bool filled = true;
+    for (std::size_t k = 0; k < sizeof(Thing); ++k)
+        filled = filled && reinterpret_cast<const unsigned char *>(own)[k] == freed_byte;
+    CHECK(filled);
+    CHECK(globals.set(0, nullptr) == Access::ok);
+    CHECK(shared_cycle({}));
+}
+#endif
 
 TEST(shared_cycle_waits_for_every_region_with_content)
 {

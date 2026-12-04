@@ -1,0 +1,2 @@
+"""How the poison test is built: the script and the driver (no host API)."""
+build(main="poison_run.cpp")
