@@ -4550,8 +4550,10 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     let xs, order = bind_args fs iter.loc fn.fsig.params args kws in
     let call = mk (Call (Func fn, xs, order)) fn.fsig.ret iter.loc in
     loop (Option.get fn.generator) (fun var b -> ForIter (var, call, b))
-  | A.Call (({ desc = A.Attribute (d, (("keys" | "values" | "items") as view)); _ } as callee), [], []) -> (
-    (* d checked once: a dict's view, or another object's method *)
+  | A.Call (({ desc = A.Attribute (d, (("keys" | "values" | "items") as view)); _ } as callee), [], [])
+    when (match d.desc with A.Call ({ desc = A.Name "super"; _ }, [], []) -> false | _ -> true) -> (
+    (* d checked once: a dict's view, or another object's method (super().items() is a
+       base method's call, checked as any other below) *)
     let d' = check_expr fs d in
     match d'.ty with
     | TDict (k, v) ->

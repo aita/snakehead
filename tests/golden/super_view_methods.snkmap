@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file super_view_methods.cppm super_view_methods.py
+16 6 class A:
+30 18 class B(A):
+47 7 def items(self) -> Iterator[int]:
+63 14 def values(self) -> Iterator[float]:
+79 19 def items(self) -> Iterator[int]:
+file super_view_methods.impl.cpp super_view_methods.py
+44 8 yield 1
+53 9 yield 2
+89 15 yield 0.5
+123 21 yield x * 10
+150 20 for x in super().items():
+183 7 def items(self) -> Iterator[int]:
+189 11 def keys(self) -> list[str]:
+191 12 return ["a", "b"]
+195 14 def values(self) -> Iterator[float]:
+201 19 def items(self) -> Iterator[int]:
+207 23 def total(self) -> int:
+209 24 t = 0
+213 25 for x in super().items():
+217 26 t += x
+223 25 for x in super().items():
+225 27 return t
+229 29 def names(self) -> str:
+231 30 out = ""
+232 31 for k in super().keys():
+233 32 out += k
+235 33 return out
+239 35 def halves(self) -> list[float]:
+241 36 return [v for v in super().values()]
+260 39 def main() -> None:
+262 40 b = B()
+263 41 tens = [x for x in b.items()]
+277 42 print(b.total(), tens, b.names(), b.halves())
+281 43 d = {"x": 1}
+283 44 for k, v in d.items():
+284 45 print(k, v)
