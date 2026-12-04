@@ -1,6 +1,7 @@
 """A composed C++ name (an Enum's method Suit_str_, a generator method Foo_gen) is not the
 spelling of a user's local: the locals _Suit_str and Foo_gen of the functions below must not
 hide the functions they spell the same as."""
+from collections.abc import Iterator
 from enum import Enum
 
 
@@ -13,7 +14,7 @@ class Suit(Enum):
 
 
 class Foo:
-    def gen(self):
+    def gen(self) -> Iterator[int]:
         yield 1
         yield 2
 

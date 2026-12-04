@@ -38,7 +38,7 @@ bool Foo_gen::next(snakehead::Int& out)
     state = -1;
     switch (__snk_resume) {
     case 0:
-        // L17: yield 1
+        // L18: yield 1
         out = 1;
         state = 1;
         return true;
@@ -47,7 +47,7 @@ bool Foo_gen::next(snakehead::Int& out)
             state = -1;
             return false;
         }
-        // L18: yield 2
+        // L19: yield 2
         out = 2;
         state = 2;
         return true;
@@ -73,20 +73,20 @@ const snakehead::Descriptor Foo_gen::descriptor{"Foo_gen", nullptr, &Foo_gen::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Foo_gen>};
 
-// L16: def gen(self):
+// L17: def gen(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Foo::gen()
 {
     return snakehead::make<::composed_names::Foo_gen>(this);
 }
 
-// L21: def enum_case() -> str:
+// L22: def enum_case() -> str:
 snakehead::str enum_case()
 {
     snakehead::Int Suit_str_ = 1;
     return ::composed_names::Suit_str_(Suit::HEARTS) + " " + snakehead::to_str(Suit_str_);
 }
 
-// L26: def generator_case() -> int:
+// L27: def generator_case() -> int:
 snakehead::Int generator_case()
 {
     snakehead::Int Foo_gen = 5;
@@ -99,14 +99,14 @@ snakehead::Int generator_case()
     return total;
 }
 
-// L34: def main() -> None:
+// L35: def main() -> None:
 void main()
 {
     snakehead::print(enum_case());
     snakehead::print(generator_case());
 }
 
-// L11: def __str__(self) -> str:
+// L12: def __str__(self) -> str:
 snakehead::str Suit_str_(Suit self)
 {
     return "suit " + snakehead::str(enum_name_(self)).lower();

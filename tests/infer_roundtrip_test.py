@@ -165,6 +165,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_generic.py::Bag.each": PLACEHOLDER_USE,
     "tests/cases/generator_generic.py::Bag.twice": PLACEHOLDER_USE,
     "tests/cases/generator_generic.py::again": GENERATOR_KINDS,
+    "tests/cases/generator_generic_close_raises.py::fragile": LINKED_POSITIONS,
     "tests/cases/generator_kinds.py::dogs": GENERATOR_KINDS,
     "tests/cases/generator_kinds.py::animals": GENERATOR_KINDS,
     "tests/cases/generator_kinds.py::mixed": GENERATOR_KINDS,

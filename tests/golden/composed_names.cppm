@@ -19,7 +19,7 @@ import snakehead;
 
 export namespace composed_names {
 
-// L7: class Suit(Enum):
+// L8: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
 inline constexpr snakehead::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
                                                   snakehead::type_id("__main__", "Suit"),
@@ -89,7 +89,7 @@ inline bool key_equal(Suit a, Suit b) { return a == b; }
 struct Foo;
 snakehead::str Suit_str_(Suit self);
 
-// L15: class Foo:
+// L16: class Foo:
 struct Foo : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -99,7 +99,7 @@ struct Foo : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L16: def gen(self):
+// L17: def gen(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -115,16 +115,16 @@ struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L21: def enum_case() -> str:
+// L22: def enum_case() -> str:
 snakehead::str enum_case();
 
-// L26: def generator_case() -> int:
+// L27: def generator_case() -> int:
 snakehead::Int generator_case();
 
-// L34: def main() -> None:
+// L35: def main() -> None:
 void main();
 
-// L11: def __str__(self) -> str:
+// L12: def __str__(self) -> str:
 snakehead::str Suit_str_(Suit self);
 
 }  // namespace composed_names

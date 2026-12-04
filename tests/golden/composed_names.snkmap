@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file composed_names.cppm composed_names.py
-93 15 class Foo:
-104 16 def gen(self):
+93 16 class Foo:
+104 17 def gen(self) -> Iterator[int]:
 file composed_names.impl.cpp composed_names.py
-42 17 yield 1
-51 18 yield 2
-77 16 def gen(self):
-83 21 def enum_case() -> str:
-85 22 _Suit_str = 1
-86 23 return str(Suit.HEARTS) + " " + str(_Suit_str)
-90 26 def generator_case() -> int:
-92 27 Foo_gen = 5
-93 28 total = Foo_gen
-95 29 for x in Foo().gen():
-97 30 total += x
-99 31 return total
-103 34 def main() -> None:
-105 35 print(enum_case())
-106 36 print(generator_case())
-110 11 def __str__(self) -> str:
-112 12 return "suit " + self.name.lower()
+42 18 yield 1
+51 19 yield 2
+77 17 def gen(self) -> Iterator[int]:
+83 22 def enum_case() -> str:
+85 23 _Suit_str = 1
+86 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
+90 27 def generator_case() -> int:
+92 28 Foo_gen = 5
+93 29 total = Foo_gen
+95 30 for x in Foo().gen():
+97 31 total += x
+99 32 return total
+103 35 def main() -> None:
+105 36 print(enum_case())
+106 37 print(generator_case())
+110 12 def __str__(self) -> str:
+112 13 return "suit " + self.name.lower()
