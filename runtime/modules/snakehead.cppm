@@ -8,6 +8,7 @@
 module;
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <cmath>
 #include <compare>
@@ -20,6 +21,7 @@ module;
 #include <iterator>
 #include <limits>
 #include <new>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>

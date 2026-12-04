@@ -106,6 +106,7 @@ and cty ?(q = "") (t : ty) =
   | TIter t -> "snakehead::Iterator<" ^ targ ~q t ^ ">*"
   | TGen (y, s, r) -> "snakehead::Generator<" ^ targ ~q y ^ ", " ^ targ ~q s ^ ", " ^ targ ~q r ^ ">*"
   | TCoro t -> "snakehead::Coroutine<" ^ targ ~q t ^ ">*"
+  | TJob t -> "snakehead::Job<" ^ targ ~q t ^ ">*"
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TFrozenSet t -> "snakehead::frozenset<" ^ cty ~q t ^ ">"

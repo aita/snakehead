@@ -488,7 +488,7 @@ std::uint64_t hash_key(const str& s)
 
 const char* assertion_text(const str& message, int line)
 {
-    static std::string text;
+    static thread_local std::string text;
     (void)line;
     text = message.text();
     return text.c_str();

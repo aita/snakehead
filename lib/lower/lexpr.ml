@@ -365,6 +365,20 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, Reflect (op, None) -> C.Call (C.Id ("snakehead::reflect::" ^ op), cargs)
   | CForm, Reflect (op, Some t) ->
     C.Call (C.Id (Printf.sprintf "snakehead::reflect::%s<%s, %s>" op (cty e.ty) (cty t)), cargs @ [ C.Id (type_desc t) ])
+  (* jobs (runtime/include/snakehead/jobs.hpp): the function through a lambda of its parameters'
+     C++ types (None's result as snakehead::NoneType), the arguments after it *)
+  | CForm, JobSubmit -> (
+    match args with
+    | { e = FuncRef f; _ } :: _ ->
+      let ps = List.mapi (fun i (p : param) -> (cty p.pty, Printf.sprintf "a%d" i)) f.fsig.params in
+      let call = Printf.sprintf "%s(%s)" (func_cpp f) (String.concat ", " (List.map snd ps)) in
+      let lambda = Printf.sprintf "+[](%s) -> %s { %s }"
+          (String.concat ", " (List.map (fun (t, n) -> t ^ " " ^ n) ps))
+          (if f.fsig.ret = TNone then "snakehead::NoneType" else cty f.fsig.ret)
+          (if f.fsig.ret = TNone then call ^ "; return {};" else "return " ^ call ^ ";") in
+      C.Call (C.Id "snakehead::submit_job", C.Id lambda :: List.tl cargs)
+    | _ -> internal "line %d: jobs.submit() of no module function (Check rejects it)" e.loc.line)
+  | CForm, JobOp op -> C.Call (C.Arrow (List.hd cargs, op), [])
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can

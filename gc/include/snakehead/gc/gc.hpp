@@ -669,6 +669,35 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
+/* -- adopting a heap (execution model v5, V5-6) --------------------------------
+ *
+ * A job runs on a heap of its own and delivers its result to the main heap,
+ * which adopts the job's heap: every object of `from` becomes an object of the
+ * current heap where it is (nothing moves and nothing is copied), and `from` is
+ * left empty, so that destroying it only gives back its id. What it costs is
+ * about one write of the side table per page, plus a walk of `from`'s free cells
+ * when it was not sealed.
+ *
+ * - seal_heap(), on the thread that used the heap, as its last act: a whole
+ *   collection of the current heap (what the job left unreached is freed there,
+ *   on the job's thread), then its free cells and the rest of its pages put in
+ *   order for adopt_heap() (the end of each free list found). Nothing may be
+ *   allocated in it between the seal and the adoption. not_idle (nothing done)
+ *   while unrooted frames are under way.
+ * - adopt_heap(from), into the current heap: `from` must not be the current
+ *   heap of any thread, and must be idle (no mark or sweep under way, no
+ *   unrooted frame), with no Root linked and no root tracer left; otherwise
+ *   not_idle, and nothing is done. Its pages, large objects, free cells,
+ *   finalizers and rescans become the current heap's, and what was live in it
+ *   counts as live in the current heap. While a mark of the current heap is
+ *   under way the adopted objects are marked (they survive that mark);
+ *   references from them to older objects of the current heap must then be
+ *   shaded by the caller (a job's heap refers to none: its arguments are
+ *   copied into it). While a sweep is under way the adopted pages are not that
+ *   sweep's. */
+[[nodiscard]] Status seal_heap() noexcept;
+[[nodiscard]] Status adopt_heap(Heap &from) noexcept;
+
 /* Test mode, of the current heap: each step marks one object and sweeps one
  * page, and each mark is checked against a stop-the-world mark of the same
  * heap before the sweep (collect_step() and collect() then report mark_missed).

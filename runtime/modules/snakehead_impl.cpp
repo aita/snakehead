@@ -19,12 +19,16 @@ module;
 #include <cstring>
 #include <limits>
 #include <map>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <unordered_set>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
+#endif
+#if !defined(__EMSCRIPTEN__)
+#include <thread>
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -55,6 +59,7 @@ module snakehead;
 #include "../src/core.cpp"
 #include "../src/errors.cpp"
 #include "../src/ffi.cpp"
+#include "../src/jobs.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
 #include "../src/reflect.cpp"

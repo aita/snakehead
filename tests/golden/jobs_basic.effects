@@ -1,0 +1,8 @@
+Overflow.__init__: realtime
+squares: may fault; not realtime: line 27 allocates a list
+tally: may fault; not realtime: line 31 allocates a list
+collatz: may raise Overflow; may fault; not realtime: line 42 raises Overflow, which allocates the exception
+label: not realtime: line 47 allocates a str
+weigh: may fault; not realtime: line 51 allocates a list
+nothing: not realtime: line 56 allocates a list
+main: may raise Overflow; may fault; not realtime: line 61 submits a job, which allocates

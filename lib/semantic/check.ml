@@ -644,6 +644,7 @@ and check_attribute fs loc (base : A.expr) attr =
       in
       mk (EnumMember (en, find 0 en.members)) (TEnum en) loc)
     | Some (GTyping "reflect") when lookup_local fs m = None -> error loc "snakehead.reflect.%s is not supported as a value" attr
+    | Some (GTyping "jobs") when lookup_local fs m = None -> error loc "snakehead.jobs.%s is not supported as a value: call it" attr
     | _ -> field_access fs loc (check_expr fs base) attr)
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module fs.menv r && lookup_local fs r = None -> (
     (* reflect.Kind.FLOAT: a member of the runtime's Enum *)
@@ -2084,6 +2085,70 @@ and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
         (List.length ds) c.cname
   end
 
+(* -- jobs (docs/design/jobs-0.2.md; runtime/include/snakehead/jobs.hpp) -------------------- *)
+
+(* A call of snakehead.jobs's function [f]: submit(fn, *args) runs a module function on another
+   thread, on a heap of its own; its arguments are sendable values, copied into that heap. *)
+and jobs_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "jobs.%s() takes no keyword arguments" f;
+  match (f, args) with
+  | "submit", ({ desc = A.Lambda _; _ } as fa) :: _ ->
+    error fa.loc
+      "jobs.submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda"
+  | "submit", fa :: rest ->
+    let fx = check_expr fs fa in
+    let fn = match fx.e with
+      | FuncRef fn when fn.extern = None -> fn
+      | FuncRef _ -> error fa.loc "jobs.submit() takes a function of the program, not a host function"
+      | GenericRef _ -> error fa.loc "jobs.submit() of a generic function is not supported yet: write a function of the types it takes"
+      | _ ->
+        error fa.loc
+          "jobs.submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda, a nested function, a method or a function value"
+    in
+    if fn.generator <> None || fn.fast.is_async then
+      error fa.loc "jobs.submit() takes an ordinary function, not a generator or an async def";
+    let ps = fn.fsig.params in
+    List.iter (fun (p : param) ->
+        if p.pkind = VarArgs || p.pkind = KwOnly then
+          error fa.loc "jobs.submit() of %s: its parameter %s is not positional (not supported yet)" fn.name p.pname) ps;
+    if List.length rest <> List.length ps then
+      error loc "jobs.submit(%s, ...) passes %d argument(s); %s takes %d (each is passed, defaults are not used yet)" fn.name
+        (List.length rest) fn.name (List.length ps);
+    let sendable (a : A.expr) (p : param) t =
+      match sendable_why t with
+      | None -> ()
+      | Some why ->
+        error a.loc "jobs.submit(): parameter %s of %s is a %s, which is not sendable (%s): a job takes ints, floats, bools, strs, None, fixed-width numbers, Enums, and tuples and unions of them, copied into its heap; pass a copy of the data in one of these (a tuple of a list's items)"
+          p.pname fn.name (ty_name t) why in
+    if implicit_func fn then begin
+      (* an inference run: the function's instance for the arguments' types, as a call's *)
+      let fkey = fn.fmod ^ "." ^ fn.name in
+      let tys = implicit_args ~fkey fs loc fn.name ps rest [] in
+      List.iteri (fun i t -> sendable (List.nth rest i) (List.nth ps i) t) tys;
+      let r = template_instance loc ~fkey ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
+          ~in_init:false ~body:fn.fast.body ~params:ps ~is_gen:false tys in
+      call_builtin JobSubmit (TJob r) loc [ fx ]
+    end else
+      let xs = List.map2 (fun (a : A.expr) (p : param) ->
+          sendable a p p.pty;
+          expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a)) rest ps in
+      call_builtin JobSubmit (TJob fn.fsig.ret) loc (fx :: xs)
+  | "submit", [] -> error loc "jobs.submit() takes a function and its arguments"
+  | _ -> error loc "snakehead.jobs has no function %s (it has submit())" f
+
+(* Why a value of type [t] cannot be sent to a job (None: it can). Sendable values are
+   immutable and copied into the job's heap (snakehead::send): their copy is the value. *)
+and sendable_why (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ | TLiteral _ -> None
+  | TTuple ts | TUnion ts -> List.find_map sendable_why ts
+  | TTupleOf t -> sendable_why t
+  | TList _ | TDict _ | TSet _ -> Some "it can be changed"
+  | TClass _ -> Some "an object; frozen dataclasses come in a later step"
+  | TFrozenSet _ -> Some "a frozenset comes in a later step"
+  | TOptional _ -> Some "an object or None"
+  | _ -> Some "it is not a value that can be copied"
+
 (* -- reflection (step 1; COMPILER.md, Reflection) ------------------------------ *)
 
 (* A reflective call: the runtime's snakehead::reflect::[op]; the program reflects from here on
@@ -2420,6 +2485,7 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Constant (A.Str tmpl) when attr = "format_map" -> str_format_map fs loc tmpl args kws
   | A.Name "str" when attr = "maketrans" && builtin_name fs "str" -> str_maketrans fs loc args kws
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
+  | A.Name m when is_jobs_module fs.menv m && lookup_local fs m = None -> jobs_fn fs loc attr args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -2556,6 +2622,13 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
   | TTupleOf _ -> error loc "a tuple has no method %s (it cannot be changed)" attr
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
+  | TJob t -> (
+    if kws <> [] then error loc "Job.%s() takes no keyword arguments" attr;
+    match (attr, args) with
+    | "result", [] -> call_builtin (JobOp "result") t loc [ b ]
+    | "done", [] -> call_builtin (JobOp "done") TBool loc [ b ]
+    | ("result" | "done"), _ -> error loc "Job.%s() takes no arguments (a timeout is not supported yet)" attr
+    | _ -> error loc "a Job has no method %s (it has result() and done())" attr)
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("calling its method " ^ attr)
   | t -> error loc "%s has no method %s" (ty_name t) attr
@@ -6142,7 +6215,7 @@ let import_names menv modname (names : A.alias list) =
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
-        | _, ("realtime" | "reflect") when lang -> true
+        | _, ("realtime" | "reflect" | "jobs") when lang -> true
         | "snakehead", "third_party_notices" -> true
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->

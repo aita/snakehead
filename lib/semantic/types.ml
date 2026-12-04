@@ -47,6 +47,7 @@ let map_ty f = function
   | TIter t -> TIter (f t)
   | TGen (y, s, r) -> TGen (f y, f s, f r)
   | TCoro t -> TCoro (f t)
+  | TJob t -> TJob (f t)
   | TDict (a, b) -> TDict (f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
   | TUnion ts -> TUnion (List.map f ts)
@@ -69,7 +70,7 @@ let rec member_ty (c : cls) (t : ty) =
    is a null pointer. *)
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TFunc _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TFunc _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -245,6 +246,9 @@ let annotated_parts menv (e : A.expr) =
 (* Whether [n] names snakehead.reflect (`from snakehead import reflect`). *)
 let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "reflect")
 
+(* Whether [n] names snakehead.jobs (`from snakehead import jobs`). *)
+let is_jobs_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "jobs")
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -348,6 +352,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
+  | A.Subscript ({ desc = A.Attribute ({ desc = A.Name r; _ }, "Job"); _ }, t) when is_jobs_module menv r ->
+    TJob (ann_ty menv t)
+  | A.Attribute ({ desc = A.Name r; _ }, "Job") when is_jobs_module menv r -> error e.loc "write jobs.Job[T], T the type of the job's result"
+  | A.Attribute ({ desc = A.Name r; _ }, n) when is_jobs_module menv r -> error e.loc "snakehead.jobs has no type %s" n
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
@@ -539,7 +547,7 @@ let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 (* Whether a type mentions Any (a list[Any], a tuple holding one). *)
 let rec mentions_any = function
   | TAny -> true
-  | TList t | TSet t | TOptional t | TIter t | TCoro t | TType t -> mentions_any t
+  | TList t | TSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_any t
   | TGen (y, s, r) -> List.exists mentions_any [ y; s; r ]
   | TDict (a, b) -> mentions_any a || mentions_any b
   | TTuple ts | TUnion ts -> List.exists mentions_any ts

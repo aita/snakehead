@@ -34,6 +34,10 @@ let base_init_runs (m : meth) = if is_dinit m then find_method m.mcls "__post_in
    generator of the program raises (their union, kept by the fixed point of [run]). *)
 let any_generator_raises : cls list ref = ref []
 
+(* What a job's result() may raise: what any function the program submits as a job raises
+   (their union, kept by the fixed point of [run] with the generators' set). *)
+let job_raises : cls list ref = ref []
+
 (* What resuming the generator (or coroutine) an expression gives may raise. *)
 let resumed_raises (g : expr) =
   match g.e with
@@ -57,6 +61,7 @@ let rec callee_raises = function
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   | Builtin { bk = GenOp ("next" | "send" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
   | Builtin { bk = GenOp _; _ } -> !any_generator_raises
+  | Builtin { bk = JobOp "result"; _ } -> !job_raises
   | Builtin _ -> []
 
 (* The objects whose text the runtime makes (snakehead::str_text, behind a union or a `T | None`
@@ -263,6 +268,9 @@ let rec expr_unsafe (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
   let subs xs = first_of expr_unsafe xs in
   match e.e with
+  (* jobs.submit(f, ...): f is named, not made into a function value; the job is the allocation *)
+  | Call ((Builtin { bk = JobSubmit; _ } as c), ({ e = FuncRef _; _ } :: xs), order) ->
+    expr_unsafe { e with e = Call (c, xs, order) }
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
@@ -483,7 +491,7 @@ let reads_of body =
      | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> meth m
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
-     | Call (Builtin { bk = GenOp _; _ }, _, _) | CallValue _ -> shared := true
+     | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
      | _ -> ());
     List.iter e (children x)
   in
@@ -514,11 +522,14 @@ let raises_and_faults (p : program) =
   let value_nodes = ref [] in
   (* what a call of each function value may run (its type, and the function or virtual call) *)
   let value_calls = ref [] in
+  (* the functions submitted as jobs (job_raises is made of their raise sets) *)
+  let job_fns = ref [] in
   (* the types of the function values passed to the host, which it may call back *)
   let host_fns = ref [] in
   let rec sites_e (x : expr) =
     (match x.e with
      | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
+     | Call (Builtin { bk = JobSubmit; _ }, { e = FuncRef f; _ } :: _, _) -> if not (List.memq f !job_fns) then job_fns := f :: !job_fns
      | Call ((Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) | Method { mhost = Some _; _ }), xs, _) ->
        List.iter (fun (a : expr) -> match a.ty with TFunc _ -> host_fns := a.ty :: !host_fns | _ -> ()) xs
      | _ -> ());
@@ -602,6 +613,7 @@ let raises_and_faults (p : program) =
   let feeds = Array.make (Callgraph.size deps) false in
   List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) funcs;
   List.iter (fun n -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps n)) !value_nodes;
+  List.iter (fun (f : func) -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) !job_fns;
   let w = Callgraph.Worklist.create nroots in
   let shared_stale = ref true in
   let same_fn_raises a b =
@@ -615,6 +627,10 @@ let raises_and_faults (p : program) =
       let gr = List.fold_left (fun acc t -> union acc (value_raises t)) gr !iterator_fns in
       let gr_changed = List.length gr <> List.length !any_generator_raises in
       if gr_changed then any_generator_raises := gr;
+      let jr = List.fold_left (fun acc (f : func) -> union acc f.raises) [] !job_fns in
+      let jr_changed = List.length jr <> List.length !job_raises in
+      if jr_changed then job_raises := jr;
+      let gr_changed = gr_changed || jr_changed in
       let before = !fn_raises in
       update_values ();
       let fn_changed = not (same_fn_raises before !fn_raises) in
@@ -640,6 +656,7 @@ let raises_and_faults (p : program) =
     | V _ | S _ -> () in
   fn_raises := [];
   any_generator_raises := [];
+  job_raises := [];
   Callgraph.Worklist.run w ~round ~eval
 
 (* Which functions and methods are realtime, and the rules on effects: the @realtime claims,

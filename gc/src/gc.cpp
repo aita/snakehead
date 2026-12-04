@@ -283,6 +283,12 @@ struct Records {
     SizeClass shared_classes[size_classes] = {};
     PageHeader *shared_held[size_classes] = {};
     std::uint64_t shared_stamp = 0;  /* g_shared_stamp when it last took a page */
+    /* seal_heap(): the last cell of each free list (small classes, then medium
+     * ones), for adopt_heap() to splice the lists in without walking them; valid
+     * while `sealed` (no allocation since). */
+    bool sealed = false;
+    void *free_tail[size_classes] = {};
+    void *block_tail[medium_classes] = {};
 
     Records() noexcept = default;
     Records(const Records &) = delete;
@@ -1548,6 +1554,197 @@ Status collect() noexcept
     const Status st = finish_mark(h, r);
     sweep_some(h, r, -1);
     return st;
+}
+
+namespace {
+
+/* A class's cells not handed out yet (from its cursor to its limit) onto its
+ * free list, as a sweep frees cells: so that adopt_heap() keeps them. */
+template <class C>
+void free_rest(C &c, std::size_t cell) noexcept
+{
+    while (c.cursor != nullptr && static_cast<std::size_t>(c.limit - c.cursor) >= cell) {
+        char *p = c.limit - cell;
+        c.limit = p;
+        unpoison(p, cell);
+        *reinterpret_cast<void **>(p) = c.free;
+        c.free = p;
+        fill_freed(p + sizeof(void *), cell - sizeof(void *));
+    }
+    c.cursor = c.limit = nullptr;
+}
+
+/* The last cell of a free list (null: empty). */
+void *tail_of(void *p) noexcept
+{
+    if (p == nullptr)
+        return nullptr;
+    while (*static_cast<void **>(p) != nullptr)
+        p = *static_cast<void **>(p);
+    return p;
+}
+
+/* The free list `head` .. `tail` (tail found when null) in front of `*into`. */
+void splice(void **into, void *head, void *tail) noexcept
+{
+    if (head == nullptr)
+        return;
+    if (tail == nullptr)
+        tail = tail_of(head);
+    *static_cast<void **>(tail) = *into;
+    *into = head;
+}
+
+/* The side table names `id` as the heap of n pages from pg (the bits besides
+ * the id kept: the pages after a run's first stay continuations). */
+void retag(PageHeader *pg, std::size_t n, std::uint16_t id) noexcept
+{
+    const std::size_t first = (reinterpret_cast<std::uintptr_t>(pg) - detail::space_base.load(std::memory_order_relaxed)) / page_size;
+    for (std::size_t i = 0; i < n; ++i) {
+        auto e = side_entry(first + i);
+        const std::uint16_t old = e.load(std::memory_order_relaxed);
+        e.store(static_cast<std::uint16_t>((old & ~id_mask) | id), std::memory_order_release);
+    }
+}
+
+/* Every object of a page marked (adopted during a mark). */
+void mark_all(PageHeader *pg) noexcept
+{
+    for (std::size_t w = 0; w < bitmap_words; ++w)
+        pg->mark[w] = pg->alloc[w];
+}
+
+}  // namespace
+
+Status seal_heap() noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.unrooted_frames != 0)
+        return Status::not_idle;
+    if (h.records == nullptr)
+        return Status::ok;  /* nothing was ever allocated in it */
+    Status st = collect();
+    if (st != Status::ok)
+        return st;
+    Records &r = *h.records;
+    sweep_some(h, r, -1);
+    for (std::size_t k = 0; k < size_classes; ++k) {
+        free_rest(h.state.classes[k], (k + 1) * alignment);
+        r.free_tail[k] = tail_of(h.state.classes[k].free);
+    }
+    for (std::size_t k = 0; k < medium_classes; ++k) {
+        free_rest(r.blocks[k], medium_cell(k));
+        r.block_tail[k] = tail_of(r.blocks[k].free);
+    }
+    r.sealed = true;
+    return Status::ok;
+}
+
+Status adopt_heap(Heap &from) noexcept
+{
+    Heap &h = *detail::current;
+    if (&from == &h)
+        return Status::not_idle;
+    if (from.records == nullptr)
+        return Status::ok;  /* nothing to adopt */
+    Records &f = *from.records;
+    detail::State &fs = from.state;
+    if (fs.marking || fs.sweeping || fs.unrooted_frames != 0 || f.root_list.next != &f.root_list ||
+        !f.root_tracers.empty())
+        return Status::not_idle;
+    Records &r = records(h);
+    detail::State &s = h.state;
+    if (s.id == 0 || fs.id == 0)
+        return Status::out_of_memory;  /* (no id: a heap the side table cannot name) */
+    const bool sealed = f.sealed;
+    if (!sealed) {
+        for (std::size_t k = 0; k < size_classes; ++k)
+            free_rest(fs.classes[k], (k + 1) * alignment);
+        for (std::size_t k = 0; k < medium_classes; ++k)
+            free_rest(f.blocks[k], medium_cell(k));
+    }
+    const bool marking = s.marking;
+    /* the pages: the side table names this heap, their sweep is this heap's last
+     * (so a sweep under way does not judge them), and during a mark their
+     * objects are marked */
+    for (PageHeader *pg : f.pages) {
+        retag(pg, 1, s.id);
+        pg->swept = r.sweep_number;
+        if (marking)
+            mark_all(pg);
+    }
+    for (PageHeader *pg : f.block_pages) {
+        retag(pg, 1, s.id);
+        pg->swept = r.sweep_number;
+        if (marking)
+            mark_all(pg);
+    }
+    for (auto &[a, l] : f.larges) {
+        if (l.size > medium_max) {
+            PageHeader *pg = detail::page_of(reinterpret_cast<void *>(a));
+            retag(pg, pg->run_pages, s.id);
+            pg->swept = r.sweep_number;
+            if (marking)
+                mark_all(pg);
+        }
+        r.larges[a] = Large{l.size, l.offset, r.sweep_number};
+    }
+    r.pages.insert(r.pages.end(), f.pages.begin(), f.pages.end());
+    r.block_pages.insert(r.block_pages.end(), f.block_pages.begin(), f.block_pages.end());
+    /* the free cells: each list in front of this heap's */
+    for (std::size_t k = 0; k < size_classes; ++k) {
+        splice(&s.classes[k].free, fs.classes[k].free, sealed ? f.free_tail[k] : nullptr);
+        fs.classes[k] = detail::SizeClass{};
+    }
+    for (std::size_t k = 0; k < medium_classes; ++k) {
+        splice(&r.blocks[k].free, f.blocks[k].free, sealed ? f.block_tail[k] : nullptr);
+        f.blocks[k] = detail::BlockClass{};
+    }
+    /* the spares, and the stale ones on their way back: a run's pages named this
+     * heap too (else a spare taken for a large object here keeps the job heap's id,
+     * and the mark passes it by), and the spares kept under this heap's cap */
+    for (auto &[size, blocks] : f.spares)
+        for (void *p : blocks) {
+            if (size > medium_max) {
+                PageHeader *pg = detail::page_of(p);
+                retag(pg, pg->run_pages, s.id);
+            }
+            if (r.reusable_bytes + size <= r.spare_cap) {
+                r.spares[size].push_back(p);
+                r.reusable_bytes += size;
+            } else {
+                r.stale.push_back({p, size});
+                r.stale_bytes += size;
+            }
+        }
+    for (auto &[p, size] : f.stale) {
+        if (size > medium_max) {
+            PageHeader *pg = detail::page_of(p);
+            retag(pg, pg->run_pages, s.id);
+        }
+        r.stale.push_back({p, size});
+        r.stale_bytes += size;
+    }
+    r.empty_blocks += f.empty_blocks;
+    r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
+    r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
+    r.totals.live_objects += f.totals.live_objects;
+    r.totals.live_bytes += f.totals.live_bytes;
+    r.totals.pages = r.pages.size();
+    owner(s.id).content.store(true, std::memory_order_relaxed);
+    /* `from` is empty: destroying it gives back its id alone */
+    f.pages.clear();
+    f.block_pages.clear();
+    f.larges.clear();
+    f.spares.clear();
+    f.stale.clear();
+    f.rescans.clear();
+    f.finalizables.clear();
+    f.reusable_bytes = f.stale_bytes = 0;
+    f.empty_blocks = 0;
+    f.totals = Stats{};
+    f.sealed = false;
+    return Status::ok;
 }
 
 void set_test_mode(bool on) noexcept

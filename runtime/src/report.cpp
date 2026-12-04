@@ -14,6 +14,7 @@
 #include <bit>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -102,6 +103,9 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
               bool (*accept)(const std::string&, unsigned long))
 {
 #if defined(_WIN32)
+    // (DbgHelp is single-threaded: a job's thread may fault while another reports)
+    static std::mutex dbghelp;
+    std::lock_guard<std::mutex> hold(dbghelp);
     static bool ready = false;
     HANDLE process = GetCurrentProcess();
     if (!ready) {
@@ -213,6 +217,8 @@ const std::vector<MapFile>& source_map()
 {
     static std::vector<MapFile> files;
     static bool loaded = false;
+    static std::mutex loading;   // (faults on two threads: read once, by one of them)
+    std::lock_guard<std::mutex> hold(loading);
     if (loaded)
         return files;
     loaded = true;
@@ -295,8 +301,9 @@ bool program_line(const std::string& file, unsigned long line)
 }
 
 // The address unset_fault_in_caller reports at: its frames' lines are read past the methods
-// CPython generates too (program_line), as the walk that found it read them.
-void* past_generated_at = nullptr;
+// CPython generates too (program_line), as the walk that found it read them. (Each thread's own:
+// a job's thread reports its faults.)
+thread_local void* past_generated_at = nullptr;
 
 // The traceback's frame for a return address in the generated code: the Python line (and
 // the C++ one) where debug information and the source map have them.

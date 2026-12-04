@@ -54,6 +54,8 @@ BUILD = ROOT / "build" / "corpus"
 PROGRAMS = [
     ("aobench", "corpus/aobench.py", "corpus/aobench.py", ["16", "1"]),
     ("paths", "corpus/paths.py", "corpus/paths.py", []),
+    # rows computed by jobs, each on a thread and a heap of its own (snakehead.jobs)
+    ("mandel_jobs", "corpus/mandel_jobs.py", "corpus/mandel_jobs.py", ["60", "24", "5"]),
     # a host API from a header (tests/hosts/counter)
     ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),
     # host entries leave nothing pending for later script code (tests/hosts/entries)

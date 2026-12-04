@@ -1,14 +1,15 @@
 """The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
 the collector (snakehead/gc) in the header form, then run; a test exits 0 when it passes.
 
-    python tests/runtime_test.py [--cc clang|gcc] [--sanitize]
+    python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan]
 
 With clang it also checks that the runtime as the module `snakehead` (runtime/modules/snakehead.cppm)
 defines no function of its own in the interface: such a function is not inline, and generated
 code calls it where it should be a few instructions (interface_functions).
 
 --sanitize builds with AddressSanitizer and UBSan (where the toolchain has them: not clang on
-Windows here).
+Windows here). --tsan builds with ThreadSanitizer (gcc or clang, not on Windows): the jobs tests'
+threads checked for races.
 """
 from __future__ import annotations
 
@@ -58,9 +59,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang", choices=["clang", "gcc"])
     ap.add_argument("--sanitize", action="store_true")
+    ap.add_argument("--tsan", action="store_true")
     args = ap.parse_args()
+    if args.sanitize and args.tsan:
+        ap.error("--sanitize and --tsan cannot be combined")
     cxx = "clang++" if args.cc == "clang" else "g++"
-    out = OUT / (args.cc + ("-san" if args.sanitize else ""))
+    out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else ""))
     out.mkdir(parents=True, exist_ok=True)
     # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
     # the collector's, its poisoning of freed cells included)
@@ -70,6 +74,9 @@ def main() -> int:
     if args.sanitize:
         flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=address,undefined"]
+    if args.tsan:
+        flags += ["-fsanitize=thread", "-fno-omit-frame-pointer"]
+        link += ["-fsanitize=thread"]
     if sys.platform != "win32":
         flags.append("-pthread")
         link.append("-pthread")

@@ -49,17 +49,18 @@ namespace snakehead {
 
 // Fault messages made at the fault, of any length (CPython's KeyError shows the whole key):
 // the fault's, the one it replaced in a cleanup (its context), one being staged by
-// fault_built, and one a host function reported. Globals, so no longjmp skips them.
+// fault_built, and one a host function reported. Globals, so no longjmp skips them; one set per
+// thread, since a job's thread faults on its own (jobs.hpp).
 // (context_text, the one it replaced, is fault_state.hpp's: the report reads it.)
 namespace {
 
-std::string fault_text;
-std::string staged_text;
-std::string host_text;
+thread_local std::string fault_text;
+thread_local std::string staged_text;
+thread_local std::string host_text;
 
 }  // namespace
 
-std::string context_text;
+thread_local std::string context_text;
 
 void object_layout_fatal()
 {

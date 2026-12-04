@@ -743,10 +743,13 @@ str format(const Parts&... parts)
 
 void write_line(std::FILE* stream, const std::string& line);
 
-// Where print()'s lines go on the calling thread (the host's, between its own calls): sink(stream,
-// line, data) receives each line (without its newline) instead of the stream; null, the stream. A
-// host that runs script code on several threads at once (a region pool) collects each thread's
-// lines and writes them in an order of its own, the same at any number of threads.
+// Where print()'s lines go, from every thread of the process (a job's too): sink(stream, line,
+// data) receives each line (without its newline) instead of the stream; null, the stream. Each
+// call is one whole line, so two threads' lines never mix within a line; the sink is called
+// outside the runtime's lock, so it may be called from two threads at once (it must be safe to
+// be) and may print itself. A thread that read the sink just before it was changed may still
+// call the old one once: keep its data alive until running jobs have ended. Without a sink, each
+// write to the stream is made under the lock.
 using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
 void set_line_sink(LineSink sink, void* data);
 
@@ -774,6 +777,10 @@ void print_stderr(const Args&... args)
 // is to the stream; a line sink (set_line_sink) gets each line once its newline is written,
 // the start of a line written by an earlier call put before it.
 void write_text(std::FILE* stream, const std::string& text);
+
+// The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
+// a line of its own (a job's thread calls it when the job ends).
+void flush_partial_lines();
 
 // print(a, b, ..., sep=s, end=e)
 template <class S, class E, class... Args>

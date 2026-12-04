@@ -103,6 +103,11 @@ let info_of (bk : bkind) (ret : ty) : info =
   | Reflect (op, _) ->
     fact ~faults:true ~allocates:"reflects on an object by name, which may allocate" ~level:Heap
       ~writes:(op = "setattr" || op = "set") ~escape:ArgsPassed CForm
+  (* a job copies its arguments (they escape no further) and runs its function on another thread;
+     result() waits, adopts the job's heap, and raises what left the job *)
+  | JobSubmit -> fact ~faults:true ~allocates:"submits a job, which allocates" ~level:Heap ~escape:ArgsPrinted CForm
+  | JobOp "done" -> fact ~level:Heap ~escape:ArgsPrinted CForm
+  | JobOp _ -> fact ~faults:true ~allocates:"waits for a job and takes in its heap" ~level:Heap ~escape:ArgsPrinted CForm
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
 
 (* A runtime function or method: the facts its maker knows. *)

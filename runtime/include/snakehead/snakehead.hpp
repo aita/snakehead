@@ -6,6 +6,7 @@
 #include "core.hpp"
 #include "dict.hpp"
 #include "ffi.hpp"
+#include "jobs.hpp"
 #include "list.hpp"
 #include "modules.hpp"
 #include "reflect.hpp"

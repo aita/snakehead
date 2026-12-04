@@ -21,6 +21,7 @@ type ty =
   | TIter of ty  (** Iterator[T]: a generator *)
   | TGen of ty * ty * ty  (** Generator[Y, S, R]: a generator yielding Y, sent S, returning R *)
   | TCoro of ty  (** Coroutine[None, None, T]: what calling an async def gives (awaited for a T) *)
+  | TJob of ty  (** snakehead.jobs.Job[T]: a job's handle (jobs.submit), its result a T; a snakehead::Job<T>* *)
   | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
   | TSet of ty  (** set[T]: iterated only through sorted() *)
   | TFrozenSet of ty  (** frozenset[T]: a set no method changes, hashable *)
@@ -428,6 +429,10 @@ and bkind =
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError fault where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
+  | JobSubmit
+      (** snakehead.jobs.submit(f, *args) (jobs.hpp): the function (a FuncRef of a module
+          function), then its arguments, sendable values each *)
+  | JobOp of string  (** a job's method, the job first: "result", "done" *)
   | Reflect of string * ty option
       (** a reflective operation (step 1; COMPILER.md, Reflection): the runtime's
           snakehead::reflect::NAME, with a type as its template argument and that type's
@@ -693,6 +698,7 @@ let rec ty_name = function
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
   | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
   | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
+  | TJob t -> "Job[" ^ ty_name t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TSet t -> "set[" ^ ty_name t ^ "]"
   | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
@@ -740,7 +746,7 @@ let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y -> equal_ty x y
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y | TJob x, TJob y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
@@ -761,7 +767,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -771,7 +777,7 @@ let rec mentions_var n = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts

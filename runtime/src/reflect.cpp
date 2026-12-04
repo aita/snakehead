@@ -781,14 +781,14 @@ void stage(Status s, const Object* o, const str& name)
 
 const char* enum_missing_(Kind, Int value, int)
 {
-    static std::string message;
+    static thread_local std::string message;
     message = snakehead::to_text(value) + " is not a valid Kind";
     return message.c_str();
 }
 
 const char* enum_missing_name_(Kind, const str& name, int)
 {
-    static std::string message;
+    static thread_local std::string message;
     message = snakehead::repr(name).text();
     return message.c_str();
 }

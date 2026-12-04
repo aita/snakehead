@@ -3339,6 +3339,57 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
   cancel caught by the task, a fetch that fails, a task spawned by a task, and with and
   try/finally around awaits.
 
+## Jobs
+
+`from snakehead import jobs` (execution model v5; the plan and its slices are in the engine's
+docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap of its own.
+
+- **`jobs.submit(f, *args)`** gives a `jobs.Job[R]`, `R` being what `f` returns. `f` is a
+  module-level function of the program, named directly: not a lambda, nested function, method,
+  function value, generic, generator or `async def`. It takes positional parameters only, and
+  every argument is given. Each parameter is **sendable**: int, float, bool, str, None, a
+  fixed-width number, an Enum, a Literal, or a tuple (`tuple[T, ...]` too) or union of those. Anything else is rejected,
+  and the error says why (a list can be changed, a class instance is shared, and so on).
+- **What a job reaches** (`lib/semantic/jobs_check.ml`): the function, and everything it may call
+  (constructors, methods with their overrides, closures and function values it makes), reads and
+  assigns no module variable, reads no constant of a mutable type and none of the runtime's or
+  the host's values (`sys.argv`, a host module variable; Finals and ClassVars of a number, a str,
+  an Enum, or a tuple or frozenset of them are fine), touches no host API (a host function called
+  or named as a value, a host class made, its methods, operators or context manager, any value of
+  a host class), uses no `random`, and submits no job. The runtime calls some methods itself,
+  with no call in the HIR (`__eq__` and `__hash__` for `in`, dicts and sets; `__repr__`,
+  `__str__` and `__format__` for printing, through containers too), so every dunder method of
+  every class whose values the job may hold (the types of its parameters, locals, results and
+  expressions, their elements, a class's fields, bases and subclasses) is walked as well. The
+  error names the job's function and the chain of calls down to the site, an implicit call
+  marked "(implicitly)".
+- **Output**: print from a job goes where the main thread's would: to the stream, or to the line
+  sink the host set (`set_line_sink`, process-wide), one whole line per call, so two threads'
+  lines never mix within a line. The sink is called outside the runtime's lock, so it must be
+  thread-safe. A line a job began with `print(..., end="")` and never ended is given to the sink
+  when the job ends.
+- **Lowering**: `snakehead::submit_job(+[](P0 a0, ...) -> R { return f(a0, ...); }, args...)`.
+  The arguments are copied into the job's heap (`send()`: a str is copied, and tuples and
+  variants are copied element by element). A thread runs the call in a guarded call with the
+  job's heap current, then seals that heap (`gc::seal_heap`: one full collection, and the free
+  lists made ready to splice).
+- **`job.result()`** waits for the job. The first time, the caller's heap adopts the job's heap
+  (`gc::adopt_heap`: O(pages), allowed while marking or sweeping), so what the job built is
+  handed over as it is, without a copy. It then gives the value (the same object every time),
+  raises the exception that left the job (the same object every time, as `concurrent.futures`
+  does), or faults again with the job's fault (its kind and message). Its effects: it may
+  raise whatever any job function may raise. **`job.done()`** says whether the job has ended,
+  without waiting.
+- **Lifetime**: a Job collected untaken lets go of the job's state, and the job's thread or the
+  Job, whichever lets go last, deletes it with its heap. A program waits for its running jobs
+  before it exits, as CPython waits for non-daemon threads. Under WebAssembly a job runs at
+  `submit`, on the caller's thread (still on its own heap).
+- **Under CPython** (`python/snakehead/jobs.py`) a job is a `threading.Thread`.
+- **Tests**: `tests/cases/jobs_basic.py` (corpus and golden), `tests/rejects/job_*.py`,
+  `corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
+  collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with
+  `runtime_test.py --tsan`), and `gc/tests/test_gc_adopt.cpp`.
+
 ## The formatter
 
 `snakehead fmt FILE...` (`lib/fmt/`) formats each file in place as `ruff format` does:

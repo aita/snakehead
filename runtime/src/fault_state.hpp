@@ -5,15 +5,16 @@
 namespace snakehead {
 
 // the message of the fault a cleanup replaced (the report's context)
-extern std::string context_text;
+extern thread_local std::string context_text;
 const char* kind_name(FaultKind kind);
 // the generated C++ line of a return address, from debug information (report.cpp)
 bool cpp_line(void* address, std::string& file, unsigned long& line_number,
               bool (*accept)(const std::string&, unsigned long) = nullptr);
 // whether a C++ line is the program's own (the source map)
 bool program_line(const std::string& file, unsigned long line);
-// the address unset_fault_in_caller reports at (errors.cpp writes it, report.cpp reads it)
-extern void* past_generated_at;
+// the address unset_fault_in_caller reports at (errors.cpp writes it, report.cpp reads it): each
+// thread's own, as a job's thread reports its faults
+extern thread_local void* past_generated_at;
 std::string location_lines(void* address);
 std::string fault_report_text();
 #if defined(__EMSCRIPTEN__)
