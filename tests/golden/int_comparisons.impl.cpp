@@ -111,8 +111,7 @@ void floats(snakehead::Int n, snakehead::Int m)
                      m != snakehead::fpow(2.0, 53.0));
     snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m,
                      n == snakehead::fpow(2.0, 53.0), -m < -9007199254740992.0);
-    snakehead::Int big = snakehead::ipow(snakehead::Int(2),
-                                         62) - 1 + snakehead::ipow(snakehead::Int(2), 62);
+    snakehead::Int big = std::int64_t{9223372036854775807};
     snakehead::print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18);
     snakehead::print(snakehead::to_float(big) > big, big != snakehead::to_float(big),
                      -big - 1 == -9.223372036854775808e18);
@@ -144,14 +143,13 @@ void fixed(snakehead::Int top)
 // L80: def main() -> None:
 void main()
 {
-    snakehead::Int n = snakehead::ipow(snakehead::Int(2), 53);
+    snakehead::Int n = std::int64_t{9007199254740992};
     snakehead::print(::int_comparisons::same(n), ::int_comparisons::same(n + 1),
                      ::int_comparisons::count_below(n - 2, n + 4, n + 1),
                      ::int_comparisons::count_range(n + 2));
     ::int_comparisons::literals(n);
     ::int_comparisons::literals(n + 2);
-    snakehead::Int top = snakehead::ipow(snakehead::Int(2),
-                                         62) - 1 + snakehead::ipow(snakehead::Int(2), 62);
+    snakehead::Int top = std::int64_t{9223372036854775807};
     ::int_comparisons::limits(top, -top - 1);
     ::int_comparisons::negatives(-n);
     ::int_comparisons::negatives(-n - 1);

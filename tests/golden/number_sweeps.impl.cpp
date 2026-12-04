@@ -85,16 +85,16 @@ void __snk_top()
     ::number_sweeps::TOP = std::int64_t{9223372036854775807};
     ::number_sweeps::BOTTOM = -::number_sweeps::TOP - 1;
     ::number_sweeps::INTS = snakehead::shaded(snakehead::list<snakehead::Int>{0, 1, -1, 2, 3, -3, 7,
-                                                                              snakehead::ipow(snakehead::Int(2), 53),
-                                                                              snakehead::ipow(snakehead::Int(2), 53) + 1,
-                                                                              -snakehead::ipow(snakehead::Int(2), 53) - 1,
-                                                                              snakehead::ipow(snakehead::Int(2), 53) + 3,
-                                                                              snakehead::ipow(snakehead::Int(2), 62),
+                                                                              std::int64_t{9007199254740992},
+                                                                              std::int64_t{9007199254740993},
+                                                                              std::int64_t{-9007199254740993},
+                                                                              std::int64_t{9007199254740995},
+                                                                              std::int64_t{4611686018427387904},
                                                                               ::number_sweeps::TOP,
                                                                               ::number_sweeps::BOTTOM,
                                                                               -::number_sweeps::TOP,
                                                                               std::int64_t{9007199254740993},
-                                                                              3 * snakehead::ipow(snakehead::Int(2), 54) + 1,
+                                                                              std::int64_t{54043195528445953},
                                                                               std::int64_t{123456789012345678},
                                                                               -std::int64_t{987654321098765432},
                                                                               std::int64_t{72057594037927935},
@@ -103,10 +103,10 @@ void __snk_top()
                                                                               std::int64_t{999999999999999999}});
     ::number_sweeps::DIVISORS = snakehead::shaded(snakehead::list<snakehead::Int>{1, -1, 2, 3, 7,
                                                                                   -10, 0,
-                                                                                  snakehead::ipow(snakehead::Int(2), 53) + 1,
+                                                                                  std::int64_t{9007199254740993},
                                                                                   ::number_sweeps::TOP,
                                                                                   ::number_sweeps::BOTTOM,
-                                                                                  snakehead::ipow(snakehead::Int(10), 17) + 3,
+                                                                                  std::int64_t{100000000000000003},
                                                                                   6700417,
                                                                                   -123456789});
     ::number_sweeps::INF = snakehead::parse_float("inf");

@@ -841,12 +841,40 @@ let fold_int loc op a b =
     if a <> 0L && (div (mul a b) a <> b || (a = -1L && b = min_int)) then
       error loc "constant expression overflows 64 bits"
     else ok (mul a b)
+  | A.Mod when b = -1L -> ok 0L   (* min_int % -1 too, as CPython gives *)
   | A.FloorDiv | A.Mod ->
     if b = 0L then error loc "division by zero";
     if a = min_int && b = -1L then error loc "constant expression overflows 64 bits";
     let q = div a b and r = rem a b in
     let adjust = r <> 0L && (r < 0L) <> (b < 0L) in
     if op = A.FloorDiv then ok (if adjust then sub q 1L else q) else ok (if adjust then add r b else r)
+  (* & | ^ (~a is a ^ -1) and shifts: `(1 << 32) - 1` is a constant; a negative count
+     is left to the run (ValueError) *)
+  | A.BitAnd -> ok (logand a b)
+  | A.BitOr -> ok (logor a b)
+  | A.BitXor -> ok (logxor a b)
+  | (A.LShift | A.RShift) when b < 0L -> None
+  | A.RShift -> ok (if b >= 63L then (if a < 0L then -1L else 0L) else shift_right a (to_int b))
+  (* a constant exponent that is not negative (2 ** 10): a negative one is a float's; past 64
+     bits it is left to the run (OverflowError) *)
+  | A.Pow when b < 0L -> None
+  | A.Pow ->
+    if a = 0L then ok (if b = 0L then 1L else 0L)
+    else if a = 1L then ok 1L
+    else if a = -1L then ok (if rem b 2L = 0L then 1L else -1L)
+    else if b >= 64L then None   (* past 64 bits: left to the run (OverflowError), as a shift *)
+    else begin
+      let rec go r k =
+        if k = 0 then ok r
+        else let m = mul r a in if div m a <> r then None else go m (k - 1) in
+      go 1L (to_int b)
+    end
+  (* past 64 bits: not a constant, left to the run (OverflowError, or CPython's value where a
+     mask takes it, masked_shift); a module constant must fold (Decl.declare_constants) *)
+  | A.LShift ->
+    if a = 0L then ok 0L
+    else if b >= 64L || shift_right (shift_left a (to_int b)) (to_int b) <> a then None
+    else ok (shift_left a (to_int b))
   | _ -> None
 
 (* The value of a constant int expression, folded. *)
@@ -864,6 +892,19 @@ let rec const_value (e : expr) : int64 option =
     | Some x, Some y -> fold_int e.loc op x y
     | _ -> None)
   | _ -> None
+
+(* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
+   the shift not a constant itself: x, n and the mask. Lexpr lowers it unchecked
+   (snakehead::lshift_masked), and Effects knows it faults only on a negative count. *)
+let masked_shift (e : expr) (a : expr) (b : expr) =
+  let shift (s : expr) (m : expr) =
+    match (s.e, const_value m) with
+    | Arith (A.LShift, x, n), Some mask
+      when s.ty = TInt && x.ty = TInt && n.ty = TInt && m.ty = TInt && Int64.compare mask 0L >= 0
+           && const_value s = None ->
+      Some (x, n, mask)
+    | _ -> None in
+  if e.ty <> TInt then None else match shift a b with Some r -> Some r | None -> shift b a
 
 let () =
   Implicit.equal_hook := equal_ty;

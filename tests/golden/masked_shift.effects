@@ -1,5 +1,5 @@
 Rng.__init__: realtime
-Rng.next: may fault; realtime
+Rng.next: realtime
 masked: may fault; not realtime: line 29 allocates a list
 calls: not realtime: line 33 appends to a list, which can allocate
 mods: may fault; not realtime: line 38 allocates a list

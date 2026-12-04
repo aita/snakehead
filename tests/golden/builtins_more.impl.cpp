@@ -360,10 +360,10 @@ void arithmetic()
     snakehead::Int noisy_2 = ::builtins_more::noisy(5);
     auto [q, r] = snakehead::divmod_int(noisy_1, noisy_2);
     snakehead::print(q, r);
-    snakehead::print(snakehead::ipow(snakehead::Int(2), 10),
-                     snakehead::fpow(2.0, static_cast<double>(-1)), snakehead::pow_mod(3, 4, 5),
-                     snakehead::pow_mod(-3, 3, 7), snakehead::pow_mod(3, 3, -7),
-                     snakehead::pow_mod(2, 0, 1), snakehead::pow_mod(5, 0, 3));
+    snakehead::print(1024, snakehead::fpow(2.0, static_cast<double>(-1)),
+                     snakehead::pow_mod(3, 4, 5), snakehead::pow_mod(-3, 3, 7),
+                     snakehead::pow_mod(3, 3, -7), snakehead::pow_mod(2, 0, 1),
+                     snakehead::pow_mod(5, 0, 3));
     snakehead::print(snakehead::pow_mod(3, -1, 7), snakehead::pow_mod(38, -1, 97),
                      snakehead::pow_mod(2, -3, 9),
                      snakehead::pow_mod(123456789, 987654321, 1000000007),
@@ -400,9 +400,9 @@ void hashing()
 {
     snakehead::print(snakehead::hash_int(0), snakehead::hash_int(1), snakehead::hash_int(-1),
                      snakehead::hash_int(-2),
-                     snakehead::hash_int(snakehead::ipow(snakehead::Int(2), 61) - 1),
-                     snakehead::hash_int(snakehead::ipow(snakehead::Int(2), 61)),
-                     snakehead::hash_int(-snakehead::ipow(snakehead::Int(2), 61)),
+                     snakehead::hash_int(std::int64_t{2305843009213693951}),
+                     snakehead::hash_int(std::int64_t{2305843009213693952}),
+                     snakehead::hash_int(-std::int64_t{2305843009213693952}),
                      snakehead::hash_int(std::int64_t{9223372036854775807}));
     snakehead::print(snakehead::hash_int((-std::int64_t{9223372036854775807} - 1)),
                      snakehead::hash_bool(true), snakehead::hash_bool(false),

@@ -610,7 +610,18 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
           | TStr, Some s -> mk (Str s) TStr x.loc
           | TStr, None -> error x.loc "a str constant must be a literal, or literals and str constants joined by +"
           | _ -> x in
-        let k = { kname = n; kty = x.ty; kvalue = x; kint = (if x.ty = TInt then const_value x else None); kmod = mod_name; kruntime = None; kcls = None } in
+        let kint = if x.ty = TInt then const_value x else None in
+        (* an int constant is a constexpr std::int64_t: its value must fold (Types.fold_int
+           leaves a shift past 64 bits to the run). A fixed-width value read as an int is
+           written as its C++ expression. *)
+        let rec widens (e : expr) = match e.e with
+          | Widen _ -> true
+          | Arith (_, a, b) -> widens a || widens b
+          | Neg a -> widens a
+          | _ -> false in
+        if x.ty = TInt && kint = None && not (widens x) then
+          error x.loc "constant expression does not fold to a 64-bit int (its value does not fit in 64 bits)";
+        let k = { kname = n; kty = x.ty; kvalue = x; kint; kmod = mod_name; kruntime = None; kcls = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
       match s.s with

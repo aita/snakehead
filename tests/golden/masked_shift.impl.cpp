@@ -28,11 +28,11 @@ void Rng::init_(snakehead::Int seed)
 snakehead::Int Rng::next()
 {
     snakehead::Int x = state_;
-    x = (x ^ snakehead::Int(snakehead::lshift_masked(x, snakehead::Int(13),
-                                                     std::int64_t{4294967295})));
-    x = (x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17))));
-    x = (x ^ snakehead::Int(snakehead::lshift_masked(x, snakehead::Int(5),
-                                                     std::int64_t{4294967295})));
+    x = x ^ snakehead::Int(snakehead::lshift_masked(x, snakehead::Int(13),
+                                                    std::int64_t{4294967295}));
+    x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
+    x = x ^ snakehead::Int(snakehead::lshift_masked(x, snakehead::Int(5),
+                                                    std::int64_t{4294967295}));
     state_ = x;
     return x;
 }
@@ -86,9 +86,9 @@ void main()
     snakehead::stack<Rng> rng_obj;
     snakehead::stack<Rng> rng_obj_1;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{0, 1, -1, 12345, -12345,
-                                                            snakehead::lshift(snakehead::Int(1), snakehead::Int(40)),
-                                                            -snakehead::lshift(snakehead::Int(1), snakehead::Int(40)),
-                                                            BIG, LOW, BIG - 1, LOW + 1}) {
+                                                            std::int64_t{1099511627776},
+                                                            -std::int64_t{1099511627776}, BIG, LOW,
+                                                            BIG - 1, LOW + 1}) {
         for (snakehead::Int n : snakehead::list<snakehead::Int>{0, 1, 5, 13, 31, 32, 33, 62, 63, 64,
                                                                 70, 200}) {
             snakehead::print(x, n, ::masked_shift::masked(x, n));
@@ -108,11 +108,9 @@ void main()
     snakehead::Int calls_4 = ::masked_shift::calls(log, 6);
     snakehead::Int tmp_2 = snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295});
     snakehead::print(tmp_1, tmp_2, log);
-    snakehead::print(snakehead::lshift(snakehead::Int(12345), snakehead::Int(13)) & -256,
-                     -256 & snakehead::lshift(snakehead::Int(-12345), snakehead::Int(13)),
-                     snakehead::lshift(snakehead::Int(1), snakehead::Int(62)) & LOW);
+    snakehead::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
     snakehead::Int mask = M32;
-    snakehead::print(snakehead::lshift(snakehead::Int(12345), snakehead::Int(13)) & mask);
+    snakehead::print(101130240 & mask);
     Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});
     // L61: print([rng.next() for _ in range(8)], rng.state)
     snakehead::list<snakehead::Int> __snk_comp_61_10;

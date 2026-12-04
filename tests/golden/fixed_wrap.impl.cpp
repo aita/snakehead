@@ -323,7 +323,7 @@ void main()
                      snakehead::sorted(snakehead::list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL}, false));
     Drone* d = snakehead::init(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
     snakehead::reflect::set(d, "armour",
-                            snakehead::box(snakehead::lshift(snakehead::Int(1), snakehead::Int(40)) + 7));
+                            snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
     ::fixed_wrap::kept();
 }

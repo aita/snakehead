@@ -55,25 +55,20 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
 // L21: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::ipow(snakehead::Int(2), 10), snakehead::ipow(snakehead::Int(-3), 3),
-                     snakehead::ipow(snakehead::Int(7), 0),
-                     snakehead::fpow(2.0, static_cast<double>(-2)), snakehead::fpow(2.0, 0.5),
-                     snakehead::fpow(9.0, 0.5), snakehead::fpow(-8.0, 3.0));
-    snakehead::print(snakehead::Int(6) & 3, snakehead::Int(6) | 3, snakehead::Int(6) ^ 3,
-                     snakehead::Int(5) ^ -1, snakehead::Int(-1) ^ -1,
-                     snakehead::lshift(snakehead::Int(1), snakehead::Int(40)),
-                     snakehead::rshift(snakehead::Int(-1024), snakehead::Int(3)),
-                     snakehead::rshift(snakehead::Int(5), snakehead::Int(70)),
-                     snakehead::rshift(snakehead::Int(-5), snakehead::Int(70)));
+    snakehead::print(1024, -27, 1, snakehead::fpow(2.0, static_cast<double>(-2)),
+                     snakehead::fpow(2.0, 0.5), snakehead::fpow(9.0, 0.5),
+                     snakehead::fpow(-8.0, 3.0));
+    snakehead::print(6 & 3, 6 | 3, 6 ^ 3, 5 ^ -1, -1 ^ -1, std::int64_t{1099511627776}, -128, 0,
+                     -1);
     snakehead::print(snakehead::mod(7.5, 2.0), snakehead::mod(-7.5, 2.0), snakehead::mod(7.5, -2.0),
                      snakehead::floordiv(7.5, 2.0), snakehead::floordiv(-7.5, 2.0),
                      snakehead::floordiv(7.0, 2.5), snakehead::mod(-0.0, 3.0));
     snakehead::Int x = 3;
     x = snakehead::ipow(x, 4);
     x = snakehead::lshift(x, snakehead::Int(2));
-    x = (x & snakehead::Int(255));
-    x = (x | snakehead::Int(1));
-    x = (x ^ snakehead::Int(6));
+    x = x & snakehead::Int(255);
+    x = x | snakehead::Int(1);
+    x = x ^ snakehead::Int(6);
     x = snakehead::rshift(x, snakehead::Int(1));
     double f = 10.0;
     f = snakehead::mod(f, 3.0);

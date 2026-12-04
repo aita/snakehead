@@ -109,17 +109,7 @@ let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> 
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
-(* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
-   the shift not a constant itself: x, n and the mask. *)
-let masked_shift (e : expr) (a : expr) (b : expr) =
-  let shift (s : expr) (m : expr) =
-    match (s.e, Semantic.Check.const_value m) with
-    | Arith (Syntax.Ast.LShift, x, n), Some mask
-      when s.ty = TInt && x.ty = TInt && n.ty = TInt && m.ty = TInt && Int64.compare mask 0L >= 0
-           && Semantic.Check.const_value s = None ->
-      Some (x, n, mask)
-    | _ -> None in
-  if e.ty <> TInt then None else match shift a b with Some r -> Some r | None -> shift b a
+let masked_shift = Semantic.Types.masked_shift
 
 (* An integer of a fixed width (i8 ... u64), which wraps. *)
 let fixed_int_ty = function TFixed k -> not (fixed_is_float k) | _ -> false
@@ -624,7 +614,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     if e.ty = TInt then begin
       match Semantic.Check.const_value e with
-      | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod ->
+      | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow ->
         (* folded at compile time (and proven not to overflow 64 bits): the value itself *)
         ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
       | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, ca, cb), KLit)   (* 3 * 4: fits C++'s int *)

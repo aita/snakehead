@@ -68,7 +68,7 @@ void main()
     Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
                                  static_cast<std::uint64_t>(0));
     ::fixed_u64::bump(c, 10);
-    c->misses = static_cast<std::uint64_t>(snakehead::ipow(snakehead::Int(2), 40).value());
+    c->misses = static_cast<std::uint64_t>(1099511627776);
     snakehead::print(c->hits, c->misses, ::fixed_u64::total(c), c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));

@@ -157,6 +157,13 @@ let rec expr_faults (e : expr) =
   let any = List.exists expr_faults in
   match e.e with
   | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded, proven to fit *)
+  | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
+    (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count faults *)
+    let x, n, _ = Option.get (Types.masked_shift e a b) in
+    expr_faults x || expr_faults n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+  | Arith (Syntax.Ast.RShift, a, n) when a.ty = TInt && (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
+    (* x >> 17: never overflows; only a negative count faults *)
+    expr_faults a || expr_faults n
   | Call (c, xs, _) -> callee_faults c || any xs
   | Index _ -> true
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true

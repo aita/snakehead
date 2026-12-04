@@ -2065,10 +2065,16 @@ that needs the type expected to be checked (a lambda, an empty literal).
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError,
   `<<` past 64 bits an OverflowError.
-  **`(x << n) & mask`** (or `mask & (x << n)`) with a `mask` the compiler folds to a constant
-  that is not negative (an int literal, a `Final` int constant, and `+ - * // %` and unary
-  minus of those: `0xFFFFFFFF`, `M32`, `M32 - 1`; it does not fold
-  `<< >> & | ^ ~`, so `& ((1 << 32) - 1)` is not covered and stays a checked shift) is
+  **Constant int expressions fold** (`Types.fold_int`): int literals, `Final` int constants,
+  and `+ - * // % ** & | ^ ~ << >>` and unary minus of those (`0xFFFFFFFF`, `M32 - 1`,
+  `(1 << 32) - 1`, `2 ** 10`). A constant `+ - *` that overflows 64 bits is a
+  compile-time error. A shift or a power past 64 bits, or a negative shift count, is not
+  folded: it is left to the run (OverflowError or ValueError, as an operation on variables).
+  An int module constant (`X: Final = ...`, a `constexpr std::int64_t`) must fold, so one
+  past 64 bits (`1 << 64`, `2 ** 64`) is a compile-time error, "constant expression does not
+  fold to a 64-bit int"; CPython's int is unbounded (tests/rejects/shift_constant_overflow.py).
+  **`(x << n) & mask`** (or `mask & (x << n)`) with a `mask` that folds to a constant that
+  is not negative (`0xFFFFFFFF`, `M32`, `(1 << 32) - 1`), the shift itself not a constant, is
   one operation, `snakehead::lshift_masked`, with no overflow check: the mask's bits are among the
   low 63, which are the same whether or not `x << n` fits 64 bits, so the result is CPython's
   for every `x` (`(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits, never

@@ -364,11 +364,12 @@ SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 {
     if (n.value() < 0) [[unlikely]]
         fault(FaultKind::ValueError, "negative shift count");
-    if (n.value() >= 63) [[unlikely]] {
+    if (n.value() >= 64) [[unlikely]] {
         if (a.value() == 0)
             return 0;
         fault_overflow();
     }
+    // (-1 << 63 is INT64_MIN, which shifts back to -1: it fits, as CPython's value does)
     // zero shifts to zero, which shifts back to it: one test for every a (with a constant
     // count, a comparison of a with two constants)
     const auto r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());

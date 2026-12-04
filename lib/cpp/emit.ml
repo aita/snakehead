@@ -9,8 +9,13 @@ open Cpp
 let bin_prec = function
   | "*" | "/" | "%" -> 12
   | "+" | "-" -> 11
+  | "<<" | ">>" -> 10
   | "<" | "<=" | ">" | ">=" -> 9
   | "==" | "!=" -> 8
+  (* the bit operators (a constant (1 | 4) ^ x lost its parentheses) *)
+  | "&" -> 7
+  | "^" -> 6
+  | "|" -> 5
   | "&&" -> 4
   | "||" -> 3
   | "=" | "+=" | "-=" | "*=" | "/=" -> 2
@@ -26,6 +31,19 @@ let rec prec = function
   | Un _ -> 14
   | Bin (op, _, _) -> bin_prec op
   | Cond _ -> 2
+
+(* Parentheses C++ does not need but -Wparentheses and MSVC's C4554 ask for, which also keep
+   the C++ reading as the Python does: & inside ^ or |, ^ inside |, + or - inside a shift. *)
+let rec clarify op (x : expr) =
+  match x with
+  | Lined (_, a) -> clarify op a
+  | Bin (inner, _, _) -> (
+    match op with
+    | "^" -> inner = "&"
+    | "|" -> inner = "&" || inner = "^"
+    | "<<" | ">>" -> inner = "+" || inner = "-"
+    | _ -> false)
+  | _ -> false
 
 let rec expr e =
   match e with
@@ -44,8 +62,8 @@ let rec expr e =
   | Bin (op, a, b) ->
     let p = bin_prec op in
     let right_assoc = p = 2 in
-    let l = if prec a < p || (right_assoc && prec a <= p) then "(" ^ expr a ^ ")" else expr a in
-    let r = if prec b < p || ((not right_assoc) && prec b <= p) then "(" ^ expr b ^ ")" else expr b in
+    let l = if prec a < p || (right_assoc && prec a <= p) || clarify op a then "(" ^ expr a ^ ")" else expr a in
+    let r = if prec b < p || ((not right_assoc) && prec b <= p) || clarify op b then "(" ^ expr b ^ ")" else expr b in
     l ^ " " ^ op ^ " " ^ r
   | Cond (c, a, b) ->
     let wrap x = if prec x <= 2 then "(" ^ expr x ^ ")" else expr x in

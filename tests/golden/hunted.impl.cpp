@@ -409,22 +409,22 @@ void flag_updates()
 {
     snakehead::stack<Perms> perms_obj;
     Perm x = Perm::R;
-    x = (x | Perm::X);
-    x = (x & enum_invert_(Perm::R));
-    x = (x ^ Perm::W);
+    x = x | Perm::X;
+    x = x & enum_invert_(Perm::R);
+    x = x ^ Perm::W;
     Perms* o = snakehead::init(perms_obj.make());
-    o->p = (o->p | Perm::W);
+    o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
-    target_1[1] = (target_1[1] ^ (Perm::W | Perm::X));
+    target_1[1] = target_1[1] ^ (Perm::W | Perm::X);
     Bits g = Bits::ONE;
-    g = (g | Bits::TWO);
+    g = g | Bits::TWO;
     // L118: g |= 4
     std::int64_t member_1 = enum_index_(Bits{}, 4);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
     }
-    g = (g | static_cast<Bits>(member_1));
+    g = g | static_cast<Bits>(member_1);
     snakehead::print(x, o->p, o->all, g, enum_value_(g));
 }
 
