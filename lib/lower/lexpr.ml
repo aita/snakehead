@@ -183,7 +183,7 @@ let unchecked_at (cl : C.expr) (ci : C.expr) k =
 (* A temporary's name for a call's value. *)
 let callee_name = function
   | Func f | Generic (f, _) -> f.name
-  | Method m | GenericMethod (m, _) -> m.mname
+  | Method m | GenericMethod (m, _) | Super m -> m.mname
   | Ctor (c, _) -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
 
@@ -1012,6 +1012,11 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
          C.Call (target, List.tl cargs))
+    | Super m ->
+      (* the base's own method, named with its class: a call no override takes *)
+      let r, cr = Option.get recv in
+      let name = cls_cpp m.mcls ^ "::" ^ method_cpp_name m in
+      C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view) *)
@@ -1028,14 +1033,14 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
 and lcall_args fx sx callee (args : expr list) order =
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
-    | Method m | GenericMethod (m, _) -> "self" :: List.map (fun p -> p.pname) m.msig.params
+    | Method m | GenericMethod (m, _) | Super m -> "self" :: List.map (fun p -> p.pname) m.msig.params
     | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with
-    | Method _ | GenericMethod _ -> (Some arr.(0), List.filter (( <> ) 0) order)
+    | Method _ | GenericMethod _ | Super _ -> (Some arr.(0), List.filter (( <> ) 0) order)
     | _ -> (None, order)
   in
   let items = List.map (fun i ->

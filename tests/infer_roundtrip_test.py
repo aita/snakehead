@@ -78,6 +78,7 @@ PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bo
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -362,6 +363,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/init_dispatch_more.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/init_dispatch_more.py::GBox.__init__": GENERIC_CLASSES,
     "tests/cases/init_late_fields.py::main:seen": PARTIAL_TYPES,
+    "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
+    "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
+    "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
     "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/super_init_branches.py::Holder.__init__": GENERIC_CLASSES,

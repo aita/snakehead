@@ -25,7 +25,7 @@ let rec callee_level = function
     match m.mcls.dstr with
     | Some d when d == m -> Pure
     | _ -> ( match str_method m.mcls with Some s -> callee_level (Method s) | None -> Pure))
-  | Method m | GenericMethod (m, _) -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
+  | Method m | GenericMethod (m, _) | Super m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
   | Ctor (c, _) -> (
     (* its __init__, or a dataclass's __post_init__ (whose writes to the new object do not
        count there either) *)
@@ -80,7 +80,7 @@ let reads_of (body : stmt list) =
     if is_default_text m then Option.iter (fun (s : meth) -> acc := key_meth s :: !acc) (str_method m.mcls) in
   let callee = function
     | Func f | Generic (f, _) -> acc := key_func f :: !acc
-    | Method m | GenericMethod (m, _) -> meth m
+    | Method m | GenericMethod (m, _) | Super m -> meth m
     | Ctor (c, _) -> (
       match ctor_meth c with
       | Some m when m.mname = "__post_init__" -> acc := key_post_init m :: !acc

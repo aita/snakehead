@@ -43,7 +43,7 @@ let rec callee_raises = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
   | Func f | Generic (f, _) -> f.raises
   | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
-  | GenericMethod (m, _) -> m.mraises   (* never virtual *)
+  | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   | Builtin { bk = GenOp ("next" | "send" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
   | Builtin { bk = GenOp _; _ } -> !any_generator_raises
@@ -64,7 +64,7 @@ let callee_faults = function
   | Builtin b -> b.info.bfaults
   | Func f | Generic (f, _) -> f.faults || f.extern <> None
   | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
-  | GenericMethod (m, _) -> m.mfaults
+  | GenericMethod (m, _) | Super m -> m.mfaults
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfaults | None -> false)
 
 (* A divisor known not to be zero (a constant). *)
@@ -88,7 +88,7 @@ let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin { bk = DictSet | DelItem; _ }, _, _) -> true
    | Call (Builtin { info = { writes_receiver = true; _ }; _ }, { ty = TDict _; _ } :: _, _) -> true
-   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | Operator _ -> true
+   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | Operator _ -> true
    | _ -> false)
   || List.exists writes_dict_expr (children x)
 
@@ -264,7 +264,7 @@ let rec expr_unsafe (e : expr) : unsafe option =
         here (Some (Printf.sprintf "calls the host method %s, which allocates (@allocates)" (meth_name m)))
       | Method ({ mhost = Some _; mvirtual = false; msig = { ret = TStr; _ }; _ } as m) ->
         here (Some (Printf.sprintf "calls the host method %s, whose str result is copied into a new str" (meth_name m)))
-      | Method m | GenericMethod (m, _) -> meth_unsafe e.loc m
+      | Method m | GenericMethod (m, _) | Super m -> meth_unsafe e.loc m
       | Ctor (c, site) when not c.value && not (Escape.is_frame site) ->
         here (Some (match Escape.heap_reason site with
             | Some why -> Printf.sprintf "allocates a %s object (%s)" c.cname why
@@ -423,6 +423,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
        | None -> add (F f)
        | Some ext -> if ext.reenters then add (S host_reentry))
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (V m)
+     | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
@@ -463,6 +464,7 @@ let reads_of body =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
      | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> meth m
+     | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) | CallValue _ -> shared := true
      | _ -> ());

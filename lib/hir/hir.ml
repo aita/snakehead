@@ -356,6 +356,7 @@ and callee =
   | Generic of func * ty list  (** a generic function, with its type arguments in order *)
   | Method of meth  (** the receiver is the first argument *)
   | GenericMethod of meth * ty list  (** a generic method, with its type arguments in order *)
+  | Super of meth  (** a base class's method through super().m(...): never virtual; the receiver (self) first *)
   | Ctor of cls * int  (** the class, and the allocation site's id (fresh_site): the escape analysis's key *)
   | Builtin of builtin
 

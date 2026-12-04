@@ -2194,6 +2194,14 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
     code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
     class deriving from a host class is allocated with the host class's default constructor
     (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+- `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
+  give (the nearest above the class), on `self`, as itself: the C++ call names the class that
+  defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
+  CPython's `super()` looks past the class; the analyses take that one method, not its
+  overrides. A dunder method of the base's own works too (`super().__str__()`). Rejected:
+  `super()` in a nested function or a lambda (CPython raises `RuntimeError`), a method no base
+  defines (CPython's `AttributeError`), and, not yet, a host class's method or property, a
+  generic method, and a method without hints.
 - `super().__init__(args)` calls the base class's `__init__`: the base's `init_` on `self`,
   where the call is (`Grid::init_(side, side)`), so statements and fields may come before it
   and its arguments may use `self`. Called once at the top level of a subclass's `__init__`, it

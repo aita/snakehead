@@ -23,7 +23,7 @@ let rec named_in_expr acc (x : expr) =
   let acc = classes_in_ty acc x.ty in
   let acc = match x.e with
     | Call (Ctor (c, _), _, _) -> c :: acc
-    | Call ((Method mm | GenericMethod (mm, _)), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
+    | Call ((Method mm | GenericMethod (mm, _) | Super mm), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
     | Field (_, c, _) -> c :: acc
     | Closure fn -> named_in_body fn.body @ acc
     | _ -> acc in

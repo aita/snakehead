@@ -1381,14 +1381,14 @@ and call_builtin_fn fs loc n args kws =
     check_expr fs (genexp_as_list (List.hd args))
   | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
     match (List.hd args).desc with
-    | A.GeneratorExp (x, gens) -> comp_of fs loc `Set [ x ] gens
+    | A.GeneratorExp (x, gens) -> no_super_in_genexp (List.hd args); comp_of fs loc `Set [ x ] gens
     | _ -> assert false)
   | "list" when kws = [] && List.length args = 1 -> (
     match as_seq (check_expr fs (List.hd args)) with
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~faults:false) x.ty loc [ x ]
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "range" -> error loc "range() is supported only in a for loop"
-  | "super" -> error loc "super() is supported only as super().__init__() in __init__"
+  | "super" -> error loc "super() is supported only as super().__init__() in __init__ and super().m(...) in a method"
   | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"
   | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
   | "vars" -> builtin_vars fs loc args kws
@@ -2189,7 +2189,7 @@ and vars_loop_body loc (b : stmt list) =
     || List.exists (exists_expr (fun (e : expr) ->
         match e.e with
         | Call (Builtin { bk = Reflect (("setattr" | "set"), _); _ }, _, _) -> true
-        | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Ctor _), _, _) | CallValue _ -> true
+        | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | CallValue _ -> true
         | _ -> false)) (stmt_exprs s) in
   if List.exists (exists_stmt writes) b then
     error loc
@@ -2318,6 +2318,7 @@ and call_global fs ?expected loc n args kws =
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   match base.desc with
   | A.Name m when (match global_of fs m with Some (GModule _) -> true | _ -> false) -> call_module_fn fs loc m attr args kws
+  | A.Call ({ desc = A.Name "super"; _ }, [], []) when attr <> "__init__" && builtin_name fs "super" -> super_call fs loc attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) ->
     error loc "super().%s() is supported only as a statement super().__init__() in __init__" attr
   | A.Name m when (match global_of fs m with Some (GEnum en) -> List.mem attr en.estatics | _ -> false) ->
@@ -2447,6 +2448,32 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("calling its method " ^ attr)
   | t -> error loc "%s has no method %s" (ty_name t) attr
+
+(* super().m(...) in a method: the method m the base classes give, called on self as itself
+   (no override of it is called, as CPython's super() looks past the class) *)
+and super_call fs loc attr args kws =
+  let c = match fs.self_cls with
+    | Some c when fs.outer = None -> c
+    | Some _ -> error loc "super() inside a nested function or lambda is not supported (CPython raises RuntimeError: it has no self)"
+    | None -> (
+      (* a generator method: self is its parameter *)
+      match (fs.outer, lookup_local fs "self") with
+      | None, Some { vty = TClass c; _ } when List.mem "self" fs.param_names -> c
+      | _ -> error loc "super() outside a method is not supported (CPython raises RuntimeError)") in
+  let b = match c.base with
+    | Some b when not b.cbuiltin -> b
+    | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
+  match find_method b attr with
+  | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
+  | Some m when is_host_property m -> error loc "super().%s of a host class's property is not supported yet" attr
+  | Some m when m.mhost <> None -> error loc "super().%s() of a host class's method is not supported yet" attr
+  | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
+  | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
+  | Some m ->
+    let self = check_expr fs (A.mk (A.Name "self") loc) in
+    let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
+    let xs, order = bind_args fs loc params args kws in
+    mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) (member_ty b m.msig.ret) loc
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
@@ -5341,7 +5368,23 @@ and comp_of fs ?expected loc kind elts gens =
 (* A generator expression passed to a builtin that takes all its elements before doing
    anything else (sum, min, max, sorted, list, str.join): the list comprehension it gives. *)
 and genexp_as_list (e : A.expr) =
+  no_super_in_genexp e;
   match e.desc with A.GeneratorExp (x, gens) -> { e with desc = A.ListComp (x, gens) } | _ -> e
+
+(* super() in a generator expression, outside its first iterable: CPython runs it in the
+   generator's own function, which has no __class__ cell (TypeError); a comprehension is
+   inlined (PEP 709) and may use it *)
+and no_super_in_genexp (e : A.expr) =
+  let rec scan (x : A.expr) =
+    match x.desc with
+    | A.Call ({ desc = A.Name "super"; _ }, _, _) ->
+      error x.loc "super() inside a generator expression is not supported (CPython raises TypeError: the generator is a function of its own); use a list comprehension"
+    | _ -> List.iter scan (W.children x) in
+  match e.desc with
+  | A.GeneratorExp (x, gens) ->
+    scan x;
+    List.iteri (fun i (g : A.comprehension) -> scan g.target; if i > 0 then scan g.iter; List.iter scan g.ifs) gens
+  | _ -> ()
 
 (* The argument of a builtin that takes all the elements first: a generator expression as
    its list comprehension (genexp_as_list), an iterator (map(), a generator...) as the list
@@ -5377,7 +5420,7 @@ and any_all fs loc which (args : A.expr list) kws =
   if kws <> [] then error loc "%s() takes no keyword arguments" which;
   let kind = if which = "any" then `Any else `All in
   match args with
-  | [ { desc = A.GeneratorExp (x, gens); _ } ] -> comp_of fs loc kind [ x ] gens
+  | [ ({ desc = A.GeneratorExp (x, gens); _ } as g) ] -> no_super_in_genexp g; comp_of fs loc kind [ x ] gens
   | [ it ] ->
     let v = A.mk (A.Name Hidden.elt) it.loc in
     comp_of fs loc kind [ v ] [ { A.target = v; iter = it; ifs = [] } ]

@@ -57,7 +57,7 @@ let first_length_change (body : stmt list) : string option =
   let found line fmt = Printf.ksprintf (fun w -> raise (Found (Printf.sprintf "line %d %s" line w))) fmt in
   let callee_text = function
     | Func f | Generic (f, _) -> f.name
-    | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname
+    | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname
     | Ctor (c, _) -> c.cname
     | Builtin { info = { bcall = CFunc n; _ }; _ } ->
       if String.starts_with ~prefix:"snakehead::" n then String.sub n 11 (String.length n - 11) else n

@@ -34,7 +34,7 @@ let rec stable (e : expr) =
   | Arith (_, a, b) | Compare (_, a, b) -> stable a && stable b
   | And xs | Or xs | Chain (xs, _) -> List.for_all stable xs
   | Operator (_, _, m, a, b) -> Levels.callee_level (Method m) = Pure && stable a && stable b
-  | Call (c, xs, _) -> (match c with Ctor (cl, _) -> cl.value | Method m | GenericMethod (m, _) -> m.mcls.value | _ -> false)
+  | Call (c, xs, _) -> (match c with Ctor (cl, _) -> cl.value | Method m | GenericMethod (m, _) | Super m -> m.mcls.value | _ -> false)
                        && Levels.callee_level c = Pure && List.for_all stable xs
   | IfExp (a, b, c) -> stable a && stable b && stable c
   | _ -> false
@@ -87,7 +87,7 @@ and recv_ordered (r : expr) (rest : expr list) =
 and args_need_pre callee (args : expr list) order =
   let arr = Array.of_list args in
   match callee with
-  | Method _ | GenericMethod _ ->
+  | Method _ | GenericMethod _ | Super _ ->
     let rest = List.map (fun i -> arr.(i)) (List.filter (( <> ) 0) order) in
     seq_needs_pre rest || needs_pre arr.(0) || recv_ordered arr.(0) rest
   | _ -> seq_needs_pre (List.map (fun i -> arr.(i)) order)

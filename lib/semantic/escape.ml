@@ -46,6 +46,7 @@ let get n i = match Hashtbl.find_opt by_key (Callgraph.key_of n) with Some a whe
 let rec arg_escapes callee i =
   match callee with
   | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (Callgraph.F f) i
+  | Super m -> m.mcls.chost <> None || get (Callgraph.M m) i
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor (c, _) -> (
@@ -108,7 +109,7 @@ let analyse (body : stmt list) : body_result =
          List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args
        | _ ->
          let name = match callee with
-           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
+           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
@@ -186,6 +187,7 @@ let reads_of (body : stmt list) =
     (match e.e with
      | Call ((Func f | Generic (f, _)), _, _) -> add (Callgraph.F f)
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (Callgraph.V m)
+     | Call (Super m, _, _) -> add (Callgraph.M m)
      | Call (Ctor (c, _), _, _) -> (match init_source c with `Own m -> add (M m) | _ -> ())
      | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, args, _) -> List.iter printed args
      | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps

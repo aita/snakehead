@@ -108,6 +108,9 @@ let init_shape (c : cls) (body : A.stmt list) =
     | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
+    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
+      (* super().m(): the base's method gets self *)
+      error e.loc "self is used before every field is assigned (super().%s() gets it): assign the fields first in __init__" m
     | _ -> List.iter uses_self (W.children e)
   in
   List.iteri (fun i (s : A.stmt) ->
