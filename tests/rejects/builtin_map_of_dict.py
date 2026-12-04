@@ -1,4 +1,4 @@
-# error: 8:28: a dict through iter(), map() or filter() is not supported yet: loop over it with for
+# error: 8:28: a dict through iter(), map(), filter() or zip() is not supported yet: loop over it with for
 def double(x: int) -> int:
     return 2 * x
 

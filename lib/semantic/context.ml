@@ -81,6 +81,16 @@ module Hidden = struct
   (* start of reversed(range(start, ...)) in a for loop, read twice *)
   let start (loc : A.loc) = h (Printf.sprintf "start%d_%d" loc.line loc.col)
 
+  (* the count and the element of `for t in enumerate(xs)`, a loop over xs itself *)
+  let count (loc : A.loc) = h (Printf.sprintf "count%d_%d" loc.line loc.col)
+
+  let counted (loc : A.loc) = h (Printf.sprintf "counted%d_%d" loc.line loc.col)
+
+  (* the key and the value of each pair dict(it) takes (a comprehension's own variables) *)
+  let dict_key = h "key_of"
+
+  let dict_value = h "value_of"
+
   (* value [k] of `t1, t2 = v` whose targets are not all names (a field, an item, a nested
      tuple): v is unpacked into these first, then each is assigned to its target; named from
      the target's place *)

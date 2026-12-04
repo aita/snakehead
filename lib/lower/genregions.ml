@@ -254,7 +254,8 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     | Local _ | Field _ | Self -> true
     | Call (Builtin { bk = IterOp ("iter" | "reversed" | "borrow"); _ }, _, _) -> true
     | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, _ :: sources, _)
-    | Call (Builtin { bk = IterOp "filter_true"; _ }, sources, _) -> List.for_all held sources
+    | Call (Builtin { bk = IterOp ("filter_true" | "zip"); _ }, sources, _) -> List.for_all held sources
+    | Call (Builtin { bk = IterOp "enumerate"; _ }, source :: _, _) -> held source
     | _ -> false in
   let held = held g in
   let src = Some s.id in

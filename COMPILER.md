@@ -2104,7 +2104,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   with equality, Dicts and sets).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
-- `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)` and `filter(f, xs)` give iterators: script-heap
+- `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
+  `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values
   wherever a generator is one: in a `for` loop, `next()`, as an argument or a field, and in the
   builtins that take every element (`list`, `set`, `frozenset`, `sorted`, `sum`, `min`, `max`,
@@ -2125,6 +2126,17 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
     takes them. `filter(None, xs)` keeps the elements that are true; a function's result is
     tested as a condition is. What the function raises comes out of the loop or `next()`
     (Effects: resuming a map's iterator may raise what its function's type may).
+  - `zip()` (`snakehead::zip_iter`) gives tuples of its sources' elements, taken in order, and
+    stops at the first source that ends (an element taken before it from an earlier source is
+    dropped, as in CPython); `strict=` is not supported yet. `enumerate()`
+    (`snakehead::enumerate_iter`) gives `(count, element)` pairs, its `start` (positional or
+    `start=`) an int. **`for t in enumerate(xs, start)`**, in a loop or a comprehension, makes no
+    iterator: it is a loop over `xs` itself (any `for` source: a range, a dict's view, a
+    generator...) with a hidden count (`Context.Hidden.count`) assigned with each element and
+    increased before the body runs; a `start` that runs code (other than a constant or a name)
+    keeps the iterator, which evaluates it after `xs` as CPython does. `dict(it)` of an iterator
+    of pairs (`dict(zip(keys, values))`, `dict(enumerate(xs))`) is the dict comprehension taking
+    them.
   - Sources are lists, strs and iterators (a dict and a set are rejected: loop over a dict, sort
     a set). A loop that lets go of a map or filter closes the generators it made itself
     (`map(f, gen())`), so their `finally` runs as CPython runs it when the map is dropped; one

@@ -414,7 +414,8 @@ and bkind =
   | IterOp of string
       (** an iterator of iter(), reversed(), map() and filter(): "iter" (of a list), "reversed"
           (of a list), "map" (the function, then the sources), "filter" (the function, then
-          the source), "filter_true" (filter(None, source)); "borrow": a source held elsewhere,
+          the source), "filter_true" (filter(None, source)), "zip" (the sources), "enumerate"
+          (the source, then the start); "borrow": a source held elsewhere,
           which closing the iterator leaves alone *)
   | FrozenSetOf  (** frozenset(xs) of a list or a set *)
   | RangeLast  (** the first value of reversed(range(start, stop, step)): start, stop, step *)

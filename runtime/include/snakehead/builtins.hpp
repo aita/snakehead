@@ -568,7 +568,10 @@ private:
         bool more = true;
         ((more = more && detail::source(std::get<I>(sources))->next(std::get<I>(xs))), ...);
         if (!more) {
+            // one source ended: the others, which nothing else holds, are dropped here, and
+            // CPython would close a generator among them now (its finally runs)
             this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
             return false;
         }
         out = f(std::get<I>(xs)...);
@@ -585,6 +588,119 @@ auto map_iter(F f, S... sources)
 {
     using R = std::decay_t<std::invoke_result_t<F&, detail::source_t<S>...>>;
     return static_cast<Iterator<R>*>(make<MapIter<F, R, S...>>(f, sources...));
+}
+
+namespace detail {
+// The C++ type of a Python tuple of these items: a pair is a std::pair, another a std::tuple.
+template <class... T>
+struct PyTuple {
+    using type = std::tuple<T...>;
+};
+template <class A, class B>
+struct PyTuple<A, B> {
+    using type = std::pair<A, B>;
+};
+template <class... T>
+using py_tuple_t = typename PyTuple<T...>::type;
+}  // namespace detail
+
+// zip(*sources): a tuple of the next element of each source, until one of them ends (the
+// sources taken in order, as CPython takes them: the elements taken before the one that ended
+// are dropped).
+template <class... S>
+struct ZipIter final : Iterator<detail::py_tuple_t<detail::source_t<S>...>> {
+    using R = detail::py_tuple_t<detail::source_t<S>...>;
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    std::tuple<S...> sources;
+    explicit ZipIter(S... srcs) : sources(srcs...) {}
+    bool next(R& out) override
+    {
+        if (this->state < 0)
+            return false;
+        if (raised()) {   // closed: what it took goes too
+            this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
+            return false;
+        }
+        this->state = 1;
+        return take(out, std::index_sequence_for<S...>{});
+    }
+    void trace_fields(Tracer& t) const
+    {
+        std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
+    }
+
+private:
+    template <std::size_t... I>
+    bool take(R& out, std::index_sequence<I...>)
+    {
+        std::tuple<detail::source_t<S>...> xs;
+        bool more = true;
+        ((more = more && detail::source(std::get<I>(sources))->next(std::get<I>(xs))), ...);
+        if (!more) {
+            // one source ended: the others, which nothing else holds, are dropped here, and
+            // CPython would close a generator among them now (its finally runs)
+            this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
+            return false;
+        }
+        out = R(std::get<I>(xs)...);
+        return true;
+    }
+};
+template <class... S>
+const GcType ZipIter<S...>::gc_type = heap_type<ZipIter<S...>>();
+template <class... S>
+const Descriptor ZipIter<S...>::descriptor = detail::runtime_descriptor<ZipIter<S...>>("zip");
+
+template <class... S>
+auto zip_iter(S... sources)
+{
+    using R = detail::py_tuple_t<detail::source_t<S>...>;
+    return static_cast<Iterator<R>*>(make<ZipIter<S...>>(sources...));
+}
+
+// enumerate(source, start): (count, element) pairs, the count from start up by one.
+template <class S>
+struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
+    using T = detail::source_t<S>;
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    S source;
+    Int count;
+    EnumerateIter(S src, Int start) : source(src), count(start) {}
+    bool next(std::pair<Int, T>& out) override
+    {
+        if (this->state < 0)
+            return false;
+        if (raised()) {
+            this->state = -1;
+            detail::close_source(source);
+            return false;
+        }
+        this->state = 1;
+        T x;
+        if (!detail::source(source)->next(x)) {
+            this->state = -1;
+            return false;
+        }
+        out = std::pair<Int, T>(count, x);
+        count = count + Int(1);
+        return true;
+    }
+    void trace_fields(Tracer& t) const { detail::trace_source(t, source); }
+};
+template <class S>
+const GcType EnumerateIter<S>::gc_type = heap_type<EnumerateIter<S>>();
+template <class S>
+const Descriptor EnumerateIter<S>::descriptor = detail::runtime_descriptor<EnumerateIter<S>>("enumerate");
+
+template <class S>
+auto enumerate_iter(S source, Int start)
+{
+    using T = detail::source_t<S>;
+    return static_cast<Iterator<std::pair<Int, T>>*>(make<EnumerateIter<S>>(source, start));
 }
 
 // filter(f, source): the elements f finds true; filter(None, source) (filter_true) the

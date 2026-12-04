@@ -1370,6 +1370,8 @@ and call_builtin_fn fs loc n args kws =
   | "reversed" -> builtin_reversed fs loc args kws
   | "map" -> builtin_map fs loc args kws
   | "filter" -> builtin_filter fs loc args kws
+  | "zip" -> builtin_zip fs loc args kws
+  | "enumerate" -> builtin_enumerate fs loc args kws
   | "frozenset" -> builtin_frozenset fs loc args kws
   | "list" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
     check_expr fs (as_list_arg fs (List.hd args))
@@ -1377,6 +1379,11 @@ and call_builtin_fn fs loc n args kws =
     match (as_list_arg fs (List.hd args)).desc with
     | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
     | _ -> assert false)
+  | "dict" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
+    (* dict(zip(ks, vs)), dict(it) of pairs: the dict comprehension taking them *)
+    let a = List.hd args in
+    let k = A.mk (A.Name Hidden.dict_key) a.loc and v = A.mk (A.Name Hidden.dict_value) a.loc in
+    comp_of fs loc `Dict [ k; v ] [ { A.target = A.mk (A.Tuple [ k; v ]) a.loc; iter = a; ifs = [] } ]
   | "list" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) ->
     check_expr fs (genexp_as_list (List.hd args))
   | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
@@ -1395,7 +1402,7 @@ and call_builtin_fn fs loc n args kws =
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
   | "open" -> error loc "%s" Stdmods.open_message
   | "eval" | "exec"
-  | "list" | "dict" | "set" | "tuple" | "enumerate" | "zip" ->
+  | "list" | "dict" | "set" | "tuple" ->
     error loc "%s() is not supported yet" n
   | _ ->
     (* a nested function calling itself: its name is assigned only after it is made *)
@@ -1601,7 +1608,7 @@ and iter_source (x : expr) : expr * ty =
     match x.e with
     | Local _ | Field _ | Self -> (call_builtin (IterOp "borrow") (TIter t) x.loc [ x ], t)
     | _ -> (x, t))
-  | TDict _ -> error x.loc "a dict through iter(), map() or filter() is not supported yet: loop over it with for"
+  | TDict _ -> error x.loc "a dict through iter(), map(), filter() or zip() is not supported yet: loop over it with for"
   | TSet _ | TFrozenSet _ -> error x.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
   | t -> error x.loc "iterating a %s is not supported yet" (ty_name t)
 
@@ -1669,6 +1676,28 @@ and builtin_map fs loc args kws =
     (* the function is evaluated first: argument 0 *)
     call_builtin (IterOp "map") (TIter r) loc fx_first
   | _ -> error loc "map() takes a function and at least one iterable"
+
+(* zip(xs, ys, ...): an iterator of tuples of the sources' elements, until one ends *)
+and builtin_zip fs loc args kws =
+  if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
+  if args = [] then error loc "zip() takes at least one iterable here";
+  let sources = List.map (fun a -> iter_source (check_expr fs a)) args in
+  call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
+
+(* enumerate(xs, start=0): an iterator of (count, element) pairs. A for loop over it (and a
+   comprehension) is a loop over xs with a count instead (check_for_), which makes no
+   iterator. *)
+and builtin_enumerate fs loc args kws =
+  let src, start = match (args, kws) with
+    | [ s ], [] -> (s, None)
+    | [ s; st ], [] -> (s, Some st)
+    | [ s ], [ { A.arg = Some "start"; value; _ } ] -> (s, Some value)
+    | _ -> error loc "enumerate() takes an iterable and a start (an int)" in
+  let s, t = iter_source (check_expr fs src) in
+  let st = match start with
+    | None -> mk (Int 0L) TInt loc
+    | Some e -> let x = check_expr fs e in if x.ty <> TInt then error e.loc "enumerate()'s start must be an int"; x in
+  call_builtin (IterOp "enumerate") (TIter (TTuple [ TInt; t ])) loc [ s; st ]
 
 (* filter(f, xs): an iterator of the elements f finds true; filter(None, xs) of those true *)
 and builtin_filter fs loc args kws =
@@ -4336,9 +4365,9 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
     stmts
   | None -> check_for_ fs loc target iter body
 
-and check_for_ fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) =
+and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
   let orelse = [] in
-  let name, body = loop_target fs loc target body in
+  let name, body = loop_target fs loc target source_body in
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
     let var = declare_var fs target.loc name ty in
@@ -4363,6 +4392,35 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) =
   | A.Call ({ desc = A.Name "iter"; _ }, [ inner ], []) when builtin_name fs "iter" ->
     (* for x in iter(xs) is for x in xs *)
     check_for fs loc target inner body orelse
+  | A.Call ({ desc = A.Name "enumerate"; _ }, src :: rest, kws) when builtin_name fs "enumerate"
+      && (match (rest, kws) with
+          | [], [] -> true
+          | [ st ], [] | [], [ { A.arg = Some "start"; value = st; _ } ] ->
+            (* the count is read first: a name only where xs runs no code that could change it
+               (a cell a call assigns) *)
+            (match st.desc with A.Name _ -> a_runs_nothing src | _ -> a_runs_nothing st)
+          | _ -> false) ->
+    (* for t in enumerate(xs, start): a loop over xs itself, with a count (no iterator):
+         count = start
+         for counted in xs:
+             t = count, counted
+             count += 1
+             ...
+       (a start that runs code, or a name read where xs runs code, stays an iterator, which
+       evaluates it after xs) *)
+    let l = iter.loc in
+    let start = match (rest, kws) with [ st ], _ -> st | _, [ k ] -> k.value | _ -> A.mk (A.Constant (A.Int "0")) l in
+    let count = Hidden.count l and counted = Hidden.counted l in
+    List.iter (fun n -> Hashtbl.replace fs.local_names n ()) [ count; counted ];
+    let first_line = { loc with end_line = loc.line; end_col = loc.col } in
+    let st s = { A.s; sloc = first_line } in
+    let x = check_expr fs start in
+    if x.ty <> TInt then error start.loc "enumerate()'s start must be an int";
+    let var = declare_var fs l count TInt in
+    let init = mk_stmt (Assign (var, x)) loc in
+    let step = [ st (A.Assign ([ target ], A.mk (A.Tuple [ a_name count l; a_name counted l ]) l));
+                 st (A.AugAssign (a_name count l, A.Add, A.mk (A.Constant (A.Int "1")) l)) ] in
+    init :: check_for fs loc (a_name counted target.loc) src (step @ source_body) orelse
   | _ when enum_named fs iter <> None ->
     let en = Option.get (enum_named fs iter) in
     let all = call_builtin (EnumAll en) (TList (TEnum en)) iter.loc [] in
@@ -5401,7 +5459,7 @@ and as_list_arg fs (e : A.expr) =
    map(), filter() or a generator function, or a local holding an iterator *)
 and iterator_arg fs (e : A.expr) =
   match e.desc with
-  | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed" ]
+  | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed"; "zip"; "enumerate" ]
   | A.Call ({ desc = A.Name g; _ }, _, _) when lookup_local fs g = None -> (
     match global_of fs g with Some (GFunc { generator = Some _; _ }) -> true | _ -> false)
   | A.Name n -> (match lookup_local fs n with Some { vty = TIter _ | TGen _; _ } -> true | _ -> false)

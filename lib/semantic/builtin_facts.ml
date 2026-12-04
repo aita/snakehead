@@ -89,7 +89,8 @@ let info_of (bk : bkind) (ret : ty) : info =
     (* the iterator keeps its arguments (a list, a function, the sources) *)
     let name = match op with
       | "iter" -> "snakehead::iter_list" | "reversed" -> "snakehead::reversed_list" | "map" -> "snakehead::map_iter"
-      | "filter" -> "snakehead::filter_iter" | _ -> "snakehead::filter_true" in
+      | "filter" -> "snakehead::filter_iter" | "zip" -> "snakehead::zip_iter"
+      | "enumerate" -> "snakehead::enumerate_iter" | _ -> "snakehead::filter_true" in
     fact ~allocates:"allocates an iterator" (CFunc name)
   | FrozenSetOf -> fact ~faults:true ~allocates:"allocates a frozenset" (CFunc "snakehead::frozenset_of")   (* a nan element *)
   | RangeLast -> fact ~faults:true (CFunc "snakehead::range_last")   (* beyond 64 bits *)
