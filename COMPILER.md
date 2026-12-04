@@ -511,6 +511,56 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 The header form compiles the same modules, each as its one source (`util.cpp` for `util.cppm`
 and `util.impl.cpp`; "The header form").
 
+### Timings (`--timings`)
+
+`snakehead build --timings` (and `run`) says where a build's time goes (step 0 of its
+plan; a permanent tool, not a test). `Syntax.Timing` records wall-clock seconds where each stage
+runs, and `Driver.Timings` reports them at the end of the build:
+
+- **On stderr**, a table: `inputs` (whether anything changed: the previous build's inputs read
+  and hashed), `parse` (every module parsed and its imports resolved), `infer` (type
+  inference, with the checker runs it makes), `check`, `analyses`, `lower` and `emit` (each
+  module's files; with the number of modules and the slowest), `digests` (below), `program`
+  (the whole program's part: main, the source map, the interface summaries), `write` (the
+  generated files), `plan` (the keys: what is up to date, the jobs), `compile` (the jobs, in
+  parallel: their count, their total and the longest), `link`, `record` (the inputs of the next
+  build), `other` (the rest: the runtime found, the lock, the notices; the rows add up to the
+  total), and the total from the build's start. stdout is unchanged (`--explain`'s lines, the
+  executable).
+- **In `<program>.timings.json`** beside the executable (`"version": 1`, written whole or not
+  at all, and removed when a timed build begins, so a failed build leaves none): the
+  `program`'s name, whether the build found it `unchanged`, the `total` seconds, the build's
+  `context` (toolchain, compiler, profile, debug, lto, form: `modules` or `headers`), the same
+  stages, the seconds of `lower` and `emit` per module, each compile job (its `--explain`
+  line, `(object)` for clang's second step of a module interface, its start after the build's
+  start, its seconds, its exit status), and **each function's digest**: per module, every
+  namespace-scope and member function by its qualified C++ name with a digest of its C++ text,
+  comment lines dropped (`Cppgen.Emit.function_digests`; the `// file.py:N` lines go, so
+  re-wrapping a Python statement changes no digest of a function whose code holds no Python
+  line, although it moves the lines of what follows; see the next point). Two builds' files
+  say which functions an edit changed: the per-function grain that B6's cache is to keep
+  (step 1), measurable now. `tests/cache_test.py` checks that a method's body edit
+  changes that function's digest alone, and that a line moved above a module's functions
+  changes no other module's digests.
+- **The digests still depend on where a function is (a B6 design input).** Lowering puts Python
+  lines and columns into code, not only into comments: closure and lambda structs
+  (`lambda_closure_76_15`), comprehension temporaries (`__snk_comp_72_13`), and the line
+  constants passed to the assert, enum lookup and overflow helpers (`lexpr.ml`). One blank line
+  at the top of `tests/cases/closures.py` changes 39 of its 50 entries: 30 closure members
+  renamed (their structs' names hold the line) and 9 functions whose digest changed. B6's first part names these by
+  their position inside the function (and keeps the line for the error message elsewhere), so
+  that a function's digest is its code alone. Also for B6: a class template's members get two
+  spellings of the class, the bare name for one defined in the class and the template's
+  arguments for one defined outside it (`generic_classes.py` gives `Tagged::trace_fields`
+  beside `Tagged<T>::init_`); B6's keys are to use one.
+- A build that finds nothing changed reports `inputs`, `other` and the total, and overwrites
+  the JSON with empty `functions` (compare files from two builds that did generate).
+- Off, a stage is a call of its function. On, the functions' digests emit each function a
+  second time (the `digests` row shows the cost). Measured on buildbench's 400-module programs
+  (WSL2, clang 21, dev, 2 jobs, 8 alternating runs each): `digests` is 0.02 to 0.04 s, and the
+  median build with `--timings` was within the run-to-run noise of the median without it
+  (-0.6 to -7.6 %, both edits, wide and chain).
+
 ## The header form (`--no-modules`)
 
 `snakehead cpp`, `build` and `run` take `--no-modules`, and snakehead.build `build(modules=False)`: each

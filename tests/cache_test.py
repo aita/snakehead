@@ -40,6 +40,7 @@ the same modules' sources (`util.cpp` where the module form compiles `util.cppm`
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -245,6 +246,63 @@ def main() -> int:
             print(f"FAIL two builds at once, the one {what}: exit status {proc.returncode}, output {got!r}\n{stderr}")
     step("after two builds at once (with and without debug information)", None, sp_env, sp_py_env)
     step("no change after them", set(), sp_env, sp_py_env)
+    # snakehead build --timings: the stages on stderr, and in <program>.timings.json the
+    # stages, the jobs and each function's digest (its C++, comment lines dropped); an edit of one
+    # method's body changes that function's digest alone
+    def timed(edit) -> tuple[dict, str]:
+        f = work / "farm" / "animals.py"
+        text = f.read_text(encoding="utf-8")
+        if not callable(edit) and edit[0] not in text:
+            raise SystemExit(f"--timings: {edit[0]!r} not in animals.py")
+        f.write_text(edit(text) if callable(edit) else text.replace(*edit, 1), encoding="utf-8")
+        r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), "--timings", *form],
+                           capture_output=True, text=True, env=sp_env)
+        if r.returncode != 0:
+            raise SystemExit(f"build --timings failed:\n{r.stdout}{r.stderr}")
+        report = next(out.glob("*-dev/farm.timings.json"))
+        return json.loads(report.read_text(encoding="utf-8")), r.stderr
+
+    def digests(t: dict) -> dict[tuple[str, str], str]:
+        return {(m, f["name"]): f["digest"] for m, fs in t["functions"].items() for f in fs}
+    before, _ = timed(("        n = 4", "        n = 2 + 2"))
+    after, stderr = timed(('" says hi"', '" says hey"'))
+    def changed(a: dict, b: dict) -> list[tuple[str, str]]:
+        # the functions whose digest changed, and the ones only one side has (gone, renamed or new)
+        return sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+    old, new = digests(before), digests(after)
+    stages = [s["stage"] for s in after["stages"]]
+    jobs = [j["job"] for j in after["jobs"]]
+    problems = []
+    if changed(old, new) != [("animals", "animals::Animal::speak")]:
+        problems.append(f"the functions whose digest changed: {changed(old, new)}")
+    if not {"parse", "check", "lower", "emit", "program", "compile", "link", "other"} <= set(stages):
+        problems.append(f"stages {stages}")
+    if abs(sum(s["seconds"] for s in after["stages"]) - after["total"]) > 1e-5:
+        problems.append(f"the stages add up to {sum(s['seconds'] for s in after['stages'])}, the total is {after['total']}")
+    want = {"form": "headers" if headers else "modules", "profile": "dev"}
+    if after.get("version") != 1 or any(after.get("context", {}).get(k) != v for k, v in want.items()):
+        problems.append(f"version {after.get('version')}, context {after.get('context')}")
+    unit = "animals.cpp" if headers else "animals.impl.cpp"
+    if not any(unit in j for j in jobs):
+        problems.append(f"jobs {jobs}")
+    if "timings (seconds):" not in stderr:
+        problems.append("no table on stderr")
+    rows.append(f"| --timings: a method's body (Animal.speak) | {'its digest alone changed' if not problems else 'WRONG'} | | |")
+    if problems:
+        failed += 1
+        print("FAIL --timings: " + "; ".join(problems))
+    # a line moved above every function of animals.py: the comment lines (file.py:N) move, and a
+    # function's digest stays unless its code holds a Python line (closures, comprehension
+    # temporaries, the line constants of assert and the overflow helpers: COMPILER.md "Timings");
+    # no other module's functions change
+    moved, _ = timed(lambda text: "\n" + text)
+    moved_changed = changed(new, digests(moved))
+    problems = [f"{m}: {n}" for m, n in moved_changed if m != "animals" or n == "animals::Animal::speak"]
+    rows.append(f"| --timings: a line moved above animals.py's functions | "
+                f"{f'{len(moved_changed)} changed in animals, none elsewhere, Animal.speak kept' if not problems else 'WRONG'} | | |")
+    if problems:
+        failed += 1
+        print("FAIL --timings, a moved line changed: " + "; ".join(problems))
     # the parallel build (-j) prints as the serial one does
     serial = explain_lines(args.snakehead, args.cc, src, work / "build-j1", sp_env, form + ["-j", "1"])
     parallel = explain_lines(args.snakehead, args.cc, src, work / "build-j3", sp_env, form + ["-j", "3"])

@@ -1,5 +1,6 @@
 (library
- (name syntax))
+ (name syntax)
+ (libraries unix))
 
 (menhir
  (modules parser)

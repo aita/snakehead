@@ -855,7 +855,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
              order = []; stack = []; hoisted = [] } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
-  load st root;
+  (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
+  Syntax.Timing.phase "parse" (fun () -> load st root);
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->
       match String.rindex_opt u.pyname '.' with
@@ -936,7 +937,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   Infer.record_used := Some record_path;
   Infer.record_written := Some (match !Infer.record_file with Some f -> f | None -> Infer.written_record record_path);
   let record = Infer.Record.read record_path in
-  let inferred, units = Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units in
+  let inferred, units = Syntax.Timing.phase "infer" (fun () ->
+      Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->
@@ -949,10 +951,10 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     try check_all ~dropped (List.map (Infer.apply inferred) units)
     with Syntax.Diag.Error (l, _) as ex ->
       if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
-  let modules = attempt () in
+  let modules = Syntax.Timing.phase "check" attempt in
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
-  Passes.analyse p;
+  Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);
   enter_mod root_m.mod_name;
   p
 

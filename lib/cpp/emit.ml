@@ -341,3 +341,35 @@ let file ?(implementation = false) (f : file) =
   List.iter (fun i -> line o 0 ("import " ^ i ^ ";")) f.imports;
   List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
   (Buffer.contents o.buf, List.rev o.records)
+
+(* Each function of [f] (namespace-scope functions and member functions, by their qualified C++
+   name, in the file's order) with a digest of its C++ text, its comment lines dropped (the
+   `// file.py:N` lines among them, so re-wrapping a Python statement changes no digest of a
+   function whose code holds no Python line, although it moves the lines of what follows).
+   snakehead build --timings writes them (the per-function grain that
+   B6's cache keeps).
+
+   Not yet independent of where the function is: lowering still puts Python lines and columns
+   into code (closure and lambda structs such as lambda_closure_76_15, comprehension temporaries
+   such as __snk_comp_72_13, the line constants passed to the assert, enum lookup and overflow
+   helpers), so a line moved above a function changes the digest of a function using them. B6
+   starts by naming those by their position inside the function. A class template's members
+   get two spellings of the class: the bare name in the class (Tagged::trace_fields), the
+   template's arguments outside it (Tagged<T>::init_, a namespace-scope definition). *)
+let function_digests (f : file) : (string * string) list =
+  let digest (fn : func) =
+    let o = { buf = Buffer.create 256; line = 1; records = [] } in
+    func o 0 ~inline:false { fn with comment = [] };
+    let lines = String.split_on_char '\n' (Buffer.contents o.buf) in
+    let code l = not (String.starts_with ~prefix:"//" (String.trim l)) in
+    Digest.to_hex (Digest.string (String.concat "\n" (List.filter code lines))) in
+  let first_word s = match String.split_on_char ' ' s with w :: _ -> w | [] -> s in
+  let rec go scope acc = function
+    | DFunc fn -> (scope ^ fn.name, digest fn) :: acc
+    | DStruct (_, name, _, members, _) ->
+      let name = if String.starts_with ~prefix:"template <" name then String.trim (String.sub name (String.index name '>' + 1) (String.length name - String.index name '>' - 1)) else name in
+      let cls = scope ^ first_word name ^ "::" in
+      List.fold_left (fun acc -> function MFunc fn -> (cls ^ fn.name, digest fn) :: acc | _ -> acc) acc members
+    | DNamespace (n, _, ds) -> List.fold_left (go (scope ^ n ^ "::")) acc ds
+    | DComment _ | DText _ | DBlank -> acc in
+  List.rev (List.fold_left (go "") [] f.decls)

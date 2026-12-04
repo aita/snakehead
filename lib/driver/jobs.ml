@@ -13,11 +13,13 @@ type t = {
   provides : string list;  (** the names other jobs wait for *)
   waits : string list;  (** the names this job waits for (a name no job in the list provides is ready) *)
   label : string option;  (** the line --explain prints for it *)
+  name : string option;  (** what --timings calls it (default: its label, else its program) *)
   step : Toolchain.step;
   on_success : unit -> unit;  (** run in the scheduling thread when the job succeeded *)
 }
 
-let job ?(provides = []) ?(waits = []) ?label ?(on_success = fun () -> ()) step = { provides; waits; label; step; on_success }
+let job ?(provides = []) ?(waits = []) ?label ?name ?(on_success = fun () -> ()) step =
+  { provides; waits; label; name; step; on_success }
 
 (* The default number of jobs: SNAKEHEAD_JOBS, or the machine's cores. *)
 let default_count () =
@@ -58,6 +60,8 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
   let dependents = Array.make n [] in
   Array.iteri (fun i ds -> List.iter (fun d -> dependents.(d) <- i :: dependents.(d)) ds) waits;
   let remaining = Array.map List.length waits in
+  (* each job's start and run time (snakehead build --timings) *)
+  let started = Array.make n 0.0 and seconds = Array.make n 0.0 in
   let launch i =
     let s = js.(i).step in
     let log = Filename.temp_file "snakehead" ".log" in
@@ -65,12 +69,15 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
     let env = match s.env with Some e -> e | None -> Unix.environment () in
     state.(i) <- Running;
     incr running;
+    started.(i) <- Unix.gettimeofday ();
     match Unix.create_process_env s.prog (Array.of_list (s.prog :: s.args)) env Unix.stdin fd fd with
     | pid ->
       Unix.close fd;
       ignore (Thread.create (fun () ->
           let code = match snd (waitpid pid) with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
+          let ended = Unix.gettimeofday () in
           Mutex.lock m;
+          seconds.(i) <- ended -. started.(i);
           Queue.push (i, code, log) finished;
           Condition.signal c;
           Mutex.unlock m) ())
@@ -105,6 +112,9 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
       Mutex.unlock m;
       List.iter (fun (i, code, log) ->
           decr running;
+          Syntax.Timing.job
+            ~label:(match js.(i).name, js.(i).label with Some l, _ | None, Some l -> l | None, None -> Filename.basename js.(i).step.prog)
+            ~started:started.(i) ~seconds:seconds.(i) ~status:code;
           state.(i) <- Done (code, read_and_remove log);
           if code = 0 then begin
             List.iter (fun d -> remaining.(d) <- remaining.(d) - 1) dependents.(i);

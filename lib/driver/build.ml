@@ -13,6 +13,8 @@ type generated = {
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
   imports : (string * string list) list;  (** each module's imports among the program's modules *)
   root_name : string;  (** the first module's C++ name *)
+  functions : (string * (string * string) list) list;
+      (** with --timings, each module's functions and their digests (Cppgen.Emit.function_digests); else none *)
 }
 
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
@@ -54,13 +56,15 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
-      let out = Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
-          ~hand_written_main:((not root) || project.main <> None) m in
+      let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
+          Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
+            ~hand_written_main:((not root) || project.main <> None) m) in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
   let all_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
   let closure name = closure_headers ~order:names ~imports:all_imports name in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
+      Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
       let text, records = Cppgen.Emit.file out.cppm in
       let files =
@@ -76,6 +80,12 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
           [ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ] in
       (m, text, files, imports, out)) lowered in
+  (* snakehead build --timings: each function's digest, per module *)
+  let functions = if not !Syntax.Timing.enabled then []
+    else Syntax.Timing.phase "digests" (fun () ->
+        List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) -> (m.mod_name, Cppgen.Emit.function_digests out.cppm)) lowered) in
+  (* the whole program's part: main, the source map, the interface summaries *)
+  Syntax.Timing.phase "program" @@ fun () ->
   let main_text = List.find_map (fun (_, _, _, _, (o : Lowering.Decls.output)) ->
       Option.map (fun f ->
           let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
@@ -99,7 +109,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
     summaries = List.map (fun ((m : Hir.module_), _, files, _, _) ->
         (m.mod_name, Summary.make ~interface:(Option.get (text_of files (if modules then ".cppm" else ".hpp"))) m)) outs;
     imports = List.map (fun ((m : Hir.module_), _, _, imports, _) -> (m.mod_name, imports)) outs;
-    root_name = p.root.mod_name }
+    root_name = p.root.mod_name; functions }
 
 (* Write [text] to [path] unless it holds it already (its time then stays). *)
 let write_if_changed path text =
@@ -188,7 +198,8 @@ let unit_jobs ?label ?bmi_name ~waits ~on_success (steps : Toolchain.step list) 
   | [ s ] -> [ Jobs.job ?label ~provides:(Option.to_list bmi_name) ~waits ~on_success s ]
   | [ precompile; codegen ] ->
     let name = match bmi_name with Some b -> b | None -> invalid_arg "unit_jobs: a two-step compile without a BMI" in
-    [ Jobs.job ?label ~provides:[ name ] ~waits precompile; Jobs.job ~waits:[ name ] ~on_success codegen ]
+    [ Jobs.job ?label ~provides:[ name ] ~waits precompile;
+      Jobs.job ?name:(Option.map (fun l -> l ^ " (object)") label) ~waits:[ name ] ~on_success codegen ]
   | _ -> invalid_arg "unit_jobs"
 
 (* What the runtime module's BMI is waited for as. *)
@@ -381,6 +392,7 @@ let write_notices ~runtime ~project dir =
    text and the interface units (or headers) of the modules it imports, directly or not
    (deps_of); with [explain], each compile and the link are printed. *)
 let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ?jobs ~build_dir file =
+  if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && project.modules && Toolchain.modules_supported t in
   (match stale_stubs project with
@@ -396,6 +408,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
   let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
+  (* --timings: the previous report goes first, so a build that fails leaves none *)
+  if !Syntax.Timing.enabled then (try Sys.remove (Filename.concat dir (prog_name ^ ".timings.json")) with Sys_error _ -> ());
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* the profile and the linker: a key of every object (their flags, and whether an object is
      LLVM bitcode for ThinLTO), and of the link *)
@@ -411,9 +425,11 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
                "source " ^ file ] in
-  let unchanged = match previous_inputs inputs_file with
-    | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
-    | None -> false in
+  let unchanged = Syntax.Timing.phase "inputs" (fun () ->
+      match previous_inputs inputs_file with
+      | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
+      | None -> false) in
+  let functions = ref [] in
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
@@ -421,7 +437,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        a member defined in its class and writes no inline-frame record for it, so a fault in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
-    let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
+    let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true dir g) in
+    (* the keys and what is up to date: --timings's "plan" *)
+    let plan_start = Syntax.Timing.now () in
     let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
@@ -509,18 +527,21 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
       | None, Some m -> compile ~key:(key (m :: root_deps)) ~waits:all_bmis m (obj_of m)
       | None, None -> failwith "no main"
     in
-    Jobs.run ?count:jobs ~explain (runtime_jobs @ List.rev !jobs_rev);
+    Syntax.Timing.since "plan" plan_start;
+    Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ List.rev !jobs_rev));
     let compiled = !compiled || runtime_jobs <> [] in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ runtime_objs in
-    let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t
-                                                       :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
-                                                         @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
-    if compiled || not (up_to_date exe link_key) then begin
-      if explain then print_endline ("link " ^ Filename.basename exe);
-      unmark exe;
-      Toolchain.link t ~libraries:project.libraries objs exe;
-      mark_built exe link_key
-    end;
+    Syntax.Timing.phase "link" (fun () ->
+        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t
+                                                             :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
+                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
+        if compiled || not (up_to_date exe link_key) then begin
+          if explain then print_endline ("link " ^ Filename.basename exe);
+          unmark exe;
+          Toolchain.link t ~libraries:project.libraries objs exe;
+          mark_built exe link_key
+        end);
+    let record_start = Syntax.Timing.now () in
     (* what this build read, for the next one *)
     let module_files = Hashtbl.fold (fun _ f acc -> f :: acc) Hir.mod_files [] in
     let files = List.sort_uniq compare
@@ -532,7 +553,14 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
     Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
+    Syntax.Timing.since "record" record_start;
+    functions := g.functions;
     exe
   end in
   write_notices ~runtime ~project dir;
+  if !Syntax.Timing.enabled then
+    Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions
+      ~context:[ ("toolchain", t.name); ("compiler", compiler); ("profile", Toolchain.profile_name t.profile);
+                 ("debug", string_of_bool t.debug); ("lto", string_of_bool (Toolchain.lto t));
+                 ("form", if modules then "modules" else "headers") ];
   exe

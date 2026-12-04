@@ -47,6 +47,9 @@ options:
   --write-record FILE
                      check: write the record of the hints inference filled
   --explain          build, run: print each file compiled again and the link (the rest is up to date)
+  --timings          build, run: print the seconds of each stage of the build (front end, lowering,
+                     emission, compiles, link) on stderr, and write them, each compile job's seconds
+                     and each function's digest to <program>.timings.json in the build directory
   -j N, --jobs N     build, run: run up to N compiles at a time (default: SNAKEHEAD_JOBS, or the number
                      of cores); the output is printed in the order of a serial build
 
@@ -101,6 +104,7 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
+    | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
     | "--no-modules" :: rest -> o.modules <- false; go rest
@@ -246,6 +250,10 @@ let () =
   end;
   let o = parse_opts rest in
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
+  if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");
+    exit 2
+  end;
   try
     let project = Semantic.Project.load ?project:o.project file in
     match cmd with
