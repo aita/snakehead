@@ -538,7 +538,7 @@ let repr_method (c : cls) : C.member =
          | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)
          | TVar _ -> C.Call (C.Id "repr_text", [ v ])
-         | TFixed U64 -> C.Call (C.Id "snakehead::widen_u64", [ v ])
+         | TFixed U64 -> v   (* to_text(std::uint64_t): the whole range *)
          | TFixed U32 -> C.Call (C.Id "static_cast<std::int64_t>", [ v ])
          | _ -> v) ]) fields) in
   let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | _ -> false) fields

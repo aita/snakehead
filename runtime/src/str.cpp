@@ -1356,19 +1356,12 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
     return str(std::move(out));
 }
 
-str format_int(Int v, const char* spec_text)
+namespace {
+
+// The digits of an integer by its magnitude, with its sign and the spec's prefix, padding and
+// grouping (format_int and format_u64).
+str format_magnitude(const Spec& p, bool negative, std::uint64_t m)
 {
-    const Spec p = parse_spec(spec_text);
-    switch (p.type) {
-    case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
-        return format_float(static_cast<double>(v.value()), spec_text);   // CPython takes float(v)
-    case 'c':
-        return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
-    default:
-        break;
-    }
-    const bool negative = v.value() < 0;
-    std::uint64_t m = negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value());
     const int base = p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10;
     std::string digits;
     do {
@@ -1383,6 +1376,38 @@ str format_int(Int v, const char* spec_text)
     if (p.group)
         digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
     return str(padded(p, sign, digits, '>'));
+}
+
+}   // namespace
+
+str format_int(Int v, const char* spec_text)
+{
+    const Spec p = parse_spec(spec_text);
+    switch (p.type) {
+    case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
+        return format_float(static_cast<double>(v.value()), spec_text);   // CPython takes float(v)
+    case 'c':
+        return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
+    default:
+        break;
+    }
+    const bool negative = v.value() < 0;
+    return format_magnitude(p, negative,
+                            negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value()));
+}
+
+str format_u64(std::uint64_t v, const char* spec_text)
+{
+    const Spec p = parse_spec(spec_text);
+    switch (p.type) {
+    case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
+        return format_float(static_cast<double>(v), spec_text);
+    case 'c':
+        return format_int(widen_u64(v), spec_text);   // a code point is far below 2**63
+    default:
+        break;
+    }
+    return format_magnitude(p, false, v);
 }
 
 str format_str(const str& s, const char* spec_text)

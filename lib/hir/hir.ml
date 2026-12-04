@@ -27,7 +27,7 @@ type ty =
   | TExcType  (** type[BaseException] (only in __exit__) *)
   | TTraceback  (** types.TracebackType (only in __exit__) *)
   | TEnum of enum_  (** a class deriving from enum.Enum: a C++ enum class *)
-  | TFixed of fixed  (** a fixed-width storage type (snakehead.i32...): read as an int or a float *)
+  | TFixed of fixed  (** a fixed-width type (snakehead.i32...): an integer one wraps; read as an int or a float where one is needed *)
   | TFunc of ty list * ty  (** Callable[[A, B], R]: a function value, a snakehead::fn *)
   | TVar of string  (** a type parameter of a generic function (def f[T]), a template parameter *)
   | TUnion of ty list
@@ -47,9 +47,10 @@ type ty =
 (* A value a Literal type names: an int, a str, a bool or an Enum member (its position). *)
 and lit = LInt of int64 | LStr of string | LBool of bool | LEnum of int
 
-(* The fixed-width storage types (specification 3.3). A u64 holds what an int can store into it
-   (0 to 2**63 - 1, or anything wrap_u64 and the host give it); reading one above 2**63 - 1,
-   which no int holds, is an OverflowError fault. *)
+(* The fixed-width types (specification 3.3). The integers keep their type through arithmetic
+   and wrap modulo their width; a u64 holds 0 to 2**64 - 1. Read as an int
+   (Widen) where an int is needed, a u64 above 2**63 - 1 does not fit today's 64-bit int: an
+   OverflowError fault there. *)
 and fixed = I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 | F32 | F64
 
 (* An Enum: its members in definition order, with their values (all ints or all strs). *)
@@ -391,8 +392,8 @@ and bkind =
       (** any other function or method of the runtime's (or a helper generated next to an Enum):
           all there is to it is in its info *)
   | AssertFail  (** a failed assert: an AssertionError fault, with the message if there is one *)
-  | StoreFixed of fixed  (** i32(x): an OverflowError fault when x does not fit; f32 rounds *)
-  | WrapFixed of fixed  (** wrap_i32(x): x modulo the width *)
+  | StoreFixed of fixed  (** f32(x), f64(x): f32 rounds (an OverflowError fault beyond its range) *)
+  | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
           (next(g, default)), "send", "throw", "close" *)
@@ -710,7 +711,7 @@ let fixed_range = function
   | I8 -> (-128L, 127L) | I16 -> (-32768L, 32767L) | I32 -> (-2147483648L, 2147483647L)
   | I64 -> (Int64.min_int, Int64.max_int)
   | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, 4294967295L)
-  | U64 -> (0L, Int64.max_int)   (* what an int can store; more only through wrap_u64 or the host *)
+  | U64 -> (0L, Int64.max_int)   (* what an int can hold; a u64 itself goes up to 2**64 - 1 *)
   | F32 | F64 -> (0L, 0L)
 
 (* What a fixed-width value reads as. *)

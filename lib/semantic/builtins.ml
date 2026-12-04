@@ -320,6 +320,16 @@ let container_method t name nargs =
   | TStr, "splitlines", 1 -> Some ([ TBool ], TList TStr, false, false)
   | _ -> None
 
+(* Whether argument [i] of a container method is only read (compared, looked up, or an index or
+   a width), not kept or given back: Check.expect_read. *)
+let container_arg_read t name nargs i =
+  match (t, name, nargs, i) with
+  | TList _, ("pop" | "remove" | "index" | "count"), 1, 0 | TList _, "insert", 2, 0 -> true
+  | TDict _, ("get" | "pop"), _, 0 -> true
+  | TSet _, ("remove" | "discard"), 1, 0 -> true
+  | TStr, ("zfill" | "center" | "ljust" | "rjust"), _, 0 -> true
+  | _ -> false
+
 (* The facts of a container method container_method accepts: what it allocates, and its C++
    name (str.isdigit() is isdigit_: the C library may define the names as macros). *)
 let container_method_info t name ~ret ~writes ~faults =
@@ -341,7 +351,14 @@ let int_of loc (x : expr) =
   match x.ty with
   | TStr -> call_builtin ParseInt TInt loc [ x ]
   | TFloat -> call_builtin FloatToInt TInt loc [ x ]
-  | TInt -> x
+  | TInt -> (
+    match x.e with
+    | Widen { ty = TFixed k; _ } when not (fixed_is_float k) ->
+      (* int(u8(3)): a plain int, which CPython's int() gives too; read as an int again, so
+         that neither expect_ty (which wants int(x) here) nor unwiden (fixed arithmetic) sees
+         the u8 *)
+      mk (Widen x) TInt loc
+    | _ -> x)
   | _ -> error loc "int() of a %s is not supported yet" (ty_name x.ty)
 
 let float_of loc (x : expr) =
@@ -368,6 +385,9 @@ let bool_of loc (x : expr) =
   | TBool -> x
   | TEnum en when is_flag en ->
     mk (Compare (A.NotEq, call_builtin EnumValue TInt loc [ x ], mk (Int 0L) TInt loc)) TBool loc
+  | TInt when (match x.e with Widen { ty = TFixed k; _ } -> not (fixed_is_float k) | _ -> false) ->
+    (* bool(u64(...)): x != 0, which compares a u64 over its whole range, as a condition does *)
+    mk (Compare (A.NotEq, x, mk (Int 0L) TInt loc)) TBool loc
   | TInt | TFloat | TStr | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
@@ -422,17 +442,14 @@ let fixed_cast loc n (x : expr) =
          error loc "%s does not fit in f32" (Printf.sprintf "%g" v)
      | _ -> ());
     call_builtin (StoreFixed k) (TFixed k) loc [ x ]
-  | Some k, _ ->
-    if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
-    (match const_value x with
-     | Some v ->
-       let lo, hi = fixed_range k in
-       if Int64.compare v lo < 0 || Int64.compare v hi > 0 then error loc "%Ld does not fit in %s" v n
-     | None -> ());
-    call_builtin (StoreFixed k) (TFixed k) loc [ x ]
-  | None, Some k ->
-    if x.ty <> TInt then error loc "%s() of a %s is not supported" n (ty_name x.ty);
-    call_builtin (WrapFixed k) (TFixed k) loc [ x ]
+  | Some k, _ | None, Some k -> (
+    (* i32(x) keeps x modulo the width, as wrap_i32(x) does: no
+       OverflowError. A fixed-width value converts directly (a u64 above 2**63 - 1 too). *)
+    match (unwiden x).ty with
+    | TFixed k' when k' = k -> unwiden x
+    | TFixed k' when not (fixed_is_float k') -> call_builtin (WrapFixed k) (TFixed k) loc [ unwiden x ]
+    | TInt -> call_builtin (WrapFixed k) (TFixed k) loc [ x ]
+    | _ -> error loc "%s() of a %s is not supported" n (ty_name x.ty))
   | None, None -> assert false
 
 (* -- Flag operators ------------------------------------------------------------------- *)

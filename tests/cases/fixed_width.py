@@ -1,8 +1,8 @@
-"""Fixed-width storage types (snakehead.i32, snakehead.f32...): fields, list elements, locals,
-parameters and results have the width; reading one gives an int or a float, and storing
-an int or a float is explicit, i32(x), and checks the range. f32 rounds to the nearest
-float32; wrap_*() wrap around. The last line stores a value that does not fit
-(OverflowError)."""
+"""Fixed-width types (snakehead.i32, snakehead.f32...): fields, list elements, locals,
+parameters and results have the width. Storing an int or a float is explicit, i32(x); the
+integer types keep x modulo their width and keep their type through arithmetic (u8 + int is a
+u8, wrapping), f32 rounds to the nearest float32 and its arithmetic gives a float. wrap_*()
+are the same as the types. The last line wraps an i32."""
 import sys
 from dataclasses import dataclass
 from typing import Final
@@ -38,7 +38,7 @@ class Unit:
 
 
 def channel(v: u8, by: int) -> u8:
-    s = v + by
+    s = int(v) + by   # a plain int, clamped below (v + by would wrap)
     return u8(s if s < 255 else 255)
 
 
@@ -49,7 +49,7 @@ def brighter(p: Pixel, by: int) -> Pixel:
 def total(xs: list[i32]) -> int:
     s = 0
     for x in xs:
-        s += x
+        s += int(x)
     return s
 
 

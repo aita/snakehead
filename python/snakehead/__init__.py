@@ -7,13 +7,16 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
 - `realtime`: a claim the compiler checks (specification 4.3, 7.2): the function does not
   allocate, raise a user exception or call a host function that can re-enter script
   code. A no-op here.
-- Fixed-width storage types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
-  Arithmetic is done in Python's `int` and `float` (compiled: int64 and double),
-  so the result of `a + b` is a plain `int`; storing it as a fixed-width value is
-  explicit, `i32(a + b)`, and checks the range (an `OverflowError`, which compiled
-  code reports as a fault) or, for `f32`, rounds to the nearest float32.
-- Wrap-around only where asked for: `wrap_i32(x)`, `wrap_u8(x)` ..., defined
-  identically in compiled code.
+- Fixed-width types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
+  The integer types wrap modulo their width, as C's unsigned arithmetic does, and never
+  raise OverflowError: `u64(-1)` is 2**64 - 1, and `+ - * // % & | ^`,
+  unary `- + ~` and `<< >>` of one keep its type (`bb << 8` of a u64 is a u64). The other
+  operand is the same type or an int, on either side; a shift's count is an int, and
+  `int << u8` is an int. `/` and `**` give what the int gives, a float operand a float.
+  Compiled code does the same in machine integers. `f32` rounds to the nearest float32;
+  arithmetic on it gives a plain `float`, so storing one is explicit, `f32(a + b)`.
+- `wrap_i32(x)`, `wrap_u8(x)` ...: the same as `i32(x)`, `u8(x)` (kept from before the
+  integer types wrapped).
 - `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
   as the standard modules heapq and bisect take them. Snakehead admits the types `sorted()` orders:
   int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
@@ -90,19 +93,124 @@ class Ordered(Protocol):
     def __ge__(self, other: Self, /) -> bool: ...
 
 
-# -- fixed-width storage types ------------------------------------------------------------
+# -- fixed-width types ------------------------------------------------------------------
+
+def _wrap(x: int, bits: int, signed: bool) -> int:
+    v = x & ((1 << bits) - 1)
+    if signed and v >= 1 << (bits - 1):
+        v -= 1 << bits
+    return v
+
 
 class _FixedInt(int):
+    """An integer of a fixed width: made from any int modulo the width, and kept so by its
+    operators (the other operand an int; a float one leaves it to float's)."""
+
     bits = 64
     signed = True
 
-    def __new__(cls, value: SupportsIndex = 0) -> _FixedInt:
-        v = int(value.__index__())
-        lo = -(1 << (cls.bits - 1)) if cls.signed else 0
-        hi = (1 << (cls.bits - 1)) - 1 if cls.signed else (1 << cls.bits) - 1
-        if not lo <= v <= hi:
-            raise OverflowError(f"{v} does not fit in {cls.__name__}")
-        return super().__new__(cls, v)
+    def __new__(cls, value: SupportsIndex = 0) -> Self:
+        return super().__new__(cls, _wrap(int(value.__index__()), cls.bits, cls.signed))
+
+    def __add__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) + other)
+
+    def __radd__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other + int(self))
+
+    def __sub__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) - other)
+
+    def __rsub__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other - int(self))
+
+    def __mul__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) * other)
+
+    def __rmul__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other * int(self))
+
+    def __floordiv__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) // int(type(self)(other)))
+
+    def __rfloordiv__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(type(self)(other)) // int(self))
+
+    def __mod__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) % int(type(self)(other)))
+
+    def __rmod__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(type(self)(other)) % int(self))
+
+    def __and__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) & other)
+
+    def __rand__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other & int(self))
+
+    def __or__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) | other)
+
+    def __ror__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other | int(self))
+
+    def __xor__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(int(self) ^ other)
+
+    def __rxor__(self, other: int, /) -> Self:
+        if not isinstance(other, int):
+            return NotImplemented
+        return type(self)(other ^ int(self))
+
+    # a << n and a >> n: the type of a (int << u8 is int's, so there is no __rlshift__)
+    def __lshift__(self, other: int, /) -> Self:
+        if other < 0:
+            raise ValueError("negative shift count")
+        return type(self)(0 if other >= self.bits else int(self) << other)
+
+    def __rshift__(self, other: int, /) -> Self:
+        if other < 0:
+            raise ValueError("negative shift count")
+        return type(self)(int(self) >> other)
+
+    def __neg__(self) -> Self:
+        return type(self)(-int(self))
+
+    def __pos__(self) -> Self:
+        return self
+
+    def __invert__(self) -> Self:
+        return type(self)(~int(self))
 
 
 class i8(_FixedInt):
@@ -158,13 +266,6 @@ class f64(float):
 
 
 # -- wrap-around ----------------------------------------------------------------------------
-
-def _wrap(x: int, bits: int, signed: bool) -> int:
-    v = x & ((1 << bits) - 1)
-    if signed and v >= 1 << (bits - 1):
-        v -= 1 << bits
-    return v
-
 
 def wrap_i8(x: int) -> i8:
     return i8(_wrap(x, 8, True))

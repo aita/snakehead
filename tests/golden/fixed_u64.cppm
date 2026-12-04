@@ -4,42 +4,21 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// u64 (snakehead.u64), a fixed-width storage type: an int stores into it with u64(x), which
-// faults with OverflowError for a negative x, as CPython raises; reading one gives an int.
-// wrap_u64() keeps a value modulo 2**64: CPython reads 2**64 - 1 back, Snakehead cannot (it does
-// not fit in a 64-bit int), so reading it is an OverflowError fault (documented). The last line
-// stores a negative int (OverflowError).
+// u64 (snakehead.u64), a fixed-width type: an int stores into it with u64(x), modulo 2**64 (a
+// negative x wraps), and arithmetic on it keeps the u64; int(x) gives a plain int. wrap_u64(x) is
+// u64(x).
 module;
 
 #include <cstdint>
-#include <string>
 
 export module fixed_u64;
 
 import snakehead;
 
-namespace fixed_u64 {
-
-[[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
-{
-    static std::string message;
-    message = std::to_string(value) + " does not fit in " + type;
-    return message.c_str();
-}
-
-[[gnu::noinline]] inline const char* fixed_overflow_(double value, const char* type, int)
-{
-    static std::string message;
-    message = snakehead::to_text(value) + " does not fit in " + type;
-    return message.c_str();
-}
-
-}  // namespace fixed_u64
-
 export namespace fixed_u64 {
 
-// L11: @dataclass
-// L12: class Counter:
+// L9: @dataclass
+// L10: class Counter:
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -56,8 +35,7 @@ struct Counter : snakehead::Object {
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const
     {
-        return snakehead::format("Counter(hits=", snakehead::widen_u64(hits), ", misses=",
-                                 snakehead::widen_u64(misses), ")");
+        return snakehead::format("Counter(hits=", hits, ", misses=", misses, ")");
     }
 
     // (object.__str__: its __repr__)
@@ -76,53 +54,37 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Counter>};
 
-// L17: def total(c: Counter) -> int:
+// L15: def total(c: Counter) -> int:
 snakehead::Int total(Counter* c)
 {
     return snakehead::Int(snakehead::widen_u64(c->hits)) + snakehead::widen_u64(c->misses);
 }
 
-// L21: def bump(c: Counter, n: int) -> None:
+// L19: def bump(c: Counter, n: int) -> None:
 void bump(Counter* c, snakehead::Int n)
 {
-    // L22: c.hits = u64(c.hits + n)
-    std::int64_t value_1 = (snakehead::widen_u64(c->hits) + n).value();
-    if (value_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u64", 22));
-    }
-    c->hits = static_cast<std::uint64_t>(value_1);
+    c->hits = snakehead::fixed_add<std::uint64_t>(c->hits, static_cast<std::uint64_t>(n.value()));
 }
 
-// L25: def main() -> None:
+// L23: def main() -> None:
 void main()
 {
     snakehead::stack<Counter> counter_obj;
     Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
                                  static_cast<std::uint64_t>(0));
     bump(c, 10);
-    // L28: c.misses = u64(2**40)
-    std::int64_t value_1 = snakehead::ipow(snakehead::Int(2), 40).value();
-    if (value_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u64", 28));
-    }
-    c->misses = static_cast<std::uint64_t>(value_1);
-    snakehead::print(snakehead::widen_u64(c->hits), snakehead::widen_u64(c->misses), total(c),
-                     c->str_());
+    c->misses = static_cast<std::uint64_t>(snakehead::ipow(snakehead::Int(2), 40).value());
+    snakehead::print(c->hits, c->misses, total(c), c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
-    snakehead::print(snakehead::widen_u64(big), snakehead::Int(snakehead::widen_u64(big)) - 1);
+    snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
     std::uint64_t w = static_cast<std::uint64_t>(12345);
-    snakehead::print(snakehead::widen_u64(w), snakehead::Int(snakehead::widen_u64(w)) * 2);
+    snakehead::print(w, snakehead::fixed_mul<std::uint64_t>(w, static_cast<std::uint64_t>(2)));
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     xs.append(static_cast<std::uint64_t>(3));
-    snakehead::print(snakehead::Int(snakehead::widen_u64(xs[0])) + snakehead::widen_u64(xs[2]),
-                     snakehead::len(xs));
+    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
     snakehead::Int n = -3;
-    // L38: print(u64(n))
-    std::int64_t value_2 = n.value();
-    if (value_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_2, "u64", 38));
-    }
-    snakehead::print(snakehead::widen_u64(static_cast<std::uint64_t>(value_2)));
+    snakehead::print(static_cast<std::uint64_t>(n.value()),
+                     snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n.value()), static_cast<std::uint64_t>(4)));
 }
 
 }  // namespace fixed_u64

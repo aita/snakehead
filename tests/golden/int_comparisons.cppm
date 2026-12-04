@@ -127,16 +127,16 @@ void fixed(snakehead::Int top)
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     std::uint64_t small = static_cast<std::uint64_t>(9007199254740993);
     std::int32_t w = static_cast<std::int32_t>(-5);
-    snakehead::print(snakehead::widen_u64(big) == top, snakehead::widen_u64(big) > top - 1,
-                     top - 1 < snakehead::widen_u64(big),
-                     snakehead::widen_u64(big) != std::int64_t{9223372036854775806});
-    snakehead::print(snakehead::widen_u64(small) == std::int64_t{9007199254740993},
-                     snakehead::widen_u64(small) > TWO53,
-                     snakehead::Int(snakehead::widen_u64(small)) == static_cast<double>(TWO53),
-                     snakehead::Int(snakehead::widen_u64(small)) > static_cast<double>(TWO53));
-    snakehead::print(snakehead::Int(snakehead::widen_u64(big)) == snakehead::to_float(top),
-                     snakehead::Int(snakehead::widen_u64(big)) < 9.223372036854775807e18,
-                     snakehead::widen_u64(small) != std::int64_t{9007199254740992});
+    snakehead::print(snakehead::cmp_eq(big, top), snakehead::cmp_gt(big, top - 1),
+                     snakehead::cmp_lt(top - 1, big),
+                     snakehead::cmp_ne(big, std::int64_t{9223372036854775806}));
+    snakehead::print(snakehead::cmp_eq(small, std::int64_t{9007199254740993}),
+                     snakehead::cmp_gt(small, TWO53),
+                     snakehead::cmp_eq(small, static_cast<double>(TWO53)),
+                     snakehead::cmp_gt(small, static_cast<double>(TWO53)));
+    snakehead::print(snakehead::cmp_eq(big, snakehead::to_float(top)),
+                     snakehead::cmp_lt(big, 9.223372036854775807e18),
+                     snakehead::cmp_ne(small, std::int64_t{9007199254740992}));
     snakehead::print(static_cast<std::int64_t>(w) == -5, static_cast<std::int64_t>(w) < 0,
                      -6 < static_cast<std::int64_t>(w),
                      static_cast<std::int64_t>(w) > -std::int64_t{2147483648},

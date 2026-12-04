@@ -1,0 +1,11 @@
+Board.occupied: realtime
+north: realtime
+east: realtime
+west: realtime
+popcount: may fault; realtime
+lsb: may fault; realtime
+squares: may fault; not realtime: line 66 allocates a list
+king_moves: may fault; realtime
+pick: realtime
+kept: may fault; not realtime: line 94 allocates a list
+main: may fault; not realtime: line 120 calls squares, which allocates a list (line 66)

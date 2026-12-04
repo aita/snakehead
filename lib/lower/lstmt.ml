@@ -150,6 +150,8 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre') split
   | AugIndex (l, i, op, x) ->
     let target_h = mk (Index (l, i)) x.ty s.sloc in
+    let key = u64_key l i in
+    let i = Option.value key ~default:i in
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, kl), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let pre', cl, ci =
@@ -159,7 +161,9 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
         (p1 @ p2, cl, ci)
       end else ([], cl, ci)
     in
-    let target = if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci) in
+    let target =
+      if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
+      else if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci) in
     aug fx sx s target target_h op x (pre @ pre') split
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
@@ -373,8 +377,15 @@ and aug fx sx (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_t
   in
   let reorder = aug_reorder target_h x in
   let float = target_h.ty = TFloat in
+  let fixed = match target_h.ty with TFixed k when fixed_int_ty target_h.ty -> Some k | _ -> None in
+  (* a shift's count is an int: the value of a snakehead::Int *)
+  let cx =
+    if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
+      C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
+    else cx in
   let combine a b =
     match op with
+    | _ when fixed <> None -> fixed_arith (Option.get fixed) op a b   (* wraps modulo the width *)
     | Syntax.Ast.FloorDiv when float -> C.Call (C.Id "snakehead::floordiv", [ a; b ])
     | Syntax.Ast.FloorDiv -> C.Call (C.Id "snakehead::floordiv", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
     | Mod when float -> C.Call (C.Id "snakehead::mod", [ a; b ])
@@ -394,6 +405,7 @@ and aug fx sx (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_t
       [ C.s (C.ExprS (C.Bin ("=", target, combine (C.Id old) cx))) ]
   end else begin
     match op with
+    | _ when fixed <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine target cx))) ]
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, C.Call (C.Id "snakehead::div", [ target; cx ])))) ]
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) ->

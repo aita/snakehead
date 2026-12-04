@@ -674,6 +674,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
     error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
       (ty_name target) (if is_protocol c then "Protocol" else "TypedDict")
+  | TInt, Widen { ty = TFixed k; _ } when not (fixed_is_float k) ->
+    (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
+    error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
+      (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
@@ -737,7 +741,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
         error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
       | TFloat when e.ty = TInt -> error loc "an int where a float is expected: write a float literal (1.0) or float(x)"
       | TFixed k when e.ty = widened k ->
-        error loc "a plain %s where %s is expected: write %s(x), which checks the range" (ty_name e.ty) (fixed_name k)
+        error loc "a plain %s where %s is expected: write %s(x), which keeps x modulo the width" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
       | _ when mentions_any target && not (mentions_any e.ty) ->
         error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, Snakehead does not)"
@@ -811,6 +815,7 @@ let fold_int loc op a b =
 (* The value of a constant int expression, folded. *)
 let rec const_value (e : expr) : int64 option =
   match e.e with
+  | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None   (* wraps: not an int's value *)
   | Int n -> Some n
   | Const k -> k.kint
   | Neg x -> (

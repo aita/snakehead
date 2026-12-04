@@ -1,5 +1,5 @@
 Unit.__init__: may fault; realtime
-Unit.hit: may fault; realtime
+Unit.hit: realtime
 channel: may fault; realtime
 brighter: may fault; not realtime: line 46 allocates a Pixel object (it escapes: returned at line 46)
 total: realtime

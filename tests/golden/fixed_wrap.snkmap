@@ -1,0 +1,98 @@
+snakehead-sourcemap 1
+file fixed_wrap.cppm fixed_wrap.py
+43 22 class Board:
+g 57
+g 63
+66 26 def occupied(self) -> u64:
+66 27 return self.white | self.black
+104 31 class Drone:
+g 116
+g 119
+156 35 def north(bb: u64) -> u64:
+158 36 return bb << 8
+162 39 def east(bb: u64) -> u64:
+164 40 return (bb << 1) & ~FILE_A
+169 43 def west(bb: u64) -> u64:
+171 44 return (bb >> 1) & ~FILE_H
+176 47 def popcount(bb: u64) -> int:
+178 48 n = 0
+179 49 while bb:
+180 50 bb &= bb - 1
+182 51 n += 1
+184 52 return n
+189 55 def lsb(bb: u64) -> int:
+191 57 low = bb & -bb
+193 58 i = 0
+194 59 while low > 1:
+195 60 low >>= 1
+196 61 i += 1
+198 62 return i
+202 65 def squares(bb: u64) -> list[int]:
+204 66 out: list[int] = []
+205 67 while bb != 0:
+206 68 out.append(lsb(bb))
+207 69 bb &= bb - 1
+210 70 return out
+214 73 def king_moves(sq: int) -> u64:
+216 74 k = u64(1) << sq
+218 75 ring = east(k) | west(k)
+219 76 row = k | ring
+220 77 return ring | north(row) | (row >> 8)
+225 80 def pick(c: bool) -> u8:
+227 81 return u8(250) if c else u8(1)
+231 84 def kept() -> None:
+233 85 t = (u8(255), u8(1))
+235 86 p, q = u8(255), u8(1)
+237 87 a, b = t
+238 88 print(t[0] + 1, t, p + 1, q, a + 1, b)
+244 89 c = q == 1
+245 90 print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
+249 91 m = ~u64(0)
+251 92 k = u64(0xFFFFFFFFFFFFFFF7)
+252 93 print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
+258 94 xs = [1, 2, 3]
+259 95 d = {1: 2}
+261 96 n = u8(1)
+262 97 xs.insert(n, 9)
+264 98 print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
+273 99 s = {1, 5}
+274 100 s.discard(m)
+276 101 print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
+286 102 dd = {1: 2, 3: 4}
+288 103 k3 = u64(3)
+289 104 dd[k3] += 1
+290 105 dd[k3] *= 2
+291 106 print(dd, dd[k3])
+292 107 del dd[k3]
+293 108 print(dd)
+294 109 r = round(u8(250))
+296 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
+311 113 def main() -> None:
+314 114 print(FILE_A, FILE_H, RANK_8, ALL)
+315 115 print(ALL == u64(18446744073709551615), ALL > 0, RANK_8 > FILE_A, ALL == u64(-1))
+318 116 h8 = u64(1) << 63
+319 117 print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
+321 118 b = Board(u64(0xFFFF), RANK_8 | u64(0x00FF000000000000))
+323 119 occ = b.occupied()
+325 120 print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
+333 121 print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
+337 122 x = u64(5)
+338 123 x -= 7
+339 124 x *= 3
+340 125 print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
+344 126 y = u8(250)
+345 127 y += 10
+346 128 print(y, u8(200) * 2, u8(3) - 5, ~u8(0), u8(255) << 4, u8(255) >> 4)
+352 129 z = i8(127)
+353 130 z += 1
+354 131 print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
+360 132 print(i32(2147483647) + 1, i64(-9223372036854775807) - 2, u32(0) - 1, u16(65535) + 1)
+364 133 print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
+369 134 print(int(h8 >> 1) + 1, int(u8(255)) * 2, f"{h8:x} {ALL}", str(RANK_8), repr(u64(9)))
+373 135 counts: list[u8] = [u8(254), u8(1)]
+375 136 counts[0] += 3
+376 137 print(counts, sorted([h8, u64(1), ALL]))
+378 138 d = Drone()
+379 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
+381 140 print(d.armour, d)
+382 141 kept()

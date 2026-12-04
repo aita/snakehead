@@ -3,7 +3,7 @@ by review), each a small function; the comments name what went wrong."""
 from collections.abc import Callable, Iterator
 from types import TracebackType
 
-from snakehead import i32
+from snakehead import f32
 
 
 class Stop(Exception):
@@ -210,9 +210,9 @@ class Runner:
 
 class Relay:
     def __init__(self, cb: Callable[[int], int], v: int) -> None:
-        # a check (i32) inside a call of a function value, in init_
+        # a check (f32(), which faults beyond float32's range) inside a call of a function value, in init_
         self.cb = cb
-        self.y = cb(i32(v))
+        self.y = cb(int(f32(v)))
         self.z = self.cb(3)
 
 

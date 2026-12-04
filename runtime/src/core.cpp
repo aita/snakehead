@@ -884,28 +884,34 @@ namespace detail {
 // The quotient lies within [2^-63, 2^63], so it never overflows or goes subnormal.
 double truediv_rounded(std::int64_t a, std::int64_t b)
 {
-    const bool negative = (a < 0) != (b < 0);
-    if (a == 0)
+    return truediv_magnitudes(magnitude_(a), magnitude_(b), (a < 0) != (b < 0));
+}
+
+// n / d (d > 0) correctly rounded, the same long division; d may exceed 2^63 (a u64), so the
+// remainder is doubled only when 2r cannot overflow (r < d - r)
+double truediv_magnitudes(std::uint64_t n, std::uint64_t d, bool negative)
+{
+    if (n == 0)
         return negative ? -0.0 : 0.0;
-    const auto magnitude = [](std::int64_t v) {
-        return v < 0 ? std::uint64_t(0) - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-    };
+    if (n <= std::uint64_t(1) << 53 && d <= std::uint64_t(1) << 53) {
+        const double q = static_cast<double>(n) / static_cast<double>(d);
+        return negative ? -q : q;
+    }
     const auto bits = [](std::uint64_t v) {
         int count = 0;
         for (; v != 0; v >>= 1)
             ++count;
         return count;
     };
-    const std::uint64_t n = magnitude(a), d = magnitude(b);
-    std::uint64_t q = n / d, r = n % d;   // r < d <= 2^63, so 2r fits
+    std::uint64_t q = n / d, r = n % d;
     int exponent = 0;
     while (bits(q) < 55) {
-        r <<= 1;
         q <<= 1;
-        if (r >= d) {
-            r -= d;
+        if (r >= d - r) {   // 2r >= d, without forming 2r
+            r -= d - r;
             q |= 1;
-        }
+        } else
+            r <<= 1;
         --exponent;
     }
     const int shift = bits(q) - 53;

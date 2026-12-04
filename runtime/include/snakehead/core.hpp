@@ -393,6 +393,131 @@ SNAKEHEAD_INLINE Int rshift(Int a, Int n)
     return a.value() >> n.value();
 }
 
+// -- fixed-width integers ----------------------------------------------------------------
+// i8 ... u64 keep their type through arithmetic and wrap modulo their width, as C++'s
+// unsigned arithmetic does (specification 3.3): nothing overflows. The
+// compiler names T, so that an operand of another C++ type converts to it. + - * & | ^ and
+// unary - and ~ are done on 64 unsigned bits and converted back, which keeps the low bits
+// (C++20); 8- and 16-bit operands never reach C++'s int, whose overflow is undefined.
+template <class T>
+SNAKEHEAD_INLINE constexpr std::uint64_t fixed_bits_(T v) { return static_cast<std::uint64_t>(v); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_add(T a, T b) { return static_cast<T>(fixed_bits_(a) + fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_sub(T a, T b) { return static_cast<T>(fixed_bits_(a) - fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_mul(T a, T b) { return static_cast<T>(fixed_bits_(a) * fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_and(T a, T b) { return static_cast<T>(fixed_bits_(a) & fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_or(T a, T b) { return static_cast<T>(fixed_bits_(a) | fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_xor(T a, T b) { return static_cast<T>(fixed_bits_(a) ^ fixed_bits_(b)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_neg(T a) { return static_cast<T>(std::uint64_t{0} - fixed_bits_(a)); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T fixed_invert(T a) { return static_cast<T>(~fixed_bits_(a)); }
+
+// a << n and a >> n, n an int: a negative count is a ValueError, as CPython raises. << keeps
+// the low bits, so a count of 64 or more leaves none; >> of an unsigned value shifts zeros in,
+// of a signed one the sign (Python's floor).
+template <class T>
+SNAKEHEAD_INLINE T fixed_lshift(T a, std::int64_t n)
+{
+    if (n < 0) [[unlikely]]
+        fault(FaultKind::ValueError, "negative shift count");
+    return n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) << n);
+}
+template <class T>
+SNAKEHEAD_INLINE T fixed_rshift(T a, std::int64_t n)
+{
+    if (n < 0) [[unlikely]]
+        fault(FaultKind::ValueError, "negative shift count");
+    if constexpr (std::is_unsigned_v<T>)
+        return n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) >> n);
+    else
+        return static_cast<T>(static_cast<std::int64_t>(a) >> (n >= 63 ? 63 : n));
+}
+
+// a // b and a % b: Python's floor, wrapped (i64's minimum // -1 is itself); a zero divisor
+// is a ZeroDivisionError, as CPython raises.
+template <class T>
+SNAKEHEAD_INLINE T fixed_floordiv(T a, T b)
+{
+    if (b == 0) [[unlikely]]
+        fault_zero_division();
+    if constexpr (std::is_unsigned_v<T>) {
+        return static_cast<T>(a / b);
+    } else {
+        if (b == -1)
+            return fixed_neg(a);
+        const std::int64_t x = a, y = b, q = x / y;
+        return static_cast<T>((x % y != 0 && ((x < 0) != (y < 0))) ? q - 1 : q);
+    }
+}
+template <class T>
+SNAKEHEAD_INLINE T fixed_mod(T a, T b)
+{
+    if (b == 0) [[unlikely]]
+        fault_zero_division();
+    if constexpr (std::is_unsigned_v<T>) {
+        return static_cast<T>(a % b);
+    } else {
+        if (b == -1)
+            return T{0};
+        const std::int64_t x = a, y = b, m = x % y;
+        return static_cast<T>((m != 0 && ((m < 0) != (y < 0))) ? m + y : m);
+    }
+}
+
+// A u64 compared with an int, another u64 or a float, by value as CPython compares them: an
+// integer against an integer through std::cmp_less, which compares a signed and an unsigned one
+// as numbers; against a float exactly (no rounding of the integer), a NaN unordered.
+SNAKEHEAD_INLINE constexpr std::int64_t cmp_operand_(Int v) { return v.value(); }
+template <class T>
+SNAKEHEAD_INLINE constexpr T cmp_operand_(T v) { return v; }
+// -1, 0 or 1; 2 where a NaN leaves them unordered
+SNAKEHEAD_INLINE int cmp3_u64_float_(std::uint64_t v, double d)
+{
+    if (d != d)
+        return 2;
+    if (d < 0.0)
+        return 1;
+    if (d >= 18446744073709551616.0)
+        return -1;
+    const double whole = std::floor(d);
+    const auto i = static_cast<std::uint64_t>(whole);
+    if (v != i)
+        return v < i ? -1 : 1;
+    return whole < d ? -1 : 0;
+}
+template <class A, class B>
+SNAKEHEAD_INLINE int cmp3_(A a0, B b0)
+{
+    const auto a = cmp_operand_(a0);
+    const auto b = cmp_operand_(b0);
+    if constexpr (std::is_floating_point_v<decltype(b)>) {
+        return cmp3_u64_float_(a, b);   // a is the u64 (one side always is)
+    } else if constexpr (std::is_floating_point_v<decltype(a)>) {
+        const int r = cmp3_u64_float_(b, a);
+        return r == 2 ? 2 : -r;
+    } else {
+        return std::cmp_less(a, b) ? -1 : std::cmp_equal(a, b) ? 0 : 1;
+    }
+}
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_eq(A a, B b) { return cmp3_(a, b) == 0; }
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_ne(A a, B b) { return cmp3_(a, b) != 0; }
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_lt(A a, B b) { return cmp3_(a, b) == -1; }
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_le(A a, B b) { const int r = cmp3_(a, b); return r == -1 || r == 0; }
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_gt(A a, B b) { return cmp3_(a, b) == 1; }
+template <class A, class B>
+SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 1 || r == 0; }
+
 // float(i)
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 
@@ -402,6 +527,9 @@ namespace detail {
 inline constexpr std::int64_t exact_in_double = std::int64_t(1) << 53;
 inline constexpr bool exact(std::int64_t v) { return v >= -exact_in_double && v <= exact_in_double; }
 double truediv_rounded(std::int64_t a, std::int64_t b);
+// |a| / |b| correctly rounded, negated when negative: the magnitudes of a u64 or an int
+double truediv_magnitudes(std::uint64_t a, std::uint64_t b, bool negative);
+inline std::uint64_t magnitude_(std::int64_t v) { return v < 0 ? std::uint64_t(0) - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v); }
 }  // namespace detail
 
 // a / b for ints: the quotient correctly rounded, as CPython gives it. Converting
@@ -413,6 +541,27 @@ SNAKEHEAD_INLINE double truediv(Int a, Int b)
     if (detail::exact(a.value()) && detail::exact(b.value()))
         return static_cast<double>(a.value()) / static_cast<double>(b.value());
     return detail::truediv_rounded(a.value(), b.value());
+}
+
+// a / b with a u64 operand (Check.fixed_binop): the u64 itself, above 2**63 - 1 too. Named
+// apart, so that an int literal never converts to std::uint64_t
+SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
+{
+    if (b.value() == 0) [[unlikely]]
+        fault_zero_division();
+    return detail::truediv_magnitudes(a, detail::magnitude_(b.value()), b.value() < 0);
+}
+SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
+{
+    if (b == 0) [[unlikely]]
+        fault_zero_division();
+    return detail::truediv_magnitudes(detail::magnitude_(a.value()), b, a.value() < 0);
+}
+SNAKEHEAD_INLINE double truediv_u64(std::uint64_t a, std::uint64_t b)
+{
+    if (b == 0) [[unlikely]]
+        fault_zero_division();
+    return detail::truediv_magnitudes(a, b, false);
 }
 
 // a / b for floats: a zero divisor faults instead of giving inf or nan.
@@ -1404,8 +1553,9 @@ private:
     alignas(T) unsigned char storage_[sizeof(T)];
 };
 
-// A u64 read as an int: one above 2**63 - 1 (stored by wrap_u64 or the host) does not fit in an
-// int, an OverflowError fault where it is read.
+// A u64 read as an int, where an int is needed (u64 arithmetic, comparisons and printing keep
+// the u64): one above 2**63 - 1 does not fit in today's 64-bit int, an OverflowError fault
+// where it is read, until int has arbitrary precision (specification 3.3).
 SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
 {
     if (v > 0x7fffffffffffffffULL) [[unlikely]]

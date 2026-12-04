@@ -55,7 +55,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | EnumOf _ | EnumNamed _ -> fact ~faults:true CForm
   | EnumAll _ -> fact CForm
   | AssertFail -> fact ~faults:true CForm
-  | StoreFixed k -> fact ~faults:(k <> I64 && k <> F64) CForm   (* out of range: OverflowError *)
+  | StoreFixed k -> fact ~faults:(k = F32) CForm   (* f32 of a finite value beyond its range: OverflowError; integers wrap (WrapFixed) *)
   | WrapFixed _ -> fact CForm
   | GenOp op ->
     let name = match op with

@@ -30,9 +30,9 @@ void main()
                      snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
                      snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
                      snakehead::len(a));
-    snakehead::dict<snakehead::Int, snakehead::str> keys = snakehead::dict<snakehead::Int, snakehead::str>{{static_cast<std::int64_t>(static_cast<std::int32_t>(3)), "x"},
-                                                                                                           {static_cast<std::int64_t>(static_cast<std::int32_t>(-1)), "y"}};
-    snakehead::print(keys, keys[static_cast<std::int64_t>(static_cast<std::int32_t>(3))],
+    snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
+                                                                                                       {static_cast<std::int32_t>(-1), "y"}};
+    snakehead::print(keys, keys[static_cast<std::int32_t>(3)],
                      snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)}) == snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)}));
 }
 

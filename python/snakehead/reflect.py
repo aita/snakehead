@@ -254,7 +254,7 @@ def _get(o: object, name: str, t: type[Any], optional: bool) -> Any:
         raise wrong
     if t in _FIXED_INT:
         if _int_like(v):
-            return t(v)   # OverflowError out of its range, as compiled code faults
+            return t(v)   # kept modulo its width, as i32(x) keeps it
         raise wrong
     if t in _FIXED_FLOAT:
         if isinstance(v, float) or _int_like(v):
@@ -324,7 +324,7 @@ def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's n
         else:
             if not _int_like(value):
                 raise wrong
-            v = int(base(value))   # OverflowError out of its range
+            v = int(base(value))   # kept modulo its width when stored
     elif k is Kind.CLASS:
         if value is None:
             if not ty.optional:

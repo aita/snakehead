@@ -4,37 +4,18 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Fixed-width storage types (snakehead.i32, snakehead.f32...): fields, list elements, locals,
-// parameters and results have the width; reading one gives an int or a float, and storing
-// an int or a float is explicit, i32(x), and checks the range. f32 rounds to the nearest
-// float32; wrap_*() wrap around. The last line stores a value that does not fit
-// (OverflowError).
+// Fixed-width types (snakehead.i32, snakehead.f32...): fields, list elements, locals,
+// parameters and results have the width. Storing an int or a float is explicit, i32(x); the
+// integer types keep x modulo their width and keep their type through arithmetic (u8 + int is a
+// u8, wrapping), f32 rounds to the nearest float32 and its arithmetic gives a float. wrap_*()
+// are the same as the types. The last line wraps an i32.
 module;
 
 #include <cstdint>
-#include <string>
 
 export module fixed_width;
 
 import snakehead;
-
-namespace fixed_width {
-
-[[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
-{
-    static std::string message;
-    message = std::to_string(value) + " does not fit in " + type;
-    return message.c_str();
-}
-
-[[gnu::noinline]] inline const char* fixed_overflow_(double value, const char* type, int)
-{
-    static std::string message;
-    message = snakehead::to_text(value) + " does not fit in " + type;
-    return message.c_str();
-}
-
-}  // namespace fixed_width
 
 export namespace fixed_width {
 
@@ -112,13 +93,7 @@ struct Unit : snakehead::Object {
     // L30: def __init__(self, hp: int) -> None:
     void init_(snakehead::Int hp)
     {
-        // L31: self.hp = i32(hp)
-        std::int64_t value_1 = hp.value();
-        if (value_1 < (-2147483648) || value_1 > 2147483647) {
-            snakehead::fault(snakehead::FaultKind::OverflowError,
-                             fixed_overflow_(value_1, "i32", 31));
-        }
-        this->hp = static_cast<std::int32_t>(value_1);
+        this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(hp.value()));
         speed = static_cast<float>(0.1);
         mass = 2.5;
     }
@@ -126,20 +101,9 @@ struct Unit : snakehead::Object {
     // L35: def hit(self, damage: int) -> None:
     void hit(snakehead::Int damage)
     {
-        snakehead::Int left = static_cast<std::int64_t>(hp) - damage;
-        // L37: self.hp = i32(left) if left > 0 else i32(0)
-        std::int32_t value_1;
-        if (left > 0) {
-            std::int64_t value_2 = left.value();
-            if (value_2 < (-2147483648) || value_2 > 2147483647) {
-                snakehead::fault(snakehead::FaultKind::OverflowError,
-                                 fixed_overflow_(value_2, "i32", 37));
-            }
-            value_1 = static_cast<std::int32_t>(value_2);
-        } else {
-            value_1 = static_cast<std::int32_t>(0);
-        }
-        hp = value_1;
+        std::int32_t left = snakehead::fixed_sub<std::int32_t>(hp,
+                                                               static_cast<std::int32_t>(static_cast<std::uint32_t>(damage.value())));
+        hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
     }
 
     void trace_fields(snakehead::Tracer& t) const
@@ -160,12 +124,7 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 std::uint8_t channel(std::uint8_t v, snakehead::Int by)
 {
     snakehead::Int s = static_cast<std::int64_t>(v) + by;
-    // L42: return u8(s if s < 255 else 255)
-    std::int64_t value_1 = (s < 255 ? s : snakehead::Int(255)).value();
-    if (value_1 < 0 || value_1 > 255) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u8", 42));
-    }
-    return static_cast<std::uint8_t>(value_1);
+    return static_cast<std::uint8_t>((s < 255 ? s : snakehead::Int(255)).value());
 }
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
@@ -188,13 +147,7 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
 // L56: def halve(v: u16) -> u16:
 std::uint16_t halve(std::uint16_t v)
 {
-    // L57: return u16(v // 2)
-    std::int64_t value_1 = snakehead::floordiv(snakehead::Int(static_cast<std::int64_t>(v)),
-                                               snakehead::Int(2)).value();
-    if (value_1 < 0 || value_1 > 65535) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "u16", 57));
-    }
-    return static_cast<std::uint16_t>(value_1);
+    return snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
 }
 
 // L60: def big(n: int) -> i64:
@@ -211,57 +164,37 @@ void main()
     Unit* u = snakehead::init(unit_obj.make(), 10);
     u->hit(3);
     snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
-                     snakehead::Int(static_cast<std::int64_t>(u->hp)) * 2 + 1,
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
                      snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
-                     snakehead::Int(static_cast<std::int64_t>(LIMIT)) - static_cast<std::int64_t>(u->hp));
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::int32_t>(LIMIT, u->hp)));
     Pixel* p = brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
                         10);
     snakehead::print(p->str_(),
-                     snakehead::Int(static_cast<std::int64_t>(p->r)) + static_cast<std::int64_t>(p->g),
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g)),
                      static_cast<double>(p->alpha));
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
-    snakehead::print(snakehead::Int(static_cast<std::int64_t>(c.x)) * static_cast<std::int64_t>(c.y),
+    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
                      static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));
     snakehead::list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
                                      static_cast<std::int32_t>(30000)};
-    // L73: xs.append(i32(len(xs)))
-    std::int64_t value_1 = snakehead::len(xs).value();
-    if (value_1 < (-2147483648) || value_1 > 2147483647) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "i32", 73));
-    }
-    xs.append(static_cast<std::int32_t>(value_1));
-    // L74: xs[0] = i32(xs[0] + 100)
-    std::int64_t value_2 = (snakehead::Int(static_cast<std::int64_t>(xs[0])) + 100).value();
-    if (value_2 < (-2147483648) || value_2 > 2147483647) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_2, "i32", 74));
-    }
-    xs.store(0) = static_cast<std::int32_t>(value_2);
+    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
+    xs.store(0) = snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100));
     snakehead::print(xs, total(xs), snakehead::len(xs));
     snakehead::print(static_cast<std::int64_t>(halve(static_cast<std::uint16_t>(65535))), big(3),
                      static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
-                     snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint32_t>(4000000000))) + 1);
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(300)),
-                     static_cast<std::int64_t>(static_cast<std::int8_t>(static_cast<std::uint8_t>(200))),
-                     static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(std::int64_t{2147483648}))),
-                     static_cast<std::int64_t>(static_cast<std::uint16_t>(-1)));
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
+    snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),
+                     static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),
+                     static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648)),
+                     static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));
     std::int32_t h = u->hp;
-    // L79: h = i32(h + 1)
-    std::int64_t value_3 = (snakehead::Int(static_cast<std::int64_t>(h)) + 1).value();
-    if (value_3 < (-2147483648) || value_3 > 2147483647) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_3, "i32", 79));
-    }
-    h = static_cast<std::int32_t>(value_3);
+    h = snakehead::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
     snakehead::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
                      static_cast<double>(static_cast<float>(3.4e38)) * 10.0,
                      static_cast<double>(static_cast<float>(0.1)) == 0.1);
     snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
     snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
-    // L83: print(i32(2147483647 + len(sys.argv)))
-    std::int64_t value_4 = (2147483647 + snakehead::len(snakehead::sys::argv)).value();
-    if (value_4 < (-2147483648) || value_4 > 2147483647) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_4, "i32", 83));
-    }
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(value_4)));
+    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>((2147483647 + snakehead::len(snakehead::sys::argv)).value()))));
 }
 
 }  // namespace fixed_width

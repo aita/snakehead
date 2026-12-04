@@ -161,8 +161,21 @@ void mark_set(Object* o, const Member& m)
     std::memcpy(at_bits, &bits, sizeof bits);
 }
 
-constexpr std::int64_t fixed_min[] = {INT8_MIN, INT16_MIN, INT32_MIN, INT64_MIN, 0, 0, 0, 0};
-constexpr std::int64_t fixed_max[] = {INT8_MAX, INT16_MAX, INT32_MAX, INT64_MAX, UINT8_MAX, UINT16_MAX, UINT32_MAX, INT64_MAX};
+// An int as a fixed-width integer of this width reads it back: modulo the width, as i32(x) keeps it.
+// A u64 above 2**63 - 1 (a negative x) is no int.
+static bool wrapped_int(std::int64_t x, std::uint8_t width, std::int64_t* out)
+{
+    switch (width) {
+    case 0: *out = static_cast<std::int8_t>(x); return true;
+    case 1: *out = static_cast<std::int16_t>(x); return true;
+    case 2: *out = static_cast<std::int32_t>(x); return true;
+    case 4: *out = static_cast<std::uint8_t>(x); return true;
+    case 5: *out = static_cast<std::uint16_t>(x); return true;
+    case 6: *out = static_cast<std::uint32_t>(x); return true;
+    case 7: *out = x; return x >= 0;
+    default: *out = x; return true;
+    }
+}
 
 // A field's (or a ClassVar's, at p) value, boxed: an Enum's as its underlying int when
 // [enum_value], otherwise unreadable, since an Enum in an Any is step 2.
@@ -283,9 +296,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         }
         if (!is_int(v))
             return Status::wrong_type;
-        const std::int64_t x = v.int_value();
-        if (x < fixed_min[t->width] || x > fixed_max[t->width])
-            return Status::overflow;
+        const std::int64_t x = v.int_value();   // stored modulo the width, as i32(x) is
         switch (t->width) {
         case 0: *reinterpret_cast<std::int8_t*>(p) = static_cast<std::int8_t>(x); break;
         case 1: *reinterpret_cast<std::int16_t*>(p) = static_cast<std::int16_t>(x); break;
@@ -511,9 +522,12 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         }
         if (!is_int(v))
             return Status::not_wanted;
-        if (v.int_value() < fixed_min[want.width] || v.int_value() > fixed_max[want.width])
-            return Status::overflow;
-        *out = v;
+        {
+            std::int64_t x;
+            if (!wrapped_int(v.int_value(), want.width, &x))
+                return Status::overflow;   // a u64 above 2**63 - 1, which no int holds
+            *out = Any::of_int(x);
+        }
         return Status::ok;
     default:   // a class
         if (v.object() == nullptr || v.kind() != snakehead::Kind::Class || !is_subtype(v.type(), want.type))

@@ -163,7 +163,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     let es = List.map2 (fun x slot ->
         match slot with
         | Some t -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)
-        | None -> check_expr fs x) elts slots in
+        | None -> unwiden (check_expr fs x)) elts slots in   (* (u8(1), u8(2)): a tuple[u8, u8], as mypy infers *)
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
@@ -214,6 +214,7 @@ and check_unary fs loc op (a : A.expr) =
     let a = enum_as_value (as_bound (check_expr fs a)) in
     no_any a "arithmetic";
     match a.ty with
+    | _ when fixed_int_of a <> None -> mk (Neg (unwiden a)) (unwiden a).ty loc   (* wraps *)
     | TInt | TFloat -> mk (Neg a) a.ty loc
     | TVar n when (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
       mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
@@ -221,7 +222,8 @@ and check_unary fs loc op (a : A.expr) =
   | A.UAdd ->
     let a = enum_as_value (as_bound (check_expr fs a)) in
     no_any a "arithmetic";
-    if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
+    if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
+    else if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
     let x = check_expr fs a in
@@ -231,6 +233,10 @@ and check_unary fs loc op (a : A.expr) =
     no_any x "arithmetic";
     let a = enum_as_value (as_bound x) in
     match a.ty with
+    | _ when fixed_int_of a <> None ->
+      (* ~x of a fixed width: its bits inverted, the same type (~u64(0) is 2**64 - 1) *)
+      let a = unwiden a in
+      mk (Arith (A.BitXor, a, call_builtin (WrapFixed (Option.get (fixed_int_of a))) a.ty loc [ mk (Int (-1L)) TInt loc ])) a.ty loc
     | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
     | t -> error loc "~ on %s is not supported" (ty_name t))
 
@@ -269,6 +275,20 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   | Some (TClass _ | TOptional _ as e) when not (equal_ty b.ty o.ty) && assignable ~target:e b.ty && assignable ~target:e o.ty ->
     (* `Sub() if c else Base()` where a Base is expected: both as the class expected *)
     mk (IfExp (t, expect_ty b.loc ~target:e b, expect_ty o.loc ~target:e o)) e loc
+  | _ when fixed_int_of b <> None || fixed_int_of o <> None ->
+    (* `u8(250) if c else u8(1)` is a u8, as CPython keeps either object; a fixed-width branch
+       beside another type would be read as an int where CPython keeps the object *)
+    let b' = unwiden b and o' = unwiden o in
+    if not (equal_ty b'.ty o'.ty) then begin
+      let a_ t = let n = ty_name t in (if String.length n > 0 && String.contains "aeio" n.[0] then "an " else "a ") ^ n in
+      error loc "the branches are %s and %s: CPython keeps either object, so convert one (%s)"
+        (a_ b'.ty) (a_ o'.ty)
+        (match fixed_int_of b, fixed_int_of o with
+         | Some k, _ when o'.ty = TInt -> Printf.sprintf "%s(x) of the other, or int(x) of this one" (fixed_name k)
+         | _, Some k when b'.ty = TInt -> Printf.sprintf "%s(x) of the other, or int(x) of this one" (fixed_name k)
+         | _ -> "int(x), or the type of one of them")
+    end;
+    mk (IfExp (t, b', o')) b'.ty loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -338,7 +358,8 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
   | TDict (k, t), _ ->
-    let i' = expect_ty i.loc ~target:k (check_expr fs ~expected:k i) in
+    let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
+    (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr.u64_key) *)
     mk (Index (v, i')) t loc
   | TStr, _ ->
     let i = check_expr fs i in
@@ -427,9 +448,10 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
   | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
   | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
   | _, k :: _ ->
-    (* the first item checked once: its types are the dict's *)
-    let k' = check_expr fs k in
-    let v' = check_expr fs (List.hd vs) in
+    (* the first item checked once: its types are the dict's ({u32(3): ...} a dict[u32, ...], as
+       mypy infers) *)
+    let k' = unwiden (check_expr fs k) in
+    let v' = unwiden (check_expr fs (List.hd vs)) in
     require_hashable `Key k.loc k'.ty;
     dict_lit fs loc ~first:(k', v') k'.ty v'.ty keys vs
 
@@ -438,7 +460,7 @@ and set_lit fs ?expected loc (elts : A.expr list) =
   (* without a type expected, the first element checked once: its type is the set's *)
   let et, first = match (expected, elts) with
     | Some (TSet t), _ -> (t, None)
-    | _, first :: _ -> let f = check_expr fs first in (f.ty, Some f)
+    | _, first :: _ -> let f = unwiden (check_expr fs first) in (f.ty, Some f)   (* {u8(1)}: a set[u8] *)
     | _, [] -> error loc "unexpected empty set" in
   require_hashable `Elt loc et;
   let es = List.mapi (fun i x ->
@@ -506,6 +528,9 @@ and check_cond fs (e : A.expr) : expr =
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
       mk (Compare (A.NotEq, call_builtin EnumValue TInt e.loc [ x ], mk (Int 0L) TInt e.loc)) TBool e.loc
+    | TInt when fixed_int_of x <> None ->
+      (* a fixed-width value: x != 0, which compares a u64 over its whole range *)
+      mk (Compare (A.NotEq, x, mk (Int 0L) TInt e.loc)) TBool e.loc
     | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
@@ -651,9 +676,61 @@ and field_access fs loc (b : expr) attr =
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
 
+(* x where a value of [target] is only read: compared (`n in xs`, xs.remove(n), a dict key looked
+   up) or taken as an index or a count (xs.pop(n)). A fixed-width int reads as an int there, and
+   CPython's == and __index__ give the same as an int's, so int(x) is not asked for: nothing
+   keeps the object. *)
+and expect_read loc ~target (x : expr) =
+  match (target, x.e) with
+  | TInt, Widen { ty = TFixed k; _ } when not (fixed_is_float k) -> x
+  | _ -> expect_ty loc ~target x
+
+(* A u64 read as an int (where ints are compared: expect_read), not one of a u64 container *)
+and u64_as_int (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> x.ty = TInt | _ -> false
+
+(* An integer of a fixed width (i8 ... u64) read where an operator takes it: its kind. *)
+and fixed_int_of (x : expr) =
+  match (unwiden x).ty with TFixed k when not (fixed_is_float k) -> Some k | _ -> None
+
+(* a op b with an i8 ... u64 operand: the result keeps the type and wraps
+   modulo the width, as C's unsigned arithmetic does, and nothing overflows. The other operand
+   is the same type or an int, converted (an int on either side, as CPython's reflected
+   operators give it); a << n and a >> n take the type of a, the count an int (int << u8 is an
+   int). / and ** give what the int they read as gives, a float operand a float. Two widths
+   do not mix. *)
+and fixed_binop loc op (a : expr) (b : expr) =
+  let int_like (x : expr) = match (unwiden x).ty with TInt -> true | TFixed k -> not (fixed_is_float k) | _ -> false in
+  let to_fixed k (x : expr) =
+    let x = unwiden x in
+    match x.ty with
+    | TFixed k' when k' = k -> x
+    | _ -> call_builtin (WrapFixed k) (TFixed k) x.loc [ x ] in
+  match (fixed_int_of a, fixed_int_of b) with
+  | None, None -> None
+  | Some k, _ when op = A.LShift || op = A.RShift ->
+    let n = widen b in
+    if n.ty <> TInt then error loc "a shift count is an int, not a %s" (ty_name n.ty);
+    Some (mk (Arith (op, unwiden a, n)) (TFixed k) loc)
+  | None, Some _ when op = A.LShift || op = A.RShift -> None
+  | (Some U64, _ | _, Some U64) when op = A.Div && int_like a && int_like b ->
+    (* a u64 above 2**63 - 1 is no 64-bit int: the quotient of the u64 itself, rounded once *)
+    let u64 (x : expr) = fixed_int_of x = Some U64 in
+    let operand (x : expr) = if u64 x then unwiden x else widen x in
+    let f = match (u64 a, u64 b) with true, true -> "snakehead::truediv_u64" | true, false -> "snakehead::truediv_u64_int" | _ -> "snakehead::truediv_int_u64" in
+    Some (call_rt (runtime ~faults:true (CFunc f)) TFloat loc [ operand a; operand b ])
+  | _ when not (List.mem op [ A.Add; A.Sub; A.Mult; A.FloorDiv; A.Mod; A.BitAnd; A.BitOr; A.BitXor ]) -> None
+  | _ when not (int_like a && int_like b) -> None
+  | Some k, Some k' when k <> k' ->
+    error loc "%s and %s do not mix: convert one of them (%s(x) or %s(x))" (fixed_name k) (fixed_name k') (fixed_name k) (fixed_name k')
+  | Some k, _ | None, Some k -> Some (mk (Arith (op, to_fixed k a, to_fixed k b)) (TFixed k) loc)
+
 and check_binop fs loc op (a : expr) (b : expr) =
   no_any a "arithmetic";
   no_any b "arithmetic";
+  match fixed_binop loc op a b with
+  | Some r -> r
+  | None ->
+  let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
@@ -775,7 +852,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
-  let x = expect_ty a.loc ~target:elt x in
+  let x = expect_read a.loc ~target:elt x in
   if has_dataclass elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
@@ -784,6 +861,11 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     if not (eq_comparable elt) then error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty);
     mark_compared elt;
     let has = call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
+    raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
+  end;
+  if u64_as_int x then begin
+    (* m in xs: a u64 compared by its value; above 2**63 - 1 no int equals it *)
+    let has = call_rt_ (runtime ~level:Pure (CFunc "snakehead::contains_u64")) TBool loc [ c'; unwiden x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
   end;
   (* x is evaluated first *)
@@ -1086,9 +1168,17 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     | _ -> assert false)
   | A.Name n when (match lookup_local fs n with Some { vty = TFunc _; _ } -> true | _ -> false) ->
     call_value fs loc (check_expr fs f) args kws
-  | A.Name n when global_of fs n = Some (GTyping n) && (fixed_of_name n <> None || wrap_of_name n <> None) ->
-    let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
-    fixed_cast loc n x
+  | A.Name n when global_of fs n = Some (GTyping n) && (fixed_of_name n <> None || wrap_of_name n <> None) -> (
+    match (args, kws) with
+    | [ { desc = A.Constant (A.Int s); _ } ], [] when (fixed_of_name n = Some U64 || wrap_of_name n = Some U64)
+                                                    && Int64.of_string_opt s = None ->
+      (* u64(0xFFFF_FFFF_FFFF_FFFF): a literal above 2**63 - 1, up to 2**64 - 1, held in its bits *)
+      (match Int64.of_string_opt ("0u" ^ s) with
+       | Some v -> mk (Int v) (TFixed U64) loc
+       | None -> error loc "integer literal beyond 64 bits")
+    | _ ->
+      let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
+      fixed_cast loc n x)
   | A.Name n when (match global_of fs n with
       | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
       | _ -> false) -> dataclass_fn fs loc n args kws
@@ -1373,7 +1463,7 @@ and builtin_round fs loc args (kws : A.keyword list) =
     no_any x "passing it to round()";
     match x.ty with
     | TFloat -> call_builtin Round TInt loc [ x ]
-    | TInt -> x
+    | TInt -> int_of loc x   (* round(u8(3)): a plain int, as CPython's int.__round__ gives *)
     | t -> error a.loc "round() of a %s is not supported yet (of an int or a float it is)" (ty_name t))
   | [ a; n ] -> (
     let x = number a in
@@ -1420,6 +1510,9 @@ and builtin_hash fs loc args kws =
     | TFrozenSet t -> ok t
     | _ -> false in
   match x.ty with
+  | _ when fixed_int_of x = Some U64 ->
+    (* the u64 itself, above 2**63 - 1 too *)
+    call_rt (runtime (CFunc "snakehead::hash_u64")) TInt loc [ unwiden x ]
   | TEnum { ekind = EPlain; _ } ->
     (* Enum.__hash__ is the hash of the member's name *)
     call_builtin (Hash TStr) TInt loc [ call_builtin EnumName TStr loc [ x ] ]
@@ -1650,6 +1743,14 @@ and builtin_min_max fs loc which args =
     call_rt (runtime ~faults:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
   | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
   | [] -> error loc "%s() needs arguments" which
+  | first :: _ when List.exists (fun x -> fixed_int_of x <> None) xs ->
+    (* max(u8(200), u8(100)) is a u8: CPython gives the argument itself back *)
+    let xs = List.map unwiden xs in
+    let first = List.hd xs in
+    List.iter (fun (x : expr) -> if not (equal_ty x.ty first.ty) then
+                  error x.loc "%s() mixing %s and %s: CPython gives either object back, so convert one" which (ty_name first.ty) (ty_name x.ty)) xs;
+    let f = runtime (CFunc ("snakehead::" ^ which ^ "_of")) in   (* T deduced: both are the fixed type *)
+    List.fold_left (fun acc x -> call_rt f first.ty loc [ acc; x ]) first (List.tl xs)
   | first :: _ ->
     (* CPython keeps the argument itself: mixed int and float would give either type *)
     if not (List.mem first.ty [ TInt; TFloat; TStr ]) then error loc "%s() of %s values is not supported yet" which (ty_name first.ty);
@@ -2485,8 +2586,19 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
     call_rt (runtime ~faults ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
   | Some (ptys, ret, writes, faults) ->
-    let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
-    call_rt (container_method_info t attr ~ret ~writes ~faults) ret loc (b :: xs')
+    let xs' = List.mapi (fun i ((a : A.expr), pt) ->
+        let x = check_expr fs ~expected:pt a in
+        if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
+        (List.combine xs ptys) in
+    let compared = match (t, attr) with
+      | TList _, ("remove" | "index" | "count") | TDict _, ("get" | "pop") | TSet _, ("remove" | "discard") -> true
+      | _ -> false in
+    (match xs' with
+     | x :: rest when compared && u64_as_int x ->
+       (* xs.count(m), d.get(m, v)...: a u64 compared by its value, as `in` does *)
+       call_rt (runtime ~faults ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::" ^ attr ^ "_u64"))) ret loc
+         (b :: unwiden x :: rest)
+     | _ -> call_rt (container_method_info t attr ~ret ~writes ~faults) ret loc (b :: xs'))
 
 (* g.send(x), g.throw(e), g.close() of a generator *)
 and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.expr list) kws =
@@ -2790,7 +2902,10 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
     | _ -> v' in
   (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
   let v' = if spec <> `None then enum_as_value v' else v' in
+  (* a u64 with a spec: formatted as itself, its whole range *)
+  let as_u64 (v : expr) = match v.e with Widen ({ ty = TFixed U64; _ } as x) -> x | _ -> v in
   let fn () = match v'.ty with
+    | TInt when as_u64 v' != v' -> "snakehead::format_u64"
     | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
     | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
     | t -> error loc "a format spec on a %s is not supported yet" (ty_name t) in
@@ -2814,12 +2929,12 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
     (* Python's format-spec mini-language, checked here as CPython would check it *)
     let fn = fn () in
     (match Format_parse.spec_error v'.ty s with Some why -> error loc "format spec %S: %s" s why | None -> ());
-    FValue (call_rt_ (runtime ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ v'; mk (Str s) TStr v'.loc ] [ 0; 1 ])
+    FValue (call_rt_ (runtime ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Str s) TStr v'.loc ] [ 0; 1 ])
   | `Dyn parts ->
     (* the value first, then the spec's fields, as CPython evaluates them; an invalid spec is
        CPython's ValueError *)
     let fn = fn () in
-    FValue (call_rt_ (runtime ~faults:true ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ v'; mk (Format parts) TStr v'.loc ] [ 0; 1 ])
+    FValue (call_rt_ (runtime ~faults:true ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Format parts) TStr v'.loc ] [ 0; 1 ])
 
 (* The keyword arguments of a str method as positional ones (split(maxsplit=1) is
    split(None, 1)); a skipped sep of split is None. *)
@@ -2978,14 +3093,14 @@ and percent_format loc (fmt : string) (b : expr) : expr =
   let conversion (cv : Format_parse.conversion) =
     let c = cv.conv and spec = cv.spec and precision = cv.precision in
     let star_arg what =
-      let w = next () in
+      let w = widen (next ()) in
       if w.ty <> TInt then error w.loc "* wants int (the %s), not %s" what (ty_name w.ty);
       w in
     let width = if cv.star_width then Some (star_arg "width") else None in
     let prec = if cv.star_precision then Some (star_arg "precision") else None in
     let x = match (mapping, cv.key) with
       | Some (d, v), Some k -> widen (mk (Index (d, mk (Str k) TStr loc)) v loc)
-      | _ -> next () in
+      | _ -> widen (next ()) in   (* a tuple's u8 item: read as an int, as %d reads it *)
     (* the spec: written out, or made when the program runs from the * arguments *)
     let dyn_spec ty =
       if width = None && prec = None then None
@@ -4021,9 +4136,10 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let v = as_bound (check_expr fs value) in
   let combine (t : expr) =
+    (* a fixed-width float target would store a plain float; an integer one keeps its type *)
     (match t.ty with
-     | TFixed k ->
-       error loc "this would store a plain %s in %s: assign %s(...) of the result, which checks the range"
+     | TFixed k when fixed_is_float k ->
+       error loc "this would store a plain %s in %s: assign %s(...) of the result"
          (ty_name (widened k)) (fixed_name k) (fixed_name k)
      | _ -> ());
     let flag = match (op, t.ty) with (A.BitOr | A.BitAnd | A.BitXor), TEnum en -> is_flag en | _ -> false in
@@ -4965,6 +5081,9 @@ and del_item fs loc (t : A.expr) =
                      [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ]))
   | _ ->
   match (check_expr_ fs t).e with
+  | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
+    (* del d[m]: by its value, a KeyError fault above 2**63 - 1 *)
+    one (ExprStmt (call_rt (runtime ~faults:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
   | Index (d', k') when (match d'.ty with TDict _ | TList _ -> true | _ -> false) ->
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
   | _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
@@ -5433,6 +5552,8 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
   let t = check_expr_ fs target in
   match t.e with
   | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
+    (* a new key is kept: a fixed-width one asks for int(x) (check_subscript reads it) *)
+    let i = match l.ty with TDict (k, _) -> expect_ty i.loc ~target:k i | _ -> i in
     let x = check_expr fs ~expected:t.ty value in
     let x = expect_ty value.loc ~target:t.ty x in
     (* d[k] = v: v first, then d, then k *)

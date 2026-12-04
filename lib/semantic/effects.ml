@@ -161,6 +161,9 @@ let rec expr_faults (e : expr) =
   | Index _ -> true
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true
   | Arith (_, { ty = TVar _; _ }, _) -> true   (* a constrained type parameter's: as an int, it can overflow *)
+  | Arith ((Syntax.Ast.LShift | RShift), ({ ty = TFixed _; _ } as a), n) ->
+    (* a fixed width wraps; a negative count is a ValueError *)
+    expr_faults a || expr_faults n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> x.ty = TInt || expr_faults x

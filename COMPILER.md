@@ -2503,7 +2503,7 @@ classifies annotations the same way.
 - **1c and later.** The CPython side for engine classes, properties, methods, construction, build
   options, the engine binding and Reef, in SPEC.md 3.6's order.
 
-## Fixed-width storage types
+## Fixed-width types
 
 `from snakehead import i8, i16, i32, i64, u8, u16, u32, u64, f32, f64` (SPEC.md 3.3). In CPython
 they derive from `int` and `float` (`python/snakehead`), so the program runs unchanged and mypy
@@ -2511,27 +2511,61 @@ checks it. A value of one is stored in its width:
 
 - fields (of classes and dataclasses, frozen value ones too), list elements, locals,
   parameters and results, constants, and host API parameters and results (`counter.scale`);
-- reading one gives a plain `int` or `float`, so arithmetic is done in 64 bits or in double;
-  `print` and `str()` show it as CPython does;
-- storing an `int` or a `float` is explicit, as mypy requires: `i32(x)` faults with
-  OverflowError when `x` does not fit, as CPython raises, and `f32(x)` rounds to the nearest
-  float (OverflowError for a finite value beyond its range). A constant argument is checked by
-  the compiler. `x += 1` on an `i32` target would store an `int`, so it is rejected, as mypy
-  rejects it;
-- `wrap_i8(x)` ... `wrap_u64(x)` keep `x` modulo the width;
-- a `u64` holds what an int stores into it, 0 to 2**63 - 1 (`u64(x)` of a negative `x` is an
-  OverflowError fault), and anything `wrap_u64` or the host give it; reading one above
-  2**63 - 1, which no 64-bit int holds, is an OverflowError fault (`snakehead::widen_u64`), where
-  CPython reads the big int (documented; `tests/expect/fixed`);
-- a local, field or constant first assigned `i32(...)` is an `i32`, and so is a list literal
-  of them, as mypy infers;
-- dict keys and set elements, as the int or float they read as; printed in containers too
-  (`u32` and `u64` as well);
+- **the integer types wrap**: `+ - * // % & | ^`, unary `- + ~` and
+  `<< >>` of one keep its type and wrap modulo its width, with nothing to check
+  (`Check.fixed_binop`, lowered to `snakehead::fixed_add<T>` and the rest in `core.hpp`). The
+  other operand is the same type or an int, on either side; a shift takes the type of its left
+  operand and an int count (`int << u8` is an int). `/`, `**` and a float operand give what the
+  int they read as gives. Two widths do not mix (rejected: convert one). `x += 1` on an `i32`
+  target keeps the `i32`;
+- storing an `int` is explicit, as mypy requires: `i32(x)` keeps `x` modulo the width, the same
+  as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
+  2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
+  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` compute an int first, which has
+  64 bits, so they are written as the literal;
+- a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
+  it keep the type), a conditional expression whose branches are of one fixed type, and
+  `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A
+  fixed-width branch or argument beside an int (or another width) is rejected: convert one;
+- a `u64` holds 0 to 2**64 - 1. Comparisons of one (with an int, a u64 or a float, exactly:
+  `snakehead::cmp_lt` and the rest), its truth (a condition and `bool()`), `print`, `str()`, `repr()`, f-strings and format
+  specs (`snakehead::format_u64`), `float()` and a float operand (one rounding of the u64), `/`
+  (`snakehead::truediv_u64` and the two mixed forms: the exact quotient rounded once) and
+  `hash()` (`snakehead::hash_u64`) take the whole range. `%d`, `%x` and `%o` read a
+  fixed-width item of a tuple as an int (`"%d %x" % (u8(250), u8(3))`);
+- a fixed-width integer where an `int` is expected (a parameter, a return, a typed variable or
+  field, an element or key stored) is rejected with "write int(x)": CPython would keep the
+  object there, and its arithmetic would wrap where compiled code's would not. Where it is only
+  compared or taken as an index (`n in xs`, `xs.pop(n)`, `xs.insert(n, v)`, `xs.remove(n)`,
+  `d[n]`, `d.get(n, v)`, `s.discard(n)`, `s.zfill(n)`: `Check.expect_read`) nothing keeps it,
+  and CPython's `==` and `__index__` give an int's result, so it is accepted. A `u64` is
+  compared there by its value (`snakehead::contains_u64`, `getitem_u64`, `get_u64`,
+  `pop_u64`, `count_u64`, `index_u64`, `remove_u64`, `discard_u64`): above 2**63 - 1 no int
+  of a list, set or dict equals it, so `m in xs` is False, `d.get(m, v)` is v and `d[m]` a
+  KeyError, as in CPython. `d[m]` stays an `Index` in the HIR, so `d[m] op= v` and `del d[m]`
+  take a u64 key too (`Lexpr.u64_key` lowers it to `getitem_u64`, `del` to `delitem_u64`);
+  `d[m] = v` stores the key and asks for `int(m)`. Taken as an index (`xs.pop(m)`, `xs.insert(m, v)`, `xs[m]`,
+  `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
+  IndexError or OverflowError;
+- `int(x)` gives a plain int; of a `u64` above 2**63 - 1, which no 64-bit int holds, it is an
+  OverflowError fault (`snakehead::widen_u64`), where CPython gives the big int (documented;
+  `tests/expect/fixed`). So are what read a u64 as an int and give an int: `round()`, `abs()`,
+  `divmod()`, `**` and `pow(m, e, mod)` of one above 2**63 - 1 (until `int` has arbitrary
+  precision). `round(x)` of a fixed-width integer is a plain int, as CPython's
+  `int.__round__` gives, so it no longer wraps. `abs(i64(-2**63))` and `divmod(i64(-2**63),
+  -1)` overflow a 64-bit int as `abs(-2**63)` of an int does (OverflowError);
+- `f32(x)` rounds to the nearest float (OverflowError for a finite value beyond its range), and
+  arithmetic on an `f32` gives a plain `float`, so `x += 1.0` on an `f32` target is rejected;
+- a local, field or constant first assigned `i32(...)` is an `i32`, and so is a list, set, dict
+  or tuple literal of them, as mypy infers;
+- dict keys and set elements of a fixed-width type are stored in the width; printed in
+  containers too;
+- `reflect.set` of a fixed-width integer field keeps the int modulo the width, on both sides;
 - a module constant `f32(...)` of a constant float expression (`f32(1.0 / 3.0)`) is folded by
   the compiler, as double arithmetic gives it, then rounded; one of another value (`f32(math.pi
   / 2)`) would need a check when it is made, and is rejected.
 
-An `i32` is a `std::int32_t`, an `f32` a `float`. `i32(x)` checks where it is, through
+An `i32` is a `std::int32_t`, an `f32` a `float`. `f32(x)` checks where it is, through
 `fixed_overflow_`, which is not inlined and takes the Python line as an unused argument: the
 fault is reported by its return address, and without the line the C++ compiler merges the
 fault calls of two lines into one (the enum lookup's `enum_missing_` does the same).

@@ -332,6 +332,7 @@ template <FaultKind K>
 // f"{x:spec}": Python's format-spec mini-language, for a spec the compiler has checked
 // ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
 str format_int(Int v, const char* spec);
+str format_u64(std::uint64_t v, const char* spec);   // a u64, its whole range
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
 str format_bool(bool v, const char* spec);   // as an int, as bool.__format__ does with a spec
@@ -356,6 +357,11 @@ SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
     check_spec('i', spec);
     return format_int(v, spec.text().c_str());
+}
+SNAKEHEAD_INLINE str format_u64(std::uint64_t v, const str& spec)
+{
+    check_spec('i', spec);
+    return format_u64(v, spec.text().c_str());
 }
 SNAKEHEAD_INLINE str format_float(double v, const str& spec)
 {
@@ -721,6 +727,7 @@ str to_str(const member<T>& field) { return str(str_text(field.get())); }
 inline str to_str(Int v) { return str(to_text(v)); }
 inline str to_str(double v) { return str(to_text(v)); }
 inline str to_str(bool v) { return str(to_text(v)); }
+inline str to_str(std::uint64_t v) { return str(to_text(v)); }   // a u64: the whole range
 
 // f"{x:.3f}"
 std::string fixed(double v, int digits);

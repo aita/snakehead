@@ -406,17 +406,17 @@ void fixed()
                                                                                                         {static_cast<std::int16_t>(7), "seven"}};
     snakehead::print(small[static_cast<std::int16_t>(-3)],
                      small.contains(static_cast<std::int16_t>(7)), small);
-    snakehead::set<std::uint64_t> big = snakehead::set<std::uint64_t>{static_cast<std::uint64_t>(-3),
+    snakehead::set<std::uint64_t> big = snakehead::set<std::uint64_t>{static_cast<std::uint64_t>(std::uint64_t{18446744073709551613ULL}),
                                                                       static_cast<std::uint64_t>(1)};
-    snakehead::print(big.contains(static_cast<std::uint64_t>(-3)),
-                     big.contains(static_cast<std::uint64_t>(-4)));
+    snakehead::print(big.contains(static_cast<std::uint64_t>(std::uint64_t{18446744073709551613ULL})),
+                     big.contains(static_cast<std::uint64_t>(std::uint64_t{18446744073709551612ULL})));
     snakehead::list<std::uint32_t> ws{static_cast<std::uint32_t>(1),
                                       static_cast<std::uint32_t>(4000000000)};
     snakehead::print(ws, snakehead::list<std::uint8_t>{static_cast<std::uint8_t>(255)},
-                     snakehead::dict<snakehead::Int,
-                     snakehead::list<std::uint64_t>>{{static_cast<std::int64_t>(static_cast<std::uint32_t>(3)), snakehead::list<std::uint64_t>{static_cast<std::uint64_t>(-1)}}},
-                     std::pair<snakehead::Int,
-                     double>{static_cast<std::int64_t>(static_cast<std::uint32_t>(9)), static_cast<double>(static_cast<float>(0.5))});
+                     snakehead::dict<std::uint32_t,
+                     snakehead::list<std::uint64_t>>{{static_cast<std::uint32_t>(3), snakehead::list<std::uint64_t>{static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})}}},
+                     std::pair<std::uint32_t,
+                     float>{static_cast<std::uint32_t>(9), static_cast<float>(0.5)});
     snakehead::dict<float, snakehead::Int> fs = snakehead::dict<float, snakehead::Int>{{static_cast<float>(0.25),
                                                                                         1}};
     snakehead::print(fs[static_cast<float>(0.25)], fs.contains(static_cast<float>(0.5)));

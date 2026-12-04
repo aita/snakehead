@@ -1,8 +1,6 @@
-"""u64 (snakehead.u64), a fixed-width storage type: an int stores into it with u64(x), which
-faults with OverflowError for a negative x, as CPython raises; reading one gives an int.
-wrap_u64() keeps a value modulo 2**64: CPython reads 2**64 - 1 back, Snakehead cannot (it does
-not fit in a 64-bit int), so reading it is an OverflowError fault (documented). The last line
-stores a negative int (OverflowError)."""
+"""u64 (snakehead.u64), a fixed-width type: an int stores into it with u64(x), modulo 2**64 (a
+negative x wraps), and arithmetic on it keeps the u64; int(x) gives a plain int. wrap_u64(x) is
+u64(x)."""
 from dataclasses import dataclass
 
 from snakehead import u64, wrap_u64
@@ -15,7 +13,7 @@ class Counter:
 
 
 def total(c: Counter) -> int:
-    return c.hits + c.misses
+    return int(c.hits) + int(c.misses)
 
 
 def bump(c: Counter, n: int) -> None:
@@ -35,7 +33,7 @@ def main() -> None:
     xs.append(u64(3))
     print(xs[0] + xs[2], len(xs))
     n = -3
-    print(u64(n))
+    print(u64(n), u64(n) + 4)
 
 
 if __name__ == "__main__":

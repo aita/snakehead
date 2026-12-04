@@ -121,6 +121,24 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
     | _ -> None in
   if e.ty <> TInt then None else match shift a b with Some r -> Some r | None -> shift b a
 
+(* An integer of a fixed width (i8 ... u64), which wraps. *)
+let fixed_int_ty = function TFixed k -> not (fixed_is_float k) | _ -> false
+
+(* a op b of a fixed width k: snakehead::fixed_add<T>(a, b) and the rest, wrapping modulo the
+   width; T named, so that an operand of another C++ type (an int literal, a 64-bit count)
+   converts to it. A shift's count is an int. *)
+let fixed_arith k (op : Syntax.Ast.binop) a b =
+  let f = match op with
+    | Syntax.Ast.Add -> "add" | Sub -> "sub" | Mult -> "mul" | FloorDiv -> "floordiv" | Mod -> "mod"
+    | BitAnd -> "and" | BitOr -> "or" | BitXor -> "xor" | LShift -> "lshift" | RShift -> "rshift"
+    | _ -> internal "a %s operator on a fixed-width integer (Check.fixed_binop gives none)" (binop_text op) in
+  C.Call (C.Id (Printf.sprintf "snakehead::fixed_%s<%s>" f (fixed_cty k)), [ a; b ])
+
+(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself:
+   above 2**63 - 1 it does not fit an int. *)
+let is_u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
+let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+
 (* The C++ type of a temporary holding an expression of this kind. *)
 let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
 
@@ -149,6 +167,11 @@ let rec residual_done fx (c : C.expr) =
   | C.Un (_, a) -> residual_done fx a
   | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>"), xs) -> List.for_all (residual_done fx) xs
   | _ -> false
+
+(* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
+   snakehead::getitem_u64 looks up by its value (a KeyError fault above 2**63 - 1, as CPython) *)
+let u64_key (l : expr) (i : expr) =
+  match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed U64; _ } as m) when i.ty = TInt -> Some m | _ -> None
 
 (* xs[i] proven in range (Analysis.prove_indices: range() counters, length aliases). *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
@@ -377,6 +400,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
     (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+  | Int n when e.ty = TFixed U64 ->
+    (* u64(0xFFFF_FFFF_FFFF_FFFF): a literal above 2**63 - 1, held in its bits *)
+    need "cstdint"; ([], C.Id (Printf.sprintf "std::uint64_t{%LuULL}" n), KNone)
   | Int n -> ([], C.Id (int_literal n), if small_int n then KLit else KRaw)
   | EnumMember (en, i) ->
     ([], C.Id (enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
@@ -442,13 +468,29 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
                  C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
   | Call (Builtin { bk = StoreFixed k; _ }, [ x ], _) -> lstore_fixed fx sx k x
+  | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) when Semantic.Check.const_value x <> None ->
+    (* a constant: wrapped here, its value as written in the width (u64(-1) is 2**64 - 1) *)
+    let v = Option.get (Semantic.Check.const_value x) in
+    let bits = match k with I8 | U8 -> 8 | I16 | U16 -> 16 | I32 | U32 -> 32 | _ -> 64 in
+    let w =
+      if bits = 64 then v
+      else begin
+        let m = Int64.logand v (Int64.pred (Int64.shift_left 1L bits)) in
+        let signed = match k with I8 | I16 | I32 -> true | _ -> false in
+        if signed && Int64.compare m (Int64.shift_left 1L (bits - 1)) >= 0 then Int64.sub m (Int64.shift_left 1L bits) else m
+      end in
+    let lit =
+      if k = U64 && Int64.compare w 0L < 0 then Printf.sprintf "std::uint64_t{%LuULL}" w
+      else if Int64.equal w Int64.min_int then "INT64_MIN"
+      else Int64.to_string w in
+    ([], C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Id lit ]), KNone)
   | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) ->
     let px, cx = lint64 fx sx x in
     let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
     (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
     let c = match k with
-      | I64 -> cx
-      | U8 | U16 | U32 | U64 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
+      | I64 when not (fixed_int_ty x.ty) -> cx
+      | I64 | U8 | U16 | U32 | U64 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
   | FuncRef f -> ([], C.Id (func_cpp f), KNone)
@@ -498,6 +540,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
+  | Widen ({ ty = TInt; e = Widen _; _ } as x) -> lexpr_k fx sx x   (* int(x) of an i32: read once *)
+  | Widen ({ ty = TFixed U64; _ } as x) when text ->
+    lexpr_k fx sx x   (* printed: to_text(std::uint64_t), the whole range *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
     match x.ty with
@@ -507,6 +552,13 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     | TFixed U64 -> (pre, C.Call (C.Id "snakehead::widen_u64", [ c ]), KRaw)   (* above 2**63 - 1: OverflowError *)
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
+  | Arith (op, a, b) when fixed_int_ty e.ty ->
+    (* wraps modulo the width (Check.fixed_binop) *)
+    let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
+    let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let cb = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
+    let k = match e.ty with TFixed k -> k | _ -> assert false in
+    (pre, fixed_arith k op ca cb, KNone)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
@@ -566,6 +618,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
     else (pre, C.Bin (binop_text op, ca, cb), KNone))
+  | Neg a when fixed_int_ty e.ty ->
+    let pre, x = lexpr fx sx a in
+    (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, C.Un ("-", x), k)
@@ -594,6 +649,14 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
+  | Compare (op, a, b) when is_u64_read a || is_u64_read b ->
+    (* a u64 compared by value over its whole range: std::cmp_less and the rest *)
+    let pre, xs = seq_k fx sx [ (u64_unread a, "", false); (u64_unread b, "", false) ] in
+    let ca, cb = match xs with [ (x, _); (y, _) ] -> (x, y) | _ -> assert false in
+    let f = match op with
+      | Syntax.Ast.Eq -> "cmp_eq" | NotEq -> "cmp_ne" | Lt -> "cmp_lt" | LtE -> "cmp_le" | Gt -> "cmp_gt" | GtE -> "cmp_ge"
+      | _ -> internal "line %d: %s on a u64 (the checker gives an int comparison only)" e.loc.line (cmp_text op) in
+    (pre, C.Call (C.Id ("snakehead::" ^ f), [ ca; cb ]), KNone)
   | Compare (op, a, b) ->
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
@@ -713,6 +776,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
               C.s (C.If (cc, pa @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, ca))) ], pb @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, cb))) ])) ],
        C.Id t, int_k e)
     end
+  | Index (l, i) when u64_key l i <> None ->
+    let m = Option.get (u64_key l i) in
+    let pre, cs = seq fx sx [ (l, "", false); (m, "", false) ] in
+    (pre, C.Call (C.Id "snakehead::getitem_u64", cs), int_k e)
   | Index (l, i) ->
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
@@ -745,6 +812,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | ToFloat x -> (
     match x.e with
     | Int n -> ([], C.Id (Int64.to_string n ^ ".0"), KNone)
+    | Widen ({ ty = TFixed U64; _ } as y) ->
+      (* the u64 itself, rounded once: above 2**63 - 1 too *)
+      let pre, c = lexpr fx sx y in
+      (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
     | _ ->
       let pre, c, k = lexpr_k fx sx x in
       if k = KInt then (pre, C.Call (C.Id "snakehead::to_float", [ c ]), KNone)
@@ -806,9 +877,9 @@ and lint64 fx sx (x : expr) =
   need "cstdint";
   (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
 
-(* i32(x): x stored in the width, checked where it is, so that a fault is reported at this
-   line (CPython raises OverflowError); f32 rounds to the nearest float. A constant was
-   checked by the compiler and needs no check. *)
+(* f32(x) rounds to the nearest float, checked where it is, so that a fault is reported at
+   this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
+   The integer types wrap (WrapFixed). *)
 and lstore_fixed fx sx k (x : expr) =
   let cast c = C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ c ]) in
   let named c ty base =
@@ -825,7 +896,6 @@ and lstore_fixed fx sx k (x : expr) =
                                                    C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Id (string_of_int x.loc.line) ]) ]))) ] in
   match k with
   | F64 -> let pre, c = lexpr fx sx x in (pre, c, KNone)
-  | I64 -> let pre, c = lint64 fx sx x in (pre, c, KNone)
   | F32 -> (
     match x.e with
     | Float _ | Neg { e = Float _; _ } -> let pre, c = lexpr fx sx x in (pre, cast c, KNone)   (* checked by the compiler *)
@@ -837,17 +907,8 @@ and lstore_fixed fx sx k (x : expr) =
       (* a finite value beyond float's range rounds to infinity: CPython raises OverflowError *)
       let beyond = C.Bin ("&&", C.Call (C.Id "std::isinf", [ C.Id r ]), C.Un ("!", C.Call (C.Id "std::isinf", [ v ]))) in
       (pre @ pv @ [ C.s (C.Decl ("float", r, C.Eq (cast v))); C.s (C.If (beyond, overflow v, [])) ], C.Id r, KNone))
-  | _ when Semantic.Check.const_value x <> None ->
-    (* in range: checked by the compiler *)
-    ([], cast (C.Id (Int64.to_string (Option.get (Semantic.Check.const_value x)))), KNone)
-  | _ ->
-    let pre, c = lint64 fx sx x in
-    let pv, v = named c "std::int64_t" "value" in
-    let lo, hi = fixed_range k in
-    let bound n = if Int64.compare n 0L < 0 then "(" ^ Int64.to_string n ^ ")" else Int64.to_string n in
-    let out = if Int64.equal lo 0L then C.Bin ("<", v, C.Id "0") else C.Bin ("<", v, C.Id (bound lo)) in
-    let out = if k = U64 then out else C.Bin ("||", out, C.Bin (">", v, C.Id (bound hi))) in
-    (pre @ pv @ [ C.s (C.If (out, overflow v, [])) ], cast v, KNone)
+  | I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 ->
+    internal "line %d: StoreFixed of %s (an integer width wraps: Builtins.fixed_cast gives WrapFixed)" x.loc.line (fixed_name k)
 
 and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
@@ -913,6 +974,9 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
+    (* a u64 printed: to_text(std::uint64_t), the whole range *)
+    lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
   let pre, recv, kargs = lcall_args fx sx callee args order in
   let cargs = List.map fst kargs in

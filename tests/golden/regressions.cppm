@@ -8,6 +8,7 @@
 // by review), each a small function; the comments name what went wrong.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -267,13 +268,14 @@ struct Relay : snakehead::Object {
     void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
     {
         this->cb = snakehead::shaded(cb);
-        // L215: self.y = cb(i32(v))
-        std::int64_t value_1 = v.value();
-        if (value_1 < (-2147483648) || value_1 > 2147483647) {
+        // L215: self.y = cb(int(f32(v)))
+        double value_1 = snakehead::to_float(v);
+        float rounded_1 = static_cast<float>(value_1);
+        if (std::isinf(rounded_1) && !std::isinf(value_1)) {
             snakehead::fault(snakehead::FaultKind::OverflowError,
-                             fixed_overflow_(value_1, "i32", 215));
+                             fixed_overflow_(value_1, "f32", 215));
         }
-        y = cb(snakehead::Int(static_cast<std::int64_t>(static_cast<std::int32_t>(value_1))));
+        y = cb(snakehead::to_int(static_cast<double>(rounded_1)));
         z = this->cb(snakehead::Int(3));
     }
 

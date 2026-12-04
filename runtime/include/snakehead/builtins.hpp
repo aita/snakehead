@@ -102,6 +102,8 @@ inline Int hash_int(Int v)
     const std::int64_t r = x < 0 ? -h : h;
     return r == -1 ? -2 : r;
 }
+// hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
+inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)); }
 SNAKEHEAD_INLINE Int hash_float(double v)
 {
     if (std::isnan(v)) [[unlikely]]

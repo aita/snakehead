@@ -1,10 +1,10 @@
-# error: 10:9: this would store a plain int in i32: assign i32(...) of the result, which checks the range
-from snakehead import i32
+# error: 10:9: this would store a plain float in f32: assign f32(...) of the result
+from snakehead import f32
 
 
 class Unit:
     def __init__(self) -> None:
-        self.hp = i32(3)
+        self.speed = f32(0.5)
 
-    def heal(self) -> None:
-        self.hp += 1
+    def faster(self) -> None:
+        self.speed += 1.0
