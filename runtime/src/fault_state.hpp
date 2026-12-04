@@ -1,0 +1,29 @@
+// What errors.cpp and report.cpp share (the runtime's own, not installed). Included after the
+// standard headers (std::string), by those two files only.
+#pragma once
+
+namespace snakehead {
+
+// the message of the fault a cleanup replaced (the report's context)
+extern std::string context_text;
+const char* kind_name(FaultKind kind);
+// the generated C++ line of a return address, from debug information (report.cpp)
+bool cpp_line(void* address, std::string& file, unsigned long& line_number,
+              bool (*accept)(const std::string&, unsigned long) = nullptr);
+// whether a C++ line is the program's own (the source map)
+bool program_line(const std::string& file, unsigned long line);
+// the address unset_fault_in_caller reports at (errors.cpp writes it, report.cpp reads it)
+extern void* past_generated_at;
+std::string location_lines(void* address);
+std::string fault_report_text();
+#if defined(__EMSCRIPTEN__)
+// the fault's location, taken at the fault from the JavaScript stack (report.cpp)
+extern std::string wasm_file;
+extern std::string wasm_offset;
+extern bool wasm_all_frames;
+void wasm_location();
+extern std::string context_wasm_file;
+extern std::string context_wasm_offset;
+#endif
+
+}  // namespace snakehead

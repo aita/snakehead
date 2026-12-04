@@ -53,10 +53,12 @@ module snakehead;
 #define SNAKEHEAD_IN_MODULE
 #include "../src/builtins.cpp"
 #include "../src/core.cpp"
+#include "../src/errors.cpp"
 #include "../src/ffi.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
 #include "../src/reflect.cpp"
+#include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
 #include "../src/unicode_data.cpp"
