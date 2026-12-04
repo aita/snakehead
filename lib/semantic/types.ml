@@ -312,6 +312,12 @@ let rec ann_ty menv (e : A.expr) : ty =
     TFunc (List.map (ann_ty menv) ps, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Callable"; _ }, _) -> error e.loc "write Callable[[A, B], R] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "type"; _ }, { desc = A.Name "BaseException"; _ }) -> TExcType
+  | A.Subscript ({ desc = A.Name "Optional"; _ }, t) when Hashtbl.find_opt menv.globals "Optional" = Some (GTyping "Optional") ->
+    (* Optional[T] (from typing) is T | None *)
+    union_ty e.loc [ (t.loc, ann_ty menv t); (e.loc, TNone) ]
+  | A.Subscript ({ desc = A.Name "Union"; _ }, args) when Hashtbl.find_opt menv.globals "Union" = Some (GTyping "Union") ->
+    (* Union[A, B] (from typing) is A | B *)
+    union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (match args.desc with A.Tuple ts -> ts | _ -> [ args ]))
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
     union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))

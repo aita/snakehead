@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file alias_beside_module_var.cppm alias_beside_module_var.py
+file alias_beside_module_var.impl.cpp alias_beside_module_var.py
+22 14 def grow(v: Vec) -> Vec:
+24 15 g = (v[0] * scale, v[1] * scale)
+26 16 history.append(g)
+27 17 return g
+31 20 def count(xs: list[Vec]) -> Score:
+33 21 return len(xs)
+37 24 def main() -> None:
+40 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
+43 26 print(count(history), history)
+47 9 scale = 2.0
+50 10 scale = scale * 1.5
+51 11 history: list[Vec] = []
+56 9 scale = 2.0
+75 24 def main() -> None:

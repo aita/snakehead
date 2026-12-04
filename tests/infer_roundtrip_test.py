@@ -78,11 +78,14 @@ PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bo
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+TYPE_ALIASES = "a hint written as a type alias (Vec = tuple[float, float], TypeAlias): inference writes the type the alias names, not the alias"
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/alias_beside_module_var.py::grow": TYPE_ALIASES,
+    "tests/cases/alias_beside_module_var.py::count": TYPE_ALIASES,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::Node.take": STORED_AS_ANY,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
@@ -320,6 +323,16 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/str_tables.py::translating:empty": PARTIAL_TYPES,
     "tests/cases/two_phase.py::Grid.__init__": PLACEHOLDER_USE,
     "tests/cases/two_phase.py::Range.__post_init__": POST_INIT,
+    "tests/cases/type_aliases.py::Ship.__init__": PLACEHOLDER_USE,
+    "tests/cases/type_aliases.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/type_aliases.py::add": TYPE_ALIASES,
+    "tests/cases/type_aliases.py::length": TYPE_ALIASES,
+    "tests/cases/type_aliases.py::first": TYPE_ALIASES,
+    "tests/cases/type_aliases.py::describe": TYPE_ALIASES,
+    "tests/cases/type_aliases.py::show": NARROWED_UNIONS,
+    "tests/cases/type_aliases.py::mode_name": BY_DESIGN_LITERAL,
+    "tests/cases/type_aliases.py::main:o": PARTIAL_TYPES,
+    "tests/cases/type_aliases.py::main:w": PARTIAL_TYPES,
     "tests/cases/typed_dicts.py::make": PLACEHOLDER_USE,
     "tests/cases/union_features.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/union_features.py::Node.__init__:self.next": PARTIAL_TYPES,

@@ -230,15 +230,44 @@ let realtime_claim menv what (ds : A.expr list) =
     | _ -> error d.loc "@realtime needs `from snakehead import realtime`")
   | d :: _ -> error d.loc "%s decorators other than @realtime are not supported yet" what
 
-(* Name = Literal[...]: a type alias (of a Literal type, the one kind supported yet). *)
-let is_literal_alias (v : A.expr) = match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false
+(* the alias a top-level statement defines, if it is one (Syntax.Ast_walk.type_alias) *)
+let type_alias = W.type_alias
 
-(* The module's type aliases (every one: an annotation may name one the loader did not see as
-   used), after its Enums, which a Literal may name. *)
-let declare_aliases menv (body : A.stmt list) =
+(* The module's type aliases, after its Enums and classes, which they may name: the reachable
+   ones ([ordered]) and every alias of a Literal (an annotation may name one the loader did not
+   see as used). *)
+let declare_aliases menv ~ordered (body : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ { desc = A.Name n; _ } ], v) when is_literal_alias v -> Hashtbl.replace menv.globals n (GAlias (ann_ty menv v))
+      match type_alias body s with
+      | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
+        (match s.s with
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") ->
+           error ann.loc "TypeAlias needs `from typing import TypeAlias`"
+         | _ -> ());
+        (* the names it reads when CPython runs it: a class or an alias defined below is a
+           NameError there (a string is read only by type checkers) *)
+        let rec after = function
+          | [] -> []
+          | (st : A.stmt) :: rest when st == s -> rest
+          | _ :: rest -> after rest in
+        let later = List.filter_map (fun (st : A.stmt) ->
+            match st.s with
+            | A.ClassDef c -> Some c.cname
+            | _ -> Option.map fst (type_alias body st)) (after body) in
+        let rec reads (x : A.expr) =
+          match x.desc with
+          | A.Name m when m = n -> error x.loc "the alias %s names itself: a recursive type alias is not supported" n
+          | A.Name m when List.mem m later ->
+            error x.loc "%s is defined below this alias: CPython raises NameError here (move the alias below it, or quote the type)" m
+          | A.Constant (A.Str text) ->
+            (* a recursive alias in a string, `Tree = list["Tree"]` *)
+            let words = String.split_on_char ' ' (String.map (fun ch -> if ch = '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') then ch else ' ') text) in
+            if List.mem n words then error x.loc "the alias %s names itself: a recursive type alias is not supported" n
+          | _ -> List.iter reads (W.children x) in
+        reads v;
+        let t = ann_ty menv v in
+        if t = TNone then error v.loc "an alias of None is not supported: write None";
+        Hashtbl.replace menv.globals n (GAlias t)
       | _ -> ()) body
 
 (* @overload (from typing) *)
@@ -305,7 +334,7 @@ let module_shape (body : A.stmt list) =
               List.iter (fun d -> if not (is_realtime d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
-      | A.Assign (_, v) when is_literal_alias v -> ()
+      | _ when type_alias body s <> None -> ()
       | A.Assign ((_ :: _ :: _ | [ { desc = A.Tuple _ | A.List _; _ } ]) as ts, _) ->
         (* A = B = v, A, B = v: module variables, one name per assignment for now *)
         let rec first (t : A.expr) = match t.desc with
@@ -557,7 +586,7 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
       in
       match s.s with
       | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "Final"; _ }, Some v, _) when W.is_module_constant s -> define n v
-      | A.Assign (_, v) when is_literal_alias v -> ()
+      | _ when type_alias ordered s <> None -> ()
       | _ -> ()) ordered
 
 (* What a dunder method must look like, and the methods a class may not define. *)

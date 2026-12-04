@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file type_aliases.cppm type_aliases.py
+50 5 class Ship:
+62 10 class Box[T]:
+75 11 def __init__(self, item: T) -> None:
+77 12 self.item = item
+file type_aliases.impl.cpp type_aliases.py
+22 6 def __init__(self, name: str) -> None:
+24 7 self.name = name
+40 29 def add(a: Vec, b: Vec) -> Vec:
+42 30 return (a[0] + b[0], a[1] + b[1])
+46 33 def length(path: Path) -> float:
+48 34 total = 0.0
+49 35 for p in path:
+50 36 total += abs(p[0]) + abs(p[1])
+52 37 return total
+56 40 def first(ships: list[Target]) -> Optional[Ship]:
+58 41 if len(ships) == 0:
+59 42 return None
+61 43 return ships[0]
+65 46 def describe(s: MaybeShip) -> str:
+67 47 if s is None:
+68 48 return "nobody"
+70 49 return s.name
+74 52 def show(x: Score) -> str:
+76 53 if isinstance(x, int):
+77 54 return "int " + str(x)
+79 55 return "str " + x
+83 58 def mode_name(m: Mode) -> str:
+85 59 return m
+89 62 def main() -> None:
+91 63 print(add((1.0, 2.0), (0.5, 0.25)))
+93 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
+95 65 g: Grid = {(0, 0): 1}
+98 66 g[(1, 2)] = 3
+99 67 print(g[(1, 2)], len(g))
+100 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
+102 69 print(show(3), show("x"))
+104 70 bs: Boxes = [Box(1), Box(2)]
+107 71 print(sum(b.item for b in bs))
+112 72 names: Named = {"s": Ship("s")}
+114 73 print(names["s"].name, mode_name("run"))
+115 74 o: Optional[int] = None
+116 75 u: Union[int, None] = 4
+118 76 print(o, u)
+119 77 w: Other = None
+120 78 k: Tally = 3
+121 79 print(w is None, k + 1, describe(first([Ship("z")])))

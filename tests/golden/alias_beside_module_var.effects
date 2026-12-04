@@ -1,0 +1,5 @@
+grow: not realtime: line 16 appends to a list, which can allocate
+count: realtime
+main: not realtime: line 25 calls grow, which appends to a list, which can allocate (line 16)
+$init: not realtime: line 11 allocates a list
+$start: not realtime: line 24 calls $init, which allocates a list (line 11)

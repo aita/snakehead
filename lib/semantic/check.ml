@@ -2376,6 +2376,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
+  | Some (GAlias t) -> error loc "%s is a type alias: it can only be used in annotations (call %s itself)" n (ty_name t)
   | _ -> error loc "%s is not callable" n
 
 (* A call of base.attr: a module's function, an Enum's static method, str.format(), a
@@ -6058,7 +6059,7 @@ let import_names menv modname (names : A.alias list) =
       let ok = engine_exception modname a.aname <> None || match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
-        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("realtime" | "reflect") when lang -> true
         | "snakehead", "third_party_notices" -> true
@@ -6601,8 +6602,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   (* Enums, then classes, so that annotations can name them *)
   let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) v in
   let enum_methods = declare_enums menv ~check_value ordered in
-  declare_aliases menv m.body;
   let classes = declare_classes menv mod_name ordered in
+  declare_aliases menv ~ordered m.body;
   List.iter (class_header menv) classes;
   declare_constants menv ~const:const_expr mod_name ordered;
   let gen_methods = List.concat_map (class_members menv ~const:const_expr) classes in

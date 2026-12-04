@@ -1337,6 +1337,8 @@ that may be null; any other union, `int | str`, `int | None`, `list[int] | None`
 `std::variant` of its members in a canonical order (by name, None last), so `int | str` and
 `str | int` are one type.
 
+`Optional[T]` and `Union[A, B]` (from typing) are other spellings of `T | None` and `A | B`.
+
 - A value of a member's type (or of a subclass of a member) is stored as that member; a union
   of some of the members converts to a larger one.
 - `isinstance(x, T)` with a member `T`, and `x is None` / `x is not None`, test which member it
@@ -1384,6 +1386,19 @@ that may be null; any other union, `int | str`, `int | None`, `list[int] | None`
   expected: `n - 1 if n > 0 else None`.
 - Members isinstance could not tell apart are rejected: a class and its subclass, `int` and
   `bool`, two list types.
+
+## Type aliases
+
+A module-level `Name: TypeAlias = T` (from typing), or an unannotated `Name = T` whose value
+reads as a type by its spelling, names the type `T` in annotations, as mypy reads it
+(`Decl.type_alias`): a subscript of a typing form (`Vec = tuple[float, float]`,
+`Mode = Literal["a", "b"]`, `MaybeShip = Optional[Ship]`) or of a generic class of the module, a
+union of such types, None and names of the builtin types and of the module's classes and
+aliases, or one such name alone (`Target = Ship`). Anything else is a module variable; to make
+an alias of a class another module defines, annotate it with `TypeAlias`. An alias is not a
+value: `Target()` is a compile-time error (call the class itself). Another module imports one
+as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
+parsed yet.
 
 ## match statements
 

@@ -145,6 +145,49 @@ let rec expr_names acc (e : A.expr) =
   | A.Call (f, xs, _) -> List.fold_left expr_names (expr_names acc f) xs
   | _ -> acc
 
+(* A type alias of the module [body] at statement [s]: its name and the type it names, as mypy
+   reads one. `Name: TypeAlias = T` is one whatever T is; an unannotated `Name = T` is one when T
+   reads as a type by its spelling: a subscript of a typing form (list[int], Literal["a"],
+   Callable[[int], None], Optional[Ship]) or of a generic class of [body], a union (Ship | None)
+   of such types, None and names of the builtin types and of classes and aliases of [body], or
+   such a name alone (`Vec = tuple[float, float]`, `Target = Ship`). Anything else stays a
+   module variable. *)
+let type_alias (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
+  let classes = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body in
+  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) classes in
+  let rec named ~aliases (v : A.expr) =
+    match v.desc with
+    | A.Name ("int" | "float" | "str" | "bool") -> true
+    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases
+    | _ -> form ~aliases v
+  and form ~aliases (v : A.expr) =
+    match v.desc with
+    | A.Subscript ({ desc = A.Name n; _ }, _) ->
+      List.mem n [ "Literal"; "list"; "tuple"; "dict"; "set"; "frozenset"; "type"; "Callable"; "Iterator"; "Generator";
+                   "Coroutine"; "Optional"; "Union"; "Annotated" ] || generic n
+    | A.BinOp _ ->
+      let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
+      let ls = leaves v in
+      List.length ls > 1 && List.for_all (fun (x : A.expr) ->
+          match x.desc with
+          | A.Constant A.None_ -> true
+          | A.Name _ -> named ~aliases x
+          | _ -> form ~aliases x) ls
+    | _ -> false in
+  (* the aliases before [s], which a bare name may name *)
+  let rec before acc = function
+    | [] -> acc
+    | (st : A.stmt) :: _ when st == s -> acc
+    | (st : A.stmt) :: rest -> (
+      match st.s with
+      | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some _, _) -> before (n :: acc) rest
+      | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:acc v -> before (n :: acc) rest
+      | _ -> before acc rest) in
+  match s.s with
+  | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some v, _) -> Some (n, v)
+  | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:(before [] body) v -> Some (n, v)
+  | _ -> None
+
 (* The module whose top the questions below are about (Check and the loader set it), the names
    its imports bind to other modules' variables ([module_foreign]: `from m import X`, and "m.X"
    for m.X), and the names its top binds as variables, found once per module: those assigned
@@ -164,6 +207,7 @@ let module_var_names () =
     List.iter (fun (s : A.stmt) ->
         match (final_scalar s, s.s) with
         | Some f, _ -> finals := f :: !finals
+        | None, _ when type_alias !module_body s <> None -> ()
         | None, (A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) | A.Assign ([ { desc = A.Name n; _ } ], _)) -> Hashtbl.replace t n ()
         | _ -> ()) !module_body;
     let changed = ref true in
@@ -191,14 +235,14 @@ let is_module_constant (s : A.stmt) =
   | Some (n, _) -> not (Hashtbl.mem (module_var_names ()) n)
   | None -> false
 
-(* A module variable: a name a top-level assignment binds that is not a constant, a Literal
-   alias or __all__ (its value is computed when the module is initialised). *)
+(* A module variable: a name a top-level assignment binds that is not a constant, a type
+   alias (type_alias) or __all__ (its value is computed when the module is initialised). *)
 let is_module_var (s : A.stmt) =
   (not (is_module_constant s))
+  && type_alias !module_body s = None
   && (match s.s with
       | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
       | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
-      | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Subscript ({ desc = A.Name "Literal"; _ }, _); _ }) -> false
       | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
       | _ -> false)
 
