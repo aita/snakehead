@@ -155,22 +155,20 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
       go (l2 + 1) rest eds' (List.rev_append (String.split_on_char '\n' t) acc)
     | l :: rest, _ -> go (i + 1) rest eds (l :: acc) in
   let out = go 1 ls eds [] in
-  (* the imports the hints need: after the docstring and the __future__ imports *)
+  (* the imports the hints need: collections.abc's after the docstring and the __future__
+     imports, and `from __future__ import annotations` after the docstring where a hint is a
+     forward reference (I.needs_future). The line edits above do not touch the docstring or
+     the imports: the lines are counted the same. *)
+  let doc, k = I.import_lines m.body in
+  let at line imp out = List.filteri (fun i _ -> i < line) out @ [ imp ] @ List.filteri (fun i _ -> i >= line) out in
   let out =
     match I.missing_imports r u m.body with
     | [] -> out
     | ns ->
-      let rec after (b : A.stmt list) line =
-        match b with
-        | { s = A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest when line = 0 -> after rest sloc.end_line
-        | { s = A.ImportFrom (Some "__future__", _, _); sloc } :: rest -> after rest sloc.end_line
-        | _ -> line in
-      let k = after m.body 0 in
-      let imp = Formatter.Pyfmt.simple_stmt ~indent:0
-          { A.s = A.ImportFrom (Some "collections.abc", List.map (fun nm -> { A.aname = nm; asname = None; alias_loc = A.no_loc }) ns, 0);
-            sloc = A.no_loc } in
-      (* the line edits above do not touch the docstring or the imports: k counts the same lines *)
-      List.filteri (fun i _ -> i < k) out @ [ imp ] @ List.filteri (fun i _ -> i >= k) out in
+      at k (Formatter.Pyfmt.simple_stmt ~indent:0
+              { A.s = A.ImportFrom (Some "collections.abc", List.map (fun nm -> { A.aname = nm; asname = None; alias_loc = A.no_loc }) ns, 0);
+                sloc = A.no_loc }) out in
+  let out = if I.needs_future r u m.body then at doc I.future_import out else out in
   (restore t text, restore t (String.concat "\n" out))
 
 (* The record's entries for the modules of [r] made anew, the others kept. *)

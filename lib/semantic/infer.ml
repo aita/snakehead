@@ -280,6 +280,42 @@ let missing_imports (r : result) (u : unit_in) (body : A.stmt list) =
   let texts = texts_of r u in
   List.filter (fun n -> List.exists (fun t -> mentions t n) texts && not (imported body n)) abc_names
 
+(* Whether a hint written into [u] is a forward reference: a parameter's, a result's or a type
+   parameter bound's hint naming a class of the module's top [body] before that class
+   statement ends (a method of the class itself included). CPython 3.14 evaluates annotations
+   lazily, but older ones run them with the def, so the writers then add
+   `from __future__ import annotations` (PEP 563) after the docstring, unless [body] has it,
+   rather than quote the name. A local's hint is never evaluated, so it does not count. *)
+let needs_future (r : result) (u : unit_in) (body : A.stmt list) =
+  let has = List.exists (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some "__future__", als, 0) -> List.exists (fun (a : A.alias) -> a.aname = "annotations") als
+      | _ -> false) body in
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, s.sloc.end_line) | _ -> None) body in
+  let fwd line t = List.exists (fun (n, last) -> line <= last && mentions t n) classes in
+  (not has) && List.exists (fun ff ->
+      ff.fu.py = u.py
+      && match ff.forms with
+      | f :: _ ->
+        let at = ff.fstmt.sloc.line in
+        List.exists (fun ((l : A.loc), t) -> fwd l.line t) f.params
+        || (match f.ret with Some t -> fwd at t | None -> false)
+        || List.exists (fun (_, b) -> match b with Some t -> fwd at t | None -> false) f.tparams
+      | [] -> false) r.fns
+
+(* The line after the module's docstring (0 without one), and the line after its docstring
+   and __future__ imports: where the writers put the __future__ import and the
+   collections.abc one. *)
+let import_lines (body : A.stmt list) =
+  let doc = match body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: _ -> sloc.end_line | _ -> 0 in
+  let rec after (b : A.stmt list) line =
+    match b with
+    | { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest when line = 0 -> after rest sloc.end_line
+    | { A.s = A.ImportFrom (Some "__future__", _, _); sloc } :: rest -> after rest sloc.end_line
+    | _ -> line in
+  (doc, after body 0)
+
+let future_import = "from __future__ import annotations"
+
 (* The module [u]'s tree with the hints written, and the unannotated functions never called
    left out. *)
 let apply (r : result) (u : unit_in) : A.module_ =
@@ -986,14 +1022,16 @@ let annotated_source (r : result) (u : unit_in) =
       | _ -> ()) r.fns;
   List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
   let orig = Syntax.Parse.module_ src in
-  (match missing_imports r u orig.body with
-   | [] -> ()
-   | ns ->
-     let rec after (b : A.stmt list) line =
-       match b with
-       | { s = A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest when line = 0 -> after rest sloc.end_line
-       | { s = A.ImportFrom (Some "__future__", _, _); sloc } :: rest -> after rest sloc.end_line
-       | _ -> line in
-     insert starts.(after orig.body 0) ("from collections.abc import " ^ String.concat ", " ns ^ "\n"));
+  let doc, after = import_lines orig.body in
+  let future = if needs_future r u orig.body then future_import ^ "\n" else "" in
+  let abc = match missing_imports r u orig.body with
+    | [] -> ""
+    | ns -> "from collections.abc import " ^ String.concat ", " ns ^ "\n" in
+  (* one insertion where both go on one line's place, the __future__ import first *)
+  if doc = after then (if future ^ abc <> "" then insert starts.(doc) (future ^ abc))
+  else begin
+    if future <> "" then insert starts.(doc) future;
+    if abc <> "" then insert starts.(after) abc
+  end;
   let edits = List.stable_sort (fun (a, _) (b, _) -> compare b a) (List.rev !edits) in
   List.fold_left (fun s (at, text) -> String.sub s 0 at ^ text ^ String.sub s at (String.length s - at)) src edits

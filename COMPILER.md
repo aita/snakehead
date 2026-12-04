@@ -1594,7 +1594,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   defaults and written hints quoted from the source) in place of the header's lines, and each
   assignment that gets one with `Pyfmt.simple_stmt`; a comment inside such a header (which the
   printer would move) makes it insert the hints as text instead. The imports the hints need go
-  after the docstring and the `__future__` imports; no other line changes. It then writes
+  after the docstring and the `__future__` imports; where a parameter's, a result's or a type
+  parameter bound's hint names a class of the module's top before that class statement ends
+  (`Infer.needs_future`), `from __future__ import annotations` goes right after the docstring,
+  and the name stays unquoted (CPython before 3.14 evaluates a def's annotations with it); no
+  other line changes. It then writes
   `snakehead.hints` (the record, beside the project file, else beside the program: the entries of
   the program's modules made anew, keyed `file::qualname(param)` / `->` / `[]` / `::target`
   from the record's directory). A second annotate changes nothing: the recorded hints are taken

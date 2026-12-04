@@ -11,6 +11,8 @@ instead of writing it.
 Ported from Syoyo Fujita's aobench (https://github.com/syoyo/aobench): Copyright 2024 Syoyo
 Fujita, under the BSD 3-Clause License (corpus/LICENSE-AOBENCH in this repository).
 """
+from __future__ import annotations
+
 import math
 import random
 import sys
@@ -27,24 +29,24 @@ class Vec:
     y: float
     z: float
 
-    def __add__(self, o: "Vec") -> "Vec":
+    def __add__(self, o: Vec) -> Vec:
         return Vec(self.x + o.x, self.y + o.y, self.z + o.z)
 
-    def __sub__(self, o: "Vec") -> "Vec":
+    def __sub__(self, o: Vec) -> Vec:
         return Vec(self.x - o.x, self.y - o.y, self.z - o.z)
 
-    def scale(self, s: float) -> "Vec":
+    def scale(self, s: float) -> Vec:
         return Vec(self.x * s, self.y * s, self.z * s)
 
-    def dot(self, o: "Vec") -> float:
+    def dot(self, o: Vec) -> float:
         return self.x * o.x + self.y * o.y + self.z * o.z
 
-    def cross(self, o: "Vec") -> "Vec":
+    def cross(self, o: Vec) -> Vec:
         return Vec(self.y * o.z - self.z * o.y,
                    self.z * o.x - self.x * o.z,
                    self.x * o.y - self.y * o.x)
 
-    def normalized(self) -> "Vec":
+    def normalized(self) -> Vec:
         length = math.sqrt(self.dot(self))
         if length > 1.0e-17:
             return Vec(self.x / length, self.y / length, self.z / length)

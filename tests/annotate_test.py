@@ -7,8 +7,9 @@ For each program of tests/infer, a copy is annotated, and then:
 - `snakehead cpp` writes the same C++ for it as for the program without hints (comments and
   place-named temporaries aside);
 - a second `snakehead annotate` changes nothing (`--check` passes);
-- only lines that get a hint changed (a def's header, an assignment) and the import the hints
-  need was added: every other line is byte-identical.
+- only lines that get a hint changed (a def's header, an assignment) and the imports the hints
+  need were added (collections.abc's, and `from __future__ import annotations` where a hint
+  names a class defined below): every other line is byte-identical.
 
 Then --check and --diff on a program without hints, and the record of written hints (D6,
 snakehead.hints beside the project file): a new call with a new type re-infers a recorded hint the
@@ -75,7 +76,7 @@ def only_hint_lines(before: bytes, after: bytes) -> str | None:
         if op == "insert":
             for ln in b[j1:j2]:
                 text = ln.decode("utf-8")
-                if not text.startswith("from collections.abc import"):
+                if not text.startswith(("from collections.abc import", "from __future__ import annotations")):
                     return f"inserted line: {text!r}"
     return None
 

@@ -1,0 +1,2 @@
+tests/infer/forward.py:10: def Node.link(self, o: Node) -> Node
+tests/infer/forward.py:14: def Node.owner(self, t: Tree) -> int

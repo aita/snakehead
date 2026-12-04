@@ -5,10 +5,11 @@ at script depth 0, as an engine does between frames.
 After the Computer Language Benchmarks Game's program, under its Revised BSD license: Copyright (c)
 2004-2008 Brent Fulgham, 2005-2025 Isaac Gouy (snakehead/tools/bench_drafts/langs/LICENSE-BENCHMARKS-GAME).
 """
+from __future__ import annotations
 
 
 class Node:
-    def __init__(self, left: "Node | None", right: "Node | None") -> None:
+    def __init__(self, left: Node | None, right: Node | None) -> None:
         self.left = left
         self.right = right
 
