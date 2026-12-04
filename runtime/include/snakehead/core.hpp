@@ -410,6 +410,15 @@ struct NoneType {
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}
+// Declared before their definitions, which call one another: a variant of a pair, a tuple of
+// a pair, ... A pair or tuple of value structs has no associated namespace that holds these
+// overloads, so argument-dependent lookup at instantiation would not find a later one.
+template <class... Ts>
+void trace(Tracer& t, const std::variant<Ts...>& v);
+template <class... Ts>
+void trace(Tracer& t, const std::tuple<Ts...>& v);
+template <class A, class B>
+void trace(Tracer& t, const std::pair<A, B>& v);
 // The held alternative, by index rather than std::visit with a lambda: clang 18 with
 // libstdc++ 13 (Ubuntu 24.04) crashes in its ASTReader, generating std::__do_visit, compiling
 // a module that instantiates trace() of a variant the modules it imports instantiate too, as
