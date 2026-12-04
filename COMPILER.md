@@ -176,6 +176,14 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   becomes (a name with two leading underscores moves them to the end, `__x` -> `x__`). A
   comprehension's own variable `j` is `__snk_v_j_12_8` in C++. So a program may name its
   variables anything, `_comp_12_8` too (tests/cases/hidden_names.py).
+- **Program names in C++.** Each Python name has its own C++ name (`Names.cpp`). Most
+  keep their spelling; a keyword takes a trailing underscore (`type` -> `type_`); a name C++
+  reserves moves its leading underscores to the end (`_OFFSET` -> `OFFSET_`, `__x` -> `x__`).
+  A name those forms could meet is escaped to `__snk_u_` and the name: one ending in two
+  underscores (`x__`), one ending in one whose stem is a keyword or begins with a capital
+  (`type_`, `OFFSET_`), a reserved one ending in an underscore (`__x_`, against `___x`) and a
+  reserved one whose stem is a keyword (`_NULL`). No hidden name begins with `u_`
+  (tests/cases/name_spellings.py).
 - **Module variables** (SPEC.md 3.4):
   - **What a module can hold.** Any name its top assigns that is not a constant (a constant is `NAME: Final = ...` of literals and constants) is a module variable, of any type: tables (`NAMES: list[str] = [...]`, `LOOKUP = {...}`), objects (`HERO = Player("hero")`), the results of calls.
     - A `Final` whose value names a module variable is a variable too (`Y: Final = X + 1` with `X: int = 3`; `Ast_walk.module_var_names`), and so is one naming another module's variable (`from m import X`, `m.X`: the loader's `unit_.foreign`, the checker's from its bindings).

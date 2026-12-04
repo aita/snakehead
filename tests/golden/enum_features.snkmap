@@ -32,20 +32,20 @@ file enum_features.impl.cpp enum_features.py
 116 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
 118 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
 119 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-123 94 print(Perm(8))
-131 29 def parse(s: str) -> "Color":
-134 30 return Color[s.upper()]
-143 33 def first(cls) -> "Color":
-145 34 for c in cls:
-146 35 return c
-148 36 return cls.RED
-152 39 def count(cls) -> int:
-154 40 return len(cls)
-158 43 def warm(self) -> bool:
-160 44 return self is Color.RED
-164 46 def mix(self, other: "Color") -> str:
-166 47 return self.name + "+" + other.name
-170 54 def __str__(self) -> str:
-172 55 return self.name.lower()
-176 57 def __repr__(self) -> str:
-178 58 return "Suit(" + self.value + ")"
+124 94 print(Perm(8))
+132 29 def parse(s: str) -> "Color":
+135 30 return Color[s.upper()]
+144 33 def first(cls) -> "Color":
+146 34 for c in cls:
+147 35 return c
+149 36 return cls.RED
+153 39 def count(cls) -> int:
+155 40 return len(cls)
+159 43 def warm(self) -> bool:
+161 44 return self is Color.RED
+165 46 def mix(self, other: "Color") -> str:
+167 47 return self.name + "+" + other.name
+171 54 def __str__(self) -> str:
+173 55 return self.name.lower()
+177 57 def __repr__(self) -> str:
+179 58 return "Suit(" + self.value + ")"

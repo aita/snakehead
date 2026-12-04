@@ -397,8 +397,9 @@ let order_items (items : item list) : (item list, [ `Generator of func | `Class 
   | _, Error f -> Error (`Generator f)
   | Ok classes, Ok gens -> Ok (enums @ consts @ List.map (fun c -> IClass c) classes @ List.map (fun f -> IFunc f) gens @ funcs)
 
-(* Two of a module's definitions (in C++ order) with one C++ name (_Foo and Foo_ both become
-   Foo_): the name and the later definition. *)
+(* Two of a module's definitions (in C++ order) with one C++ name: the name and the later
+   definition. Names.cpp is one to one (_Foo and Foo_ once both became Foo_), so this
+   guards the names the compiler makes beside them. *)
 let cpp_name_clash (ordered : item list) =
   let cpp_names = List.map (function
       | IConst k -> (Names.cpp k.kname, k.kvalue.loc)

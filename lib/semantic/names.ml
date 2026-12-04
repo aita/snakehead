@@ -31,18 +31,42 @@ let reserved name =
 
 (* The locals the compiler makes itself (Context.Hidden) are named with a leading '$', which
    no Python name holds, so the checker's scopes never mix them with a program's names. In C++
-   they begin with "__snk_", which no Python name becomes: a name with two leading
-   underscores moves them to the end (below), and only a name of underscores alone keeps them
-   in front. *)
+   they begin with "__snk_", which no Python name becomes but through the escape below
+   ("__snk_u_"; no hidden name begins with "u_"): a name with two leading underscores moves
+   them to the end (below), and only a name of underscores alone keeps them in front. *)
 let hidden s = "$" ^ s
 
 let is_hidden name = name <> "" && name.[0] = '$'
 
+let is_upper c = c >= 'A' && c <= 'Z'
+
+(* The C++ keywords no Python name spells (Python's own keywords): their underscored forms
+   (and_, class_) meet nothing. *)
+let python_keywords = [ "and"; "assert"; "break"; "class"; "continue"; "else"; "for"; "if"; "import"; "not"; "or"; "return"; "try"; "while" ]
+
+let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_keywords)
+
+(* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
+   takes a trailing underscore (type -> type_); a reserved name moves its leading underscores
+   to the end (_OFFSET -> OFFSET_, __pin -> pin__). The names those forms could meet are
+   escaped instead: a name ending in two underscores (x__, against __x), a name ending in one
+   whose stem is a keyword a Python name can spell or begins with a capital (type_, OFFSET_), a reserved name ending
+   in an underscore (__init__, __x_ against ___x), and a reserved name whose stem is a keyword
+   (_NULL). They become "__snk_u_" and the name, which no other name becomes. *)
 let cpp name =
-  if is_hidden name then "__snk_" ^ String.sub name 1 (String.length name - 1)
-  else if List.mem name cpp_keywords then name ^ "_"
-  else if reserved name then begin
-    let k = ref 0 in
-    while !k < String.length name && name.[!k] = '_' do incr k done;
-    String.sub name !k (String.length name - !k) ^ String.make !k '_'
-  end else name
+  let len = String.length name in
+  let a = ref 0 in
+  while !a < len && name.[!a] = '_' do incr a done;
+  let b = ref 0 in
+  while !b < len - !a && name.[len - 1 - !b] = '_' do incr b done;
+  let a = !a and b = !b in
+  let stem = if a = len then "" else String.sub name a (len - a - b) in
+  let escaped () = "__snk_u_" ^ name in
+  if is_hidden name then "__snk_" ^ String.sub name 1 (len - 1)
+  else if a = len then name
+  else if reserved name then
+    if b > 0 || keyword_name stem then escaped () else stem ^ String.make a '_'
+  else if a > 0 then name
+  else if b = 0 then (if List.mem name cpp_keywords then name ^ "_" else name)
+  else if b >= 2 || is_upper stem.[0] || keyword_name stem then escaped ()
+  else name
