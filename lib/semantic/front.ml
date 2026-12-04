@@ -909,6 +909,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
+    Syntax.Diag.reset_warnings ();
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
     let modules = List.map (fun (u : unit_) ->
         Syntax.Diag.file := u.display;
@@ -952,6 +953,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     with Syntax.Diag.Error (l, _) as ex ->
       if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
   let modules = Syntax.Timing.phase "check" attempt in
+  (* the differences from CPython the last run found (Syntax.Diag.warn) *)
+  Syntax.Diag.flush_warnings ~default:path;
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);

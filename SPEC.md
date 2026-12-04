@@ -635,6 +635,10 @@ IndexError: list index out of range
 
 13. **[Decided]** **Where 4.3's table says so (outcome (c)), compiled code raises an exception, or computes by value, where CPython goes on or answers otherwise**: a negative float to a fractional power (a nan, where CPython gives a complex number), a nan as a key or in `hash()`, a nan compared by value where CPython tests identity first (rows 8 and 8a: tuples and lists, and the other places row 8a proposes), a narrowed value that holds another type where it is read, a `None` again value that is passed on or stored, an overload's implementation returning another type, and the reflective rows.
 
+14. **[Decided]** **An int where a float is expected** (an argument, a variable, a field, a return, an element) is accepted, as mypy accepts it, and converted to a float: the value prints as `2.0` where CPython keeps the int and prints `2` (also its `type()`, `repr` and `isinstance(x, int)`).
+
+**[Decided]** **The compiler warns where it compiles code whose behaviour differs from CPython**, at each site it can see: `warning: differs from CPython: ... [cpython-diff]` where it certainly does, `warning: may differ from CPython: ... [cpython-may-diff]` where it depends on the run, each with a hint that says how to write it so that it matches. A cause that does not depend on the site is printed once per build. COMPILER.md (Warnings) has the options and the sites warned about so far.
+
 Considered and **not** on the list: the order in which `vars()` lists fields (it is CPython's, 4.2), and the order of `__eq__` calls among keys of equal hash (it is CPython's, 4.2).
 
 Proposed with their items, and part of the list only if those are taken: the source lines of a build shipped without its source map (4.8); a script the host ended after it swallowed interrupts (4.6).

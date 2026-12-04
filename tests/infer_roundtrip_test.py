@@ -78,6 +78,7 @@ PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bo
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+INT_FOR_FLOAT = "an int where the hint says float (numeric promotion: a default, argument or return of an int): inference writes int, or cannot join it with a float"
 TYPE_ALIASES = "a hint written as a type alias (Vec = tuple[float, float], TypeAlias): inference writes the type the alias names, not the alias"
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
@@ -260,6 +261,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/hunted.py::empty_into_unions:xs": PARTIAL_TYPES,
     "tests/cases/hunted.py::accumulate": GENERATOR_KINDS,
     "tests/cases/hunted.py::accumulate_twice": GENERATOR_KINDS,
+    "tests/cases/int_to_float.py::Mover.__init__": INT_FOR_FLOAT,
+    "tests/cases/int_to_float.py::scale": INT_FOR_FLOAT,
+    "tests/cases/int_to_float.py::half": INT_FOR_FLOAT,
+    "tests/cases/int_to_float.py::maybe": INT_FOR_FLOAT,
     "tests/cases/jump_cancelled.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/lists.py::main:zs": PARTIAL_TYPES,
     "tests/cases/literals.py::speed": NARROWED_UNIONS,

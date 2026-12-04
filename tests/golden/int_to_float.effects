@@ -1,0 +1,6 @@
+Mover.__init__: realtime
+Mover.step: realtime
+scale: realtime
+half: realtime
+maybe: realtime
+main: may fault; not realtime: line 46 allocates a list

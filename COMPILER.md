@@ -762,7 +762,7 @@ implemented and tested.
   evaluated once, in CPython's order: for `obj.x = v`, v then obj (a v that runs code goes into
   a hidden local first when obj is not a name: `Check.assign_field`); for `obj.x op= v`, obj
   (into a hidden local when it is not a name), the getter, v, then the setter. A value's type is
-  checked as an argument's is (no int where a float is expected). In a script subclass's
+  checked as an argument's is (an int where a float is expected is converted, with its warning). In a script subclass's
   `__init__`, `self.x = v` sets the host's property, as CPython does, and declares no field
   (`self.x: float = v` is rejected: it would hide the property); a property of `self` is read
   and written there as an inherited field is, once `super().__init__()` ran (`Decl.init_shape`),
@@ -2860,6 +2860,10 @@ handling of the above exception, another exception occurred:", then the second (
 
 ## Differences from CPython (documented)
 
+- An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
+  `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
+  CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished never runs
   that `finally` (or `__exit__`): compiled objects are freed by the collector, which runs no
   user code, where CPython closes the generator when its last reference goes. A `for` loop left
@@ -2888,6 +2892,33 @@ handling of the above exception, another exception occurred:", then the second (
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+
+## Warnings
+
+Where the compiler compiles code whose behaviour differs from CPython (SPEC.md 8.1), it says so
+when the program is checked or built, on stderr (`Syntax.Diag.warn`), after the last run of
+the checker (inference runs it several times; each run starts the list again):
+
+```
+prog.py:4:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+```
+
+- Two tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+  ("may differ from CPython"), where it depends on the run.
+- `# snakehead: ignore[cpython-diff]` (or `[cpython-may-diff]`, or both separated by a comma) on
+  the line silences the warnings of those tags there.
+- `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
+  `build` and `run`, and the same for `cpython-may-diff`; `error` prints them as errors and
+  stops.
+- A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
+  site, with "(and N more sites)"; the others once per site.
+- A probe whose code is not compiled gives none (`Diag.quietly`).
+- Warned so far: an int converted where a float is expected (the argument, variable, field,
+  return value, element of a list, dict or tuple literal, or a `float | ...` union).
+- `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
+  options. The inference's warning of a function never called is printed as before (not one of
+  these tags).
 
 ## Generators
 

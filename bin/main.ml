@@ -36,6 +36,10 @@ options:
   --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
                      a C++20 module (m.cppm); also build(modules=False) in snakehead.build
   --no-ast-compare   check without comparing with CPython's ast
+  --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
+                     check, cpp, build, run: the warnings of code that differs from CPython
+                     (default: warn); --no-cpython-may-diff-warnings and
+                     --cpython-may-diff-warnings=... the same for code that may differ
   --effects          check: print each function's effects (raises, faults, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
@@ -108,6 +112,7 @@ let parse_opts args =
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
     | "--no-modules" :: rest -> o.modules <- false; go rest
+    | x :: rest when Syntax.Diag.warning_option x -> go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
     | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
     | "--record" :: f :: rest -> Semantic.Infer.record_file := Some f; go rest

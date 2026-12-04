@@ -681,6 +681,17 @@ and settle loc (target : ty) (t : ty) =
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
+(* An int where a float is expected (mypy's numeric promotion): a float,
+   and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)
+let int_as_float (e : expr) =
+  let hint = match e.e with
+    | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
+    | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n
+    | _ -> "write float(x) where the int becomes a float" in
+  Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint
+    "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)";
+  mk (ToFloat e) TFloat e.loc
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -709,6 +720,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                           && equal_ty target (enum_as_value e).ty ->
     enum_as_value e
   | TFixed k, Widen x when x.ty = TFixed k -> x
+  | TTuple ts, TupleLit xs
+    when List.length ts = List.length xs && not (equal_ty target e.ty)
+         && List.for_all2 (fun t (x : expr) -> equal_ty t x.ty || (t = TFloat && x.ty = TInt)) ts xs ->
+    (* (1, 2) where a tuple[float, float] is expected: each int converted *)
+    mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
@@ -748,13 +764,17 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
     match find 0 ts with
     | Some (k, m) -> mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | None when e.ty = TInt && List.mem TFloat ts ->
+      (* an int where float | ... is expected: converted, as below *)
+      let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
+      mk (ToUnion (k, int_as_float e)) target e.loc
     | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with
       | TInt when e.ty = TFloat && !Implicit.active ->
         error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
-      | TFloat when e.ty = TInt -> error loc "an int where a float is expected: write a float literal (1.0) or float(x)"
+      | TFloat when e.ty = TInt -> ()
       | TFixed k when e.ty = widened k ->
         error loc "a plain %s where %s is expected: write %s(x), which keeps x modulo the width" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
@@ -763,7 +783,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
           (ty_name target) (ty_name e.ty) (ty_name target)
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
     end;
-    e
+    (* an int where a float is expected (mypy's promotion): converted to a float, which prints
+       as one (2.0 where CPython, keeping the int, prints 2): COMPILER.md, differences *)
+    if target = TFloat && e.ty = TInt then int_as_float e else e
 
 (* A fixed-width value as what it reads as, and back where the type is inferred. *)
 let widen (x : expr) =

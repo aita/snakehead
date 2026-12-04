@@ -1200,7 +1200,7 @@ let declare_overloads menv ~const (body : A.stmt list) =
               | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
               | Some q ->
                 let probe = mk (Local p.pvar) p.pty s.sloc in
-                (try ignore (expect_ty s.sloc ~target:q.pty probe) with Syntax.Diag.Error _ ->
+                (try Syntax.Diag.quietly (fun () -> ignore (expect_ty s.sloc ~target:q.pty probe)) with Syntax.Diag.Error _ ->
                    error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
                      (ty_name p.pty) (ty_name q.pty))) params;
           List.iter (fun (q : param) ->
