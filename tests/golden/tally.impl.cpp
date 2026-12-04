@@ -36,7 +36,7 @@ void main()
     std::int64_t total_1 = snakehead::host_call(counter::total);
     std::int64_t total_2 = snakehead::host_call(counter::total);
     std::int64_t total_3 = snakehead::host_call(counter::total);
-    snakehead::print("total", total_1, snakehead::Int(total_2) * total_3);
+    snakehead::print("total", total_1, snakehead::Int(total_2) * snakehead::Int(total_3));
     snakehead::print(snakehead::str(snakehead::host_call(counter::label, "tally")));
     float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
     snakehead::print(static_cast<double>(half),

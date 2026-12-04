@@ -31,7 +31,7 @@ void Payload::init_(snakehead::Int seed)
 {
     snakehead::list<snakehead::Int> __snk_comp_19_22;
     for (std::int64_t __snk_v_k_19_22 = 0; __snk_v_k_19_22 < 8; __snk_v_k_19_22++) {
-        __snk_comp_19_22.append(seed * __snk_v_k_19_22 % 97);
+        __snk_comp_19_22.append(seed * snakehead::Int(__snk_v_k_19_22) % 97);
     }
     values = snakehead::shaded(__snk_comp_19_22);
     label = snakehead::shaded(snakehead::format("p", seed));

@@ -23,7 +23,7 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
 {
     snakehead::list<snakehead::Int> __snk_comp_9_11;
     for (std::int64_t __snk_v_i_9_11 = 0; __snk_v_i_9_11 < n; __snk_v_i_9_11++) {
-        __snk_comp_9_11.append(snakehead::Int(__snk_v_i_9_11) * __snk_v_i_9_11);
+        __snk_comp_9_11.append(snakehead::Int(__snk_v_i_9_11) * snakehead::Int(__snk_v_i_9_11));
     }
     return __snk_comp_9_11;
 }
@@ -139,7 +139,7 @@ void main()
     for (auto [__snk_v_k_48_13, __snk_v_v_48_13] : ages.items()) {
         snakehead::list<snakehead::Int> __snk_comp_48_17;
         for (std::int64_t __snk_v_i_48_17 = 0; __snk_v_i_48_17 < 3; __snk_v_i_48_17++) {
-            __snk_comp_48_17.append(__snk_v_v_48_13 * __snk_v_i_48_17);
+            __snk_comp_48_17.append(__snk_v_v_48_13 * snakehead::Int(__snk_v_i_48_17));
         }
         __snk_comp_48_13.set(__snk_v_k_48_13, __snk_comp_48_17);
     }

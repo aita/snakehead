@@ -134,7 +134,7 @@ Node* chain(snakehead::Int n)
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * i);
+        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * snakehead::Int(i));
         cur->next = nxt;
         cur = nxt;
     }

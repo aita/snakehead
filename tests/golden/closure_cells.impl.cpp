@@ -375,7 +375,7 @@ void main()
     snakehead::list<snakehead::Int> seen;
     snakehead::fn<void(snakehead::Int)> remember = remember_closure_148_4{seen};
     for (std::int64_t i = 0; i < 3; i++) {
-        remember(snakehead::Int(i) * i);
+        remember(snakehead::Int(i) * snakehead::Int(i));
     }
     total->value = 0;
     snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};

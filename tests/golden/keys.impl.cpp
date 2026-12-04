@@ -85,7 +85,7 @@ void main()
     snakehead::dict<double, snakehead::Int> __snk_comp_41_9;
     for (std::int64_t __snk_v_x_41_9 = 0; __snk_v_x_41_9 < 5; __snk_v_x_41_9++) {
         __snk_comp_41_9.set(snakehead::truediv(__snk_v_x_41_9, 2),
-                            snakehead::Int(__snk_v_x_41_9) * __snk_v_x_41_9);
+                            snakehead::Int(__snk_v_x_41_9) * snakehead::Int(__snk_v_x_41_9));
     }
     snakehead::dict<double, snakehead::Int> sq = __snk_comp_41_9;
     snakehead::print(sq, sq.setdefault(9.5, 0), sq);

@@ -1398,7 +1398,7 @@ snakehead::Int churn(snakehead::Int r)
 {
     snakehead::list<snakehead::list<snakehead::Int>> junk;
     for (std::int64_t i = 0; i < 40; i++) {
-        junk.append(snakehead::list<snakehead::Int>{r, i, r * i});
+        junk.append(snakehead::list<snakehead::Int>{r, i, r * snakehead::Int(i)});
     }
     return snakehead::len(junk);
 }

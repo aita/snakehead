@@ -432,7 +432,7 @@ void main()
     for (std::int64_t __snk_v_r_67_15 = 0; __snk_v_r_67_15 < 3; __snk_v_r_67_15++) {
         snakehead::list<snakehead::Int> __snk_comp_67_16;
         for (std::int64_t __snk_v_c_67_16 = 0; __snk_v_c_67_16 < 3; __snk_v_c_67_16++) {
-            __snk_comp_67_16.append(snakehead::Int(__snk_v_c_67_16) * __snk_v_r_67_15);
+            __snk_comp_67_16.append(snakehead::Int(__snk_v_c_67_16) * snakehead::Int(__snk_v_r_67_15));
         }
         __snk_comp_67_15.append(__snk_comp_67_16);
     }

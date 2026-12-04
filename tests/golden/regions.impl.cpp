@@ -27,7 +27,7 @@ void Payload::init_(snakehead::Int seed)
 {
     snakehead::list<snakehead::Int> __snk_comp_16_22;
     for (std::int64_t __snk_v_k_16_22 = 0; __snk_v_k_16_22 < 6; __snk_v_k_16_22++) {
-        __snk_comp_16_22.append(seed * __snk_v_k_16_22 + 1);
+        __snk_comp_16_22.append(seed * snakehead::Int(__snk_v_k_16_22) + 1);
     }
     values = snakehead::shaded(__snk_comp_16_22);
     name = snakehead::shaded(snakehead::format("payload", seed));

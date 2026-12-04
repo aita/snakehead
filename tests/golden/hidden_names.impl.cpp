@@ -52,7 +52,8 @@ bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
     case 0:
         for (k = 0; k < n; k++) {
             // L126: yield (k, k * k)
-            out = std::pair<snakehead::Int, snakehead::Int>{k, snakehead::Int(k) * k};
+            out = std::pair<snakehead::Int, snakehead::Int>{k,
+                                                            snakehead::Int(k) * snakehead::Int(k)};
             state = 1;
             return true;
         case 1:;

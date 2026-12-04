@@ -28,13 +28,13 @@ void Board::init_()
 // L11: def put(self, row: int, col: int, value: int) -> None:
 void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
 {
-    cells.store(row * ::arcade::SIZE + col) = value;
+    cells.store(row * snakehead::Int(::arcade::SIZE) + col) = value;
 }
 
 // L14: def get(self, row: int, col: int) -> int:
 snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
 {
-    return cells[row * ::arcade::SIZE + col];
+    return cells[row * snakehead::Int(::arcade::SIZE) + col];
 }
 
 // L17: def score(self) -> int:

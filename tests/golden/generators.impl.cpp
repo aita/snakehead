@@ -84,7 +84,7 @@ bool squares::next(snakehead::Int& out)
     case 0:
         for (i = 0; i < n; i++) {
             // L30: yield i * i
-            out = snakehead::Int(i) * i;
+            out = snakehead::Int(i) * snakehead::Int(i);
             state = 1;
             return true;
         case 1:;

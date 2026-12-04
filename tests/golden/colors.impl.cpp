@@ -20,7 +20,7 @@ namespace colors {
 // L15: def mix(a: int, b: int) -> int:
 snakehead::Int mix(snakehead::Int a, snakehead::Int b)
 {
-    return a * BASE_ + b;
+    return a * snakehead::Int(BASE_) + b;
 }
 
 }  // namespace colors

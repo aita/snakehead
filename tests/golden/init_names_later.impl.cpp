@@ -79,7 +79,7 @@ bool numbers::next(snakehead::Int& out)
     case 0:
         for (i = 0; i < n; i++) {
             // L23: yield i * step
-            out = i * step;
+            out = snakehead::Int(i) * step;
             state = 1;
             return true;
         case 1:;

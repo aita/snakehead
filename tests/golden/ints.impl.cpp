@@ -37,7 +37,8 @@ double mixed(snakehead::Int n)
 {
     double acc = 0.0;
     for (std::int64_t i = 1; i < n; i = (snakehead::Int(i) + 2).value()) {
-        acc += snakehead::truediv(i, n) + snakehead::to_float(snakehead::Int(i) * STEP);
+        acc += snakehead::truediv(i,
+                                  n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
     }
     return acc;
 }
@@ -93,7 +94,7 @@ void main()
                      LIMIT * 2);
     snakehead::Int k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
+        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),
                          snakehead::abs_int(-LIMIT));
     }
 }

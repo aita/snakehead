@@ -25,7 +25,7 @@ void Helper_::init_(snakehead::Int base)
 // L13: def apply(self, x: int) -> int:
 snakehead::Int Helper_::apply(snakehead::Int x)
 {
-    return base + x * SCALE;
+    return base + x * snakehead::Int(SCALE);
 }
 
 void Helper_::trace_fields(snakehead::Tracer& t) const

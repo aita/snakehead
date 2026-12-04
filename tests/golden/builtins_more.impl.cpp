@@ -538,7 +538,7 @@ void iterators()
     snakehead::list<snakehead::Int> __snk_comp_130_16;
     for (std::int64_t __snk_v_i_130_16 = snakehead::range_last(0, 4,
                                                                1).value(); __snk_v_i_130_16 > 0 - 1; __snk_v_i_130_16--) {
-        __snk_comp_130_16.append(snakehead::Int(__snk_v_i_130_16) * __snk_v_i_130_16);
+        __snk_comp_130_16.append(snakehead::Int(__snk_v_i_130_16) * snakehead::Int(__snk_v_i_130_16));
     }
     snakehead::print(seen, __snk_comp_130_16);
     // L131: print(list(reversed(xs)), list(reversed("héllo")), [c for c in reversed("abc")], sorted(reversed(xs)))

@@ -594,6 +594,13 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
         | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ca ka; as_int cb kb ]), KInt)
+        | Syntax.Ast.Mult ->
+          (* Int * int has an overload, which a std::int64_t operand (a literal above 2**31 - 1,
+             a range counter, a constant) would be narrowed to: that one as a snakehead::Int
+             *)
+          let wide c k = if k = KRaw then C.Call (C.Id "snakehead::Int", [ c ]) else c in
+          if ka = KInt || kb = KInt then (pre, C.Bin ("*", wide ca ka, wide cb kb), KInt)
+          else (pre, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ ca ]), wide cb kb), KInt)
         | _ ->
           (* checked arithmetic needs a snakehead::Int operand *)
           if ka = KInt || kb = KInt then (pre, C.Bin (binop_text op, ca, cb), KInt)
