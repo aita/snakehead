@@ -1733,7 +1733,7 @@ and builtin_sorted fs loc args kws =
     let key, reverse, order = sort_kws fs loc t kws in
     call_rt_ (runtime ~faults:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
-    call_rt (runtime ~faults:(t = TFloat) ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
+    call_rt (runtime ~faults:(tuple_with_float t) ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
   | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
   | _ -> assert false
 
@@ -2394,7 +2394,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     if args <> [] then error loc "sort() takes no positional arguments";
     if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
     let reverse = sort_reverse fs loc kws in
-    call_rt (method_fact ~allocates:"sorts a list, which can allocate (a stable sort's buffer)" ~writes:true ~faults:(t = TFloat) "sort") TNone loc
+    call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~faults:(tuple_with_float t) "sort") TNone loc
       [ b; reverse ]
   | TStr when (attr = "startswith" || attr = "endswith") && kws = []
               && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->

@@ -122,6 +122,16 @@ let key_comparable =
    numbers. *)
 let sortable = function TFixed _ -> true | t -> key_comparable t
 
+(* Sorting such elements may fault: a tuple holding a nan (runtime detail::check_tuple_nan, the
+   interim gap until SPEC.md 4.3 row 8 compares them by value). A type parameter bound by
+   snakehead.Ordered may stand for a float, or for a tuple holding one, alone or as a tuple's
+   item. *)
+let tuple_with_float =
+  let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
+  function
+  | TTuple ts -> List.exists (fun t -> t = TFloat || ordered_param t) ts
+  | t -> ordered_param t
+
 (* str() and repr() of a type object (type(x)): <class 'mod.C'>, as CPython writes it. *)
 let type_repr loc (x : expr) =
   call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_repr")) TStr loc [ x ]

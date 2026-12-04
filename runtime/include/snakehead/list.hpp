@@ -16,6 +16,7 @@
 #endif
 
 #include "core.hpp"
+#include "listsort.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
@@ -38,9 +39,11 @@ struct ListSlot<bool> {
     static inline const bool& get(const type& s) { return s.v; }
 };
 
-// A tuple holding a float (a sort key, an element sorted): CPython compares tuples item by
-// item, first by ==, where it takes the same float object as equal to itself even when it is
-// a nan. Which objects are the same is not known here, so a nan in one faults.
+// A tuple holding a float (a sort key, an element sorted, min/max): CPython compares tuples item
+// by item, first by ==, where it takes the same float object as equal to itself even when it is
+// a nan. Which objects are the same is not known here, so a nan in one faults. (A float alone
+// with a nan needs no fault: CPython's sort and min_max use only <, and listsort.hpp makes the
+// same comparisons.)
 template <class X>
 constexpr bool tuple_with_float_v = false;
 template <class A, class B>
@@ -70,7 +73,7 @@ SNAKEHEAD_INLINE void check_tuple_nan(const X& x)
 {
     if constexpr (tuple_with_float_v<X>) {
         if (nan_in(x)) [[unlikely]]
-            fault(FaultKind::ValueError, "comparing tuples with a nan (CPython's result depends on which floats are the same object)");
+            fault(FaultKind::ValueError, "comparing tuples with a nan (CPython compares their items with == first, where a nan equals itself only as the same float object, which compiled code cannot tell)");
     }
 }
 }  // namespace detail
@@ -233,25 +236,26 @@ public:
     }
     list copy() const { return slice(0, size()); }
 
-    // xs.sort(), xs.sort(reverse=True): stable, as CPython's sort is. Floats with a nan
-    // fault (ValueError): CPython's order for them depends on its algorithm.
+    // xs.sort(), xs.sort(reverse=True): CPython's sort (listsort.hpp), so its comparisons and
+    // the order of a float list with a nan are CPython's. With reverse=True the list is reversed,
+    // sorted and reversed again, as CPython does it (equal elements keep their order). A tuple
+    // holding a nan faults (detail::check_tuple_nan), before anything moves.
     void sort(bool descending = false) const
     {
-        if constexpr (std::is_floating_point_v<T>) {
-            for (auto& s : o_->items)
-                if (std::isnan(Slot::get(s))) [[unlikely]]
-                    fault(FaultKind::ValueError, "sorting floats with a nan (CPython's order depends on its algorithm)");
-        }
         if constexpr (detail::tuple_with_float_v<T>) {
             for (auto& s : o_->items)
                 detail::check_tuple_nan(Slot::get(s));
         }
         moving();
         auto& v = o_->items;
+        const auto n = static_cast<std::ptrdiff_t>(v.size());
+        if (n < 2)
+            return;
         if (descending)
-            std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return Slot::get(b) < Slot::get(a); });
-        else
-            std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return Slot::get(a) < Slot::get(b); });
+            std::reverse(v.begin(), v.end());
+        detail::listsort(&*v.begin(), n, [](const auto& a, const auto& b) { return Slot::get(a) < Slot::get(b); });
+        if (descending)
+            std::reverse(v.begin(), v.end());
     }
 
     // xs[start:stop]: a new list, the bounds clamped as CPython does
@@ -346,8 +350,8 @@ public:
 
     // xs.sort(key=f, reverse=...): the keys computed first, in order, while the list is empty
     // (CPython empties it during a sort: a key that looks at it sees no elements, and one that
-    // adds to it is a ValueError); then a stable sort by them. A float key that is a nan
-    // faults, as in sort().
+    // adds to it is a ValueError); then CPython's sort of the keys, the elements moved with them,
+    // reversed before and after for reverse=True as in sort(). A tuple key holding a nan faults.
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
@@ -361,22 +365,20 @@ public:
             keys.push_back(key(Slot::get(x)));
         if (!o_->items.empty()) [[unlikely]]
             fault(FaultKind::ValueError, "list modified during sort");
-        if constexpr (std::is_floating_point_v<K>) {
-            for (const K& k : keys)
-                if (std::isnan(k)) [[unlikely]]
-                    fault(FaultKind::ValueError, "sorting floats with a nan (CPython's order depends on its algorithm)");
-        }
         for (const K& k : keys)
             detail::check_tuple_nan(k);
-        std::vector<std::size_t> order(items.size());
-        for (std::size_t i = 0; i < order.size(); ++i)
-            order[i] = i;
-        if (descending)
-            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return keys[b] < keys[a]; });
-        else
-            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return keys[a] < keys[b]; });
-        for (std::size_t i : order)
-            o_->items.push_back(items[i]);
+        const auto n = static_cast<std::ptrdiff_t>(items.size());
+        if (n >= 2) {
+            if (descending) {
+                std::reverse(keys.begin(), keys.end());
+                std::reverse(items.begin(), items.end());
+            }
+            detail::listsort(keys.data(), items.data(), n, [](const K& a, const K& b) { return a < b; });
+            if (descending)
+                std::reverse(items.begin(), items.end());
+        }
+        for (auto& x : items)
+            o_->items.push_back(x);
     }
 
     // xs + ys and xs * n (n < 0 gives an empty list)
@@ -511,7 +513,9 @@ list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
 }
 
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a
-// later one that compares less (min) or greater (max); ValueError on an empty list.
+// later one that compares less (min) or greater (max), so a float nan is the result only
+// where it is first; ValueError on an empty list. A tuple holding a nan faults
+// (detail::check_tuple_nan).
 template <class T>
 T list_min(const list<T>& xs)
 {
@@ -609,14 +613,18 @@ T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
     return xs.size().value() == 0 ? fallback : list_max(xs);
 }
 
-// min(a, b, c, key=f) and max(...): each key once, in order
+// min(a, b, c, key=f) and max(...): each key once, in order. The key may return a tuple
+// holding a float (builtins.ml, key_comparable), so a nan in it faults as in list_min_by: the
+// interim gap of sort's tuple check (COMPILER.md), until SPEC 4.3 row 8 compares them by value.
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
     T best = first;
     auto best_key = key(best);
+    detail::check_tuple_nan(best_key);
     ([&](T x) {
         auto k = key(x);
+        detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
             best_key = k;
@@ -629,8 +637,10 @@ T max_by(F key, T first, Ts... rest)
 {
     T best = first;
     auto best_key = key(best);
+    detail::check_tuple_nan(best_key);
     ([&](T x) {
         auto k = key(x);
+        detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;
             best_key = k;
@@ -640,7 +650,9 @@ T max_by(F key, T first, Ts... rest)
 }
 
 // min(a, b) and max(a, b): b replaces a only when it compares less (greater), as CPython
-// walks its arguments; min(a, b, c) is min_of(min_of(a, b), c)
+// walks its arguments (so a float nan is kept where it is first and passed over after);
+// min(a, b, c) is min_of(min_of(a, b), c). Only ints, floats and strs come here (check.ml,
+// builtin_min_max), so no tuple check.
 template <class T>
 T min_of(T a, T b)
 {

@@ -1,5 +1,5 @@
 [../../stdlib/heapq.py]
-heappush_max: may fault; not realtime: line 129 appends to a list, which can allocate
+heappush_max: may fault; not realtime: line 188 appends to a list, which can allocate
 heappop_max: may fault; realtime
 heapreplace_max: may fault; realtime
 heappushpop_max: may fault; realtime

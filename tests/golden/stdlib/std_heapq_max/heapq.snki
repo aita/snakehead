@@ -8,4 +8,4 @@ def heappushpop_max[T](heap: list[T], item: T) -> T: may fault; realtime; escape
 def heapify_max[T](heap: list[T]) -> None: may fault; realtime
 def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may fault; realtime
 def _siftup_max[T](heap: list[T], pos: int) -> None: may fault; realtime
-cpp-interface 89382ae8b7c22d9515faa7f99afd6c2f
+cpp-interface 03be9cac05bf190cfa1d3cd208137b0f

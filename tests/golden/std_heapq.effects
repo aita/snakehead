@@ -1,18 +1,21 @@
 [../../stdlib/heapq.py]
-heappush: may fault; not realtime: line 28 appends to a list, which can allocate
+heappush: may fault; not realtime: line 30 appends to a list, which can allocate
 heappop: may fault; realtime
 heapreplace: may fault; realtime
 heappushpop: may fault; realtime
 heapify: may fault; realtime
-nsmallest: may fault; not realtime: line 72 allocates a list
-nlargest: may fault; not realtime: line 80 allocates a list
-merge: may fault; not realtime: line 84 is a generator, whose call allocates its frame
+nsmallest: may fault; not realtime: line 76 allocates a list
+nlargest: may fault; not realtime: line 105 allocates a list
+_sorted_entries: may fault; not realtime: line 134 allocates a list
+merge: may fault; not realtime: line 143 is a generator, whose call allocates its frame
 _siftdown: may fault; realtime
 _siftup: may fault; realtime
 _merge_before: may fault; realtime
 _merge_siftdown: may fault; realtime
 _merge_siftup: may fault; realtime
-_take: may fault; not realtime: line 275 allocates a list
+_take: may fault; not realtime: line 334 allocates a list
+lambda (line 134): may fault; realtime
+lambda (line 139): may fault; realtime
 [std_heapq.py]
 drain: may fault; not realtime: line 9 allocates a list
 main: may fault; not realtime: line 16 allocates a list

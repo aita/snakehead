@@ -32,13 +32,14 @@ The pieces below are adapted from CPython (3.14 unless the piece names another v
 used under the PSF License Agreement, with the rest of CPython's LICENSE, which follows.
 
 What is used, from where, and what was changed:
-- snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest() as slices of sorted(); no key=.
+- snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest(): min() or max() for n == 1, sorted() for n at least the length, else the heap of (element, order) entries as indices on merge()'s sifts, sorted at the end through float ranks (a nan keyed by a nan); no key=.
 - snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, groupby) and Doc/library/itertools.rst (the equivalents of count, cycle, repeat, accumulate, dropwhile, pairwise, product, permutations, combinations and others). Changes: written in Python in the Snakehead subset, with type annotations; groupby's state in a class; plain loops for slice assignment and for-else.
 - snakehead/stdlib/textwrap.py: Lib/textwrap.py (Copyright (C) 1999-2001 Gregory P. Ward. Copyright (C) 2002 Python Software Foundation. Written by Greg Ward). Changes: dedent and indent only, with type annotations; a while loop for dedent's margin; one loop in indent.
 - snakehead/stdlib/bisect.py: Lib/bisect.py and Modules/_bisectmodule.c (converted to C by Dmitry Vasiliev). Changes: type annotations; lists only; no key=; hi of None or -1.
 - snakehead/stdlib/functools.py: Lib/functools.py (reduce; Copyright (C) 2006 Python Software Foundation). Changes: type annotations; the first element taken with a helper; None for no initial value.
 - snakehead/runtime/src/builtins.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: C++; a nan left to the caller; the SipHash rounds as lambdas and the tail read bytewise.
 - snakehead/runtime/include/snakehead/builtins.hpp: Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: C++ templates over the elements' static types; 64-bit constants only; live entries visited directly.
+- snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
 - snakehead/runtime/include/snakehead/core.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
 - snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping, ADJUST_INDICES, handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++ over UTF-8 with our own tables; one group size and separator; digits from std::to_chars.
@@ -126,7 +127,8 @@ its associated documentation.
 
 2. Subject to the terms and conditions of this License Agreement, PSF hereby
 grants Licensee a nonexclusive, royalty-free, world-wide license to reproduce,
-analyze, test, perform and/or display publicly, prepare derivative works,
+)notice",
+R"notice(analyze, test, perform and/or display publicly, prepare derivative works,
 distribute, and otherwise use Python alone or in any derivative version,
 provided, however, that PSF's License Agreement and PSF's notice of copyright,
 i.e., "Copyright (c) 2001 Python Software Foundation; All Rights Reserved"
@@ -138,8 +140,7 @@ the derivative work available to others as provided herein, then
 Licensee hereby agrees to include in any such work a brief summary of
 the changes made to Python.
 
-)notice",
-R"notice(4. PSF is making Python available to Licensee on an "AS IS"
+4. PSF is making Python available to Licensee on an "AS IS"
 basis.  PSF MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
 IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PSF MAKES NO AND
 DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
@@ -280,7 +281,8 @@ trade name in a trademark sense to endorse or promote products or
 services of Licensee, or any third party.
 
 8. By clicking on the "ACCEPT" button where indicated, or by copying,
-installing or otherwise using Python 1.6.1, Licensee agrees to be
+)notice",
+R"notice(installing or otherwise using Python 1.6.1, Licensee agrees to be
 bound by the terms and conditions of this License Agreement.
 
         ACCEPT
@@ -296,8 +298,7 @@ Permission to use, copy, modify, and distribute this software and its
 documentation for any purpose and without fee is hereby granted,
 provided that the above copyright notice appear in all copies and that
 both that copyright notice and this permission notice appear in
-)notice",
-R"notice(supporting documentation, and that the name of Stichting Mathematisch
+supporting documentation, and that the name of Stichting Mathematisch
 Centrum or CWI not be used in advertising or publicity pertaining to
 distribution of the software without specific, written prior
 permission.
@@ -448,7 +449,8 @@ permission.
 
 SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
 THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
+)notice",
+R"notice(FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
 ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
@@ -460,8 +462,7 @@ Unicode Character Database
 https://www.unicode.org/license.txt
 ==============================================================================
 
-)notice",
-R"notice(The str methods' tables (case mappings and character properties, Unicode 16.0.0) are derived
+The str methods' tables (case mappings and character properties, Unicode 16.0.0) are derived
 from the Unicode Character Database, through CPython's str methods.
 
 What is used, from where, and what was changed:

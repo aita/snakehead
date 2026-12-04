@@ -10,7 +10,9 @@ forms, the sifts, merge() and some docstrings. Copyright (c) 2001 Python Softwar
 All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; merge()
 adapted: its heap entries are indices into three lists, with sifts of their own; nsmallest() and
-nlargest() as slices of sorted(); no key=.
+nlargest(): min() or max() for n == 1, sorted() for n at least the length, else CPython's heap of
+(element, order) entries kept as indices on merge()'s sifts, sorted at the end through float ranks
+(an element not equal to itself, a nan, keyed by a nan); no key=.
 """
 
 from collections.abc import Iterable, Iterator
@@ -66,19 +68,76 @@ def heapify[T: Ordered](heap: list[T], /) -> None:
 
 
 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-    """The n smallest elements: sorted(iterable)[:n], which CPython's heap of decorated
-    elements gives (equal elements in their order in iterable)."""
+    """The n smallest elements, by CPython's nsmallest: min() for n == 1, sorted(iterable)[:n]
+    for n at least the length, else its max-heap of (element, order) entries, sorted at the end.
+    The entries compare by value, as CPython's tuples do: the elements unless they are equal (==),
+    then the orders; so a nan among them is placed as CPython places it."""
     if n <= 0:
         return []
-    return sorted([x for x in iterable])[:n]
+    items = [x for x in iterable]
+    if n == 1:
+        return [min(items)] if items else []
+    if n >= len(items):
+        return sorted(items)[:n]
+    values = items[:n]
+    orders = [i for i in range(n)]
+    h = [i for i in range(n)]
+    for i in reversed(range(n // 2)):
+        _merge_siftup(h, i, values, orders, True)
+    top = values[h[0]]
+    order = n
+    for elem in items[n:]:
+        if elem < top:  # heapreplace_max
+            values[h[0]] = elem
+            orders[h[0]] = order
+            _merge_siftup(h, 0, values, orders, True)
+            top = values[h[0]]
+            order += 1
+    return _sorted_entries(h, values, orders, False)
 
 
 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-    """The n largest elements: sorted(iterable, reverse=True)[:n], which CPython's heap of
-    decorated elements gives (equal elements in their order in iterable)."""
+    """The n largest elements, by CPython's nlargest: max() for n == 1, sorted(iterable,
+    reverse=True)[:n] for n at least the length, else its min-heap of (element, order) entries
+    with the orders 0, -1, -2, ..., sorted with reverse=True at the end, compared as in
+    nsmallest."""
     if n <= 0:
         return []
-    return sorted([x for x in iterable], reverse=True)[:n]
+    items = [x for x in iterable]
+    if n == 1:
+        return [max(items)] if items else []
+    if n >= len(items):
+        return sorted(items, reverse=True)[:n]
+    values = items[:n]
+    orders = [-i for i in range(n)]
+    h = [i for i in range(n)]
+    for i in reversed(range(n // 2)):
+        _merge_siftup(h, i, values, orders, False)
+    top = values[h[0]]
+    order = -n
+    for elem in items[n:]:
+        if top < elem:  # heapreplace
+            values[h[0]] = elem
+            orders[h[0]] = order
+            _merge_siftup(h, 0, values, orders, False)
+            top = values[h[0]]
+            order -= 1
+    return _sorted_entries(h, values, orders, True)
+
+
+def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
+    """CPython's result.sort() of the heap's entries, h in heap order. An entry holding a nan
+    (an element not equal to itself) is neither before nor after any entry; the others are in
+    one order, (element, order). So each entry is keyed by its rank in that order, as a float,
+    and a nan entry by a nan: the sort of those keys makes every comparison CPython's sort makes
+    of the entries, with the same outcome."""
+    ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+    rank = [float("nan") for _ in values]
+    for r in range(len(ranked)):
+        rank[ranked[r]] = float(r)
+    entries = [e for e in h]
+    entries.sort(key=lambda e: rank[e], reverse=reverse)
+    return [values[e] for e in entries]
 
 
 def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:

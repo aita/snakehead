@@ -258,9 +258,19 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `[value, order, ...]` entries, so equal values keep their iterables' order), and 3.14's
     `heappush_max`, `heappop_max`, `heapify_max`, `heapreplace_max`, `heappushpop_max`
     (`tests/cases/std_heapq_max.py`, which `corpus_test.py` skips under an older CPython: its
-    first line `# python: >= 3.14`), CPython's sift algorithms. Known gaps, with a nan:
-    `nsmallest` and `nlargest` sort (`sorted()`), so a nan among the elements faults, where
-    CPython's heap gives an order that depends on its algorithm; `merge` compares its entries'
+    first line `# python: >= 3.14`), CPython's sift algorithms. `nsmallest` and `nlargest` take
+    CPython's paths: `min()` (`max()`) for `n == 1`, `sorted()` for `n` at least the length,
+    else CPython's heap of `(element, order)` entries (indices on `merge`'s sifts), compared by
+    value as SPEC.md 4.3 row 8 decides: the elements unless they are equal (`==`), then the
+    orders; the entries are sorted at the end through float ranks (an entry whose element is
+    not equal to itself, a nan, keyed by a nan), which makes the comparisons CPython's
+    `result.sort()` makes, with the same outcomes. Known gaps, with a nan: on the heap path
+    CPython takes the same nan object in two entries as equal (identity first) and compiled code
+    takes it as unequal, so a nan that is one object several times in the input (one `nan`
+    variable appended twice) may come out elsewhere; distinct nan objects come out as CPython
+    puts them (SPEC.md 8.1 item 13, row 8); an
+    iterable with no `len()` (a generator) takes `sorted()` where `n` is at least its length,
+    where CPython takes the heap path, so with a nan the order may differ; `merge` compares its entries'
     values with `==` and then their order, where CPython compares `[value, order, ...]` lists,
     which take the same nan object as equal (identity first) and a different nan as unequal,
     so a nan that is one object in several inputs may come out in another order (compiled
@@ -329,7 +339,7 @@ for the types given; **stdlib**: can be written in `stdlib/` as the language is;
 waits on the compiler (what for, in brackets). The probes used ordinary values: none gave other
 output than CPython's, but that does not make every row exact. The known gaps above give other
 output or fault where CPython does not: heapq's `merge` with a nan that is one object in several
-inputs, `nsmallest` and `nlargest` with a nan (a fault), `groupby` of one nan object repeated,
+inputs, `nsmallest` and `nlargest` with a nan that is one object several times on CPython's heap path, `groupby` of one nan object repeated,
 operator's `contains`, `countOf` and `indexOf` with a nan (all from CPython's identity checks,
 which compiled floats have no twin of), and `dataclasses.replace()`, `asdict()` and `astuple()`
 beyond the supported part (Dataclasses, below), which are rejected at compile time. Catching an exception a standard function raises is not possible yet (a fault),
@@ -1730,8 +1740,7 @@ The runtime functions for these (`ipow`, `lshift`, `rshift`, `mod` and `floordiv
 
 Besides `append`, `xs[i]` and `len`: `pop()`, `pop(i)`, `insert(i, x)` (the index clamped),
 `extend(ys)`, `remove(x)` and `index(x)` (ValueError when absent), `count(x)`, `clear()`,
-`reverse()`, `copy()`, `sort()` and `sort(reverse=True)` (stable, as CPython's; a float list
-with a nan faults, since CPython's order for it depends on its algorithm); `xs + ys`, `xs * n`,
+`reverse()`, `copy()`, `sort()` and `sort(reverse=True)` (CPython's sort, below); `xs + ys`, `xs * n`,
 and `xs += ys` and `xs *= n`, which change the list itself (other names for it see the
 change), as in Python; `del xs[i]`; `list(xs)`; `sorted(xs)`, `min(xs)`, `max(xs)`, `min(a, b,
 ...)` and `max(a, b, ...)` of one type (CPython returns the argument itself, so int and float
@@ -1745,16 +1754,34 @@ strs and bools sorts in CPython's order. `remove`, `index` and `count` on datacl
   ValueError); `xs[a:b] = ys` (any length) and `xs[a:b:c] = ys` (as many values as positions,
   CPython's ValueError otherwise; `ys` may be `xs`); `del xs[a:b]` and `del xs[a:b:c]`.
 - `key=None` is no key, for `sort()`, `sorted()`, `min()` and `max()`.
+- **CPython's sort** (`runtime/include/snakehead/listsort.hpp`, a port of CPython 3.14.0's
+  `listsort` in Objects/listobject.c, used under the PSF License Agreement, with the rest of CPython's LICENSE:
+  `snakehead/runtime/LICENSE-CPYTHON`): Timsort with
+  the powersort merge policy, its runs (a descending one reversed, its equal stretches first),
+  binary insertion up to minrun, and the merges with galloping and `min_gallop`. It makes
+  CPython's comparisons, the same number, in the same order, with the same operands (the
+  runtime test `tests/runtime/listsort_counts.cpp` counts them against CPython's), so a float
+  list with a nan, or nan keys, sort in CPython's order: `sort()`, `sorted()`, `key=` and
+  `reverse=True`, which reverses the list, sorts it and reverses it again, as CPython does
+  (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
+  `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
+  nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
+  still faults (below), an interim gap. This settles SPEC.md 4.3 row 9 (the nan sort).
 - `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
   each and in order, while the list is empty (CPython empties it during a sort: a key that looks
-  at it sees no elements, one that adds to it is a ValueError), then a stable sort by them. `f` is
+  at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
   a lambda, a function, a function value, or `len`, `abs`, `str`, `int`, `float`, `ord`, `repr`
   or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
   struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
-  float key faults as in `sort()`, and so does a tuple key holding a nan, for `min()` and `max()`
-  too (`snakehead::detail::check_tuple_nan`): CPython compares tuples with `==` first, where the
-  same nan object equals itself, and which floats are the same object compiled code cannot
-  tell.
+  float key sorts in CPython's order (above). **Interim gap:** a tuple holding a nan, as an
+  element or a key, faults, for `min()` and `max()` (one list, or several values with `key=`)
+  too (`snakehead::detail::check_tuple_nan`, ValueError "comparing tuples with a nan"). This is
+  not the rule: SPEC.md 4.3 row 8 (outcome (c)) compares such tuples by value, with no error,
+  and removing the fault is all that change needs: under C++20, `std::pair` and `std::tuple`
+  compare through `<=>`, which stops at the first item that is not equal, an unordered nan
+  included, so their `<` and `==` already compare by value as row 8 says (`(nan, 1) <
+  (3.0, 2)` is False, as in CPython). Only CPython's identity shortcut (the same nan object
+  equal to itself) is left out, which is 8.1 item 13.
 - `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
@@ -3099,7 +3126,7 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
 A design note, not a description of what is built: nothing of it is implemented. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
-and the nan sort until Q1; generators alive at a normal program end are closed; `dict`, `set`,
+and the nan sort until Q1, since resolved: CPython's sort, `listsort.hpp`; generators alive at a normal program end are closed; `dict`, `set`,
 `list` and `str` move to the engine). The tasks E1, E3 and C1 to C3 follow it; "What
 each task takes" at the end says how. Section numbers are SPEC.md's. The file names
 `errors.hpp`, `errors.cpp`, `report.cpp` and `generators.hpp` are those task A0 gives
@@ -3698,8 +3725,8 @@ snakehead::activation depth_;             // its line. The destructor is --depth
 `enum class Fatal { none, memory = 1, native_stack = 2, host_contract = 3, value = 4 }`. It
 replaces `std::abort()` in `unwind()` ("a fault crossed a host function"), `gc_failed`,
 `host_allocated`, `finalizer_misuse`, `object_layout_fatal` and the rest. Since the owner's
-decisions, `value` is left with the reflective rows 17 and 18 of 4.3's table and the
-nan sort until Q1; every other row is an exception.
+decisions, `value` is left with the reflective rows 17 and 18 of 4.3's table (the nan
+sort was the other, until CPython's sort was ported: `listsort.hpp`); every other row is an exception.
 
 What it does, in order:
 
@@ -3929,7 +3956,7 @@ Files as gives them.
 - **V1** (`any.hpp`, `str.hpp`, the narrowing checks): since these rows raise ordinary
   exceptions, so `union_cast`, `narrowed_member`, `not_none` and the overload checks become
   operations that can raise, in the returning form, with a test after them in generated code
-  (they are in question 6's list); only rows 17 and 18, and the nan sort until Q1, call
+  (they are in question 6's list); only rows 17 and 18 (and no longer the nan sort, now CPython's) call
   `fatal(value)`.
 - **G1** (dropped generators): a close is `GeneratorExit` raised into the generator as the
   pending exception, run in a host entry of its own (`enter`), with `handling` put aside

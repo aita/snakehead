@@ -1,0 +1,15 @@
+snakehead-interface 1
+module sort_listsort (sort_listsort.py)
+imports heapq
+class Lcg: heap
+  field state: int
+  def __init__(seed: int) -> None: realtime; escapes seed
+  def next() -> int: may fault; realtime
+def signature(xs: list[float]) -> int: may fault; realtime
+def index_signature(idx: list[int]) -> int: may fault; realtime
+def make(kind: str, n: int, seed: int) -> list[float]: may fault; not realtime; escapes seed
+def small_cases() -> None: may fault; not realtime
+def big_cases() -> None: may fault; not realtime
+def heapq_cases() -> None: may fault; not realtime
+def main() -> None: may fault; not realtime
+cpp-interface f96d1a2b50ce7be93a2f13414652f60d

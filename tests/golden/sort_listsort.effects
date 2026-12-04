@@ -1,0 +1,29 @@
+[../../stdlib/heapq.py]
+nsmallest: may fault; not realtime: line 76 allocates a list
+nlargest: may fault; not realtime: line 105 allocates a list
+_sorted_entries: may fault; not realtime: line 134 allocates a list
+_merge_before: may fault; realtime
+_merge_siftdown: may fault; realtime
+_merge_siftup: may fault; realtime
+lambda (line 134): may fault; realtime
+lambda (line 139): may fault; realtime
+[sort_listsort.py]
+Lcg.__init__: realtime
+Lcg.next: may fault; realtime
+signature: may fault; realtime
+index_signature: may fault; realtime
+make: may fault; not realtime: line 43 allocates a list
+small_cases: may fault; not realtime: line 68 allocates a list
+big_cases: may fault; not realtime: line 104 allocates a list
+heapq_cases: may fault; not realtime: line 126 allocates a list
+main: may fault; not realtime: line 148 calls small_cases, which allocates a list (line 68)
+lambda (line 85): may fault; realtime
+lambda (line 86): may fault; realtime
+lambda (line 88): may fault; realtime
+lambda (line 92): realtime
+lambda (line 92): realtime
+lambda (line 94): realtime
+lambda (line 99): realtime
+lambda (line 99): realtime
+lambda (line 113): may fault; realtime
+lambda (line 116): may fault; realtime
