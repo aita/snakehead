@@ -78,6 +78,7 @@ PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bo
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -360,6 +361,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/varargs.py::head_tail": VARARGS,
     "tests/cases/varargs.py::nested.add": NESTED_FUNCTIONS,
     "tests/cases/varargs_builtins.py::describe": VARARGS,
+    "tests/cases/identity.py::root_of": SUBCLASS_PARAMETER,
+    "tests/cases/identity.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/identity.py::Node.__init__:self.parent": PARTIAL_TYPES,
     "tests/cases/init_dispatch.py::Shape.__post_init__": POST_INIT,
     "tests/cases/init_dispatch_more.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/init_dispatch_more.py::GBox.__init__": GENERIC_CLASSES,

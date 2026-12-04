@@ -894,6 +894,13 @@ and in_tuple fs loc op (a : A.expr) (elts : A.expr list) =
   let tests = List.map (fun (x : A.expr) -> A.mk (A.Compare (a, [ cmp ], [ x ])) x.loc) elts in
   check_expr fs (A.mk (A.BoolOp ((if op = A.In then A.Or else A.And), tests)) loc)
 
+(* The class of a value `is` compares by identity: an object of a script or host class, maybe
+   None (a value struct, a TypedDict and a Protocol value are not one pointer) *)
+and identity_class (t : ty) =
+  match t with
+  | TClass c | TOptional (TClass c) when not c.value && not (is_typeddict c) && not (is_protocol c) -> Some c
+  | _ -> None
+
 (* a < b, a == b, a < b <= c...: values of one comparable type *)
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let one s = [ mk_stmt s loc ] in
@@ -918,6 +925,15 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same
   | _ when List.exists (fun (x : expr) -> x.ty = TAny) xs -> any_use loc "comparing it"
+  | [ (A.Is | A.IsNot) as op ], [ x; y ] when identity_class x.ty <> None && identity_class y.ty <> None ->
+    (* a is b of objects: the same object (pointers compared; __eq__ is not called) *)
+    let a = Option.get (identity_class x.ty) and b = Option.get (identity_class y.ty) in
+    if not (subclass a b || subclass b a) then
+      error loc "`is` between a %s and a %s, classes neither of which derives from the other, is always False (mypy --strict rejects it too)" a.cname b.cname;
+    let same = call_rt (runtime ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
+  | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
+    error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);

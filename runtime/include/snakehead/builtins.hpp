@@ -373,6 +373,26 @@ Int hash_frozenset(const frozenset<T>& s)
     return detail::hash_of(s);
 }
 
+// a is b of two objects (either may be None): the same object. The checker passes classes one
+// of which derives from the other, so C++ converts the pointers to the base before comparing.
+namespace detail {
+template <class T>
+SNAKEHEAD_INLINE T* object_pointer(T* p)
+{
+    return p;
+}
+template <class T>
+SNAKEHEAD_INLINE T* object_pointer(const member<T>& r)   // a field
+{
+    return r.get();
+}
+}  // namespace detail
+template <class A, class B>
+SNAKEHEAD_INLINE bool same_object(const A& a, const B& b)
+{
+    return detail::object_pointer(a) == detail::object_pointer(b);
+}
+
 // -- iterators -----------------------------------------------------------------------------
 
 // The iterators iter(), reversed(), map() and filter() give: script-heap objects with the

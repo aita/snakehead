@@ -2154,6 +2154,12 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
 
 ## Classes
 
+- `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
+  that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
+  not called), as CPython does. Between classes neither of which derives from the other it is
+  rejected (always False; mypy --strict rejects it too); on a frozen dataclass of values (a
+  value struct, which has no identity of its own) too, and between lists, dicts, sets, a
+  TypedDict or a Protocol value it is not supported yet.
 - Two-phase construction (SPEC.md 4.2): every class with an `__init__`, its own or the one
   a dataclass generates (`__post_init__` included), is allocated whole and its `__init__` then
   runs as the member `init_` on the finished object (`snakehead::init(snakehead::make<Grid>(), w, h)`;
