@@ -14,6 +14,16 @@ let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 let is_recursive_func (f : func) = Hashtbl.mem recursive (func_key f)
 let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
 
+(* The functions and methods on a cycle of script-to-script calls the compiler sees: the cycles
+   above without those through the host. A host function that re-enters script code does call
+   back into it (emit -> on_bounce -> update is a real cycle), but that edge is left out here:
+   a cycle through it is not reported, an accepted false negative (SPEC.md 8.1 item 3), which
+   is what the cpython-may-diff warning of a recursive function reads; the depth counting reads
+   [recursive], which counts the host's re-entry. *)
+let script_recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
+let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key f)
+let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
+
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
 (* What super().__init__(...) runs of [m]: the __init__ a dataclass generates (Hir.is_dinit)
@@ -554,6 +564,12 @@ let raises_and_faults (p : program) =
   let cyc = Callgraph.on_cycle calls in
   for i = 0 to calls.roots - 1 do
     if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
+  done;
+  Hashtbl.reset script_recursive;
+  let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry -> [||] | _ -> s) calls.succ in
+  let scyc = Callgraph.on_cycle_of script_succ in
+  for i = 0 to calls.roots - 1 do
+    if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
   let update_values () =
     fn_raises := List.fold_left (fun acc (t, rs) ->

@@ -1,0 +1,4 @@
+tests/warnings/method_names.py:15:5: warning: may differ from CPython: Tree.walk is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's [cpython-may-diff]
+  hint: keep the depth well below CPython's limit (1000), or make it a loop
+tests/warnings/method_names.py:22:5: warning: may differ from CPython: generator Guard.items yields inside try/finally or with: dropped unfinished, it is not closed when CPython would close it [cpython-may-diff]
+  hint: close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it

@@ -3116,8 +3116,21 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
-- Warned so far: an int converted where a float is expected (the argument, variable, field,
-  return value, element of a list, dict or tuple literal, or a `float | ...` union).
+- `cpython-diff` (certain): an int converted where a float is expected (the argument,
+  variable, field, return value, element of a list, dict or tuple literal, or a `float | ...`
+  union), by the checker (`Types.int_as_float`).
+- `cpython-may-diff`, by `Passes.cpython_diffs` after the analyses: a function or method on a
+  cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
+  without those through a host function that re-enters script code, which the depth counting
+  of `Effects.is_recursive_*` does count: a cycle through the host is a real cycle left
+  unreported, an accepted false negative); a generator that yields inside
+  `try`/`finally` or `with`. A method warns once, as `Class.method`: a generator method's
+  function (`Class_method`) and an Enum method's take the method's name, and a function at the
+  place of one already warned is not warned again. The modules of `stdlib/` are not checked
+  (SPEC.md 4.3 lists their differences). Then `hash()` of a str (once per build); `math.sin`/`math.cos` (once
+  per module); `float ** float` whose base may be negative and exponent fractional; `hash()` of
+  a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
+  SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
 - `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
   options. The inference's warning of a function never called is printed as before (not one of
   these tags).

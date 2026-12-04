@@ -1,7 +1,8 @@
 """Compile-time warnings: each tests/warnings/NAME.py checked prints, on stderr, exactly what
 tests/warnings/NAME.expected holds (Syntax.Diag's warnings of code that differs, or may differ,
-from CPython, and the checker's other warnings); then the options that switch them off or make
-them errors.
+from CPython, and the checker's other warnings), and so does tests/warnings/DIR/NAME.py, a case
+with its own snakehead.build (a host API); then the options that switch them off or make them
+errors.
 
     python tests/warnings_test.py [--snakehead PATH] [--update]
 """
@@ -28,7 +29,7 @@ def main() -> int:
     args = ap.parse_args()
     failed = 0
     total = 0
-    for case in sorted(CASES.glob("*.py")):
+    for case in sorted(CASES.glob("*.py")) + sorted(CASES.glob("*/*.py")):
         total += 1
         rel = case.relative_to(ROOT).as_posix()
         r = check(args.snakehead, rel)
@@ -40,17 +41,22 @@ def main() -> int:
         if r.returncode != 0 or r.stderr.replace("\r\n", "\n") != expected:
             print(f"FAIL {rel} (exit {r.returncode}): expected\n{expected}got\n{r.stderr}")
             failed += 1
-    # the options, on one case
-    case = "tests/warnings/int_float.py"
+    # the options
+    diff = "tests/warnings/int_float.py"
+    may = "tests/warnings/may_diff.py"
     options = [
-        (["--no-cpython-diff-warnings"], 0, lambda err: ": warning:" not in err),
-        (["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (["--no-cpython-may-diff-warnings"], 0, lambda err: "[cpython-diff]" in err),
-        (["--cpython-diff-warnings=error"], 1,
+        (diff, ["--no-cpython-diff-warnings"], 0, lambda err: ": warning:" not in err),
+        (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
+        (diff, ["--no-cpython-may-diff-warnings"], 0, lambda err: "[cpython-diff]" in err),
+        (diff, ["--cpython-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: differs from CPython: an int where a float" in err),
-        (["--cpython-diff-warnings=maybe"], 2, lambda err: "expected error, warn or off" in err),
+        (diff, ["--cpython-diff-warnings=maybe"], 2, lambda err: "expected error, warn or off" in err),
+        (may, ["--no-cpython-may-diff-warnings"], 0, lambda err: ": warning:" not in err),
+        (may, ["--no-cpython-diff-warnings"], 0, lambda err: "[cpython-may-diff]" in err),
+        (may, ["--cpython-may-diff-warnings=error"], 1,
+         lambda err: ": warning:" not in err and "error: may differ from CPython: fact is on a cycle" in err),
     ]
-    for argv, code, ok in options:
+    for case, argv, code, ok in options:
         total += 1
         r = check(args.snakehead, case, *argv)
         if r.returncode != code or not ok(r.stderr):

@@ -641,6 +641,25 @@ IndexError: list index out of range
 
 **[Decided]** **The compiler warns where it compiles code whose behaviour differs from CPython**, at each site it can see: `warning: differs from CPython: ... [cpython-diff]` where it certainly does, `warning: may differ from CPython: ... [cpython-may-diff]` where it depends on the run, each with a hint that says how to write it so that it matches. A cause that does not depend on the site is printed once per build. COMPILER.md (Warnings) has the options and the sites warned about so far.
 
+What the compiler says of each item above:
+
+| Item | Warning |
+|---|---|
+| 1. When a dropped generator is closed | **may**: a generator that yields inside `try`/`finally` or `with`, at its definition |
+| 2. Memory | not visible: the point depends on the run, and big integers (whose early freeing it names) are not built yet |
+| 3. The depth of `RecursionError` | **may**: each function or method on a cycle of script-to-script calls (direct, through a call of a function value, or by a method's dispatch), at its definition; a cycle that passes through a host function that re-enters script code is not reported (an accepted false negative: the host's re-entry would be an edge to every override it may call, and those warnings would be mostly noise) |
+| 4. Text of `traceback` and of the report | not visible: the `traceback` module is not in the subset yet (rejected), and the report is the program's end |
+| 5. Frame and bytecode introspection | not a warning: rejected at compile time |
+| 6. Addresses in text | not warned: CPython's addresses change from run to run too, so a program cannot depend on them |
+| 7. Where `KeyboardInterrupt` is delivered | not visible: every loop's back edge and every function's entry is a safe point (4.6), so no loop lacks one; where in the loop's body CPython would have stopped cannot be seen |
+| 8. Compile-time diagnostics | these warnings themselves |
+| 9. `ImportError` at run time | not a warning: a build error |
+| 10. The fatal stops of 4.3 | not a warning: rows 17 and 18 are compile errors where the name is static; a computed name is not visible |
+| 11. `math` across platforms; `hash()` of a str | **may**: `math.sin`/`math.cos` once per module (the other functions are correctly rounded, or not built yet); `hash()` of a str (or a tuple or frozenset holding one, or a plain Enum) once per build |
+| 12. `id()` of a value struct | not visible: `id()` is not in the subset yet (rejected) |
+| 13. 4.3's outcome (c) | **may**, where the operands' types are visible: a float to a float power that may be negative and fractional (row 5); `hash()` of a float not constant (row 7); `==`, ordering and `in` on lists and tuples of floats (rows 8, 8a). Not visible: rows 10, 11, 12 and 23 (a value changed by a call between, a build's strip), and 14 and 15 at run time (a computed name) |
+| 14. An int where a float is expected | **certain**: at each conversion |
+
 Considered and **not** on the list: the order in which `vars()` lists fields (it is CPython's, 4.2), and the order of `__eq__` calls among keys of equal hash (it is CPython's, 4.2).
 
 Proposed with their items, and part of the list only if those are taken: the source lines of a build shipped without its source map (4.8); a script the host ended after it swallowed interrupts (4.6).

@@ -1,0 +1,2 @@
+tests/warnings/host_reentry/host_reentry.py:25:5: warning: may differ from CPython: Mover.depth is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's [cpython-may-diff]
+  hint: keep the depth well below CPython's limit (1000), or make it a loop

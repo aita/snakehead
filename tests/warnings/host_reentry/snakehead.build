@@ -1,0 +1,2 @@
+"""host_reentry.py against the reentry test's host API (tests/hosts/reentry), whose emit re-enters."""
+stubgen_files("../../hosts/reentry/host.snkstub")
