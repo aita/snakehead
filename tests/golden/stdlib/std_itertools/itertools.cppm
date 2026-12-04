@@ -225,9 +225,9 @@ template <class T> bool cycle<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool cycle<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         saved = snakehead::list<T>();
         // L61: for element in iterable:
@@ -319,9 +319,9 @@ template <class T> repeat<T>::repeat(T object, std::variant<snakehead::Int, std:
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool repeat<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         if (times.index() == 1) {
             while (true) {
@@ -443,9 +443,9 @@ template <class T> bool accumulate<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool accumulate<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         it = iterable;
         if (initial.index() != 1) {
@@ -580,9 +580,9 @@ template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         batch = snakehead::list<T>();
         // L108: for element in it:
@@ -705,9 +705,9 @@ template <class T> bool chain<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool chain<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         it_seq_1 = iterables;
         it_it_1 = it_seq_1.begin();
@@ -829,9 +829,9 @@ template <class T> bool compress<T>::body_1(T& out)
 template <class T> bool compress<T>::next(T& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         flags = selectors;
         // L129: for d in data:
@@ -975,9 +975,9 @@ template <class T> bool dropwhile<T>::body_2(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool dropwhile<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         it = iterable;
         // L140: for x in it:
@@ -1096,9 +1096,9 @@ template <class T> bool filterfalse<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool filterfalse<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L150: for x in iterable:
         generator_1 = iterable;
@@ -1182,9 +1182,9 @@ template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakeh
 template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::monostate>,
                                              std::variant<T, std::monostate>>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         ia = a;
         ib = b;
@@ -1299,9 +1299,9 @@ template <class T> _islice<T>::_islice(snakehead::Iterator<T>* it, snakehead::In
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _islice<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         taken = 0;
         at = start;
@@ -1433,9 +1433,9 @@ template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         it = iterable;
         first = _take<T>(it);
@@ -1550,9 +1550,9 @@ template <class T> bool takewhile<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool takewhile<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L307: for x in iterable:
         generator_1 = iterable;
@@ -1645,9 +1645,9 @@ template <class T> _product<T>::_product(snakehead::list<snakehead::list<T>> giv
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         pools = snakehead::list<snakehead::list<T>>();
         for (_ = 0; _ < repeat; _++) {
@@ -1785,9 +1785,9 @@ template <class T> _permutations<T>::_permutations(snakehead::list<T> pool, snak
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n = snakehead::len(pool);
         if (r > n) {
@@ -1942,9 +1942,9 @@ template <class T> _combinations<T>::_combinations(snakehead::list<T> pool, snak
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n = snakehead::len(pool);
         if (r > n) {
@@ -2094,9 +2094,9 @@ template <class T> _combinations_with_replacement<T>::_combinations_with_replace
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple_of<T>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n = snakehead::len(pool);
         if (n == 0 && r > 0) {
@@ -2208,7 +2208,7 @@ export namespace itertools {
 // L192: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct GroupBy_groups_ final : snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType> {
+struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     using snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::state;
@@ -2218,7 +2218,7 @@ struct GroupBy_groups_ final : snakehead::Generator<std::pair<T, snakehead::Iter
     T tmp_1;
     snakehead::Iterator<T>* grouper_1 = nullptr;
 
-    explicit GroupBy_groups_(GroupBy_<T>* self);
+    explicit GroupBy__groups(GroupBy_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
@@ -2227,15 +2227,15 @@ struct GroupBy_groups_ final : snakehead::Generator<std::pair<T, snakehead::Iter
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> GroupBy_groups_<T>::GroupBy_groups_(GroupBy_<T>* self) : self(self) {}
+template <class T> GroupBy__groups<T>::GroupBy__groups(GroupBy_<T>* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: a fault leaves it so.
-template <class T> bool GroupBy_groups_<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
+template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         while (true) {
             self->id += 1;
@@ -2264,7 +2264,7 @@ template <class T> bool GroupBy_groups_<T>::next(std::pair<T, snakehead::Iterato
     return false;
 }
 
-template <class T> void GroupBy_groups_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void GroupBy__groups<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
@@ -2272,23 +2272,23 @@ template <class T> void GroupBy_groups_<T>::trace_fields(snakehead::Tracer& t) c
     snakehead::trace(t, this->grouper_1);
 }
 
-template <class T> const snakehead::GcType GroupBy_groups_<T>::gc_type{sizeof(GroupBy_groups_<T>),
-                                                                       &snakehead::trace_object<GroupBy_groups_<T>>,
+template <class T> const snakehead::GcType GroupBy__groups<T>::gc_type{sizeof(GroupBy__groups<T>),
+                                                                       &snakehead::trace_object<GroupBy__groups<T>>,
                                                                        nullptr, true, 0,
-                                                                       &GroupBy_groups_<T>::descriptor};
-template <class T> const snakehead::Descriptor GroupBy_groups_<T>::descriptor{"_GroupBy_groups",
+                                                                       &GroupBy__groups<T>::descriptor};
+template <class T> const snakehead::Descriptor GroupBy__groups<T>::descriptor{"_GroupBy_groups",
                                                                               nullptr,
-                                                                              &GroupBy_groups_<T>::gc_type,
+                                                                              &GroupBy__groups<T>::gc_type,
                                                                               nullptr, 0,
                                                                               snakehead::Kind::Class,
                                                                               0,
-                                                                              snakehead::object_offset_of<GroupBy_groups_<T>>};
+                                                                              snakehead::object_offset_of<GroupBy__groups<T>>};
 
 // L203: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct GroupBy_grouper_ final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
+struct GroupBy__grouper final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
@@ -2298,7 +2298,7 @@ struct GroupBy_grouper_ final : snakehead::Generator<T, snakehead::NoneType, sna
     snakehead::Int id;
     T v;
 
-    GroupBy_grouper_(GroupBy_<T>* self, snakehead::Int id);
+    GroupBy__grouper(GroupBy_<T>* self, snakehead::Int id);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
@@ -2307,7 +2307,7 @@ struct GroupBy_grouper_ final : snakehead::Generator<T, snakehead::NoneType, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> GroupBy_grouper_<T>::GroupBy_grouper_(GroupBy_<T>* self, snakehead::Int id)
+template <class T> GroupBy__grouper<T>::GroupBy__grouper(GroupBy_<T>* self, snakehead::Int id)
     : self(self),
       id(id)
 {
@@ -2315,11 +2315,11 @@ template <class T> GroupBy_grouper_<T>::GroupBy_grouper_(GroupBy_<T>* self, snak
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: a fault leaves it so.
-template <class T> bool GroupBy_grouper_<T>::next(T& out)
+template <class T> bool GroupBy__grouper<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         while (self->id == id) {
             if (snakehead::len(self->value) == 0 && !self->advance()) {
@@ -2347,7 +2347,7 @@ template <class T> bool GroupBy_grouper_<T>::next(T& out)
     return false;
 }
 
-template <class T> void GroupBy_grouper_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void GroupBy__grouper<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
@@ -2355,22 +2355,22 @@ template <class T> void GroupBy_grouper_<T>::trace_fields(snakehead::Tracer& t) 
     snakehead::trace(t, this->v);
 }
 
-template <class T> const snakehead::GcType GroupBy_grouper_<T>::gc_type{sizeof(GroupBy_grouper_<T>),
-                                                                        &snakehead::trace_object<GroupBy_grouper_<T>>,
+template <class T> const snakehead::GcType GroupBy__grouper<T>::gc_type{sizeof(GroupBy__grouper<T>),
+                                                                        &snakehead::trace_object<GroupBy__grouper<T>>,
                                                                         nullptr, true, 0,
-                                                                        &GroupBy_grouper_<T>::descriptor};
-template <class T> const snakehead::Descriptor GroupBy_grouper_<T>::descriptor{"_GroupBy_grouper",
+                                                                        &GroupBy__grouper<T>::descriptor};
+template <class T> const snakehead::Descriptor GroupBy__grouper<T>::descriptor{"_GroupBy_grouper",
                                                                                nullptr,
-                                                                               &GroupBy_grouper_<T>::gc_type,
+                                                                               &GroupBy__grouper<T>::gc_type,
                                                                                nullptr, 0,
                                                                                snakehead::Kind::Class,
                                                                                0,
-                                                                               snakehead::object_offset_of<GroupBy_grouper_<T>>};
+                                                                               snakehead::object_offset_of<GroupBy__grouper<T>>};
 
 // L343: def reader(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct TeeData_reader_ final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
+struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
@@ -2379,7 +2379,7 @@ struct TeeData_reader_ final : snakehead::Generator<T, snakehead::NoneType, snak
     TeeData_<T>* self = nullptr;
     snakehead::Int i;
 
-    explicit TeeData_reader_(TeeData_<T>* self);
+    explicit TeeData__reader(TeeData_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
@@ -2388,15 +2388,15 @@ struct TeeData_reader_ final : snakehead::Generator<T, snakehead::NoneType, snak
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> TeeData_reader_<T>::TeeData_reader_(TeeData_<T>* self) : self(self) {}
+template <class T> TeeData__reader<T>::TeeData__reader(TeeData_<T>* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: a fault leaves it so.
-template <class T> bool TeeData_reader_<T>::next(T& out)
+template <class T> bool TeeData__reader<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         i = 0;
         while (self->fill(i)) {
@@ -2416,24 +2416,24 @@ template <class T> bool TeeData_reader_<T>::next(T& out)
     return false;
 }
 
-template <class T> void TeeData_reader_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void TeeData__reader<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->i);
 }
 
-template <class T> const snakehead::GcType TeeData_reader_<T>::gc_type{sizeof(TeeData_reader_<T>),
-                                                                       &snakehead::trace_object<TeeData_reader_<T>>,
+template <class T> const snakehead::GcType TeeData__reader<T>::gc_type{sizeof(TeeData__reader<T>),
+                                                                       &snakehead::trace_object<TeeData__reader<T>>,
                                                                        nullptr, true, 0,
-                                                                       &TeeData_reader_<T>::descriptor};
-template <class T> const snakehead::Descriptor TeeData_reader_<T>::descriptor{"_TeeData_reader",
+                                                                       &TeeData__reader<T>::descriptor};
+template <class T> const snakehead::Descriptor TeeData__reader<T>::descriptor{"_TeeData_reader",
                                                                               nullptr,
-                                                                              &TeeData_reader_<T>::gc_type,
+                                                                              &TeeData__reader<T>::gc_type,
                                                                               nullptr, 0,
                                                                               snakehead::Kind::Class,
                                                                               0,
-                                                                              snakehead::object_offset_of<TeeData_reader_<T>>};
+                                                                              snakehead::object_offset_of<TeeData__reader<T>>};
 
 }  // namespace itertools
 
@@ -2475,14 +2475,14 @@ template <class T> bool GroupBy_<T>::same_key()
 // L192: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 template <class T> snakehead::Iterator<std::pair<T, snakehead::Iterator<T>*>>* GroupBy_<T>::groups()
 {
-    return snakehead::make<GroupBy_groups_<T>>(this);
+    return snakehead::make<::itertools::GroupBy__groups<T>>(this);
 }
 
 // L203: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 template <class T> snakehead::Iterator<T>* GroupBy_<T>::grouper(snakehead::Int id)
 {
-    return snakehead::make<GroupBy_grouper_<T>>(this, id);
+    return snakehead::make<::itertools::GroupBy__grouper<T>>(this, id);
 }
 
 // L329: def __init__(self, it: Iterator[T]) -> None:
@@ -2510,7 +2510,7 @@ template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 // L343: def reader(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* TeeData_<T>::reader()
 {
-    return snakehead::make<TeeData_reader_<T>>(this);
+    return snakehead::make<::itertools::TeeData__reader<T>>(this);
 }
 
 // L43: def _as_tuple[T](*items: T) -> tuple[T, ...]:

@@ -78,9 +78,9 @@ squares::squares(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool squares::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L30: yield i * i
@@ -117,9 +117,9 @@ collatz::collatz(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool collatz::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         while (n != 1) {
             // L35: yield n
@@ -169,9 +169,9 @@ framed::framed(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool framed::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L44: yield -1
         out = -1;
@@ -229,9 +229,9 @@ loud::loud(snakehead::list<snakehead::str> words) : words(words) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool loud::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         w_seq_1 = words;
         w_it_1 = w_seq_1.begin();
@@ -281,9 +281,9 @@ values::values(snakehead::dict<snakehead::str, snakehead::Int> d) : d(d) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool values::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         __snk_item63_8_seq_1 = d.items();
         __snk_item63_8_it_1 = __snk_item63_8_seq_1.begin();
@@ -350,9 +350,9 @@ shifted::shifted(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool shifted::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         squares_1 = snakehead::make<squares>(n);
         while (squares_1->next(s)) {
@@ -391,9 +391,9 @@ positives::positives(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool positives::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -455,9 +455,9 @@ until_zero::until_zero(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool until_zero::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -595,9 +595,9 @@ bool guarded::body_2(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L106: try:
     case 1:;
@@ -690,9 +690,9 @@ bool caught::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool caught::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         snakehead::print("start");
         // L120: try:
@@ -746,9 +746,9 @@ scoped::scoped(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             snakehead::with_(snakehead::init(snakehead::make<Scope>(), "step"), [&](Scope* sc) {
@@ -791,9 +791,9 @@ indexed::indexed(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool indexed::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L138: for i in range(len(xs)):
         //           xs.append(i)
@@ -863,9 +863,9 @@ leaky::leaky(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool leaky::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();

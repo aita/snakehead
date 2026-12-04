@@ -175,7 +175,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     Span* with_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
-    Counter_tick* awaited_3 = nullptr;
+    ::tasks::Counter_tick* awaited_3 = nullptr;
 
     walker();
 
@@ -404,9 +404,9 @@ template <class T> twice<T>::twice(T x) : x(x) {}
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L160: await sleep(1)
         awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);

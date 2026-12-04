@@ -99,9 +99,9 @@ template <class T> each<T>::each(snakehead::list<T> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool each<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -169,9 +169,9 @@ template <class T> last_of<T>::last_of(snakehead::list<T> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool last_of<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -283,9 +283,9 @@ template <class T> void tagged<T>::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool tagged<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L29: try:
     case 1:;
@@ -357,9 +357,9 @@ template <class K, class V> pairs<K, V>::pairs(snakehead::list<K> ks, snakehead:
 // It is marked finished while it runs: a fault leaves it so.
 template <class K, class V> bool pairs<K, V>::next(std::pair<K, V>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L37: for i in range(min(len(ks), len(vs))):
         //          yield (ks[i], vs[i])
@@ -449,9 +449,9 @@ template <class T> Bag_each<T>::Bag_each(Bag<T>* self) : self(self) {}
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool Bag_each<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = self->items;
         x_it_1 = x_seq_1.begin();
@@ -521,9 +521,9 @@ template <class T> Bag_twice<T>::Bag_twice(Bag<T>* self, snakehead::Int n) : sel
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool Bag_twice<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (_ = 0; _ < n; _++) {
             // L51: yield from self.each()
@@ -571,13 +571,13 @@ template <class T> void Bag<T>::init_(snakehead::list<T> items)
 // L45: def each(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::each()
 {
-    return snakehead::make<Bag_each<T>>(this);
+    return snakehead::make<::generator_generic::Bag_each<T>>(this);
 }
 
 // L49: def twice(self, n: int) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::twice(snakehead::Int n)
 {
-    return snakehead::make<Bag_twice<T>>(this, n);
+    return snakehead::make<::generator_generic::Bag_twice<T>>(this, n);
 }
 
 // L60: def main() -> None:

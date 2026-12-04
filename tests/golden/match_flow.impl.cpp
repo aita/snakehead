@@ -122,9 +122,9 @@ tokens::tokens(snakehead::list<snakehead::str> words) : words(words) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool tokens::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         w_seq_1 = words;
         w_it_1 = w_seq_1.begin();

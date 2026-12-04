@@ -107,17 +107,17 @@ g 290
 489 178 print(p, q, [p, q])
 491 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
 494 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-499 183 maybe(None)
-500 184 maybe(Root())
-501 185 maybe(Middle())
-502 186 maybe(Leaf())
-503 187 maybe_named(None)
-504 188 maybe_named(Named())
-505 189 maybe_named(Labelled())
-506 190 either(3)
-507 191 either(Root())
-508 192 either(Leaf())
-512 124 def __repr__(self) -> str:
-514 125 return "<color " + self.name.lower() + ">"
-518 131 def __str__(self) -> str:
-520 132 return "dark shade"
+500 183 maybe(None)
+501 184 maybe(Root())
+502 185 maybe(Middle())
+503 186 maybe(Leaf())
+504 187 maybe_named(None)
+505 188 maybe_named(Named())
+506 189 maybe_named(Labelled())
+507 190 either(3)
+508 191 either(Root())
+509 192 either(Leaf())
+513 124 def __repr__(self) -> str:
+515 125 return "<color " + self.name.lower() + ">"
+519 131 def __str__(self) -> str:
+521 132 return "dark shade"

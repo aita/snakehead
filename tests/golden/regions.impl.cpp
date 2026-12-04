@@ -174,9 +174,9 @@ void held::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool held::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L45: try:
     case 1:;
@@ -249,9 +249,9 @@ bool scoped::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L58: with Scope(Payload(seed)):
         with_1 = snakehead::init(snakehead::make<Scope>(),
@@ -333,9 +333,9 @@ void inner::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool inner::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         p = snakehead::init(snakehead::make<Payload>(), seed);
         // L66: try:
@@ -428,9 +428,9 @@ bool outer::body_2(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool outer::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L76: try:
     case 1:;

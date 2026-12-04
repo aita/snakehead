@@ -79,9 +79,9 @@ values::values() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool values::next(snakehead::Any& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L52: yield 1
         out = snakehead::box(snakehead::Int(1));

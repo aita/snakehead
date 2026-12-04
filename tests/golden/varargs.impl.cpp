@@ -94,9 +94,9 @@ squares::squares(snakehead::tuple_of<snakehead::Int> ns) : ns(ns) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool squares::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n_seq_1 = ns;
         n_it_1 = n_seq_1.begin();
@@ -143,9 +143,9 @@ Logger_numbers::Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int>
 // It is marked finished while it runs: a fault leaves it so.
 bool Logger_numbers::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n_seq_1 = ns;
         n_it_1 = n_seq_1.begin();
@@ -208,7 +208,7 @@ void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Logger::numbers(snakehead::tuple_of<snakehead::Int> ns)
 {
-    return snakehead::make<Logger_numbers>(this, ns);
+    return snakehead::make<::varargs::Logger_numbers>(this, ns);
 }
 
 // L11: def total(*xs: int) -> int:
@@ -403,8 +403,8 @@ void main()
                                                                 snakehead::tuple_of<snakehead::str>())->tags;
     snakehead::list<snakehead::str> __snk_comp_151_30;
     snakehead::str __snk_v_s_151_30;
-    Logger_numbers* Logger_numbers_1 = snakehead::make<Logger_numbers>(lg,
-                                                                       snakehead::tuple_of<snakehead::Int>{1, 2});
+    ::varargs::Logger_numbers* Logger_numbers_1 = snakehead::make<::varargs::Logger_numbers>(lg,
+                                                                                             snakehead::tuple_of<snakehead::Int>{1, 2});
     while (Logger_numbers_1->next(__snk_v_s_151_30)) {
         __snk_comp_151_30.append(__snk_v_s_151_30);
     }

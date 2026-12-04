@@ -103,9 +103,9 @@ gen::gen(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool gen::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();

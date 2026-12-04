@@ -29,9 +29,9 @@ snakehead::str Cell::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Cell::eq_(const Cell& other) const
+bool Cell::eq_(const Cell& __snk_other) const
 {
-    return x == other.x && y == other.y;
+    return x == __snk_other.x && y == __snk_other.y;
 }
 
 void Cell::trace_fields(snakehead::Tracer& t) const
@@ -50,9 +50,9 @@ snakehead::str Tag::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tag::eq_(const Tag& other) const
+bool Tag::eq_(const Tag& __snk_other) const
 {
-    return rank == other.rank && cell.eq_(other.cell) && weight == other.weight;
+    return rank == __snk_other.rank && cell.eq_(__snk_other.cell) && weight == __snk_other.weight;
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const

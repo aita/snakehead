@@ -77,10 +77,10 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return message.c_str();
 }
 
-snakehead::str __snk_u_Color_repr_(Color self);
+snakehead::str Color_repr_(Color self);
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
-inline std::string repr_text(Color c) { return __snk_u_Color_repr_(c).text(); }  // its __repr__
+inline std::string repr_text(Color c) { return ::str_repr_family::Color_repr_(c).text(); }  // its __repr__
 
 inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
@@ -142,8 +142,8 @@ inline int enum_name_index_(Shade, const snakehead::str& name)
     return message.c_str();
 }
 
-snakehead::str __snk_u_Shade_str_(Shade self);
-inline std::string to_text(Shade c) { return __snk_u_Shade_str_(c).text(); }  // its __str__
+snakehead::str Shade_str_(Shade self);
+inline std::string to_text(Shade c) { return ::str_repr_family::Shade_str_(c).text(); }  // its __str__
 
 inline std::string repr_text(Shade c)
 {
@@ -185,7 +185,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace str_repr_family {
 
-snakehead::str __snk_u_Shade_str_(Shade self);
+snakehead::str Shade_str_(Shade self);
 
 }  // namespace str_repr_family
 
@@ -404,9 +404,9 @@ void either(std::variant<Root*, snakehead::Int> x);
 void main();
 
 // L124: def __repr__(self) -> str:
-snakehead::str __snk_u_Color_repr_(Color self);
+snakehead::str Color_repr_(Color self);
 
 // L131: def __str__(self) -> str:
-snakehead::str __snk_u_Shade_str_(Shade self);
+snakehead::str Shade_str_(Shade self);
 
 }  // namespace str_repr_family

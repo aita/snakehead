@@ -28,9 +28,9 @@ void Item::init_(snakehead::Int v)
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* other) const
+bool Item::eq_(const Item* __snk_other) const
 {
-    return this == other || v == other->v;
+    return this == __snk_other || v == __snk_other->v;
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -185,9 +185,9 @@ snakehead::str Twig::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Twig::eq_(const Twig* other) const
+bool Twig::eq_(const Twig* __snk_other) const
 {
-    return this == other || v == other->v && snakehead::py_eq(kids, other->kids);
+    return this == __snk_other || v == __snk_other->v && snakehead::py_eq(kids, __snk_other->kids);
 }
 
 void Twig::trace_fields(snakehead::Tracer& t) const
@@ -209,9 +209,9 @@ accumulate::accumulate() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool accumulate::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = 0;
         while (true) {
@@ -257,9 +257,9 @@ accumulate_twice::accumulate_twice() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool accumulate_twice::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L253: yield from accumulate()
         inner_1 = snakehead::make<accumulate>();

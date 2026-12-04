@@ -78,9 +78,9 @@ evens::evens(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool evens::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         k = 0;
         while (k < n) {

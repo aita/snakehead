@@ -114,9 +114,9 @@ void numbers::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L44: try:
     case 1:;

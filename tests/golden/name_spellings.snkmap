@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
-33 40 def inner() -> int:
+33 44 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 22 13 def pairs() -> None:
 24 14 __x = 1
@@ -20,22 +20,26 @@ file name_spellings.impl.cpp name_spellings.py
 38 28 __ = 15
 39 29 _w = 16
 40 30 w_ = 17
-41 31 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
-43 32 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
-46 40 def inner() -> int:
-48 41 return __n * 10 + n__
-58 35 def nested() -> None:
-60 37 __n = 1
-61 38 n__ = 2
-62 40 def inner() -> int:
-63 43 print(inner())
-67 46 def params(__a: int, a__: int) -> int:
-69 47 return __a * 100 + a__
-77 50 def _Foo() -> int:
-79 51 return 1
-87 54 def Foo_() -> int:
-89 55 return 2
-93 58 def main() -> None:
-95 59 pairs()
-96 60 nested()
-97 61 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+41 31 __1 = 18
+42 32 case = 19
+43 33 case_ = 20
+44 34 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
+46 35 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
+47 36 print(__1, case, case_)
+50 44 def inner() -> int:
+52 45 return __n * 10 + n__
+62 39 def nested() -> None:
+64 41 __n = 1
+65 42 n__ = 2
+66 44 def inner() -> int:
+67 47 print(inner())
+71 50 def params(__a: int, a__: int) -> int:
+73 51 return __a * 100 + a__
+81 54 def _Foo() -> int:
+83 55 return 1
+91 58 def Foo_() -> int:
+93 59 return 2
+97 62 def main() -> None:
+99 63 pairs()
+100 64 nested()
+101 65 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())

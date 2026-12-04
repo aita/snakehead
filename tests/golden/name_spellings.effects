@@ -1,7 +1,7 @@
 pairs: realtime
-nested: may fault; not realtime: line 40 makes a function value, which allocates
+nested: may fault; not realtime: line 44 makes a function value, which allocates
 params: may fault; realtime
 _Foo: realtime
 Foo_: realtime
-main: may fault; not realtime: line 60 calls nested, which makes a function value, which allocates (line 40)
-inner (line 40): may fault; realtime
+main: may fault; not realtime: line 64 calls nested, which makes a function value, which allocates (line 44)
+inner (line 44): may fault; realtime

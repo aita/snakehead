@@ -104,7 +104,7 @@ struct Item : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* other) const;
+    bool eq_(const Item* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -137,7 +137,7 @@ struct Inventory : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Inventory* other) const;
+    bool eq_(const Inventory* __snk_other) const;
 
     // L40: def add(self, item: Item) -> bool:
     bool add(Item* item);
@@ -209,7 +209,7 @@ struct Account : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Account* other) const;
+    bool eq_(const Account* __snk_other) const;
 
     // L74: def __post_init__(self, rate: float, bonus: int) -> None:
     void post_init_(double rate, snakehead::Int bonus);
@@ -254,7 +254,7 @@ struct Point {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& other) const;
+    bool eq_(const Point& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

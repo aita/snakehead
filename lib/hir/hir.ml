@@ -253,6 +253,10 @@ and func = {
   mutable captures : var list;  (** a closure's outer locals, read only *)
   mutable captures_self : cls option;  (** a closure in a method that reads self *)
   fmod : string;  (** the C++ module defining it; empty for host functions *)
+  fcname : string option;
+      (** its C++ name where the compiler composed [name] from a class's (an Enum's method
+          Suit_str_, a generator method): composed from the class's C++ name, not escaped
+          again (Context.func_cname); None: Names.cpp of [name] *)
   mutable mono : (ty list * func) list;
       (** a constrained generic function checked once per combination of its constraints (each
           a function of those types, emitted as an explicit specialisation); empty otherwise *)

@@ -24,13 +24,13 @@ g 107
 g 113
 g 138
 g 145
-g 166
-181 46 def tricks_of(a: Animal) -> int:
-183 48 if isinstance(a, Dog):
-184 49 return a.tricks
-186 50 return -1
-190 53 def kind(a: Animal) -> str:
-192 54 return type(a).__module__ + "." + type(a).__qualname__
+g 167
+182 46 def tricks_of(a: Animal) -> int:
+184 48 if isinstance(a, Dog):
+185 49 return a.tricks
+187 50 return -1
+191 53 def kind(a: Animal) -> str:
+193 54 return type(a).__module__ + "." + type(a).__qualname__
 file kinds.cppm kinds.py
 21 13 class Cat(Animal):
 36 22 class Lion(Cat):

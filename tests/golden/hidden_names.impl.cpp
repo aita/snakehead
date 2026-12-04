@@ -46,9 +46,9 @@ two::two(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (k = 0; k < n; k++) {
             // L126: yield (k, k * k)
@@ -85,9 +85,9 @@ inner::inner() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool inner::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L138: yield 1
         out = 1;
@@ -124,9 +124,9 @@ outer::outer() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool outer::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         result_145_12 = "r";
         snakehead::print(result_145_12);

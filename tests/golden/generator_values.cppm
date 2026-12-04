@@ -333,7 +333,7 @@ struct Tree_walk final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     Tree* k = nullptr;
     snakehead::list<Tree*> k_seq_1;
     snakehead::iterator_of<snakehead::list<Tree*>> k_it_1;
-    Tree_walk* inner_1 = nullptr;
+    ::generator_values::Tree_walk* inner_1 = nullptr;
 
     explicit Tree_walk(Tree* self);
 
@@ -355,7 +355,7 @@ struct Tree_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::str line;
     snakehead::list<Tree*> k_seq_1;
     snakehead::iterator_of<snakehead::list<Tree*>> k_it_1;
-    Tree_lines* Tree_lines_1 = nullptr;
+    ::generator_values::Tree_lines* Tree_lines_1 = nullptr;
 
     Tree_lines(Tree* self, snakehead::Int depth);
 

@@ -87,10 +87,10 @@ void Version::init_(snakehead::Int major, snakehead::Int minor,
 }
 
 // (the __eq__ @dataclass generates)
-bool Version::eq_(const Version* other) const
+bool Version::eq_(const Version* __snk_other) const
 {
-    return this == other || type == other->type && (major == other->major && minor == other->minor && snakehead::py_eq(tags,
-                                                                                                                       other->tags));
+    return this == __snk_other || type == __snk_other->type && (major == __snk_other->major && minor == __snk_other->minor && snakehead::py_eq(tags,
+                                                                                                                                               __snk_other->tags));
 }
 
 void Version::trace_fields(snakehead::Tracer& t) const
@@ -118,11 +118,11 @@ void Release::init_(snakehead::Int major, snakehead::Int minor,
 }
 
 // (the __eq__ @dataclass generates)
-bool Release::eq_(const Version* other_) const
+bool Release::eq_(const Version* __snk_other_) const
 {
-    const Release* other = static_cast<const Release*>(other_);
-    return this == other || type == other->type && (major == other->major && minor == other->minor && snakehead::py_eq(tags,
-                                                                                                                       other->tags) && title == other->title);
+    const Release* __snk_other = static_cast<const Release*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type && (major == __snk_other->major && minor == __snk_other->minor && snakehead::py_eq(tags,
+                                                                                                                                               __snk_other->tags) && title == __snk_other->title);
 }
 
 void Release::trace_fields(snakehead::Tracer& t) const

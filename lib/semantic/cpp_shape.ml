@@ -324,7 +324,7 @@ let generator_member_clash (f : func) =
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
-  let gname = Names.cpp f.name in
+  let gname = Context.func_cname f in
   List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ]) (locals @ pvars)
 
 (* -- the order of a module's definitions ------------------------------------------ *)
@@ -404,7 +404,7 @@ let cpp_name_clash (ordered : item list) =
   let cpp_names = List.map (function
       | IConst k -> (Names.cpp k.kname, k.kvalue.loc)
       | IClass c -> (Names.cpp c.cname, c.cloc)
-      | IFunc f -> (Names.cpp f.name, f.floc_)
+      | IFunc f -> (Context.func_cname f, f.floc_)
       | IEnum en -> (Names.cpp en.ename, en.eloc)) ordered in
   let rec go seen = function
     | [] -> None

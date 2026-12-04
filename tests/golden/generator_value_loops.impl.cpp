@@ -45,9 +45,9 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool count::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L26: yield i
@@ -112,9 +112,9 @@ bool doubled::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool doubled::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L30: for x in src:
         generator_1 = src;
@@ -190,9 +190,9 @@ bool all_corners::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool all_corners::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         sh_seq_1 = shapes;
         sh_it_1 = sh_seq_1.begin();
@@ -268,9 +268,9 @@ void Shape_corners::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool Shape_corners::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L9: try:
     case 1:;
@@ -338,9 +338,9 @@ void Square_corners::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool Square_corners::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L17: try:
     case 1:;
@@ -379,13 +379,13 @@ const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr
 // L8: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Shape::corners()
 {
-    return snakehead::make<Shape_corners>(this);
+    return snakehead::make<::generator_value_loops::Shape_corners>(this);
 }
 
 // L16: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Square::corners()
 {
-    return snakehead::make<Square_corners>(this);
+    return snakehead::make<::generator_value_loops::Square_corners>(this);
 }
 
 // L45: def main() -> None:

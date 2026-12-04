@@ -180,9 +180,9 @@ snakehead::str Box::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Box::eq_(const Box& other) const
+bool Box::eq_(const Box& __snk_other) const
 {
-    return w == other.w && depth == other.depth && h == other.h;
+    return w == __snk_other.w && depth == __snk_other.depth && h == __snk_other.h;
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -202,9 +202,9 @@ snakehead::str Spot::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Spot::eq_(const Spot& other) const
+bool Spot::eq_(const Spot& __snk_other) const
 {
-    return x == other.x && y == other.y && z == other.z;
+    return x == __snk_other.x && y == __snk_other.y && z == __snk_other.z;
 }
 
 void Spot::trace_fields(snakehead::Tracer& t) const

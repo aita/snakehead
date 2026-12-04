@@ -29,10 +29,10 @@ void Tagged::init_(std::variant<snakehead::Int, snakehead::str, std::monostate> 
 }
 
 // (the __eq__ @dataclass generates)
-bool Tagged::eq_(const Tagged* other) const
+bool Tagged::eq_(const Tagged* __snk_other) const
 {
-    return this == other || snakehead::py_eq(tag,
-                                             other->tag) && snakehead::py_eq(items, other->items);
+    return this == __snk_other || snakehead::py_eq(tag,
+                                                   __snk_other->tag) && snakehead::py_eq(items, __snk_other->items);
 }
 
 void Tagged::trace_fields(snakehead::Tracer& t) const

@@ -31,9 +31,9 @@ each_gen::each_gen(snakehead::list<snakehead::Int> xs, snakehead::Int offset, sn
 // It is marked finished while it runs: a fault leaves it so.
 bool each_gen::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -112,9 +112,9 @@ void walk_gen::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool walk_gen::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L22: try:
     case 1:;
@@ -157,9 +157,9 @@ count_gen::count_gen(snakehead::Int start, snakehead::Int n) : start(start), n(n
 // It is marked finished while it runs: a fault leaves it so.
 bool count_gen::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L39: yield start + i
@@ -201,9 +201,9 @@ inner_gen::inner_gen(snakehead::list<snakehead::str> names, snakehead::str prefi
 // It is marked finished while it runs: a fault leaves it so.
 bool inner_gen::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         n_seq_1 = names;
         n_it_1 = n_seq_1.begin();
@@ -247,9 +247,9 @@ avg_gen::avg_gen(double scale) : scale(scale) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool avg_gen::next(double& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = 0.0;
         n = 0;

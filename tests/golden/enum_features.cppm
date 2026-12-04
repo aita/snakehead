@@ -363,11 +363,11 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
     return message.c_str();
 }
 
-snakehead::str __snk_u_Suit_str_(Suit self);
-snakehead::str __snk_u_Suit_repr_(Suit self);
-inline std::string to_text(Suit c) { return __snk_u_Suit_str_(c).text(); }  // its __str__
+snakehead::str Suit_str_(Suit self);
+snakehead::str Suit_repr_(Suit self);
+inline std::string to_text(Suit c) { return ::enum_features::Suit_str_(c).text(); }  // its __str__
 
-inline std::string repr_text(Suit c) { return __snk_u_Suit_repr_(c).text(); }  // its __repr__
+inline std::string repr_text(Suit c) { return ::enum_features::Suit_repr_(c).text(); }  // its __repr__
 
 inline std::uint64_t hash_key(Suit c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Suit a, Suit b) { return a == b; }
@@ -409,7 +409,7 @@ Color Color_first();
 snakehead::Int Color_count();
 bool Color_warm(Color self);
 snakehead::str Color_mix(Color self, Color other);
-snakehead::str __snk_u_Suit_str_(Suit self);
+snakehead::str Suit_str_(Suit self);
 
 }  // namespace enum_features
 
@@ -437,9 +437,9 @@ bool Color_warm(Color self);
 snakehead::str Color_mix(Color self, Color other);
 
 // L54: def __str__(self) -> str:
-snakehead::str __snk_u_Suit_str_(Suit self);
+snakehead::str Suit_str_(Suit self);
 
 // L57: def __repr__(self) -> str:
-snakehead::str __snk_u_Suit_repr_(Suit self);
+snakehead::str Suit_repr_(Suit self);
 
 }  // namespace enum_features

@@ -31,19 +31,19 @@ struct Point {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& other) const;
+    bool eq_(const Point& __snk_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Point& other) const;
+    bool lt_(const Point& __snk_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool le_(const Point& other) const;
+    bool le_(const Point& __snk_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool gt_(const Point& other) const;
+    bool gt_(const Point& __snk_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool ge_(const Point& other) const;
+    bool ge_(const Point& __snk_other) const;
 
     // L14: def norm1(self) -> int:
     snakehead::Int norm1() const;
@@ -70,7 +70,7 @@ struct Person : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Person* other) const;
+    bool eq_(const Person* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,10 +92,10 @@ struct Grade : snakehead::Object {
     snakehead::str repr_() const;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Grade* other) const;
+    bool lt_(const Grade* __snk_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool gt_(const Grade* other) const;
+    bool gt_(const Grade* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,19 +116,19 @@ struct Marked {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Marked& other) const;
+    bool eq_(const Marked& __snk_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Marked& other) const;
+    bool lt_(const Marked& __snk_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Marked& other) const;
+    bool le_(const Marked& __snk_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Marked& other) const;
+    bool gt_(const Marked& __snk_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Marked& other) const;
+    bool ge_(const Marked& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

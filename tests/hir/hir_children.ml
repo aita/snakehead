@@ -30,7 +30,7 @@ let meth =
 
 let func =
   { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;
-    raises = []; faults = false; extern = None; realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; mono = [] }
+    raises = []; faults = false; extern = None; realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = [] }
 
 let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];

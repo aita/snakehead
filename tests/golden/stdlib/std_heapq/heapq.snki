@@ -16,4 +16,4 @@ def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
 def _take[T](it: Iterator[T]) -> list[T]: may fault; not realtime
-cpp-interface 2dd2c36f529e3e0d0fd66cbcf2778a24
+cpp-interface 6200dc8d7a199791bfed6ff99103b7c4

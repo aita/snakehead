@@ -56,9 +56,9 @@ again::again(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool again::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L55: r = yield from last_of(xs)
         inner_1 = snakehead::make<last_of<snakehead::Int>>(xs);

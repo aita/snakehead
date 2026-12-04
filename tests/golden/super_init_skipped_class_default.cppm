@@ -50,7 +50,7 @@ struct Pair : snakehead::Object {
     virtual snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Pair* other) const;
+    bool eq_(const Pair* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

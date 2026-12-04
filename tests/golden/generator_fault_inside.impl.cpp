@@ -133,9 +133,9 @@ void inner::finally_3()
 // It is marked finished while it runs: a fault leaves it so.
 bool inner::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L22: try:
     case 1:;
@@ -248,9 +248,9 @@ bool middle::body_3(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool middle::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L34: try:
     case 1:;

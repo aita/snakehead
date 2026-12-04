@@ -24,7 +24,7 @@ let boxed_param_name (v : var) = v.cname_ ^ "_arg"
 let module_names (m : module_) =
   List.concat_map (function
       | IClass c -> [ cls_name c ]
-      | IFunc f -> [ func_cpp f ]
+      | IFunc f -> [ func_decl_cpp f ]
       | IConst k -> [ Semantic.Names.cpp k.kname ]
       | IEnum en -> [ enum_cpp en ]) m.items
 
@@ -155,7 +155,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
   C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
-            name = func_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
+            name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
@@ -173,7 +173,7 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
       match lower_func m src g with
       | C.DFunc d ->
         let body = if Semantic.Effects.is_recursive_func f && not (Semantic.Effects.is_recursive_func g) then depth_guard_of d.body else d.body in
-        C.DFunc { d with comment = []; body; name = func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
+        C.DFunc { d with comment = []; body; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
       | d -> d) f.mono in
   decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
 
@@ -275,7 +275,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
-  let gname = func_cpp f in
+  let gname = func_decl_cpp f in
   (* a generic generator: a class template of its type parameters *)
   let head = template_prefix f in
   let gtype = match f.fast.type_params with
@@ -304,14 +304,16 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   (* a generator is finished while it runs: a fault leaves it so, and close() then does
      nothing; a generator on a cycle of calls counts its depth (its next() calls the inner
      one's) *)
+  (* where next() resumes: hidden, as a local of the generator (a member) may be named resume *)
+  let resume = hidden_cpp "resume" in
   let start =
     (if Semantic.Effects.is_recursive_func f then [ depth_guard fx ] else [])
-    @ [ C.s (C.Decl ("const int", "resume", C.Eq (C.Id "state")));
+    @ [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] in
   let next = { C.comment = [ "The next value into `out`, or false when the generator is finished.";
                              "It is marked finished while it runs: a fault leaves it so." ];
                ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
-               body = start @ [ C.s (C.Switch (C.Id "resume", C.s (C.Case "case 0:") :: body));
+               body = start @ [ C.s (C.Switch (C.Id resume, C.s (C.Case "case 0:") :: body));
                                 C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
                                 C.s (C.Return (Some (C.Id "false"))) ];
                fsrc = None; prefix = "" } in
@@ -569,8 +571,11 @@ let default_text_methods (c : cls) : C.member list =
       | Some d when c.dfmt_used -> meth "(object.__format__: str(self), for an empty spec)" "format_" [ "snakehead::str" ] "str_" d
       | _ -> [])
 
+(* The other object of a generated comparison: hidden, as a field may be named `other`. *)
+let other = hidden_cpp "other"
+
 (* A field of [c] as `other` holds it. *)
-let other_field (c : cls) n = if c.value then C.Dot (C.Id "other", n) else C.Arrow (C.Id "other", n)
+let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else C.Arrow (C.Id other, n)
 
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
@@ -585,7 +590,7 @@ let field_eq (c : cls) (f : field) =
 
 let other_param (c : cls) =
   let cn = cls_cpp c in
-  if c.value then "const " ^ cn ^ "& other" else "const " ^ cn ^ "* other"
+  if c.value then "const " ^ cn ^ "& " ^ other else "const " ^ cn ^ "* " ^ other
 
 (* The __eq__ @dataclass makes, for ==: the same object, or field by field (an object first,
    so that a nan field equals itself, as CPython's identity check gives); an object of a class
@@ -594,7 +599,7 @@ let eq_method (c : cls) : C.member =
   (* a field that may be unset: tested on both objects before it is compared, as CPython's
      `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
   let field_eq c (f : field) =
-    match (require_set c "this" f, require_set c "other" f) with
+    match (require_set c "this" f, require_set c other f) with
     | Some a, Some b -> C.Bin ("&&", C.Bin ("&&", a, b), field_eq c f)
     | _ -> field_eq c f in
   let compared = List.filter (fun (f : field) -> f.fopts.fcompare) (dc_fields c) in
@@ -603,15 +608,16 @@ let eq_method (c : cls) : C.member =
     | e :: rest -> List.fold_left (fun acc x -> C.Bin ("&&", acc, x)) e rest in
   let root = Semantic.Types.eq_root c in
   let fields =
-    if (generic_of c).subclasses <> [] || root != c then C.Bin ("&&", C.Bin ("==", C.Id "type", C.Arrow (C.Id "other", "type")), fields)
+    if (generic_of c).subclasses <> [] || root != c then C.Bin ("&&", C.Bin ("==", C.Id "type", C.Arrow (C.Id other, "type")), fields)
     else fields in
-  let body = if c.value then fields else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id "other"), fields) in
+  let body = if c.value then fields else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id other), fields) in
   if root != c then
     (* overriding the eq_ of a dataclass above: it takes that class's objects, of this class
        once their classes are found equal *)
-    let cast = Printf.sprintf "const %s* other = static_cast<const %s*>(other_)" (cls_cpp c) (cls_cpp c) in
+    let other_ = hidden_cpp "other_" in
+    let cast = Printf.sprintf "const %s* %s = static_cast<const %s*>(%s)" (cls_cpp c) other (cls_cpp c) other_ in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
-              params = [ "const " ^ cls_cpp root ^ "* other_" ]; qual = " const override"; inits = [];
+              params = [ "const " ^ cls_cpp root ^ "* " ^ other_ ]; qual = " const override"; inits = [];
               body = [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
   else
     let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
@@ -632,7 +638,7 @@ let order_methods (c : cls) : C.member list =
           | TClass _ -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
           | _ -> (C.Bin ("!=", C.Id n, o), C.Bin (op, C.Id n, o)) in
         C.s (C.If (differs, [ C.s (C.Return (Some decides)) ], [])) in
-      let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id "other"), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in
+      let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id other), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in
       [ C.MBlank;
         C.MFunc { comment = [ Printf.sprintf "(the %s @dataclass(order=True) generates)" py ]; ret = "bool"; name;
                   params = [ other_param c ]; qual = " const"; inits = [];
@@ -1042,7 +1048,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
           let closures = List.filter_map (fun ((c : func), (o : func)) ->
               if o == f then Some [ fst (lower_closure m src c); C.DBlank ] else None) m.closures in
           let fwd = if (match first_gen with Some g -> g == f | None -> false) && made_later <> [] then
-              List.map (fun (g : func) -> C.DText (Printf.sprintf "struct %s;" (func_cpp g))) made_later @ [ C.DBlank ] else [] in
+              List.map (fun (g : func) -> C.DText (Printf.sprintf "struct %s;" (func_decl_cpp g))) made_later @ [ C.DBlank ] else [] in
           List.concat closures @ fwd
           @ (if f.generator <> None then begin
               let ds, defs = lower_generator ~deferred:(List.memq f deferred) m src f in
@@ -1067,7 +1073,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
                |> List.map (fun (g : func) ->
                    (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_cpp g)
+                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
                                (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in

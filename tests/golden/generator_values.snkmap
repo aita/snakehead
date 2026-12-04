@@ -165,16 +165,16 @@ file generator_values.impl.cpp generator_values.py
 1292 211 print("walk", v)
 1294 210 for v in t.walk():
 1297 212 for line in t.lines(0):
-1299 213 print(line)
-1301 212 for line in t.lines(0):
-1303 214 shapes: list[Shape] = [Shape(), Square()]
-1304 215 for sh in shapes:
-1307 216 for c in sh.corners():
-1311 217 print("corner", c)
-1317 216 for c in sh.corners():
-1320 218 fb = fib()
-1322 219 print([next(fb) for _ in range(10)])
-1331 220 it: Iterator[int] = squares()
-1334 221 for v in it:
-1336 222 print("squares", v)
-1338 221 for v in it:
+1300 213 print(line)
+1302 212 for line in t.lines(0):
+1304 214 shapes: list[Shape] = [Shape(), Square()]
+1305 215 for sh in shapes:
+1308 216 for c in sh.corners():
+1312 217 print("corner", c)
+1318 216 for c in sh.corners():
+1321 218 fb = fib()
+1323 219 print([next(fb) for _ in range(10)])
+1332 220 it: Iterator[int] = squares()
+1335 221 for v in it:
+1337 222 print("squares", v)
+1339 221 for v in it:

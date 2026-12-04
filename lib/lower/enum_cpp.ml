@@ -118,7 +118,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
 (* Prototypes of an Enum's __str__ and __repr__, which to_text and repr_text call: they are
    defined after the module's other definitions. *)
 and dunder_protos (en : enum_) =
-  List.map (fun (f : func) -> Printf.sprintf "snakehead::str %s(%s self);" (func_cpp f) (enum_cpp en))
+  List.map (fun (f : func) -> Printf.sprintf "snakehead::str %s(%s self);" (func_decl_cpp f) (enum_cpp en))
     (Option.to_list en.estr @ Option.to_list en.erepr)
 
 (* A Flag or IntFlag: a C++ enum class whose values are the flags themselves, so that any

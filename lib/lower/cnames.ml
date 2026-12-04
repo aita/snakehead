@@ -21,8 +21,13 @@ let union_helper = ref false
 
 let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
 
+(* The C++ name of a variable the compiler writes by hand into generated code (a parameter, a
+   local of a generated method): hidden ("__snk_other"), so a program's names never meet it.
+   *)
+let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
+
 (* A closure's C++ struct: its name and line make it unique in the module. *)
-let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Names.cpp f.name) f.floc_.line f.floc_.col
+let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
 
 (* `<T, U>` after the name of a template made inside a generic function (its parameters) *)
 let template_args (tps : Syntax.Ast.type_param list) =
@@ -63,7 +68,15 @@ let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
   else qualify en.emod (Semantic.Names.cpp en.ename)
-let func_cpp (f : func) = qualify f.fmod (Semantic.Names.cpp f.name)
+(* A function with a composed name (Suit_str_, Foo_gen) is fully qualified in its own module too:
+   a local of the same spelling (_Suit_str, Foo_gen) would hide the unqualified name. *)
+(* The name a function is declared and defined under: its own, unqualified (a declarator is not
+   qualified inside its namespace). *)
+let func_decl_cpp (f : func) = Semantic.Context.func_cname f
+let func_cpp (f : func) =
+  match f.fcname with
+  | Some n -> module_var_cpp f.fmod n
+  | None -> qualify f.fmod (Semantic.Context.func_cname f)
 
 (* -- C++ types -------------------------------------------------------------------- *)
 

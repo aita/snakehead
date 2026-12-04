@@ -41,10 +41,10 @@ snakehead::str Item::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* other) const
+bool Item::eq_(const Item* __snk_other) const
 {
-    return this == other || name == other->name && snakehead::py_eq(tags,
-                                                                    other->tags) && qty == other->qty;
+    return this == __snk_other || name == __snk_other->name && snakehead::py_eq(tags,
+                                                                                __snk_other->tags) && qty == __snk_other->qty;
 }
 
 // L14: def __post_init__(self) -> None:
@@ -80,10 +80,10 @@ void Bag::init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str,
 }
 
 // (the __eq__ @dataclass generates)
-bool Bag::eq_(const Bag* other) const
+bool Bag::eq_(const Bag* __snk_other) const
 {
-    return this == other || snakehead::py_eq(items,
-                                             other->items) && snakehead::py_eq(counts, other->counts) && snakehead::py_eq(owner, other->owner);
+    return this == __snk_other || snakehead::py_eq(items,
+                                                   __snk_other->items) && snakehead::py_eq(counts, __snk_other->counts) && snakehead::py_eq(owner, __snk_other->owner);
 }
 
 void Bag::trace_fields(snakehead::Tracer& t) const

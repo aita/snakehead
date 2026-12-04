@@ -22,36 +22,38 @@ import snakehead;
 namespace typed_dicts {
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<2> keys, snakehead::str title, snakehead::Int year)
+Movie::Movie(snakehead::KeyOrder<2> __snk_keys, snakehead::str title, snakehead::Int year)
     : title(title),
       year(year),
-      keys_(keys)
+      keys_(__snk_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Movie::repr_() const
 {
-    snakehead::str text = snakehead::str("{");
-    for (int i = 0; i < keys_.count; i++) {
-        const char* sep = i > 0 ? ", " : "";
-        switch (keys_.order[i]) {
+    snakehead::str __snk_text = snakehead::str("{");
+    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
+        const char* __snk_sep = __snk_i > 0 ? ", " : "";
+        switch (keys_.order[__snk_i]) {
         case 0:
-            text = snakehead::format(text, sep, "'title': ", snakehead::repr(title));
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'title': ",
+                                           snakehead::repr(title));
             break;
         case 1:
-            text = snakehead::format(text, sep, "'year': ", year);
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'year': ", year);
             break;
         }
     }
-    return snakehead::format(text, "}");
+    return snakehead::format(__snk_text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool Movie::eq_(const Movie* other) const
+bool Movie::eq_(const Movie* __snk_other) const
 {
-    return this == other || keys_.same_keys(other->keys_) && title == other->title &&
-           (!keys_.has(1) || year == other->year);
+    return this == __snk_other || keys_.same_keys(__snk_other->keys_) &&
+           title == __snk_other->title &&
+    (!keys_.has(1) || year == __snk_other->year);
 }
 
 void Movie::trace_fields(snakehead::Tracer& t) const
@@ -68,34 +70,35 @@ const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type,
                                               snakehead::object_offset_of<Movie>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Options::Options(snakehead::KeyOrder<3> keys, bool verbose, snakehead::str name,
+Options::Options(snakehead::KeyOrder<3> __snk_keys, bool verbose, snakehead::str name,
                  snakehead::Int level)
     : verbose(verbose),
       name(name),
       level(level),
-      keys_(keys)
+      keys_(__snk_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Options::repr_() const
 {
-    snakehead::str text = snakehead::str("{");
-    for (int i = 0; i < keys_.count; i++) {
-        const char* sep = i > 0 ? ", " : "";
-        switch (keys_.order[i]) {
+    snakehead::str __snk_text = snakehead::str("{");
+    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
+        const char* __snk_sep = __snk_i > 0 ? ", " : "";
+        switch (keys_.order[__snk_i]) {
         case 0:
-            text = snakehead::format(text, sep, "'verbose': ", verbose);
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'verbose': ", verbose);
             break;
         case 1:
-            text = snakehead::format(text, sep, "'name': ", snakehead::repr(name));
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'name': ",
+                                           snakehead::repr(name));
             break;
         case 2:
-            text = snakehead::format(text, sep, "'level': ", level);
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'level': ", level);
             break;
         }
     }
-    return snakehead::format(text, "}");
+    return snakehead::format(__snk_text, "}");
 }
 
 void Options::trace_fields(snakehead::Tracer& t) const
@@ -113,29 +116,31 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
                                                 snakehead::object_offset_of<Options>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Shelf::Shelf(snakehead::KeyOrder<2> keys, snakehead::str label, snakehead::list<Movie*> movies)
+Shelf::Shelf(snakehead::KeyOrder<2> __snk_keys, snakehead::str label,
+             snakehead::list<Movie*> movies)
     : label(label),
       movies(movies),
-      keys_(keys)
+      keys_(__snk_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Shelf::repr_() const
 {
-    snakehead::str text = snakehead::str("{");
-    for (int i = 0; i < keys_.count; i++) {
-        const char* sep = i > 0 ? ", " : "";
-        switch (keys_.order[i]) {
+    snakehead::str __snk_text = snakehead::str("{");
+    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
+        const char* __snk_sep = __snk_i > 0 ? ", " : "";
+        switch (keys_.order[__snk_i]) {
         case 0:
-            text = snakehead::format(text, sep, "'label': ", snakehead::repr(label));
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'label': ",
+                                           snakehead::repr(label));
             break;
         case 1:
-            text = snakehead::format(text, sep, "'movies': ", movies);
+            __snk_text = snakehead::format(__snk_text, __snk_sep, "'movies': ", movies);
             break;
         }
     }
-    return snakehead::format(text, "}");
+    return snakehead::format(__snk_text, "}");
 }
 
 void Shelf::trace_fields(snakehead::Tracer& t) const

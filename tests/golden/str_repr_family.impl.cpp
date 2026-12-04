@@ -491,10 +491,11 @@ void main()
     snakehead::print(Color::RED, snakehead::str(to_text(Color::GREEN)),
                      snakehead::str(repr_text(Color::RED)), snakehead::format(Color::RED),
                      snakehead::format(Color::GREEN), snakehead::list<Color>{Color::RED});
-    snakehead::print(__snk_u_Shade_str_(Shade::DARK), __snk_u_Shade_str_(Shade::DARK),
+    snakehead::print(::str_repr_family::Shade_str_(Shade::DARK),
+                     ::str_repr_family::Shade_str_(Shade::DARK),
                      snakehead::str(repr_text(Shade::DARK)),
-                     snakehead::format(__snk_u_Shade_str_(Shade::DARK)),
-                     snakehead::format(__snk_u_Shade_str_(Shade::DARK)),
+                     snakehead::format(::str_repr_family::Shade_str_(Shade::DARK)),
+                     snakehead::format(::str_repr_family::Shade_str_(Shade::DARK)),
                      snakehead::list<Shade>{Shade::DARK});
     maybe(nullptr);
     maybe(root_obj.make());
@@ -509,13 +510,13 @@ void main()
 }
 
 // L124: def __repr__(self) -> str:
-snakehead::str __snk_u_Color_repr_(Color self)
+snakehead::str Color_repr_(Color self)
 {
     return "<color " + snakehead::str(enum_name_(self)).lower() + ">";
 }
 
 // L131: def __str__(self) -> str:
-snakehead::str __snk_u_Shade_str_(Shade self)
+snakehead::str Shade_str_(Shade self)
 {
     return "dark shade";
 }

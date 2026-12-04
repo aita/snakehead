@@ -1,0 +1,2 @@
+counter: may fault; not realtime: line 41 is a generator, whose call allocates its frame
+main: may fault; not realtime: line 58 allocates a list

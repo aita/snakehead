@@ -29,75 +29,75 @@ file rtti.impl.cpp rtti.py
 106 40 self.depth = depth
 124 44 def __init__(self, item: Shape | None) -> None:
 126 45 self.item = item
-g 172
-g 179
-g 185
-g 210
-g 216
-237 74 def structural() -> None:
-241 75 m: Movie = {"title": "Alien"}
-242 76 mode: Literal["fast", "slow"] = "fast"
-243 77 print(type(m), type(m) is dict, type(mode), type(mode) is str)
-247 78 units: list[Unit] = [Unit("u"), Tank("t", 9)]
-249 79 for u in units:
-250 80 print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
-254 81 if type(u) is Tank:
-255 82 print("armor", u.armor)
-261 85 def describe(s: Shape) -> str:
-263 87 if isinstance(s, Cube):
-264 88 return f"cube {s.side} x {s.depth}"
-267 89 if isinstance(s, Circle):
-268 90 return f"circle of radius {s.r}"
-270 91 if isinstance(s, Square):
-271 92 return f"square of side {s.side}"
-273 93 return "some shape"
-277 96 def exact(s: Shape) -> str:
-279 98 if type(s) is Square:
-280 99 return "exactly a square, side " + str(s.side)
-282 100 if type(s) == Cube:
-283 101 return "exactly a cube, depth " + str(s.depth)
-285 102 if type(s) is not Circle:
-286 103 return "not a circle: " + type(s).__name__
-288 104 return "a circle"
-292 107 def either(s: Shape | None) -> str:
-294 109 if isinstance(s, (Square, Cube)):
-295 110 return "a square or a cube of side " + str(s.side)
-297 111 if s is None:
-298 112 return "nothing"
-300 113 if not isinstance(s, Circle):
-301 114 return "another shape"
-303 115 return "a circle of radius " + str(s.r)
-307 118 def held(h: Holder) -> float:
-309 120 if isinstance(h.item, Square):
-310 121 return h.item.side
-312 122 if isinstance(h.item, Circle) and h.item.r > 1.0:
-313 123 return h.item.r
-315 124 return -1.0
-319 127 def attributes(s: Shape) -> None:
-322 129 print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
-326 130 if hasattr(s, "depth"):
-327 131 setattr(s, "depth", s.depth + 1)
-328 132 print("depth", getattr(s, "depth"))
-333 135 def main() -> None:
-339 136 shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
-343 137 for s in shapes:
-344 138 print(describe(s), "|", exact(s), "|", either(s))
-345 139 attributes(s)
-346 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
-351 141 print(f"{type(s)} {s.area()}")
-355 142 print(either(None))
-356 143 t = type(shapes[1])
-357 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
-360 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
-364 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
-365 147 p = Point(1, 2)
-366 148 c = Color.GREEN
-367 149 n = 3
-368 150 f = 2.5
-369 151 b = True
-370 152 text = "x"
-371 153 xs = [1, 2]
-372 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
-376 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
-384 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
-385 157 structural()
+g 176
+g 183
+g 189
+g 214
+g 220
+242 74 def structural() -> None:
+246 75 m: Movie = {"title": "Alien"}
+247 76 mode: Literal["fast", "slow"] = "fast"
+248 77 print(type(m), type(m) is dict, type(mode), type(mode) is str)
+252 78 units: list[Unit] = [Unit("u"), Tank("t", 9)]
+254 79 for u in units:
+255 80 print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
+259 81 if type(u) is Tank:
+260 82 print("armor", u.armor)
+266 85 def describe(s: Shape) -> str:
+268 87 if isinstance(s, Cube):
+269 88 return f"cube {s.side} x {s.depth}"
+272 89 if isinstance(s, Circle):
+273 90 return f"circle of radius {s.r}"
+275 91 if isinstance(s, Square):
+276 92 return f"square of side {s.side}"
+278 93 return "some shape"
+282 96 def exact(s: Shape) -> str:
+284 98 if type(s) is Square:
+285 99 return "exactly a square, side " + str(s.side)
+287 100 if type(s) == Cube:
+288 101 return "exactly a cube, depth " + str(s.depth)
+290 102 if type(s) is not Circle:
+291 103 return "not a circle: " + type(s).__name__
+293 104 return "a circle"
+297 107 def either(s: Shape | None) -> str:
+299 109 if isinstance(s, (Square, Cube)):
+300 110 return "a square or a cube of side " + str(s.side)
+302 111 if s is None:
+303 112 return "nothing"
+305 113 if not isinstance(s, Circle):
+306 114 return "another shape"
+308 115 return "a circle of radius " + str(s.r)
+312 118 def held(h: Holder) -> float:
+314 120 if isinstance(h.item, Square):
+315 121 return h.item.side
+317 122 if isinstance(h.item, Circle) and h.item.r > 1.0:
+318 123 return h.item.r
+320 124 return -1.0
+324 127 def attributes(s: Shape) -> None:
+327 129 print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
+331 130 if hasattr(s, "depth"):
+332 131 setattr(s, "depth", s.depth + 1)
+333 132 print("depth", getattr(s, "depth"))
+338 135 def main() -> None:
+344 136 shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
+348 137 for s in shapes:
+349 138 print(describe(s), "|", exact(s), "|", either(s))
+350 139 attributes(s)
+351 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
+356 141 print(f"{type(s)} {s.area()}")
+360 142 print(either(None))
+361 143 t = type(shapes[1])
+362 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
+365 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
+369 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
+370 147 p = Point(1, 2)
+371 148 c = Color.GREEN
+372 149 n = 3
+373 150 f = 2.5
+374 151 b = True
+375 152 text = "x"
+376 153 xs = [1, 2]
+377 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
+381 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
+389 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
+390 157 structural()

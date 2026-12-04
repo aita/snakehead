@@ -99,7 +99,7 @@ struct Card {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Card& other) const;
+    bool eq_(const Card& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -119,7 +119,7 @@ struct Cell {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Cell& other) const;
+    bool eq_(const Cell& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -138,7 +138,7 @@ struct Move {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Move& other) const;
+    bool eq_(const Move& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -162,7 +162,7 @@ struct Tag : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag* other) const;
+    bool eq_(const Tag* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -183,19 +183,19 @@ struct Version : snakehead::Object {
     void init_(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "");
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Version* other) const;
+    bool eq_(const Version* __snk_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Version* other) const;
+    bool lt_(const Version* __snk_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Version* other) const;
+    bool le_(const Version* __snk_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Version* other) const;
+    bool gt_(const Version* __snk_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Version* other) const;
+    bool ge_(const Version* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -212,19 +212,19 @@ struct Release : snakehead::Object {
     void init_(Version* version, double when);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Release* other) const;
+    bool eq_(const Release* __snk_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Release* other) const;
+    bool lt_(const Release* __snk_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Release* other) const;
+    bool le_(const Release* __snk_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Release* other) const;
+    bool gt_(const Release* __snk_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Release* other) const;
+    bool ge_(const Release* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -237,19 +237,19 @@ struct Stamp {
     double hour;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Stamp& other) const;
+    bool eq_(const Stamp& __snk_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Stamp& other) const;
+    bool lt_(const Stamp& __snk_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Stamp& other) const;
+    bool le_(const Stamp& __snk_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Stamp& other) const;
+    bool gt_(const Stamp& __snk_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Stamp& other) const;
+    bool ge_(const Stamp& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -281,7 +281,7 @@ struct Group : snakehead::Object {
                snakehead::str> owner, Group* parent = nullptr);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Group* other) const;
+    bool eq_(const Group* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -70,9 +70,9 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool count::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L10: yield i
@@ -109,9 +109,9 @@ words::words() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool words::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L14: yield "one"
         out = "one";
@@ -144,9 +144,9 @@ dogs::dogs() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool dogs::next(Dog*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L31: yield Dog("rex")
         out = snakehead::init(snakehead::make<Dog>(), "rex");
@@ -192,9 +192,9 @@ animals::animals() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool animals::next(Animal*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L37: yield Animal("cat")
         out = snakehead::init(snakehead::make<Animal>(), "cat");
@@ -242,9 +242,9 @@ mixed::mixed() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L43: yield from count(2)
         inner_1 = snakehead::make<count>(2);
@@ -301,9 +301,9 @@ maybe::maybe() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L49: yield None
         out = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
@@ -382,9 +382,9 @@ void stubborn::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool stubborn::next(Dog*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L54: try:
     case 1:;
@@ -422,9 +422,9 @@ wrapper::wrapper() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool wrapper::next(Animal*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L62: yield from stubborn()
         inner_1 = snakehead::make<stubborn>();
@@ -460,9 +460,9 @@ greeter::greeter() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool greeter::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L66: a = yield "ready"
         out = "ready";
@@ -515,9 +515,9 @@ dog_greeter::dog_greeter() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool dog_greeter::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L73: yield from greeter()
         inner_1 = snakehead::make<greeter>();

@@ -175,7 +175,7 @@ struct Movie : snakehead::Object {
     snakehead::KeyOrder<1> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(snakehead::KeyOrder<1> keys, snakehead::str title);
+    Movie(snakehead::KeyOrder<1> __snk_keys, snakehead::str title);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -198,7 +198,7 @@ struct Unit : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Unit* other) const;
+    virtual bool eq_(const Unit* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -217,7 +217,7 @@ struct Tank : Unit {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Unit* other_) const override;
+    bool eq_(const Unit* __snk_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

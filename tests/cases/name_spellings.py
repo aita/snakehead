@@ -28,8 +28,12 @@ def pairs() -> None:
     __ = 15
     _w = 16
     w_ = 17
+    __1 = 18
+    case = 19
+    case_ = 20
     print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
     print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
+    print(__1, case, case_)
 
 
 def nested() -> None:

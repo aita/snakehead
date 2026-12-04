@@ -56,9 +56,10 @@ snakehead::str Shape::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Shape::eq_(const Shape* other) const
+bool Shape::eq_(const Shape* __snk_other) const
 {
-    return this == other || type == other->type && (name == other->name && sides == other->sides);
+    return this == __snk_other || type == __snk_other->type &&
+           (name == __snk_other->name && sides == __snk_other->sides);
 }
 
 // L19: def __post_init__(self) -> None:
@@ -105,11 +106,11 @@ snakehead::str Polygon::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Polygon::eq_(const Shape* other_) const
+bool Polygon::eq_(const Shape* __snk_other_) const
 {
-    const Polygon* other = static_cast<const Polygon*>(other_);
-    return this == other || type == other->type &&
-           (name == other->name && sides == other->sides && color == other->color);
+    const Polygon* __snk_other = static_cast<const Polygon*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (name == __snk_other->name && sides == __snk_other->sides && color == __snk_other->color);
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -147,11 +148,11 @@ snakehead::str Square::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Square::eq_(const Shape* other_) const
+bool Square::eq_(const Shape* __snk_other_) const
 {
-    const Square* other = static_cast<const Square*>(other_);
-    return this == other || type == other->type &&
-           (name == other->name && sides == other->sides && color == other->color && size == other->size);
+    const Square* __snk_other = static_cast<const Square*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (name == __snk_other->name && sides == __snk_other->sides && color == __snk_other->color && size == __snk_other->size);
 }
 
 // L37: def __post_init__(self, scale: float) -> None:
@@ -195,11 +196,11 @@ snakehead::str Tagged::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tagged::eq_(const Shape* other_) const
+bool Tagged::eq_(const Shape* __snk_other_) const
 {
-    const Tagged* other = static_cast<const Tagged*>(other_);
-    return this == other || type == other->type && (name == other->name && sides == other->sides && snakehead::py_eq(tags,
-                                                                                                                     other->tags) && hidden == other->hidden);
+    const Tagged* __snk_other = static_cast<const Tagged*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type && (name == __snk_other->name && sides == __snk_other->sides && snakehead::py_eq(tags,
+                                                                                                                                             __snk_other->tags) && hidden == __snk_other->hidden);
 }
 
 void Tagged::trace_fields(snakehead::Tracer& t) const
@@ -234,11 +235,11 @@ snakehead::str Labeled::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Labeled::eq_(const Shape* other_) const
+bool Labeled::eq_(const Shape* __snk_other_) const
 {
-    const Labeled* other = static_cast<const Labeled*>(other_);
-    return this == other || type == other->type &&
-           (name == other->name && sides == other->sides && label == other->label);
+    const Labeled* __snk_other = static_cast<const Labeled*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (name == __snk_other->name && sides == __snk_other->sides && label == __snk_other->label);
 }
 
 void Labeled::trace_fields(snakehead::Tracer& t) const
@@ -322,9 +323,10 @@ snakehead::str Base::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Base::eq_(const Base* other) const
+bool Base::eq_(const Base* __snk_other) const
 {
-    return this == other || type == other->type && (x == other->x && y == other->y);
+    return this == __snk_other || type == __snk_other->type &&
+           (x == __snk_other->x && y == __snk_other->y);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -355,11 +357,11 @@ snakehead::str Derived::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Derived::eq_(const Base* other_) const
+bool Derived::eq_(const Base* __snk_other_) const
 {
-    const Derived* other = static_cast<const Derived*>(other_);
-    return this == other || type == other->type &&
-           (x == other->x && y == other->y && z == other->z);
+    const Derived* __snk_other = static_cast<const Derived*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (x == __snk_other->x && y == __snk_other->y && z == __snk_other->z);
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const

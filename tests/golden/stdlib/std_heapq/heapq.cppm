@@ -127,9 +127,9 @@ template <class T> bool merge<T>::body_1(T& out)
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool merge<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         direction = reverse ? snakehead::Int(-1) : snakehead::Int(1);
         values = snakehead::list<T>();

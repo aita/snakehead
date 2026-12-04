@@ -1,4 +1,6 @@
-(* C++ spellings of Python names: keywords get a trailing underscore. *)
+(* C++ spellings of Python names, one to one (cpp below): keywords get a trailing underscore,
+   reserved names move their leading underscores to the end, and the names those forms could
+   meet are escaped; the compiler's own locals (hidden) have a prefix of their own. *)
 
 let cpp_keywords =
   [ "alignas"; "alignof"; "and"; "and_eq"; "asm"; "auto"; "bitand"; "bitor"; "bool"; "break";
@@ -22,9 +24,10 @@ let cpp_keywords =
     "UINT8_MAX"; "UINT16_MAX"; "UINT32_MAX"; "UINT64_MAX"; "INT_MIN"; "INT_MAX"; "UINT_MAX";
     "LONG_MIN"; "LONG_MAX"; "LLONG_MIN"; "LLONG_MAX"; "HUGE_VAL"; "INFINITY"; "NAN"; "EDOM"; "ERANGE" ]
 
-(* C++ reserves names beginning with an underscore and a capital letter, or
-   with two underscores: Python's private names of that form move their leading
-   underscores to the end (_OFFSET -> OFFSET_). *)
+(* C++ reserves names beginning with an underscore and a capital letter, and names holding
+   two underscores anywhere: Python's private names beginning so move their leading
+   underscores to the end (_OFFSET -> OFFSET_). A name holding "__" elsewhere (x__, the
+   escape below) is reserved too; the compilers accept it, as they accept "__snk_". *)
 let reserved name =
   let n = String.length name in
   n >= 2 && name.[0] = '_' && (name.[1] = '_' || (name.[1] >= 'A' && name.[1] <= 'Z'))
@@ -48,11 +51,12 @@ let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
    takes a trailing underscore (type -> type_); a reserved name moves its leading underscores
-   to the end (_OFFSET -> OFFSET_, __pin -> pin__). The names those forms could meet are
-   escaped instead: a name ending in two underscores (x__, against __x), a name ending in one
-   whose stem is a keyword a Python name can spell or begins with a capital (type_, OFFSET_), a reserved name ending
-   in an underscore (__init__, __x_ against ___x), and a reserved name whose stem is a keyword
-   (_NULL). They become "__snk_u_" and the name, which no other name becomes. *)
+   to the end (_OFFSET -> OFFSET_, __pin -> pin__). The names those forms could meet, or that
+   would not be identifiers, are escaped instead: a name ending in two underscores (x__,
+   against __x); a name ending in one whose stem is a keyword a Python name can spell or
+   begins with a capital (type_, OFFSET_); a reserved name ending in an underscore (__init__,
+   __x_ against ___x), whose stem is a keyword (_NULL) or begins with a digit (__1, not 1__).
+   They become "__snk_u_" and the name, which no other name becomes. *)
 let cpp name =
   let len = String.length name in
   let a = ref 0 in
@@ -65,7 +69,8 @@ let cpp name =
   if is_hidden name then "__snk_" ^ String.sub name 1 (len - 1)
   else if a = len then name
   else if reserved name then
-    if b > 0 || keyword_name stem then escaped () else stem ^ String.make a '_'
+    if b > 0 || keyword_name stem || (stem.[0] >= '0' && stem.[0] <= '9') then escaped ()
+    else stem ^ String.make a '_'
   else if a > 0 then name
   else if b = 0 then (if List.mem name cpp_keywords then name ^ "_" else name)
   else if b >= 2 || is_upper stem.[0] || keyword_name stem then escaped ()

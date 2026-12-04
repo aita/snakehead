@@ -77,9 +77,9 @@ bool guarded::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L72: for c in inventory.guarded(stocks):
         guarded_1 = snakehead::make<::inventory::guarded>(stocks);

@@ -83,9 +83,9 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool count::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L18: yield i
@@ -122,9 +122,9 @@ averager::averager() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool averager::next(double& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = 0.0;
         n = 0;
@@ -244,9 +244,9 @@ bool guarded::body_2(snakehead::str& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool guarded::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L36: try:
     case 1:;
@@ -314,9 +314,9 @@ bool stubborn::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool stubborn::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L47: try:
     case 1:;
@@ -360,9 +360,9 @@ delegating::delegating() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool delegating::next(double& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L56: n = yield from averager()
         inner_1 = snakehead::make<averager>();
@@ -433,9 +433,9 @@ bool inner_catch::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool inner_catch::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L62: try:
     case 1:;
@@ -485,9 +485,9 @@ outer_catch::outer_catch() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool outer_catch::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L70: yield from inner_catch()
         inner_1 = snakehead::make<inner_catch>();
@@ -560,9 +560,9 @@ void outer_close::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool outer_close::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L75: try:
     case 1:;
@@ -602,9 +602,9 @@ chain::chain(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> 
 // It is marked finished while it runs: a fault leaves it so.
 bool chain::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L82: yield from count(len(a))
         inner_1 = snakehead::make<count>(snakehead::len(a));
@@ -661,9 +661,9 @@ countdown::countdown(snakehead::Int n) : n(n) {}
 bool countdown::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         if (n > 0) {
             // L89: yield n
@@ -712,9 +712,9 @@ leaves::leaves(snakehead::Int n) : n(n) {}
 bool leaves::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         if (n == 0) {
             // L95: yield "leaf"
@@ -775,9 +775,9 @@ fib::fib() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool fib::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         a = 0;
         b = 1;
@@ -821,9 +821,9 @@ squares::squares() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool squares::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 3; i++) {
             // L140: yield i * i
@@ -864,9 +864,9 @@ Tree_walk::Tree_walk(Tree* self) : self(self) {}
 bool Tree_walk::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L108: yield self.value
         out = self->value;
@@ -883,7 +883,7 @@ bool Tree_walk::next(snakehead::Int& out)
             k = *k_it_1;
             ++k_it_1;
             // L110: yield from k.walk()
-            inner_1 = snakehead::make<Tree_walk>(k);
+            inner_1 = snakehead::make<::generator_values::Tree_walk>(k);
         case 2:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 2;
@@ -922,9 +922,9 @@ Tree_lines::Tree_lines(Tree* self, snakehead::Int depth) : self(self), depth(dep
 bool Tree_lines::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth_1;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L113: yield "  " * depth + str(self.value)
         out = snakehead::str("  ") * depth + snakehead::to_str(self->value);
@@ -940,7 +940,7 @@ bool Tree_lines::next(snakehead::str& out)
         while (k_it_1 != k_seq_1.end()) {
             k = *k_it_1;
             ++k_it_1;
-            Tree_lines_1 = snakehead::make<Tree_lines>(k, depth + 1);
+            Tree_lines_1 = snakehead::make<::generator_values::Tree_lines>(k, depth + 1);
             while (Tree_lines_1->next(line)) {
                 // L116: yield line
                 out = line;
@@ -987,9 +987,9 @@ Shape_corners::Shape_corners(Shape* self) : self(self) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool Shape_corners::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L121: yield 0
         out = 0;
@@ -1025,9 +1025,9 @@ Square_corners::Square_corners(Square* self) : self(self) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool Square_corners::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 4; i++) {
             // L127: yield i * 90
@@ -1071,26 +1071,26 @@ void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
 snakehead::Iterator<snakehead::Int>* Tree::walk()
 {
     snakehead::recursion_guard depth;
-    return snakehead::make<Tree_walk>(this);
+    return snakehead::make<::generator_values::Tree_walk>(this);
 }
 
 // L112: def lines(self, depth: int) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Tree::lines(snakehead::Int depth)
 {
     snakehead::recursion_guard depth_1;
-    return snakehead::make<Tree_lines>(this, depth);
+    return snakehead::make<::generator_values::Tree_lines>(this, depth);
 }
 
 // L120: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Shape::corners()
 {
-    return snakehead::make<Shape_corners>(this);
+    return snakehead::make<::generator_values::Shape_corners>(this);
 }
 
 // L125: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Square::corners()
 {
-    return snakehead::make<Square_corners>(this);
+    return snakehead::make<::generator_values::Square_corners>(this);
 }
 
 // L144: def main() -> None:
@@ -1287,14 +1287,15 @@ void main()
     }
     Tree* t = snakehead::init(snakehead::make<Tree>(), 1,
                               snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>())}), snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>())});
-    Tree_walk* Tree_walk_1 = snakehead::make<Tree_walk>(t);
+    ::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::generator_values::Tree_walk>(t);
     while (Tree_walk_1->next(v)) {
         snakehead::print("walk", v);
     }
     if (snakehead::raised())
         return;
     snakehead::str line;
-    Tree_lines* Tree_lines_1 = snakehead::make<Tree_lines>(t, 0);
+    ::generator_values::Tree_lines* Tree_lines_1 = snakehead::make<::generator_values::Tree_lines>(t,
+                                                                                                   0);
     while (Tree_lines_1->next(line)) {
         snakehead::print(line);
     }

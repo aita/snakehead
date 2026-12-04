@@ -111,9 +111,9 @@ void gen::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool gen::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 2; i++) {
             // L19: try:
@@ -230,9 +230,9 @@ void gen_continue::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool gen_continue::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 2; i++) {
             continuing = false;
@@ -350,9 +350,9 @@ void gen_with::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool gen_with::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 2; i++) {
             // L109: with Swallow():
@@ -471,9 +471,9 @@ void gen_with_continue::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool gen_with_continue::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < 2; i++) {
             continuing = false;

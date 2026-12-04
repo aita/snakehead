@@ -122,9 +122,9 @@ nap::nap(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool nap::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L48: woke = await sleep(n)
         awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
@@ -172,9 +172,9 @@ load_all::load_all(snakehead::list<snakehead::str> names) : names(names) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool load_all::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         out_ = snakehead::list<snakehead::str>();
         n_seq_1 = names;
@@ -234,9 +234,9 @@ child::child(snakehead::str label) : label(label) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool child::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         snakehead::print("child", label, "starts", snakehead::host_call(mockcore::frame));
         // L62: await sleep(1)
@@ -280,9 +280,9 @@ Counter_tick::Counter_tick(Counter* self, snakehead::Int n) : self(self), n(n) {
 // It is marked finished while it runs: a fault leaves it so.
 bool Counter_tick::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (_ = 0; _ < n; _++) {
             // L42: woke = await sleep(1)
@@ -363,9 +363,9 @@ bool walker::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool walker::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         snakehead::print("walker starts", snakehead::host_call(mockcore::frame));
         // L68: w = await nap(2)
@@ -409,7 +409,7 @@ bool walker::next(snakehead::Awaitable*& out)
         }
         c = snakehead::init(snakehead::make<Counter>());
         // L75: n = await c.tick(2)
-        awaited_3 = snakehead::make<Counter_tick>(c, 2);
+        awaited_3 = snakehead::make<::tasks::Counter_tick>(c, 2);
     case 4:;
         if (snakehead::delegate(awaited_3, out)) {
             state = 4;
@@ -455,9 +455,9 @@ failing::failing(snakehead::Int code) : code(code) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool failing::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L82: await sleep(1)
         awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
@@ -536,9 +536,9 @@ void faulting::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool faulting::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L87: try:
     case 1:;
@@ -605,9 +605,9 @@ bool waiter::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool waiter::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L95: try:
     case 1:;
@@ -698,9 +698,9 @@ void sleeper::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool sleeper::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L107: try:
     case 1:;
@@ -739,9 +739,9 @@ canceller::canceller(mockcore::Task* t, snakehead::Int after) : t(t), after(afte
 // It is marked finished while it runs: a fault leaves it so.
 bool canceller::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L116: await sleep(after)
         awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
@@ -825,9 +825,9 @@ bool stubborn::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool stubborn::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L123: try:
     case 1:;
@@ -913,9 +913,9 @@ bool bad_fetch::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool bad_fetch::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L132: try:
     case 1:;
@@ -956,9 +956,9 @@ quick::quick(snakehead::str label) : label(label) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool quick::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         snakehead::print("quick", label, "runs", snakehead::host_call(mockcore::frame));
     }
@@ -984,9 +984,9 @@ spawner::spawner() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool spawner::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         t = snakehead::host_call_allocating(mockcore::spawn, snakehead::make<quick>("never"));
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
@@ -1088,9 +1088,9 @@ bool scorer::body_2(snakehead::Awaitable*& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool scorer::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L167: await nap(1) + await nap(1)
         awaited_9 = snakehead::make<nap>(1);
@@ -1312,9 +1312,9 @@ meddler::meddler(Score* sc) : sc(sc) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool meddler::next(snakehead::Awaitable*& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L188: await sleep(3)
         awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 3);
@@ -1361,7 +1361,7 @@ void Counter::init_()
 // L40: async def tick(self, n: int) -> int:
 snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 {
-    return snakehead::make<Counter_tick>(this, n);
+    return snakehead::make<::tasks::Counter_tick>(this, n);
 }
 
 // L193: def setup() -> None:

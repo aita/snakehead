@@ -170,9 +170,9 @@ void nested::finally_2()
 // It is marked finished while it runs: a fault leaves it so.
 bool nested::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L42: try:
     case 1:;
@@ -306,9 +306,9 @@ bool nested_except::body_3(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool nested_except::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L55: try:
     case 1:;
@@ -428,9 +428,9 @@ bool scoped::body_2(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L71: with Scope("a", swallow) as sc:
         with_1 = snakehead::init(snakehead::make<Scope>(), "a", swallow);
@@ -553,9 +553,9 @@ bool in_clauses::body_2(snakehead::str& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool in_clauses::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L81: try:
     case 1:;
@@ -648,9 +648,9 @@ void raising_finally::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool raising_finally::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L95: try:
     case 1:;
@@ -730,9 +730,9 @@ bool broad::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool broad::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L103: try:
     case 1:;
@@ -817,9 +817,9 @@ void jumps::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool jumps::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -913,9 +913,9 @@ bool clause_jumps::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool clause_jumps::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -1024,9 +1024,9 @@ bool with_jumps::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool with_jumps::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -1136,9 +1136,9 @@ void inner::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool inner::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L155: try:
     case 1:;
@@ -1247,9 +1247,9 @@ bool outer::body_3(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool outer::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L164: for a in inner("first"):
         inner_1 = snakehead::make<inner>("first");
@@ -1302,9 +1302,9 @@ drain::drain() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool drain::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = 0;
         inner_1 = snakehead::make<inner>("drain");
@@ -1403,9 +1403,9 @@ bool deep::body_1(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool deep::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L189: for c in outer():
         outer_1 = snakehead::make<outer>();

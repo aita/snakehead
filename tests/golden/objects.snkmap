@@ -31,29 +31,29 @@ g 130
 g 136
 g 163
 g 170
-176 51 def __str__(self) -> str:
-178 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
-g 203
-g 209
-g 228
-g 234
-249 67 def main() -> None:
-257 68 s = Square(3.0)
-258 69 print(s.describe(), s.area())
-259 70 lab = Labelled(2.0, "box")
-260 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-264 72 p, q = Point(1, 2), Point(1, 2)
-266 73 print(p == q, p != q, p == Point(2, 1), p)
-268 74 seg = Segment(p, Point(3, 4))
-270 75 other = Segment(Point(1, 2), Point(3, 4))
-273 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-275 77 nan_seg = Segment(p, q, float("nan"))
-276 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
-278 79 t = (1, "a", 2.5)
-281 80 pair = ("x", Point(0, 0))
-283 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
-288 82 v = Vec(0.5, -1.0)
-289 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
-291 84 print(Team([p, Point(5, 6)], (9, "z")))
-294 85 xs = [1]
-295 86 print(xs[len(sys.argv) + 1])
+177 51 def __str__(self) -> str:
+179 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
+g 204
+g 210
+g 229
+g 235
+250 67 def main() -> None:
+258 68 s = Square(3.0)
+259 69 print(s.describe(), s.area())
+260 70 lab = Labelled(2.0, "box")
+261 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
+265 72 p, q = Point(1, 2), Point(1, 2)
+267 73 print(p == q, p != q, p == Point(2, 1), p)
+269 74 seg = Segment(p, Point(3, 4))
+271 75 other = Segment(Point(1, 2), Point(3, 4))
+274 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
+276 77 nan_seg = Segment(p, q, float("nan"))
+277 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+279 79 t = (1, "a", 2.5)
+282 80 pair = ("x", Point(0, 0))
+284 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
+289 82 v = Vec(0.5, -1.0)
+290 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
+292 84 print(Team([p, Point(5, 6)], (9, "z")))
+295 85 xs = [1]
+296 86 print(xs[len(sys.argv) + 1])

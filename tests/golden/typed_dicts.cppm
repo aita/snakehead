@@ -58,13 +58,13 @@ struct Movie : snakehead::Object {
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(snakehead::KeyOrder<2> keys, snakehead::str title, snakehead::Int year);
+    Movie(snakehead::KeyOrder<2> __snk_keys, snakehead::str title, snakehead::Int year);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
-    bool eq_(const Movie* other) const;
+    bool eq_(const Movie* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,7 +79,8 @@ struct Options : snakehead::Object {
     snakehead::KeyOrder<3> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Options(snakehead::KeyOrder<3> keys, bool verbose, snakehead::str name, snakehead::Int level);
+    Options(snakehead::KeyOrder<3> __snk_keys, bool verbose, snakehead::str name,
+            snakehead::Int level);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -96,7 +97,7 @@ struct Shelf : snakehead::Object {
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Shelf(snakehead::KeyOrder<2> keys, snakehead::str label, snakehead::list<Movie*> movies);
+    Shelf(snakehead::KeyOrder<2> __snk_keys, snakehead::str label, snakehead::list<Movie*> movies);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;

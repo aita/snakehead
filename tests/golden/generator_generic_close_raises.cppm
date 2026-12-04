@@ -93,9 +93,9 @@ template <class T> void fragile<T>::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 template <class T> bool fragile<T>::next(T& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L13: try:
     case 1:;

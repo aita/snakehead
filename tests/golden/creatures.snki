@@ -25,4 +25,4 @@ class Spot: value dataclass frozen
   dataclass eq repr; init(x: int, y: int)
 def tricks_of(a: Animal) -> int: realtime
 def kind(a: Animal) -> str: not realtime
-cpp-interface 6b92aea3617b3a4789af3e261b1ef77b
+cpp-interface 3ffb1556c7c2175f60a244449b70ff24

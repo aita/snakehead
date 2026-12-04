@@ -133,9 +133,9 @@ snakehead::str Point::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point* other) const
+bool Point::eq_(const Point* __snk_other) const
 {
-    return this == other || x == other->x && y == other->y;
+    return this == __snk_other || x == __snk_other->x && y == __snk_other->y;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -167,9 +167,10 @@ snakehead::str Segment::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Segment::eq_(const Segment* other) const
+bool Segment::eq_(const Segment* __snk_other) const
 {
-    return this == other || a->eq_(other->a) && b->eq_(other->b) && weight == other->weight;
+    return this == __snk_other || a->eq_(__snk_other->a) && b->eq_(__snk_other->b) &&
+           weight == __snk_other->weight;
 }
 
 // L51: def __str__(self) -> str:
@@ -231,9 +232,9 @@ snakehead::str Vec::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Vec::eq_(const Vec& other) const
+bool Vec::eq_(const Vec& __snk_other) const
 {
-    return x == other.x && y == other.y;
+    return x == __snk_other.x && y == __snk_other.y;
 }
 
 void Vec::trace_fields(snakehead::Tracer& t) const

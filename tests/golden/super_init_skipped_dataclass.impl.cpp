@@ -47,11 +47,12 @@ snakehead::str Pair::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Pair::eq_(const Pair* other) const
+bool Pair::eq_(const Pair* __snk_other) const
 {
-    return this == other || type == other->type && (snakehead::require_set(this, &Pair::fields_set_,
-                                                                           0,
-                                                                           "x") && snakehead::require_set(other, &Pair::fields_set_, 0, "x") && x == other->x && (snakehead::require_set(this, &Pair::fields_set_, 1, "y") && snakehead::require_set(other, &Pair::fields_set_, 1, "y") && y == other->y));
+    return this == __snk_other || type == __snk_other->type && (snakehead::require_set(this,
+                                                                                       &Pair::fields_set_,
+                                                                                       0,
+                                                                                       "x") && snakehead::require_set(__snk_other, &Pair::fields_set_, 0, "x") && x == __snk_other->x && (snakehead::require_set(this, &Pair::fields_set_, 1, "y") && snakehead::require_set(__snk_other, &Pair::fields_set_, 1, "y") && y == __snk_other->y));
 }
 
 void Pair::trace_fields(snakehead::Tracer& t) const

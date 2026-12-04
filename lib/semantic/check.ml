@@ -5722,7 +5722,7 @@ let rec monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list 
              with_body_context menv [] (fun () -> share_targets (check_block fs f.fast.body))) in
       if mctx.closures != saved_closures then
         error f.floc_ "a closure in %s, a constrained generic function checked once per constraint, is not supported yet" f.name;
-      let g = make_func ?fdoc:f.fdoc ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
+      let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
   f.mono <- instances;

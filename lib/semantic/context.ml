@@ -33,10 +33,13 @@ let builtin_class name base =
     ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
 
 (* A function record, before its body is checked. *)
-let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ~fmod ~name ~fsig
+let make_func ?fdoc ?generator ?(faults = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
     ~floc fast =
   { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; faults; extern; realtime; unsafe = None; captures;
-    captures_self; fmod; mono = [] }
+    captures_self; fmod; fcname; mono = [] }
+
+(* A function's C++ name (unqualified) *)
+let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp f.name
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 

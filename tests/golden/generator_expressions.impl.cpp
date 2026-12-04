@@ -100,9 +100,9 @@ summer::summer(Box* box) : box(box) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool summer::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = 0;
         // L43: yield 1) * 2
@@ -320,9 +320,9 @@ inner::inner(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool inner::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L74: got = yield n
         out = n;
@@ -363,9 +363,9 @@ outer::outer() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool outer::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L80: yield from inner(7))
         inner_1 = snakehead::make<inner>(7);
@@ -455,9 +455,9 @@ bool with_raise::body_1(snakehead::str& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool with_raise::next(snakehead::str& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L87: yield "name")) as m:
         out = "name";
@@ -516,9 +516,9 @@ calls::calls(Box* box) : box(box) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool calls::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         operand_1 = box->items;
         // L97: yield 1))

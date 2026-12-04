@@ -148,7 +148,11 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
                                               snakehead::Kind::Value};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<1> keys, snakehead::str title) : title(title), keys_(keys) {}
+Movie::Movie(snakehead::KeyOrder<1> __snk_keys, snakehead::str title)
+    : title(title),
+      keys_(__snk_keys)
+{
+}
 
 void Movie::trace_fields(snakehead::Tracer& t) const
 {
@@ -182,9 +186,9 @@ snakehead::str Unit::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Unit::eq_(const Unit* other) const
+bool Unit::eq_(const Unit* __snk_other) const
 {
-    return this == other || type == other->type && name == other->name;
+    return this == __snk_other || type == __snk_other->type && name == __snk_other->name;
 }
 
 void Unit::trace_fields(snakehead::Tracer& t) const
@@ -213,10 +217,11 @@ snakehead::str Tank::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tank::eq_(const Unit* other_) const
+bool Tank::eq_(const Unit* __snk_other_) const
 {
-    const Tank* other = static_cast<const Tank*>(other_);
-    return this == other || type == other->type && (name == other->name && armor == other->armor);
+    const Tank* __snk_other = static_cast<const Tank*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (name == __snk_other->name && armor == __snk_other->armor);
 }
 
 void Tank::trace_fields(snakehead::Tracer& t) const

@@ -73,9 +73,9 @@ numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
             // L23: yield i * step

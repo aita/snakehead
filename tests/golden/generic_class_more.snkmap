@@ -5,61 +5,61 @@ g 46
 73 16 class Point[T]:
 g 100
 g 107
-130 22 class Leaf:
-149 27 class Branch:
-170 37 def same() -> T:
-183 42 return lambda: [x, x]
-196 45 def bump() -> None:
-211 32 class Holder:
-220 36 def apply[T](self, x: T) -> T:
-222 37 def same() -> T:
-223 39 return same()
-227 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
-229 42 return lambda: [x, x]
-233 44 def counted[T](self, xs: list[T]) -> int:
-235 45 def bump() -> None:
-236 47 bump()
-237 48 return self.n
-246 56 return lambda: self.item
-259 59 def both() -> tuple[T, U]:
-274 51 class Box[T]:
-287 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
-289 59 def both() -> tuple[T, U]:
-290 61 return both
-297 52 def __init__(self, item: T) -> None:
-299 53 self.item = item
-303 55 def getter(self) -> Callable[[], T]:
-305 56 return lambda: self.item
-322 37 def same() -> T:
-324 38 return x
-327 42 return lambda: [x, x]
-332 45 def bump() -> None:
-334 46 self.n += len(xs)
-337 56 return lambda: self.item
-342 59 def both() -> tuple[T, U]:
-344 60 return (self.item, other)
+131 22 class Leaf:
+150 27 class Branch:
+171 37 def same() -> T:
+184 42 return lambda: [x, x]
+197 45 def bump() -> None:
+212 32 class Holder:
+221 36 def apply[T](self, x: T) -> T:
+223 37 def same() -> T:
+224 39 return same()
+228 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
+230 42 return lambda: [x, x]
+234 44 def counted[T](self, xs: list[T]) -> int:
+236 45 def bump() -> None:
+237 47 bump()
+238 48 return self.n
+247 56 return lambda: self.item
+260 59 def both() -> tuple[T, U]:
+275 51 class Box[T]:
+288 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
+290 59 def both() -> tuple[T, U]:
+291 61 return both
+298 52 def __init__(self, item: T) -> None:
+300 53 self.item = item
+304 55 def getter(self) -> Callable[[], T]:
+306 56 return lambda: self.item
+323 37 def same() -> T:
+325 38 return x
+328 42 return lambda: [x, x]
+333 45 def bump() -> None:
+335 46 self.n += len(xs)
+338 56 return lambda: self.item
+343 59 def both() -> tuple[T, U]:
+345 60 return (self.item, other)
 file generic_class_more.impl.cpp generic_class_more.py
 g 27
 g 33
 g 58
 g 64
-83 33 def __init__(self) -> None:
-85 34 self.n = 1
-101 64 def main() -> None:
-115 65 a = Pair(1, "a")
-116 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-119 67 nested = Pair([1, 2], Pair("x", 2.5))
-122 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
-124 69 p = Point(1.5, 2.5)
-125 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
-126 71 q = Point("a", "b")
-127 72 print(q, q.y)
-128 73 br = Branch("top", [Leaf("l1")])
-130 74 br.leaves.append(Leaf("l2"))
-131 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-133 76 h = Holder()
-135 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-141 78 b = Box("x")
-142 79 g = b.getter()
-143 80 b.item = "y"
-145 81 print(g(), b.pair_with(3)())
+84 33 def __init__(self) -> None:
+86 34 self.n = 1
+102 64 def main() -> None:
+116 65 a = Pair(1, "a")
+117 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+120 67 nested = Pair([1, 2], Pair("x", 2.5))
+123 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+125 69 p = Point(1.5, 2.5)
+126 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
+127 71 q = Point("a", "b")
+128 72 print(q, q.y)
+129 73 br = Branch("top", [Leaf("l1")])
+131 74 br.leaves.append(Leaf("l2"))
+132 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
+134 76 h = Holder()
+136 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+142 78 b = Box("x")
+143 79 g = b.getter()
+144 80 b.item = "y"
+146 81 print(g(), b.pair_with(3)())

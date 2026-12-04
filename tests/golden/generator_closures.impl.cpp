@@ -33,9 +33,9 @@ counter::counter(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool counter::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         total = snakehead::make<snakehead::Cell<snakehead::Int>>();
         total->value = 0;
@@ -88,9 +88,9 @@ watcher::watcher() {}
 // It is marked finished while it runs: a fault leaves it so.
 bool watcher::next(snakehead::fn<snakehead::Int()>& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         seen = snakehead::make<snakehead::Cell<snakehead::Int>>();
         seen->value = 1;

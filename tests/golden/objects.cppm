@@ -89,7 +89,7 @@ struct Point : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point* other) const;
+    bool eq_(const Point* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -110,7 +110,7 @@ struct Segment : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Segment* other) const;
+    bool eq_(const Segment* __snk_other) const;
 
     // L51: def __str__(self) -> str:
     snakehead::str str_();
@@ -149,7 +149,7 @@ struct Vec {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Vec& other) const;
+    bool eq_(const Vec& __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

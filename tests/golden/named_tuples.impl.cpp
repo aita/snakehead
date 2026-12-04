@@ -28,55 +28,55 @@ snakehead::str Point::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& other) const
+bool Point::eq_(const Point& __snk_other) const
 {
-    return x == other.x && y == other.y;
+    return x == __snk_other.x && y == __snk_other.y;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& other) const
+bool Point::lt_(const Point& __snk_other) const
 {
-    if (x != other.x) {
-        return x < other.x;
+    if (x != __snk_other.x) {
+        return x < __snk_other.x;
     }
-    if (y != other.y) {
-        return y < other.y;
+    if (y != __snk_other.y) {
+        return y < __snk_other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::le_(const Point& other) const
+bool Point::le_(const Point& __snk_other) const
 {
-    if (x != other.x) {
-        return x <= other.x;
+    if (x != __snk_other.x) {
+        return x <= __snk_other.x;
     }
-    if (y != other.y) {
-        return y <= other.y;
+    if (y != __snk_other.y) {
+        return y <= __snk_other.y;
     }
     return true;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::gt_(const Point& other) const
+bool Point::gt_(const Point& __snk_other) const
 {
-    if (x != other.x) {
-        return x > other.x;
+    if (x != __snk_other.x) {
+        return x > __snk_other.x;
     }
-    if (y != other.y) {
-        return y > other.y;
+    if (y != __snk_other.y) {
+        return y > __snk_other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::ge_(const Point& other) const
+bool Point::ge_(const Point& __snk_other) const
 {
-    if (x != other.x) {
-        return x >= other.x;
+    if (x != __snk_other.x) {
+        return x >= __snk_other.x;
     }
-    if (y != other.y) {
-        return y >= other.y;
+    if (y != __snk_other.y) {
+        return y >= __snk_other.y;
     }
     return true;
 }
@@ -112,10 +112,10 @@ snakehead::str Person::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Person::eq_(const Person* other) const
+bool Person::eq_(const Person* __snk_other) const
 {
-    return this == other || name == other->name && age == other->age && snakehead::py_eq(tags,
-                                                                                         other->tags);
+    return this == __snk_other || name == __snk_other->name && age == __snk_other->age && snakehead::py_eq(tags,
+                                                                                                           __snk_other->tags);
 }
 
 void Person::trace_fields(snakehead::Tracer& t) const
@@ -146,25 +146,25 @@ snakehead::str Grade::repr_() const
 }
 
 // (tuple order: the first field that differs decides)
-bool Grade::lt_(const Grade* other) const
+bool Grade::lt_(const Grade* __snk_other) const
 {
-    if (subject != other->subject) {
-        return subject < other->subject;
+    if (subject != __snk_other->subject) {
+        return subject < __snk_other->subject;
     }
-    if (score != other->score) {
-        return score < other->score;
+    if (score != __snk_other->score) {
+        return score < __snk_other->score;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Grade::gt_(const Grade* other) const
+bool Grade::gt_(const Grade* __snk_other) const
 {
-    if (subject != other->subject) {
-        return subject > other->subject;
+    if (subject != __snk_other->subject) {
+        return subject > __snk_other->subject;
     }
-    if (score != other->score) {
-        return score > other->score;
+    if (score != __snk_other->score) {
+        return score > __snk_other->score;
     }
     return false;
 }
@@ -189,55 +189,55 @@ snakehead::str Marked::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Marked::eq_(const Marked& other) const
+bool Marked::eq_(const Marked& __snk_other) const
 {
-    return at.eq_(other.at) && rank == other.rank;
+    return at.eq_(__snk_other.at) && rank == __snk_other.rank;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Marked::lt_(const Marked& other) const
+bool Marked::lt_(const Marked& __snk_other) const
 {
-    if (!at.eq_(other.at)) {
-        return at.lt_(other.at);
+    if (!at.eq_(__snk_other.at)) {
+        return at.lt_(__snk_other.at);
     }
-    if (rank != other.rank) {
-        return rank < other.rank;
+    if (rank != __snk_other.rank) {
+        return rank < __snk_other.rank;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Marked::le_(const Marked& other) const
+bool Marked::le_(const Marked& __snk_other) const
 {
-    if (!at.eq_(other.at)) {
-        return at.le_(other.at);
+    if (!at.eq_(__snk_other.at)) {
+        return at.le_(__snk_other.at);
     }
-    if (rank != other.rank) {
-        return rank <= other.rank;
+    if (rank != __snk_other.rank) {
+        return rank <= __snk_other.rank;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Marked::gt_(const Marked& other) const
+bool Marked::gt_(const Marked& __snk_other) const
 {
-    if (!at.eq_(other.at)) {
-        return at.gt_(other.at);
+    if (!at.eq_(__snk_other.at)) {
+        return at.gt_(__snk_other.at);
     }
-    if (rank != other.rank) {
-        return rank > other.rank;
+    if (rank != __snk_other.rank) {
+        return rank > __snk_other.rank;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Marked::ge_(const Marked& other) const
+bool Marked::ge_(const Marked& __snk_other) const
 {
-    if (!at.eq_(other.at)) {
-        return at.ge_(other.at);
+    if (!at.eq_(__snk_other.at)) {
+        return at.ge_(__snk_other.at);
     }
-    if (rank != other.rank) {
-        return rank >= other.rank;
+    if (rank != __snk_other.rank) {
+        return rank >= __snk_other.rank;
     }
     return true;
 }

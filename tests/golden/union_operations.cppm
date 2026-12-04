@@ -132,7 +132,7 @@ struct Tagged : snakehead::Object {
                snakehead::list<std::variant<snakehead::Int, snakehead::str>> items);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tagged* other) const;
+    bool eq_(const Tagged* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

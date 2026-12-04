@@ -38,32 +38,36 @@ void pairs()
     snakehead::Int __ = 15;
     snakehead::Int _w = 16;
     snakehead::Int w_ = 17;
+    snakehead::Int __snk_u___1 = 18;
+    snakehead::Int case_ = 19;
+    snakehead::Int __snk_u_case_ = 20;
     snakehead::print(x__, __snk_u_x__, X_, __snk_u_X_, __snk_u___y_, y___, __snk_u___z__,
                      __snk_u_z____);
     snakehead::print(type_, __snk_u_type_, __snk_u__NULL, NULL_, __snk_u_NULL_, _, __, _w, w_);
+    snakehead::print(__snk_u___1, case_, __snk_u_case_);
 }
 
-snakehead::Int inner_closure_40_4::operator()()
+snakehead::Int inner_closure_44_4::operator()()
 {
     return n__ * 10 + __snk_u_n__;
 }
 
-void inner_closure_40_4::trace_fields(snakehead::Tracer& t) const
+void inner_closure_44_4::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->__snk_u_n__);
     snakehead::trace(t, this->n__);
 }
 
-// L35: def nested() -> None:
+// L39: def nested() -> None:
 void nested()
 {
     snakehead::Int n__ = 1;
     snakehead::Int __snk_u_n__ = 2;
-    snakehead::fn<snakehead::Int()> inner = inner_closure_40_4{__snk_u_n__, n__};
+    snakehead::fn<snakehead::Int()> inner = inner_closure_44_4{__snk_u_n__, n__};
     snakehead::print(inner());
 }
 
-// L46: def params(__a: int, a__: int) -> int:
+// L50: def params(__a: int, a__: int) -> int:
 snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__)
 {
     return a__ * 100 + __snk_u_a__;
@@ -73,7 +77,7 @@ snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__)
 
 namespace name_spellings {
 
-// L50: def _Foo() -> int:
+// L54: def _Foo() -> int:
 snakehead::Int Foo_()
 {
     return 1;
@@ -83,13 +87,13 @@ snakehead::Int Foo_()
 
 namespace name_spellings {
 
-// L54: def Foo_() -> int:
+// L58: def Foo_() -> int:
 snakehead::Int __snk_u_Foo_()
 {
     return 2;
 }
 
-// L58: def main() -> None:
+// L62: def main() -> None:
 void main()
 {
     pairs();

@@ -66,7 +66,7 @@ struct Version : snakehead::Object {
     void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags);
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Version* other) const;
+    virtual bool eq_(const Version* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -83,7 +83,7 @@ struct Release : Version {
                snakehead::str title = "");
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Version* other_) const override;
+    bool eq_(const Version* __snk_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

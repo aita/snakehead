@@ -62,9 +62,9 @@ counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 // It is marked finished while it runs: a fault leaves it so.
 bool counts::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         s_seq_1 = stocks;
         s_it_1 = s_seq_1.begin();
@@ -138,9 +138,9 @@ void guarded::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L48: try:
     case 1:;

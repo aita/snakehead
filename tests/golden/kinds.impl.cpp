@@ -82,11 +82,11 @@ snakehead::str Medal::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Medal::eq_(const ::creatures::Tag* other_) const
+bool Medal::eq_(const ::creatures::Tag* __snk_other_) const
 {
-    const Medal* other = static_cast<const Medal*>(other_);
-    return this == other || type == other->type &&
-           (label == other->label && level == other->level && metal == other->metal);
+    const Medal* __snk_other = static_cast<const Medal*>(__snk_other_);
+    return this == __snk_other || type == __snk_other->type &&
+           (label == __snk_other->label && level == __snk_other->level && metal == __snk_other->metal);
 }
 
 void Medal::trace_fields(snakehead::Tracer& t) const

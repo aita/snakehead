@@ -113,13 +113,16 @@ void main()
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));
     }
     snakehead::print(crimson, tmp_12, tmp_13, static_cast<Color>(member_5), Color::RED, 3, colors);
-    snakehead::print(Color_parse("blue"), Color_first(), Color_count(), Color_warm(Color::RED),
-                     Color_warm(Color::BLUE));
-    snakehead::print(Color_mix(Color::RED, Color::GREEN), Color_parse("red"));
-    snakehead::print(__snk_u_Suit_str_(Suit::HEARTS), snakehead::str(repr_text(Suit::SPADES)),
+    snakehead::print(::enum_features::Color_parse("blue"), ::enum_features::Color_first(),
+                     ::enum_features::Color_count(), ::enum_features::Color_warm(Color::RED),
+                     ::enum_features::Color_warm(Color::BLUE));
+    snakehead::print(::enum_features::Color_mix(Color::RED, Color::GREEN),
+                     ::enum_features::Color_parse("red"));
+    snakehead::print(::enum_features::Suit_str_(Suit::HEARTS),
+                     snakehead::str(repr_text(Suit::SPADES)),
                      snakehead::list<Suit>{Suit::HEARTS, Suit::SPADES},
-                     snakehead::format(__snk_u_Suit_str_(Suit::SPADES)),
-                     __snk_u_Suit_str_(Suit::HEARTS));
+                     snakehead::format(::enum_features::Suit_str_(Suit::SPADES)),
+                     ::enum_features::Suit_str_(Suit::HEARTS));
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);
     if (member_6 < 0) {
@@ -168,13 +171,13 @@ snakehead::str Color_mix(Color self, Color other)
 }
 
 // L54: def __str__(self) -> str:
-snakehead::str __snk_u_Suit_str_(Suit self)
+snakehead::str Suit_str_(Suit self)
 {
     return snakehead::str(enum_name_(self)).lower();
 }
 
 // L57: def __repr__(self) -> str:
-snakehead::str __snk_u_Suit_repr_(Suit self)
+snakehead::str Suit_repr_(Suit self)
 {
     return "Suit(" + enum_value_(self) + ")";
 }

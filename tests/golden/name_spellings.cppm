@@ -29,8 +29,8 @@ constexpr std::int64_t __snk_u_OFFSET_ = 4;
 // L13: def pairs() -> None:
 void pairs();
 
-// L40: def inner() -> int:
-struct inner_closure_40_4 {
+// L44: def inner() -> int:
+struct inner_closure_44_4 {
     snakehead::Int __snk_u_n__;
     snakehead::Int n__;
     snakehead::Int operator()();
@@ -38,27 +38,27 @@ struct inner_closure_40_4 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L35: def nested() -> None:
+// L39: def nested() -> None:
 void nested();
 
-// L46: def params(__a: int, a__: int) -> int:
+// L50: def params(__a: int, a__: int) -> int:
 snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__);
 
 }  // namespace name_spellings
 
 namespace name_spellings {
 
-// L50: def _Foo() -> int:
+// L54: def _Foo() -> int:
 snakehead::Int Foo_();
 
 }  // namespace name_spellings
 
 export namespace name_spellings {
 
-// L54: def Foo_() -> int:
+// L58: def Foo_() -> int:
 snakehead::Int __snk_u_Foo_();
 
-// L58: def main() -> None:
+// L62: def main() -> None:
 void main();
 
 }  // namespace name_spellings

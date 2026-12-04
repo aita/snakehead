@@ -275,7 +275,7 @@ struct Item : snakehead::Object {
     void init_(snakehead::Int v);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* other) const;
+    bool eq_(const Item* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -372,7 +372,7 @@ struct Twig : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Twig* other) const;
+    bool eq_(const Twig* __snk_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

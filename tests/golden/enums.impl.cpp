@@ -174,18 +174,20 @@ void main()
                      enum_value_(Level::HIGH) + 1, enum_value_(Level::LOW) == snakehead::len("a"),
                      enum_value_(Level::MID) < enum_value_(Level::HIGH),
                      weight(enum_value_(Level::HIGH)));
-    snakehead::print(Level_doubled(Level::MID), Level_above(Level::HIGH, Level::LOW),
-                     Level_above(Level::LOW, Level::MID),
+    snakehead::print(::enums::Level_doubled(Level::MID),
+                     ::enums::Level_above(Level::HIGH, Level::LOW),
+                     ::enums::Level_above(Level::LOW, Level::MID),
                      snakehead::format(Level::HIGH, "-", snakehead::format_int(enum_value_(Level::MID), "03d")));
     snakehead::print(Color::RED, snakehead::str(repr_text(Color::GREEN)), enum_value_(Color::RED),
                      enum_value_(Color::GREEN) == snakehead::str("G").lower(),
                      enum_value_(Color::RED) + "dish", greet(enum_value_(Color::GREEN)));
-    snakehead::print(Color_shout(Color::RED), enum_value_(Color::GREEN).upper(),
+    snakehead::print(::enums::Color_shout(Color::RED), enum_value_(Color::GREEN).upper(),
                      snakehead::len(enum_value_(Color::RED)),
                      snakehead::format("[", Color::RED, "]"));
     Dir d = Dir::WEST;
-    snakehead::print(Dir_turned(d), Dir_opposite(d), Dir_label(d, "to"),
-                     Dir_label(Dir::NORTH, "go"), Dir_label(Dir_turned(d), "back"));
+    snakehead::print(::enums::Dir_turned(d), ::enums::Dir_opposite(d), ::enums::Dir_label(d, "to"),
+                     ::enums::Dir_label(Dir::NORTH, "go"),
+                     ::enums::Dir_label(::enums::Dir_turned(d), "back"));
     snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
     // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
     Dir tmp_3 = Dir::EAST;
@@ -246,7 +248,7 @@ Dir Dir_turned(Dir self)
 // L53: def opposite(self) -> "Dir":
 Dir Dir_opposite(Dir self)
 {
-    return Dir_turned(Dir_turned(self));
+    return ::enums::Dir_turned(::enums::Dir_turned(self));
 }
 
 // L56: def label(self, prefix: str = "to") -> str:

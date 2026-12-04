@@ -69,9 +69,9 @@ ping::ping(snakehead::Int n) : n(n) {}
 bool ping::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         if (n > 0) {
             // L10: yield from pong(n - 1)
@@ -180,9 +180,9 @@ bool walk_group::body_2(snakehead::str& out)
 bool walk_group::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth_1;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L31: try:
     case 1:;
@@ -228,9 +228,9 @@ const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_
 bool pong::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L14: yield n
         out = n;
@@ -269,9 +269,9 @@ void pong::trace_fields(snakehead::Tracer& t) const
 bool walk_item::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth_1;
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L41: yield "  " * depth + "item " + it.name
         out = snakehead::str("  ") * depth + "item " + it->name;

@@ -116,11 +116,12 @@ snakehead::str Slot::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Slot::eq_(const Slot* other) const
+bool Slot::eq_(const Slot* __snk_other) const
 {
-    return this == other || type == other->type && (snakehead::require_set(this, &Slot::fields_set_,
-                                                                           0,
-                                                                           "a") && snakehead::require_set(other, &Slot::fields_set_, 0, "a") && a == other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") && snakehead::require_set(other, &Slot::fields_set_, 1, "b") && b == other->b));
+    return this == __snk_other || type == __snk_other->type && (snakehead::require_set(this,
+                                                                                       &Slot::fields_set_,
+                                                                                       0,
+                                                                                       "a") && snakehead::require_set(__snk_other, &Slot::fields_set_, 0, "a") && a == __snk_other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") && snakehead::require_set(__snk_other, &Slot::fields_set_, 1, "b") && b == __snk_other->b));
 }
 
 void Slot::trace_fields(snakehead::Tracer& t) const

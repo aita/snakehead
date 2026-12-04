@@ -85,9 +85,9 @@ void leaf::finally_1()
 // It is marked finished while it runs: a fault leaves it so.
 bool leaf::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L22: try:
     case 1:;
@@ -222,9 +222,9 @@ bool stack::body_4(snakehead::Int& out)
 // It is marked finished while it runs: a fault leaves it so.
 bool stack::next(snakehead::Int& out)
 {
-    const int resume = state;
+    const int __snk_resume = state;
     state = -1;
-    switch (resume) {
+    switch (__snk_resume) {
     case 0:
         // L30: try:
     case 1:;

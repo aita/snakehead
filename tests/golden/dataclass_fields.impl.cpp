@@ -36,9 +36,10 @@ snakehead::str Item::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* other) const
+bool Item::eq_(const Item* __snk_other) const
 {
-    return this == other || name == other->name && kind == other->kind && weight == other->weight;
+    return this == __snk_other || name == __snk_other->name && kind == __snk_other->kind &&
+           weight == __snk_other->weight;
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -86,10 +87,10 @@ snakehead::str Inventory::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Inventory::eq_(const Inventory* other) const
+bool Inventory::eq_(const Inventory* __snk_other) const
 {
-    return this == other || owner == other->owner && snakehead::py_eq(items,
-                                                                      other->items) && snakehead::py_eq(tags, other->tags) && snakehead::py_eq(counts, other->counts) && snakehead::py_eq(starters, other->starters) && snakehead::py_eq(slots, other->slots) && version == other->version;
+    return this == __snk_other || owner == __snk_other->owner && snakehead::py_eq(items,
+                                                                                  __snk_other->items) && snakehead::py_eq(tags, __snk_other->tags) && snakehead::py_eq(counts, __snk_other->counts) && snakehead::py_eq(starters, __snk_other->starters) && snakehead::py_eq(slots, __snk_other->slots) && version == __snk_other->version;
 }
 
 // L40: def add(self, item: Item) -> bool:
@@ -220,9 +221,9 @@ snakehead::str Account::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Account::eq_(const Account* other) const
+bool Account::eq_(const Account* __snk_other) const
 {
-    return this == other || owner == other->owner && cents == other->cents;
+    return this == __snk_other || owner == __snk_other->owner && cents == __snk_other->cents;
 }
 
 // L74: def __post_init__(self, rate: float, bonus: int) -> None:
@@ -292,9 +293,9 @@ snakehead::str Point::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& other) const
+bool Point::eq_(const Point& __snk_other) const
 {
-    return x == other.x && y == other.y;
+    return x == __snk_other.x && y == __snk_other.y;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
