@@ -9,7 +9,7 @@ its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
 CPython's for the same arguments, and that the uncaught exception is reported at
 CPython's line (the innermost one in the program's own files, where Snakehead builds the files
-CPython runs). Programs of several modules are in tests/modules: a file, or a package
+CPython runs; on Windows, WINDOWS_STATEMENT_LINES lists the known differences of CodeView). Programs of several modules are in tests/modules: a file, or a package
 directory, which CPython runs as `python -m package` from its parent.
 
 A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap
@@ -203,6 +203,13 @@ def linked_with_lto(exe: str) -> bool:
                for line in inputs.read_text(encoding="utf-8").splitlines())
 
 
+# Known line differences on Windows: CodeView debug information (MSVC, and clang there) maps an
+# operand split onto a continuation line back to its statement's first line (COMPILER.md
+# "Continuation lines in the source map"). The program's fault is then reported at the line
+# given here instead of CPython's; any other line is still a difference.
+WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
+
+
 def default_toolchains() -> list[str]:
     out = []
     if shutil.which("clang++"):
@@ -290,13 +297,18 @@ def main() -> int:
             # the fault's line: only where both run the same file (and it has a traceback)
             py_line = fault_line(py.stderr, program_dir) if py_file == snakehead_file else None
             line = fault_line(r.stderr, program_dir) if py_line is not None else None
+            known = (sys.platform == "win32" and cc.split("=")[0] in ("msvc", "clang")
+                     and py_line is not None and line is not None and line[0] == py_line[0]
+                     and WINDOWS_STATEMENT_LINES.get(program) == line[1])
             same = (r.stdout == py.stdout, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr), line == py_line)
+                    exception_type(r.stderr) == exception_type(py.stderr), line == py_line or known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             def where(at: tuple[str, int] | None) -> str:
                 return "none" if at is None else (str(at[1]) if at[0] == Path(py_file).name else f"{at[0]}:{at[1]}")
-            line_text = "" if py_line is None else (f"same ({where(py_line)})" if same[3] else f"DIFFERENT ({where(line)}, not {where(py_line)})")
+            line_text = "" if py_line is None else (
+                f"known difference ({where(line)}, not {where(py_line)}: CodeView)" if known
+                else f"same ({where(py_line)})" if same[3] else f"DIFFERENT ({where(line)}, not {where(py_line)})")
             rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")

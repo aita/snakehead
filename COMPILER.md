@@ -665,8 +665,10 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is
   a `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
   line, so the fault is reported at the line CPython gives. That reads the operand's own
-  line from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows) gives
-  the statement's first line, as before.
+  line from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC,
+  and clang there) gives the statement's first line, as before. This is a run-time difference
+  from CPython on Windows only, which `tests/corpus_test.py` records as a known line difference
+  of `fault_continuation_line` until the line table gets the operand's own line.
 - **The build cache:** a module's object is keyed by its header and source and the headers
   (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
   then the header too. It holds every line an includer compiles and no body only the source
