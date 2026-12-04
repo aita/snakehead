@@ -40,8 +40,17 @@ let gens_in_body (body : stmt list) =
 
 (* Whether a body reads a variable of the module being lowered (declared after the classes). *)
 let reads_module_var (body : stmt list) =
-  let rec e (x : expr) = (match x.e with Local v -> v.vglobal = Some !cur_mod | _ -> false) || List.exists e (Hir.children x) in
-  List.exists e (Hir.block_exprs body)
+  let mine (v : var) = v.vglobal = Some !cur_mod in
+  let rec e (x : expr) = (match x.e with Local v -> mine v | _ -> false) || List.exists e (Hir.children x) in
+  (* or assigns one (`global x`) *)
+  let writes = ref false in
+  List.iter (Hir.iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) when mine v -> writes := true
+      | Unpack (vs, _) when List.exists mine vs -> writes := true
+      | With (_, Some v, _, _, _) when mine v -> writes := true
+      | _ -> ())) body;
+  !writes || List.exists e (Hir.block_exprs body)
 
 (* A class whose methods name a class or a generator defined after it, or read a module
    variable: they are defined out of line, after the last class. *)

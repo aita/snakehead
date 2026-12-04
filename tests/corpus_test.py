@@ -121,6 +121,9 @@ PROGRAMS += [
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
+    # `global` in functions, methods, a generator and a nested function; `from m import x` of a
+    # variable m rebinds copies it at import time
+    ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)

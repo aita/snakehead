@@ -549,7 +549,10 @@ and check_name fs loc n =
     Option.iter (plain_params loc n) (local_func fs v);
     local_expr fs v loc
   | None ->
-    if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
+    if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n && List.mem n (W.rebound_globals !W.module_body) then
+      (* a function may have assigned it through `global` before this line: CPython reads that *)
+      error loc "module variable %s is read here before the top's own assignment of it; a function that assigns it through `global` may have run first, which this check does not follow: not supported (a compile-time difference; assign %s at the top before this line)" n n
+    else if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
       error loc "module variable %s is used before it is assigned: CPython raises NameError here" n
     else if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
     else if n = "self" && fs.self_cls <> None then begin
@@ -4126,7 +4129,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.With (items, body) -> check_with fs loc items body
   | A.Assert (test, msg) -> check_assert fs loc test msg
   | A.Match (subject, cases) -> check_match fs loc subject cases
-  | A.Global _ -> error loc "global in functions is not supported"
+  | A.Global _ -> []   (* taken when the function's scope was made *)
   | A.Nonlocal names ->
     (* taken when the nested function's scope was made *)
     List.iter (fun n -> if not (List.mem n fs.nonlocals) then error loc "nonlocal %s outside a nested function" n) names;
@@ -5892,6 +5895,19 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
   let local_names = W.assigned_names body in
   let vars = Hashtbl.create 16 in
   List.iter (fun p -> Hashtbl.replace local_names p.pname (); Hashtbl.replace vars p.pname p.pvar) params;
+  (* `global x`: x is the module's variable, read and assigned where it is *)
+  List.iter (fun (n, loc) ->
+      if List.exists (fun p -> p.pname = n) params then error loc "name '%s' is parameter and global (CPython's SyntaxError: an error when compiling there too)" n;
+      Option.iter (fun msg -> error loc "%s (CPython's SyntaxError: an error when compiling there too)" msg) (W.global_misuse body n loc);
+      match Hashtbl.find_opt menv.globals n with
+      | Some (GVar v) when v.vglobal = Some !cur_mod ->
+        Hashtbl.remove local_names n;
+        Hashtbl.replace vars n v;
+        Hashtbl.replace rebound_vars (!cur_mod, n) ()
+      | Some (GConst _) -> error loc "global %s: %s is a Final constant, which cannot be assigned" n n
+      | Some (GVar _) | None ->
+        error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
+      | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
   { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; narrowed = []; loops = 0;
     in_finally = false; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
@@ -6402,6 +6418,9 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
      code a statement calls reads, assigned before only on some paths, is checked where it is
      read (var.vmaybe); so is one the top may leave unassigned at its end *)
   let paths = ref [ (Defassign.S.empty, []) ] in
+  (* the variables the code a statement calls assigns (`global x` in a function): assigned from
+     that statement on, on some paths *)
+  let called_sets = ref [] in
   let definite (v : var) = Defassign.S.mem v.vid (Defassign.assigned !paths) in
   let inited = Hashtbl.create 8 in
   let init_name = Names.hidden "init" in
@@ -6462,6 +6481,8 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
         | BaseInit (m, _, _) -> meth m
         | With (_, _, enter, exit, _) -> meth enter; meth exit
         | SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _) -> dunders key_dunders ~deep:true k.ty
+        | Assign (v, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) when who <> "" && mine v -> called_sets := v :: !called_sets
+        | Unpack (vs, _) when who <> "" -> List.iter (fun v -> if mine v then called_sets := v :: !called_sets) vs
         | _ -> ignore who
       and dunders names ~deep (t : ty) =
         let cs = if deep then classes_in_ty [] t else match t with TClass c | TOptional (TClass c) when not c.cbuiltin -> [ c ] | _ -> [] in
@@ -6570,8 +6591,10 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
        | (None | Some (_, true)), Some (msg, true) -> error s.sloc "%s" msg
        | Some (msg, _), _ | None, Some (msg, _) -> error s.sloc "%s" msg
        | None, None -> ());
-      (* what the statement assigns, in any of its blocks *)
+      (* what the statement assigns, in any of its blocks, and what the code it calls does *)
       let set (v : var) = if mine v then assigned := v :: !assigned in
+      List.iter set !called_sets;
+      called_sets := [];
       iter_stmt (fun (st : stmt) ->
           match st.s with
           | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> set v
@@ -6785,6 +6808,8 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
   if order_stmts <> [] then check_init_order ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
   Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
+  (* a function that rebinds such a variable (`global x`) sets its flag too *)
+  let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
   check_def_time ~mod_name m.body;
   let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
   List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
@@ -6797,6 +6822,14 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
               @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name ordered)
                       @ List.map (fun (f : func) -> f.name) mctx.lifted in
+  if flag_functions then begin
+    List.iter (function
+        | IFunc f when not (match init_fn with Some i -> i == f | None -> false) -> f.body <- set_flags f.body
+        | IClass c -> List.iter (fun (mt : meth) -> mt.mbody <- set_flags mt.mbody) c.methods
+        | _ -> ()) items;
+    List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) closures;
+    List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) method_closures
+  end;
   let m = { mod_name; file; source; doc; items; main; host_imports; private_names;
     stmt_locs = pctx.stmt_ids; closures; method_closures; imports } in
   Restrictions.check m;

@@ -449,6 +449,74 @@ let binding_sites (body : A.stmt list) name =
   block body
 
 (* The names a nested function's body declares nonlocal (not those of functions inside it). *)
+(* The `global` statements of a function's body (not of a nested def's), with where each is. *)
+let rec global_decls (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Global ns -> List.map (fun n -> (n, s.sloc)) ns
+      | _ -> List.concat_map global_decls (blocks s)) body
+
+(* A function body's use or assignment of [n] written before its `global n` at [gloc] (not in a
+   nested def, class or lambda): CPython's SyntaxError, with its text. A use comes first, as in
+   CPython's symtable (`n += 1` is a use). *)
+let global_misuse (body : A.stmt list) n (gloc : A.loc) =
+  let before (l : A.loc) = (l.line, l.col) < (gloc.line, gloc.col) in
+  let used = ref false and assigned = ref false in
+  let rec expr (e : A.expr) =
+    match e.desc with
+    | A.Name m -> if m = n && before e.loc then used := true
+    | A.Lambda (a, _) -> List.iter expr a.defaults
+    | _ -> List.iter expr (children e) in
+  let rec target (t : A.expr) =
+    match t.desc with
+    | A.Name m -> if m = n && before t.loc then assigned := true
+    | A.Tuple es | A.List es -> List.iter target es
+    | A.Starred a -> target a
+    | _ -> expr t in
+  let bind m (l : A.loc) = if m = n && before l then assigned := true in
+  let rec stmt (s : A.stmt) =
+    match s.s with
+    | A.FunctionDef f -> bind f.fname s.sloc; List.iter expr f.decorators; List.iter expr f.fargs.defaults
+    | A.ClassDef c -> bind c.cname s.sloc; List.iter expr c.bases; List.iter expr c.cdecorators
+    | A.Assign (ts, v) -> expr v; List.iter target ts
+    | A.AugAssign (t, _, v) -> expr t; expr v
+    | A.AnnAssign (t, _, v, _) -> Option.iter expr v; target t
+    | A.For (t, it, b, o) -> expr it; target t; List.iter stmt b; List.iter stmt o
+    | A.With (items, b) ->
+      List.iter (fun (it : A.withitem) -> expr it.context_expr; Option.iter target it.optional_vars) items; List.iter stmt b
+    | A.Delete ts -> List.iter target ts
+    | A.Import aliases ->
+      List.iter (fun (a : A.alias) -> bind (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname))) s.sloc) aliases
+    | A.ImportFrom (_, aliases, _) -> List.iter (fun (a : A.alias) -> bind (Option.value a.asname ~default:a.aname) s.sloc) aliases
+    | A.Try (b, hs, o, f) ->
+      List.iter stmt b;
+      List.iter (fun (h : A.handler) -> Option.iter expr h.htype; Option.iter (fun m -> bind m h.hloc) h.hname; List.iter stmt h.hbody) hs;
+      List.iter stmt o; List.iter stmt f
+    | _ ->
+      let own = match s.s with
+        | A.Expr e -> [ e ]
+        | A.Return v -> Option.to_list v
+        | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
+        | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
+        | A.Assert (x, y) -> x :: Option.to_list y
+        | A.Match (x, cases) -> x :: List.concat_map (fun (c : A.match_case) -> Option.to_list c.guard) cases
+        | _ -> [] in
+      List.iter expr own;
+      List.iter (List.iter stmt) (blocks s) in
+  List.iter stmt body;
+  if !used then Some (Printf.sprintf "name '%s' is used prior to global declaration" n)
+  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before global declaration" n)
+  else None
+
+(* The names some function of a module (a method, a nested def) declares `global`: the
+   module variables a function may rebind. *)
+let rec rebound_globals (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> List.map fst (global_decls f.body) @ rebound_globals f.body
+      | A.ClassDef c -> rebound_globals c.cbody
+      | _ -> List.concat_map rebound_globals (blocks s)) body
+
 let rec nonlocal_names (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with

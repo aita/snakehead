@@ -490,14 +490,23 @@ and load st (u : unit_) =
                   | Mod m -> Hashtbl.remove u.names n; Hashtbl.replace u.aliases n m) targets;
               stmts)
           | _ ->
-            List.iter (fun (a : A.alias) ->
+            let copies = List.filter_map (fun (a : A.alias) ->
                 let local = Option.value a.asname ~default:a.aname in
                 if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
                 bound_at s true local;
                 match import_target st u absolute src a with
-                | Def _ as t -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc)
-                | Mod m -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m) names;
-            subs ()
+                | Def (m, x) as t when rebound st m x ->
+                  (* a variable a function of m rebinds (`global x`): the import copies its value
+                     at import time, as CPython's does, into a variable of this module *)
+                  let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
+                  let l = a.alias_loc in
+                  let copy = { A.s = A.Assign ([ A.mk (A.Name local) l ], A.mk (A.Name key) l); sloc = s.sloc } in
+                  Hashtbl.remove u.aliases local;
+                  Hashtbl.replace u.defs local copy;
+                  Some copy
+                | Def _ as t -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc); None
+                | Mod m -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
+            subs () @ copies
         end
       | _ -> [ s ]) ast.body in
   u.ast <- { body };
@@ -580,6 +589,12 @@ and statement_defs ?(again = false) (u : unit_) (body : A.stmt list) =
               | Some d when again && W.def_name d = Some n -> ()   (* defined by an assignment of its own *)
               | _ -> Hashtbl.replace u.defs n s
             end) (W.assigned_names [ s ])) body
+
+(* Whether [x] of module [m] is a variable some function of [m] rebinds (`global x`). *)
+and rebound st m x =
+  match Hashtbl.find_opt st.units m with
+  | Some v -> Hashtbl.mem v.defs x && W.is_module_var (Hashtbl.find v.defs x) && List.mem x (W.rebound_globals v.ast.body)
+  | None -> false
 
 (* What `from absolute import a` binds: a definition of the module (or one it re-exports), or
    a submodule. *)
@@ -666,6 +681,9 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
     List.map (fun (a : A.alias) ->
         let local = Option.value a.asname ~default:a.aname in
         match import_target st u absolute src a with
+        | Def (m, x) when rebound st m x ->
+          error a.alias_loc "from %s import %s inside a function: some function of %s rebinds %s (global %s), and CPython's import copies the value it has when the import runs; not supported (a compile-time difference): read %s.%s, or import it at the module's top"
+            absolute a.aname absolute x x absolute x
         | Def (m, x) as t -> (local, { bind = BKey (bind_key u (m ^ "." ^ x) t a.alias_loc); since; top = false })
         | Mod m -> (local, { bind = BMod m; since; top = false })) names
   | _ -> []
@@ -1003,6 +1021,7 @@ let search_dirs ~(project : Project.t) source =
 let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
   Hashtbl.reset mod_private;
+  Hashtbl.reset rebound_vars;
   Hashtbl.reset mod_pynames;
   Hashtbl.reset W.top_uses;
   Hashtbl.reset nt_order_used;

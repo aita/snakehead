@@ -113,7 +113,7 @@ snakehead/
   - Each module's top runs once, in CPython's import order.
   - **Import cycles are accepted**, initialised in CPython's order. This replaces the refusal in 7.3. Reading a name of a module that is not yet defined, during a cycle, raises CPython's error at run time: `ImportError: cannot import name ... (most likely due to a circular import)` for `from m import x`, `AttributeError` for `m.x`.
   - **`global`** in a function is allowed for the variables of the function's own module, as in CPython. It is taken out of the Out row of 3.4. `from m import x` copies the value at import time.
-  - Implemented so far (COMPILER.md, "Module variables"): module variables, statements at the module's top (loops, `if`, `try`, `with`, tuple and augmented assignments, a main guard with any body), a package's `__init__.py` run before its submodules, and the order of initialisation without cycles. Cycles and `global` follow.
+  - Implemented so far (COMPILER.md, "Module variables"): module variables, statements at the module's top (loops, `if`, `try`, `with`, tuple and augmented assignments, a main guard with any body), a package's `__init__.py` run before its submodules, the order of initialisation without cycles, and `global` (a variable the module's top assigns; `from m import x` of one a function rebinds copies it). Cycles follow.
 
 ### 3.5 Type inference
 

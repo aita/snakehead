@@ -551,6 +551,11 @@ let cur_mod = ref ""
 let mod_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 
+(* The module variables some function rebinds (`global x`), by module and name: a call may
+   change them, so a read of one is not stable against a call (Cpp_shape.stable). *)
+let rebound_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_vars (m, v.vname) | None -> false
+
 (* Each module's Python name, for its exceptions' type names (CPython prints
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8

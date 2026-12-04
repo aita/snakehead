@@ -1,0 +1,11 @@
+snakehead-interface 1
+module score (score.py)
+imports 
+def add(n: int) -> None: not realtime; escapes n
+def rename(s: str) -> None: realtime; escapes s
+def ticker(n: int) -> Iterator[int]: generator; realtime; escapes n
+def counter() -> int: may fault; not realtime
+class Board: heap
+  def reset() -> None: not realtime
+def $init() -> None: not realtime
+cpp-interface 790042aa93f5239061d06005b8bcc227

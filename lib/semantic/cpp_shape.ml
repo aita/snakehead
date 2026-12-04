@@ -25,7 +25,7 @@ open Hir
    arithmetic on them, fields of values. *)
 let rec stable (e : expr) =
   match e.e with
-  | Local v -> not v.boxed
+  | Local v -> not v.boxed && not (is_rebound v)   (* a call may write either *)
   | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
   | InstanceOf (x, _) | TypeOf x -> stable x
   | HasField (x, f, opt) -> has_field_static x f && ((not opt) || stable x)   (* else a bit a write may set: as a field *)
