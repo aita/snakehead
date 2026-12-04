@@ -677,7 +677,7 @@ Proposed with their items, and part of the list only if those are taken: the sou
 These follow from the Snakehead runtime: one context, no C++ stack scan, collection only at idle points, and no jump over a host frame (sections 4 and 5).
 
 1. **One thread runs host code.**
-   - Under the Snakehead host every domain runs on the frame thread: frame domains as with `threads=0`, which says gives the same outcome, and domains off the frame sliced on the main thread (rev 2, the single-thread flavour).
+   - Under the Snakehead host nodes, scenes and their code run on the main thread (execution model v5 removed the domains, which ran there one after the other).
    - Worker jobs (`pool`, `blocking`) produce plain data only. Host objects such as an `Image` are created when the result arrives, in the events stage.
    - **[Decided]** (D5) `in_thread(f)` with a script function runs `f` on a worker thread with **a heap and runtime context of its own** (as Roblox's Parallel Luau and LÖVE's threads do). Arguments and the result are plain data (numbers, strings, lists, value structs), copied across; `f` cannot reach nodes or the caller's heap, and nothing from the worker's heap leaks back. It is built together with the mod VM (section 9.1), which needs the same per-heap isolation. Until then, Snakehead rejects such a call at compile time with an error that names it; the desktop keeps running it on a CPython thread.
    - The Snakehead context, its root list and the barrier flag are not thread-safe, and stay so.
@@ -745,7 +745,6 @@ These follow from the Snakehead runtime: one context, no C++ stack scan, collect
   - Pool free lists;
   - Futures' results and stored exceptions;
   - task inboxes (`task.send`);
-  - signal arguments queued for another domain;
   - timers, due owners, groups and name tables;
   - nodes out of the tree whose tasks are suspended.
 

@@ -437,9 +437,9 @@ public:
     explicit Tracer(Heap &heap) noexcept : heap_(&heap), mode_(Mode::barrier) {}
     Tracer(Heap &heap, Mode mode, void *context) noexcept : heap_(&heap), mode_(mode), context_(context) {}
     /* A tracer that marks nothing: each object (not null) a trace function marks
-     * with it goes to visit(o, data) instead, whatever heap it is in. What an
-     * object refers to, for a binding that checks or moves it between heaps
-     * (the Snakehead host's hand-over of a node to another region). */
+     * with it goes to visit(o, data) instead, whatever heap it is in: what an
+     * object refers to, for a host that checks an object's references
+     * (snakehead/gc/tests/test_gc_heaps.cpp uses it). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
