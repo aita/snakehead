@@ -2879,14 +2879,23 @@ and infer_generic fs ?home loc name (tps : A.type_param list) (params : param li
   let fresh = List.map (fun n -> (n, n ^ "'" ^ string_of_int pctx.generic_count)) names in
   let rec rename = function
     | TVar n -> TVar (match List.assoc_opt n fresh with Some m -> m | None -> n)
+    (* a generic class's constructor: the class itself in its parameters (Node[T] | None in
+       Node's own __init__) is its instance at the fresh names, which the arguments bind *)
+    | TClass g when g.origin = None && g.tparams == tps -> TClass (instantiate g (List.map (fun (_, m) -> TVar m) fresh))
     | t -> map_ty rename t in
   let bound : (string * ty) list ref = ref [] in
   let rec subst = function
     | TVar n as t when List.exists (fun (_, m) -> m = n) fresh -> (match List.assoc_opt n !bound with Some b -> b | None -> t)
     | t -> map_ty subst t in
   let open_ t = List.exists (fun (_, m) -> mentions_var m t) fresh in
-  let unify (a : A.expr) =
-    unify ~unknown:(fun n -> List.exists (fun (_, m) -> m = n) fresh)
+  (* C[T] | None given a C[int] (not an optional or None): T from the C[int] *)
+  let rec unify (a : A.expr) p t =
+    match (p, t) with
+    | TOptional p, t when open_ p && (match t with TOptional _ | TNone -> false | _ -> true) -> unify a p t
+    | TOptional p, TNone when open_ p -> ()   (* None: tells nothing of T *)
+    | _ -> unify_ a p t
+  and unify_ (a : A.expr) =
+    Types.unify ~unknown:(fun n -> List.exists (fun (_, m) -> m = n) fresh)
       ~bind:(fun n t ->
           match List.assoc_opt n !bound with
           | None -> if t = TNone then error a.loc "None cannot tell the type of %s" (ty_name (TVar n)); bound := (n, t) :: !bound

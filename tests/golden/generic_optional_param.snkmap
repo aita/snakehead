@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file generic_optional_param.cppm generic_optional_param.py
+13 5 class Box[T]:
+26 6 def __init__(self, v: T) -> None:
+28 7 self.v = v
+46 10 class Node[T]:
+63 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
+65 12 self.v = v
+66 13 self.nxt = nxt
+70 15 def total(self) -> int:
+72 16 n = 0
+73 17 cur: Node[T] | None = self
+74 18 while cur is not None:
+75 19 n += 1
+76 20 cur = cur.nxt
+78 21 return n
+98 24 class Holder[T]:
+111 25 def __init__(self, b: Box[T] | None) -> None:
+113 26 self.b = b
+133 29 def get[T](b: Box[T] | None, d: T) -> T:
+135 30 if b is None:
+136 31 return d
+138 32 return b.v
+file generic_optional_param.impl.cpp generic_optional_param.py
+13 35 def main() -> None:
+20 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
+23 37 n = Node(1, Node(2, Node(3)))
+25 38 print(n.v, n.total(), n.nxt is None)
+26 39 s = Node("a")
+27 40 print(s.v, s.nxt is None)
+28 41 h = Holder(Box(2.5))
+30 42 print(h.b is None, h.b.v if h.b is not None else 0.0)

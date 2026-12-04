@@ -677,6 +677,8 @@ let rec ty_name = function
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
   | TTupleOf t -> "tuple[" ^ ty_name t ^ ", ...]"
   | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
+  | TClass ({ tparams = _ :: _; _ } as c) ->   (* the generic class itself, in its own members *)
+    c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
   | TClass c -> c.cname
   | TOptional t -> ty_name t ^ " | None"
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
