@@ -1,6 +1,10 @@
 # Snakehead specification
 
-Specification of **Snakehead** (`snakehead` for short): a compiler from a typed subset of Python to readable C++, for the engine's user game code.
+**Python at native speed.**
+
+Specification of **Snakehead** (`snakehead` for short), which compiles a typed subset of Python to readable C++20, so that the same `.py` file runs under CPython and builds into a native or WebAssembly program.
+
+**Tagline:** **[Decided]** `Python at native speed.` for now; once `snakehead.ffi` and kernels exist, `Python, all the way down. At native speed.` What works today and what is only planned is listed at the top of `README.md`. Section 1 below still states the scope Snakehead started with (the engine's user game code); the wider purpose is in the design and is not yet folded into it.
 
 
 A change to the specification is a pull request that edits this file.
