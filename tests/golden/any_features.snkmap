@@ -3,15 +3,15 @@ file any_features.cppm any_features.py
 23 12 class Event:
 36 17 class Node:
 55 61 class Holder[T]:
-62 62 def __init__(self, v: T) -> None:
-64 63 self.v = v
-68 65 def get(self) -> T:
-68 66 return self.v
-88 51 def values() -> Iterator[Any]:
-105 57 def keep[T](x: T) -> T:
-107 58 return x
-118 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
-125 109 def note(v: Any) -> None:
+71 62 def __init__(self, v: T) -> None:
+73 63 self.v = v
+77 65 def get(self) -> T:
+79 66 return self.v
+100 51 def values() -> Iterator[Any]:
+117 57 def keep[T](x: T) -> T:
+119 58 return x
+130 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
+137 109 def note(v: Any) -> None:
 file any_features.impl.cpp any_features.py
 42 18 def __init__(self, label: str) -> None:
 44 19 self.label = label

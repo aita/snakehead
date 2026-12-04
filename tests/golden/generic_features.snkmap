@@ -39,21 +39,21 @@ file generic_features.cppm generic_features.py
 161 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
 163 75 return f(x)
 167 79 def count(y: T) -> int:
-172 80 return len(pad(xs, y, len(xs) + 2))
-182 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
-184 79 def count(y: T) -> int:
-185 81 return count
-189 87 step: Callable[[T], T] = lambda v: f(v)
-201 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-204 85 out: list[T] = []
-205 86 for x in xs:
-206 87 step: Callable[[T], T] = lambda v: f(v)
-207 88 y = x
-208 89 for _ in range(times):
-209 90 y = step(y)
-211 91 out.append(y)
-213 92 return out
-217 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+177 80 return len(pad(xs, y, len(xs) + 2))
+186 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
+188 79 def count(y: T) -> int:
+189 81 return count
+193 87 step: Callable[[T], T] = lambda v: f(v)
+212 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
+215 85 out: list[T] = []
+216 86 for x in xs:
+217 87 step: Callable[[T], T] = lambda v: f(v)
+218 88 y = x
+219 89 for _ in range(times):
+220 90 y = step(y)
+222 91 out.append(y)
+224 92 return out
+228 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 23 9 def __init__(self, name: str) -> None:
 25 10 self.name = name

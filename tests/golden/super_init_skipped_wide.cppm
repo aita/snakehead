@@ -59,13 +59,22 @@ struct HasF100_of final : HasF100 {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit HasF100_of(T obj) : HasF100(obj->f100, HasF100_f100_(obj).set), obj(obj) {}
+    explicit HasF100_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> HasF100_of<T>::HasF100_of(T obj)
+    : HasF100(obj->f100, HasF100_f100_(obj).set),
+      obj(obj)
+{
+}
+
+template <class T> void HasF100_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType HasF100_of<T>::gc_type{sizeof(HasF100_of<T>),
                                                                   &snakehead::trace_object<HasF100_of<T>>,
                                                                   nullptr, false, 0,

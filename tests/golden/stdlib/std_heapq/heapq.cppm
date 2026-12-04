@@ -79,149 +79,161 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables, bool reverse = false)
-        : iterables(iterables),
-          reverse(reverse)
-    {
-    }
+    merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables, bool reverse = false);
 
     // L179: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(x)) {
-                // L180: yield x
-                out = x;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
+    bool body_1(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> merge<T>::merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables,
+                                   bool reverse)
+    : iterables(iterables),
+      reverse(reverse)
+{
+}
+
+// L179: for: the body, to its next yield (false when it ends)
+template <class T> bool merge<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            // L180: yield x
+            out = x;
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        tstate_1 = 0;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            direction = reverse ? snakehead::Int(-1) : snakehead::Int(1);
-            values = snakehead::list<T>();
-            orders = snakehead::list<snakehead::Int>();
-            sources = snakehead::list<snakehead::Iterator<T>*>();
-            h = snakehead::list<snakehead::Int>();
-            order = 0;
-            iterable_seq_1 = iterables;
-            iterable_it_1 = iterable_seq_1.begin();
-            while (iterable_it_1 != iterable_seq_1.end()) {
-                iterable = *iterable_it_1;
-                ++iterable_it_1;
-                it = iterable;
-                first = _take<T>(it);
-                if (snakehead::len(first) == 1) {
-                    h.append(snakehead::len(values));
-                    values.append(first[0]);
-                    orders.append(order * direction);
-                    sources.append(it);
-                }
-                order += 1;
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool merge<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        direction = reverse ? snakehead::Int(-1) : snakehead::Int(1);
+        values = snakehead::list<T>();
+        orders = snakehead::list<snakehead::Int>();
+        sources = snakehead::list<snakehead::Iterator<T>*>();
+        h = snakehead::list<snakehead::Int>();
+        order = 0;
+        iterable_seq_1 = iterables;
+        iterable_it_1 = iterable_seq_1.begin();
+        while (iterable_it_1 != iterable_seq_1.end()) {
+            iterable = *iterable_it_1;
+            ++iterable_it_1;
+            it = iterable;
+            first = _take<T>(it);
+            if (snakehead::len(first) == 1) {
+                h.append(snakehead::len(values));
+                values.append(first[0]);
+                orders.append(order * direction);
+                sources.append(it);
             }
-            for (i = snakehead::range_last(0,
-                                           snakehead::floordiv(snakehead::len(h), snakehead::Int(2)),
-                                           1).value(); i > 0 - 1; i--) {
-                _merge_siftup<T>(h, i, values, orders, reverse);
+            order += 1;
+        }
+        for (i = snakehead::range_last(0, snakehead::floordiv(snakehead::len(h), snakehead::Int(2)),
+                                       1).value(); i > 0 - 1; i--) {
+            _merge_siftup<T>(h, i, values, orders, reverse);
+        }
+        while (snakehead::len(h) > 1) {
+            s = h[0];
+            // L166: yield values[s]
+            out = values[s];
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
             }
-            while (snakehead::len(h) > 1) {
-                s = h[0];
-                // L166: yield values[s]
-                out = values[s];
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                got = _take<T>(sources[s]);
-                if (snakehead::len(got) == 1) {
-                    values.store(s) = snakehead::shaded(got[0]);
+            got = _take<T>(sources[s]);
+            if (snakehead::len(got) == 1) {
+                values.store(s) = snakehead::shaded(got[0]);
+                _merge_siftup<T>(h, 0, values, orders, reverse);
+            } else {
+                last = h.pop();
+                if (snakehead::len(h) != 0) {
+                    h.store(0) = last;
                     _merge_siftup<T>(h, 0, values, orders, reverse);
-                } else {
-                    last = h.pop();
-                    if (snakehead::len(h) != 0) {
-                        h.store(0) = last;
-                        _merge_siftup<T>(h, 0, values, orders, reverse);
-                    }
-                }
-            }
-            if (snakehead::len(h) != 0) {
-                s = h[0];
-                // L178: yield values[s]
-                out = values[s];
-                state = 2;
-                return true;
-            case 2:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                // L179: for x in sources[s]:
-                generator_1 = sources[s];
-            case 3:;
-                if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                                [&] { snakehead::close_generator(generator_1); })) {
-                    state = 3;
-                    return true;
-                }
-                snakehead::close_generator(generator_1);
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
                 }
             }
         }
-        state = -1;
-        return false;
+        if (snakehead::len(h) != 0) {
+            s = h[0];
+            // L178: yield values[s]
+            out = values[s];
+            state = 2;
+            return true;
+        case 2:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            // L179: for x in sources[s]:
+            generator_1 = sources[s];
+        case 3:;
+            if (snakehead::cleanup_on_fault([&] { return body_1(out); },
+                                            [&] { snakehead::close_generator(generator_1); })) {
+                state = 3;
+                return true;
+            }
+            snakehead::close_generator(generator_1);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+        }
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterables);
-        snakehead::trace(t, this->reverse);
-        snakehead::trace(t, this->direction);
-        snakehead::trace(t, this->values);
-        snakehead::trace(t, this->orders);
-        snakehead::trace(t, this->sources);
-        snakehead::trace(t, this->h);
-        snakehead::trace(t, this->order);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->first);
-        snakehead::trace(t, this->i);
-        snakehead::trace(t, this->s);
-        snakehead::trace(t, this->got);
-        snakehead::trace(t, this->last);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->iterable_seq_1);
-        snakehead::trace(t, this->iterable_it_1);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
-    }
-};
+template <class T> void merge<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterables);
+    snakehead::trace(t, this->reverse);
+    snakehead::trace(t, this->direction);
+    snakehead::trace(t, this->values);
+    snakehead::trace(t, this->orders);
+    snakehead::trace(t, this->sources);
+    snakehead::trace(t, this->h);
+    snakehead::trace(t, this->order);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->first);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->s);
+    snakehead::trace(t, this->got);
+    snakehead::trace(t, this->last);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->iterable_seq_1);
+    snakehead::trace(t, this->iterable_it_1);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType merge<T>::gc_type{sizeof(merge<T>),
                                                              &snakehead::trace_object<merge<T>>,
                                                              nullptr, true, 0,
@@ -406,26 +418,40 @@ template <class T>
 struct lambda_closure_134_66 {
     snakehead::list<T> values;
     snakehead::list<snakehead::Int> orders;
-    std::pair<T, snakehead::Int> operator()(snakehead::Int e) { return {values[e], orders[e]}; }
+    std::pair<T, snakehead::Int> operator()(snakehead::Int e);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->values);
-        snakehead::trace(t, this->orders);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> std::pair<T, snakehead::Int> lambda_closure_134_66<T>::operator()(snakehead::Int e)
+{
+    return {values[e], orders[e]};
+}
+
+template <class T> void lambda_closure_134_66<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->values);
+    snakehead::trace(t, this->orders);
+}
 
 // L139: lambda e:
 template <class T>
 struct lambda_closure_139_21 {
     snakehead::list<double> rank;
-    double operator()(snakehead::Int e) { return rank[e]; }
+    double operator()(snakehead::Int e);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->rank);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> double lambda_closure_139_21<T>::operator()(snakehead::Int e)
+{
+    return rank[e];
+}
+
+template <class T> void lambda_closure_139_21<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->rank);
+}
 
 // L128: def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
 // CPython's result.sort() of the heap's entries, h in heap order. An entry holding a nan

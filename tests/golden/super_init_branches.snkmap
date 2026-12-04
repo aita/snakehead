@@ -8,17 +8,17 @@ file super_init_branches.cppm super_init_branches.py
 94 62 class Quiet:
 108 71 class Within(Base):
 120 78 class Holder[T](Base):
-127 79 def __init__(self, item: T, ready: bool) -> None:
-129 80 self.items = [item]
-130 81 if ready:
-131 82 super().__init__(len(self.items))
-154 85 class A:
-167 90 class B(A):
-175 94 class C(B):
-187 103 class D(C):
-199 109 class Checked:
-217 121 class Picky(Checked):
-228 127 class Lazy(Picky):
+133 79 def __init__(self, item: T, ready: bool) -> None:
+135 80 self.items = [item]
+136 81 if ready:
+137 82 super().__init__(len(self.items))
+160 85 class A:
+173 90 class B(A):
+181 94 class C(B):
+193 103 class D(C):
+205 109 class Checked:
+223 121 class Picky(Checked):
+234 127 class Lazy(Picky):
 file super_init_branches.impl.cpp super_init_branches.py
 26 13 def __init__(self, code: int) -> None:
 28 15 self.code = code

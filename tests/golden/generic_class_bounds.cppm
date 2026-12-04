@@ -51,59 +51,77 @@ struct Gallery : snakehead::Object {
     snakehead::list<S> items{};
 
     // L24: def __init__(self, first: S) -> None:
-    void init_(S first)
-    {
-        items = snakehead::shaded(snakehead::list<S>{first});
-    }
+    void init_(S first);
 
     // L27: def add(self, s: S) -> None:
-    void add(S s)
-    {
-        items.append(s);
-    }
+    void add(S s);
 
     // L30: def total(self) -> float:
-    double total()
-    {
-        double t = 0.0;
-        for (S s : items) {
-            t += s->area();
-        }
-        return t;
-    }
+    double total();
 
     // L36: def names(self) -> str:
-    snakehead::str names()
-    {
-        // L37: return ", ".join([s.name for s in self.items])
-        snakehead::list<snakehead::str> __snk_comp_37_25;
-        for (S __snk_v_s_37_25 : items) {
-            __snk_comp_37_25.append(__snk_v_s_37_25->name);
-        }
-        return snakehead::str(", ").join(__snk_comp_37_25);
-    }
+    snakehead::str names();
 
     // L39: def biggest(self) -> S:
-    S biggest()
-    {
-        S best = items[0];
-        for (S s : items) {
-            // L42: if s.area() > best.area():
-            //          best = s
-            double area_1 = s->area();
-            double area_2 = best->area();
-            if (area_1 > area_2) {
-                best = s;
-            }
-        }
-        return best;
-    }
+    S biggest();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L24: def __init__(self, first: S) -> None:
+template <class S> void Gallery<S>::init_(S first)
+{
+    items = snakehead::shaded(snakehead::list<S>{first});
+}
+
+// L27: def add(self, s: S) -> None:
+template <class S> void Gallery<S>::add(S s)
+{
+    items.append(s);
+}
+
+// L30: def total(self) -> float:
+template <class S> double Gallery<S>::total()
+{
+    double t = 0.0;
+    for (S s : items) {
+        t += s->area();
+    }
+    return t;
+}
+
+// L36: def names(self) -> str:
+template <class S> snakehead::str Gallery<S>::names()
+{
+    // L37: return ", ".join([s.name for s in self.items])
+    snakehead::list<snakehead::str> __snk_comp_37_25;
+    for (S __snk_v_s_37_25 : items) {
+        __snk_comp_37_25.append(__snk_v_s_37_25->name);
+    }
+    return snakehead::str(", ").join(__snk_comp_37_25);
+}
+
+// L39: def biggest(self) -> S:
+template <class S> S Gallery<S>::biggest()
+{
+    S best = items[0];
+    for (S s : items) {
+        // L42: if s.area() > best.area():
+        //          best = s
+        double area_1 = s->area();
+        double area_2 = best->area();
+        if (area_1 > area_2) {
+            best = s;
+        }
+    }
+    return best;
+}
+
+template <class S> void Gallery<S>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->items);
+}
+
 template <class S> const snakehead::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
                                                                &snakehead::trace_object<Gallery<S>>,
                                                                nullptr, false, 0,
@@ -123,25 +141,40 @@ struct Tally : snakehead::Object {
     N total{};
 
     // L48: def __init__(self, start: N) -> None:
-    void init_(N start)
-    {
-        total = snakehead::shaded(start);
-    }
+    void init_(N start);
 
     // L51: def add(self, n: N) -> None:
-    void add(N n)
-    {
-        total = snakehead::shaded(total + n);
-    }
+    void add(N n);
 
     // L54: def over(self, limit: N) -> bool:
-    bool over(N limit) { return total > limit; }
+    bool over(N limit);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L48: def __init__(self, start: N) -> None:
+template <class N> void Tally<N>::init_(N start)
+{
+    total = snakehead::shaded(start);
+}
+
+// L51: def add(self, n: N) -> None:
+template <class N> void Tally<N>::add(N n)
+{
+    total = snakehead::shaded(total + n);
+}
+
+// L54: def over(self, limit: N) -> bool:
+template <class N> bool Tally<N>::over(N limit)
+{
+    return total > limit;
+}
+
+template <class N> void Tally<N>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->total);
+}
+
 template <class N> const snakehead::GcType Tally<N>::gc_type{sizeof(Tally<N>),
                                                              &snakehead::trace_object<Tally<N>>,
                                                              nullptr, false, 0,

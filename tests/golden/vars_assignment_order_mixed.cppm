@@ -57,13 +57,20 @@ struct HasTag_of final : HasTag {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit HasTag_of(T obj) : HasTag(obj->tag, HasTag_tag_(obj).set), obj(obj) {}
+    explicit HasTag_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> HasTag_of<T>::HasTag_of(T obj) : HasTag(obj->tag, HasTag_tag_(obj).set), obj(obj)
+{
+}
+
+template <class T> void HasTag_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType HasTag_of<T>::gc_type{sizeof(HasTag_of<T>),
                                                                  &snakehead::trace_object<HasTag_of<T>>,
                                                                  nullptr, false, 0,

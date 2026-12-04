@@ -94,22 +94,34 @@ struct Box : snakehead::Object {
     snakehead::str text{};
 
     // L44: def __init__(self, item: T) -> None:
-    void init_(T item)
-    {
-        this->item = snakehead::shaded(item);
-        text = snakehead::shaded("");
-        text = snakehead::shaded(show());
-    }
+    void init_(T item);
 
     // L49: def show(self) -> str:
-    snakehead::str show() { return "box"; }
+    snakehead::str show();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->item);
-        snakehead::trace(t, this->text);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L44: def __init__(self, item: T) -> None:
+template <class T> void Box<T>::init_(T item)
+{
+    this->item = snakehead::shaded(item);
+    text = snakehead::shaded("");
+    text = snakehead::shaded(show());
+}
+
+// L49: def show(self) -> str:
+template <class T> snakehead::str Box<T>::show()
+{
+    return "box";
+}
+
+template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->item);
+    snakehead::trace(t, this->text);
+}
+
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
                                                            &snakehead::trace_object<Box<T>>,
                                                            nullptr, false, 0, &Box<T>::descriptor};
@@ -142,24 +154,33 @@ struct GBox : Labelled {
     snakehead::list<T> items{};
 
     // L63: def __init__(self, item: T) -> None:
-    void init_(T item)
-    {
-        items = snakehead::shaded(snakehead::list<T>{item, item});
-        Labelled::init_();
-    }
+    void init_(T item);
 
     // L67: def show(self) -> str:
-    snakehead::str show() override
-    {
-        return "gbox of " + snakehead::to_str(snakehead::len(items));
-    }
+    snakehead::str show() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Labelled::trace_fields(t);
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L63: def __init__(self, item: T) -> None:
+template <class T> void GBox<T>::init_(T item)
+{
+    items = snakehead::shaded(snakehead::list<T>{item, item});
+    Labelled::init_();
+}
+
+// L67: def show(self) -> str:
+template <class T> snakehead::str GBox<T>::show()
+{
+    return "gbox of " + snakehead::to_str(snakehead::len(items));
+}
+
+template <class T> void GBox<T>::trace_fields(snakehead::Tracer& t) const
+{
+    Labelled::trace_fields(t);
+    snakehead::trace(t, this->items);
+}
+
 template <class T> const snakehead::GcType GBox<T>::gc_type{sizeof(GBox<T>),
                                                             &snakehead::trace_object<GBox<T>>,
                                                             Labelled::gc_type.finalize, false, 0,

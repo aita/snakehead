@@ -37,20 +37,32 @@ struct Shape_of final : Shape {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit Shape_of(T obj) : Shape(obj->name), obj(obj) {}
+    explicit Shape_of(T obj);
 
-    double area() override { return obj->area(); }
+    double area() override;
 
-    void scale(double k) override
-    {
-        obj->scale(k);
-    }
+    void scale(double k) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> Shape_of<T>::Shape_of(T obj) : Shape(obj->name), obj(obj) {}
+
+template <class T> double Shape_of<T>::area()
+{
+    return obj->area();
+}
+
+template <class T> void Shape_of<T>::scale(double k)
+{
+    obj->scale(k);
+}
+
+template <class T> void Shape_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType Shape_of<T>::gc_type{sizeof(Shape_of<T>),
                                                                 &snakehead::trace_object<Shape_of<T>>,
                                                                 nullptr, false, 0,
@@ -80,13 +92,18 @@ struct Named_of final : Named {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit Named_of(T obj) : Named(obj->name), obj(obj) {}
+    explicit Named_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> Named_of<T>::Named_of(T obj) : Named(obj->name), obj(obj) {}
+
+template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
                                                                 &snakehead::trace_object<Named_of<T>>,
                                                                 nullptr, false, 0,

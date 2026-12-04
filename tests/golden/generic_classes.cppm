@@ -29,40 +29,64 @@ struct Box : snakehead::Object {
     snakehead::list<T> history{};
 
     // L10: def __init__(self, item: T) -> None:
-    void init_(T item)
-    {
-        this->item = snakehead::shaded(item);
-        history = snakehead::shaded(snakehead::list<T>{item});
-    }
+    void init_(T item);
 
     // L14: def get(self) -> T:
-    T get() { return item; }
+    T get();
 
     // L17: def put(self, item: T) -> None:
-    void put(T item)
-    {
-        this->item = snakehead::shaded(item);
-        history.append(item);
-    }
+    void put(T item);
 
     // L21: def apply(self, f: Callable[[T], T]) -> None:
-    void apply(snakehead::fn<T(T)> f)
-    {
-        put(f(item));
-    }
+    void apply(snakehead::fn<T(T)> f);
 
     // L24: def pair_with[U](self, other: U) -> tuple[T, U]:
     template <class U> std::pair<T, U> pair_with(U other) { return {item, other}; }
 
     // L27: def copy(self) -> "Box[T]":
-    Box<T>* copy() { return snakehead::init(snakehead::make<Box<T>>(), item); }
+    Box<T>* copy();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->item);
-        snakehead::trace(t, this->history);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L10: def __init__(self, item: T) -> None:
+template <class T> void Box<T>::init_(T item)
+{
+    this->item = snakehead::shaded(item);
+    history = snakehead::shaded(snakehead::list<T>{item});
+}
+
+// L14: def get(self) -> T:
+template <class T> T Box<T>::get()
+{
+    return item;
+}
+
+// L17: def put(self, item: T) -> None:
+template <class T> void Box<T>::put(T item)
+{
+    this->item = snakehead::shaded(item);
+    history.append(item);
+}
+
+// L21: def apply(self, f: Callable[[T], T]) -> None:
+template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
+{
+    put(f(item));
+}
+
+// L27: def copy(self) -> "Box[T]":
+template <class T> Box<T>* Box<T>::copy()
+{
+    return snakehead::init(snakehead::make<Box<T>>(), item);
+}
+
+template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->item);
+    snakehead::trace(t, this->history);
+}
+
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
                                                            &snakehead::trace_object<Box<T>>,
                                                            nullptr, false, 0, &Box<T>::descriptor};
@@ -80,28 +104,49 @@ struct Stack : snakehead::Object {
     snakehead::list<T> items{};
 
     // L32: def __init__(self) -> None:
-    void init_()
-    {
-        items = snakehead::shaded(snakehead::list<T>());
-    }
+    void init_();
 
     // L35: def push(self, x: T) -> None:
-    void push(T x)
-    {
-        items.append(x);
-    }
+    void push(T x);
 
     // L38: def pop(self) -> T:
-    T pop() { return items.pop(); }
+    T pop();
 
     // L41: def size(self) -> int:
-    snakehead::Int size() { return snakehead::len(items); }
+    snakehead::Int size();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L32: def __init__(self) -> None:
+template <class T> void Stack<T>::init_()
+{
+    items = snakehead::shaded(snakehead::list<T>());
+}
+
+// L35: def push(self, x: T) -> None:
+template <class T> void Stack<T>::push(T x)
+{
+    items.append(x);
+}
+
+// L38: def pop(self) -> T:
+template <class T> T Stack<T>::pop()
+{
+    return items.pop();
+}
+
+// L41: def size(self) -> int:
+template <class T> snakehead::Int Stack<T>::size()
+{
+    return snakehead::len(items);
+}
+
+template <class T> void Stack<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->items);
+}
+
 template <class T> const snakehead::GcType Stack<T>::gc_type{sizeof(Stack<T>),
                                                              &snakehead::trace_object<Stack<T>>,
                                                              nullptr, false, 0,
@@ -123,31 +168,46 @@ struct Pair : snakehead::Object {
     snakehead::Int count{};
 
     // (the __init__ @dataclass generates)
-    void init_(K key, V value, snakehead::Int count = 0)
-    {
-        this->key = snakehead::shaded(key);
-        this->value = snakehead::shaded(value);
-        this->count = count;
-    }
+    void init_(K key, V value, snakehead::Int count = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        using snakehead::repr_text;
-        return snakehead::format("Pair(key=", repr_text(key), ", value=", repr_text(value),
-                                 ", count=", count, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->key);
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// (the __init__ @dataclass generates)
+template <class K, class V> void Pair<K, V>::init_(K key, V value, snakehead::Int count)
+{
+    this->key = snakehead::shaded(key);
+    this->value = snakehead::shaded(value);
+    this->count = count;
+}
+
+// (the __repr__ @dataclass generates)
+template <class K, class V> snakehead::str Pair<K, V>::repr_() const
+{
+    using snakehead::repr_text;
+    return snakehead::format("Pair(key=", repr_text(key), ", value=", repr_text(value), ", count=",
+                             count, ")");
+}
+
+// (object.__str__: its __repr__)
+template <class K, class V> snakehead::str Pair<K, V>::str_()
+{
+    return repr_();
+}
+
+template <class K, class V> void Pair<K, V>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->key);
+    snakehead::trace(t, this->value);
+    snakehead::trace(t, this->count);
+}
+
 template <class K, class V> const snakehead::GcType Pair<K, V>::gc_type{sizeof(Pair<K, V>),
                                                                         &snakehead::trace_object<Pair<K,
                                                                         V>>, nullptr, false, 0,
@@ -190,12 +250,15 @@ struct Tagged : snakehead::Object {
 
     void init_(T v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->tag);
-        snakehead::trace(t, this->v);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void Tagged<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->tag);
+    snakehead::trace(t, this->v);
+}
+
 template <class T> const snakehead::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
                                                               &snakehead::trace_object<Tagged<T>>,
                                                               nullptr, false, 0,
@@ -227,16 +290,31 @@ struct Mark {
     snakehead::Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Mark(n=", n, ")"); }
+    snakehead::str repr_() const;
 
     // L115: def same(self, x: T) -> T:
-    T same(T x) const { return x; }
+    T same(T x) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// (the __repr__ @dataclass generates)
+template <class T> snakehead::str Mark<T>::repr_() const
+{
+    return snakehead::format("Mark(n=", n, ")");
+}
+
+// L115: def same(self, x: T) -> T:
+template <class T> T Mark<T>::same(T x) const
+{
+    return x;
+}
+
+template <class T> void Mark<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
 template <class T> const snakehead::Descriptor Mark<T>::descriptor{"Mark", nullptr, nullptr,
                                                                    "__main__",
                                                                    snakehead::type_id("__main__", "Mark"),

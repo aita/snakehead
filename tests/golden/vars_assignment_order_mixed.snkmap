@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file vars_assignment_order_mixed.cppm vars_assignment_order_mixed.py
-80 15 class Root:
-118 24 class Mid(Root):
-149 31 class Leaf(Mid):
-183 52 class Slot:
-223 57 class Skips(Slot):
-247 40 def retag(h: HasTag, t: str) -> None:
-249 41 h.tag = t
+87 15 class Root:
+125 24 class Mid(Root):
+156 31 class Leaf(Mid):
+190 52 class Slot:
+230 57 class Skips(Slot):
+254 40 def retag(h: HasTag, t: str) -> None:
+256 41 h.tag = t
 file vars_assignment_order_mixed.impl.cpp vars_assignment_order_mixed.py
 28 16 def __init__(self) -> None:
 30 17 self.tag = "r"

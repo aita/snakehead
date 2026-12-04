@@ -6,22 +6,22 @@ file init_dispatch_more.cppm init_dispatch_more.py
 55 25 class Shown:
 78 38 class Shown2(Shown):
 89 43 class Box[T]:
-97 44 def __init__(self, item: T) -> None:
-99 45 self.item = item
-100 46 self.text = ""
-101 47 self.text = self.show()
-105 49 def show(self) -> str:
-105 50 return "box"
-123 53 class Labelled:
-138 62 class GBox[T](Labelled):
-145 63 def __init__(self, item: T) -> None:
-147 64 self.items = [item, item]
-148 65 super().__init__()
-152 67 def show(self) -> str:
-154 68 return "gbox of " + str(len(self.items))
-176 71 class Root:
-191 80 class Mid(Root):
-202 85 class Tip(Mid):
+106 44 def __init__(self, item: T) -> None:
+108 45 self.item = item
+109 46 self.text = ""
+110 47 self.text = self.show()
+114 49 def show(self) -> str:
+116 50 return "box"
+135 53 class Labelled:
+150 62 class GBox[T](Labelled):
+166 63 def __init__(self, item: T) -> None:
+168 64 self.items = [item, item]
+169 65 super().__init__()
+173 67 def show(self) -> str:
+175 68 return "gbox of " + str(len(self.items))
+197 71 class Root:
+212 80 class Mid(Root):
+223 85 class Tip(Mid):
 file init_dispatch_more.impl.cpp init_dispatch_more.py
 24 10 def __init__(self, n: int) -> None:
 26 11 self.n = n

@@ -19,10 +19,10 @@ file tasks.cppm tasks.py
 349 139 async def quick(label: str) -> None:
 365 143 async def spawner() -> None:
 382 158 async def twice[T](x: T) -> list[T]:
-403 160 await sleep(1)
-419 161 return [x, x]
-445 164 async def scorer(sc: Score) -> None:
-501 187 async def meddler(sc: Score) -> None:
+412 160 await sleep(1)
+428 161 return [x, x]
+454 164 async def scorer(sc: Score) -> None:
+510 187 async def meddler(sc: Score) -> None:
 file tasks.impl.cpp tasks.py
 30 19 def __init__(self, code: int) -> None:
 32 21 self.code = code

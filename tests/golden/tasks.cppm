@@ -389,48 +389,57 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     T x;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    explicit twice(T x) : x(x) {}
+    explicit twice(T x);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L160: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            // L161: return [x, x]
-            returned = snakehead::list<T>{x, x};
+    bool next(snakehead::Awaitable*& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> twice<T>::twice(T x) : x(x) {}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        // L160: await sleep(1)
+        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (!awaiting_1->ready()) {
+            out = awaiting_1;
+            state = 1;
+            return true;
+        }
+    case 1:;
+        if (snakehead::raised()) {
             state = -1;
             return false;
         }
+        if (snakehead::await_failed(awaiting_1)) {
+            state = -1;
+            return false;
+        }
+        // L161: return [x, x]
+        returned = snakehead::list<T>{x, x};
         state = -1;
         return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::trace_fields(t);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->awaiting_1);
-    }
-};
+template <class T> void twice<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::trace_fields(t);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->awaiting_1);
+}
+
 template <class T> const snakehead::GcType twice<T>::gc_type{sizeof(twice<T>),
                                                              &snakehead::trace_object<twice<T>>,
                                                              nullptr, true, 0,

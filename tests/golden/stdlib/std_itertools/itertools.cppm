@@ -75,17 +75,20 @@ struct GroupBy_ : snakehead::Object {
 
     snakehead::Iterator<T>* grouper(snakehead::Int id);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->key);
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->currkey);
-        snakehead::trace(t, this->tgtkey);
-        snakehead::trace(t, this->same);
-        snakehead::trace(t, this->id);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void GroupBy_<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->key);
+    snakehead::trace(t, this->value);
+    snakehead::trace(t, this->currkey);
+    snakehead::trace(t, this->tgtkey);
+    snakehead::trace(t, this->same);
+    snakehead::trace(t, this->id);
+}
+
 template <class T> const snakehead::GcType GroupBy_<T>::gc_type{sizeof(GroupBy_<T>),
                                                                 &snakehead::trace_object<GroupBy_<T>>,
                                                                 nullptr, false, 0,
@@ -115,13 +118,16 @@ struct TeeData_ : snakehead::Object {
 
     snakehead::Iterator<T>* reader();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->values);
-        snakehead::trace(t, this->done);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void TeeData_<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->values);
+    snakehead::trace(t, this->done);
+}
+
 template <class T> const snakehead::GcType TeeData_<T>::gc_type{sizeof(TeeData_<T>),
                                                                 &snakehead::trace_object<TeeData_<T>>,
                                                                 nullptr, false, 0,
@@ -175,88 +181,100 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    explicit cycle(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
+    explicit cycle(snakehead::Iterator<T>* iterable);
 
     // L61: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(element)) {
-                // L62: yield element
-                out = element;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                saved.append(element);
-            }
+    bool body_1(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> cycle<T>::cycle(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
+
+// L61: for: the body, to its next yield (false when it ends)
+template <class T> bool cycle<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            // L62: yield element
+            out = element;
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
+            saved.append(element);
         }
-        tstate_1 = 0;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            saved = snakehead::list<T>();
-            // L61: for element in iterable:
-            generator_1 = iterable;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool cycle<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        saved = snakehead::list<T>();
+        // L61: for element in iterable:
+        generator_1 = iterable;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        while (snakehead::len(saved) != 0) {
+            element_seq_1 = saved;
+            element_it_1 = element_seq_1.begin();
+            while (element_it_1 != element_seq_1.end()) {
+                element = *element_it_1;
+                ++element_it_1;
+                // L66: yield element
+                out = element;
+                state = 2;
                 return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            while (snakehead::len(saved) != 0) {
-                element_seq_1 = saved;
-                element_it_1 = element_seq_1.begin();
-                while (element_it_1 != element_seq_1.end()) {
-                    element = *element_it_1;
-                    ++element_it_1;
-                    // L66: yield element
-                    out = element;
-                    state = 2;
-                    return true;
-                case 2:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
+            case 2:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
                 }
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->saved);
-        snakehead::trace(t, this->element);
-        snakehead::trace(t, this->element_seq_1);
-        snakehead::trace(t, this->element_it_1);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
-    }
-};
+template <class T> void cycle<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->saved);
+    snakehead::trace(t, this->element);
+    snakehead::trace(t, this->element_seq_1);
+    snakehead::trace(t, this->element_it_1);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType cycle<T>::gc_type{sizeof(cycle<T>),
                                                              &snakehead::trace_object<cycle<T>>,
                                                              nullptr, true, 0,
@@ -282,58 +300,67 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
 
     repeat(T object, std::variant<snakehead::Int,
            std::monostate> times = std::variant<snakehead::Int,
-           std::monostate>{std::in_place_index<1>})
-        : object(object),
-          times(times)
-    {
-    }
+           std::monostate>{std::in_place_index<1>});
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            if (times.index() == 1) {
-                while (true) {
-                    // L73: yield object
-                    out = object;
-                    state = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> repeat<T>::repeat(T object, std::variant<snakehead::Int, std::monostate> times)
+    : object(object),
+      times(times)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool repeat<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        if (times.index() == 1) {
+            while (true) {
+                // L73: yield object
+                out = object;
+                state = 1;
+                return true;
+            case 1:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
                 }
-            } else {
-                for (_ = 0; _ < *std::get_if<0>(&times); _++) {
-                    // L76: yield object
-                    out = object;
-                    state = 2;
-                    return true;
-                case 2:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
+            }
+        } else {
+            for (_ = 0; _ < *std::get_if<0>(&times); _++) {
+                // L76: yield object
+                out = object;
+                state = 2;
+                return true;
+            case 2:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
                 }
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->object);
-        snakehead::trace(t, this->times);
-        snakehead::trace(t, this->_);
-    }
-};
+template <class T> void repeat<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->object);
+    snakehead::trace(t, this->times);
+    snakehead::trace(t, this->_);
+}
+
 template <class T> const snakehead::GcType repeat<T>::gc_type{sizeof(repeat<T>),
                                                               &snakehead::trace_object<repeat<T>>,
                                                               nullptr, true, 0,
@@ -365,97 +392,111 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
 
     accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
                std::variant<T, std::monostate> initial = std::variant<T,
-               std::monostate>{std::in_place_index<1>})
-        : iterable(iterable),
-          func(func),
-          initial(initial)
-    {
-    }
+               std::monostate>{std::in_place_index<1>});
 
     // L94: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(element)) {
-                total = func == nullptr ? total + element : func(total, element);
-                // L96: yield total
-                out = total;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
+    bool body_1(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
+                                             snakehead::fn<T(T, T)> func, std::variant<T,
+                                             std::monostate> initial)
+    : iterable(iterable),
+      func(func),
+      initial(initial)
+{
+}
+
+// L94: for: the body, to its next yield (false when it ends)
+template <class T> bool accumulate<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            total = func == nullptr ? total + element : func(total, element);
+            // L96: yield total
+            out = total;
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        tstate_1 = 0;
-        return false;
-    }
-
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            it = iterable;
-            if (initial.index() != 1) {
-                total = *std::get_if<0>(&initial);
-            } else {
-                first = _take<T>(it);
-                if (snakehead::len(first) == 0) {
-                    state = -1;
-                    return false;
-                }
-                total = first[0];
-            }
-            // L93: yield total
-            out = total;
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L94: for element in it:
-            generator_1 = it;
-        case 2:;
-            if (body_1(out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
         }
-        state = -1;
-        return false;
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->func);
-        snakehead::trace(t, this->initial);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->total);
-        snakehead::trace(t, this->first);
-        snakehead::trace(t, this->element);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool accumulate<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        it = iterable;
+        if (initial.index() != 1) {
+            total = *std::get_if<0>(&initial);
+        } else {
+            first = _take<T>(it);
+            if (snakehead::len(first) == 0) {
+                state = -1;
+                return false;
+            }
+            total = first[0];
+        }
+        // L93: yield total
+        out = total;
+        state = 1;
+        return true;
+    case 1:;
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        // L94: for element in it:
+        generator_1 = it;
+    case 2:;
+        if (body_1(out)) {
+            state = 2;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->func);
+    snakehead::trace(t, this->initial);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->total);
+    snakehead::trace(t, this->first);
+    snakehead::trace(t, this->element);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
                                                                   &snakehead::trace_object<accumulate<T>>,
                                                                   nullptr, true, 0,
@@ -487,93 +528,105 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    _batched(snakehead::Iterator<T>* it, snakehead::Int n, bool strict)
-        : it(it),
-          n(n),
-          strict(strict)
-    {
-    }
+    _batched(snakehead::Iterator<T>* it, snakehead::Int n, bool strict);
 
     // L108: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::tuple_of<T>& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(element)) {
-                batch.append(element);
-                if (snakehead::len(batch) == n) {
-                    // L111: yield _as_tuple(*batch)
-                    out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
-                    tstate_1 = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        tstate_1 = 0;
-                        return false;
-                    }
-                    batch = snakehead::list<T>();
-                }
-            }
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::tuple_of<T>& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::tuple_of<T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            batch = snakehead::list<T>();
-            // L108: for element in it:
-            generator_1 = it;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
+    bool next(snakehead::tuple_of<T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _batched<T>::_batched(snakehead::Iterator<T>* it, snakehead::Int n, bool strict)
+    : it(it),
+      n(n),
+      strict(strict)
+{
+}
+
+// L108: for: the body, to its next yield (false when it ends)
+template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            batch.append(element);
+            if (snakehead::len(batch) == n) {
+                // L111: yield _as_tuple(*batch)
+                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
+                tstate_1 = 1;
                 return true;
+            case 1:;
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                batch = snakehead::list<T>();
             }
+        }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        batch = snakehead::list<T>();
+        // L108: for element in it:
+        generator_1 = it;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        if (snakehead::len(batch) != 0) {
+            if (strict) {
+                snakehead::raise_fault<snakehead::FaultKind::ValueError>("batched(): incomplete batch");
+            }
+            // L116: yield _as_tuple(*batch)
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
+            state = 2;
+            return true;
+        case 2:;
             if (snakehead::raised()) {
                 state = -1;
                 return false;
             }
-            if (snakehead::len(batch) != 0) {
-                if (strict) {
-                    snakehead::raise_fault<snakehead::FaultKind::ValueError>("batched(): incomplete batch");
-                }
-                // L116: yield _as_tuple(*batch)
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
-                state = 2;
-                return true;
-            case 2:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->strict);
-        snakehead::trace(t, this->batch);
-        snakehead::trace(t, this->element);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
-    }
-};
+template <class T> void _batched<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->strict);
+    snakehead::trace(t, this->batch);
+    snakehead::trace(t, this->element);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType _batched<T>::gc_type{sizeof(_batched<T>),
                                                                 &snakehead::trace_object<_batched<T>>,
                                                                 nullptr, true, 0,
@@ -606,75 +659,90 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    explicit chain(snakehead::tuple_of<snakehead::Iterator<T>*> iterables) : iterables(iterables) {}
+    explicit chain(snakehead::tuple_of<snakehead::Iterator<T>*> iterables);
 
     // L122: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(element)) {
-                // L123: yield element
-                out = element;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
+    bool body_1(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> chain<T>::chain(snakehead::tuple_of<snakehead::Iterator<T>*> iterables)
+    : iterables(iterables)
+{
+}
+
+// L122: for: the body, to its next yield (false when it ends)
+template <class T> bool chain<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            // L123: yield element
+            out = element;
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        tstate_1 = 0;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            it_seq_1 = iterables;
-            it_it_1 = it_seq_1.begin();
-            while (it_it_1 != it_seq_1.end()) {
-                it = *it_it_1;
-                ++it_it_1;
-                // L122: for element in it:
-                generator_1 = it;
-            case 1:;
-                if (body_1(out)) {
-                    state = 1;
-                    return true;
-                }
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool chain<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        it_seq_1 = iterables;
+        it_it_1 = it_seq_1.begin();
+        while (it_it_1 != it_seq_1.end()) {
+            it = *it_it_1;
+            ++it_it_1;
+            // L122: for element in it:
+            generator_1 = it;
+        case 1:;
+            if (body_1(out)) {
+                state = 1;
+                return true;
+            }
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterables);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->element);
-        snakehead::trace(t, this->it_seq_1);
-        snakehead::trace(t, this->it_it_1);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
-    }
-};
+template <class T> void chain<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterables);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->element);
+    snakehead::trace(t, this->it_seq_1);
+    snakehead::trace(t, this->it_it_1);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType chain<T>::gc_type{sizeof(chain<T>),
                                                              &snakehead::trace_object<chain<T>>,
                                                              nullptr, true, 0,
@@ -703,89 +771,102 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    compress(snakehead::Iterator<T>* data, snakehead::Iterator<bool>* selectors)
-        : data(data),
-          selectors(selectors)
-    {
-    }
+    compress(snakehead::Iterator<T>* data, snakehead::Iterator<bool>* selectors);
 
     // L129: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(d)) {
-                s = snakehead::next_or(flags, std::variant<bool,
-                                       std::monostate>{std::in_place_index<1>});
-                if (s.index() == 1) {
-                    returning = true;
-                    tstate_1 = 0;
-                    return false;
-                }
-                if (*std::get_if<0>(&s)) {
-                    // L134: yield d
-                    out = d;
-                    tstate_1 = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        tstate_1 = 0;
-                        return false;
-                    }
-                }
-            }
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        snakehead::recursion_guard depth;
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            flags = selectors;
-            // L129: for d in data:
-            generator_1 = data;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> compress<T>::compress(snakehead::Iterator<T>* data,
+                                         snakehead::Iterator<bool>* selectors)
+    : data(data),
+      selectors(selectors)
+{
+}
+
+// L129: for: the body, to its next yield (false when it ends)
+template <class T> bool compress<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(d)) {
+            s = snakehead::next_or(flags, std::variant<bool,
+                                   std::monostate>{std::in_place_index<1>});
+            if (s.index() == 1) {
+                returning = true;
+                tstate_1 = 0;
+                return false;
+            }
+            if (*std::get_if<0>(&s)) {
+                // L134: yield d
+                out = d;
+                tstate_1 = 1;
                 return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (returning) {
-                state = -1;
-                return false;
+            case 1:;
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
             }
         }
-        state = -1;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->data);
-        snakehead::trace(t, this->selectors);
-        snakehead::trace(t, this->flags);
-        snakehead::trace(t, this->d);
-        snakehead::trace(t, this->s);
-        snakehead::trace(t, this->returning);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool compress<T>::next(T& out)
+{
+    snakehead::recursion_guard depth;
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        flags = selectors;
+        // L129: for d in data:
+        generator_1 = data;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        if (returning) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void compress<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->data);
+    snakehead::trace(t, this->selectors);
+    snakehead::trace(t, this->flags);
+    snakehead::trace(t, this->d);
+    snakehead::trace(t, this->s);
+    snakehead::trace(t, this->returning);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType compress<T>::gc_type{sizeof(compress<T>),
                                                                 &snakehead::trace_object<compress<T>>,
                                                                 nullptr, true, 0,
@@ -815,114 +896,130 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::Iterator<T>* generator_2 = nullptr;
     int tstate_2 = 0;
 
-    dropwhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable)
-        : predicate(predicate),
-          iterable(iterable)
-    {
-    }
+    dropwhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
     // L140: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(x)) {
-                if (!predicate(x)) {
-                    // L142: yield x
-                    out = x;
-                    tstate_1 = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        tstate_1 = 0;
-                        return false;
-                    }
-                    break;
-                }
-            }
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(T& out);
 
     // L144: for: the body, to its next yield (false when it ends)
-    bool body_2(T& out)
-    {
-        switch (tstate_2) {
-        case 0:
-            while (generator_2->next(x)) {
-                // L145: yield x
+    bool body_2(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> dropwhile<T>::dropwhile(snakehead::fn<bool(T)> predicate,
+                                           snakehead::Iterator<T>* iterable)
+    : predicate(predicate),
+      iterable(iterable)
+{
+}
+
+// L140: for: the body, to its next yield (false when it ends)
+template <class T> bool dropwhile<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            if (!predicate(x)) {
+                // L142: yield x
                 out = x;
-                tstate_2 = 1;
+                tstate_1 = 1;
                 return true;
             case 1:;
                 if (snakehead::raised()) {
-                    tstate_2 = 0;
+                    tstate_1 = 0;
                     return false;
                 }
+                break;
             }
+        }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L144: for: the body, to its next yield (false when it ends)
+template <class T> bool dropwhile<T>::body_2(T& out)
+{
+    switch (tstate_2) {
+    case 0:
+        while (generator_2->next(x)) {
+            // L145: yield x
+            out = x;
+            tstate_2 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
         }
-        tstate_2 = 0;
-        return false;
-    }
-
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            it = iterable;
-            // L140: for x in it:
-            generator_1 = it;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L144: for x in it:
-            generator_2 = it;
-        case 2:;
-            if (body_2(out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
         }
-        state = -1;
-        return false;
     }
+    tstate_2 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->predicate);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->generator_2);
-        snakehead::trace(t, this->tstate_2);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool dropwhile<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        it = iterable;
+        // L140: for x in it:
+        generator_1 = it;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        // L144: for x in it:
+        generator_2 = it;
+    case 2:;
+        if (body_2(out)) {
+            state = 2;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->predicate);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->generator_2);
+    snakehead::trace(t, this->tstate_2);
+}
+
 template <class T> const snakehead::GcType dropwhile<T>::gc_type{sizeof(dropwhile<T>),
                                                                  &snakehead::trace_object<dropwhile<T>>,
                                                                  nullptr, true, 0,
@@ -949,73 +1046,86 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    filterfalse(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable)
-        : predicate(predicate),
-          iterable(iterable)
-    {
-    }
+    filterfalse(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
     // L150: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(x)) {
-                if (!predicate(x)) {
-                    // L152: yield x
-                    out = x;
-                    tstate_1 = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        tstate_1 = 0;
-                        return false;
-                    }
-                }
-            }
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L150: for x in iterable:
-            generator_1 = iterable;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> filterfalse<T>::filterfalse(snakehead::fn<bool(T)> predicate,
+                                               snakehead::Iterator<T>* iterable)
+    : predicate(predicate),
+      iterable(iterable)
+{
+}
+
+// L150: for: the body, to its next yield (false when it ends)
+template <class T> bool filterfalse<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            if (!predicate(x)) {
+                // L152: yield x
+                out = x;
+                tstate_1 = 1;
                 return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
+            case 1:;
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
             }
         }
-        state = -1;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->predicate);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool filterfalse<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        // L150: for x in iterable:
+        generator_1 = iterable;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->predicate);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType filterfalse<T>::gc_type{sizeof(filterfalse<T>),
                                                                    &snakehead::trace_object<filterfalse<T>>,
                                                                    nullptr, true, 0,
@@ -1048,80 +1158,91 @@ struct zip_longest final : snakehead::Generator<std::pair<std::variant<T, std::m
     snakehead::list<T> got;
 
     zip_longest(snakehead::Iterator<T>* a, snakehead::Iterator<T>* b, std::variant<T,
-                std::monostate> fillvalue = std::variant<T, std::monostate>{std::in_place_index<1>})
-        : a(a),
-          b(b),
-          fillvalue(fillvalue)
-    {
-    }
+                std::monostate> fillvalue = std::variant<T,
+                std::monostate>{std::in_place_index<1>});
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
     bool next(std::pair<std::variant<T, std::monostate>, std::variant<T,
-              std::monostate>>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            ia = a;
-            ib = b;
-            adone = false;
-            bdone = false;
-            while (true) {
-                x = fillvalue;
-                y = fillvalue;
-                if (!adone) {
-                    got = _take<T>(ia);
-                    if (snakehead::len(got) == 0) {
-                        adone = true;
-                    } else {
-                        x = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
-                    }
-                }
-                if (!bdone) {
-                    got = _take<T>(ib);
-                    if (snakehead::len(got) == 0) {
-                        bdone = true;
-                    } else {
-                        y = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
-                    }
-                }
-                if (adone && bdone) {
-                    state = -1;
-                    return false;
-                }
-                // L238: yield (x, y)
-                out = std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>{x,
-                                                                                                  y};
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
+              std::monostate>>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakehead::Iterator<T>* b,
+                                               std::variant<T, std::monostate> fillvalue)
+    : a(a),
+      b(b),
+      fillvalue(fillvalue)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::monostate>,
+                                             std::variant<T, std::monostate>>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        ia = a;
+        ib = b;
+        adone = false;
+        bdone = false;
+        while (true) {
+            x = fillvalue;
+            y = fillvalue;
+            if (!adone) {
+                got = _take<T>(ia);
+                if (snakehead::len(got) == 0) {
+                    adone = true;
+                } else {
+                    x = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
                 }
             }
+            if (!bdone) {
+                got = _take<T>(ib);
+                if (snakehead::len(got) == 0) {
+                    bdone = true;
+                } else {
+                    y = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
+                }
+            }
+            if (adone && bdone) {
+                state = -1;
+                return false;
+            }
+            // L238: yield (x, y)
+            out = std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>{x, y};
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->b);
-        snakehead::trace(t, this->fillvalue);
-        snakehead::trace(t, this->ia);
-        snakehead::trace(t, this->ib);
-        snakehead::trace(t, this->adone);
-        snakehead::trace(t, this->bdone);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->got);
-    }
-};
+template <class T> void zip_longest<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->a);
+    snakehead::trace(t, this->b);
+    snakehead::trace(t, this->fillvalue);
+    snakehead::trace(t, this->ia);
+    snakehead::trace(t, this->ib);
+    snakehead::trace(t, this->adone);
+    snakehead::trace(t, this->bdone);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+    snakehead::trace(t, this->got);
+}
+
 template <class T> const snakehead::GcType zip_longest<T>::gc_type{sizeof(zip_longest<T>),
                                                                    &snakehead::trace_object<zip_longest<T>>,
                                                                    nullptr, true, 0,
@@ -1156,77 +1277,87 @@ struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     snakehead::Int old;
 
     _islice(snakehead::Iterator<T>* it, snakehead::Int start, snakehead::Int stop,
-            snakehead::Int step)
-        : it(it),
-          start(start),
-          stop(stop),
-          step(step)
-    {
-    }
+            snakehead::Int step);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            taken = 0;
-            at = start;
-            while (true) {
-                while (taken < at) {
-                    skipped = _advance<T>(it);
-                    if (!skipped) {
-                        state = -1;
-                        return false;
-                    }
-                    taken += 1;
-                }
-                if (stop != -1 && taken >= stop) {
-                    state = -1;
-                    return false;
-                }
-                found = _take<T>(it);
-                if (snakehead::len(found) == 0) {
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _islice<T>::_islice(snakehead::Iterator<T>* it, snakehead::Int start,
+                                       snakehead::Int stop, snakehead::Int step)
+    : it(it),
+      start(start),
+      stop(stop),
+      step(step)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _islice<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        taken = 0;
+        at = start;
+        while (true) {
+            while (taken < at) {
+                skipped = _advance<T>(it);
+                if (!skipped) {
                     state = -1;
                     return false;
                 }
                 taken += 1;
-                old = at;
-                at += step;
-                if (at < old || stop != -1 && at > stop) {
-                    at = stop;
-                }
-                // L278: yield found[0]
-                out = found[0];
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
+            }
+            if (stop != -1 && taken >= stop) {
+                state = -1;
+                return false;
+            }
+            found = _take<T>(it);
+            if (snakehead::len(found) == 0) {
+                state = -1;
+                return false;
+            }
+            taken += 1;
+            old = at;
+            at += step;
+            if (at < old || stop != -1 && at > stop) {
+                at = stop;
+            }
+            // L278: yield found[0]
+            out = found[0];
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->start);
-        snakehead::trace(t, this->stop);
-        snakehead::trace(t, this->step);
-        snakehead::trace(t, this->taken);
-        snakehead::trace(t, this->at);
-        snakehead::trace(t, this->skipped);
-        snakehead::trace(t, this->found);
-        snakehead::trace(t, this->old);
-    }
-};
+template <class T> void _islice<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->start);
+    snakehead::trace(t, this->stop);
+    snakehead::trace(t, this->step);
+    snakehead::trace(t, this->taken);
+    snakehead::trace(t, this->at);
+    snakehead::trace(t, this->skipped);
+    snakehead::trace(t, this->found);
+    snakehead::trace(t, this->old);
+}
+
 template <class T> const snakehead::GcType _islice<T>::gc_type{sizeof(_islice<T>),
                                                                &snakehead::trace_object<_islice<T>>,
                                                                nullptr, true, 0,
@@ -1258,77 +1389,89 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    explicit pairwise(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
+    explicit pairwise(snakehead::Iterator<T>* iterable);
 
     // L300: for: the body, to its next yield (false when it ends)
-    bool body_1(std::pair<T, T>& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(b)) {
-                // L301: yield (a, b)
-                out = std::pair<T, T>{a, b};
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                a = b;
-            }
+    bool body_1(std::pair<T, T>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(std::pair<T, T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> pairwise<T>::pairwise(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
+
+// L300: for: the body, to its next yield (false when it ends)
+template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(b)) {
+            // L301: yield (a, b)
+            out = std::pair<T, T>{a, b};
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
+            a = b;
         }
-        tstate_1 = 0;
-        return false;
-    }
-
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(std::pair<T, T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            it = iterable;
-            first = _take<T>(it);
-            if (snakehead::len(first) == 0) {
-                state = -1;
-                return false;
-            }
-            a = first[0];
-            // L300: for b in it:
-            generator_1 = it;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
         }
-        state = -1;
-        return false;
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->first);
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->b);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        it = iterable;
+        first = _take<T>(it);
+        if (snakehead::len(first) == 0) {
+            state = -1;
+            return false;
+        }
+        a = first[0];
+        // L300: for b in it:
+        generator_1 = it;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void pairwise<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->first);
+    snakehead::trace(t, this->a);
+    snakehead::trace(t, this->b);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType pairwise<T>::gc_type{sizeof(pairwise<T>),
                                                                 &snakehead::trace_object<pairwise<T>>,
                                                                 nullptr, true, 0,
@@ -1355,75 +1498,88 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
-    takewhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable)
-        : predicate(predicate),
-          iterable(iterable)
-    {
-    }
+    takewhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
     // L307: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(x)) {
-                if (predicate(x)) {
-                    // L309: yield x
-                    out = x;
-                    tstate_1 = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        tstate_1 = 0;
-                        return false;
-                    }
-                } else {
-                    break;
-                }
-            }
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L307: for x in iterable:
-            generator_1 = iterable;
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> takewhile<T>::takewhile(snakehead::fn<bool(T)> predicate,
+                                           snakehead::Iterator<T>* iterable)
+    : predicate(predicate),
+      iterable(iterable)
+{
+}
+
+// L307: for: the body, to its next yield (false when it ends)
+template <class T> bool takewhile<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(x)) {
+            if (predicate(x)) {
+                // L309: yield x
+                out = x;
+                tstate_1 = 1;
                 return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
+            case 1:;
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+            } else {
+                break;
             }
         }
-        state = -1;
-        return false;
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->predicate);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool takewhile<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        // L307: for x in iterable:
+        generator_1 = iterable;
+    case 1:;
+        if (body_1(out)) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->predicate);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType takewhile<T>::gc_type{sizeof(takewhile<T>),
                                                                  &snakehead::trace_object<takewhile<T>>,
                                                                  nullptr, true, 0,
@@ -1469,98 +1625,108 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<snakehead::list<T>> prod_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::list<T>>> prod_it_1;
 
-    _product(snakehead::list<snakehead::list<T>> given, snakehead::Int repeat)
-        : given(given),
-          repeat(repeat)
-    {
-    }
+    _product(snakehead::list<snakehead::list<T>> given, snakehead::Int repeat);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::tuple_of<T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            pools = snakehead::list<snakehead::list<T>>();
-            for (_ = 0; _ < repeat; _++) {
-                p_seq_1 = given;
-                p_it_1 = p_seq_1.begin();
-                while (p_it_1 != p_seq_1.end()) {
-                    p = *p_it_1;
-                    ++p_it_1;
-                    pools.append(p);
-                }
-            }
-            result = snakehead::list<snakehead::list<T>>{snakehead::list<T>()};
-            pool_seq_1 = pools;
-            pool_it_1 = pool_seq_1.begin();
-            while (pool_it_1 != pool_seq_1.end()) {
-                pool = *pool_it_1;
-                ++pool_it_1;
-                grown = snakehead::list<snakehead::list<T>>();
-                x_seq_1 = result;
-                x_it_1 = x_seq_1.begin();
-                while (x_it_1 != x_seq_1.end()) {
-                    x = *x_it_1;
-                    ++x_it_1;
-                    y_seq_1 = pool;
-                    y_it_1 = y_seq_1.begin();
-                    while (y_it_1 != y_seq_1.end()) {
-                        y = *y_it_1;
-                        ++y_it_1;
-                        grown.append(x + snakehead::list<T>{y});
-                    }
-                }
-                result = grown;
-            }
-            prod_seq_1 = result;
-            prod_it_1 = prod_seq_1.begin();
-            while (prod_it_1 != prod_seq_1.end()) {
-                prod = *prod_it_1;
-                ++prod_it_1;
-                // L376: yield _as_tuple(*prod)
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(prod)));
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
+    bool next(snakehead::tuple_of<T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _product<T>::_product(snakehead::list<snakehead::list<T>> given,
+                                         snakehead::Int repeat)
+    : given(given),
+      repeat(repeat)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        pools = snakehead::list<snakehead::list<T>>();
+        for (_ = 0; _ < repeat; _++) {
+            p_seq_1 = given;
+            p_it_1 = p_seq_1.begin();
+            while (p_it_1 != p_seq_1.end()) {
+                p = *p_it_1;
+                ++p_it_1;
+                pools.append(p);
             }
         }
-        state = -1;
-        return false;
+        result = snakehead::list<snakehead::list<T>>{snakehead::list<T>()};
+        pool_seq_1 = pools;
+        pool_it_1 = pool_seq_1.begin();
+        while (pool_it_1 != pool_seq_1.end()) {
+            pool = *pool_it_1;
+            ++pool_it_1;
+            grown = snakehead::list<snakehead::list<T>>();
+            x_seq_1 = result;
+            x_it_1 = x_seq_1.begin();
+            while (x_it_1 != x_seq_1.end()) {
+                x = *x_it_1;
+                ++x_it_1;
+                y_seq_1 = pool;
+                y_it_1 = y_seq_1.begin();
+                while (y_it_1 != y_seq_1.end()) {
+                    y = *y_it_1;
+                    ++y_it_1;
+                    grown.append(x + snakehead::list<T>{y});
+                }
+            }
+            result = grown;
+        }
+        prod_seq_1 = result;
+        prod_it_1 = prod_seq_1.begin();
+        while (prod_it_1 != prod_seq_1.end()) {
+            prod = *prod_it_1;
+            ++prod_it_1;
+            // L376: yield _as_tuple(*prod)
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(prod)));
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+        }
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->given);
-        snakehead::trace(t, this->repeat);
-        snakehead::trace(t, this->pools);
-        snakehead::trace(t, this->_);
-        snakehead::trace(t, this->p);
-        snakehead::trace(t, this->result);
-        snakehead::trace(t, this->pool);
-        snakehead::trace(t, this->grown);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->prod);
-        snakehead::trace(t, this->p_seq_1);
-        snakehead::trace(t, this->p_it_1);
-        snakehead::trace(t, this->pool_seq_1);
-        snakehead::trace(t, this->pool_it_1);
-        snakehead::trace(t, this->x_seq_1);
-        snakehead::trace(t, this->x_it_1);
-        snakehead::trace(t, this->y_seq_1);
-        snakehead::trace(t, this->y_it_1);
-        snakehead::trace(t, this->prod_seq_1);
-        snakehead::trace(t, this->prod_it_1);
-    }
-};
+template <class T> void _product<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->given);
+    snakehead::trace(t, this->repeat);
+    snakehead::trace(t, this->pools);
+    snakehead::trace(t, this->_);
+    snakehead::trace(t, this->p);
+    snakehead::trace(t, this->result);
+    snakehead::trace(t, this->pool);
+    snakehead::trace(t, this->grown);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+    snakehead::trace(t, this->prod);
+    snakehead::trace(t, this->p_seq_1);
+    snakehead::trace(t, this->p_it_1);
+    snakehead::trace(t, this->pool_seq_1);
+    snakehead::trace(t, this->pool_it_1);
+    snakehead::trace(t, this->x_seq_1);
+    snakehead::trace(t, this->x_it_1);
+    snakehead::trace(t, this->y_seq_1);
+    snakehead::trace(t, this->y_it_1);
+    snakehead::trace(t, this->prod_seq_1);
+    snakehead::trace(t, this->prod_it_1);
+}
+
 template <class T> const snakehead::GcType _product<T>::gc_type{sizeof(_product<T>),
                                                                 &snakehead::trace_object<_product<T>>,
                                                                 nullptr, true, 0,
@@ -1600,111 +1766,124 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     std::int64_t __snk_v_k_412_33 = 0;
     snakehead::list<T> __snk_comp_412_33;
 
-    _permutations(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
+    _permutations(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::tuple_of<T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            n = snakehead::len(pool);
-            if (r > n) {
-                state = -1;
-                return false;
-            }
-            __snk_comp_394_14 = snakehead::list<snakehead::Int>();
-            for (__snk_v_i_394_14 = 0; __snk_v_i_394_14 < n; __snk_v_i_394_14++) {
-                __snk_comp_394_14.append(__snk_v_i_394_14);
-            }
-            indices = __snk_comp_394_14;
-            __snk_comp_395_13 = snakehead::list<snakehead::Int>();
-            for (__snk_v_i_395_13 = 0; __snk_v_i_395_13 < r; __snk_v_i_395_13++) {
-                __snk_comp_395_13.append(n - __snk_v_i_395_13);
-            }
-            cycles = __snk_comp_395_13;
-            // L396: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-            __snk_comp_396_21 = snakehead::list<T>();
-            for (__snk_v_k_396_21 = 0; __snk_v_k_396_21 < r; __snk_v_k_396_21++) {
-                __snk_comp_396_21.append(pool[indices[__snk_v_k_396_21]]);
-            }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_396_21)));
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            while (n != 0) {
-                found = false;
-                for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
-                    cycles[i] -= 1;
-                    if (cycles[i] == 0) {
-                        moved = indices[i];
-                        for (k = i; k < n - 1; k++) {
-                            indices.store(k) = indices[snakehead::Int(k) + 1];
-                        }
-                        indices.store(n - 1) = moved;
-                        cycles.store(i) = n - i;
-                    } else {
-                        j = cycles[i];
-                        swapped = indices[i];
-                        indices.store(i) = indices[n - j];
-                        indices.store(n - j) = swapped;
-                        // L412: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-                        __snk_comp_412_33 = snakehead::list<T>();
-                        for (__snk_v_k_412_33 = 0; __snk_v_k_412_33 < r; __snk_v_k_412_33++) {
-                            __snk_comp_412_33.append(pool[indices[__snk_v_k_412_33]]);
-                        }
-                        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_412_33)));
-                        state = 2;
-                        return true;
-                    case 2:;
-                        if (snakehead::raised()) {
-                            state = -1;
-                            return false;
-                        }
-                        found = true;
-                        break;
+    bool next(snakehead::tuple_of<T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _permutations<T>::_permutations(snakehead::list<T> pool, snakehead::Int r)
+    : pool(pool),
+      r(r)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        n = snakehead::len(pool);
+        if (r > n) {
+            state = -1;
+            return false;
+        }
+        __snk_comp_394_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_394_14 = 0; __snk_v_i_394_14 < n; __snk_v_i_394_14++) {
+            __snk_comp_394_14.append(__snk_v_i_394_14);
+        }
+        indices = __snk_comp_394_14;
+        __snk_comp_395_13 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_395_13 = 0; __snk_v_i_395_13 < r; __snk_v_i_395_13++) {
+            __snk_comp_395_13.append(n - __snk_v_i_395_13);
+        }
+        cycles = __snk_comp_395_13;
+        // L396: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+        __snk_comp_396_21 = snakehead::list<T>();
+        for (__snk_v_k_396_21 = 0; __snk_v_k_396_21 < r; __snk_v_k_396_21++) {
+            __snk_comp_396_21.append(pool[indices[__snk_v_k_396_21]]);
+        }
+        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_396_21)));
+        state = 1;
+        return true;
+    case 1:;
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        while (n != 0) {
+            found = false;
+            for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
+                cycles[i] -= 1;
+                if (cycles[i] == 0) {
+                    moved = indices[i];
+                    for (k = i; k < n - 1; k++) {
+                        indices.store(k) = indices[snakehead::Int(k) + 1];
                     }
+                    indices.store(n - 1) = moved;
+                    cycles.store(i) = n - i;
+                } else {
+                    j = cycles[i];
+                    swapped = indices[i];
+                    indices.store(i) = indices[n - j];
+                    indices.store(n - j) = swapped;
+                    // L412: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+                    __snk_comp_412_33 = snakehead::list<T>();
+                    for (__snk_v_k_412_33 = 0; __snk_v_k_412_33 < r; __snk_v_k_412_33++) {
+                        __snk_comp_412_33.append(pool[indices[__snk_v_k_412_33]]);
+                    }
+                    out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_412_33)));
+                    state = 2;
+                    return true;
+                case 2:;
+                    if (snakehead::raised()) {
+                        state = -1;
+                        return false;
+                    }
+                    found = true;
+                    break;
                 }
-                if (!found) {
-                    state = -1;
-                    return false;
-                }
+            }
+            if (!found) {
+                state = -1;
+                return false;
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->pool);
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->__snk_v_i_394_14);
-        snakehead::trace(t, this->__snk_comp_394_14);
-        snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->__snk_v_i_395_13);
-        snakehead::trace(t, this->__snk_comp_395_13);
-        snakehead::trace(t, this->cycles);
-        snakehead::trace(t, this->__snk_v_k_396_21);
-        snakehead::trace(t, this->__snk_comp_396_21);
-        snakehead::trace(t, this->found);
-        snakehead::trace(t, this->i);
-        snakehead::trace(t, this->moved);
-        snakehead::trace(t, this->k);
-        snakehead::trace(t, this->j);
-        snakehead::trace(t, this->swapped);
-        snakehead::trace(t, this->__snk_v_k_412_33);
-        snakehead::trace(t, this->__snk_comp_412_33);
-    }
-};
+template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->pool);
+    snakehead::trace(t, this->r);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->__snk_v_i_394_14);
+    snakehead::trace(t, this->__snk_comp_394_14);
+    snakehead::trace(t, this->indices);
+    snakehead::trace(t, this->__snk_v_i_395_13);
+    snakehead::trace(t, this->__snk_comp_395_13);
+    snakehead::trace(t, this->cycles);
+    snakehead::trace(t, this->__snk_v_k_396_21);
+    snakehead::trace(t, this->__snk_comp_396_21);
+    snakehead::trace(t, this->found);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->moved);
+    snakehead::trace(t, this->k);
+    snakehead::trace(t, this->j);
+    snakehead::trace(t, this->swapped);
+    snakehead::trace(t, this->__snk_v_k_412_33);
+    snakehead::trace(t, this->__snk_comp_412_33);
+}
+
 template <class T> const snakehead::GcType _permutations<T>::gc_type{sizeof(_permutations<T>),
                                                                      &snakehead::trace_object<_permutations<T>>,
                                                                      nullptr, true, 0,
@@ -1744,104 +1923,117 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<snakehead::Int> __snk_v_i_443_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_443_25_it_1;
 
-    _combinations(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
+    _combinations(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::tuple_of<T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            n = snakehead::len(pool);
-            if (r > n) {
+    bool next(snakehead::tuple_of<T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _combinations<T>::_combinations(snakehead::list<T> pool, snakehead::Int r)
+    : pool(pool),
+      r(r)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        n = snakehead::len(pool);
+        if (r > n) {
+            state = -1;
+            return false;
+        }
+        __snk_comp_430_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_430_14 = 0; __snk_v_i_430_14 < r; __snk_v_i_430_14++) {
+            __snk_comp_430_14.append(__snk_v_i_430_14);
+        }
+        indices = __snk_comp_430_14;
+        // L431: yield _as_tuple(*[pool[i] for i in indices])
+        __snk_comp_431_21 = snakehead::list<T>();
+        __snk_v_i_431_21_seq_1 = indices;
+        __snk_v_i_431_21_it_1 = __snk_v_i_431_21_seq_1.begin();
+        while (__snk_v_i_431_21_it_1 != __snk_v_i_431_21_seq_1.end()) {
+            __snk_v_i_431_21 = *__snk_v_i_431_21_it_1;
+            ++__snk_v_i_431_21_it_1;
+            __snk_comp_431_21.append(pool[__snk_v_i_431_21]);
+        }
+        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_431_21)));
+        state = 1;
+        return true;
+    case 1:;
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        while (true) {
+            found = -1;
+            for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
+                if (indices[i] != i + n - r) {
+                    found = i;
+                    break;
+                }
+            }
+            if (found < 0) {
                 state = -1;
                 return false;
             }
-            __snk_comp_430_14 = snakehead::list<snakehead::Int>();
-            for (__snk_v_i_430_14 = 0; __snk_v_i_430_14 < r; __snk_v_i_430_14++) {
-                __snk_comp_430_14.append(__snk_v_i_430_14);
+            indices[found] += 1;
+            for (j = (found + 1).value(); j < r; j++) {
+                indices.store(j) = indices[snakehead::Int(j) - 1] + 1;
             }
-            indices = __snk_comp_430_14;
-            // L431: yield _as_tuple(*[pool[i] for i in indices])
-            __snk_comp_431_21 = snakehead::list<T>();
-            __snk_v_i_431_21_seq_1 = indices;
-            __snk_v_i_431_21_it_1 = __snk_v_i_431_21_seq_1.begin();
-            while (__snk_v_i_431_21_it_1 != __snk_v_i_431_21_seq_1.end()) {
-                __snk_v_i_431_21 = *__snk_v_i_431_21_it_1;
-                ++__snk_v_i_431_21_it_1;
-                __snk_comp_431_21.append(pool[__snk_v_i_431_21]);
+            // L443: yield _as_tuple(*[pool[i] for i in indices])
+            __snk_comp_443_25 = snakehead::list<T>();
+            __snk_v_i_443_25_seq_1 = indices;
+            __snk_v_i_443_25_it_1 = __snk_v_i_443_25_seq_1.begin();
+            while (__snk_v_i_443_25_it_1 != __snk_v_i_443_25_seq_1.end()) {
+                __snk_v_i_443_25 = *__snk_v_i_443_25_it_1;
+                ++__snk_v_i_443_25_it_1;
+                __snk_comp_443_25.append(pool[__snk_v_i_443_25]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_431_21)));
-            state = 1;
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_443_25)));
+            state = 2;
             return true;
-        case 1:;
+        case 2:;
             if (snakehead::raised()) {
                 state = -1;
                 return false;
             }
-            while (true) {
-                found = -1;
-                for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
-                    if (indices[i] != i + n - r) {
-                        found = i;
-                        break;
-                    }
-                }
-                if (found < 0) {
-                    state = -1;
-                    return false;
-                }
-                indices[found] += 1;
-                for (j = (found + 1).value(); j < r; j++) {
-                    indices.store(j) = indices[snakehead::Int(j) - 1] + 1;
-                }
-                // L443: yield _as_tuple(*[pool[i] for i in indices])
-                __snk_comp_443_25 = snakehead::list<T>();
-                __snk_v_i_443_25_seq_1 = indices;
-                __snk_v_i_443_25_it_1 = __snk_v_i_443_25_seq_1.begin();
-                while (__snk_v_i_443_25_it_1 != __snk_v_i_443_25_seq_1.end()) {
-                    __snk_v_i_443_25 = *__snk_v_i_443_25_it_1;
-                    ++__snk_v_i_443_25_it_1;
-                    __snk_comp_443_25.append(pool[__snk_v_i_443_25]);
-                }
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_443_25)));
-                state = 2;
-                return true;
-            case 2:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->pool);
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->__snk_v_i_430_14);
-        snakehead::trace(t, this->__snk_comp_430_14);
-        snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->__snk_v_i_431_21);
-        snakehead::trace(t, this->__snk_comp_431_21);
-        snakehead::trace(t, this->found);
-        snakehead::trace(t, this->i);
-        snakehead::trace(t, this->j);
-        snakehead::trace(t, this->__snk_v_i_443_25);
-        snakehead::trace(t, this->__snk_comp_443_25);
-        snakehead::trace(t, this->__snk_v_i_431_21_seq_1);
-        snakehead::trace(t, this->__snk_v_i_431_21_it_1);
-        snakehead::trace(t, this->__snk_v_i_443_25_seq_1);
-        snakehead::trace(t, this->__snk_v_i_443_25_it_1);
-    }
-};
+template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->pool);
+    snakehead::trace(t, this->r);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->__snk_v_i_430_14);
+    snakehead::trace(t, this->__snk_comp_430_14);
+    snakehead::trace(t, this->indices);
+    snakehead::trace(t, this->__snk_v_i_431_21);
+    snakehead::trace(t, this->__snk_comp_431_21);
+    snakehead::trace(t, this->found);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->j);
+    snakehead::trace(t, this->__snk_v_i_443_25);
+    snakehead::trace(t, this->__snk_comp_443_25);
+    snakehead::trace(t, this->__snk_v_i_431_21_seq_1);
+    snakehead::trace(t, this->__snk_v_i_431_21_it_1);
+    snakehead::trace(t, this->__snk_v_i_443_25_seq_1);
+    snakehead::trace(t, this->__snk_v_i_443_25_it_1);
+}
+
 template <class T> const snakehead::GcType _combinations<T>::gc_type{sizeof(_combinations<T>),
                                                                      &snakehead::trace_object<_combinations<T>>,
                                                                      nullptr, true, 0,
@@ -1882,105 +2074,119 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<snakehead::Int> __snk_v_i_470_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_470_25_it_1;
 
-    _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r) : pool(pool), r(r) {}
+    _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::tuple_of<T>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            n = snakehead::len(pool);
-            if (n == 0 && r > 0) {
+    bool next(snakehead::tuple_of<T>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> _combinations_with_replacement<T>::_combinations_with_replacement(snakehead::list<T> pool,
+                                                                                     snakehead::Int r)
+    : pool(pool),
+      r(r)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple_of<T>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        n = snakehead::len(pool);
+        if (n == 0 && r > 0) {
+            state = -1;
+            return false;
+        }
+        __snk_comp_457_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v___457_14 = 0; __snk_v___457_14 < r; __snk_v___457_14++) {
+            __snk_comp_457_14.append(0);
+        }
+        indices = __snk_comp_457_14;
+        // L458: yield _as_tuple(*[pool[i] for i in indices])
+        __snk_comp_458_21 = snakehead::list<T>();
+        __snk_v_i_458_21_seq_1 = indices;
+        __snk_v_i_458_21_it_1 = __snk_v_i_458_21_seq_1.begin();
+        while (__snk_v_i_458_21_it_1 != __snk_v_i_458_21_seq_1.end()) {
+            __snk_v_i_458_21 = *__snk_v_i_458_21_it_1;
+            ++__snk_v_i_458_21_it_1;
+            __snk_comp_458_21.append(pool[__snk_v_i_458_21]);
+        }
+        out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_458_21)));
+        state = 1;
+        return true;
+    case 1:;
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        while (true) {
+            found = -1;
+            for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
+                if (indices[i] != n - 1) {
+                    found = i;
+                    break;
+                }
+            }
+            if (found < 0) {
                 state = -1;
                 return false;
             }
-            __snk_comp_457_14 = snakehead::list<snakehead::Int>();
-            for (__snk_v___457_14 = 0; __snk_v___457_14 < r; __snk_v___457_14++) {
-                __snk_comp_457_14.append(0);
+            v = indices[found] + 1;
+            for (j = found.value(); j < r; j++) {
+                indices.store(j) = v;
             }
-            indices = __snk_comp_457_14;
-            // L458: yield _as_tuple(*[pool[i] for i in indices])
-            __snk_comp_458_21 = snakehead::list<T>();
-            __snk_v_i_458_21_seq_1 = indices;
-            __snk_v_i_458_21_it_1 = __snk_v_i_458_21_seq_1.begin();
-            while (__snk_v_i_458_21_it_1 != __snk_v_i_458_21_seq_1.end()) {
-                __snk_v_i_458_21 = *__snk_v_i_458_21_it_1;
-                ++__snk_v_i_458_21_it_1;
-                __snk_comp_458_21.append(pool[__snk_v_i_458_21]);
+            // L470: yield _as_tuple(*[pool[i] for i in indices])
+            __snk_comp_470_25 = snakehead::list<T>();
+            __snk_v_i_470_25_seq_1 = indices;
+            __snk_v_i_470_25_it_1 = __snk_v_i_470_25_seq_1.begin();
+            while (__snk_v_i_470_25_it_1 != __snk_v_i_470_25_seq_1.end()) {
+                __snk_v_i_470_25 = *__snk_v_i_470_25_it_1;
+                ++__snk_v_i_470_25_it_1;
+                __snk_comp_470_25.append(pool[__snk_v_i_470_25]);
             }
-            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_458_21)));
-            state = 1;
+            out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_470_25)));
+            state = 2;
             return true;
-        case 1:;
+        case 2:;
             if (snakehead::raised()) {
                 state = -1;
                 return false;
             }
-            while (true) {
-                found = -1;
-                for (i = snakehead::range_last(0, r, 1).value(); i > 0 - 1; i--) {
-                    if (indices[i] != n - 1) {
-                        found = i;
-                        break;
-                    }
-                }
-                if (found < 0) {
-                    state = -1;
-                    return false;
-                }
-                v = indices[found] + 1;
-                for (j = found.value(); j < r; j++) {
-                    indices.store(j) = v;
-                }
-                // L470: yield _as_tuple(*[pool[i] for i in indices])
-                __snk_comp_470_25 = snakehead::list<T>();
-                __snk_v_i_470_25_seq_1 = indices;
-                __snk_v_i_470_25_it_1 = __snk_v_i_470_25_seq_1.begin();
-                while (__snk_v_i_470_25_it_1 != __snk_v_i_470_25_seq_1.end()) {
-                    __snk_v_i_470_25 = *__snk_v_i_470_25_it_1;
-                    ++__snk_v_i_470_25_it_1;
-                    __snk_comp_470_25.append(pool[__snk_v_i_470_25]);
-                }
-                out = _as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_470_25)));
-                state = 2;
-                return true;
-            case 2:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->pool);
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->__snk_v___457_14);
-        snakehead::trace(t, this->__snk_comp_457_14);
-        snakehead::trace(t, this->indices);
-        snakehead::trace(t, this->__snk_v_i_458_21);
-        snakehead::trace(t, this->__snk_comp_458_21);
-        snakehead::trace(t, this->found);
-        snakehead::trace(t, this->i);
-        snakehead::trace(t, this->v);
-        snakehead::trace(t, this->j);
-        snakehead::trace(t, this->__snk_v_i_470_25);
-        snakehead::trace(t, this->__snk_comp_470_25);
-        snakehead::trace(t, this->__snk_v_i_458_21_seq_1);
-        snakehead::trace(t, this->__snk_v_i_458_21_it_1);
-        snakehead::trace(t, this->__snk_v_i_470_25_seq_1);
-        snakehead::trace(t, this->__snk_v_i_470_25_it_1);
-    }
-};
+template <class T> void _combinations_with_replacement<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->pool);
+    snakehead::trace(t, this->r);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->__snk_v___457_14);
+    snakehead::trace(t, this->__snk_comp_457_14);
+    snakehead::trace(t, this->indices);
+    snakehead::trace(t, this->__snk_v_i_458_21);
+    snakehead::trace(t, this->__snk_comp_458_21);
+    snakehead::trace(t, this->found);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->v);
+    snakehead::trace(t, this->j);
+    snakehead::trace(t, this->__snk_v_i_470_25);
+    snakehead::trace(t, this->__snk_comp_470_25);
+    snakehead::trace(t, this->__snk_v_i_458_21_seq_1);
+    snakehead::trace(t, this->__snk_v_i_458_21_it_1);
+    snakehead::trace(t, this->__snk_v_i_470_25_seq_1);
+    snakehead::trace(t, this->__snk_v_i_470_25_it_1);
+}
+
 template <class T> const snakehead::GcType _combinations_with_replacement<T>::gc_type{sizeof(_combinations_with_replacement<T>),
                                                                                       &snakehead::trace_object<_combinations_with_replacement<T>>,
                                                                                       nullptr, true,
@@ -2012,51 +2218,60 @@ struct GroupBy_groups_ final : snakehead::Generator<std::pair<T, snakehead::Iter
     T tmp_1;
     snakehead::Iterator<T>* grouper_1 = nullptr;
 
-    explicit GroupBy_groups_(GroupBy_<T>* self) : self(self) {}
+    explicit GroupBy_groups_(GroupBy_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(std::pair<T, snakehead::Iterator<T>*>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            while (true) {
-                self->id += 1;
-                while (snakehead::len(self->currkey) == 0 || snakehead::len(self->tgtkey) == 1 && self->same_key()) {
-                    if (!self->advance()) {
-                        state = -1;
-                        return false;
-                    }
-                }
-                self->tgtkey = snakehead::shaded(snakehead::list<T>{self->currkey[0]});
-                self->same = true;
-                // L201: yield (self.currkey[0], self.grouper(self.id))
-                tmp_1 = self->currkey[0];
-                grouper_1 = self->grouper(self->id);
-                out = std::pair<T, snakehead::Iterator<T>*>{tmp_1, grouper_1};
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
+    bool next(std::pair<T, snakehead::Iterator<T>*>& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> GroupBy_groups_<T>::GroupBy_groups_(GroupBy_<T>* self) : self(self) {}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool GroupBy_groups_<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        while (true) {
+            self->id += 1;
+            while (snakehead::len(self->currkey) == 0 || snakehead::len(self->tgtkey) == 1 && self->same_key()) {
+                if (!self->advance()) {
                     state = -1;
                     return false;
                 }
             }
+            self->tgtkey = snakehead::shaded(snakehead::list<T>{self->currkey[0]});
+            self->same = true;
+            // L201: yield (self.currkey[0], self.grouper(self.id))
+            tmp_1 = self->currkey[0];
+            grouper_1 = self->grouper(self->id);
+            out = std::pair<T, snakehead::Iterator<T>*>{tmp_1, grouper_1};
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->self);
-        snakehead::trace(t, this->tmp_1);
-        snakehead::trace(t, this->grouper_1);
-    }
-};
+template <class T> void GroupBy_groups_<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->grouper_1);
+}
+
 template <class T> const snakehead::GcType GroupBy_groups_<T>::gc_type{sizeof(GroupBy_groups_<T>),
                                                                        &snakehead::trace_object<GroupBy_groups_<T>>,
                                                                        nullptr, true, 0,
@@ -2083,50 +2298,63 @@ struct GroupBy_grouper_ final : snakehead::Generator<T, snakehead::NoneType, sna
     snakehead::Int id;
     T v;
 
-    GroupBy_grouper_(GroupBy_<T>* self, snakehead::Int id) : self(self), id(id) {}
+    GroupBy_grouper_(GroupBy_<T>* self, snakehead::Int id);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            while (self->id == id) {
-                if (snakehead::len(self->value) == 0 && !self->advance()) {
-                    state = -1;
-                    return false;
-                }
-                if (!self->same_key()) {
-                    state = -1;
-                    return false;
-                }
-                v = self->value[0];
-                self->value = snakehead::shaded(snakehead::list<T>());
-                // L212: yield v
-                out = v;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> GroupBy_grouper_<T>::GroupBy_grouper_(GroupBy_<T>* self, snakehead::Int id)
+    : self(self),
+      id(id)
+{
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool GroupBy_grouper_<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        while (self->id == id) {
+            if (snakehead::len(self->value) == 0 && !self->advance()) {
+                state = -1;
+                return false;
+            }
+            if (!self->same_key()) {
+                state = -1;
+                return false;
+            }
+            v = self->value[0];
+            self->value = snakehead::shaded(snakehead::list<T>());
+            // L212: yield v
+            out = v;
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
             }
         }
-        state = -1;
-        return false;
     }
+    state = -1;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->self);
-        snakehead::trace(t, this->id);
-        snakehead::trace(t, this->v);
-    }
-};
+template <class T> void GroupBy_grouper_<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+    snakehead::trace(t, this->id);
+    snakehead::trace(t, this->v);
+}
+
 template <class T> const snakehead::GcType GroupBy_grouper_<T>::gc_type{sizeof(GroupBy_grouper_<T>),
                                                                         &snakehead::trace_object<GroupBy_grouper_<T>>,
                                                                         nullptr, true, 0,
@@ -2151,41 +2379,50 @@ struct TeeData_reader_ final : snakehead::Generator<T, snakehead::NoneType, snak
     TeeData_<T>* self = nullptr;
     snakehead::Int i;
 
-    explicit TeeData_reader_(TeeData_<T>* self) : self(self) {}
+    explicit TeeData_reader_(TeeData_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            i = 0;
-            while (self->fill(i)) {
-                // L346: yield self.values[i]
-                out = self->values[i];
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                i += 1;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(T& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->self);
-        snakehead::trace(t, this->i);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> TeeData_reader_<T>::TeeData_reader_(TeeData_<T>* self) : self(self) {}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool TeeData_reader_<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        i = 0;
+        while (self->fill(i)) {
+            // L346: yield self.values[i]
+            out = self->values[i];
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            i += 1;
+        }
+    }
+    state = -1;
+    return false;
+}
+
+template <class T> void TeeData_reader_<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+    snakehead::trace(t, this->i);
+}
+
 template <class T> const snakehead::GcType TeeData_reader_<T>::gc_type{sizeof(TeeData_reader_<T>),
                                                                        &snakehead::trace_object<TeeData_reader_<T>>,
                                                                        nullptr, true, 0,

@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file protocols.cppm protocols.py
-101 23 class Square:
-121 36 class Circle:
-140 47 class Ring(Square):
-151 52 class TooBig(Exception):
-159 56 class Fragile:
-177 67 class Scene:
-193 76 def describe(s: Shape) -> str:
-196 77 return s.name + " " + str(s.area())
-205 80 def label(n: Named) -> str:
-207 81 return "<" + n.name + ">"
-211 84 def grow(s: Shape) -> Shape:
-213 85 s.scale(2.0)
-214 86 s.name = s.name.upper()
-215 87 return s
-222 97 def safe_area(s: Shape) -> float:
-225 98 try:
-228 99 return s.area()
-234 101 return -1.0
-236 98 try:
+118 23 class Square:
+138 36 class Circle:
+157 47 class Ring(Square):
+168 52 class TooBig(Exception):
+176 56 class Fragile:
+194 67 class Scene:
+210 76 def describe(s: Shape) -> str:
+213 77 return s.name + " " + str(s.area())
+222 80 def label(n: Named) -> str:
+224 81 return "<" + n.name + ">"
+228 84 def grow(s: Shape) -> Shape:
+230 85 s.scale(2.0)
+231 86 s.name = s.name.upper()
+232 87 return s
+239 97 def safe_area(s: Shape) -> float:
+242 98 try:
+245 99 return s.area()
+251 101 return -1.0
+253 98 try:
 file protocols.impl.cpp protocols.py
 26 24 def __init__(self, side: float) -> None:
 28 25 self.name = "square"

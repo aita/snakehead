@@ -3,30 +3,30 @@ file generic_class_bounds.cppm generic_class_bounds.py
 16 5 class Shape:
 31 13 class Rect(Shape):
 47 23 class Gallery[S: Shape]:
-54 24 def __init__(self, first: S) -> None:
-56 25 self.items: list[S] = [first]
-60 27 def add(self, s: S) -> None:
-62 28 self.items.append(s)
-66 30 def total(self) -> float:
-68 31 t = 0.0
-69 32 for s in self.items:
-70 33 t += s.area()
-72 34 return t
-76 36 def names(self) -> str:
-79 37 return ", ".join([s.name for s in self.items])
-87 39 def biggest(self) -> S:
-89 40 best = self.items[0]
-90 41 for s in self.items:
-93 42 if s.area() > best.area():
-96 43 best = s
-99 44 return best
-119 47 class Tally[N: (int, float)]:
-126 48 def __init__(self, start: N) -> None:
-128 49 self.total: N = start
-132 51 def add(self, n: N) -> None:
-134 52 self.total = self.total + n
-138 54 def over(self, limit: N) -> bool:
-138 55 return self.total > limit
+72 24 def __init__(self, first: S) -> None:
+74 25 self.items: list[S] = [first]
+78 27 def add(self, s: S) -> None:
+80 28 self.items.append(s)
+84 30 def total(self) -> float:
+86 31 t = 0.0
+87 32 for s in self.items:
+88 33 t += s.area()
+90 34 return t
+94 36 def names(self) -> str:
+97 37 return ", ".join([s.name for s in self.items])
+105 39 def biggest(self) -> S:
+107 40 best = self.items[0]
+108 41 for s in self.items:
+111 42 if s.area() > best.area():
+114 43 best = s
+117 44 return best
+137 47 class Tally[N: (int, float)]:
+156 48 def __init__(self, start: N) -> None:
+158 49 self.total: N = start
+162 51 def add(self, n: N) -> None:
+164 52 self.total = self.total + n
+168 54 def over(self, limit: N) -> bool:
+170 55 return self.total > limit
 file generic_class_bounds.impl.cpp generic_class_bounds.py
 16 6 def __init__(self, name: str) -> None:
 18 7 self.name = name

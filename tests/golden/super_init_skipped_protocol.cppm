@@ -51,13 +51,20 @@ struct Named_of final : Named {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit Named_of(T obj) : Named(obj->name, Named_name_(obj).set), obj(obj) {}
+    explicit Named_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> Named_of<T>::Named_of(T obj) : Named(obj->name, Named_name_(obj).set), obj(obj)
+{
+}
+
+template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
                                                                 &snakehead::trace_object<Named_of<T>>,
                                                                 nullptr, false, 0,
@@ -117,17 +124,22 @@ struct Labelled_of final : Labelled {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit Labelled_of(T obj)
-        : Labelled(obj->name, obj->size, Labelled_name_(obj).set, Labelled_size_(obj).set),
-          obj(obj)
-    {
-    }
+    explicit Labelled_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> Labelled_of<T>::Labelled_of(T obj)
+    : Labelled(obj->name, obj->size, Labelled_name_(obj).set, Labelled_size_(obj).set),
+      obj(obj)
+{
+}
+
+template <class T> void Labelled_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType Labelled_of<T>::gc_type{sizeof(Labelled_of<T>),
                                                                    &snakehead::trace_object<Labelled_of<T>>,
                                                                    nullptr, false, 0,

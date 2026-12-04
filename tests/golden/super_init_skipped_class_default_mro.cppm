@@ -69,13 +69,18 @@ struct HasY_of final : HasY {
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit HasY_of(T obj) : HasY(obj->y, HasY_y_(obj).set), obj(obj) {}
+    explicit HasY_of(T obj);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->obj);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> HasY_of<T>::HasY_of(T obj) : HasY(obj->y, HasY_y_(obj).set), obj(obj) {}
+
+template <class T> void HasY_of<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->obj);
+}
+
 template <class T> const snakehead::GcType HasY_of<T>::gc_type{sizeof(HasY_of<T>),
                                                                &snakehead::trace_object<HasY_of<T>>,
                                                                nullptr, false, 0,

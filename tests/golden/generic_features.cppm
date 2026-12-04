@@ -167,16 +167,20 @@ template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 template <class T>
 struct count_closure_79_4 {
     snakehead::list<T> xs;
-    snakehead::Int operator()(T y)
-    {
-        return snakehead::len(pad<T>(xs, y, snakehead::len(xs) + 2));
-    }
+    snakehead::Int operator()(T y);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->xs);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
+{
+    return snakehead::len(pad<T>(xs, y, snakehead::len(xs) + 2));
+}
+
+template <class T> void count_closure_79_4<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->xs);
+}
 
 // L78: def counter_of[T](xs: list[T]) -> Callable[[T], int]:
 template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T> xs)
@@ -189,13 +193,20 @@ template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T
 template <class T>
 struct lambda_closure_87_33 {
     snakehead::fn<T(T)> f;
-    T operator()(T v) { return f(v); }
+    T operator()(T v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->f);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> T lambda_closure_87_33<T>::operator()(T v)
+{
+    return f(v);
+}
+
+template <class T> void lambda_closure_87_33<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->f);
+}
 
 // L84: def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
 template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead::fn<T(T)> f,

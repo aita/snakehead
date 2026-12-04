@@ -124,20 +124,26 @@ struct Holder : Base {
     snakehead::list<T> items{};
 
     // L79: def __init__(self, item: T, ready: bool) -> None:
-    void init_(T item, bool ready)
-    {
-        items = snakehead::shaded(snakehead::list<T>{item});
-        if (ready) {
-            Base::init_(snakehead::len(items));
-        }
-    }
+    void init_(T item, bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L79: def __init__(self, item: T, ready: bool) -> None:
+template <class T> void Holder<T>::init_(T item, bool ready)
+{
+    items = snakehead::shaded(snakehead::list<T>{item});
+    if (ready) {
+        Base::init_(snakehead::len(items));
+    }
+}
+
+template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
+{
+    Base::trace_fields(t);
+    snakehead::trace(t, this->items);
+}
+
 template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
                                                               &snakehead::trace_object<Holder<T>>,
                                                               Base::gc_type.finalize, false, 0,

@@ -59,19 +59,31 @@ struct Holder : snakehead::Object {
     T v{};
 
     // L62: def __init__(self, v: T) -> None:
-    void init_(T v)
-    {
-        this->v = snakehead::shaded(v);
-    }
+    void init_(T v);
 
     // L65: def get(self) -> T:
-    T get() { return v; }
+    T get();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L62: def __init__(self, v: T) -> None:
+template <class T> void Holder<T>::init_(T v)
+{
+    this->v = snakehead::shaded(v);
+}
+
+// L65: def get(self) -> T:
+template <class T> T Holder<T>::get()
+{
+    return v;
+}
+
+template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->v);
+}
+
 template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
                                                               &snakehead::trace_object<Holder<T>>,
                                                               nullptr, false, 0,

@@ -67,97 +67,111 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
 
     accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
                std::variant<T, std::monostate> initial = std::variant<T,
-               std::monostate>{std::in_place_index<1>})
-        : iterable(iterable),
-          func(func),
-          initial(initial)
-    {
-    }
+               std::monostate>{std::in_place_index<1>});
 
     // L94: for: the body, to its next yield (false when it ends)
-    bool body_1(T& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (generator_1->next(element)) {
-                total = func == nullptr ? total + element : func(total, element);
-                // L96: yield total
-                out = total;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
+    bool body_1(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    // It is marked finished while it runs: a fault leaves it so.
+    bool next(T& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
+                                             snakehead::fn<T(T, T)> func, std::variant<T,
+                                             std::monostate> initial)
+    : iterable(iterable),
+      func(func),
+      initial(initial)
+{
+}
+
+// L94: for: the body, to its next yield (false when it ends)
+template <class T> bool accumulate<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            total = func == nullptr ? total + element : func(total, element);
+            // L96: yield total
+            out = total;
+            tstate_1 = 1;
+            return true;
+        case 1:;
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        tstate_1 = 0;
-        return false;
-    }
-
-    // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
-    bool next(T& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            it = iterable;
-            if (initial.index() != 1) {
-                total = *std::get_if<0>(&initial);
-            } else {
-                first = _take<T>(it);
-                if (snakehead::len(first) == 0) {
-                    state = -1;
-                    return false;
-                }
-                total = first[0];
-            }
-            // L93: yield total
-            out = total;
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L94: for element in it:
-            generator_1 = it;
-        case 2:;
-            if (body_1(out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
         }
-        state = -1;
-        return false;
     }
+    tstate_1 = 0;
+    return false;
+}
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->iterable);
-        snakehead::trace(t, this->func);
-        snakehead::trace(t, this->initial);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->total);
-        snakehead::trace(t, this->first);
-        snakehead::trace(t, this->element);
-        snakehead::trace(t, this->generator_1);
-        snakehead::trace(t, this->tstate_1);
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+template <class T> bool accumulate<T>::next(T& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        it = iterable;
+        if (initial.index() != 1) {
+            total = *std::get_if<0>(&initial);
+        } else {
+            first = _take<T>(it);
+            if (snakehead::len(first) == 0) {
+                state = -1;
+                return false;
+            }
+            total = first[0];
+        }
+        // L93: yield total
+        out = total;
+        state = 1;
+        return true;
+    case 1:;
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        // L94: for element in it:
+        generator_1 = it;
+    case 2:;
+        if (body_1(out)) {
+            state = 2;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     }
-};
+    state = -1;
+    return false;
+}
+
+template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->iterable);
+    snakehead::trace(t, this->func);
+    snakehead::trace(t, this->initial);
+    snakehead::trace(t, this->it);
+    snakehead::trace(t, this->total);
+    snakehead::trace(t, this->first);
+    snakehead::trace(t, this->element);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+}
+
 template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
                                                                   &snakehead::trace_object<accumulate<T>>,
                                                                   nullptr, true, 0,

@@ -57,8 +57,8 @@ let trim ds =
   let rec drop = function DBlank :: r -> drop r | r -> r in
   List.rev (drop (List.rev (drop (collapse_blanks ds))))
 
-(* A struct whose members stay defined inside it: a template (a generic class), which an
-   importer instantiates. *)
+(* A template (a generic class): an importer instantiates it, so its member functions stay in
+   the header or the interface ([split_template_struct]). *)
 let is_template_struct name = String.starts_with ~prefix:"template" name
 
 let drop_words drop s = String.concat " " (List.filter (fun w -> w <> "" && not (List.mem w drop)) (words s))
@@ -77,8 +77,8 @@ let member_declaration (f : func) =
   List.map (fun l -> MText (Emit.comment_line l)) f.comment @ [ MText (f.prefix ^ Emit.signature f ^ ";") ]
 
 (* A class's member functions move out of it (declared in the class, defined in the source or
-   the implementation unit) unless the class or the function is a template or the function is
-   inline or constexpr (COMPILER.md "Build speed", S2): a method's body is then compiled by its
+   the implementation unit) unless the class (see [split_template_struct]) or the function is a
+   template or the function is inline or constexpr (COMPILER.md "Build speed", S2): a method's body is then compiled by its
    module alone, and an edit of it leaves the header (or the interface) unchanged. *)
 let split_struct (comment, name, base, members, src) : decl list * decl list =
   let moved = ref [] in
@@ -91,11 +91,46 @@ let split_struct (comment, name, base, members, src) : decl list * decl list =
       | m -> [ m ]) members in
   ([ DStruct (comment, name, base, members, src) ], List.rev !moved)
 
+(* A template's head and the arguments that name its class: "template <class T, Concept U>"
+   gives "T, U" ("class... Ts" gives "Ts..."). *)
+let template_arguments head =
+  let inner = match (String.index_opt head '<', String.rindex_opt head '>') with
+    | Some a, Some b when b > a -> String.sub head (a + 1) (b - a - 1)
+    | _ -> "" in
+  String.concat ", " (List.map (fun p ->
+      let ws = List.filter (fun w -> w <> "") (words (String.trim p)) in
+      let pack = List.exists (fun w -> String.ends_with ~suffix:"..." w) ws in
+      match List.rev ws with
+      | n :: _ -> if pack then n ^ "..." else n
+      | [] -> "") (String.split_on_char ',' inner))
+
+(* A generic class's member functions move out of it too, but stay beside it (in the header,
+   or the interface), since an importer instantiates them: `template <class T> R C<T>::f(...)`
+   after the class. Defined in their class they are implicitly inline, and MSVC's dev build
+   (/Od /Ob1) inlines them without writing an inline-frame record, so a fault in one was
+   reported at the line of its call (a generic generator's `raise` in its `finally` at
+   its `try:`). *)
+let split_template_struct (comment, name, base, members, src) : decl list * decl list =
+  let k = String.index name '>' in
+  let head = String.sub name 0 (k + 1) in
+  let cls = match words (String.trim (String.sub name (k + 1) (String.length name - k - 1))) with
+    | n :: _ -> n | [] -> name in
+  let cls = cls ^ "<" ^ template_arguments head ^ ">" in
+  let moved = ref [] in
+  let members = List.concat_map (function
+      | MFunc f when not (copied f) ->
+        let d = member_definition cls f in
+        moved := DFunc { d with prefix = head ^ " " ^ d.prefix } :: DBlank :: !moved;
+        member_declaration f
+      | m -> [ m ]) members in
+  (DStruct (comment, name, base, members, src) :: List.rev !moved @ (if !moved = [] then [] else [ DBlank ]), [])
+
 (* What a declaration leaves in the header, and what it puts in the source. With [members]
    false a class keeps its member functions defined inside it (implicitly inline): a release
    build without link-time optimisation then still inlines a method into other modules
-   (COMPILER.md "Build speed", S2, B4b). *)
-let rec split_decl ?(members = true) d : decl list * decl list =
+   (COMPILER.md "Build speed", S2, B4b). [templates] (default: [members]): the same for the
+   generic classes. *)
+let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl list =
   match d with
   | DFunc f when copied f -> ([ d ], [])
   | DFunc f when is_member_definition f -> ([], [ DBlank; d ])
@@ -107,8 +142,10 @@ let rec split_decl ?(members = true) d : decl list * decl list =
   | DText t when is_descriptor_definition t -> ([], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
   | DStruct (comment, name, base, ms, src) when members && not (is_template_struct name) -> split_struct (comment, name, base, ms, src)
+  | DStruct (comment, name, base, ms, src) when templates && String.starts_with ~prefix:"template <" name ->
+    split_template_struct (comment, name, base, ms, src)
   | DNamespace (n, _, ds) ->
-    let hs, ss = List.split (List.map (split_decl ~members) ds) in
+    let hs, ss = List.split (List.map (split_decl ~members ~templates) ds) in
     let hs = trim (List.concat hs) and ss = trim (List.concat ss) in
     ((if hs = [] then [] else [ DNamespace (n, false, hs) ]), if ss = [] then [] else [ DNamespace (n, false, ss) ])
   | DComment _ | DText _ | DStruct _ | DBlank -> ([ d ], [])
@@ -132,23 +169,24 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
 
 (* What a declaration leaves in the module interface unit, and what it puts in the
    implementation unit: as [split_decl], except that constants stay as they are and the
-   namespaces keep whether they are exported. *)
-let rec split_module_decl d : decl list * decl list =
+   namespaces keep whether they are exported. [templates]: as [split_decl]'s (a class that is
+   not a template always moves its member functions to the implementation unit). *)
+let rec split_module_decl ~templates d : decl list * decl list =
   match d with
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ d ], [])
   | DNamespace (n, exported, ds) ->
-    let hs, ss = List.split (List.map split_module_decl ds) in
+    let hs, ss = List.split (List.map (split_module_decl ~templates) ds) in
     let hs = trim (List.concat hs) and ss = trim (List.concat ss) in
     ((if hs = [] then [] else [ DNamespace (n, exported, hs) ]), if ss = [] then [] else [ DNamespace (n, false, ss) ])
-  | _ -> split_decl d
+  | _ -> split_decl ~templates d
 
 (* [f], a module's C++ as one module interface unit, as its interface unit (`export module m;`:
    the declarations, what importers read from its BMI) and its implementation unit (`module m;`,
    emitted with [Emit.file ~implementation:true]: the bodies, which no importer reads). The
    implementation unit repeats the interface's headers (its global module fragment) and
    imports. *)
-let split_module (f : file) : file * file =
-  let hs, ss = List.split (List.map split_module_decl f.decls) in
+let split_module ?(templates = true) (f : file) : file * file =
+  let hs, ss = List.split (List.map (split_module_decl ~templates) f.decls) in
   ({ f with decls = List.concat hs }, { f with decls = List.concat ss })
 
 (* The generated entry point, which includes the first module's header instead of importing

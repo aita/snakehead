@@ -161,26 +161,40 @@ template <class T>
 struct lambda_closure_134_66 {
     snakehead::list<T> values;
     snakehead::list<snakehead::Int> orders;
-    std::pair<T, snakehead::Int> operator()(snakehead::Int e) { return {values[e], orders[e]}; }
+    std::pair<T, snakehead::Int> operator()(snakehead::Int e);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->values);
-        snakehead::trace(t, this->orders);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> std::pair<T, snakehead::Int> lambda_closure_134_66<T>::operator()(snakehead::Int e)
+{
+    return {values[e], orders[e]};
+}
+
+template <class T> void lambda_closure_134_66<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->values);
+    snakehead::trace(t, this->orders);
+}
 
 // L139: lambda e:
 template <class T>
 struct lambda_closure_139_21 {
     snakehead::list<double> rank;
-    double operator()(snakehead::Int e) { return rank[e]; }
+    double operator()(snakehead::Int e);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->rank);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> double lambda_closure_139_21<T>::operator()(snakehead::Int e)
+{
+    return rank[e];
+}
+
+template <class T> void lambda_closure_139_21<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->rank);
+}
 
 // L128: def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
 // CPython's result.sort() of the heap's entries, h in heap order. An entry holding a nan

@@ -27,25 +27,34 @@ struct Pair : snakehead::Object {
     B second{};
 
     // (the __init__ @dataclass generates)
-    void init_(A first, B second)
-    {
-        this->first = snakehead::shaded(first);
-        this->second = snakehead::shaded(second);
-    }
+    void init_(A first, B second);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Pair<A, B>* other) const
-    {
-        return this == other || snakehead::py_eq(first,
-                                                 other->first) && snakehead::py_eq(second, other->second);
-    }
+    bool eq_(const Pair<A, B>* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->first);
-        snakehead::trace(t, this->second);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// (the __init__ @dataclass generates)
+template <class A, class B> void Pair<A, B>::init_(A first, B second)
+{
+    this->first = snakehead::shaded(first);
+    this->second = snakehead::shaded(second);
+}
+
+// (the __eq__ @dataclass generates)
+template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* other) const
+{
+    return this == other || snakehead::py_eq(first,
+                                             other->first) && snakehead::py_eq(second, other->second);
+}
+
+template <class A, class B> void Pair<A, B>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->first);
+    snakehead::trace(t, this->second);
+}
+
 template <class A, class B> const snakehead::GcType Pair<A, B>::gc_type{sizeof(Pair<A, B>),
                                                                         &snakehead::trace_object<Pair<A,
                                                                         B>>, nullptr, false, 0,
@@ -69,31 +78,43 @@ struct Point : snakehead::Object {
     T y{};
 
     // (the __init__ @dataclass generates)
-    void init_(T x, T y)
-    {
-        this->x = snakehead::shaded(x);
-        this->y = snakehead::shaded(y);
-    }
+    void init_(T x, T y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        using snakehead::repr_text;
-        return snakehead::format("Point(x=", repr_text(x), ", y=", repr_text(y), ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point<T>* other) const
-    {
-        return this == other || snakehead::py_eq(x, other->x) && snakehead::py_eq(y, other->y);
-    }
+    bool eq_(const Point<T>* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// (the __init__ @dataclass generates)
+template <class T> void Point<T>::init_(T x, T y)
+{
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
+}
+
+// (the __repr__ @dataclass generates)
+template <class T> snakehead::str Point<T>::repr_() const
+{
+    using snakehead::repr_text;
+    return snakehead::format("Point(x=", repr_text(x), ", y=", repr_text(y), ")");
+}
+
+// (the __eq__ @dataclass generates)
+template <class T> bool Point<T>::eq_(const Point<T>* other) const
+{
+    return this == other || snakehead::py_eq(x, other->x) && snakehead::py_eq(y, other->y);
+}
+
+template <class T> void Point<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
+
 template <class T> const snakehead::GcType Point<T>::gc_type{sizeof(Point<T>),
                                                              &snakehead::trace_object<Point<T>>,
                                                              nullptr, false, 0,
@@ -150,22 +171,26 @@ template <class T>
 struct same_closure_37_8 {
     T x;
     T operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void same_closure_37_8<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+}
 
 // L42: lambda:
 template <class T>
 struct lambda_closure_42_15 {
     T x;
     snakehead::list<T> operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void lambda_closure_42_15<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+}
 
 // L45: def bump() -> None:
 template <class T>
@@ -173,12 +198,14 @@ struct bump_closure_45_8 {
     Holder* self_;
     snakehead::list<T> xs;
     void operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-        snakehead::trace(t, this->xs);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void bump_closure_45_8<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+    snakehead::trace(t, this->xs);
+}
 
 // L32: class Holder:
 struct Holder : snakehead::Object {
@@ -220,11 +247,13 @@ template <class T>
 struct lambda_closure_56_15 {
     Box<T>* self_;
     T operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T> void lambda_closure_56_15<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+}
 
 // L59: def both() -> tuple[T, U]:
 template <class T, class U>
@@ -232,12 +261,14 @@ struct both_closure_59_8 {
     Box<T>* self_;
     U other;
     std::pair<T, U> operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-        snakehead::trace(t, this->other);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+template <class T, class U> void both_closure_59_8<T, U>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+    snakehead::trace(t, this->other);
+}
 
 // L51: class Box[T]:
 template <class T>
@@ -247,13 +278,10 @@ struct Box : snakehead::Object {
     T item{};
 
     // L52: def __init__(self, item: T) -> None:
-    void init_(T item)
-    {
-        this->item = snakehead::shaded(item);
-    }
+    void init_(T item);
 
     // L55: def getter(self) -> Callable[[], T]:
-    snakehead::fn<T()> getter() { return lambda_closure_56_15<T>{this}; }
+    snakehead::fn<T()> getter();
 
     // L58: def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
     template <class U> snakehead::fn<std::pair<T, U>()> pair_with(U other)
@@ -262,11 +290,26 @@ struct Box : snakehead::Object {
         return both;
     }
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->item);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
+
+// L52: def __init__(self, item: T) -> None:
+template <class T> void Box<T>::init_(T item)
+{
+    this->item = snakehead::shaded(item);
+}
+
+// L55: def getter(self) -> Callable[[], T]:
+template <class T> snakehead::fn<T()> Box<T>::getter()
+{
+    return lambda_closure_56_15<T>{this};
+}
+
+template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->item);
+}
+
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
                                                            &snakehead::trace_object<Box<T>>,
                                                            nullptr, false, 0, &Box<T>::descriptor};

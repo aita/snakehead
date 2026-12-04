@@ -81,19 +81,29 @@ the optimised build, the one to ship and to time:
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
   (without it every fault was reported at a line of `list.hpp`, not the program's).
-- **Known differences (MSVC, one corpus program in each profile; clang has none). Accepted**
+- **Known difference (MSVC, one corpus program in the release profile; clang has none). Accepted**
   until P1:
   - release, `/GL /LTCG`: `tests/cases/formatting.py`'s fault (`f"{n:{code}}"` with an unknown
     format code) is reported at a line of MSVC's `__msvc_string_view.hpp`, not the program's
     line 55. Link-time code generation inlines across the runtime's units, so the return
     address the report starts from lies in library code.
-  - dev, `/Od /Ob1`: `tests/cases/generator_close_raises.py`'s `raise Oops()` in a generator's
-    `finally` (line 21) is reported at its `try:` (line 16): `/Ob1` inlines the generated
-    `finally_1` into its call, and MSVC's unoptimised line table gives the inlined code the
-    call's line (`/Zo` does not change it).
-  - Both are right with `0.2`'s `/O2`. They are not fixed here: the runtime's fault paths are
-    being changed by other work, and P1 (frames from constants the compiler writes) takes
-    away the dependence on return addresses.
+  - It is right with `0.2`'s `/O2`. It is not fixed here: the runtime's fault paths are being
+    changed by other work, and P1 (frames from constants the compiler writes) takes away
+    the dependence on return addresses.
+- **MSVC's dev build must not inline generated code** . `/Od` writes no inline-frame
+  records (`/Zo` does not change it), so code that `/Ob1` inlined is reported at the line of
+  its call. Until B4 a generator's methods were defined in its class, so implicitly
+  inline, and `/Ob1` inlined `finally_1` into `next()`: `tests/cases/generator_close_raises.py`'s
+  `raise Oops()` in the generator's `finally` (line 21) was reported at its `try:` (line 16),
+  in both forms. A dev build now defines member functions outside their classes in both forms
+  (B4, B4b: `split_members`), and `/Ob1` inlines none of them. A generic class's stayed inside
+  it until, and so did a generic generator's `finally_1`, reported at its `try:` the same
+  way; they are now defined after the class, beside it (`template <class T> R C<T>::f(...)`, in
+  the header or the interface, which an importer instantiates), wherever a class that is not a
+  template is split. The MSVC corpus checks both lines (`generator_close_raises.py`,
+  `generator_generic_close_raises.py`). Putting generated bodies back in their classes in
+  MSVC's dev profile would bring the difference back; inline and constexpr functions, and
+  member templates (a generic method), still stay in their classes.
 - **Windows clang's dev link is link.exe** (after B1's measurement): lld-link
   writing a PDB took 0.57 s for a program's five objects, link.exe 0.23 s and 0.12 s incremental,
   so lld-link made a dev edit slower than before. lld-link links Windows release builds, for
@@ -441,8 +451,9 @@ cpp-interface 44234468420188e9d9ad0631289eec43
   that the per-module front end (S6b) builds on.
 - **Two units a module** (S2 of "Build speed"): `m.cppm`, the **interface unit** (`export module
   m;`), holds the declarations: classes with their member functions declared, Enums, constants,
-  inline and constexpr functions, templates (generic functions and classes, whose members stay in
-  them), and the declaration of every other function. `m.impl.cpp`, the **implementation unit**
+  inline and constexpr functions, templates (generic functions and classes, whose member
+  functions are defined after their class, beside it, since an importer instantiates them:),
+  and the declaration of every other function. `m.impl.cpp`, the **implementation unit**
   (`module m;`, with the interface's headers and imports), holds the bodies: every other member
   function, defined out of line (`Vec Vec::scaled(double k) const`), the namespace-scope
   functions and the heap classes' `gc_type`s and `descriptor`s. `Cppgen.Split.split_module`
@@ -507,7 +518,7 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
 - **`m.hpp`** (`#pragma once`): the standard headers, `snakehead/snakehead.hpp`, the host headers and
   the headers of the program's modules it imports or names, then `namespace m` with the
   classes (their member functions declared, as in the module form's interface unit; a
-  generic class keeps its members inside it), Enums, constants as `inline
+  generic class's are defined after it, in the header:), Enums, constants as `inline
   constexpr` variables, inline functions, templates (generic functions and classes, and their
   descriptors), and a declaration of every other function with its comment and its default
   arguments.

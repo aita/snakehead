@@ -2,32 +2,32 @@ snakehead-sourcemap 1
 file generator_generic.cppm generator_generic.py
 26 9 class Point:
 44 41 class Bag[T]:
-72 17 def each[T](xs: list[T]) -> Iterator[T]:
-94 18 for x in xs:
-100 19 yield x
-133 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
-155 23 for x in xs:
-161 24 yield x
-171 25 return xs[-1]
-199 28 def tagged[T](xs: list[T]) -> Iterator[T]:
-220 30 for x in xs:
-226 31 yield x
-243 33 print("tagged closed")
-256 29 try:
-293 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
-317 37 for i in range(min(len(ks), len(vs))):
-320 38 yield (ks[i], vs[i])
-358 54 def again(xs: list[int]) -> Iterator[int]:
-376 45 def each(self) -> Iterator[T]:
-398 46 for x in self.items:
-404 47 yield x
-439 49 def twice(self, n: int) -> Iterator[T]:
-461 50 for _ in range(n):
-463 51 yield from self.each()
-499 42 def __init__(self, items: list[T]) -> None:
-501 43 self.items = items
-505 45 def each(self) -> Iterator[T]:
-511 49 def twice(self, n: int) -> Iterator[T]:
+75 17 def each[T](xs: list[T]) -> Iterator[T]:
+106 18 for x in xs:
+112 19 yield x
+145 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
+176 23 for x in xs:
+182 24 yield x
+192 25 return xs[-1]
+220 28 def tagged[T](xs: list[T]) -> Iterator[T]:
+256 30 for x in xs:
+262 31 yield x
+279 33 print("tagged closed")
+292 29 try:
+329 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
+366 37 for i in range(min(len(ks), len(vs))):
+369 38 yield (ks[i], vs[i])
+407 54 def again(xs: list[int]) -> Iterator[int]:
+425 45 def each(self) -> Iterator[T]:
+456 46 for x in self.items:
+462 47 yield x
+497 49 def twice(self, n: int) -> Iterator[T]:
+528 50 for _ in range(n):
+530 51 yield from self.each()
+566 42 def __init__(self, items: list[T]) -> None:
+568 43 self.items = items
+572 45 def each(self) -> Iterator[T]:
+578 49 def twice(self, n: int) -> Iterator[T]:
 file generator_generic.impl.cpp generator_generic.py
 g 24
 30 10 def __init__(self, x: int) -> None:

@@ -41,8 +41,9 @@ let closure_headers ~order ~imports name =
   List.filter_map (fun n -> if n <> name && List.mem n all then Some (n ^ ".hpp") else None) order
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
-   ~members); a release build without link-time optimisation keeps them inside, so that they are
-   inlined into other modules (COMPILER.md "Build speed", S2, B4b). *)
+   ~members), and both forms those of the generic classes (~templates); a release build without
+   link-time optimisation keeps them inside, so that they are inlined into other modules
+   (COMPILER.md "Build speed", S2, B4b). *)
 let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
   if not modules then check_no_module_hosts project p;
@@ -66,7 +67,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
         if modules then
           (* the interface unit (the declarations) and the implementation unit (the bodies): an
              edit of a body changes the implementation unit alone, which no importer reads *)
-          let i, c = Cppgen.Split.split_module out.cppm in
+          let i, c = Cppgen.Split.split_module ~templates:split_members out.cppm in
           let it, ir = Cppgen.Emit.file i and ct, cr = Cppgen.Emit.file ~implementation:true c in
           [ (m.mod_name ^ ".cppm", it, ir); (impl_file m.mod_name, ct, cr) ]
         else
@@ -416,6 +417,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
+    (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
+       a member defined in its class and writes no inline-frame record for it, so a fault in it
+       was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     let module_files, main_cpp, _, _ = write_generated ~summaries:true dir g in
     let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules t ~runtime ~dir in
