@@ -501,7 +501,7 @@ class Snakehead:
         self.exe = exe
         self.cc = cc
         self.flags = flags
-        self.env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH")}
+        self.env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH",)}
 
     def build(self, src: Path, out: Path) -> tuple[float, int, str]:
         """Build; return the time, the files compiled again (--explain) and the executable."""

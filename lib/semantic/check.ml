@@ -6031,12 +6031,11 @@ let import_module menv ~stub_for (names : A.alias list) =
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* The tasks' exceptions are the engine's (`from engine import TaskFailed`), where the host
-   stub of the engine, if any, does not declare them.
-   *)
+   stub of the engine, if any, does not declare them. *)
 let engine_exception modname name =
   match (modname, name) with
-  | ("engine" | "snakehead"), "TaskFailed" -> Some (GClass task_failed)
-  | ("engine" | "snakehead"), "TaskCancelled" -> Some (GClass task_cancelled)
+  | "engine", "TaskFailed" -> Some (GClass task_failed)
+  | "engine", "TaskCancelled" -> Some (GClass task_cancelled)
   | _ -> None
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
@@ -6056,7 +6055,7 @@ let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
 (* `from m import x` of the typing names, dataclasses, enum, collections.abc, types, Snakehead
    (`snakehead`) and the tasks' exceptions of the engine. *)
 let import_names menv modname (names : A.alias list) =
-  let lang = Syntax.Compat.is_language_module modname in
+  let lang = modname = "snakehead" in
   List.iter (fun (a : A.alias) ->
       if modname = "snakehead" && engine_exception "engine" a.aname <> None then
         error a.alias_loc "%s is the engine's: write `from engine import %s`" a.aname a.aname;
@@ -6067,9 +6066,6 @@ let import_names menv modname (names : A.alias list) =
         | "types", "TracebackType" -> true
         | _, ("realtime" | "reflect") when lang -> true
         | "snakehead", "third_party_notices" -> true
-        | "snakehead", "third_party_notices" ->
-          (* Not part of the language module. *)
-          error a.alias_loc "third_party_notices is not in this module: write `from snakehead import third_party_notices`"
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
           error a.alias_loc "typing.%s is not supported%s" n

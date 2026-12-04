@@ -65,25 +65,18 @@ let record_file : string option ref = ref None
    snakehead.hints beside the project file, else beside the program. Set by the loader. *)
 let record_used : string option ref = ref None
 
-(* Where the record is written: [record_used], except that a program whose only record is
-   snakehead.hints writes snakehead.hints, and leaves the other
-   files as they were. *)
+(* Where the record is written: [record_used]. *)
 let record_written : string option ref = ref None
 
 let record_name = "snakehead.hints"
 
-(* snakehead.hints, the record, when
-   that one is there. *)
+(* snakehead.hints beside the project file, else beside the program. *)
 let default_record ~(pfile : string option) ~(root_dir : string) =
   let dir = match pfile with Some p -> Filename.dirname p | None -> root_dir in
-  let files = List.map (Filename.concat dir) Syntax.Compat.hints_files in
-  match List.find_opt Sys.file_exists files with
-  | Some f -> f
-  | None -> Filename.concat dir record_name
+  Filename.concat dir record_name
 
-(* The record written when [read] is the one read: the new name beside it. *)
-let written_record (read : string) =
-  if Filename.basename read = "snakehead.hints" then Filename.concat (Filename.dirname read) record_name else read
+(* The record written when [read] is the one read: that same file. *)
+let written_record (read : string) = read
 
 let absolute p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p
 
@@ -799,7 +792,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
-    if Syntax.Compat.getenv "SNAKEHEAD_INFER_STATS" <> None then
+    if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
       prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)
                        !Implicit.reused_total (Sys.time () -. t0));
     (* the unannotated functions never called (D7): a warning, and not compiled *)

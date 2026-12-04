@@ -224,13 +224,12 @@ let read path : t =
   dups !p.stubs;
   !p
 
-(* snakehead.build in the source's directory or above it (the names to look for:
-   Syntax.Compat). *)
+(* snakehead.build in the source's directory or above it. *)
 let find_for source =
   let rec up d =
-    match List.find_opt Sys.file_exists (List.map (Filename.concat d) Syntax.Compat.project_files) with
-    | Some cand -> Some cand
-    | None ->
+    let cand = Filename.concat d "snakehead.build" in
+    if Sys.file_exists cand then Some cand
+    else
       let parent = Filename.dirname d in
       if parent = d then None else up parent
   in

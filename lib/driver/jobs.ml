@@ -23,7 +23,7 @@ let job ?(provides = []) ?(waits = []) ?label ?name ?(on_success = fun () -> ())
 
 (* The default number of jobs: SNAKEHEAD_JOBS, or the machine's cores. *)
 let default_count () =
-  match Option.bind (Syntax.Compat.getenv "SNAKEHEAD_JOBS") int_of_string_opt with
+  match Option.bind (Sys.getenv_opt "SNAKEHEAD_JOBS") int_of_string_opt with
   | Some n when n > 0 -> n
   | _ -> max 1 (Domain.recommended_domain_count ())
 

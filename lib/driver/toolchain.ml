@@ -270,7 +270,7 @@ let msvc ~build_dir ?(profile = Dev) ~debug () =
 (* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
    analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 let extra_clang_flags () =
-  match Syntax.Compat.getenv "SNAKEHEAD_CLANG_FLAGS" with
+  match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []
 

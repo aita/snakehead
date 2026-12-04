@@ -11,7 +11,7 @@ module W = Syntax.Ast_walk
    executable (then from the current directory), as the runtime is found. *)
 let dir : string option Lazy.t =
   lazy
-    (match Syntax.Compat.getenv "SNAKEHEAD_STDLIB" with
+    (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
      | Some d when d <> "" -> Some d
      | _ ->
        let rec up d =

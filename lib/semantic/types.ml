@@ -258,7 +258,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name n when List.mem n fctx.type_vars -> TVar n
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
-  | A.Attribute ({ desc = A.Name m; _ }, n) when Syntax.Compat.is_language_module m && fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
+  | A.Attribute ({ desc = A.Name m; _ }, n) when m = "snakehead" && fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
   | A.Subscript ({ desc = A.Name n; _ }, args)
     when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> c.tparams <> [] | _ -> false) ->
     (* an instance of a generic class: Box[int] *)

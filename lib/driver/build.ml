@@ -421,7 +421,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "include_dirs " ^ String.concat " " project.include_dirs;
                "defines " ^ String.concat " " project.defines;
                "libraries " ^ String.concat " " project.libraries;
-               "snakeheadpath " ^ Option.value (Syntax.Compat.getenv "SNAKEHEADPATH") ~default:"";
+               "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
                "source " ^ file ] in

@@ -440,20 +440,14 @@ const std::vector<MapFile>& source_map()
     const auto dot = path.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
         path.erase(dot);
-    // The program's source map: its path with the suffix .snkmap
-    static const char* const suffixes[] = {".snkmap"};
     std::FILE* f = nullptr;
-    for (const char* suffix : suffixes) {
-        const std::string name = path + suffix;
+    const std::string name = path + ".snkmap";
 #if defined(_MSC_VER)
-        if (fopen_s(&f, name.c_str(), "rb") != 0)
-            f = nullptr;
+    if (fopen_s(&f, name.c_str(), "rb") != 0)
+        f = nullptr;
 #else
-        f = std::fopen(name.c_str(), "rb");
+    f = std::fopen(name.c_str(), "rb");
 #endif
-        if (f != nullptr)
-            break;
-    }
     if (f == nullptr)
         return files;
     char buf[1024];

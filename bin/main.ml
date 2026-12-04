@@ -230,8 +230,9 @@ let () =
   end;
   if cmd = "stubgen" then begin
     (* snakehead stubgen [FILE.snkstub ...] [--check] [--project FILE] [--cc clang[=PATH]] *)
-    let files = List.filter Syntax.Compat.is_stubspec rest in
-    let rest' = List.filter (fun a -> not (Syntax.Compat.is_stubspec a) && a <> "--check") rest in
+    let is_stubspec path = Filename.check_suffix path ".snkstub" in
+    let files = List.filter is_stubspec rest in
+    let rest' = List.filter (fun a -> not (is_stubspec a) && a <> "--check") rest in
     let o = parse_opts rest' in
     let check = List.mem "--check" rest in
     try
