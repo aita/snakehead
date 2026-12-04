@@ -403,6 +403,27 @@ let read_deps t path =
       flush ();
       List.rev !toks
 
+(* The main thread's stack reserve of a Windows executable: 8 MiB, Linux's default (ulimit -s),
+   instead of the linker's 1 MiB. SPEC.md 4.3: the runtime has native stack for the depth
+   limit (1000 activations), and one activation of an MSVC dev build (/Od /Ob1) through a
+   runtime call such as sorted(key=f) takes more than 1 KiB. The reserve is address
+   space: pages are committed as the stack grows into them. Elsewhere the system's stack is
+   kept. *)
+let stack_reserve = 8 * 1024 * 1024
+
+let stack_link_flags t =
+  if not Sys.win32 then []
+  else
+    match t.kind with
+    | Msvc _ -> [ Printf.sprintf "/STACK:%d" stack_reserve ]
+    | Clang _ -> [ Printf.sprintf "-Wl,/STACK:%d" stack_reserve ]
+    | Gcc _ -> [ Printf.sprintf "-Wl,--stack,%d" stack_reserve ]
+    | Emscripten _ -> []
+
+(* What decides how [link] links, besides the objects and the libraries: an executable an older
+   Snakehead linked without the stack reserve is linked again. *)
+let link_flags_key t = String.concat " " ("link" :: stack_link_flags t)
+
 (* [libraries]: the project's (snakehead.build libraries=), after the objects: files, or names for the
    linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
 (* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
@@ -428,11 +449,12 @@ let link t ?(libraries = []) objs exe =
     let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
     let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
     let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
-    run_exn c (extra_clang_flags () @ debug @ linker @ lto_args @ objs @ libraries @ [ "-o"; exe ])
+    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ objs @ libraries @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
     run_exn e (emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
-    let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else []) in
+    let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
+                    @ stack_link_flags t in
     run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts)

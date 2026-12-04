@@ -70,6 +70,12 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O2` in the link (wasm-opt; no link-time optimisation) |
 
+- **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
+  (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang), Linux's default, instead of the linkers'
+  1 MiB: 4.3's depth limit of 1000 activations needs more than 1 KiB each in an MSVC dev
+  build through a runtime call such as `sorted(key=f)`. The reserve is address space; pages are
+  committed as the stack grows. The link options are part of the executable's cache key, so one
+  linked without them is linked again.
 - Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
   (and on Windows `-gcodeview`) by default, as before.
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
@@ -3914,7 +3920,9 @@ prototyped, and 4.3's sentence "the runtime has native stack for that depth on e
 may not be keepable, since a frame's size is the C++ compiler's choice, grows with the objects
 the escape analysis puts in it (5.1), and under a host the stack is the host's thread. What
 was measured: comparing the stack address at every entry costs 4 points on aobench on top of
-"pending" (clang 18, Windows).
+"pending" (clang 18, Windows). What is done today: a stand-alone Windows executable reserves 8 MiB of
+stack, as Linux gives its main thread, since the linkers' 1 MiB did not hold 1000 activations of
+an MSVC dev build ("Build profiles").
 
 ### 6. The order of checks against the C++ compiler
 

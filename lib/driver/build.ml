@@ -508,7 +508,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     Jobs.run ?count:jobs ~explain (runtime_jobs @ List.rev !jobs_rev);
     let compiled = !compiled || runtime_jobs <> [] in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ runtime_objs in
-    let link_key = Summary.digest (String.concat "\n" (List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
+    let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t
+                                                       :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
                                                          @ List.map (fun l -> l ^ " " ^ file_digest l) project.libraries)) in
     if compiled || not (up_to_date exe link_key) then begin
       if explain then print_endline ("link " ^ Filename.basename exe);
