@@ -102,6 +102,11 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     let pre, cx = lexpr fx sx x in
     let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+  | Assign (v, x) when v.vglobal <> None ->
+    (* a module variable, at namespace scope: a root of the collector, stored through the barrier *)
+    let pre, cx = lexpr fx sx x in
+    let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) ->
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in

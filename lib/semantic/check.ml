@@ -549,7 +549,9 @@ and check_name fs loc n =
     Option.iter (plain_params loc n) (local_func fs v);
     local_expr fs v loc
   | None ->
-    if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
+    if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
+      error loc "module variable %s is used before it is assigned: CPython raises NameError here" n
+    else if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
     else if n = "self" && fs.self_cls <> None then begin
       (* in a closure: captured, by it and by the closures it is in *)
       let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
@@ -560,6 +562,7 @@ and check_name fs loc n =
       match Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }   (* a str constant: its literal *)
       | Some (GConst k) -> mk (Const k) k.kty loc
+      | Some (GVar v) -> mk (Local v) v.vty loc   (* a module variable *)
       | Some (GFunc f) when implicit_func f ->
         let call loc tys =
           template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
@@ -587,6 +590,12 @@ and check_name fs loc n =
           error loc "%s can only be called here" n
         | "str" | "bool" | "list" | "dict" | "set" | "tuple" ->
           error loc "the built-in %s as a value (or its methods, %s.name) is not supported here: write a lambda" n n
+        | _ when Hashtbl.mem (W.module_var_names ()) n && not (Hashtbl.mem pending_vars n) ->
+          (* read where CPython runs it when the def or class statement runs: a parameter's default,
+             a field's default, a decorator *)
+          error loc "module variable %s read where the def or class statement runs (a default value, a field's default): not supported yet (make %s a Final constant, or read it in the body)" n n
+        | _ when Hashtbl.mem pending_vars n ->
+          error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
         | _ -> error loc "unknown name %s" n)
     end
 
@@ -1187,6 +1196,10 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
     call_builtin ThirdPartyNotices TStr loc (simple_args fs loc n args kws 0)
   | A.Name n when builtin_name fs n -> call_builtin_fn fs loc n args kws
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
+                 && (match global_of fs n with Some (GVar { vty = TFunc _; _ }) -> true | _ -> false) ->
+    (* a module variable holding a function *)
+    call_value fs loc (check_expr fs f) args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
@@ -3910,6 +3923,14 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
 and check_stmt_ fs (st : A.stmt) : stmt list =
   let loc = st.sloc in
   let one s = [ mk_stmt s loc ] in
+  match W.marker_module st with
+  | Some c -> (
+    (* an import of one of the program's modules (the loader's marker): its initialisation runs
+       here, once in the program, where the module has one (Check.module_init) *)
+    match Hashtbl.find_opt mod_inits c with
+    | Some f -> one (ExprStmt (mk (Call (Func f, [], [])) TNone loc))
+    | None -> [])
+  | None ->
   match (comp_statement fs st, fs.comp_state) with
   | Some stmts, _ -> stmts
   | None, Some ({ cs_kind = `Any | `All; cs_elts = [ elt ]; _ } as cs) when st == cs.cs_append -> comp_answer fs cs loc elt
@@ -5937,9 +5958,12 @@ let dc_factories classes =
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
-let check_bodies menv classes funcs ~class_methods =
+let check_bodies ?(init = fun () -> ()) menv classes funcs ~class_methods =
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
   mctx.method_closures <- [];
+  (* the module's initialisation first: it types the variables the bodies read (an __init__
+     too); a class it makes has its fields found then (ensure_fields) *)
+  init ();
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
   dc_factories classes;
   List.iter (fun (cls, _, _) ->
@@ -6014,6 +6038,321 @@ let check_type_ids () =
   List.iter (note "engine") [ "TaskFailed"; "TaskCancelled" ];
   List.iter (fun (c : cls) -> note (py_module_of c) c.cname) !all_classes
 
+(* -- the module's initialisation ---------------------------------------------------- *)
+
+(* What the module's initialisation runs, in source order: its variables' assignments
+   (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
+   outside the module's top rebinds a variable) and the markers of its imports of the program's
+   modules (W.import_marker), which run theirs. *)
+let init_statements (body : A.stmt list) =
+  List.filter_map (fun (s : A.stmt) ->
+      if W.marker_module s <> None then Some s
+      else if not (W.is_module_var s) then None
+      else match s.s with
+        | A.AnnAssign (t, { desc = A.Name "Final"; _ }, Some v, _) -> Some { s with s = A.Assign ([ t ], v) }
+        | A.AnnAssign (t, { desc = A.Subscript ({ desc = A.Name "Final"; _ }, a); _ }, v, simple) ->
+          Some { s with s = A.AnnAssign (t, a, v, simple) }
+        | _ -> Some s) body
+
+(* The module variables an annotation types, declared before the bodies (which may read them);
+   one without is typed by its first assignment, when the initialisation is checked (a body
+   checked before that, an __init__, asks for an annotation). *)
+let declare_module_vars menv mod_name (stmts : A.stmt list) =
+  Hashtbl.reset pending_vars;
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign ({ desc = A.Name n; _ }, ann, Some _, _) -> (
+        match Hashtbl.find_opt menv.globals n with
+        | Some (GVar _) -> ()
+        | _ ->
+          let v = new_var n (ann_ty menv ann) in
+          v.vglobal <- Some mod_name;
+          Hashtbl.replace menv.globals n (GVar v))
+      | A.Assign ([ { desc = A.Name n; _ } ], _) ->
+        if not (match Hashtbl.find_opt menv.globals n with Some (GVar _) -> true | _ -> false) then Hashtbl.replace pending_vars n ()
+      | _ -> ()) stmts
+
+(* The module's initialisation, checked as the body of a function of no parameters whose
+   locals are the module variables: the function `$init` (C++ __snk_init), which the lowering
+   runs once (the first import of the module runs it; the generated main runs the first
+   module's). None when there is nothing to run: no variables and no import of a module
+   with an initialisation. Gives it and the closures in it. The variables become the module's
+   (Hir.var.vglobal), read as such by its functions and by other modules. *)
+let module_init menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
+  let names = List.filter_map (fun s -> if W.is_module_var s then W.def_name s else None) stmts in
+  let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] stmts in
+  List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
+  let saved = mctx.closures in
+  mctx.closures <- [];
+  let body = with_body_context menv [] (fun () ->
+      (* an import of a module imported above already runs nothing more *)
+      let seen = Hashtbl.create 8 in
+      let stmts = List.filter (fun (s : A.stmt) ->
+          match W.marker_module s with
+          | Some c -> if Hashtbl.mem seen c then false else (Hashtbl.replace seen c (); true)
+          | None -> true) stmts in
+      share_targets (check_block fs stmts)) in
+  let closures = mctx.closures in
+  mctx.closures <- saved;
+  Hashtbl.reset pending_vars;
+  let vars = List.sort_uniq (fun (a : var) b -> compare a.vid b.vid) (List.filter_map (Hashtbl.find_opt fs.vars) names) in
+  List.iter (fun (v : var) -> v.vglobal <- Some mod_name; Hashtbl.replace menv.globals v.vname (GVar v)) vars;
+  (* a lambda of the initialisation reads a module variable where it is, as functions do *)
+  List.iter (fun (c : func) -> c.captures <- List.filter (fun (v : var) -> v.vglobal = None) c.captures) closures;
+  if body = [] then (None, vars, closures)
+  else begin
+    let name = Names.hidden "init" in
+    let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+    let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body fast in
+    Hashtbl.replace mod_inits mod_name fn;
+    (Some fn, vars, closures)
+  end
+
+(* The dunder methods CPython may call implicitly on a value of a class: comparisons, hashing,
+   `in`, iteration, str(), format(), repr(), len(), truth; and those of each kind of operation. *)
+let implicit_dunders =
+  [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__"; "__hash__"; "__contains__"; "__iter__"; "__next__";
+    "__str__"; "__repr__"; "__format__"; "__len__"; "__bool__" ]
+
+let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
+let key_dunders = [ "__hash__"; "__eq__" ]
+let eq_dunders = [ "__eq__"; "__ne__" ]
+let order_dunders = [ "__lt__"; "__gt__"; "__le__"; "__ge__" ]
+
+let cmp_dunders (o : A.cmpop) =
+  match o with
+  | A.Eq | A.NotEq -> eq_dunders
+  | A.Lt | A.LtE | A.Gt | A.GtE -> order_dunders
+  | A.In | A.NotIn -> "__contains__" :: key_dunders
+  | A.Is | A.IsNot -> []
+
+(* What the module's top uses before CPython would have it, found when compiling (CPython
+   raises NameError there). [stmts]: the initialisation's statements, then the main guard's
+   call where it runs after them. Following the code each statement runs (the calls, a
+   method's overrides in the subclasses, a constructor's __init__ and a dataclass's
+   __post_init__, and the dunder methods an operation calls implicitly: those of hashing and
+   equality for a dict's or a set's keys, of order for sorting, of text for str() and print();
+   a function value is followed where it is called: at each call of a value, every function
+   whose value the top has made so far whose type matches), each of these is rejected:
+   - a module variable of this module, read by code a statement calls before the top assigns it
+     (the statement's own reads are Defassign's);
+   - a name the top binds by a def, a class or an import (W.top_uses: a call, a class named in
+     isinstance(), an Enum's member, `m.x`, `from m import x`) used before the statement that
+     binds it ([defs_at]: the line of each top-level def and class);
+   - a variable of another module before the import that runs that module's top (directly, or
+     through the imports of a module imported above; inside a function, its own import). *)
+let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+  let py_name md = Option.value (Hashtbl.find_opt mod_pynames md) ~default:md in
+  let mine (v : var) = List.memq v vars in
+  let assigned = ref [] in
+  let inited = Hashtbl.create 8 in
+  let init_name = Names.hidden "init" in
+  let is_init (f : func) = f.name = init_name && f.extern = None in
+  let import_of (s : stmt) = match s.s with ExprStmt { e = Call (Func g, _, _); _ } when is_init g -> Some g | _ -> None in
+  (* a module's top has run: its own imports at its top have too *)
+  let rec run_init (f : func) =
+    if not (Hashtbl.mem inited f.fmod) then begin
+      Hashtbl.replace inited f.fmod ();
+      List.iter (fun (s : stmt) -> Option.iter run_init (import_of s)) f.body
+    end in
+  (* the modules an import inside a function runs: its own, and those its top imports *)
+  let rec imported_by acc (f : func) =
+    if List.mem f.fmod acc then acc
+    else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
+  (* the function values made so far: their types *)
+  let taken : (ty * func) list ref = ref [] in
+  List.iter (fun (s : stmt) ->
+      let line = s.sloc.line in
+      let seen = Hashtbl.create 32 in
+      (* the types of the function values the statement's code calls *)
+      let calls_here = ref [] in
+      (* the modules the imports of the function being followed run *)
+      let local_inited = ref [] in
+      (* what the code the statement runs does too soon: the first such thing the checked code
+         shows (hir), and the first use of a name W.top_uses records (use); an import's binding
+         used too soon says more than a read of that module's variable *)
+      let hir = ref None and use = ref None in
+      let note ?(foreign = false) msg = if !hir = None then hir := Some (msg, foreign) in
+      let note_use ~import msg = if !use = None then use := Some (msg, import) in
+      let later_def name = match Hashtbl.find_opt defs_at name with Some l when l > line -> Some l | _ -> None in
+      let later_text who verb name l =
+        let what = if who = "" then name ^ " is" else Printf.sprintf "%s %s %s, which is" who verb name in
+        Printf.sprintf "%s defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)" what l in
+      let later who verb name l = note (later_text who verb name l) in
+      (* a scope's uses of the names the top binds by a def, a class or an import *)
+      let uses who md (loc : loc) =
+        if md = mod_name then
+          List.iter (fun (u : W.top_use) ->
+              if u.tu_line > line then begin
+                if u.tu_import then
+                  note_use ~import:true
+                    (Printf.sprintf "%s %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
+                       (if who = "" then "this line uses" else who ^ " uses") u.tu_name u.tu_line)
+                else note_use ~import:false (later_text who "uses" u.tu_name u.tu_line)
+              end) (W.uses_in_scope md loc) in
+      let rec body who (b : stmt list) =
+        List.iter (iter_stmt (stmt_ops who)) b;
+        List.iter (expr ~direct:false who) (block_exprs b)
+      (* a function's or a method's body: its own imports run the modules they import *)
+      and scoped who (b : stmt list) =
+        let saved = !local_inited in
+        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) [] b;
+        body who b;
+        local_inited := saved
+      and stmt_ops who (st : stmt) =
+        match st.s with
+        | BaseInit (m, _, _) -> meth m
+        | With (_, _, enter, exit, _) -> meth enter; meth exit
+        | SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _) -> dunders key_dunders ~deep:true k.ty
+        | _ -> ignore who
+      and dunders names ~deep (t : ty) =
+        let cs = if deep then classes_in_ty [] t else match t with TClass c | TOptional (TClass c) when not c.cbuiltin -> [ c ] | _ -> [] in
+        List.iter (fun c -> List.iter (fun n -> match find_method c n with Some m -> meth m | None -> ()) names) cs
+      and elements (t : ty) = match t with TList e | TSet e | TFrozenSet e | TTupleOf e | TIter e -> e | TDict (k, _) -> k | t -> t
+      (* a call of a function value of type [t] *)
+      and value_call (t : ty) =
+        calls_here := t :: !calls_here;
+        List.iter (fun (t', f) -> if ty_match t t' then func f) !taken
+      (* a function value made: followed where a call may run it *)
+      and take (t : ty) (f : func) =
+        if not (List.exists (fun (t', f') -> f' == f && equal_ty t t') !taken) then taken := (t, f) :: !taken;
+        if List.exists (fun t' -> ty_match t' t) !calls_here then func f
+      and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
+      and expr ~direct who (x : expr) =
+        (match x.e with
+         | Local v when (not direct) && mine v && not (List.memq v !assigned) ->
+           note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
+                   who v.vname v.vname)
+         | Local { vglobal = Some md; vname; _ } when md <> mod_name && not (Hashtbl.mem inited md || List.mem md !local_inited) ->
+           let what = if who = "" then "this line reads" else who ^ " reads" in
+           note ~foreign:true (Printf.sprintf "%s %s of module %s before the import that runs that module's top: CPython raises NameError here (import %s before this line)"
+                   what vname (py_name md) (py_name md))
+         | Call (Func f, _, _) when is_init f && f.fmod <> mod_name -> if direct then run_init f
+         | Call ((Func f | Generic (f, _)), xs, _) ->
+           if f.fmod = mod_name then Option.iter (later who "calls" f.name) (later_def f.name);
+           if f.extern <> None then callbacks xs;
+           func f
+         | FuncRef f | GenericRef (f, _) ->
+           if f.fmod = mod_name then Option.iter (later who "uses" f.name) (later_def f.name);
+           take x.ty f
+         | Closure f -> take x.ty f
+         | CallValue (c, _, _) -> value_call c.ty
+         | Call ((Method m | GenericMethod (m, _)), xs, _) -> if m.mhost <> None then callbacks xs; meth m
+         | BoundMethod (_, m) -> meth m
+         | Call (Ctor (c, _), _, _) ->
+           let g = generic_of c in
+           if g.cmod = mod_name then Option.iter (later who "makes" g.cname) (later_def g.cname);
+           Option.iter meth (find_method c "__init__");
+           Option.iter meth (ctor_meth c)
+         | Call (Builtin b, xs, _) -> (
+           (* map(), filter(), sorted(key=), min(key=), ... call the function values they are given *)
+           (match b.bk with IterOp _ | Runtime -> callbacks xs | _ -> ());
+           match (b.bk, xs) with
+           | Len, _ -> List.iter (fun (y : expr) -> dunders [ "__len__" ] ~deep:false y.ty) xs
+           | (Print _ | StrOf | ReprOf), _ -> List.iter (fun (y : expr) -> dunders text_dunders ~deep:true y.ty) xs
+           | Contains _, [ c; y ] ->
+             (match c.ty with
+              | TSet _ | TFrozenSet _ | TDict _ -> dunders key_dunders ~deep:true y.ty
+              | _ -> dunders eq_dunders ~deep:true y.ty);
+             dunders ("__contains__" :: eq_dunders) ~deep:true c.ty
+           | DictLit, _ -> List.iteri (fun i (y : expr) -> if i mod 2 = 0 then dunders key_dunders ~deep:true y.ty) xs
+           | (SetLit | Hash _), _ -> List.iter (fun (y : expr) -> dunders key_dunders ~deep:true y.ty) xs
+           | (DictSet | DelItem), d :: k :: _ -> (match d.ty with TDict _ -> dunders key_dunders ~deep:true k.ty | _ -> ())
+           | FrozenSetOf, _ -> List.iter (fun (y : expr) -> dunders key_dunders ~deep:true (elements y.ty)) xs
+           | Sorted, _ -> List.iter (fun (y : expr) -> dunders order_dunders ~deep:true (elements y.ty)) xs
+           | Runtime, _ when List.exists (fun (y : expr) -> match y.ty with TFunc _ -> true | _ -> false) xs ->
+             (* a key function: its results are compared *)
+             List.iter (fun (y : expr) -> match y.ty with TFunc (_, r) -> dunders (order_dunders @ eq_dunders) ~deep:true r | _ -> ()) xs
+           | Runtime, _ when (match b.info.bcall with CFunc ("snakehead::sorted" | "snakehead::list_min" | "snakehead::list_max") -> true | _ -> false) ->
+             List.iter (fun (y : expr) -> dunders order_dunders ~deep:true (elements y.ty)) xs
+           | Runtime, _ -> List.iter (fun (y : expr) -> dunders implicit_dunders ~deep:true y.ty) xs
+           | _ -> ())
+         | Compare (o, a, b) -> dunders (cmp_dunders o) ~deep:true a.ty; dunders (cmp_dunders o) ~deep:true b.ty
+         | Chain (xs, ops) -> List.iter (fun o -> List.iter (fun (y : expr) -> dunders (cmp_dunders o) ~deep:true y.ty) xs) ops
+         | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders ~deep:true k.ty
+         | Arith (_, ({ ty = TSet e | TFrozenSet e; _ }), _) -> dunders key_dunders ~deep:true e
+         | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders ~deep:true y.ty | FLit _ -> ()) ps
+         | Truth y -> dunders [ "__len__"; "__bool__" ] ~deep:false y.ty
+         | Operator (_, _, m, _, _) -> meth m
+         | Comp (b, _) -> body who b
+         | _ -> ());
+        List.iter (expr ~direct who) (children x)
+      and func (f : func) =
+        if (match init with Some i -> f != i | None -> true) && not (Hashtbl.mem seen (func_key f)) then begin
+          Hashtbl.replace seen (func_key f) ();
+          let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
+          uses who f.fmod f.floc_;
+          scoped who f.body
+        end
+      and meth (m : meth) =
+        if not (Hashtbl.mem seen (meth_key m)) then begin
+          Hashtbl.replace seen (meth_key m) ();
+          let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
+          uses who m.mcls.cmod m.mloc;
+          scoped who m.mbody;
+          (* a dataclass's generated __init__ runs its __post_init__ *)
+          if is_dinit m then Option.iter meth (find_method m.mcls "__post_init__");
+          (* a default __format__ is str(self), a default __str__ repr(self) *)
+          if List.mem m.mname text_dunders then
+            List.iter (fun n -> match find_method m.mcls n with Some o -> meth o | None -> ()) text_dunders;
+          (* what a call of it may run: an override in a subclass *)
+          let rec subs (c : cls) =
+            List.iter (fun (k : cls) ->
+                (match List.find_opt (fun (o : meth) -> o.mname = m.mname) k.methods with Some o -> meth o | None -> ());
+                subs k) c.subclasses in
+          subs m.mcls
+        end in
+      (* the statement's uses, its own expressions (its reads of this module's variables are
+         Defassign's), then the code it calls *)
+      uses "" mod_name s.sloc;
+      List.iter (expr ~direct:true "") (block_exprs [ s ]);
+      List.iter (iter_stmt (stmt_ops "")) [ s ];
+      (match (!hir, !use) with
+       | (None | Some (_, true)), Some (msg, true) -> error s.sloc "%s" msg
+       | Some (msg, _), _ | None, Some (msg, _) -> error s.sloc "%s" msg
+       | None, None -> ());
+      iter_stmt (fun (st : stmt) -> match st.s with Assign (v, _) when mine v -> assigned := v :: !assigned | _ -> ()) s) stmts
+
+(* What the top's definitions run where they are, which the initialisation does not: a def's
+   decorators and defaults, a class's bases, decorators and body (its fields' defaults, its
+   methods' defaults), a constant's value. A name the top binds by a def, a class, an import or
+   a constant used there before the statement binding it is CPython's NameError, rejected when
+   compiling (W.top_uses; annotations are not uses: CPython evaluates them lazily). *)
+let check_def_time ~mod_name (body : A.stmt list) =
+  List.iter (fun (s : A.stmt) ->
+      let scope = match s.s with
+        | A.FunctionDef f -> Some (W.def_time s.sloc, Printf.sprintf "the def statement of %s" f.fname)
+        | A.ClassDef c -> Some (s.sloc, Printf.sprintf "the class statement of %s" c.cname)
+        | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) when W.is_module_constant s -> Some (s.sloc, Printf.sprintf "constant %s" n)
+        | _ -> None in
+      (* a class's own name in its body: bound only when the class statement ends *)
+      let own = match s.s with A.ClassDef c -> Some c.cname | _ -> None in
+      Option.iter (fun (loc, what) ->
+          let late = List.filter (fun (u : W.top_use) -> u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line))
+              (W.uses_in_scope mod_name loc) in
+          match List.sort (fun (a : W.top_use) b -> compare a.tu_line b.tu_line) late with
+          | [] -> ()
+          | u :: _ when u.tu_import ->
+            error s.sloc "%s uses %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
+              what u.tu_name u.tu_line
+          | u :: _ when Some u.tu_name = own ->
+            error s.sloc "%s uses %s itself, which is bound only when the class statement ends: CPython raises NameError here (use it in a method's body, or after the class)"
+              what u.tu_name
+          | u :: _ ->
+            error s.sloc "%s uses %s, which is defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)"
+              what u.tu_name u.tu_line) scope) body
+
+(* The first module's start, `$start` (C++ __snk_start), when it has an initialisation: the
+   initialisation, then the function the main guard calls (unless the initialisation calls it,
+   where the guard is: [main] None). The generated main runs it. *)
+let module_start mod_name ~(loc : A.loc) (init : func) (main : func option) =
+  let name = Names.hidden "start" in
+  let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+  let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+  let call (f : func) = mk_stmt (ExprStmt (mk (Call (Func f, [], [])) TNone loc)) loc in
+  make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body:(call init :: List.map call (Option.to_list main)) fast
+
 (* The function the main guard calls: `def main() -> None`. *)
 let main_function menv main =
   match main with
@@ -6057,6 +6396,11 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
     ?(imported = []) (m : A.module_) : module_ =
   reset_module ();
   enter_mod mod_name;
+  W.module_body := m.body;
+  (* a Final whose value names another module's variable is a variable *)
+  let foreign = Hashtbl.create 8 in
+  List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace foreign n () | _ -> ()) bindings;
+  W.module_foreign := foreign;
   Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
   let menv = module_env mod_name bindings in
   let doc = W.docstring m.body in
@@ -6093,13 +6437,52 @@ let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?
   two_phase_classes classes;
   resolve_tags menv classes;
   let funcs = declare_functions menv ~const:const_expr mod_name ordered in
+  let init_stmts = init_statements m.body in
+  (* the first module's main guard with statements of the initialisation after it: its call
+     runs where the guard is, inside the initialisation, as in CPython (those statements run
+     after it) *)
+  let guard_in_init = match W.main_guard m.body with
+    | Some (name, gloc) when root && List.exists (fun (s : A.stmt) -> s.sloc.line > gloc.line) init_stmts ->
+      Some (name, gloc)
+    | _ -> None in
+  let init_stmts = match guard_in_init with
+    | None -> init_stmts
+    | Some (name, gloc) ->
+      let call = { A.s = A.Expr { desc = A.Call ({ desc = A.Name name; loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
+      let before, after = List.partition (fun (s : A.stmt) -> s.sloc.line < gloc.line) init_stmts in
+      before @ (call :: after) in
+  declare_module_vars menv mod_name init_stmts;
   declare_overloads menv ~const:const_expr m.body;
   let enum_funcs, class_methods = enum_functions menv ~const:const_expr mod_name enum_methods in
   let gen_method_funcs = generator_method_functions menv ~const:const_expr mod_name gen_methods in
-  let closures, method_closures = check_bodies menv classes (funcs @ enum_funcs @ gen_method_funcs) ~class_methods in
+  let init_result = ref (None, [], []) in
+  let init_loc = match init_stmts with s :: _ -> s.sloc | [] -> A.no_loc in
+  let init () = init_result := module_init menv mod_name ~loc:init_loc init_stmts in
+  let closures, method_closures = check_bodies ~init menv classes (funcs @ enum_funcs @ gen_method_funcs) ~class_methods in
+  let init_fn, init_vars, init_closures = !init_result in
+  let defs_at = Hashtbl.create 16 in
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> Hashtbl.replace defs_at f.fname s.sloc.line
+      | A.ClassDef c -> Hashtbl.replace defs_at c.cname s.sloc.line
+      | _ -> ()) m.body;
+  (* the main guard's call, where it runs after the initialisation: what it calls runs before
+     the definitions after the guard *)
+  let guard_call = match (W.main_guard m.body, main_function menv main) with
+    | Some (_, gloc), Some mf when root && guard_in_init = None ->
+      [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
+    | _ -> [] in
+  let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
+  if order_stmts <> [] then check_init_order ~defs_at ~mod_name ?init:init_fn order_stmts init_vars;
+  check_def_time ~mod_name m.body;
+  let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
   List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
   let main = main_function menv main in
-  let items = module_items menv ordered enum_methods gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted in
+  let start = match (init_fn, main) with
+    | Some i, Some mf when root -> Some (module_start mod_name ~loc:mf.floc_ i (if guard_in_init = None then Some mf else None))
+    | _ -> None in
+  let items = module_items menv ordered enum_methods gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
+              @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
   let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name ordered)
                       @ List.map (fun (f : func) -> f.name) mctx.lifted in
   let m = { mod_name; file; source; doc; items; main; host_imports; private_names;

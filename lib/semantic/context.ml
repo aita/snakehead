@@ -16,6 +16,7 @@ type global =
   | GTyping of string  (** dataclass, Final, Iterator, TracebackType, Enum, auto *)
   | GEnum of enum_
   | GAlias of ty  (** a type alias of a Literal: Mode = Literal["a", "b"] *)
+  | GVar of var  (** a module variable (Hir.var.vglobal) *)
 
 (* The module being checked: what its names stand for (its definitions, its imports, the
    built-in exceptions). *)
@@ -231,9 +232,17 @@ let erased : (string * string, cls) Hashtbl.t = Hashtbl.create 8
    conformance check needs: set by the checker. *)
 let ensure_fields_hook : (cls -> unit) ref = ref (fun _ -> ())
 
+(* Each module's initialisation (by C++ module name), for the modules importing it: made when
+   the module has variables, or imports a module that has one. One program. *)
+let mod_inits : (string, func) Hashtbl.t = Hashtbl.create 8
+
+(* The module variables of the module being checked whose type is known only once its
+   initialisation is checked (no annotation): a read before that asks for one. *)
+let pending_vars : (string, unit) Hashtbl.t = Hashtbl.create 8
+
 let new_var name ty =
   pctx.var_count <- pctx.var_count + 1;
-  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name }
+  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None }
 
 (* A local, or in a closure an outer local, which the closure then captures. *)
 let rec lookup_local fs name =
@@ -249,7 +258,8 @@ let rec lookup_local fs name =
       | Some o -> (
         match lookup_local o name with
         | Some v ->
-          if not (List.memq v fs.captures) then fs.captures <- fs.captures @ [ v ];
+          (* a module variable (the initialisation's, in a lambda there) is read where it is *)
+          if v.vglobal = None && not (List.memq v fs.captures) then fs.captures <- fs.captures @ [ v ];
           Some v
         | None -> None)))
 

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module flaky (flaky.py)
+imports state_
+def check() -> int: may raise state.Flaky; not realtime
+def $init() -> None: may raise state.Flaky; not realtime
+cpp-interface cdfcb5f9a5cbe1aa73ed6769f574a366

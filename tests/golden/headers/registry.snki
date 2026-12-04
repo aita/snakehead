@@ -1,0 +1,10 @@
+snakehead-interface 1
+module registry (registry.py)
+imports 
+class Player: heap
+  field name: str
+  def __init__(name: str) -> None: not realtime; escapes self, name
+def log(what: str) -> int: not realtime; escapes what
+def bump() -> None: may fault; not realtime
+def $init() -> None: not realtime
+cpp-interface 3ea745f84092ce35f2c682d4aca38fed

@@ -384,6 +384,11 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
     internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line
   else (pre, ce, k)
 
+(* A variable's C++ name where it is read or assigned: a module variable (Hir.var.vglobal)
+   always fully qualified (::m::x), in its own module too, since a member of the class whose
+   method reads it (a field or a method of the same name) would win C++'s lookup. *)
+let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
+
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
@@ -416,10 +421,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
-    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id v.cname_ in
+    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
-  | Local v -> ([], C.Id v.cname_, if v.raw then KRaw else int_k e)
+  | Local v -> ([], C.Id (var_id v), if v.raw then KRaw else int_k e)
   | TypeRef t -> ([], C.Id (type_desc t), KNone)
   | TypeOf x -> (
     let pre, c = lexpr fx sx x in

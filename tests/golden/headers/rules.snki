@@ -1,0 +1,6 @@
+snakehead-interface 1
+module rules (rules.py)
+imports registry
+def rule_count() -> int: may fault; realtime
+def $init() -> None: not realtime
+cpp-interface d05e716d68730cff38b713524c8b201c

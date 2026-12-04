@@ -230,6 +230,9 @@ and var = {
       (** shared with a closure that assigns it (nonlocal), or reads it after it changes: it
           lives in a heap cell (snakehead::Cell) the function and its closures share *)
   mutable cname_ : string;  (** its C++ name *)
+  mutable vglobal : string option;
+      (** a module variable: the C++ module it belongs to (declared at namespace scope there,
+          assigned by the module's initialisation, read from any function) *)
 }
 
 (* -- functions -------------------------------------------------------------------- *)
@@ -810,6 +813,18 @@ let rec find_method c name =
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
   | None -> ( match c.base with Some b -> find_method b name | None -> None)
+
+(* Whether a value of type [a] may be one of type [b], as a call of a function value sees it
+   (Effects, Check.check_init_order): type parameters match any type. *)
+let rec ty_match a b =
+  match (a, b) with
+  | TVar _, _ | _, TVar _ -> true
+  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
+  | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
+  | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
+  | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
+  | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
+  | _ -> equal_ty a b
 
 let rec find_field c name =
   let c = generic_of c in

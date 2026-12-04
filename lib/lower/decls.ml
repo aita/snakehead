@@ -882,6 +882,84 @@ let lower_const (k : const) : C.decl =
   in
   C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
+(* -- the module's variables and initialisation (Check.module_init) ------------------ *)
+
+let init_name = Semantic.Names.hidden "init"
+
+let start_name = Semantic.Names.hidden "start"
+
+(* The module's variables, in the order its initialisation first assigns them, and the
+   initialisation (None without one). *)
+let module_vars (m : module_) =
+  match List.find_map (function IFunc f when f.name = init_name -> Some f | _ -> None) m.items with
+  | None -> ([], None)
+  | Some f ->
+    let vs = ref [] in
+    List.iter (iter_stmt (fun (s : stmt) ->
+        match s.s with
+        | Assign (v, _) when v.vglobal = Some m.mod_name && not (List.memq v !vs) -> vs := !vs @ [ v ]
+        | _ -> ())) f.body;
+    (!vs, Some f)
+
+(* A module variable at namespace scope, set by the initialisation. Its value before that
+   allocates nothing: a list, dict, set or frozenset is null until the initialisation assigns
+   it (a container made during static initialisation would be on the heap, unrooted, until the
+   initialisation registers the variables' tracer), a union holding None is None, another
+   union its first member's value. *)
+let var_decl (v : var) =
+  let rec unset (t : ty) =
+    match t with
+    | TList _ | TDict _ | TSet _ -> Some (cty t ^ "::of_object(nullptr)")
+    | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TOptional t' -> unset t'
+    | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
+      Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
+    | TUnion ts when List.mem TNone ts -> Some (cty t ^ "{std::monostate{}}")
+    | TUnion (first :: _) -> Option.map (fun x -> cty t ^ "{" ^ x ^ "}") (unset first)
+    | _ -> None in
+  match (if v.raw || v.boxed then None else unset v.vty) with
+  | Some init -> C.DText (Printf.sprintf "inline %s %s = %s;" (var_ty v) v.cname_ init)
+  | None -> C.DText (Printf.sprintf "inline %s %s{};" (var_ty v) v.cname_)
+
+(* The initialisation: it runs once (the first import of the module that runs it; a diamond of
+   imports runs it once), registers the variables that hold references as roots of the
+   collector, then runs the module's top (Check.module_init). *)
+let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
+  let traced = List.filter (fun (v : var) -> holds_references v.vty) vars in
+  let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
+  let tracer =
+    if traced = [] then []
+    else [ C.DFunc { comment = [ "The module variables that hold references: roots of the collector." ]; ret = "void"; name = tracer_name;
+                     params = [ "snakehead::Tracer& t"; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
+                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id v.cname_ ])))) traced };
+           C.DBlank ] in
+  match lower_func m src f with
+  | C.DFunc d ->
+    let done_ = Semantic.Names.cpp (Semantic.Names.hidden "done") in
+    let rooted = Semantic.Names.cpp (Semantic.Names.hidden "rooted") in
+    let top = Semantic.Names.cpp (Semantic.Names.hidden "top") in
+    (* the top itself, in a function of its own: a raise in it returns from there *)
+    let top_fn = C.DFunc { d with comment = [ Printf.sprintf "%s's top, which the initialisation runs." m.file ]; name = top } in
+    let roots =
+      if traced = [] then []
+      else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
+             C.s (C.If (C.Un ("!", C.Id rooted),
+                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
+                          C.s (C.ExprS (C.Call (C.Id "snakehead::add_root_tracer", [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+    let body =
+      [ C.s (C.Decl ("static bool", done_, C.Eq (C.Id "false")));
+        C.s (C.If (C.Id done_, [ C.s (C.Return None) ], []));
+        C.s (C.ExprS (C.Bin ("=", C.Id done_, C.Id "true"))) ]
+      @ roots
+      @ [ C.s (C.ExprS (C.Call (C.Id top, [])));
+          (* a top that raised runs again at the next import, as CPython imports a module whose
+             top raised again (it is not left in sys.modules) *)
+          C.s (C.If (raised, [ C.s (C.ExprS (C.Bin ("=", C.Id done_, C.Id "false"))) ], [])) ] in
+    tracer @ [ top_fn; C.DBlank;
+               C.DFunc { d with comment = [ Printf.sprintf "The module's initialisation (%s's top): it runs once, at the first import of the module (again after one that raised)." m.file ];
+                                body } ]
+  | d -> [ d ]
+
 (* -- the module ------------------------------------------------------------------- *)
 
 type output = { cppm : C.file; main_cpp : C.file option }
@@ -910,6 +988,14 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
   let last_class = List.fold_left (fun acc x -> match x with IClass c -> Some c | _ -> acc) None m.items in
+  (* the module's variables: after the classes (their types may be value classes), before the
+     methods defined out of line, the generators and the functions, which may read them
+     (Module_order moves the methods reading one out of line) *)
+  let mod_vars, _ = module_vars m in
+  (* a private one too is in the exported part: MSVC does not define an inline variable of the
+     module interface that is not exported (LNK2001); no other module names it (Restrictions) *)
+  let var_pieces = List.map (fun (v : var) -> (true, [ var_decl v ])) mod_vars in
+  let var_pieces = if var_pieces = [] then [] else (fst (List.hd var_pieces), [ C.DBlank ]) :: var_pieces in
   (* out-of-line methods that make a generator (generator methods) come after the generators *)
   let methods_make_gens = List.exists (function
       | IClass c -> List.exists (fun me -> gens_in_body me.mbody <> []) c.methods
@@ -962,7 +1048,9 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
               let ds, defs = lower_generator ~deferred:(List.memq f deferred) m src f in
               gen_defs := !gen_defs @ defs;
               ds @ (if (match last_gen with Some g -> g == f | None -> false) then !gen_defs else [])
-            end else if f.mono <> [] then lower_mono m src f else [ lower_func m src f ])
+            end else if f.mono <> [] then lower_mono m src f
+            else if f.name = init_name then lower_init m src f mod_vars
+            else [ lower_func m src f ])
       in
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
@@ -970,7 +1058,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       let flush () = let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p in
       let after = match (item, last_class, last_gen) with
         | IFunc f, _, Some g when methods_make_gens && f == g -> flush ()
-        | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> flush ()
+        | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
+        | IClass c, Some l, _ when c == l -> var_pieces
         | _ -> [] in
       (exported, sep @ ds) :: after) m.items in
   let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
@@ -1032,6 +1121,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
     end in
   (* reflection's string pool, which the member tables point into (N6) *)
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
+  let pieces = if last_class = None then var_pieces @ pieces else pieces in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
@@ -1060,6 +1150,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                imports = ("snakehead" :: host_modules) @ user_modules; decls } in
   let entry = match (entry, m.main) with
     | Some e, _ -> Some e
+    | None, Some _ when List.exists (function IFunc f -> f.name = start_name | _ -> false) m.items ->
+      Some (ns ^ "::" ^ Semantic.Names.cpp start_name)   (* the initialisation, then main *)
     | None, Some f -> Some (ns ^ "::" ^ f.name)
     | None, None -> None
   in

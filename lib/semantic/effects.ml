@@ -37,16 +37,6 @@ let resumed_raises (g : expr) =
    type (a generic function calls whatever it is passed). *)
 let fn_raises : (ty * cls list) list ref = ref []
 
-let rec ty_match a b =
-  match (a, b) with
-  | TVar _, _ | _, TVar _ -> true
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
-  | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
-  | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
-  | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
-  | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
-  | _ -> equal_ty a b
-
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
 let rec callee_raises = function

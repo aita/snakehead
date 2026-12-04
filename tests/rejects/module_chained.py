@@ -1,4 +1,4 @@
-# error: 2:1: module variable A: only constants (NAME: Final = ...) are supported yet
+# error: 2:1: module variable A: a chained or tuple assignment at module level is not supported yet
 A = B = 3
 
 

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module state_ (state.py)
+imports 
+class Flaky(Exception): heap
+def $init() -> None: not realtime
+cpp-interface b8cd91c08c77304e744808124d990117

@@ -304,13 +304,20 @@ let module_shape (body : A.stmt list) =
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | A.Assign (_, v) when is_literal_alias v -> ()
       | A.Assign ((_ :: _ :: _ | [ { desc = A.Tuple _ | A.List _; _ } ]) as ts, _) ->
-        (* A = B = v, A, B = v: module variables (a constant is one NAME: Final = v) *)
+        (* A = B = v, A, B = v: module variables, one name per assignment for now *)
         let rec first (t : A.expr) = match t.desc with
           | A.Name n -> Some n
           | A.Tuple xs | A.List xs -> List.find_map first xs
           | _ -> None in
-        error s.sloc "module variable %s: only constants (NAME: Final = ...) are supported yet"
+        error s.sloc "module variable %s: a chained or tuple assignment at module level is not supported yet (assign each name on its own line)"
           (Option.value (List.find_map first ts) ~default:"")
+      | A.Assign (ts, _) when List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts ->
+        error s.sloc "statements at module level are not supported (only imports, definitions, constants and the main guard)"
+      (* a module variable, computed by the module's initialisation; an import of one of the
+         program's modules, which runs that one's *)
+      | _ when W.is_module_var s || W.marker_module s <> None -> ()
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) ->
+        error s.sloc "module variable %s has no value: give it one (%s: T = ...)" n n
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
@@ -526,7 +533,8 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
   cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen))
 
-(* The module's constants (NAME: Final = value); other module variables are rejected. *)
+(* The module's constants (NAME: Final = value of literals and constants); its other variables
+   are the initialisation's (Check.module_init). *)
 let declare_constants menv ~const mod_name (ordered : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
       let define n v =
@@ -545,10 +553,8 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
         Hashtbl.replace menv.globals n (GConst k)
       in
       match s.s with
-      | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "Final"; _ }, Some v, _) -> define n v
+      | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "Final"; _ }, Some v, _) when W.is_module_constant s -> define n v
       | A.Assign (_, v) when is_literal_alias v -> ()
-      | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) ->
-        error s.sloc "module variable %s: only constants (NAME: Final = ...) are supported yet" n
       | _ -> ()) ordered
 
 (* What a dunder method must look like, and the methods a class may not define. *)

@@ -48,9 +48,14 @@ let rec breaks (body : stmt list) =
 (* Only following the paths (completes): reads are not checked. *)
 let quiet = ref false
 
+(* The module whose initialisation is checked: its variables' reads there are checked as a
+   local's; elsewhere a module variable is assigned by the initialisation that ran before. *)
+let init_of : string option ref = ref None
+
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
+  | Local v when v.vglobal <> None && v.vglobal <> !init_of -> ()
   | Local v ->
     if not (S.mem v.vid set) then
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
@@ -125,7 +130,8 @@ let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
 let check_func (f : func) =
   (* a closure's captures were assigned when it was made *)
   let assigned = List.fold_left (fun s (v : var) -> S.add v.vid s) (params f.fsig.params) f.captures in
-  let st = block [ (assigned, []) ] f.body in
+  init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
+  let st = Fun.protect ~finally:(fun () -> init_of := None) (fun () -> block [ (assigned, []) ] f.body) in
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
 let check_meth (m : meth) =

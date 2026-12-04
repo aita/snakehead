@@ -50,6 +50,10 @@ let qualify md name =
     "::" ^ namespace_of md ^ "::" ^ name
   end
 
+(* A module variable of module [md] as any code names it: fully qualified, in its own module
+   too (a method's member of the same name would hide the unqualified name). *)
+let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
+
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
 let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 

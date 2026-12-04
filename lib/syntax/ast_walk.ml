@@ -122,6 +122,111 @@ let def_name (s : A.stmt) =
   | A.Assign ([ { desc = A.Name n; _ } ], _) -> Some n
   | _ -> None
 
+(* A `NAME: Final = value` of literals, names and operators on them: a module constant unless
+   a name in it is a module variable. *)
+let final_scalar (s : A.stmt) =
+  let rec scalar (e : A.expr) =
+    match e.desc with
+    | A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true
+    | A.Call ({ desc = A.Name ("i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64" | "f32" | "f64"); _ }, [ a ], []) ->
+      scalar a   (* i32(3) *)
+    | A.BinOp (a, _, b) -> scalar a && scalar b
+    | A.UnaryOp (_, a) -> scalar a
+    | _ -> false in
+  match s.s with
+  | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "Final"; _ }, Some v, _) when scalar v -> Some (n, v)
+  | _ -> None
+
+let rec expr_names acc (e : A.expr) =
+  match e.desc with
+  | A.Name n -> n :: acc
+  | A.Attribute (x, _) | A.UnaryOp (_, x) -> expr_names acc x
+  | A.BinOp (a, _, b) -> expr_names (expr_names acc a) b
+  | A.Call (f, xs, _) -> List.fold_left expr_names (expr_names acc f) xs
+  | _ -> acc
+
+(* The module whose top the questions below are about (Check and the loader set it), the names
+   its imports bind to other modules' variables ([module_foreign]: `from m import X`, and "m.X"
+   for m.X), and the names its top binds as variables, found once per module: those assigned
+   other than as a constant, and the Finals whose value names one or another module's
+   (`Y: Final = X + 1` with a variable X). *)
+let module_body : A.stmt list ref = ref []
+let no_foreign : (string, unit) Hashtbl.t = Hashtbl.create 1
+let module_foreign : (string, unit) Hashtbl.t ref = ref no_foreign
+let var_cache : ((A.stmt list * (string, unit) Hashtbl.t) * (string, unit) Hashtbl.t) list ref = ref []
+
+let module_var_names () =
+  match List.find_opt (fun ((b, f), _) -> b == !module_body && f == !module_foreign) !var_cache with
+  | Some (_, t) -> t
+  | None ->
+    let t = Hashtbl.create 16 in
+    let finals = ref [] in
+    List.iter (fun (s : A.stmt) ->
+        match (final_scalar s, s.s) with
+        | Some f, _ -> finals := f :: !finals
+        | None, (A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) | A.Assign ([ { desc = A.Name n; _ } ], _)) -> Hashtbl.replace t n ()
+        | _ -> ()) !module_body;
+    let changed = ref true in
+    while !changed do
+      changed := false;
+      List.iter (fun (n, v) ->
+          if (not (Hashtbl.mem t n)) && List.exists (fun x -> Hashtbl.mem t x || Hashtbl.mem !module_foreign x) (expr_names [] v) then begin
+            Hashtbl.replace t n ();
+            changed := true
+          end) !finals
+    done;
+    var_cache := ((!module_body, !module_foreign), t) :: !var_cache;
+    t
+
+let with_module_body ?(foreign = no_foreign) body f =
+  let saved = !module_body and saved_foreign = !module_foreign in
+  module_body := body;
+  module_foreign := foreign;
+  Fun.protect ~finally:(fun () -> module_body := saved; module_foreign := saved_foreign) f
+
+(* A module constant: `NAME: Final = value` of literals, names and operators on them (folded,
+   a constexpr in C++), when no name in it is a module variable of the module ([module_body]). *)
+let is_module_constant (s : A.stmt) =
+  match final_scalar s with
+  | Some (n, _) -> not (Hashtbl.mem (module_var_names ()) n)
+  | None -> false
+
+(* A module variable: a name a top-level assignment binds that is not a constant, a Literal
+   alias or __all__ (its value is computed when the module is initialised). *)
+let is_module_var (s : A.stmt) =
+  (not (is_module_constant s))
+  && (match s.s with
+      | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
+      | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
+      | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Subscript ({ desc = A.Name "Literal"; _ }, _); _ }) -> false
+      | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
+      | _ -> false)
+
+(* Where code of a module names what its top binds by a def, a class or an import: for each
+   scope (a top-level statement, a def's body, a lambda's body: the module's C++ name and the
+   line and column the scope starts at), the names used directly in it, each with the line of
+   the top-level statement that binds it, whether that is an import, and where it is used. The
+   loader records them (it knows which names a local hides); Check.check_init_order rejects a
+   use the module's top runs before the binding (CPython raises NameError there). *)
+type top_use = { tu_name : string; tu_line : int; tu_import : bool }
+
+let top_uses : (string * int * int, top_use list) Hashtbl.t = Hashtbl.create 64
+
+(* The scope of what a top-level def statement runs where it is (its decorators and defaults),
+   apart from its body's, which starts at the same place. *)
+let def_time (loc : A.loc) = { loc with col = -1 - loc.col }
+
+let uses_in_scope cname (loc : A.loc) = Option.value (Hashtbl.find_opt top_uses (cname, loc.line, loc.col)) ~default:[]
+
+(* The statement the loader leaves where a module's top imports one of the program's modules:
+   `$import("cname")`, which becomes a call of that module's initialisation. *)
+let import_marker = "$import"
+
+let marker_module (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ { desc = A.Constant (A.Str c); _ } ], []); _ } when n = import_marker -> Some c
+  | _ -> None
+
 (* `if __name__ == "__main__": main()`: the function it calls. *)
 let is_main_guard (s : A.stmt) =
   match s.s with

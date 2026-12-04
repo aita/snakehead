@@ -1,0 +1,71 @@
+snakehead-sourcemap 1
+file registry.cppm registry.py
+15 4 class Player:
+file registry.impl.cpp registry.py
+27 5 def __init__(self, name: str) -> None:
+29 6 self.name = name
+30 7 REGISTRY.append(self)
+34 10 def log(what: str) -> int:
+36 11 EVENTS.append(what)
+37 12 return len(EVENTS)
+41 23 def bump() -> None:
+43 24 items.append(len(items) + LEVELS[2])
+47 15 EVENTS: list[str] = []
+50 16 REGISTRY: list[Player] = []
+51 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+52 18 items: list[int] = [1, 2]
+53 19 HERO = Player("hero")
+54 20 FIRST = log("registry")
+58 15 EVENTS: list[str] = []
+file rules.cppm rules.py
+file rules.impl.cpp rules.py
+16 8 def rule_count() -> int:
+18 9 return len(RULES) + DONE
+22 2 import registry
+25 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
+27 5 DONE = registry.log("rules")
+31 2 import registry
+file lazy.cppm lazy.py
+file lazy.impl.cpp lazy.py
+16 5 def made() -> list[int]:
+18 6 registry.log("lazy")
+19 7 return []
+23 2 import registry
+26 10 calls = made()
+30 2 import registry
+file tables.cppm tables.py
+27 15 class Vec:
+36 29 class Walker:
+file tables.impl.cpp tables.py
+47 30 def __init__(self) -> None:
+49 31 self.at = ORIGIN
+53 33 def where(self) -> str:
+55 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+59 37 def area() -> int:
+61 38 return SIZES[0] * SIZES[1] + _hidden[0]
+65 41 def counted() -> int:
+67 42 import lazy
+68 43 lazy.calls.append(len(lazy.calls))
+69 44 return len(lazy.calls)
+73 47 def main() -> None:
+76 48 print(registry.EVENTS)
+77 49 registry.items.append(3)
+78 50 bump()
+79 51 print(registry.items, len(registry.items), LEVELS)
+81 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+85 53 NAMES.append("c")
+86 54 print(NAMES, LOOKUP, area(), START)
+87 55 print(RULES, rule_count())
+89 56 print(counted(), counted())
+92 57 print(registry.EVENTS)
+96 9 import registry
+99 11 from rules import RULES, rule_count
+100 20 ORIGIN = Vec(1, 2)
+101 21 NAMES: list[str] = ["a", "b"]
+102 22 SIZES: Final = (3, 4)
+103 23 SCALE = 2.5
+104 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+109 25 _hidden = [10]
+110 26 START = log("tables")
+114 9 import registry
+133 47 def main() -> None:

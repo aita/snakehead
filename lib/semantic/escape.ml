@@ -126,6 +126,7 @@ let analyse (body : stmt list) : body_result =
   let rec st loop (s : stmt) =
     (match s.s with
      | Assign (v, x) when v.boxed -> esc_e (at "stored in a variable a closure shares" s.sloc) x
+     | Assign (v, x) when v.vglobal <> None -> esc_e (at "stored in a module variable" s.sloc) x
      | Assign (v, x) -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
      | Return (Some x) -> esc_e (at "returned" s.sloc) x
      | Yield (x, _) -> esc_e (at "yielded" s.sloc) x

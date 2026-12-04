@@ -179,10 +179,12 @@ let own_handler_vars acc (s : stmt) =
   | Try (_, hs, _, _) -> List.fold_left (fun acc h -> match h.hvar with Some v -> v :: acc | None -> acc) acc hs
   | _ -> acc
 
-(* The variables a body mentions, its handlers' included. *)
+(* The variables a body mentions, its handlers' included; not the module variables (declared
+   at namespace scope, Hir.var.vglobal). *)
 let collect_vars acc (body : stmt list) =
   List.fold_left (fold_stmt (fun acc (s : stmt) ->
-      let acc = List.fold_left (fun acc v -> if List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
+      let acc = List.fold_left (fun acc (v : var) ->
+          if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
 (* The locals a function's C++ does not declare where it first assigns them: its parameters
@@ -204,7 +206,8 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
   let occ : (int, (var * (int * int) list) list) Hashtbl.t = Hashtbl.create 32 in
   let stmts : (int, stmt) Hashtbl.t = Hashtbl.create 64 in
   let vars : (int, var) Hashtbl.t = Hashtbl.create 32 in
-  let is_param v = List.exists (fun p -> p.vid = v.vid) params in
+  (* a module variable is declared at namespace scope, as a parameter is in the head *)
+  let is_param (v : var) = v.vglobal <> None || List.exists (fun (p : var) -> p.vid = v.vid) params in
   (* paths: from the outermost statement to the one that mentions the variable, each statement's
      id with the place of its block in the statement holding it (an if's body or its else) *)
   let rec walk path bi (b : stmt list) =

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module lazy (lazy.py)
+imports registry
+def made() -> list[int]: not realtime
+def $init() -> None: not realtime
+cpp-interface bbfc6e01aefc5ddd7b3abe706575a605

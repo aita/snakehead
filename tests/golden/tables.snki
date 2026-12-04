@@ -1,0 +1,17 @@
+snakehead-interface 1
+module tables (tables.py)
+imports registry rules lazy
+class Vec: value dataclass frozen
+  field x: int
+  field y: int
+  dataclass eq hash repr; init(x: int, y: int)
+class Walker: heap
+  field at: Vec
+  def __init__() -> None: realtime
+  def where() -> str: may fault; not realtime
+def area() -> int: may fault; realtime
+def counted() -> int: not realtime
+def main() -> None: may fault; not realtime
+def $init() -> None: may fault; not realtime
+def $start() -> None: may fault; not realtime
+cpp-interface 12c49005f00014cc9c7a24fc3a525437

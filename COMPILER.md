@@ -176,8 +176,43 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   becomes (a name with two leading underscores moves them to the end, `__x` -> `x__`). A
   comprehension's own variable `j` is `__snk_v_j_12_8` in C++. So a program may name its
   variables anything, `_comp_12_8` too (tests/cases/hidden_names.py).
-- **No cycles.** C++ modules cannot import each other, so modules that import each other in a
-  cycle, which CPython allows, are rejected at the import that closes the cycle ("circular
+- **Module variables** (SPEC.md 3.4):
+  - **What a module can hold.** Any name its top assigns that is not a constant (a constant is `NAME: Final = ...` of literals and constants) is a module variable, of any type: tables (`NAMES: list[str] = [...]`, `LOOKUP = {...}`), objects (`HERO = Player("hero")`), the results of calls.
+    - A `Final` whose value names a module variable is a variable too (`Y: Final = X + 1` with `X: int = 3`; `Ast_walk.module_var_names`), and so is one naming another module's variable (`from m import X`, `m.X`: the loader's `unit_.foreign`, the checker's from its bindings).
+    - A variable holding a function (`F: Callable[[], int] = lambda: 1`) is called as `F()`.
+    - An annotation types it. Without one, its first assignment does, and a body checked before the initialisation would need the annotation.
+    - `X: Final = v` is X inferred from v, and `X: Final[T] = v` is `X: T = v`.
+    - Its contents can change (`REGISTRY.append(p)`), and so can its binding at the top. `global` follows, as do module-level statements other than assignments.
+    - A bare `x: int` is rejected: it binds nothing.
+  - **Who reads it.** Functions and methods of the module, and other modules through `m.x` and `from m import x`.
+  - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `__snk_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
+    - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), then its assignments, in source order.
+    - A top that raised runs again at the next import, as in CPython, which does not keep a module whose top raised: the flag is cleared when it raises.
+    - So the order is CPython's: an imported module's top runs before the next statement of the module importing it, and a diamond of imports runs one top once.
+    - An import inside a function runs the module's initialisation where it is, at the first call that reaches it. The generated main runs `__snk_start`: the first module's initialisation, then the main guard's function.
+    - When statements of the initialisation follow the main guard, the guard's call runs where the guard is, inside the initialisation, as in CPython: the statements after it run after the call.
+    - A module without variables gets nothing, and its C++ does not change.
+  - **Its C++.** The variables are `inline T name{};` at namespace scope (also in the header form's header), private ones in the module's exported part too (MSVC does not define an inline variable of a module interface that is not exported; no other module may name it, `Restrictions`): after the classes, whose types they may hold, before the out-of-line methods, the generators and the functions.
+    - A list, dict, set or frozenset (alone or in a tuple) starts null (`snakehead::list<T>::of_object(nullptr)`) and is allocated by its assignment in the initialisation: nothing is allocated during static initialisation, where it would be on the heap unrooted until the initialisation registers the tracer. A union holding None (`list[int] | None`) starts as None, another union as its first member's value (`Decls.var_decl`).
+    - Every read and assignment names a variable fully qualified (`::m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
+    - The top is the function `__snk_top`. `__snk_init` checks the flag, registers the tracer once, calls it, and clears the flag if it raised.
+    - A method that reads one is defined out of line (`Module_order`).
+    - Those holding references are roots of the collector: the module's `__snk_trace`, which its initialisation registers (`snakehead::add_root_tracer`). An assignment shades the value (the write barrier), and a value stored into one escapes (`Escape`).
+  - **Read before it is defined.** Where CPython's top would raise NameError, compiling rejects the program (`Check.check_init_order`). The statements checked are the initialisation's, then the main guard's call where it runs after them (what `main()` calls runs before the definitions after the guard). The code each statement runs is followed, and the reader is named:
+    - the calls, a method's overrides in the subclasses, a constructor's `__init__` and a dataclass's `__post_init__` (its own or a base's);
+    - the dunder methods an operation calls implicitly, only those it calls: `__hash__` and `__eq__` of a dict's or a set's keys (a literal's keys, `d[k]`, `d[k] = v`, `del d[k]`, `in`, `hash()`, `frozenset()`), `__eq__` and `__ne__` for `==` and `in` of a list, the order methods for `<` and the others and for `sorted()`, `min()` and `max()` (of the key's results when there is a key), the text methods for `str()`, `repr()`, `print()`, f-strings and `format()`, `__len__` and `__bool__` for `len()` and truth; all of them for the runtime's other operations on containers of objects. A value put in a dict or a list calls nothing;
+    - a function value where it is called, not where it is made: at each call of a value (a call, or `map()`, `filter()`, a key function, a host function given it), every function whose value the top has made so far (a lambda, a nested def, a module function named as a value) whose type matches the call's. So a table of functions may read variables assigned after the table, as long as it is called after them.
+  - These are rejected:
+    - a read of a variable of the module that the top assigns only later (a read in the initialisation itself is rejected as a local's is);
+    - a use of a name the top binds by a `def`, a `class`, a constant (`X: Final = ...`) or an import, of the program's modules or of the standard library's, before the statement that binds it: a call, a class in `isinstance()`, an Enum's member, `m.x`, `from m import x`, `math.sqrt`, a decorator. The loader records each use with its scope (`Ast_walk.top_uses`: it knows which names a local hides; a function's own import binds a local). Annotations are not uses: CPython evaluates them lazily, and a local variable's never. This follows CPython 3.14 (PEP 649); CPython 3.12 evaluates a top-level def's or class's annotations where the statement runs, so an unquoted forward reference there raises NameError under 3.12 but is accepted;
+    - such a use in what a definition runs where it is, not when it is called (`Check.check_def_time`): a def's decorators and defaults (a top-level def's are a scope of their own, `Ast_walk.def_time`), a class's bases, decorators and body (its fields' defaults, its methods' defaults; the class's own name is not bound there yet), a constant's value;
+    - a read of another module's variable before the import that runs that module's top: at the top, an import above (or one a module imported above runs); inside a function, also the function's own import.
+    - a name the top both imports and assigns (`from lib import X`, then `X = 2`): "imported and assigned at the module's top", as in a function. The two modules' variables would be one.
+  - Rejected conservatively, though CPython runs them: a call of a generator function at the top whose body reads a later variable (making a generator runs none of its body; the check follows the body where the generator is made, not where it is iterated).
+  - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_store_item.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
+- **No cycles yet.** C++ modules cannot import each other, so modules that import each other in a
+  cycle are rejected at the import that closes the cycle (the maintainer decided,, that they are to be accepted
+  in CPython's order, SPEC.md 3.4; one way is to compile a cycle's modules into one C++ module) ("circular
   import: a imports b imports a"); what they share goes into a module both import. A package
   whose `__init__.py` defines a name that is also one of its submodules is rejected too (one
   C++ namespace would hold both).
@@ -1934,7 +1969,7 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
-neither target. Starred targets (`first, *rest = xs`) are not supported yet.
+neither target. Starred targets (`first, *rest = xs`) are not supported yet. At a module's top both are rejected for now: a module variable is assigned one name at a time there (`tests/rejects/module_chained.py`).
 
 ## Dicts and sets
 
@@ -3101,11 +3136,20 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
   (with "generators nested in functions" under Generators).
-- Modules beyond the supported part: circular imports (rejected by design: C++ modules have no
-  cycles), a module as a value (rejected: only `m.name`), another module's private names, an
-  import inside a compound statement or a class body, `from m import *` inside a function
-  (Python rejects it too), module variables other than constants (not supported in one module
-  either: that is a language feature, not a module one), and checking only the modules an edit
+- Modules beyond the supported part:
+  - Waiting on later steps:
+    - circular imports (to be accepted, SPEC.md 3.4);
+    - module-level statements other than assignments, and assignments to other targets (`a, b = ...`, `x += 1`, `T[k] = v`, `o.f = v`): rejected when compiling;
+    - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
+    - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
+    - `global`;
+    - running a package's `__init__.py` when only its submodule is imported (`import pkg.m`).
+  - Rejected:
+    - a module as a value (only `m.name`);
+    - another module's private names;
+    - an import inside a compound statement or a class body;
+    - `from m import *` inside a function (Python rejects it too).
+  - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any
   change (reachability and the effects over overrides are whole-program; it takes a fraction
   of a second against seconds per C++ module).

@@ -38,8 +38,13 @@ let gens_in_body (body : stmt list) =
     @ List.concat_map gens_in_expr (Hir.children x) in
   List.concat_map gens_in_expr (Hir.block_exprs body)
 
-(* A class whose methods name a class or a generator defined after it: they are defined out of
-   line, after the last class. *)
+(* Whether a body reads a variable of the module being lowered (declared after the classes). *)
+let reads_module_var (body : stmt list) =
+  let rec e (x : expr) = (match x.e with Local v -> v.vglobal = Some !cur_mod | _ -> false) || List.exists e (Hir.children x) in
+  List.exists e (Hir.block_exprs body)
+
+(* A class whose methods name a class or a generator defined after it, or read a module
+   variable: they are defined out of line, after the last class. *)
 let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : meth list) =
   let index name = let rec go i = function
       | [] -> max_int
@@ -48,7 +53,8 @@ let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : 
   let i = index c.cname in
   List.exists (fun me ->
       List.exists (fun (d : cls) -> d != c && List.memq d classes && index d.cname > i) (named_in_body me.mbody)
-      || List.exists (fun g -> index g > i) (gens_in_body me.mbody)) methods
+      || List.exists (fun g -> index g > i) (gens_in_body me.mbody)
+      || reads_module_var me.mbody) methods
 
 let out_of_line ordered classes (c : cls) = names_later ordered classes c c.methods
 
