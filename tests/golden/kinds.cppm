@@ -24,29 +24,13 @@ struct Cat : ::creatures::Animal {
     snakehead::Int lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    void init_(snakehead::str name, snakehead::Int lives)
-    {
-        ::creatures::Animal::init_(name);
-        this->lives = lives;
-    }
+    void init_(snakehead::str name, snakehead::Int lives);
 
     // L18: def sound(self) -> str:
-    snakehead::str sound() override { return "meow"; }
+    snakehead::str sound() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::creatures::Animal::trace_fields(t);
-        snakehead::trace(t, this->lives);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
-                                     ::creatures::Animal::gc_type.finalize, false, 0,
-                                     &Cat::descriptor};
-const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descriptor, &Cat::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Cat"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Cat>, 1,
-                                            snakehead::ancestors<::creatures::Animal>};
 
 // L22: class Lion(Cat):
 struct Lion : Cat {
@@ -55,25 +39,10 @@ struct Lion : Cat {
     bool mane{};
 
     // L23: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        Cat::init_(name, 9);
-        mane = true;
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Cat::trace_fields(t);
-        snakehead::trace(t, this->mane);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Lion::gc_type{sizeof(Lion), &snakehead::trace_object<Lion>,
-                                      Cat::gc_type.finalize, false, 0, &Lion::descriptor};
-const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lion"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Lion>, 2,
-                                             snakehead::ancestors<::creatures::Animal, Cat>};
 
 // L53: @dataclass
 // L54: class Medal(Badge):
@@ -83,138 +52,27 @@ struct Medal : ::creatures::Badge {
     snakehead::str metal{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold")
-    {
-        this->label = snakehead::shaded(label);
-        this->level = level;
-        this->metal = snakehead::shaded(metal);
-    }
+    void init_(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        return snakehead::format("Medal(label=", snakehead::repr(label), ", level=", level,
-                                 ", metal=", snakehead::repr(metal), ")");
-    }
+    snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const ::creatures::Tag* other_) const override
-    {
-        const Medal* other = static_cast<const Medal*>(other_);
-        return this == other || type == other->type &&
-               (label == other->label && level == other->level && metal == other->metal);
-    }
+    bool eq_(const ::creatures::Tag* other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::creatures::Badge::trace_fields(t);
-        snakehead::trace(t, this->metal);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Medal::gc_type{sizeof(Medal), &snakehead::trace_object<Medal>,
-                                       ::creatures::Badge::gc_type.finalize, false, 0,
-                                       &Medal::descriptor};
-const snakehead::Descriptor Medal::descriptor{"Medal", &::creatures::Badge::descriptor,
-                                              &Medal::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Medal"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Medal>, 2,
-                                              snakehead::ancestors<::creatures::Tag,
-                                              ::creatures::Badge>};
 
 // L28: def describe(a: Animal) -> str:
-snakehead::str describe(::creatures::Animal* a)
-{
-    if (snakehead::is<Lion>(a)) {
-        return snakehead::format(static_cast<Lion*>(a)->name, " the lion, mane ",
-                                 static_cast<Lion*>(a)->mane, ", ", static_cast<Lion*>(a)->lives,
-                                 " lives");
-    }
-    if (snakehead::is<::creatures::Puppy>(a)) {
-        return snakehead::format(static_cast<::creatures::Puppy*>(a)->name, " the puppy, ",
-                                 static_cast<::creatures::Puppy*>(a)->age_weeks, " weeks");
-    }
-    if (snakehead::type_of(a) == &::creatures::Dog::descriptor) {
-        return snakehead::format(static_cast<::creatures::Dog*>(a)->name, " the dog, ",
-                                 static_cast<::creatures::Dog*>(a)->tricks, " tricks");
-    }
-    if (snakehead::is<Cat>(a)) {
-        return snakehead::format(static_cast<Cat*>(a)->name, " the cat, ",
-                                 static_cast<Cat*>(a)->lives, " lives");
-    }
-    return a->name;
-}
+snakehead::str describe(::creatures::Animal* a);
 
 // L40: def attributes(a: Animal) -> None:
-void attributes(::creatures::Animal* a)
-{
-    snakehead::print(true, a->name);
-    if (snakehead::is<Cat>(a)) {
-        snakehead::print("lives:", static_cast<Cat*>(a)->lives);
-    }
-    snakehead::print("tricks:",
-                     snakehead::is<::creatures::Dog>(a) ? snakehead::attr_as<::creatures::Dog,
-                     ::creatures::Animal>(a, "tricks")->tricks : snakehead::Int(-1),
-                     snakehead::is<Lion>(a), snakehead::is<::creatures::Puppy>(a));
-    if (snakehead::is<Cat>(a)) {
-        static_cast<Cat*>(a)->lives = static_cast<Cat*>(a)->lives - 1;
-        snakehead::print("now", static_cast<Cat*>(a)->lives);
-    }
-    a->name = snakehead::shaded(a->name.upper());
-}
+void attributes(::creatures::Animal* a);
 
 // L58: def tags() -> None:
-void tags()
-{
-    snakehead::stack<::creatures::Badge> badge_obj;
-    snakehead::list<::creatures::Tag*> all_tags{snakehead::init(snakehead::make<::creatures::Tag>(), "a"),
-                                                snakehead::init(snakehead::make<::creatures::Badge>(), "b", 2),
-                                                snakehead::init(snakehead::make<Medal>(), "c", 3, "silver")};
-    for (::creatures::Tag* t : all_tags) {
-        snakehead::print(t->str_(), snakehead::type_repr(snakehead::type_of(t)),
-                         t->eq_(snakehead::init(badge_obj.make(), "b", 2)), true,
-                         ::creatures::Tag::KIND);
-        if (snakehead::is<Medal>(t)) {
-            snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
-        } else if (snakehead::is<::creatures::Badge>(t)) {
-            snakehead::print("badge", static_cast<::creatures::Badge*>(t)->level);
-        }
-        snakehead::print(snakehead::is<::creatures::Badge>(t),
-                         snakehead::is<::creatures::Badge>(t) ? snakehead::attr_as<::creatures::Badge,
-                         ::creatures::Tag>(t, "level")->level : snakehead::Int(0),
-                         snakehead::is<Medal>(t));
-    }
-    ::creatures::Spot s{1, 2};
-    snakehead::print(s, snakehead::type_repr(&::creatures::Spot::descriptor),
-                     &::creatures::Spot::descriptor == &::creatures::Spot::descriptor, true, s.x,
-                     "creatures");
-}
+void tags();
 
 // L71: def main() -> None:
-void main()
-{
-    snakehead::list<::creatures::Animal*> zoo{snakehead::init(snakehead::make<::creatures::Dog>(), "rex", 3),
-                                              snakehead::init(snakehead::make<::creatures::Puppy>(), "bit"),
-                                              snakehead::init(snakehead::make<Cat>(), "tom", 7),
-                                              snakehead::init(snakehead::make<Lion>(), "leo"),
-                                              snakehead::init(snakehead::make<::creatures::Animal>(), "blob")};
-    for (::creatures::Animal* a : zoo) {
-        // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-        snakehead::str describe_1 = describe(a);
-        snakehead::str sound_1 = a->sound();
-        snakehead::print(describe_1, "|", sound_1, "|", ::creatures::tricks_of(a), "|",
-                         ::creatures::kind(a));
-        snakehead::print(snakehead::type_repr(snakehead::type_of(a)),
-                         snakehead::type_attr_name(snakehead::type_of(a)),
-                         snakehead::type_of(a) == &Cat::descriptor,
-                         snakehead::is<::creatures::Dog>(a));
-        attributes(a);
-        snakehead::print(a->name);
-    }
-    ::creatures::Animal* leo = zoo[3];
-    snakehead::print(snakehead::attr_as<Lion, ::creatures::Animal>(leo, "mane")->mane);
-    snakehead::print("creatures", "__main__", "Lion");
-    tags();
-}
+void main();
 
 }  // namespace kinds

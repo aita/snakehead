@@ -11,6 +11,33 @@
 
 namespace mixed {
 
+// (the __init__ @dataclass generates)
+void Item::init_(snakehead::Int name_len, double weight, snakehead::Int tag)
+{
+    this->name_len = name_len;
+    this->weight = weight;
+    this->tag = tag;
+}
+
+// (the __repr__ @dataclass generates)
+snakehead::str Item::repr_() const
+{
+    return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag, ")");
+}
+
+// (object.__str__: its __repr__)
+snakehead::str Item::str_()
+{
+    return repr_();
+}
+
+void Item::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name_len);
+    snakehead::trace(t, this->weight);
+    snakehead::trace(t, this->tag);
+}
+
 const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
                                       0, &Item::descriptor};
 const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
@@ -18,12 +45,62 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Item>};
 
+// L21: def __init__(self, value: int) -> None:
+void Node::init_(snakehead::Int value)
+{
+    this->value = value;
+    next = nullptr;
+}
+
+void Node::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->value);
+    snakehead::trace(t, this->next);
+}
+
 const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
                                       0, &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Node"),
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
+
+evens::evens(snakehead::Int n) : n(n) {}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+bool evens::next(snakehead::Int& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        k = 0;
+        while (k < n) {
+            if (k % 2 == 0) {
+                // L68: yield k * 10
+                out = k * 10;
+                state = 1;
+                return true;
+            case 1:;
+                if (snakehead::raised()) {
+                    state = -1;
+                    return false;
+                }
+            }
+            k += 1;
+        }
+    }
+    state = -1;
+    return false;
+}
+
+void evens::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->k);
+}
 
 const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr,
                                        true, 0, &evens::descriptor};

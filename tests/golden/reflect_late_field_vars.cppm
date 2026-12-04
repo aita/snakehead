@@ -36,23 +36,12 @@ struct Base : snakehead::Object {
     bool ready{};
 
     // L11: def __init__(self) -> None:
-    void init_()
-    {
-        ready = true;
-        announce();
-    }
+    void init_();
 
     // L15: def announce(self) -> None:
-    virtual void announce()
-    {
-        snakehead::print("ready",
-                         snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]));
-    }
+    virtual void announce();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -70,14 +59,6 @@ inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Base>, 0, nullptr,
-                                             &Base_table_};
 
 // L19: class Child(Base):
 struct Child : Base {
@@ -88,29 +69,12 @@ struct Child : Base {
     snakehead::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // L20: def __init__(self) -> None:
-    void init_()
-    {
-        this->fields_order_.mark_each({0});
-        Base::init_();
-        snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_,
-                             1) = 1;
-    }
+    void init_();
 
     // L24: def announce(self) -> None:
-    void announce() override
-    {
-        snakehead::print("late",
-                         snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]));
-        for (auto [k, v] : snakehead::reflect::vars(this).items()) {
-            snakehead::print(k);
-        }
-    }
+    void announce() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->late);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Child's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -129,22 +93,8 @@ inline constexpr snakehead::TypeTable Child_table_{reflect_pool_, Child_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-                                       Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Child"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Child>, 1,
-                                              snakehead::ancestors<Base>, &Child_table_};
 
 // L30: def main() -> None:
-void main()
-{
-    snakehead::init(snakehead::make<Base>());
-    Child* c = snakehead::init(snakehead::make<Child>());
-    for (auto [k, v] : snakehead::reflect::vars(c).items()) {
-        snakehead::print(k);
-    }
-}
+void main();
 
 }  // namespace reflect_late_field_vars

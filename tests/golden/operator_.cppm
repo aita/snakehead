@@ -111,52 +111,31 @@ template <class T> T neg(T a)
 
 // L85: def and_(a: int, b: int, /) -> int:
 // a & b
-snakehead::Int and_(snakehead::Int a, snakehead::Int b)
-{
-    return a & b;
-}
+snakehead::Int and_(snakehead::Int a, snakehead::Int b);
 
 // L90: def or_(a: int, b: int, /) -> int:
 // a | b
-snakehead::Int or_(snakehead::Int a, snakehead::Int b)
-{
-    return a | b;
-}
+snakehead::Int or_(snakehead::Int a, snakehead::Int b);
 
 // L95: def xor(a: int, b: int, /) -> int:
 // a ^ b
-snakehead::Int xor_(snakehead::Int a, snakehead::Int b)
-{
-    return a ^ b;
-}
+snakehead::Int xor_(snakehead::Int a, snakehead::Int b);
 
 // L100: def invert(a: int, /) -> int:
 // ~a
-snakehead::Int invert(snakehead::Int a)
-{
-    return a ^ -1;
-}
+snakehead::Int invert(snakehead::Int a);
 
 // L105: def lshift(a: int, b: int, /) -> int:
 // a << b
-snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
-{
-    return snakehead::lshift(a, b);
-}
+snakehead::Int lshift(snakehead::Int a, snakehead::Int b);
 
 // L110: def rshift(a: int, b: int, /) -> int:
 // a >> b
-snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
-{
-    return snakehead::rshift(a, b);
-}
+snakehead::Int rshift(snakehead::Int a, snakehead::Int b);
 
 // L115: def index(a: int, /) -> int:
 // a as an int
-snakehead::Int index(snakehead::Int a)
-{
-    return a;
-}
+snakehead::Int index(snakehead::Int a);
 
 template <class T> T pos(T a);
 

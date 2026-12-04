@@ -1,85 +1,86 @@
 snakehead-sourcemap 1
 file vars_assignment_order.cppm vars_assignment_order.py
 37 12 class Base:
-43 13 def __init__(self) -> None:
-45 14 self.first = 1
-46 15 self.hook()
-50 17 def hook(self) -> None:
-83 21 class Child(Base):
-92 22 def __init__(self) -> None:
-94 23 super().__init__()
-96 24 self.late = 2
-98 25 self.after = 3
-103 27 def hook(self) -> None:
-105 28 self.after = 30
-107 29 names: list[str] = []
-108 30 for k, v in vars(self).items():
-109 31 names.append(k)
-111 32 print("in hook", names)
-148 35 class Point:
-158 36 def __init__(self, x: int) -> None:
-160 37 self.x = x
-161 38 self.label = "p"
-163 39 self.y = 0
-202 42 class Lazy(Point):
-208 43 def __init__(self, ready: bool) -> None:
-210 44 self.ready = ready
-211 45 if ready:
-212 46 super().__init__(1)
-250 49 class Twice(Point):
-256 50 def __init__(self, k: int) -> None:
-258 51 self.k = k
-259 52 if k == 0:
-260 53 self.y = 0
-262 54 super().__init__(5)
-264 56 super().__init__(6)
-265 57 self.y = 1
-304 60 class Early(Point):
-310 61 def __init__(self) -> None:
-312 62 self.y = 9
-313 63 self.mine = True
-314 64 super().__init__(2)
-352 67 class Root:
-360 68 def __init__(self) -> None:
-362 69 self.r = 0
-401 72 class Mid(Root):
-408 73 def __init__(self) -> None:
-410 74 self.m = 1
-411 75 super().__init__()
-451 78 class Leaf(Mid):
-457 79 def __init__(self, go: bool) -> None:
-459 80 if go:
-460 81 super().__init__()
-462 82 self.leaf = 2
-499 85 def names(o: Base | Point | Root) -> list[str]:
-501 86 out: list[str] = []
-504 87 if isinstance(o, Base):
-505 88 for k, v in vars(o).items():
-511 89 out.append(k)
-513 90 elif isinstance(o, Point):
-514 91 for k, v in vars(o).items():
-520 92 out.append(k)
-523 94 for k, v in vars(o).items():
-529 95 out.append(k)
-532 96 return out
-536 99 def show(name: str, o: Base | Point | Root) -> None:
-538 100 print(name, names(o))
-542 103 def main() -> None:
-544 104 show("Child", Child())
-546 105 show("Lazy", Lazy(True))
-548 106 b = Lazy(False)
-549 107 show("Lazy", b)
-550 108 setattr(b, "y", 7)
-551 109 b.label = "late"
-553 110 show("Lazy", b)
-554 111 setattr(b, ["x"][0], 3)
-556 112 show("Lazy", b)
-557 113 b.y = 8
-558 114 show("Lazy", b)
-559 115 show("Twice", Twice(0))
-561 116 show("Twice", Twice(1))
-563 117 show("Early", Early())
-565 118 show("Point", Point(4))
-567 119 show("Leaf", Leaf(True))
-569 120 show("Leaf", Leaf(False))
-571 121 show("Mid", Mid())
+68 21 class Child(Base):
+104 35 class Point:
+139 42 class Lazy(Point):
+170 49 class Twice(Point):
+201 60 class Early(Point):
+232 67 class Root:
+267 72 class Mid(Root):
+301 78 class Leaf(Mid):
+file vars_assignment_order.impl.cpp vars_assignment_order.py
+30 13 def __init__(self) -> None:
+32 14 self.first = 1
+33 15 self.hook()
+37 17 def hook(self) -> None:
+54 22 def __init__(self) -> None:
+56 23 super().__init__()
+58 24 self.late = 2
+59 25 self.after = 3
+63 27 def hook(self) -> None:
+65 28 self.after = 30
+67 29 names: list[str] = []
+68 30 for k, v in vars(self).items():
+69 31 names.append(k)
+71 32 print("in hook", names)
+90 36 def __init__(self, x: int) -> None:
+92 37 self.x = x
+93 38 self.label = "p"
+95 39 self.y = 0
+115 43 def __init__(self, ready: bool) -> None:
+117 44 self.ready = ready
+118 45 if ready:
+119 46 super().__init__(1)
+138 50 def __init__(self, k: int) -> None:
+140 51 self.k = k
+141 52 if k == 0:
+142 53 self.y = 0
+143 54 super().__init__(5)
+145 56 super().__init__(6)
+146 57 self.y = 1
+165 61 def __init__(self) -> None:
+167 62 self.y = 9
+168 63 self.mine = True
+169 64 super().__init__(2)
+188 68 def __init__(self) -> None:
+190 69 self.r = 0
+208 73 def __init__(self) -> None:
+210 74 self.m = 1
+211 75 super().__init__()
+230 79 def __init__(self, go: bool) -> None:
+232 80 if go:
+233 81 super().__init__()
+235 82 self.leaf = 2
+253 85 def names(o: Base | Point | Root) -> list[str]:
+255 86 out: list[str] = []
+258 87 if isinstance(o, Base):
+259 88 for k, v in vars(o).items():
+265 89 out.append(k)
+267 90 elif isinstance(o, Point):
+268 91 for k, v in vars(o).items():
+274 92 out.append(k)
+277 94 for k, v in vars(o).items():
+283 95 out.append(k)
+286 96 return out
+290 99 def show(name: str, o: Base | Point | Root) -> None:
+292 100 print(name, names(o))
+296 103 def main() -> None:
+298 104 show("Child", Child())
+300 105 show("Lazy", Lazy(True))
+302 106 b = Lazy(False)
+303 107 show("Lazy", b)
+304 108 setattr(b, "y", 7)
+305 109 b.label = "late"
+307 110 show("Lazy", b)
+308 111 setattr(b, ["x"][0], 3)
+310 112 show("Lazy", b)
+311 113 b.y = 8
+312 114 show("Lazy", b)
+313 115 show("Twice", Twice(0))
+315 116 show("Twice", Twice(1))
+317 117 show("Early", Early())
+319 118 show("Point", Point(4))
+321 119 show("Leaf", Leaf(True))
+323 120 show("Leaf", Leaf(False))
+325 121 show("Mid", Mid())

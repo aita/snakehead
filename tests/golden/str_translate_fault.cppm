@@ -13,17 +13,9 @@ import snakehead;
 export namespace str_translate_fault {
 
 // L5: def table(n: int) -> dict[int, int]:
-snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
-{
-    return snakehead::dict<snakehead::Int, snakehead::Int>{{snakehead::ord("a"), snakehead::ord("b")},
-                                                           {snakehead::ord("z"), n}};
-}
+snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n);
 
 // L9: def main() -> None:
-void main()
-{
-    snakehead::print(snakehead::str_translate("abc", table(1114112)));
-    snakehead::print(snakehead::str_translate("xyz", table(1114112)));
-}
+void main();
 
 }  // namespace str_translate_fault

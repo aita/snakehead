@@ -19,25 +19,13 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L9: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L13: class Rect(Shape):
 struct Rect : Shape {
@@ -47,30 +35,13 @@ struct Rect : Shape {
     double h{};
 
     // L14: def __init__(self, w: float, h: float) -> None:
-    void init_(double w, double h)
-    {
-        Shape::init_("rect");
-        this->w = w;
-        this->h = h;
-    }
+    void init_(double w, double h);
 
     // L19: def area(self) -> float:
-    double area() override { return w * h; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->h);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>,
-                                      Shape::gc_type.finalize, false, 0, &Rect::descriptor};
-const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Rect"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Rect>, 1,
-                                             snakehead::ancestors<Shape>};
 
 // L23: class Gallery[S: Shape]:
 template <class S>
@@ -182,33 +153,6 @@ template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nul
                                                                     snakehead::object_offset_of<Tally<N>>};
 
 // L58: def main() -> None:
-void main()
-{
-    snakehead::stack<Gallery<Rect*>> gallery_obj;
-    snakehead::stack<Gallery<Shape*>> gallery_obj_1;
-    snakehead::stack<Tally<snakehead::Int>> tally_obj;
-    snakehead::stack<Tally<double>> tally_obj_1;
-    Gallery<Rect*>* g = snakehead::init(gallery_obj.make(),
-                                        snakehead::init(snakehead::make<Rect>(), 1.0, 2.0));
-    g->add(snakehead::init(snakehead::make<Rect>(), 3.0, 1.5));
-    // L61: print(g.total(), g.names(), g.biggest().w)
-    double total_1 = g->total();
-    snakehead::str names_1 = g->names();
-    double tmp_1 = g->biggest()->w;
-    snakehead::print(total_1, names_1, tmp_1);
-    Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(),
-                                              snakehead::init(snakehead::make<Shape>(), "dot"));
-    shapes->add(snakehead::init(snakehead::make<Rect>(), 2.0, 2.0));
-    // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
-    double total_2 = shapes->total();
-    snakehead::str names_2 = shapes->names();
-    snakehead::str tmp_2 = shapes->biggest()->name;
-    snakehead::print(total_2, names_2, tmp_2);
-    Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
-    ints->add(4);
-    Tally<double>* floats = snakehead::init(tally_obj_1.make(), 0.5);
-    floats->add(0.25);
-    snakehead::print(ints->total, ints->over(5), floats->total, floats->over(1.0));
-}
+void main();
 
 }  // namespace generic_class_bounds

@@ -272,25 +272,13 @@ struct Item : snakehead::Object {
     snakehead::Int v{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v)
-    {
-        this->v = v;
-    }
+    void init_(snakehead::Int v);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* other) const { return this == other || v == other->v; }
+    bool eq_(const Item* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L100: class Perms:
 struct Perms : snakehead::Object {
@@ -300,24 +288,10 @@ struct Perms : snakehead::Object {
     snakehead::list<Perm> all{};
 
     // L101: def __init__(self) -> None:
-    void init_()
-    {
-        p = Perm::R;
-        all = snakehead::shaded(snakehead::list<Perm>{Perm::R, Perm::W});
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->p);
-        snakehead::trace(t, this->all);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Perms::gc_type{sizeof(Perms), &snakehead::trace_object<Perms>, nullptr,
-                                       false, 0, &Perms::descriptor};
-const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Perms"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Perms>};
 
 // L122: @dataclass
 // L123: class Link:
@@ -328,24 +302,10 @@ struct Link : snakehead::Object {
     snakehead::member<Link> nxt{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, Link* nxt = nullptr)
-    {
-        this->v = v;
-        this->nxt = nxt;
-    }
+    void init_(snakehead::Int v, Link* nxt = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-        snakehead::trace(t, this->nxt);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Link::gc_type{sizeof(Link), &snakehead::trace_object<Link>, nullptr, false,
-                                      0, &Link::descriptor};
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Link"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Link>};
 
 // L140: class Shade:
 struct Shade : snakehead::Object {
@@ -353,16 +313,10 @@ struct Shade : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L141: def name(self) -> str:
-    virtual snakehead::str name() { return "shade"; }
+    virtual snakehead::str name();
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Shade::gc_type{sizeof(Shade), &snakehead::trace_object<Shade>, nullptr,
-                                       false, 0, &Shade::descriptor};
-const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shade"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shade>};
 
 // L145: class Light(Shade):
 struct Light : Shade {
@@ -370,38 +324,18 @@ struct Light : Shade {
     static const snakehead::Descriptor descriptor;
 
     // L146: def name(self) -> str:
-    snakehead::str name() override { return "light"; }
+    snakehead::str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shade::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Light::gc_type{sizeof(Light), &snakehead::trace_object<Light>,
-                                       Shade::gc_type.finalize, false, 0, &Light::descriptor};
-const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, &Light::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Light"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Light>, 1,
-                                              snakehead::ancestors<Shade>};
 
 // L150: class Dark(Shade):
 struct Dark : Shade {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shade::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Dark::gc_type{sizeof(Dark), &snakehead::trace_object<Dark>,
-                                      Shade::gc_type.finalize, false, 0, &Dark::descriptor};
-const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Dark"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Dark>, 1,
-                                             snakehead::ancestors<Shade>};
 
 // L187: class Tree:
 struct Tree : snakehead::Object {
@@ -412,37 +346,13 @@ struct Tree : snakehead::Object {
     std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags{};
 
     // L188: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-        kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
-                                 std::monostate>{std::in_place_index<1>});
-        tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                                 std::monostate>{std::in_place_index<1>});
-    }
+    void init_(snakehead::str name);
 
     // L193: def reset(self) -> None:
-    void reset()
-    {
-        kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
-                                 std::monostate>{std::in_place_index<0>, snakehead::list<Tree*>()});
-        tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                                 std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>()});
-    }
+    void reset();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->kids);
-        snakehead::trace(t, this->tags);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false,
-                                      0, &Tree::descriptor};
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Tree"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Tree>};
 
 // L226: @dataclass
 // L227: class Twig:
@@ -453,36 +363,19 @@ struct Twig : snakehead::Object {
     snakehead::list<Twig*> kids{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, snakehead::list<Twig*> kids)
-    {
-        this->v = v;
-        this->kids = snakehead::shaded(kids);
-    }
+    void init_(snakehead::Int v, snakehead::list<Twig*> kids);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Twig(v=", v, ", kids=", kids, ")"); }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Twig* other) const
-    {
-        return this == other || v == other->v && snakehead::py_eq(kids, other->kids);
-    }
+    bool eq_(const Twig* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-        snakehead::trace(t, this->kids);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Twig::gc_type{sizeof(Twig), &snakehead::trace_object<Twig>, nullptr, false,
-                                      0, &Twig::descriptor};
-const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Twig"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Twig>};
 
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -492,53 +385,14 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
     snakehead::Int total;
     std::variant<snakehead::Int, std::monostate> x;
 
-    accumulate() {}
+    accumulate();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            total = 0;
-            while (true) {
-                // L245: x = yield total
-                out = total;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                x = sent;
-                sent = snakehead::nothing_sent<decltype(sent)>();
-                if (x.index() == 1) {
-                    total = 0;
-                } else {
-                    total += *std::get_if<0>(&x);
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->total);
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType accumulate::gc_type{sizeof(accumulate),
-                                            &snakehead::trace_object<accumulate>, nullptr, true, 0,
-                                            &accumulate::descriptor};
-const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accumulate::gc_type,
-                                                   nullptr, 0, snakehead::Kind::Class, 0,
-                                                   snakehead::object_offset_of<accumulate>};
 
 // L252: def accumulate_twice() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -547,411 +401,79 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
     static const snakehead::Descriptor descriptor;
     accumulate* inner_1 = nullptr;
 
-    accumulate_twice() {}
+    accumulate_twice();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L253: yield from accumulate()
-            inner_1 = snakehead::make<accumulate>();
-        case 1:;
-            inner_1->sent = sent;
-            sent = snakehead::nothing_sent<decltype(sent)>();
-            if (snakehead::delegate(inner_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType accumulate_twice::gc_type{sizeof(accumulate_twice),
-                                                  &snakehead::trace_object<accumulate_twice>,
-                                                  nullptr, true, 0, &accumulate_twice::descriptor};
-const snakehead::Descriptor accumulate_twice::descriptor{"accumulate_twice", nullptr,
-                                                         &accumulate_twice::gc_type, nullptr, 0,
-                                                         snakehead::Kind::Class, 0,
-                                                         snakehead::object_offset_of<accumulate_twice>};
 
 // L28: def narrowed_updates() -> None:
-void narrowed_updates()
-{
-    std::variant<snakehead::Int, std::monostate> v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                                  4};
-    if (v.index() != 1) {
-        v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&v) + 1};
-        v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&v) * 3};
-    }
-    std::variant<snakehead::Int, snakehead::str> w = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                                                  "a"};
-    if (w.index() == 1) {
-        w = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                         *std::get_if<1>(&w) + "é"};
-    } else {
-        w = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&w) - 1};
-    }
-    std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                                                                  4};
-    if (u.index() == 0) {
-        u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&u) + 1};
-        u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&u) * 2};
-    }
-    std::variant<double, std::monostate> f = std::variant<double, std::monostate>{std::in_place_index<1>};
-    for (std::int64_t i = 0; i < 3; i++) {
-        if (f.index() == 1) {
-            f = std::variant<double, std::monostate>{std::in_place_index<0>, 0.5};
-        } else {
-            f = std::variant<double, std::monostate>{std::in_place_index<0>,
-                                                     *std::get_if<0>(&f) + static_cast<double>(i)};
-        }
-    }
-    snakehead::print(union_text_(v), union_text_(w), union_text_(u), union_text_(f));
-}
+void narrowed_updates();
 
 // L54: def drop(xs: list[Item], x: Item) -> int:
-snakehead::Int drop(snakehead::list<Item*> xs, Item* x)
-{
-    snakehead::py_remove(xs, x);
-    return snakehead::len(xs);
-}
+snakehead::Int drop(snakehead::list<Item*> xs, Item* x);
 
 // L59: def removed_between_reads() -> None:
-void removed_between_reads()
-{
-    snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
-                              snakehead::init(snakehead::make<Item>(), 2),
-                              snakehead::init(snakehead::make<Item>(), 3),
-                              snakehead::init(snakehead::make<Item>(), 4)};
-    // L64: print(len(xs), drop(xs, Item(2)), len(xs))
-    snakehead::Int tmp_1 = snakehead::len(xs);
-    snakehead::Int drop_1 = drop(xs, snakehead::init(snakehead::make<Item>(), 2));
-    snakehead::print(tmp_1, drop_1, snakehead::len(xs));
-    // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
-    snakehead::Int tmp_2 = xs[-1]->v;
-    snakehead::Int tmp_3 = drop(xs, snakehead::init(snakehead::make<Item>(), 4)) * 100;
-    snakehead::Int t = tmp_2 + tmp_3 + xs[-1]->v * 10000;
-    snakehead::print(t, snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3)),
-                     snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
-}
+void removed_between_reads();
 
 // L69: def repeated_text() -> None:
-void repeated_text()
-{
-    for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::str a = snakehead::str("é") * i;
-        snakehead::str b = i * snakehead::str("ab");
-        snakehead::print(a, b, snakehead::format(snakehead::str("x") * i, "|"),
-                         snakehead::len(snakehead::str("z") * i),
-                         snakehead::str("-") * (snakehead::Int(i) + 1), 2 * snakehead::str("="));
-    }
-}
+void repeated_text();
 
 // L78: def zero_padding() -> None:
-void zero_padding()
-{
-    snakehead::str s = "é";
-    snakehead::Int n = -5;
-    double x = 2.5;
-    snakehead::print(snakehead::format("[", snakehead::format_str(s, "010"), "] [",
-                                       snakehead::format_str(s, ">05"), "] [",
-                                       snakehead::format_str(s, "x>05"), "] [",
-                                       snakehead::format_int(n, ">05"), "] [",
-                                       snakehead::format_int(n, "^07"), "] [",
-                                       snakehead::format_float(x, "<07"), "] [",
-                                       snakehead::format_float(x, ">010,.2f"), "]"));
-    for (snakehead::str w : snakehead::list<snakehead::str>{"0", "05", ">05", "x<05"}) {
-        snakehead::print(snakehead::format("[", snakehead::format_str(s, snakehead::format(w)),
-                                           "] [", snakehead::format_int(n, snakehead::format(w)),
-                                           "] [", snakehead::format_float(x, snakehead::format(w)),
-                                           "]"));
-    }
-}
+void zero_padding();
 
 // L90: def smallest_int() -> None:
-void smallest_int()
-{
-    snakehead::Int best = (-std::int64_t{9223372036854775807} - 1);
-    snakehead::list<snakehead::Int> xs{LOWEST, best, std::int64_t{-4611686018427387904}};
-    snakehead::print(best, xs, best + 1, snakehead::format(snakehead::format_int(LOWEST, "x")),
-                     LOWEST == best);
-    for (std::int64_t i = LOWEST; i < LOWEST + 2; i++) {
-        snakehead::print(i);
-    }
-}
+void smallest_int();
 
 // L106: def flag_updates() -> None:
-void flag_updates()
-{
-    snakehead::stack<Perms> perms_obj;
-    Perm x = Perm::R;
-    x = (x | Perm::X);
-    x = (x & enum_invert_(Perm::R));
-    x = (x ^ Perm::W);
-    Perms* o = snakehead::init(perms_obj.make());
-    o->p = (o->p | Perm::W);
-    // L115: o.all[1] ^= Perm.W | Perm.X
-    snakehead::list<Perm> target_1 = o->all;
-    target_1[1] = (target_1[1] ^ (Perm::W | Perm::X));
-    Bits g = Bits::ONE;
-    g = (g | Bits::TWO);
-    // L118: g |= 4
-    std::int64_t member_1 = enum_index_(Bits{}, 4);
-    if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
-    }
-    g = (g | static_cast<Bits>(member_1));
-    snakehead::print(x, o->p, o->all, g, enum_value_(g));
-}
+void flag_updates();
 
 // L128: def narrowed_in_values() -> None:
-void narrowed_in_values()
-{
-    Link* lst = snakehead::init(snakehead::make<Link>(), 1,
-                                snakehead::init(snakehead::make<Link>(), 2, snakehead::init(snakehead::make<Link>(), 3, nullptr)));
-    bool a = lst->nxt != nullptr && snakehead::not_none(lst->nxt)->v == 2;
-    std::variant<snakehead::Int, snakehead::str> m = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                                                  "x"};
-    bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";
-    bool c = lst->nxt == nullptr || snakehead::not_none(lst->nxt)->v > 5;
-    snakehead::list<Link*> ns{lst, lst->nxt, nullptr};
-    // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
-    snakehead::list<bool> __snk_comp_137_19;
-    for (Link* __snk_v_n_137_19 : ns) {
-        __snk_comp_137_19.append(__snk_v_n_137_19 != nullptr && __snk_v_n_137_19->v > 1);
-    }
-    snakehead::print(a, b, c, __snk_comp_137_19,
-                     m.index() == 0 || snakehead::len(*std::get_if<1>(&m)) == 1);
-}
+void narrowed_in_values();
 
 // L154: def shade_of(k: int) -> Shade:
-Shade* shade_of(snakehead::Int k)
-{
-    return k > 1 ? static_cast<Shade*>(snakehead::make<Light>()) : snakehead::make<Shade>();
-}
+Shade* shade_of(snakehead::Int k);
 
 // L158: def maybe_shade(k: int) -> Shade | None:
-Shade* maybe_shade(snakehead::Int k)
-{
-    return k > 1 ? static_cast<Shade*>(snakehead::make<Dark>()) : k == 1 ? static_cast<Shade*>(snakehead::make<Light>()) : nullptr;
-}
+Shade* maybe_shade(snakehead::Int k);
 
 // L162: def subclass_branches() -> None:
-void subclass_branches()
-{
-    snakehead::stack<Light> light_obj;
-    snakehead::stack<Dark> dark_obj;
-    Shade* b = snakehead::len("x") == 1 ? static_cast<Shade*>(light_obj.make()) : static_cast<Shade*>(dark_obj.make());
-    Shade* p = maybe_shade(2);
-    // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-    snakehead::str name_1 = b->name();
-    snakehead::list<snakehead::str> __snk_comp_168_20;
-    for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; __snk_v_k_168_20++) {
-        __snk_comp_168_20.append(shade_of(__snk_v_k_168_20)->name());
-    }
-    snakehead::str tmp_1 = p != nullptr ? p->name() : "-";
-    snakehead::print(name_1, __snk_comp_168_20, tmp_1, maybe_shade(0) == nullptr);
-}
+void subclass_branches();
 
 // L171: def literal_chains() -> None:
-void literal_chains()
-{
-    snakehead::str w = "m";
-    snakehead::print(snakehead::str("a") < "b" && snakehead::str("b") < "c",
-                     snakehead::str("abc") < "abd" && snakehead::str("abd") < "b",
-                     snakehead::str("x") == "x" && snakehead::str("x") == "x",
-                     snakehead::str("b") > "a" && snakehead::str("a") >= "a",
-                     w < "n" && snakehead::str("n") < "o");
-}
+void literal_chains();
 
 // L178: def empty_strs() -> None:
-void empty_strs()
-{
-    snakehead::str s = "héllo";
-    snakehead::list<snakehead::str> parts;
-    snakehead::print(snakehead::repr(s.slice(10, snakehead::len(s))),
-                     snakehead::repr(s.slice(3, 1)),
-                     snakehead::repr(snakehead::str("").join(parts)),
-                     snakehead::repr(s.slice(nullptr, nullptr, -1).slice(5, std::int64_t{9223372036854775807})),
-                     snakehead::len(s.slice(2, 2) + ""));
-}
+void empty_strs();
 
 // L198: def empty_into_unions() -> None:
-void empty_into_unions()
-{
-    Tree* t = snakehead::init(snakehead::make<Tree>(), "r");
-    t->reset();
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> xs = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-                                                                                                                                     snakehead::list<snakehead::Int>()};
-    std::variant<snakehead::Int, snakehead::list<snakehead::str>> ys = std::variant<snakehead::Int, snakehead::list<snakehead::str>>{std::in_place_index<1>,
-                                                                                                                                     snakehead::list<snakehead::str>{"q"}};
-    snakehead::print(t->kids.index() != 1 && snakehead::len(snakehead::narrowed_member<0>(t->kids)) == 0,
-                     union_text_(t->tags), union_text_(xs), union_text_(ys));
-}
+void empty_into_unions();
 
 // L208: def unicode_decimals() -> None:
-void unicode_decimals()
-{
-    for (snakehead::str s : snakehead::list<snakehead::str>{"٣٤", " -۱۲ ", "１２３",
-                                                            "𝟘𝟙𝟚", "1٢3", "٣_٤",
-                                                            " ٧　"}) {
-        snakehead::print(snakehead::repr(s), snakehead::parse_int(s), snakehead::parse_float(s));
-    }
-    snakehead::print(snakehead::parse_float("٣.٥"), snakehead::parse_float("-١e٢"));
-}
+void unicode_decimals();
 
 // L216: def converted_with_spec() -> None:
-void converted_with_spec()
-{
-    bool t = true;
-    snakehead::Int n = 5;
-    double x = 2.5;
-    snakehead::Int w = 6;
-    snakehead::print(snakehead::format("[", snakehead::format_str(snakehead::to_str(t), ">5"),
-                                       "] [", snakehead::format_str(snakehead::to_str(t), "^7"),
-                                       "] [", snakehead::format_str(snakehead::to_str(n), "3"),
-                                       "] [", snakehead::format_str(snakehead::to_str(n), ">4"),
-                                       "] [", snakehead::format_str(snakehead::to_str(x), "<6"),
-                                       "] [",
-                                       snakehead::format_str(snakehead::to_str(x), snakehead::format(">", w)),
-                                       "] [",
-                                       snakehead::format_str(snakehead::str(to_text(Perm::W)), ">8"),
-                                       "] [", snakehead::format_str(snakehead::repr("é"), ">5"),
-                                       "]"));
-}
+void converted_with_spec();
 
 // L232: def self_holding_dataclass() -> None:
-void self_holding_dataclass()
-{
-    snakehead::stack<Twig> twig_obj;
-    snakehead::stack<Twig> twig_obj_1;
-    Twig* a = snakehead::init(twig_obj.make(), 0,
-                              snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
-    Twig* b = snakehead::init(twig_obj_1.make(), 0,
-                              snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
-    snakehead::print(a->str_(), a->eq_(b), snakehead::py_contains(b->kids, a->kids[1]),
-                     snakehead::py_count(b->kids, snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>())));
-    b->kids[1]->kids[0]->v = 4;
-    snakehead::print(a->eq_(b), !a->eq_(b));
-}
+void self_holding_dataclass();
 
 // L256: def none_sent() -> None:
-void none_sent()
-{
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<accumulate>();
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<accumulate_twice>();
-    // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_2 = snakehead::send(g, std::variant<snakehead::Int,
-                                           std::monostate>{std::in_place_index<0>, 5});
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_3 = snakehead::send(g, std::variant<snakehead::Int,
-                                           std::monostate>{std::in_place_index<1>});
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_4 = snakehead::send(g, std::variant<snakehead::Int,
-                                           std::monostate>{std::in_place_index<0>, 3});
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_5 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_6 = snakehead::next_or_stop(h);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_7 = snakehead::send(h, std::variant<snakehead::Int,
-                                           std::monostate>{std::in_place_index<0>, 4});
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_8 = snakehead::next_or_stop(h);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
-}
+void none_sent();
 
 // L264: def triangle(n: int) -> list[list[int]]:
-snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
-{
-    snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
-    for (std::int64_t _ = 0; _ < n - 1; _++) {
-        snakehead::list<snakehead::Int> prev = rows[-1];
-        // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-        snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
-        snakehead::list<snakehead::Int> __snk_comp_268_26;
-        for (std::int64_t __snk_v_i_268_26 = 0; __snk_v_i_268_26 < snakehead::len(prev) - 1; __snk_v_i_268_26++) {
-            __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked((snakehead::Int(__snk_v_i_268_26) + 1).value()));
-        }
-        snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snk_comp_268_26;
-        rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
-    }
-    return rows;
-}
+snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n);
 
 // L272: def negative_literal_index() -> None:
-void negative_literal_index()
-{
-    // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-    snakehead::list<snakehead::Int> tmp_1 = triangle(6)[-1];
-    snakehead::Int tmp_2 = triangle(60)[-1][30];
-    snakehead::Int tmp_3 = triangle(3)[-2][-1];
-    snakehead::print(tmp_1, tmp_2, tmp_3);
-}
+void negative_literal_index();
 
 // L280: def constant_indexes() -> None:
-void constant_indexes()
-{
-    // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-    snakehead::list<snakehead::Int> tmp_1 = triangle(5)[1 + 1];
-    snakehead::Int tmp_2 = triangle(5)[0 - 1][2 * 2 - 5];
-    snakehead::Int tmp_3 = triangle(4)[3][-1];
-    snakehead::print(tmp_1, tmp_2, tmp_3);
-}
+void constant_indexes();
 
 // L285: def main() -> None:
-void main()
-{
-    narrowed_updates();
-    removed_between_reads();
-    repeated_text();
-    zero_padding();
-    smallest_int();
-    flag_updates();
-    narrowed_in_values();
-    subclass_branches();
-    literal_chains();
-    empty_strs();
-    empty_into_unions();
-    unicode_decimals();
-    converted_with_spec();
-    self_holding_dataclass();
-    none_sent();
-    if (snakehead::raised())
-        return;
-    negative_literal_index();
-    constant_indexes();
-}
+void main();
 
 }  // namespace hunted

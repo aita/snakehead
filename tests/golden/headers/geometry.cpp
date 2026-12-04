@@ -5,6 +5,7 @@
 // does not read like the Python.
 //
 // The geometry package: re-exports Vec from its submodule.
+#include "geometry.vec.hpp"
 #include "geometry.hpp"
 
 namespace geometry {

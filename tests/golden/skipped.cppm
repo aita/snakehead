@@ -23,36 +23,13 @@ struct Maybe : ::parts::Part {
     bool ready{};
 
     // L10: def __init__(self, n: int, ready: bool) -> None:
-    void init_(snakehead::Int n, bool ready)
-    {
-        this->ready = ready;
-        if (ready) {
-            ::parts::Part::init_(n);
-        }
-    }
+    void init_(snakehead::Int n, bool ready);
 
     // L15: def describe(self) -> str:
-    snakehead::str describe() override
-    {
-        return "maybe " + snakehead::to_str(snakehead::get_field(this, &::parts::Part::n,
-                                                                 &::parts::Part::fields_set_, 0,
-                                                                 "n"));
-    }
+    snakehead::str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::parts::Part::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Maybe::gc_type{sizeof(Maybe), &snakehead::trace_object<Maybe>,
-                                       ::parts::Part::gc_type.finalize, false, 0,
-                                       &Maybe::descriptor};
-const snakehead::Descriptor Maybe::descriptor{"Maybe", &::parts::Part::descriptor, &Maybe::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Maybe"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Maybe>, 1,
-                                              snakehead::ancestors<::parts::Part>};
 
 // L19: class Own(Part):
 struct Own : ::parts::Part {
@@ -60,45 +37,12 @@ struct Own : ::parts::Part {
     static const snakehead::Descriptor descriptor;
 
     // L20: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &::parts::Part::n, &::parts::Part::fields_set_, 0) = 3;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::parts::Part::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Own::gc_type{sizeof(Own), &snakehead::trace_object<Own>,
-                                     ::parts::Part::gc_type.finalize, false, 0, &Own::descriptor};
-const snakehead::Descriptor Own::descriptor{"Own", &::parts::Part::descriptor, &Own::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Own"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Own>, 1,
-                                            snakehead::ancestors<::parts::Part>};
 
 // L24: def main() -> None:
-void main()
-{
-    snakehead::stack<Maybe> maybe_obj;
-    snakehead::stack<::parts::Part> part_obj;
-    snakehead::stack<Maybe> maybe_obj_1;
-    snakehead::stack<Own> own_obj;
-    // L25: print(show(Maybe(2, True)), show(Part(1)))
-    snakehead::str show_1 = ::parts::show(snakehead::init(maybe_obj.make(), 2, true));
-    snakehead::str show_2 = ::parts::show(snakehead::init(part_obj.make(), 1));
-    snakehead::print(show_1, show_2);
-    Maybe* m = snakehead::init(maybe_obj_1.make(), 5, false);
-    snakehead::print(m->ready);
-    snakehead::set_field(m, &::parts::Part::label, &::parts::Part::fields_set_,
-                         1) = snakehead::shaded("set later");
-    snakehead::set_field(m, &::parts::Part::n, &::parts::Part::fields_set_, 0) = 6;
-    snakehead::print(::parts::show(m));
-    Own* o = snakehead::init(own_obj.make());
-    snakehead::print(snakehead::get_field(o, &::parts::Part::n, &::parts::Part::fields_set_, 0,
-                                          "n"));
-    snakehead::print(::parts::show(o));
-}
+void main();
 
 }  // namespace skipped

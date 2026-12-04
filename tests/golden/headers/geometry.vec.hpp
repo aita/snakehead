@@ -33,16 +33,12 @@ struct Vec {
     double y;
 
     // L14: def __add__(self, o: "Vec") -> "Vec":
-    Vec operator+(const Vec& o) const { return {x + o.x, y + o.y}; }
+    Vec operator+(const Vec& o) const;
 
     // L17: def scaled(self, k: float) -> "Vec":
-    Vec scaled(double k) const { return {x * k, y * k}; }
+    Vec scaled(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: def dot(a: Vec, b: Vec) -> float:

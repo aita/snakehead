@@ -1,49 +1,50 @@
 snakehead-sourcemap 1
 file named_tuples.cppm named_tuples.py
 25 10 class Point(NamedTuple):
+59 18 class Person(NamedTuple):
+82 24 class Grade(NamedTuple):
+110 30 class Marked:
+file named_tuples.impl.cpp named_tuples.py
+g 25
 g 31
-g 34
 85 14 def norm1(self) -> int:
-85 15 return abs(self.x) + abs(self.y)
-102 18 class Person(NamedTuple):
-g 118
-g 125
-149 24 class Grade(NamedTuple):
-g 163
-213 30 class Marked:
-g 219
-g 225
-g 228
-g 240
-g 252
-g 264
-289 35 def shift(p: Point, dx: int) -> Point:
-291 36 return p._replace(x=p.x + dx)
-295 39 def main() -> None:
-304 40 p = Point(3, -4)
-305 41 q = Point(1)
-306 42 print(p, q, p.norm1(), q.y)
-307 43 print(p[0], p[1], p[-1], len(p))
-308 44 x, y = p
-309 45 print(x + y)
-310 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
-312 47 print(shift(p, 2), p._replace(y=9))
-313 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
-314 49 total = 0
-315 50 for a, b in points:
-317 51 total += a * b
-319 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
-322 53 seen: set[Point] = {p, Point(3, -4), q}
-323 54 print(len(seen), Point(1, 0) in seen)
-324 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
-326 56 best[Grade("art", 9)] = "still top"
-327 57 print(best)
-328 58 ann = Person("Ann", 31, ["a"])
-330 59 ann.tags.append("b")
-331 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
-333 61 older = ann._replace(age=32)
-334 62 print(older.age, len(older.tags), older == ann)
-335 63 m = Marked(Point(1, 2), 1)
-336 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
-338 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
-339 66 print(len(marks), Marked(Point(1, 0)) in marks)
+87 15 return abs(self.x) + abs(self.y)
+g 108
+g 115
+g 143
+g 186
+g 192
+g 198
+g 210
+g 222
+g 234
+255 35 def shift(p: Point, dx: int) -> Point:
+257 36 return p._replace(x=p.x + dx)
+261 39 def main() -> None:
+270 40 p = Point(3, -4)
+271 41 q = Point(1)
+272 42 print(p, q, p.norm1(), q.y)
+273 43 print(p[0], p[1], p[-1], len(p))
+274 44 x, y = p
+275 45 print(x + y)
+276 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
+278 47 print(shift(p, 2), p._replace(y=9))
+279 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
+280 49 total = 0
+281 50 for a, b in points:
+283 51 total += a * b
+285 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
+288 53 seen: set[Point] = {p, Point(3, -4), q}
+289 54 print(len(seen), Point(1, 0) in seen)
+290 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
+292 56 best[Grade("art", 9)] = "still top"
+293 57 print(best)
+294 58 ann = Person("Ann", 31, ["a"])
+296 59 ann.tags.append("b")
+297 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
+299 61 older = ann._replace(age=32)
+300 62 print(older.age, len(older.tags), older == ann)
+301 63 m = Marked(Point(1, 2), 1)
+302 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
+304 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
+305 66 print(len(marks), Marked(Point(1, 0)) in marks)

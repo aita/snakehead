@@ -24,62 +24,32 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        this->n = n;
-    }
+    void init_(snakehead::Int n);
 
     // L21: def bump(self) -> int:
-    snakehead::Int bump()
-    {
-        n = helper(n);
-        return n;
-    }
+    snakehead::Int bump();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type,
-                                                "tools", snakehead::type_id("tools", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L5: def double(n: int) -> int:
-snakehead::Int double_(snakehead::Int n)
-{
-    return n * 2;
-}
+snakehead::Int double_(snakehead::Int n);
 
 // L9: def triple(n: int) -> int:
-snakehead::Int triple(snakehead::Int n)
-{
-    return n * 3;
-}
+snakehead::Int triple(snakehead::Int n);
 
 }  // namespace tools
 
 namespace tools {
 
 // L13: def helper(n: int) -> int:
-snakehead::Int helper(snakehead::Int n)
-{
-    return n + 1;
-}
+snakehead::Int helper(snakehead::Int n);
 
 }  // namespace tools
 
 export namespace tools {
 
 // L26: def lookup(key: str) -> int:
-snakehead::Int lookup(snakehead::str key)
-{
-    snakehead::dict<snakehead::str, snakehead::Int> table = snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1},
-                                                                                                            {"two", 2}};
-    return table[key];
-}
+snakehead::Int lookup(snakehead::str key);
 
 }  // namespace tools

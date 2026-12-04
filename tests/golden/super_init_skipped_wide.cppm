@@ -36,7 +36,7 @@ struct HasF100 : snakehead::Object {
     snakehead::SetBit f100_set_;
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
-    HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100), f100_set_(f100_set) {}
+    HasF100(snakehead::Int& f100, snakehead::SetBit f100_set);
 
     snakehead::SetBit f100_set_bit_() const { return f100_set_; }
 };
@@ -222,403 +222,9 @@ struct Wide : snakehead::Object {
     snakehead::FieldOrder<131> fields_order_;   // the order of first assignments, for vars()
 
     // L17: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k)
-    {
-        snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_,
-                             0) = k + 0;
-        snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_,
-                             1) = k + 1;
-        snakehead::set_field(this, &Wide::f002, &Wide::fields_set_, 2, &Wide::fields_order_,
-                             2) = k + 2;
-        snakehead::set_field(this, &Wide::f003, &Wide::fields_set_, 3, &Wide::fields_order_,
-                             3) = k + 3;
-        snakehead::set_field(this, &Wide::f004, &Wide::fields_set_, 4, &Wide::fields_order_,
-                             4) = k + 4;
-        snakehead::set_field(this, &Wide::f005, &Wide::fields_set_, 5, &Wide::fields_order_,
-                             5) = k + 5;
-        snakehead::set_field(this, &Wide::f006, &Wide::fields_set_, 6, &Wide::fields_order_,
-                             6) = k + 6;
-        snakehead::set_field(this, &Wide::f007, &Wide::fields_set_, 7, &Wide::fields_order_,
-                             7) = k + 7;
-        snakehead::set_field(this, &Wide::f008, &Wide::fields_set_, 8, &Wide::fields_order_,
-                             8) = k + 8;
-        snakehead::set_field(this, &Wide::f009, &Wide::fields_set_, 9, &Wide::fields_order_,
-                             9) = k + 9;
-        snakehead::set_field(this, &Wide::f010, &Wide::fields_set_, 10, &Wide::fields_order_,
-                             10) = k + 10;
-        snakehead::set_field(this, &Wide::f011, &Wide::fields_set_, 11, &Wide::fields_order_,
-                             11) = k + 11;
-        snakehead::set_field(this, &Wide::f012, &Wide::fields_set_, 12, &Wide::fields_order_,
-                             12) = k + 12;
-        snakehead::set_field(this, &Wide::f013, &Wide::fields_set_, 13, &Wide::fields_order_,
-                             13) = k + 13;
-        snakehead::set_field(this, &Wide::f014, &Wide::fields_set_, 14, &Wide::fields_order_,
-                             14) = k + 14;
-        snakehead::set_field(this, &Wide::f015, &Wide::fields_set_, 15, &Wide::fields_order_,
-                             15) = k + 15;
-        snakehead::set_field(this, &Wide::f016, &Wide::fields_set_, 16, &Wide::fields_order_,
-                             16) = k + 16;
-        snakehead::set_field(this, &Wide::f017, &Wide::fields_set_, 17, &Wide::fields_order_,
-                             17) = k + 17;
-        snakehead::set_field(this, &Wide::f018, &Wide::fields_set_, 18, &Wide::fields_order_,
-                             18) = k + 18;
-        snakehead::set_field(this, &Wide::f019, &Wide::fields_set_, 19, &Wide::fields_order_,
-                             19) = k + 19;
-        snakehead::set_field(this, &Wide::f020, &Wide::fields_set_, 20, &Wide::fields_order_,
-                             20) = k + 20;
-        snakehead::set_field(this, &Wide::f021, &Wide::fields_set_, 21, &Wide::fields_order_,
-                             21) = k + 21;
-        snakehead::set_field(this, &Wide::f022, &Wide::fields_set_, 22, &Wide::fields_order_,
-                             22) = k + 22;
-        snakehead::set_field(this, &Wide::f023, &Wide::fields_set_, 23, &Wide::fields_order_,
-                             23) = k + 23;
-        snakehead::set_field(this, &Wide::f024, &Wide::fields_set_, 24, &Wide::fields_order_,
-                             24) = k + 24;
-        snakehead::set_field(this, &Wide::f025, &Wide::fields_set_, 25, &Wide::fields_order_,
-                             25) = k + 25;
-        snakehead::set_field(this, &Wide::f026, &Wide::fields_set_, 26, &Wide::fields_order_,
-                             26) = k + 26;
-        snakehead::set_field(this, &Wide::f027, &Wide::fields_set_, 27, &Wide::fields_order_,
-                             27) = k + 27;
-        snakehead::set_field(this, &Wide::f028, &Wide::fields_set_, 28, &Wide::fields_order_,
-                             28) = k + 28;
-        snakehead::set_field(this, &Wide::f029, &Wide::fields_set_, 29, &Wide::fields_order_,
-                             29) = k + 29;
-        snakehead::set_field(this, &Wide::f030, &Wide::fields_set_, 30, &Wide::fields_order_,
-                             30) = k + 30;
-        snakehead::set_field(this, &Wide::f031, &Wide::fields_set_, 31, &Wide::fields_order_,
-                             31) = k + 31;
-        snakehead::set_field(this, &Wide::f032, &Wide::fields_set_, 32, &Wide::fields_order_,
-                             32) = k + 32;
-        snakehead::set_field(this, &Wide::f033, &Wide::fields_set_, 33, &Wide::fields_order_,
-                             33) = k + 33;
-        snakehead::set_field(this, &Wide::f034, &Wide::fields_set_, 34, &Wide::fields_order_,
-                             34) = k + 34;
-        snakehead::set_field(this, &Wide::f035, &Wide::fields_set_, 35, &Wide::fields_order_,
-                             35) = k + 35;
-        snakehead::set_field(this, &Wide::f036, &Wide::fields_set_, 36, &Wide::fields_order_,
-                             36) = k + 36;
-        snakehead::set_field(this, &Wide::f037, &Wide::fields_set_, 37, &Wide::fields_order_,
-                             37) = k + 37;
-        snakehead::set_field(this, &Wide::f038, &Wide::fields_set_, 38, &Wide::fields_order_,
-                             38) = k + 38;
-        snakehead::set_field(this, &Wide::f039, &Wide::fields_set_, 39, &Wide::fields_order_,
-                             39) = k + 39;
-        snakehead::set_field(this, &Wide::f040, &Wide::fields_set_, 40, &Wide::fields_order_,
-                             40) = k + 40;
-        snakehead::set_field(this, &Wide::f041, &Wide::fields_set_, 41, &Wide::fields_order_,
-                             41) = k + 41;
-        snakehead::set_field(this, &Wide::f042, &Wide::fields_set_, 42, &Wide::fields_order_,
-                             42) = k + 42;
-        snakehead::set_field(this, &Wide::f043, &Wide::fields_set_, 43, &Wide::fields_order_,
-                             43) = k + 43;
-        snakehead::set_field(this, &Wide::f044, &Wide::fields_set_, 44, &Wide::fields_order_,
-                             44) = k + 44;
-        snakehead::set_field(this, &Wide::f045, &Wide::fields_set_, 45, &Wide::fields_order_,
-                             45) = k + 45;
-        snakehead::set_field(this, &Wide::f046, &Wide::fields_set_, 46, &Wide::fields_order_,
-                             46) = k + 46;
-        snakehead::set_field(this, &Wide::f047, &Wide::fields_set_, 47, &Wide::fields_order_,
-                             47) = k + 47;
-        snakehead::set_field(this, &Wide::f048, &Wide::fields_set_, 48, &Wide::fields_order_,
-                             48) = k + 48;
-        snakehead::set_field(this, &Wide::f049, &Wide::fields_set_, 49, &Wide::fields_order_,
-                             49) = k + 49;
-        snakehead::set_field(this, &Wide::f050, &Wide::fields_set_, 50, &Wide::fields_order_,
-                             50) = k + 50;
-        snakehead::set_field(this, &Wide::f051, &Wide::fields_set_, 51, &Wide::fields_order_,
-                             51) = k + 51;
-        snakehead::set_field(this, &Wide::f052, &Wide::fields_set_, 52, &Wide::fields_order_,
-                             52) = k + 52;
-        snakehead::set_field(this, &Wide::f053, &Wide::fields_set_, 53, &Wide::fields_order_,
-                             53) = k + 53;
-        snakehead::set_field(this, &Wide::f054, &Wide::fields_set_, 54, &Wide::fields_order_,
-                             54) = k + 54;
-        snakehead::set_field(this, &Wide::f055, &Wide::fields_set_, 55, &Wide::fields_order_,
-                             55) = k + 55;
-        snakehead::set_field(this, &Wide::f056, &Wide::fields_set_, 56, &Wide::fields_order_,
-                             56) = k + 56;
-        snakehead::set_field(this, &Wide::f057, &Wide::fields_set_, 57, &Wide::fields_order_,
-                             57) = k + 57;
-        snakehead::set_field(this, &Wide::f058, &Wide::fields_set_, 58, &Wide::fields_order_,
-                             58) = k + 58;
-        snakehead::set_field(this, &Wide::f059, &Wide::fields_set_, 59, &Wide::fields_order_,
-                             59) = k + 59;
-        snakehead::set_field(this, &Wide::f060, &Wide::fields_set_, 60, &Wide::fields_order_,
-                             60) = k + 60;
-        snakehead::set_field(this, &Wide::f061, &Wide::fields_set_, 61, &Wide::fields_order_,
-                             61) = k + 61;
-        snakehead::set_field(this, &Wide::f062, &Wide::fields_set_, 62, &Wide::fields_order_,
-                             62) = k + 62;
-        snakehead::set_field(this, &Wide::f063, &Wide::fields_set_, 63, &Wide::fields_order_,
-                             63) = k + 63;
-        snakehead::set_field(this, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_,
-                             64) = k + 64;
-        snakehead::set_field(this, &Wide::f065, &Wide::fields_set_, 65, &Wide::fields_order_,
-                             65) = k + 65;
-        snakehead::set_field(this, &Wide::f066, &Wide::fields_set_, 66, &Wide::fields_order_,
-                             66) = k + 66;
-        snakehead::set_field(this, &Wide::f067, &Wide::fields_set_, 67, &Wide::fields_order_,
-                             67) = k + 67;
-        snakehead::set_field(this, &Wide::f068, &Wide::fields_set_, 68, &Wide::fields_order_,
-                             68) = k + 68;
-        snakehead::set_field(this, &Wide::f069, &Wide::fields_set_, 69, &Wide::fields_order_,
-                             69) = k + 69;
-        snakehead::set_field(this, &Wide::f070, &Wide::fields_set_, 70, &Wide::fields_order_,
-                             70) = k + 70;
-        snakehead::set_field(this, &Wide::f071, &Wide::fields_set_, 71, &Wide::fields_order_,
-                             71) = k + 71;
-        snakehead::set_field(this, &Wide::f072, &Wide::fields_set_, 72, &Wide::fields_order_,
-                             72) = k + 72;
-        snakehead::set_field(this, &Wide::f073, &Wide::fields_set_, 73, &Wide::fields_order_,
-                             73) = k + 73;
-        snakehead::set_field(this, &Wide::f074, &Wide::fields_set_, 74, &Wide::fields_order_,
-                             74) = k + 74;
-        snakehead::set_field(this, &Wide::f075, &Wide::fields_set_, 75, &Wide::fields_order_,
-                             75) = k + 75;
-        snakehead::set_field(this, &Wide::f076, &Wide::fields_set_, 76, &Wide::fields_order_,
-                             76) = k + 76;
-        snakehead::set_field(this, &Wide::f077, &Wide::fields_set_, 77, &Wide::fields_order_,
-                             77) = k + 77;
-        snakehead::set_field(this, &Wide::f078, &Wide::fields_set_, 78, &Wide::fields_order_,
-                             78) = k + 78;
-        snakehead::set_field(this, &Wide::f079, &Wide::fields_set_, 79, &Wide::fields_order_,
-                             79) = k + 79;
-        snakehead::set_field(this, &Wide::f080, &Wide::fields_set_, 80, &Wide::fields_order_,
-                             80) = k + 80;
-        snakehead::set_field(this, &Wide::f081, &Wide::fields_set_, 81, &Wide::fields_order_,
-                             81) = k + 81;
-        snakehead::set_field(this, &Wide::f082, &Wide::fields_set_, 82, &Wide::fields_order_,
-                             82) = k + 82;
-        snakehead::set_field(this, &Wide::f083, &Wide::fields_set_, 83, &Wide::fields_order_,
-                             83) = k + 83;
-        snakehead::set_field(this, &Wide::f084, &Wide::fields_set_, 84, &Wide::fields_order_,
-                             84) = k + 84;
-        snakehead::set_field(this, &Wide::f085, &Wide::fields_set_, 85, &Wide::fields_order_,
-                             85) = k + 85;
-        snakehead::set_field(this, &Wide::f086, &Wide::fields_set_, 86, &Wide::fields_order_,
-                             86) = k + 86;
-        snakehead::set_field(this, &Wide::f087, &Wide::fields_set_, 87, &Wide::fields_order_,
-                             87) = k + 87;
-        snakehead::set_field(this, &Wide::f088, &Wide::fields_set_, 88, &Wide::fields_order_,
-                             88) = k + 88;
-        snakehead::set_field(this, &Wide::f089, &Wide::fields_set_, 89, &Wide::fields_order_,
-                             89) = k + 89;
-        snakehead::set_field(this, &Wide::f090, &Wide::fields_set_, 90, &Wide::fields_order_,
-                             90) = k + 90;
-        snakehead::set_field(this, &Wide::f091, &Wide::fields_set_, 91, &Wide::fields_order_,
-                             91) = k + 91;
-        snakehead::set_field(this, &Wide::f092, &Wide::fields_set_, 92, &Wide::fields_order_,
-                             92) = k + 92;
-        snakehead::set_field(this, &Wide::f093, &Wide::fields_set_, 93, &Wide::fields_order_,
-                             93) = k + 93;
-        snakehead::set_field(this, &Wide::f094, &Wide::fields_set_, 94, &Wide::fields_order_,
-                             94) = k + 94;
-        snakehead::set_field(this, &Wide::f095, &Wide::fields_set_, 95, &Wide::fields_order_,
-                             95) = k + 95;
-        snakehead::set_field(this, &Wide::f096, &Wide::fields_set_, 96, &Wide::fields_order_,
-                             96) = k + 96;
-        snakehead::set_field(this, &Wide::f097, &Wide::fields_set_, 97, &Wide::fields_order_,
-                             97) = k + 97;
-        snakehead::set_field(this, &Wide::f098, &Wide::fields_set_, 98, &Wide::fields_order_,
-                             98) = k + 98;
-        snakehead::set_field(this, &Wide::f099, &Wide::fields_set_, 99, &Wide::fields_order_,
-                             99) = k + 99;
-        snakehead::set_field(this, &Wide::f100, &Wide::fields_set_, 100, &Wide::fields_order_,
-                             100) = k + 100;
-        snakehead::set_field(this, &Wide::f101, &Wide::fields_set_, 101, &Wide::fields_order_,
-                             101) = k + 101;
-        snakehead::set_field(this, &Wide::f102, &Wide::fields_set_, 102, &Wide::fields_order_,
-                             102) = k + 102;
-        snakehead::set_field(this, &Wide::f103, &Wide::fields_set_, 103, &Wide::fields_order_,
-                             103) = k + 103;
-        snakehead::set_field(this, &Wide::f104, &Wide::fields_set_, 104, &Wide::fields_order_,
-                             104) = k + 104;
-        snakehead::set_field(this, &Wide::f105, &Wide::fields_set_, 105, &Wide::fields_order_,
-                             105) = k + 105;
-        snakehead::set_field(this, &Wide::f106, &Wide::fields_set_, 106, &Wide::fields_order_,
-                             106) = k + 106;
-        snakehead::set_field(this, &Wide::f107, &Wide::fields_set_, 107, &Wide::fields_order_,
-                             107) = k + 107;
-        snakehead::set_field(this, &Wide::f108, &Wide::fields_set_, 108, &Wide::fields_order_,
-                             108) = k + 108;
-        snakehead::set_field(this, &Wide::f109, &Wide::fields_set_, 109, &Wide::fields_order_,
-                             109) = k + 109;
-        snakehead::set_field(this, &Wide::f110, &Wide::fields_set_, 110, &Wide::fields_order_,
-                             110) = k + 110;
-        snakehead::set_field(this, &Wide::f111, &Wide::fields_set_, 111, &Wide::fields_order_,
-                             111) = k + 111;
-        snakehead::set_field(this, &Wide::f112, &Wide::fields_set_, 112, &Wide::fields_order_,
-                             112) = k + 112;
-        snakehead::set_field(this, &Wide::f113, &Wide::fields_set_, 113, &Wide::fields_order_,
-                             113) = k + 113;
-        snakehead::set_field(this, &Wide::f114, &Wide::fields_set_, 114, &Wide::fields_order_,
-                             114) = k + 114;
-        snakehead::set_field(this, &Wide::f115, &Wide::fields_set_, 115, &Wide::fields_order_,
-                             115) = k + 115;
-        snakehead::set_field(this, &Wide::f116, &Wide::fields_set_, 116, &Wide::fields_order_,
-                             116) = k + 116;
-        snakehead::set_field(this, &Wide::f117, &Wide::fields_set_, 117, &Wide::fields_order_,
-                             117) = k + 117;
-        snakehead::set_field(this, &Wide::f118, &Wide::fields_set_, 118, &Wide::fields_order_,
-                             118) = k + 118;
-        snakehead::set_field(this, &Wide::f119, &Wide::fields_set_, 119, &Wide::fields_order_,
-                             119) = k + 119;
-        snakehead::set_field(this, &Wide::f120, &Wide::fields_set_, 120, &Wide::fields_order_,
-                             120) = k + 120;
-        snakehead::set_field(this, &Wide::f121, &Wide::fields_set_, 121, &Wide::fields_order_,
-                             121) = k + 121;
-        snakehead::set_field(this, &Wide::f122, &Wide::fields_set_, 122, &Wide::fields_order_,
-                             122) = k + 122;
-        snakehead::set_field(this, &Wide::f123, &Wide::fields_set_, 123, &Wide::fields_order_,
-                             123) = k + 123;
-        snakehead::set_field(this, &Wide::f124, &Wide::fields_set_, 124, &Wide::fields_order_,
-                             124) = k + 124;
-        snakehead::set_field(this, &Wide::f125, &Wide::fields_set_, 125, &Wide::fields_order_,
-                             125) = k + 125;
-        snakehead::set_field(this, &Wide::f126, &Wide::fields_set_, 126, &Wide::fields_order_,
-                             126) = k + 126;
-        snakehead::set_field(this, &Wide::f127, &Wide::fields_set_, 127, &Wide::fields_order_,
-                             127) = k + 127;
-        snakehead::set_field(this, &Wide::f128, &Wide::fields_set_, 128, &Wide::fields_order_,
-                             128) = k + 128;
-        snakehead::set_field(this, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_,
-                             129) = k + 129;
-    }
+    void init_(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->f000);
-        snakehead::trace(t, this->f001);
-        snakehead::trace(t, this->f002);
-        snakehead::trace(t, this->f003);
-        snakehead::trace(t, this->f004);
-        snakehead::trace(t, this->f005);
-        snakehead::trace(t, this->f006);
-        snakehead::trace(t, this->f007);
-        snakehead::trace(t, this->f008);
-        snakehead::trace(t, this->f009);
-        snakehead::trace(t, this->f010);
-        snakehead::trace(t, this->f011);
-        snakehead::trace(t, this->f012);
-        snakehead::trace(t, this->f013);
-        snakehead::trace(t, this->f014);
-        snakehead::trace(t, this->f015);
-        snakehead::trace(t, this->f016);
-        snakehead::trace(t, this->f017);
-        snakehead::trace(t, this->f018);
-        snakehead::trace(t, this->f019);
-        snakehead::trace(t, this->f020);
-        snakehead::trace(t, this->f021);
-        snakehead::trace(t, this->f022);
-        snakehead::trace(t, this->f023);
-        snakehead::trace(t, this->f024);
-        snakehead::trace(t, this->f025);
-        snakehead::trace(t, this->f026);
-        snakehead::trace(t, this->f027);
-        snakehead::trace(t, this->f028);
-        snakehead::trace(t, this->f029);
-        snakehead::trace(t, this->f030);
-        snakehead::trace(t, this->f031);
-        snakehead::trace(t, this->f032);
-        snakehead::trace(t, this->f033);
-        snakehead::trace(t, this->f034);
-        snakehead::trace(t, this->f035);
-        snakehead::trace(t, this->f036);
-        snakehead::trace(t, this->f037);
-        snakehead::trace(t, this->f038);
-        snakehead::trace(t, this->f039);
-        snakehead::trace(t, this->f040);
-        snakehead::trace(t, this->f041);
-        snakehead::trace(t, this->f042);
-        snakehead::trace(t, this->f043);
-        snakehead::trace(t, this->f044);
-        snakehead::trace(t, this->f045);
-        snakehead::trace(t, this->f046);
-        snakehead::trace(t, this->f047);
-        snakehead::trace(t, this->f048);
-        snakehead::trace(t, this->f049);
-        snakehead::trace(t, this->f050);
-        snakehead::trace(t, this->f051);
-        snakehead::trace(t, this->f052);
-        snakehead::trace(t, this->f053);
-        snakehead::trace(t, this->f054);
-        snakehead::trace(t, this->f055);
-        snakehead::trace(t, this->f056);
-        snakehead::trace(t, this->f057);
-        snakehead::trace(t, this->f058);
-        snakehead::trace(t, this->f059);
-        snakehead::trace(t, this->f060);
-        snakehead::trace(t, this->f061);
-        snakehead::trace(t, this->f062);
-        snakehead::trace(t, this->f063);
-        snakehead::trace(t, this->f064);
-        snakehead::trace(t, this->f065);
-        snakehead::trace(t, this->f066);
-        snakehead::trace(t, this->f067);
-        snakehead::trace(t, this->f068);
-        snakehead::trace(t, this->f069);
-        snakehead::trace(t, this->f070);
-        snakehead::trace(t, this->f071);
-        snakehead::trace(t, this->f072);
-        snakehead::trace(t, this->f073);
-        snakehead::trace(t, this->f074);
-        snakehead::trace(t, this->f075);
-        snakehead::trace(t, this->f076);
-        snakehead::trace(t, this->f077);
-        snakehead::trace(t, this->f078);
-        snakehead::trace(t, this->f079);
-        snakehead::trace(t, this->f080);
-        snakehead::trace(t, this->f081);
-        snakehead::trace(t, this->f082);
-        snakehead::trace(t, this->f083);
-        snakehead::trace(t, this->f084);
-        snakehead::trace(t, this->f085);
-        snakehead::trace(t, this->f086);
-        snakehead::trace(t, this->f087);
-        snakehead::trace(t, this->f088);
-        snakehead::trace(t, this->f089);
-        snakehead::trace(t, this->f090);
-        snakehead::trace(t, this->f091);
-        snakehead::trace(t, this->f092);
-        snakehead::trace(t, this->f093);
-        snakehead::trace(t, this->f094);
-        snakehead::trace(t, this->f095);
-        snakehead::trace(t, this->f096);
-        snakehead::trace(t, this->f097);
-        snakehead::trace(t, this->f098);
-        snakehead::trace(t, this->f099);
-        snakehead::trace(t, this->f100);
-        snakehead::trace(t, this->f101);
-        snakehead::trace(t, this->f102);
-        snakehead::trace(t, this->f103);
-        snakehead::trace(t, this->f104);
-        snakehead::trace(t, this->f105);
-        snakehead::trace(t, this->f106);
-        snakehead::trace(t, this->f107);
-        snakehead::trace(t, this->f108);
-        snakehead::trace(t, this->f109);
-        snakehead::trace(t, this->f110);
-        snakehead::trace(t, this->f111);
-        snakehead::trace(t, this->f112);
-        snakehead::trace(t, this->f113);
-        snakehead::trace(t, this->f114);
-        snakehead::trace(t, this->f115);
-        snakehead::trace(t, this->f116);
-        snakehead::trace(t, this->f117);
-        snakehead::trace(t, this->f118);
-        snakehead::trace(t, this->f119);
-        snakehead::trace(t, this->f120);
-        snakehead::trace(t, this->f121);
-        snakehead::trace(t, this->f122);
-        snakehead::trace(t, this->f123);
-        snakehead::trace(t, this->f124);
-        snakehead::trace(t, this->f125);
-        snakehead::trace(t, this->f126);
-        snakehead::trace(t, this->f127);
-        snakehead::trace(t, this->f128);
-        snakehead::trace(t, this->f129);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Wide's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -931,14 +537,6 @@ inline constexpr snakehead::TypeTable Wide_table_{reflect_pool_, Wide_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Wide::gc_type{sizeof(Wide), &snakehead::trace_object<Wide>, nullptr, false,
-                                      0, &Wide::descriptor};
-const snakehead::Descriptor Wide::descriptor{"Wide", nullptr, &Wide::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Wide"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Wide>, 0, nullptr,
-                                             &Wide_table_};
 
 // L150: class Lazy(Wide):
 struct Lazy : Wide {
@@ -947,19 +545,9 @@ struct Lazy : Wide {
     bool ready{};
 
     // L151: def __init__(self, ready: bool) -> None:
-    void init_(bool ready)
-    {
-        snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
-        if (ready) {
-            Wide::init_(1000);
-        }
-    }
+    void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Wide::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Lazy's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1007,13 +595,6 @@ inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-                                      Wide::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Wide::descriptor, &Lazy::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lazy"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Lazy>, 1,
-                                             snakehead::ancestors<Wide>, &Lazy_table_};
 
 // L157: class Base:
 struct Base : snakehead::Object {
@@ -1022,19 +603,12 @@ struct Base : snakehead::Object {
     bool ok{};
 
     // L158: def __init__(self) -> None:
-    void init_()
-    {
-        ok = true;
-        hook();
-    }
+    void init_();
 
     // L162: def hook(self) -> None:
-    virtual void hook() {}
+    virtual void hook();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->ok);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1052,14 +626,6 @@ inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Base>, 0, nullptr,
-                                             &Base_table_};
 
 // L166: class Late(Base):
 struct Late : Base {
@@ -1139,223 +705,12 @@ struct Late : Base {
     snakehead::FieldOrder<71> fields_order_;   // the order of first assignments, for vars()
 
     // L167: def __init__(self) -> None:
-    void init_()
-    {
-        this->fields_order_.mark_each({0});
-        Base::init_();
-        snakehead::set_field(this, &Late::g00, &Late::fields_set_, 0, &Late::fields_order_, 1) = 0;
-        snakehead::set_field(this, &Late::g01, &Late::fields_set_, 1, &Late::fields_order_, 2) = 1;
-        snakehead::set_field(this, &Late::g02, &Late::fields_set_, 2, &Late::fields_order_, 3) = 2;
-        snakehead::set_field(this, &Late::g03, &Late::fields_set_, 3, &Late::fields_order_, 4) = 3;
-        snakehead::set_field(this, &Late::g04, &Late::fields_set_, 4, &Late::fields_order_, 5) = 4;
-        snakehead::set_field(this, &Late::g05, &Late::fields_set_, 5, &Late::fields_order_, 6) = 5;
-        snakehead::set_field(this, &Late::g06, &Late::fields_set_, 6, &Late::fields_order_, 7) = 6;
-        snakehead::set_field(this, &Late::g07, &Late::fields_set_, 7, &Late::fields_order_, 8) = 7;
-        snakehead::set_field(this, &Late::g08, &Late::fields_set_, 8, &Late::fields_order_, 9) = 8;
-        snakehead::set_field(this, &Late::g09, &Late::fields_set_, 9, &Late::fields_order_, 10) = 9;
-        snakehead::set_field(this, &Late::g10, &Late::fields_set_, 10, &Late::fields_order_,
-                             11) = 10;
-        snakehead::set_field(this, &Late::g11, &Late::fields_set_, 11, &Late::fields_order_,
-                             12) = 11;
-        snakehead::set_field(this, &Late::g12, &Late::fields_set_, 12, &Late::fields_order_,
-                             13) = 12;
-        snakehead::set_field(this, &Late::g13, &Late::fields_set_, 13, &Late::fields_order_,
-                             14) = 13;
-        snakehead::set_field(this, &Late::g14, &Late::fields_set_, 14, &Late::fields_order_,
-                             15) = 14;
-        snakehead::set_field(this, &Late::g15, &Late::fields_set_, 15, &Late::fields_order_,
-                             16) = 15;
-        snakehead::set_field(this, &Late::g16, &Late::fields_set_, 16, &Late::fields_order_,
-                             17) = 16;
-        snakehead::set_field(this, &Late::g17, &Late::fields_set_, 17, &Late::fields_order_,
-                             18) = 17;
-        snakehead::set_field(this, &Late::g18, &Late::fields_set_, 18, &Late::fields_order_,
-                             19) = 18;
-        snakehead::set_field(this, &Late::g19, &Late::fields_set_, 19, &Late::fields_order_,
-                             20) = 19;
-        snakehead::set_field(this, &Late::g20, &Late::fields_set_, 20, &Late::fields_order_,
-                             21) = 20;
-        snakehead::set_field(this, &Late::g21, &Late::fields_set_, 21, &Late::fields_order_,
-                             22) = 21;
-        snakehead::set_field(this, &Late::g22, &Late::fields_set_, 22, &Late::fields_order_,
-                             23) = 22;
-        snakehead::set_field(this, &Late::g23, &Late::fields_set_, 23, &Late::fields_order_,
-                             24) = 23;
-        snakehead::set_field(this, &Late::g24, &Late::fields_set_, 24, &Late::fields_order_,
-                             25) = 24;
-        snakehead::set_field(this, &Late::g25, &Late::fields_set_, 25, &Late::fields_order_,
-                             26) = 25;
-        snakehead::set_field(this, &Late::g26, &Late::fields_set_, 26, &Late::fields_order_,
-                             27) = 26;
-        snakehead::set_field(this, &Late::g27, &Late::fields_set_, 27, &Late::fields_order_,
-                             28) = 27;
-        snakehead::set_field(this, &Late::g28, &Late::fields_set_, 28, &Late::fields_order_,
-                             29) = 28;
-        snakehead::set_field(this, &Late::g29, &Late::fields_set_, 29, &Late::fields_order_,
-                             30) = 29;
-        snakehead::set_field(this, &Late::g30, &Late::fields_set_, 30, &Late::fields_order_,
-                             31) = 30;
-        snakehead::set_field(this, &Late::g31, &Late::fields_set_, 31, &Late::fields_order_,
-                             32) = 31;
-        snakehead::set_field(this, &Late::g32, &Late::fields_set_, 32, &Late::fields_order_,
-                             33) = 32;
-        snakehead::set_field(this, &Late::g33, &Late::fields_set_, 33, &Late::fields_order_,
-                             34) = 33;
-        snakehead::set_field(this, &Late::g34, &Late::fields_set_, 34, &Late::fields_order_,
-                             35) = 34;
-        snakehead::set_field(this, &Late::g35, &Late::fields_set_, 35, &Late::fields_order_,
-                             36) = 35;
-        snakehead::set_field(this, &Late::g36, &Late::fields_set_, 36, &Late::fields_order_,
-                             37) = 36;
-        snakehead::set_field(this, &Late::g37, &Late::fields_set_, 37, &Late::fields_order_,
-                             38) = 37;
-        snakehead::set_field(this, &Late::g38, &Late::fields_set_, 38, &Late::fields_order_,
-                             39) = 38;
-        snakehead::set_field(this, &Late::g39, &Late::fields_set_, 39, &Late::fields_order_,
-                             40) = 39;
-        snakehead::set_field(this, &Late::g40, &Late::fields_set_, 40, &Late::fields_order_,
-                             41) = 40;
-        snakehead::set_field(this, &Late::g41, &Late::fields_set_, 41, &Late::fields_order_,
-                             42) = 41;
-        snakehead::set_field(this, &Late::g42, &Late::fields_set_, 42, &Late::fields_order_,
-                             43) = 42;
-        snakehead::set_field(this, &Late::g43, &Late::fields_set_, 43, &Late::fields_order_,
-                             44) = 43;
-        snakehead::set_field(this, &Late::g44, &Late::fields_set_, 44, &Late::fields_order_,
-                             45) = 44;
-        snakehead::set_field(this, &Late::g45, &Late::fields_set_, 45, &Late::fields_order_,
-                             46) = 45;
-        snakehead::set_field(this, &Late::g46, &Late::fields_set_, 46, &Late::fields_order_,
-                             47) = 46;
-        snakehead::set_field(this, &Late::g47, &Late::fields_set_, 47, &Late::fields_order_,
-                             48) = 47;
-        snakehead::set_field(this, &Late::g48, &Late::fields_set_, 48, &Late::fields_order_,
-                             49) = 48;
-        snakehead::set_field(this, &Late::g49, &Late::fields_set_, 49, &Late::fields_order_,
-                             50) = 49;
-        snakehead::set_field(this, &Late::g50, &Late::fields_set_, 50, &Late::fields_order_,
-                             51) = 50;
-        snakehead::set_field(this, &Late::g51, &Late::fields_set_, 51, &Late::fields_order_,
-                             52) = 51;
-        snakehead::set_field(this, &Late::g52, &Late::fields_set_, 52, &Late::fields_order_,
-                             53) = 52;
-        snakehead::set_field(this, &Late::g53, &Late::fields_set_, 53, &Late::fields_order_,
-                             54) = 53;
-        snakehead::set_field(this, &Late::g54, &Late::fields_set_, 54, &Late::fields_order_,
-                             55) = 54;
-        snakehead::set_field(this, &Late::g55, &Late::fields_set_, 55, &Late::fields_order_,
-                             56) = 55;
-        snakehead::set_field(this, &Late::g56, &Late::fields_set_, 56, &Late::fields_order_,
-                             57) = 56;
-        snakehead::set_field(this, &Late::g57, &Late::fields_set_, 57, &Late::fields_order_,
-                             58) = 57;
-        snakehead::set_field(this, &Late::g58, &Late::fields_set_, 58, &Late::fields_order_,
-                             59) = 58;
-        snakehead::set_field(this, &Late::g59, &Late::fields_set_, 59, &Late::fields_order_,
-                             60) = 59;
-        snakehead::set_field(this, &Late::g60, &Late::fields_set_, 60, &Late::fields_order_,
-                             61) = 60;
-        snakehead::set_field(this, &Late::g61, &Late::fields_set_, 61, &Late::fields_order_,
-                             62) = 61;
-        snakehead::set_field(this, &Late::g62, &Late::fields_set_, 62, &Late::fields_order_,
-                             63) = 62;
-        snakehead::set_field(this, &Late::g63, &Late::fields_set_, 63, &Late::fields_order_,
-                             64) = 63;
-        snakehead::set_field(this, &Late::g64, &Late::fields_set_, 64, &Late::fields_order_,
-                             65) = 64;
-        snakehead::set_field(this, &Late::g65, &Late::fields_set_, 65, &Late::fields_order_,
-                             66) = 65;
-        snakehead::set_field(this, &Late::g66, &Late::fields_set_, 66, &Late::fields_order_,
-                             67) = 66;
-        snakehead::set_field(this, &Late::g67, &Late::fields_set_, 67, &Late::fields_order_,
-                             68) = 67;
-        snakehead::set_field(this, &Late::g68, &Late::fields_set_, 68, &Late::fields_order_,
-                             69) = 68;
-        snakehead::set_field(this, &Late::g69, &Late::fields_set_, 69, &Late::fields_order_,
-                             70) = 69;
-    }
+    void init_();
 
     // L240: def hook(self) -> None:
-    void hook() override
-    {
-        snakehead::print("hook", snakehead::field_is_set(this, &Late::fields_set_, 0),
-                         snakehead::field_is_set(this, &Late::fields_set_, 69));
-    }
+    void hook() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->g00);
-        snakehead::trace(t, this->g01);
-        snakehead::trace(t, this->g02);
-        snakehead::trace(t, this->g03);
-        snakehead::trace(t, this->g04);
-        snakehead::trace(t, this->g05);
-        snakehead::trace(t, this->g06);
-        snakehead::trace(t, this->g07);
-        snakehead::trace(t, this->g08);
-        snakehead::trace(t, this->g09);
-        snakehead::trace(t, this->g10);
-        snakehead::trace(t, this->g11);
-        snakehead::trace(t, this->g12);
-        snakehead::trace(t, this->g13);
-        snakehead::trace(t, this->g14);
-        snakehead::trace(t, this->g15);
-        snakehead::trace(t, this->g16);
-        snakehead::trace(t, this->g17);
-        snakehead::trace(t, this->g18);
-        snakehead::trace(t, this->g19);
-        snakehead::trace(t, this->g20);
-        snakehead::trace(t, this->g21);
-        snakehead::trace(t, this->g22);
-        snakehead::trace(t, this->g23);
-        snakehead::trace(t, this->g24);
-        snakehead::trace(t, this->g25);
-        snakehead::trace(t, this->g26);
-        snakehead::trace(t, this->g27);
-        snakehead::trace(t, this->g28);
-        snakehead::trace(t, this->g29);
-        snakehead::trace(t, this->g30);
-        snakehead::trace(t, this->g31);
-        snakehead::trace(t, this->g32);
-        snakehead::trace(t, this->g33);
-        snakehead::trace(t, this->g34);
-        snakehead::trace(t, this->g35);
-        snakehead::trace(t, this->g36);
-        snakehead::trace(t, this->g37);
-        snakehead::trace(t, this->g38);
-        snakehead::trace(t, this->g39);
-        snakehead::trace(t, this->g40);
-        snakehead::trace(t, this->g41);
-        snakehead::trace(t, this->g42);
-        snakehead::trace(t, this->g43);
-        snakehead::trace(t, this->g44);
-        snakehead::trace(t, this->g45);
-        snakehead::trace(t, this->g46);
-        snakehead::trace(t, this->g47);
-        snakehead::trace(t, this->g48);
-        snakehead::trace(t, this->g49);
-        snakehead::trace(t, this->g50);
-        snakehead::trace(t, this->g51);
-        snakehead::trace(t, this->g52);
-        snakehead::trace(t, this->g53);
-        snakehead::trace(t, this->g54);
-        snakehead::trace(t, this->g55);
-        snakehead::trace(t, this->g56);
-        snakehead::trace(t, this->g57);
-        snakehead::trace(t, this->g58);
-        snakehead::trace(t, this->g59);
-        snakehead::trace(t, this->g60);
-        snakehead::trace(t, this->g61);
-        snakehead::trace(t, this->g62);
-        snakehead::trace(t, this->g63);
-        snakehead::trace(t, this->g64);
-        snakehead::trace(t, this->g65);
-        snakehead::trace(t, this->g66);
-        snakehead::trace(t, this->g67);
-        snakehead::trace(t, this->g68);
-        snakehead::trace(t, this->g69);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Late's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1530,13 +885,6 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-                                      Base::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Late"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Late>, 1,
-                                             snakehead::ancestors<Base>, &Late_table_};
 
 // L244: def f100_of(x: HasF100) -> int:
 template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
@@ -1545,72 +893,9 @@ template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
 }
 
 // L248: def describe(w: Wide) -> str:
-snakehead::str describe(Wide* w)
-{
-    if (snakehead::field_is_set(w, &Wide::fields_set_,
-                                129) && snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0) {
-        return "zero";
-    } else if (snakehead::field_is_set(w, &Wide::fields_set_, 129)) {
-        snakehead::Int n = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
-        return snakehead::format("f129=", n);
-    } else {
-        return "no f129";
-    }
-}
+snakehead::str describe(Wide* w);
 
 // L258: def main() -> None:
-void main()
-{
-    Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
-    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
-    // L261: print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-    snakehead::Int tmp_1 = snakehead::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
-    snakehead::Int tmp_2 = snakehead::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
-    snakehead::Int tmp_3 = snakehead::get_field(a, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::Int tmp_4 = snakehead::get_field(a, &Wide::f127, &Wide::fields_set_, 127, "f127");
-    snakehead::Int tmp_5 = snakehead::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-                     snakehead::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
-    snakehead::print(snakehead::field_is_set(b, &Wide::fields_set_, 0),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 64),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 128),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 129) ? snakehead::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129") : snakehead::Int(-1));
-    snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}[0],
-                                snakehead::box(snakehead::Int(8)));
-    // L265: print(
-    //           hasattr(b, "f063"),
-    //           hasattr(b, "f064"),
-    //           hasattr(b, "f065"),
-    //           hasattr(b, ["f128"][0]),
-    //           b.f064,
-    //           b.f128,
-    //       )
-    bool tmp_6 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
-    bool tmp_7 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    bool tmp_8 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
-    bool tmp_9 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
-    snakehead::Int tmp_10 = snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::Int tmp_11 = snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128");
-    snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);
-    snakehead::print(f100_of<Lazy*>(a), describe(a), describe(b),
-                     describe(snakehead::init(snakehead::make<Wide>(), 0)));
-    snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
-    snakehead::print(describe(b));
-    Late* c = snakehead::init(snakehead::make<Late>());
-    // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-    snakehead::Int tmp_12 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
-    snakehead::Int tmp_13 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
-    snakehead::Int tmp_14 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
-    snakehead::Int tmp_15 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
-    bool tmp_16 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"g69"}[0]);
-    snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
-    // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-    bool tmp_17 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f100"}[0]);
-    snakehead::Int tmp_18 = snakehead::field_is_set(b, &Wide::fields_set_,
-                                                    100) ? snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100") : snakehead::Int(-1);
-    snakehead::print(tmp_17, tmp_18);
-    snakehead::print(f100_of<Lazy*>(b));
-}
+void main();
 
 }  // namespace super_init_skipped_wide

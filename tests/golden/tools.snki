@@ -9,4 +9,4 @@ class Counter: heap
   def __init__(n: int) -> None: realtime; escapes n
   def bump() -> int: may fault; realtime
 def lookup(key: str) -> int: may fault; not realtime
-cpp-interface dc996c513e12c4e7a25f3258dca197b0
+cpp-interface 38536cfff649fbba334f1f8cfb3508c4

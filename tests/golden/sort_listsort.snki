@@ -12,4 +12,4 @@ def small_cases() -> None: may fault; not realtime
 def big_cases() -> None: may fault; not realtime
 def heapq_cases() -> None: may fault; not realtime
 def main() -> None: may fault; not realtime
-cpp-interface f96d1a2b50ce7be93a2f13414652f60d
+cpp-interface 1cec8dae4a1bb6dc7389d854bb49ba86

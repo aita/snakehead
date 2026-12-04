@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file text.cppm text.py
+file text.impl.cpp text.py
 18 8 def main() -> None:
 20 9 s = "Hello, World 42"
 21 10 print(s.upper(), s.lower(), s.swapcase(), "hello wORLD".capitalize(), "the quick-brown fox".title())

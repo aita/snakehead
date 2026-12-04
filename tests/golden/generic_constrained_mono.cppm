@@ -113,20 +113,6 @@ template <> inline snakehead::Int countdown<double>(double x)
 }
 
 // L40: def main() -> None:
-void main()
-{
-    snakehead::print(double_<snakehead::Int>(21), double_<double>(1.25));
-    snakehead::print(halve<snakehead::Int>(7), halve<double>(7.0));
-    snakehead::print(shout<snakehead::str>("hi"), shout<snakehead::Int>(3));
-    snakehead::print(total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     total<double>(snakehead::list<double>{0.5, 0.25}));
-    snakehead::print(scaled<snakehead::Int, snakehead::Int>(2, 3), scaled<double,
-                     snakehead::Int>(2.5, 2), scaled<snakehead::Int, double>(1, 0.5), scaled<double,
-                     double>(0.5, 0.5));
-    snakehead::print(countdown<snakehead::Int>(3), countdown<double>(2.5));
-    snakehead::print(rem3<snakehead::Int>(10), rem3<double>(-7.5));
-    snakehead::fn<snakehead::Int(snakehead::Int)> g = double_<snakehead::Int>;
-    snakehead::print(g(snakehead::Int(4)));
-}
+void main();
 
 }  // namespace generic_constrained_mono

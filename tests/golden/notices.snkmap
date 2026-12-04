@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file notices.cppm notices.py
+file notices.impl.cpp notices.py
 19 11 def main() -> None:
 21 12 text = third_party_notices()
 22 13 lines = text.split("\n")

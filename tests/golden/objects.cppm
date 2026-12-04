@@ -27,27 +27,13 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L10: def __init__(self, name: str, sides: int) -> None:
-    void init_(snakehead::str name, snakehead::Int sides)
-    {
-        this->name = snakehead::shaded(name);
-        this->sides = sides;
-    }
+    void init_(snakehead::str name, snakehead::Int sides);
 
     // L14: def describe(self) -> str:
-    snakehead::str describe() { return name + " with " + snakehead::to_str(sides) + " sides"; }
+    snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->sides);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L18: class Square(Shape):
 struct Square : Shape {
@@ -56,28 +42,13 @@ struct Square : Shape {
     double size{};
 
     // L19: def __init__(self, size: float) -> None:
-    void init_(double size)
-    {
-        Shape::init_("square", 4);
-        this->size = size;
-    }
+    void init_(double size);
 
     // L23: def area(self) -> float:
-    double area() { return size * size; }
+    double area();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L27: class Labelled(Square):
 struct Labelled : Square {
@@ -86,36 +57,19 @@ struct Labelled : Square {
     snakehead::str label{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
     // L28: def __init__(self, size: float, label: str) -> None:
-    void init_(double size, snakehead::str label)
-    {
-        Square::init_(size);
-        this->label = snakehead::shaded(label);
-    }
+    void init_(double size, snakehead::str label);
 
     // L32: def __str__(self) -> str:
-    snakehead::str str_() { return "<" + label + ">"; }
+    snakehead::str str_();
 
     // L35: def __repr__(self) -> str:
-    snakehead::str repr_() { return "Labelled(" + snakehead::repr(label) + ")"; }
+    snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Square::trace_fields(t);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Labelled::gc_type{sizeof(Labelled), &snakehead::trace_object<Labelled>,
-                                          Square::gc_type.finalize, false, 0,
-                                          &Labelled::descriptor};
-const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor,
-                                                 &Labelled::gc_type, "__main__",
-                                                 snakehead::type_id("__main__", "Labelled"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Labelled>, 2,
-                                                 snakehead::ancestors<Shape, Square>};
 
 // L39: @dataclass
 // L40: class Point:
@@ -126,33 +80,19 @@ struct Point : snakehead::Object {
     snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y)
-    {
-        this->x = x;
-        this->y = y;
-    }
+    void init_(snakehead::Int x, snakehead::Int y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Point(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point* other) const { return this == other || x == other->x && y == other->y; }
+    bool eq_(const Point* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Point>};
 
 // L45: @dataclass
 // L46: class Segment:
@@ -164,42 +104,19 @@ struct Segment : snakehead::Object {
     double weight{};
 
     // (the __init__ @dataclass generates)
-    void init_(Point* a, Point* b, double weight = 1.0)
-    {
-        this->a = a;
-        this->b = b;
-        this->weight = weight;
-    }
+    void init_(Point* a, Point* b, double weight = 1.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Segment(a=", a->repr_(), ", b=", b->repr_(), ", weight=", weight,
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Segment* other) const
-    {
-        return this == other || a->eq_(other->a) && b->eq_(other->b) && weight == other->weight;
-    }
+    bool eq_(const Segment* other) const;
 
     // L51: def __str__(self) -> str:
-    snakehead::str str_() { return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->b);
-        snakehead::trace(t, this->weight);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Segment::gc_type{sizeof(Segment), &snakehead::trace_object<Segment>,
-                                         nullptr, false, 0, &Segment::descriptor};
-const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, &Segment::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Segment"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Segment>};
 
 // L55: @dataclass
 // L56: class Team:
@@ -210,33 +127,16 @@ struct Team : snakehead::Object {
     std::pair<snakehead::Int, snakehead::str> tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<Point*> members, std::pair<snakehead::Int, snakehead::str> tag)
-    {
-        this->members = snakehead::shaded(members);
-        this->tag = snakehead::shaded(tag);
-    }
+    void init_(snakehead::list<Point*> members, std::pair<snakehead::Int, snakehead::str> tag);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Team(members=", members, ", tag=", tag, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->members);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Team::gc_type{sizeof(Team), &snakehead::trace_object<Team>, nullptr, false,
-                                      0, &Team::descriptor};
-const snakehead::Descriptor Team::descriptor{"Team", nullptr, &Team::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Team"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Team>};
 
 // L61: @dataclass(frozen=True)
 // L62: class Vec:
@@ -246,69 +146,15 @@ struct Vec {
     double y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Vec(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Vec& other) const { return x == other.x && y == other.y; }
+    bool eq_(const Vec& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Value};
 
 // L67: def main() -> None:
-void main()
-{
-    snakehead::stack<Square> square_obj;
-    snakehead::stack<Point> point_obj;
-    snakehead::stack<Segment> segment_obj;
-    snakehead::stack<Segment> segment_obj_1;
-    snakehead::stack<Segment> segment_obj_2;
-    snakehead::stack<Segment> segment_obj_3;
-    Square* s = snakehead::init(square_obj.make(), 3.0);
-    snakehead::print(s->describe(), s->area());
-    Labelled* lab = snakehead::init(snakehead::make<Labelled>(), 2.0, "box");
-    snakehead::print(lab->describe(), lab->area(), lab->str_(), lab->str_(),
-                     snakehead::str(repr_text(lab)),
-                     snakehead::format("[", lab->format_(""), "] ", snakehead::str(repr_text(lab))),
-                     snakehead::list<Labelled*>{lab});
-    auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
-                                            snakehead::init(snakehead::make<Point>(), 1, 2)};
-    snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::init(point_obj.make(), 2, 1)),
-                     p->str_());
-    Segment* seg = snakehead::init(snakehead::make<Segment>(), p,
-                                   snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
-    Segment* other = snakehead::init(segment_obj.make(),
-                                     snakehead::init(snakehead::make<Point>(), 1, 2),
-                                     snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
-    snakehead::print(seg->eq_(other), !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0)),
-                     seg->str_(), snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
-    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, snakehead::parse_float("nan"));
-    snakehead::print(nan_seg->eq_(nan_seg),
-                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, snakehead::parse_float("nan"))));
-    std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
-                                                                                                              "a",
-                                                                                                              2.5};
-    std::pair<snakehead::str, Point*> pair = std::pair<snakehead::str, Point*>{"x",
-                                                                               snakehead::init(snakehead::make<Point>(), 0, 0)};
-    snakehead::print(t, pair, std::tuple<snakehead::Int>{7},
-                     snakehead::list<std::pair<snakehead::Int,
-                     snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}},
-                     snakehead::str(snakehead::repr_text(t)),
-                     snakehead::str(snakehead::repr_text(pair)));
-    Vec v{0.5, -1.0};
-    snakehead::print(v, snakehead::list<Vec>{v}, Vec{1.0, 2.0}.eq_(Vec{1.0, 2.0}),
-                     v.eq_(Vec{0.5, 1.0}));
-    snakehead::print(snakehead::init(snakehead::make<Team>(),
-                                     snakehead::list<Point*>{p, snakehead::init(snakehead::make<Point>(), 5, 6)},
-                                     std::pair<snakehead::Int, snakehead::str>{9, "z"})->str_());
-    snakehead::list<snakehead::Int> xs{1};
-    snakehead::print(xs[snakehead::len(snakehead::sys::argv) + 1]);
-}
+void main();
 
 }  // namespace objects

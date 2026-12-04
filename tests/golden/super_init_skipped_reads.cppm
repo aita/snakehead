@@ -41,18 +41,9 @@ struct Base : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
-        snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                             1) = snakehead::shaded("b");
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -71,14 +62,6 @@ inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Base>, 0, nullptr,
-                                             &Base_table_};
 
 // L18: class Lazy(Base):
 struct Lazy : Base {
@@ -87,19 +70,9 @@ struct Lazy : Base {
     bool ready{};
 
     // L19: def __init__(self, ready: bool) -> None:
-    void init_(bool ready)
-    {
-        snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
-        if (ready) {
-            Base::init_(4);
-        }
-    }
+    void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Lazy's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -120,13 +93,6 @@ inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-                                      Base::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lazy"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Lazy>, 1,
-                                             snakehead::ancestors<Base>, &Lazy_table_};
 
 // L25: class Late(Base):
 struct Late : Base {
@@ -136,21 +102,9 @@ struct Late : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L26: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k)
-    {
-        Base::init_(k);
-        if (k > 0) {
-            return;
-        }
-        snakehead::set_field(this, &Late::extra, &Late::fields_set_, 0, &Late::fields_order_,
-                             2) = 7;
-    }
+    void init_(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->extra);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Late's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -173,74 +127,8 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-                                      Base::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Late"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Late>, 1,
-                                             snakehead::ancestors<Base>, &Late_table_};
 
 // L33: def main() -> None:
-void main()
-{
-    snakehead::stack<Lazy> lazy_obj;
-    snakehead::stack<Lazy> lazy_obj_1;
-    snakehead::stack<Late> late_obj;
-    snakehead::stack<Late> late_obj_1;
-    Lazy* a = snakehead::init(lazy_obj.make(), true);
-    Lazy* b = snakehead::init(lazy_obj_1.make(), false);
-    snakehead::print(snakehead::field_is_set(a, &Base::fields_set_, 0),
-                     snakehead::field_is_set(b, &Base::fields_set_, 0), true,
-                     snakehead::field_is_set(b, &Base::fields_set_, 1));
-    // L37: print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
-    snakehead::Int tmp_1 = snakehead::field_is_set(a, &Base::fields_set_,
-                                                   0) ? snakehead::get_field(a, &Base::n, &Base::fields_set_, 0, "n") : snakehead::Int(-1);
-    snakehead::Int tmp_2 = snakehead::field_is_set(b, &Base::fields_set_,
-                                                   0) ? snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n") : snakehead::Int(-1);
-    snakehead::print(tmp_1, tmp_2,
-                     snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
-    snakehead::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("direct");
-    snakehead::print(snakehead::field_is_set(b, &Base::fields_set_, 1),
-                     snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
-    Base* x = snakehead::init(late_obj.make(), 1);
-    Base* y = snakehead::init(late_obj_1.make(), 0);
-    // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-    bool tmp_3 = snakehead::is<Late>(x) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                   Base>(x), &Late::fields_set_, 0);
-    bool tmp_4 = snakehead::is<Late>(y) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                   Base>(y), &Late::fields_set_, 0);
-    snakehead::Int tmp_5 = snakehead::is<Late>(x) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                             Base>(x),
-                                                                             &Late::fields_set_,
-                                                                             0) ? snakehead::get_field(snakehead::attr_as<Late, Base>(x, "extra"), &Late::extra, &Late::fields_set_, 0, "extra") : snakehead::Int(-1);
-    snakehead::print(tmp_3, tmp_4, tmp_5,
-                     snakehead::is<Late>(y) && snakehead::field_is_set(snakehead::narrowed_as<Late, Base>(y), &Late::fields_set_, 0) ? snakehead::get_field(snakehead::attr_as<Late, Base>(y, "extra"), &Late::extra, &Late::fields_set_, 0, "extra") : snakehead::Int(-1));
-    snakehead::str name = snakehead::str("la") + snakehead::str("bel");
-    Base* ok = snakehead::init(snakehead::make<Base>(), 1);
-    snakehead::Any v = snakehead::reflect::getattr(ok, name);
-    if (snakehead::any_is_str(v)) {
-        snakehead::print(snakehead::unbox_str(v));
-    }
-    for (auto [k, w] : snakehead::reflect::vars(ok).items()) {
-        snakehead::print(k);
-    }
-    Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
-    snakehead::Any u = snakehead::reflect::getattr_or(c, snakehead::str("n") + snakehead::str(""),
-                                                      snakehead::box(snakehead::Int(-1)));
-    if (snakehead::any_is_int(u)) {
-        // L54: print(hasattr(c, name), u)
-        bool tmp_6 = snakehead::reflect::hasattr(c, name);
-        snakehead::Int tmp_7 = snakehead::unbox_int(u);
-        snakehead::print(tmp_6, tmp_7);
-    }
-    snakehead::set_field(c, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
-    snakehead::print(snakehead::get_field(c, &Base::n, &Base::fields_set_, 0, "n"),
-                     snakehead::field_is_set(c, &Base::fields_set_, 0));
-    snakehead::reflect::setattr(c, name, snakehead::box(snakehead::str("dyn")));
-    snakehead::print(snakehead::get_field(c, &Base::label, &Base::fields_set_, 1, "label"),
-                     snakehead::field_is_set(c, &Base::fields_set_, 1));
-}
+void main();
 
 }  // namespace super_init_skipped_reads

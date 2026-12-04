@@ -25,79 +25,21 @@ struct Named : snakehead::Object {
     snakehead::Int size{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int size)
-    {
-        this->name = snakehead::shaded(name);
-        this->size = size;
-    }
+    void init_(snakehead::str name, snakehead::Int size);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Named(name=", snakehead::repr(name), ", size=", size, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>};
 
 // L12: def main() -> None:
-void main()
-{
-    snakehead::stack<Named> named_obj;
-    snakehead::str s = "héllo, world";
-    snakehead::print(snakehead::len(s), s[0], s[1], s[-1], s.slice(0, 5),
-                     s.slice(7, snakehead::len(s)), s.slice(0, -6),
-                     s.slice(100, snakehead::len(s)));
-    snakehead::print(s == "héllo, world", s < "z", "a" + snakehead::str("b") * 3,
-                     2 * snakehead::str("xy"), s.contains("world"), !s.contains("x"));
-    snakehead::print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"),
-                     s.count("l"));
-    snakehead::print(s.replace("l", "L"), snakehead::str("  pad  ").strip(),
-                     snakehead::str("--x--").strip("-"), snakehead::str(" a ").lstrip(),
-                     snakehead::str(" a ").rstrip());
-    snakehead::list<snakehead::str> parts = snakehead::str("a,b,,c").split(",");
-    snakehead::print(parts, snakehead::str("a b  c").split(), snakehead::str("-").join(parts),
-                     snakehead::len(parts));
-    snakehead::print(snakehead::to_str(snakehead::Int(42)), snakehead::to_str(2.5),
-                     snakehead::to_str(true), snakehead::parse_float("1.25") * 2.0,
-                     snakehead::ord("A"), snakehead::chr(66), snakehead::repr("it's"));
-    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
-                                       snakehead::init(named_obj.make(), "box", 3)->format_("")));
-    snakehead::str t = "";
-    if (snakehead::len(t) == 0) {
-        snakehead::print("empty");
-    }
-    snakehead::str acc = "";
-    for (snakehead::str part : snakehead::list<snakehead::str>{"a", "b", "c"}) {
-        acc += part;
-    }
-    acc *= 2;
-    snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
-                                                                                                            "x"}};
-    tags["k"] += "y";
-    snakehead::print(acc, tags);
-    snakehead::print(nullptr, "None", "None", snakehead::format("<", nullptr, ">"),
-                     snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2})),
-                     snakehead::str(repr_text(snakehead::list<snakehead::str>{"a"})),
-                     snakehead::str(repr_text(snakehead::dict<snakehead::str, snakehead::list<double>>{{"k", snakehead::list<double>{1.5}}})),
-                     snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"})));
-    snakehead::print(snakehead::str("x").split(""));
-}
+void main();
 
 }  // namespace strings

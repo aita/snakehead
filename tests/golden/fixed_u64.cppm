@@ -26,65 +26,24 @@ struct Counter : snakehead::Object {
     std::uint64_t misses{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0))
-    {
-        this->hits = hits;
-        this->misses = misses;
-    }
+    void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0));
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Counter(hits=", hits, ", misses=", misses, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->hits);
-        snakehead::trace(t, this->misses);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L15: def total(c: Counter) -> int:
-snakehead::Int total(Counter* c)
-{
-    return snakehead::Int(snakehead::widen_u64(c->hits)) + snakehead::widen_u64(c->misses);
-}
+snakehead::Int total(Counter* c);
 
 // L19: def bump(c: Counter, n: int) -> None:
-void bump(Counter* c, snakehead::Int n)
-{
-    c->hits = snakehead::fixed_add<std::uint64_t>(c->hits, static_cast<std::uint64_t>(n.value()));
-}
+void bump(Counter* c, snakehead::Int n);
 
 // L23: def main() -> None:
-void main()
-{
-    snakehead::stack<Counter> counter_obj;
-    Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
-                                 static_cast<std::uint64_t>(0));
-    bump(c, 10);
-    c->misses = static_cast<std::uint64_t>(snakehead::ipow(snakehead::Int(2), 40).value());
-    snakehead::print(c->hits, c->misses, total(c), c->str_());
-    std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
-    snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
-    std::uint64_t w = static_cast<std::uint64_t>(12345);
-    snakehead::print(w, snakehead::fixed_mul<std::uint64_t>(w, static_cast<std::uint64_t>(2)));
-    snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
-    xs.append(static_cast<std::uint64_t>(3));
-    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
-    snakehead::Int n = -3;
-    snakehead::print(static_cast<std::uint64_t>(n.value()),
-                     snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n.value()), static_cast<std::uint64_t>(4)));
-}
+void main();
 
 }  // namespace fixed_u64

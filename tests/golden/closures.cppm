@@ -23,24 +23,10 @@ struct Item : snakehead::Object {
     snakehead::Int price{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int price)
-    {
-        this->name = snakehead::shaded(name);
-        this->price = price;
-    }
+    void init_(snakehead::str name, snakehead::Int price);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->price);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L59: class Button:
 struct Button : snakehead::Object {
@@ -50,31 +36,13 @@ struct Button : snakehead::Object {
     snakehead::fn<void()> on_click{};
 
     // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
-    void init_(snakehead::str label, snakehead::fn<void()> on_click)
-    {
-        this->label = snakehead::shaded(label);
-        this->on_click = snakehead::shaded(on_click);
-    }
+    void init_(snakehead::str label, snakehead::fn<void()> on_click);
 
     // L64: def click(self) -> None:
-    void click()
-    {
-        snakehead::print("click", label);
-        on_click();
-    }
+    void click();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->on_click);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Button::gc_type{sizeof(Button), &snakehead::trace_object<Button>, nullptr,
-                                        false, 0, &Button::descriptor};
-const snakehead::Descriptor Button::descriptor{"Button", nullptr, &Button::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Button"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Button>};
 
 struct Counter;
 
@@ -82,20 +50,14 @@ struct Counter;
 struct lambda_closure_76_15 {
     Counter* self_;
     snakehead::Int operator()(snakehead::Int x);
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L79: def bump(x: int) -> None:
 struct bump_closure_79_8 {
     Counter* self_;
     void operator()(snakehead::Int x);
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L88: lambda:
@@ -104,12 +66,7 @@ struct lambda_closure_88_39 {
     snakehead::str name;
     snakehead::str prefix;
     snakehead::str operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->prefix);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L87: def show(name: str) -> str:
@@ -117,11 +74,7 @@ struct show_closure_87_8 {
     Counter* self_;
     snakehead::str prefix;
     snakehead::str operator()(snakehead::str name);
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-        snakehead::trace(t, this->prefix);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L69: class Counter:
@@ -132,311 +85,138 @@ struct Counter : snakehead::Object {
     snakehead::Int total{};
 
     // L70: def __init__(self, step: int) -> None:
-    void init_(snakehead::Int step)
-    {
-        this->step = step;
-        total = 0;
-    }
+    void init_(snakehead::Int step);
 
     // L74: def adder(self) -> Callable[[int], int]:
-    snakehead::fn<snakehead::Int(snakehead::Int)> adder() { return lambda_closure_76_15{this}; }
+    snakehead::fn<snakehead::Int(snakehead::Int)> adder();
 
     // L78: def bump_all(self, xs: list[int]) -> None:
-    void bump_all(snakehead::list<snakehead::Int> xs)
-    {
-        snakehead::fn<void(snakehead::Int)> bump = bump_closure_79_8{this};
-        for (snakehead::Int x : xs) {
-            bump(x);
-        }
-    }
+    void bump_all(snakehead::list<snakehead::Int> xs);
 
     // L84: def label(self) -> Callable[[str], str]:
-    snakehead::fn<snakehead::str(snakehead::str)> label()
-    {
-        snakehead::str prefix = "#";
-        snakehead::fn<snakehead::str(snakehead::str)> show = show_closure_87_8{this, prefix};
-        return show;
-    }
+    snakehead::fn<snakehead::str(snakehead::str)> label();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->step);
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
-// L76: lambda x:
-snakehead::Int lambda_closure_76_15::operator()(snakehead::Int x)
-{
-    return x * self_->step + self_->total;
-}
-// L79: def bump(x: int) -> None:
-void bump_closure_79_8::operator()(snakehead::Int x)
-{
-    self_->total += x * self_->step;
-}
-// L88: lambda:
-snakehead::str lambda_closure_88_39::operator()()
-{
-    return prefix + name + "=" + snakehead::to_str(self_->total);
-}
-// L87: def show(name: str) -> str:
-snakehead::str show_closure_87_8::operator()(snakehead::str name)
-{
-    snakehead::fn<snakehead::str()> inner = lambda_closure_88_39{self_, name, prefix};
-    return inner();
-}
 
 // L16: def double(x: int) -> int:
-snakehead::Int double_(snakehead::Int x)
-{
-    return x * 2;
-}
+snakehead::Int double_(snakehead::Int x);
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
-                                          snakehead::Int x)
-{
-    snakehead::list<snakehead::Int> out_;
-    for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
-        out_.append(f(x));
-    }
-    return out_;
-}
+                                          snakehead::Int x);
 
 // L28: def add(x: int) -> int:
 struct add_closure_28_4 {
     snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int x) { return x + n; }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: def make_adder(n: int) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n)
-{
-    snakehead::fn<snakehead::Int(snakehead::Int)> add = add_closure_28_4{n};
-    return add;
-}
+snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n);
 
 // L34: lambda v:
 struct lambda_closure_34_11 {
     double k;
-    double operator()(double v) { return v * k; }
+    double operator()(double v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L33: def make_scaler(k: float) -> Callable[[float], float]:
-snakehead::fn<double(double)> make_scaler(double k)
-{
-    return lambda_closure_34_11{k};
-}
+snakehead::fn<double(double)> make_scaler(double k);
 
 // L38: lambda x:
 struct lambda_closure_38_11 {
     snakehead::fn<snakehead::Int(snakehead::Int)> g;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x) { return g(f(x)); }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->g);
-        snakehead::trace(t, this->f);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                                      snakehead::fn<snakehead::Int(snakehead::Int)> g)
-{
-    return lambda_closure_38_11{g, f};
-}
+                                                      snakehead::fn<snakehead::Int(snakehead::Int)> g);
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
-snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test)
-{
-    snakehead::Int n = 0;
-    for (Item* it : items) {
-        if (test(it)) {
-            n += 1;
-        }
-    }
-    return n;
-}
+snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test);
 
 // L53: def inner(j: int) -> str:
 struct inner_closure_53_8 {
     snakehead::str sep;
     snakehead::str prefix;
-    snakehead::str operator()(snakehead::Int j) { return prefix + sep + snakehead::to_str(j); }
+    snakehead::str operator()(snakehead::Int j);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->sep);
-        snakehead::trace(t, this->prefix);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: def text(i: int) -> str:
 struct text_closure_52_4 {
     snakehead::str sep;
     snakehead::str prefix;
-    snakehead::str operator()(snakehead::Int i)
-    {
-        snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
-        return inner(i * 10);
-    }
+    snakehead::str operator()(snakehead::Int i);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->sep);
-        snakehead::trace(t, this->prefix);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: def make_counter_text(prefix: str) -> Callable[[int], str]:
-snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix)
-{
-    snakehead::str sep = ": ";
-    snakehead::fn<snakehead::str(snakehead::Int)> text = text_closure_52_4{sep, prefix};
-    return text;
-}
+snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix);
 
 // L93: def say_hello() -> None:
-void say_hello()
-{
-    snakehead::print("hello");
-}
+void say_hello();
 
 // L98: lambda i:
 struct lambda_closure_98_11 {
     snakehead::list<snakehead::Int> xs;
-    snakehead::Int operator()(snakehead::Int i) { return xs[i]; }
+    snakehead::Int operator()(snakehead::Int i);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->xs);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L97: def pick(xs: list[int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs)
-{
-    return lambda_closure_98_11{xs};
-}
+snakehead::fn<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs);
 
 // L104: lambda x:
 struct lambda_closure_104_35 {
-    snakehead::Int operator()(snakehead::Int x) { return x - 1; }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L111: lambda it:
 struct lambda_closure_111_26 {
     snakehead::Int limit;
-    bool operator()(Item* it) { return it->price > limit; }
+    bool operator()(Item* it);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->limit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L111: lambda it:
 struct lambda_closure_111_72 {
-    bool operator()(Item* it) { return snakehead::len(it->name) == 4; }
+    bool operator()(Item* it);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L117: lambda:
 struct lambda_closure_117_24 {
     snakehead::str greeting;
-    void operator()()
-    {
-        snakehead::print(greeting);
-    }
+    void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->greeting);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L119: lambda x:
 struct lambda_closure_119_30 {
-    snakehead::Int operator()(snakehead::Int x) { return x * x; }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L101: def main() -> None:
-void main()
-{
-    snakehead::stack<Button> button_obj;
-    snakehead::stack<Button> button_obj_1;
-    snakehead::fn<snakehead::Int(snakehead::Int)> add5 = make_adder(5);
-    // L103: print(add5(1), make_adder(-2)(10))
-    snakehead::Int tmp_1 = add5(snakehead::Int(1));
-    snakehead::Int tmp_2 = make_adder(-2)(snakehead::Int(10));
-    snakehead::print(tmp_1, tmp_2);
-    // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_3 = double_;
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_4 = lambda_closure_104_35{};
-    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_3, add5, tmp_4},
-                               7));
-    snakehead::fn<double(double)> half = make_scaler(0.5);
-    snakehead::print(half(3.0));
-    snakehead::fn<snakehead::Int(snakehead::Int)> both = compose(double_, add5);
-    // L108: print(both(4), compose(add5, double)(4))
-    snakehead::Int tmp_5 = both(snakehead::Int(4));
-    snakehead::Int tmp_6 = compose(add5, double_)(snakehead::Int(4));
-    snakehead::print(tmp_5, tmp_6);
-    snakehead::list<Item*> items{snakehead::init(snakehead::make<Item>(), "apple", 120),
-                                 snakehead::init(snakehead::make<Item>(), "pear", 80),
-                                 snakehead::init(snakehead::make<Item>(), "fig", 300)};
-    snakehead::Int limit = 100;
-    // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-    snakehead::Int count_if_1 = count_if(items, lambda_closure_111_26{limit});
-    snakehead::Int count_if_2 = count_if(items, lambda_closure_111_72{});
-    snakehead::print(count_if_1, count_if_2);
-    snakehead::fn<snakehead::str(snakehead::Int)> t = make_counter_text("row");
-    snakehead::print(t(snakehead::Int(3)));
-    Button* b = snakehead::init(button_obj.make(), "ok", say_hello);
-    b->click();
-    snakehead::str greeting = "bye";
-    Button* b2 = snakehead::init(button_obj_1.make(), "quit", lambda_closure_117_24{greeting});
-    b2->click();
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
-    snakehead::print(f(snakehead::Int(9)));
-    Counter* c = snakehead::init(snakehead::make<Counter>(), 3);
-    snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
-    snakehead::print(add(snakehead::Int(2)));
-    c->bump_all(snakehead::list<snakehead::Int>{1, 2});
-    // L125: print(c.total, add(2), c.label()("n"))
-    snakehead::Int tmp_7 = c->total;
-    snakehead::Int tmp_8 = add(snakehead::Int(2));
-    snakehead::str tmp_9 = c->label()("n");
-    snakehead::print(tmp_7, tmp_8, tmp_9);
-    snakehead::fn<snakehead::Int(snakehead::Int)> get = pick(snakehead::list<snakehead::Int>{1, 2,
-                                                                                             3});
-    // L127: print(get(0), get(len(sys.argv) + 5))
-    snakehead::Int tmp_10 = get(snakehead::Int(0));
-    snakehead::Int tmp_11 = get(snakehead::len(snakehead::sys::argv) + 5);
-    snakehead::print(tmp_10, tmp_11);
-}
+void main();
 
 }  // namespace closures

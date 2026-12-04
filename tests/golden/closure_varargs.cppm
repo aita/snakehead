@@ -15,35 +15,15 @@ export namespace closure_varargs {
 // L8: def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 struct f_closure_8_4 {
     snakehead::str operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
-                              snakehead::Int k, snakehead::str m = "x")
-    {
-        return snakehead::format(a, " ", snakehead::list_sum(rest), " ", k, " ", m);
-    }
+                              snakehead::Int k, snakehead::str m = "x");
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L5: def outer(base: int) -> None:
-void outer(snakehead::Int base)
-{
-    snakehead::Int scale = base * 2;
-    snakehead::Int f_k_default = scale;
-    snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
-                                 snakehead::Int, snakehead::str)> f = f_closure_8_4{};
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "x"));
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
-                       snakehead::Int(5), "x"));
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "y"));
-    snakehead::list<snakehead::Int> xs{4, 5};
-    snakehead::print(f(snakehead::Int(0),
-                       snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)), f_k_default,
-                       "x"));
-}
+void outer(snakehead::Int base);
 
 // L18: def main() -> None:
-void main()
-{
-    outer(10);
-}
+void main();
 
 }  // namespace closure_varargs

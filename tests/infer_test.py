@@ -249,7 +249,8 @@ def uncalled_test(snakehead: str) -> int:
         (t / "uncalled.py").write_text(UNCALLED, encoding="utf-8")
         r = run([snakehead, "check", "--no-ast-compare", "uncalled.py"], cwd=t)
         c = run([snakehead, "cpp", "uncalled.py", "-o", str(t)], cwd=t)
-        cpp = (t / "uncalled.cppm").read_text(encoding="utf-8") if c.returncode == 0 else ""
+        # its interface unit and its implementation unit (the bodies)
+        cpp = "".join((t / f).read_text(encoding="utf-8") for f in ("uncalled.cppm", "uncalled.impl.cpp")) if c.returncode == 0 else ""
         compiled = any("unused" in ln and not ln.strip().startswith("//") for ln in cpp.splitlines())
         if r.returncode != 0 or c.returncode != 0 or "warning: unused is never called" not in r.stderr or compiled:
             print(f"FAIL uncalled: expected a warning and no C++ for unused\n{r.stderr}{c.stderr}")

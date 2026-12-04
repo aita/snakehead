@@ -18,39 +18,17 @@ struct Shape : ::abc::ABC {
     static const snakehead::Descriptor descriptor;
 
     // L10: def area(self) -> float:
-    virtual double area()
-    {
-        snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
-    }
+    virtual double area();
 
     // L13: def name(self) -> str:
     // The shape's name.
-    virtual snakehead::str name()
-    {
-        snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
-    }
+    virtual snakehead::str name();
 
     // L17: def describe(self) -> str:
-    snakehead::str describe()
-    {
-        // L18: return f"{self.name()} of area {self.area():.2f}"
-        snakehead::str name_1 = name();
-        double area_1 = area();
-        return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
-    }
+    snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::abc::ABC::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>,
-                                       ::abc::ABC::gc_type.finalize, false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", &::abc::ABC::descriptor, &Shape::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>, 1,
-                                              snakehead::ancestors<::abc::ABC>};
 
 // L21: class Square(Shape):
 struct Square : Shape {
@@ -59,30 +37,16 @@ struct Square : Shape {
     double side{};
 
     // L22: def __init__(self, side: float) -> None:
-    void init_(double side)
-    {
-        this->side = side;
-    }
+    void init_(double side);
 
     // L25: def area(self) -> float:
-    double area() override { return side * side; }
+    double area() override;
 
     // L28: def name(self) -> str:
-    snakehead::str name() override { return "square"; }
+    snakehead::str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 2,
-                                               snakehead::ancestors<::abc::ABC, Shape>};
 
 // L32: @dataclass
 // L33: class Circle(Shape):
@@ -92,30 +56,16 @@ struct Circle : Shape {
     double r{};
 
     // (the __init__ @dataclass generates)
-    void init_(double r)
-    {
-        this->r = r;
-    }
+    void init_(double r);
 
     // L36: def area(self) -> float:
-    double area() override { return 3.14159 * r * r; }
+    double area() override;
 
     // L39: def name(self) -> str:
-    snakehead::str name() override { return "circle"; }
+    snakehead::str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 2,
-                                               snakehead::ancestors<::abc::ABC, Shape>};
 
 // L43: class Named(abc.ABC):
 struct Named : ::abc::ABC {
@@ -123,23 +73,10 @@ struct Named : ::abc::ABC {
     static const snakehead::Descriptor descriptor;
 
     // L45: def label(self) -> str:
-    virtual snakehead::str label()
-    {
-        snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
-    }
+    virtual snakehead::str label();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::abc::ABC::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-                                       ::abc::ABC::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &::abc::ABC::descriptor, &Named::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>, 1,
-                                              snakehead::ancestors<::abc::ABC>};
 
 // L48: class Tag(Named):
 struct Tag : Named {
@@ -147,32 +84,12 @@ struct Tag : Named {
     static const snakehead::Descriptor descriptor;
 
     // L49: def label(self) -> str:
-    snakehead::str label() override { return "tag"; }
+    snakehead::str label() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Named::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>,
-                                     Named::gc_type.finalize, false, 0, &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>, 2,
-                                            snakehead::ancestors<::abc::ABC, Named>};
 
 // L53: def main() -> None:
-void main()
-{
-    snakehead::stack<Tag> tag_obj;
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
-                                   snakehead::init(snakehead::make<Circle>(), 1.0)};
-    for (Shape* s : shapes) {
-        snakehead::print(s->describe());
-    }
-    snakehead::print(tag_obj.make()->label());
-    snakehead::print(true);
-}
+void main();
 
 }  // namespace std_abc

@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file tally.cppm tally.py
+file tally.impl.cpp tally.py
 20 7 def _square(i: int) -> int:
 22 8 return i * i
 30 11 def main() -> None:

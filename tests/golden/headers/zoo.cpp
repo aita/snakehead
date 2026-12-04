@@ -11,9 +11,32 @@
 // raised in one module and caught in another, generators (one closed early, its finally
 // running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
 // uncaught.
+#include "geometry.vec.hpp"
+#include "geometry.shapes.hpp"
+#include "inventory.hpp"
+#include "geometry.hpp"
 #include "zoo.hpp"
 
 namespace zoo {
+
+// L21: def __init__(self, at: Vec, radius: float) -> None:
+void Circle::init_(const ::geometry::vec::Vec& at, double radius)
+{
+    ::geometry::shapes::Shape::init_("circle", at);
+    this->radius = radius;
+}
+
+// L25: def area(self) -> float:
+double Circle::area()
+{
+    return 3.0 * radius * radius;
+}
+
+void Circle::trace_fields(snakehead::Tracer& t) const
+{
+    ::geometry::shapes::Shape::trace_fields(t);
+    snakehead::trace(t, this->radius);
+}
 
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
                                         ::geometry::shapes::Shape::gc_type.finalize, false, 0,
@@ -24,6 +47,60 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Sh
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Circle>, 1,
                                                snakehead::ancestors<::geometry::shapes::Shape>};
+
+guarded::guarded(snakehead::list<::inventory::Stock*> stocks) : stocks(stocks) {}
+
+// L72: for: the body, to its next yield (false when it ends)
+bool guarded::body_1(snakehead::Int& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (guarded_1->next(c)) {
+            // L73: yield c * 10
+            out = c * 10;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+bool guarded::next(snakehead::Int& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        // L72: for c in inventory.guarded(stocks):
+        guarded_1 = snakehead::make<::inventory::guarded>(stocks);
+    case 1:;
+        if (snakehead::cleanup_on_fault([&] { return body_1(out); },
+                                        [&] { snakehead::close_generator(guarded_1); })) {
+            state = 1;
+            return true;
+        }
+        snakehead::close_generator(guarded_1);
+    }
+    state = -1;
+    return false;
+}
+
+void guarded::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->stocks);
+    snakehead::trace(t, this->c);
+    snakehead::trace(t, this->guarded_1);
+    snakehead::trace(t, this->tstate_1);
+}
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
                                          nullptr, true, 0, &guarded::descriptor};

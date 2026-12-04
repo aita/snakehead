@@ -1,28 +1,29 @@
 snakehead-sourcemap 1
 file strings.cppm strings.py
 21 7 class Named:
-g 35
-g 41
-g 44
-60 12 def main() -> None:
-63 13 s = "héllo, world"
-64 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-67 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
-69 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
-71 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
-74 18 parts = "a,b,,c".split(",")
-75 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-77 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-80 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-82 22 t = ""
-83 23 if not t:
-84 24 print("empty")
-86 25 acc = ""
-87 26 for part in ["a", "b", "c"]:
-88 27 acc += part
-90 28 acc *= 2
-91 29 tags = {"k": "x"}
-93 30 tags["k"] += "y"
-94 31 print(acc, tags)
-95 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-100 33 print("x".split(""))
+file strings.impl.cpp strings.py
+g 27
+g 33
+g 39
+58 12 def main() -> None:
+61 13 s = "héllo, world"
+62 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+65 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+67 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+69 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+72 18 parts = "a,b,,c".split(",")
+73 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+75 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+78 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+80 22 t = ""
+81 23 if not t:
+82 24 print("empty")
+84 25 acc = ""
+85 26 for part in ["a", "b", "c"]:
+86 27 acc += part
+88 28 acc *= 2
+89 29 tags = {"k": "x"}
+91 30 tags["k"] += "y"
+92 31 print(acc, tags)
+93 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+98 33 print("x".split(""))

@@ -28,25 +28,10 @@ struct Refused : snakehead::Exception {
     snakehead::str why{};
 
     // L10: def __init__(self, why: str) -> None:
-    void init_(snakehead::str why)
-    {
-        this->why = snakehead::shaded(why);
-    }
+    void init_(snakehead::str why);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->why);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Refused::gc_type{sizeof(Refused), &snakehead::trace_object<Refused>,
-                                         nullptr, false, 0, &Refused::descriptor};
-const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception::descriptor,
-                                                &Refused::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Refused"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Refused>, 2,
-                                                snakehead::ancestors<snakehead::BaseException,
-                                                snakehead::Exception>};
 
 // L15: class Part:
 struct Part : snakehead::Object {
@@ -57,45 +42,13 @@ struct Part : snakehead::Object {
     snakehead::list<snakehead::Int> parts{};
 
     // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
-    {
-        this->name = snakehead::shaded(name);
-        this->size = 0;
-        parts = snakehead::shaded(snakehead::list<snakehead::Int>());
-        seen.append(this);
-        parts.append(size);
-        // L22: self.size = self.check(size)
-        snakehead::Int check_1 = check(size);
-        if (snakehead::raised())
-            return;
-        this->size = check_1;
-        this->name = snakehead::shaded(name + "!");
-    }
+    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
     // L25: def check(self, size: int) -> int:
-    virtual snakehead::Int check(snakehead::Int size)
-    {
-        if (size < 0) {
-            // L27: raise Refused("negative " + self.name)
-            snakehead::raise(snakehead::init(snakehead::make<Refused>(), "negative " + name));
-            return 0;
-        }
-        return size;
-    }
+    virtual snakehead::Int check(snakehead::Int size);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->size);
-        snakehead::trace(t, this->parts);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Part::gc_type{sizeof(Part), &snakehead::trace_object<Part>, nullptr, false,
-                                      0, &Part::descriptor};
-const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Part"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Part>};
 
 // L31: class Strict(Part):
 struct Strict : Part {
@@ -104,113 +57,18 @@ struct Strict : Part {
     snakehead::Int limit{};
 
     // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
-    {
-        limit = 10;
-        Part::init_(name, size, seen);
-        if (snakehead::raised())
-            return;
-        limit = 20;
-    }
+    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
     // L37: def check(self, size: int) -> int:
-    snakehead::Int check(snakehead::Int size) override
-    {
-        if (size > limit) {
-            // L39: raise Refused("too big " + self.name)
-            snakehead::raise(snakehead::init(snakehead::make<Refused>(), "too big " + name));
-            return 0;
-        }
-        return size * 2;
-    }
+    snakehead::Int check(snakehead::Int size) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Part::trace_fields(t);
-        snakehead::trace(t, this->limit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Strict::gc_type{sizeof(Strict), &snakehead::trace_object<Strict>,
-                                        Part::gc_type.finalize, false, 0, &Strict::descriptor};
-const snakehead::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Strict::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Strict"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Strict>, 1,
-                                               snakehead::ancestors<Part>};
 
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
-Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
-{
-    if (name.startswith("s")) {
-        return snakehead::init(snakehead::make<Strict>(), name, size, seen);
-    }
-    return snakehead::init(snakehead::make<Part>(), name, size, seen);
-}
+Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
 // L49: def main() -> None:
-void main()
-{
-    snakehead::list<Part*> seen;
-    Part* p;
-    for (auto [name, size] : snakehead::list<std::pair<snakehead::str,
-         snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", -1}, std::pair<snakehead::str, snakehead::Int>{"s1", 3}, std::pair<snakehead::str, snakehead::Int>{"s2", 30}, std::pair<snakehead::str, snakehead::Int>{"c", 2}}) {
-        snakehead::try_(
-            [&] {
-                p = build(name, size, seen);
-                if (snakehead::raised())
-                    return;
-                snakehead::print("made", p->name, p->size, p->parts);
-            },
-            snakehead::except<Refused>([&](Refused* e) {
-                snakehead::print("refused", e->why);
-            }));
-    }
-    for (Part* p_item_1 : seen) {
-        p = p_item_1;
-        snakehead::print(p->name, p->size, p->parts);
-    }
-    snakehead::list<Strict*> __snk_comp_59_13;
-    for (Part* __snk_v_p_59_13 : seen) {
-        if (snakehead::is<Strict>(__snk_v_p_59_13)) {
-            __snk_comp_59_13.append(static_cast<Strict*>(__snk_v_p_59_13));
-        }
-    }
-    snakehead::list<Strict*> strict = __snk_comp_59_13;
-    // L60: print([s.limit for s in strict])
-    snakehead::list<snakehead::Int> __snk_comp_60_10;
-    for (Strict* __snk_v_s_60_10 : strict) {
-        __snk_comp_60_10.append(__snk_v_s_60_10->limit);
-    }
-    snakehead::print(__snk_comp_60_10);
-    seen.clear();
-    snakehead::Int refused = 0;
-    for (std::int64_t i = 0; i < 20000; i++) {
-        snakehead::try_(
-            [&] {
-                build("s" + snakehead::to_str(snakehead::Int(i)), snakehead::Int(i) % 40, seen);
-                if (snakehead::raised())
-                    return;
-            },
-            snakehead::except<Refused>([&](Refused*) {
-                refused += 1;
-            }));
-        if (snakehead::Int(i) % 100 != 0) {
-            seen.pop();
-        }
-    }
-    // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-    snakehead::Int tmp_1 = snakehead::len(seen);
-    snakehead::list<snakehead::Int> __snk_comp_70_33;
-    for (Part* __snk_v_p_70_33 : seen) {
-        __snk_comp_70_33.append(__snk_v_p_70_33->size);
-    }
-    snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_70_33);
-    snakehead::list<snakehead::Int> __snk_comp_70_60;
-    for (Part* __snk_v_p_70_60 : seen) {
-        __snk_comp_70_60.append(snakehead::len(__snk_v_p_70_60->parts));
-    }
-    snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_70_60);
-    snakehead::print(tmp_1, refused, tmp_2, tmp_3);
-}
+void main();
 
 }  // namespace init_raises_midway

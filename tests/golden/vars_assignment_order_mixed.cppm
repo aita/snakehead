@@ -34,7 +34,7 @@ struct HasTag : snakehead::Object {
     snakehead::SetBit tag_set_;
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
-    HasTag(snakehead::str& tag, snakehead::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
+    HasTag(snakehead::str& tag, snakehead::SetBit tag_set);
 
     snakehead::SetBit tag_set_bit_() const { return tag_set_; }
 };
@@ -91,20 +91,12 @@ struct Root : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L16: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_,
-                             0) = snakehead::shaded("r");
-        ping();
-    }
+    void init_();
 
     // L20: def ping(self) -> None:
-    virtual void ping() {}
+    virtual void ping();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Root's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -123,14 +115,6 @@ inline constexpr snakehead::TypeTable Root_table_{reflect_pool_, Root_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-                                      0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Root"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Root>, 0, nullptr,
-                                             &Root_table_};
 
 // L24: class Mid(Root):
 struct Mid : Root {
@@ -139,19 +123,9 @@ struct Mid : Root {
     snakehead::Int mid{};
 
     // L25: def __init__(self, go: bool) -> None:
-    void init_(bool go)
-    {
-        snakehead::stamp_field(mid, this->fields_order_, 1) = 1;
-        if (go) {
-            Root::init_();
-        }
-    }
+    void init_(bool go);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Root::trace_fields(t);
-        snakehead::trace(t, this->mid);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Mid's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -172,13 +146,6 @@ inline constexpr snakehead::TypeTable Mid_table_{reflect_pool_, Mid_members_, Mi
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>,
-                                     Root::gc_type.finalize, false, 0, &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Mid"),
-                                            snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                            snakehead::object_offset_of<Mid>, 1,
-                                            snakehead::ancestors<Root>, &Mid_table_};
 
 // L31: class Leaf(Mid):
 struct Leaf : Mid {
@@ -188,24 +155,12 @@ struct Leaf : Mid {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L32: def __init__(self, go: bool) -> None:
-    void init_(bool go)
-    {
-        Mid::init_(go);
-        snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 2;
-    }
+    void init_(bool go);
 
     // L36: def ping(self) -> None:
-    void ping() override
-    {
-        snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_,
-                             2) = 20;
-    }
+    void ping() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Mid::trace_fields(t);
-        snakehead::trace(t, this->late);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Leaf's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -224,13 +179,6 @@ inline constexpr snakehead::TypeTable Leaf_table_{reflect_pool_, Leaf_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                      Mid::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Leaf>, 2,
-                                             snakehead::ancestors<Root, Mid>, &Leaf_table_};
 
 // L51: @dataclass(slots=True)
 // L52: class Slot:
@@ -243,35 +191,15 @@ struct Slot : snakehead::Object {
     snakehead::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, snakehead::Int b)
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &Slot::a, &Slot::fields_set_, 0) = a;
-        snakehead::set_field(this, &Slot::b, &Slot::fields_set_, 1) = b;
-    }
+    void init_(snakehead::Int a, snakehead::Int b);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        snakehead::require_set(this, &Slot::fields_set_, 0, "a");
-        snakehead::require_set(this, &Slot::fields_set_, 1, "b");
-        return snakehead::format(snakehead::type_short_name(type), "(a=", a, ", b=", b, ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Slot* other) const
-    {
-        return this == other || type == other->type && (snakehead::require_set(this,
-                                                                               &Slot::fields_set_,
-                                                                               0,
-                                                                               "a") && snakehead::require_set(other, &Slot::fields_set_, 0, "a") && a == other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") && snakehead::require_set(other, &Slot::fields_set_, 1, "b") && b == other->b));
-    }
+    bool eq_(const Slot* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->b);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Slot's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -292,14 +220,6 @@ inline constexpr snakehead::TypeTable Slot_table_{reflect_pool_, Slot_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false,
-                                      0, &Slot::descriptor};
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Slot"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Slot>, 0, nullptr,
-                                             &Slot_table_};
 
 // L57: class Skips(Slot):
 struct Skips : Slot {
@@ -307,17 +227,9 @@ struct Skips : Slot {
     static const snakehead::Descriptor descriptor;
 
     // L58: def __init__(self, go: bool) -> None:
-    void init_(bool go)
-    {
-        if (go) {
-            Slot::init_(1, 2);
-        }
-    }
+    void init_(bool go);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Slot::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Skips's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -332,13 +244,6 @@ inline constexpr snakehead::TypeTable Skips_table_{reflect_pool_, nullptr, nullp
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Skips::gc_type{sizeof(Skips), &snakehead::trace_object<Skips>,
-                                       Slot::gc_type.finalize, false, 0, &Skips::descriptor};
-const snakehead::Descriptor Skips::descriptor{"Skips", &Slot::descriptor, &Skips::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Skips"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Skips>, 1,
-                                              snakehead::ancestors<Slot>, &Skips_table_};
 
 // L40: def retag(h: HasTag, t: str) -> None:
 template <HasTag_protocol HasTag_h> void retag(HasTag_h h, snakehead::str t)
@@ -347,47 +252,9 @@ template <HasTag_protocol HasTag_h> void retag(HasTag_h h, snakehead::str t)
 }
 
 // L44: def names(o: Root) -> list[str]:
-snakehead::list<snakehead::str> names(Root* o)
-{
-    snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(o).items()) {
-        out_.append(k);
-    }
-    return out_;
-}
+snakehead::list<snakehead::str> names(Root* o);
 
 // L63: def main() -> None:
-void main()
-{
-    snakehead::stack<Skips> skips_obj;
-    snakehead::stack<Skips> skips_obj_1;
-    snakehead::stack<Skips> skips_obj_2;
-    Leaf* a = snakehead::init(snakehead::make<Leaf>(), true);
-    Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
-    // L66: print(names(a), names(b), names(Root()))
-    snakehead::list<snakehead::str> names_1 = names(a);
-    snakehead::list<snakehead::str> names_2 = names(b);
-    snakehead::list<snakehead::str> names_3 = names(snakehead::init(snakehead::make<Root>()));
-    snakehead::print(names_1, names_2, names_3);
-    retag<Leaf*>(b, "p");
-    // L68: print(names(b), b.tag)
-    snakehead::list<snakehead::str> names_4 = names(b);
-    snakehead::str tmp_1 = snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag");
-    snakehead::print(names_4, tmp_1);
-    retag<Leaf*>(a, "q");
-    // L70: print(names(a), a.tag)
-    snakehead::list<snakehead::str> names_5 = names(a);
-    snakehead::str tmp_2 = snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag");
-    snakehead::print(names_5, tmp_2);
-    Slot* s = snakehead::init(skips_obj.make(), true);
-    Slot* t = snakehead::init(skips_obj_1.make(), false);
-    // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    snakehead::str tmp_3 = snakehead::str(repr_text(s));
-    bool tmp_4 = s->eq_(snakehead::init(skips_obj_2.make(), true));
-    snakehead::print(tmp_3, tmp_4, snakehead::field_is_set(t, &Slot::fields_set_, 0));
-    snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
-    snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
-    snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));
-}
+void main();
 
 }  // namespace vars_assignment_order_mixed

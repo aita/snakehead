@@ -21,42 +21,18 @@ struct Stop : snakehead::Exception {
     snakehead::str why{};
 
     // L9: def __init__(self, why: str) -> None:
-    void init_(snakehead::str why)
-    {
-        this->why = snakehead::shaded(why);
-    }
+    void init_(snakehead::str why);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->why);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-                                      0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
-                                             &Stop::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Stop"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Stop>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L14: class Retry(Exception):
 struct Retry : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Retry::gc_type{sizeof(Retry), &snakehead::trace_object<Retry>, nullptr,
-                                       false, 0, &Retry::descriptor};
-const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor,
-                                              &Retry::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Retry"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Retry>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
 
 // L54: class Gate:
 struct Gate : snakehead::Object {
@@ -65,94 +41,26 @@ struct Gate : snakehead::Object {
     snakehead::Int limit{};
 
     // L55: def __init__(self, limit: int) -> None:
-    void init_(snakehead::Int limit)
-    {
-        this->limit = limit;
-    }
+    void init_(snakehead::Int limit);
 
     // L58: def pass_(self, x: int) -> int:
-    snakehead::Int pass_(snakehead::Int x)
-    {
-        if (x > limit) {
-            // L60: raise Stop("over the limit")
-            snakehead::raise(snakehead::init(snakehead::make<Stop>(), "over the limit"));
-            return 0;
-        }
-        return x;
-    }
+    snakehead::Int pass_(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->limit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Gate::gc_type{sizeof(Gate), &snakehead::trace_object<Gate>, nullptr, false,
-                                      0, &Gate::descriptor};
-const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Gate"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Gate>};
 
 // L18: def check_positive(x: int) -> int:
-snakehead::Int check_positive(snakehead::Int x)
-{
-    if (x <= 0) {
-        // L20: raise Stop("not positive: " + str(x))
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(),
-                                         "not positive: " + snakehead::to_str(x)));
-        return 0;
-    }
-    return x * 2;
-}
+snakehead::Int check_positive(snakehead::Int x);
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
-{
-    // L25: return f(x) + 1
-    snakehead::Int result_1 = f(x);
-    if (snakehead::raised())
-        return 0;
-    return result_1 + 1;
-}
+snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
-                                          snakehead::Int x)
-{
-    snakehead::list<snakehead::Int> out_;
-    for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
-        snakehead::try_(
-            [&] {
-                // L32: out.append(f(x))
-                snakehead::Int result_1 = f(x);
-                if (snakehead::raised())
-                    return;
-                out_.append(result_1);
-            },
-            snakehead::except<Stop>([&](Stop* e) {
-                snakehead::print("stopped:", e->why);
-                out_.append(-1);
-            }));
-    }
-    return out_;
-}
+                                          snakehead::Int x);
 
 // L39: def run(action: Callable[[], None]) -> str:
-snakehead::str run(snakehead::fn<void()> action)
-{
-    snakehead::str result = {};
-    snakehead::try_(
-        [&] {
-            action();
-            if (snakehead::raised())
-                return;
-            result = "ok";
-        },
-        snakehead::except<Retry>([&](Retry*) {
-            result = "retry";
-        }));
-    return result;
-}
+snakehead::str run(snakehead::fn<void()> action);
 
 // L47: def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
 template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
@@ -170,130 +78,41 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
 // L72: def capped(x: int) -> int:
 struct capped_closure_72_4 {
     snakehead::Int limit;
-    snakehead::Int operator()(snakehead::Int x)
-    {
-        if (x > limit) {
-            // L74: raise Stop("too big")
-            snakehead::raise(snakehead::init(snakehead::make<Stop>(), "too big"));
-            return 0;
-        }
-        return x;
-    }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->limit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L76: lambda x:
 struct lambda_closure_76_45 {
-    snakehead::Int operator()(snakehead::Int x) { return x - 1; }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L80: def flaky() -> None:
 struct flaky_closure_80_4 {
     snakehead::Cell<snakehead::Int>* attempts;
-    void operator()()
-    {
-        attempts->value += 1;
-        if (attempts->value < 2) {
-            // L84: raise Retry()
-            snakehead::raise(snakehead::make<Retry>());
-            return;
-        }
-    }
+    void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->attempts);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L93: lambda x:
 struct lambda_closure_93_30 {
-    bool operator()(snakehead::Int x) { return x > 4; }
+    bool operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: lambda s:
 struct lambda_closure_94_31 {
-    bool operator()(snakehead::str s) { return s == "z"; }
+    bool operator()(snakehead::str s);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L64: def main() -> None:
-void main()
-{
-    snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    // L65: print(apply(check_positive, 3))
-    snakehead::Int apply_1 = apply(check_positive, 3);
-    if (snakehead::raised())
-        return;
-    snakehead::print(apply_1);
-    snakehead::try_(
-        [&] {
-            // L67: print(apply(check_positive, -1))
-            snakehead::Int apply_2 = apply(check_positive, -1);
-            if (snakehead::raised())
-                return;
-            snakehead::print(apply_2);
-        },
-        snakehead::except<Stop>([&](Stop* e) {
-            snakehead::print("caught", e->why);
-        }));
-    snakehead::Int limit = 10;
-    snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_72_4{limit};
-    // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = check_positive;
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_76_45{};
-    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
-                               20));
-    snakehead::print(apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{check_positive, capped},
-                               -5));
-    attempts->value = 0;
-    snakehead::fn<void()> flaky = flaky_closure_80_4{attempts};
-    // L85: print(run(flaky), run(flaky), attempts)
-    snakehead::str run_1 = run(flaky);
-    snakehead::str run_2 = run(flaky);
-    snakehead::print(run_1, run_2, attempts->value);
-    Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
-    snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
-    // L88: print(check(4), apply(g.pass_, 5))
-    snakehead::Int result_1 = check(snakehead::Int(4));
-    if (snakehead::raised())
-        return;
-    snakehead::Int apply_3 = apply(snakehead::bind_method(g, &Gate::pass_), 5);
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_1, apply_3);
-    snakehead::try_(
-        [&] {
-            check(snakehead::Int(6));
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<Stop>([&](Stop* e) {
-            snakehead::print("gate:", e->why);
-        }));
-    // L93: print(first_of([1, 5, 9], lambda x: x > 4))
-    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
-    snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};
-    snakehead::Int first_of_1 = first_of<snakehead::Int>(xs, test);
-    if (snakehead::raised())
-        return;
-    snakehead::print(first_of_1);
-    // L94: print(first_of(["a", "b"], lambda s: s == "z"))
-    snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
-    snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_94_31{};
-    snakehead::str first_of_2 = first_of<snakehead::str>(xs_1, test_1);
-    if (snakehead::raised())
-        return;
-    snakehead::print(first_of_2);
-}
+void main();
 
 }  // namespace raising_values

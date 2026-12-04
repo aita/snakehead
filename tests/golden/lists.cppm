@@ -18,64 +18,6 @@ import snakehead;
 export namespace lists {
 
 // L7: def main() -> None:
-void main()
-{
-    snakehead::list<snakehead::Int> xs{5, 3, 8, 1};
-    xs.append(9);
-    // L10: print(xs.pop(), xs.pop(0), xs)
-    snakehead::Int tmp_1 = xs.pop();
-    snakehead::Int tmp_2 = xs.pop(0);
-    snakehead::print(tmp_1, tmp_2, xs);
-    xs.insert(1, 7);
-    xs.insert(-100, 0);
-    xs.insert(100, 4);
-    snakehead::print(xs, xs.index(8), xs.count(3));
-    xs.extend(snakehead::list<snakehead::Int>{2, 2});
-    xs.extend(xs);
-    xs.remove(2);
-    snakehead::print(xs, snakehead::len(xs));
-    snakehead::list<snakehead::Int> ys = xs.copy();
-    ys.sort(false);
-    snakehead::print(ys, xs.slice(1, 4), xs.slice(0, 2),
-                     xs.slice(-3, std::int64_t{9223372036854775807}),
-                     xs.slice(2, std::int64_t{9223372036854775807}), xs.slice(5, 1),
-                     xs.slice(0, std::int64_t{9223372036854775807}));
-    ys.reverse();
-    snakehead::print(ys, snakehead::sorted(xs, false), snakehead::sorted(xs, true));
-    ys.erase(0);
-    ys.erase(-1);
-    snakehead::print(ys);
-    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "fig"};
-    words.sort(false);
-    snakehead::print(words, snakehead::list_min(words), snakehead::list_max(words),
-                     words.index("fig"));
-    snakehead::list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};
-    fs.sort(true);
-    snakehead::print(fs, snakehead::list_min(fs), snakehead::list_max(fs),
-                     snakehead::min_of<snakehead::Int>(snakehead::min_of<snakehead::Int>(3, 1), 2),
-                     snakehead::max_of<double>(1.5, 2.5),
-                     snakehead::min_of<snakehead::str>("b", "a"));
-    snakehead::print(snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     snakehead::list_sum(xs),
-                     snakehead::list<snakehead::Int>{1, 2} + snakehead::list<snakehead::Int>{3},
-                     snakehead::list<snakehead::Int>{0} * 3,
-                     2 * snakehead::list<snakehead::str>{"ab"},
-                     snakehead::list<snakehead::Int>{1} * -1);
-    snakehead::list<bool> flags{true, false, true};
-    flags.store(1) = true;
-    flags.append(false);
-    snakehead::print(flags, flags[0], flags.count(true), flags.contains(true));
-    snakehead::list<snakehead::Int> grow{1, 2};
-    snakehead::list<snakehead::Int> alias = grow;
-    grow += snakehead::list<snakehead::Int>{3};
-    grow += grow;
-    alias *= 2;
-    snakehead::print(grow, alias, snakehead::len(alias));
-    snakehead::list<snakehead::Int> zs;
-    zs.clear();
-    if (snakehead::len(snakehead::sys::argv) > 0) {
-        snakehead::print(zs.pop());
-    }
-}
+void main();
 
 }  // namespace lists

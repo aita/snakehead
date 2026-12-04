@@ -20,24 +20,10 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-        sides = 0;
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->sides);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L11: class Square(Shape):
 struct Square : Shape {
@@ -46,27 +32,10 @@ struct Square : Shape {
     snakehead::Int size{};
 
     // L12: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size)
-    {
-        Shape::init_("rect");
-        name = snakehead::shaded("square");
-        sides = 4;
-        this->size = size;
-    }
+    void init_(snakehead::Int size);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L19: class Boom(Exception):
 struct Boom : snakehead::Exception {
@@ -75,83 +44,18 @@ struct Boom : snakehead::Exception {
     snakehead::Int code{};
 
     // L20: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code)
-    {
-        this->code = code;
-    }
+    void init_(snakehead::Int code);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->code);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false,
-                                      0, &Boom::descriptor};
-const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor,
-                                             &Boom::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Boom"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Boom>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L25: def inner(n: int) -> int:
-snakehead::Int inner(snakehead::Int n)
-{
-    if (n > 2) {
-        // L27: raise Boom(n)
-        snakehead::raise(snakehead::init(snakehead::make<Boom>(), n));
-        return 0;
-    }
-    return n;
-}
+snakehead::Int inner(snakehead::Int n);
 
 // L31: def middle(n: int) -> int:
-snakehead::Int middle(snakehead::Int n)
-{
-    snakehead::Int result = 0;
-    snakehead::try_(
-        [&] {
-            // L33: return inner(n)
-            snakehead::Int inner_1 = inner(n);
-            if (snakehead::raised())
-                return;
-            result = inner_1;
-        },
-        snakehead::except<Boom>([&](Boom* b) {
-            snakehead::print("seen", b->code);
-            // L36: raise
-            snakehead::raise(b);
-        }));
-    if (snakehead::raised())
-        return 0;
-    return result;
-}
+snakehead::Int middle(snakehead::Int n);
 
 // L39: def main() -> None:
-void main()
-{
-    snakehead::stack<Square> square_obj;
-    Square* s = snakehead::init(square_obj.make(), 3);
-    snakehead::print(s->name, s->sides, s->size);
-    snakehead::try_(
-        [&] {
-            // L43: print(middle(1))
-            snakehead::Int middle_1 = middle(1);
-            if (snakehead::raised())
-                return;
-            snakehead::print(middle_1);
-            // L44: print(middle(5))
-            snakehead::Int middle_2 = middle(5);
-            if (snakehead::raised())
-                return;
-            snakehead::print(middle_2);
-        },
-        snakehead::finally([&] {
-            snakehead::print("cleanup");
-        }));
-    if (snakehead::raised())
-        return;
-}
+void main();
 
 }  // namespace uncaught

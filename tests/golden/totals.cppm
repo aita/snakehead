@@ -23,33 +23,12 @@ struct Tally : snakehead::Object {
     snakehead::Int added{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-        added = 0;
-    }
+    void init_(snakehead::str name);
 
     // L10: def add_all(self, xs: list[int]) -> int:
-    snakehead::Int add_all(snakehead::list<snakehead::Int> xs)
-    {
-        for (snakehead::Int x : xs) {
-            snakehead::host_call(counter::add, x.value());
-            added += x;
-        }
-        return snakehead::host_call(counter::total);
-    }
+    snakehead::Int add_all(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->added);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tally::gc_type{sizeof(Tally), &snakehead::trace_object<Tally>, nullptr,
-                                       false, 0, &Tally::descriptor};
-const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
-                                              snakehead::type_id("totals", "Tally"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Tally>};
 
 }  // namespace totals

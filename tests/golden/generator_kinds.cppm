@@ -56,25 +56,13 @@ struct Animal : snakehead::Object {
     snakehead::str name{};
 
     // L18: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L21: def sound(self) -> str:
-    virtual snakehead::str sound() { return "..."; }
+    virtual snakehead::str sound();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Animal::gc_type{sizeof(Animal), &snakehead::trace_object<Animal>, nullptr,
-                                        false, 0, &Animal::descriptor};
-const snakehead::Descriptor Animal::descriptor{"Animal", nullptr, &Animal::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Animal"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Animal>};
 
 // L25: class Dog(Animal):
 struct Dog : Animal {
@@ -82,20 +70,10 @@ struct Dog : Animal {
     static const snakehead::Descriptor descriptor;
 
     // L26: def sound(self) -> str:
-    snakehead::str sound() override { return "woof"; }
+    snakehead::str sound() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Animal::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>,
-                                     Animal::gc_type.finalize, false, 0, &Dog::descriptor};
-const snakehead::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Dog"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Dog>, 1,
-                                            snakehead::ancestors<Animal>};
 
 // L8: def count(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -105,44 +83,14 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int n;
     std::int64_t i = 0;
 
-    explicit count(snakehead::Int n) : n(n) {}
+    explicit count(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            for (i = 0; i < n; i++) {
-                // L10: yield i
-                out = i;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->i);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType count::gc_type{sizeof(count), &snakehead::trace_object<count>, nullptr,
-                                       true, 0, &count::descriptor};
-const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<count>};
 
 // L13: def words() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -150,40 +98,14 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    words() {}
+    words();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::str& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L14: yield "one"
-            out = "one";
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType words::gc_type{sizeof(words), &snakehead::trace_object<words>, nullptr,
-                                       true, 0, &words::descriptor};
-const snakehead::Descriptor words::descriptor{"words", nullptr, &words::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<words>};
 
 // L30: def dogs() -> Generator[Dog, None, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -191,53 +113,14 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    dogs() {}
+    dogs();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(Dog*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L31: yield Dog("rex")
-            out = snakehead::init(snakehead::make<Dog>(), "rex");
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L32: yield Dog("fido")
-            out = snakehead::init(snakehead::make<Dog>(), "fido");
-            state = 2;
-            return true;
-        case 2:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L33: return 2
-            returned = 2;
-            state = -1;
-            return false;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(Dog*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<Dog*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType dogs::gc_type{sizeof(dogs), &snakehead::trace_object<dogs>, nullptr, true,
-                                      0, &dogs::descriptor};
-const snakehead::Descriptor dogs::descriptor{"dogs", nullptr, &dogs::gc_type, nullptr, 0,
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<dogs>};
 
 // L36: def animals() -> Iterator[Animal]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -247,55 +130,14 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     snakehead::Int n;
     dogs* inner_1 = nullptr;
 
-    animals() {}
+    animals();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(Animal*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L37: yield Animal("cat")
-            out = snakehead::init(snakehead::make<Animal>(), "cat");
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L38: n = yield from dogs()
-            inner_1 = snakehead::make<dogs>();
-        case 2:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            n = inner_1->returned;
-            snakehead::print("dogs", n);
-        }
-        state = -1;
-        return false;
-    }
+    bool next(Animal*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType animals::gc_type{sizeof(animals), &snakehead::trace_object<animals>,
-                                         nullptr, true, 0, &animals::descriptor};
-const snakehead::Descriptor animals::descriptor{"animals", nullptr, &animals::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<animals>};
 
 // L42: def mixed() -> Iterator[int | str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -305,64 +147,14 @@ struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     count* inner_1 = nullptr;
     words* inner_2 = nullptr;
 
-    mixed() {}
+    mixed();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(std::variant<snakehead::Int, snakehead::str>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L43: yield from count(2)
-            inner_1 = snakehead::make<count>(2);
-        case 1:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L44: yield from words()
-            inner_2 = snakehead::make<words>();
-        case 2:;
-            if (snakehead::delegate(inner_2, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L45: yield "end"
-            out = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "end"};
-            state = 3;
-            return true;
-        case 3:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(std::variant<snakehead::Int, snakehead::str>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->inner_1);
-        snakehead::trace(t, this->inner_2);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType mixed::gc_type{sizeof(mixed), &snakehead::trace_object<mixed>, nullptr,
-                                       true, 0, &mixed::descriptor};
-const snakehead::Descriptor mixed::descriptor{"mixed", nullptr, &mixed::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<mixed>};
 
 // L48: def maybe() -> Iterator[int | str | None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -371,52 +163,14 @@ struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     static const snakehead::Descriptor descriptor;
     mixed* inner_1 = nullptr;
 
-    maybe() {}
+    maybe();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L49: yield None
-            out = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L50: yield from mixed()
-            inner_1 = snakehead::make<mixed>();
-        case 2:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType maybe::gc_type{sizeof(maybe), &snakehead::trace_object<maybe>, nullptr,
-                                       true, 0, &maybe::descriptor};
-const snakehead::Descriptor maybe::descriptor{"maybe", nullptr, &maybe::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<maybe>};
 
 // L53: def stubborn() -> Iterator[Dog]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -426,79 +180,20 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
-    stubborn() {}
+    stubborn();
 
     // L54: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(Dog*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L55: yield Dog("a")
-            out = snakehead::init(snakehead::make<Dog>(), "a");
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            // L56: yield Dog("b")
-            out = snakehead::init(snakehead::make<Dog>(), "b");
-            tstate_1 = 2;
-            return true;
-        case 2:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(Dog*& out);
 
     // L54: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("stubborn closed");
-    }
+    void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(Dog*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L54: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(Dog*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<Dog*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>,
-                                          nullptr, true, 0, &stubborn::descriptor};
-const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type, nullptr,
-                                                 0, snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<stubborn>};
 
 // L61: def wrapper() -> Generator[Animal, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -507,43 +202,14 @@ struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static const snakehead::Descriptor descriptor;
     stubborn* inner_1 = nullptr;
 
-    wrapper() {}
+    wrapper();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(Animal*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L62: yield from stubborn()
-            inner_1 = snakehead::make<stubborn>();
-        case 1:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(Animal*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType wrapper::gc_type{sizeof(wrapper), &snakehead::trace_object<wrapper>,
-                                         nullptr, true, 0, &wrapper::descriptor};
-const snakehead::Descriptor wrapper::descriptor{"wrapper", nullptr, &wrapper::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<wrapper>};
 
 // L65: def greeter() -> Generator[str, Animal, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -554,60 +220,14 @@ struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::
     snakehead::str tmp_1;
     snakehead::str sound_1;
 
-    greeter() {}
+    greeter();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::str& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L66: a = yield "ready"
-            out = "ready";
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            a = sent;
-            sent = snakehead::nothing_sent<decltype(sent)>();
-            while (true) {
-                // L68: a = yield a.name + " says " + a.sound()
-                tmp_1 = a->name + " says ";
-                sound_1 = a->sound();
-                out = tmp_1 + sound_1;
-                state = 2;
-                return true;
-            case 2:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                a = sent;
-                sent = snakehead::nothing_sent<decltype(sent)>();
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::str, Animal*, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->tmp_1);
-        snakehead::trace(t, this->sound_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType greeter::gc_type{sizeof(greeter), &snakehead::trace_object<greeter>,
-                                         nullptr, true, 0, &greeter::descriptor};
-const snakehead::Descriptor greeter::descriptor{"greeter", nullptr, &greeter::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<greeter>};
 
 // L71: def dog_greeter() -> Generator[str, Dog, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -616,118 +236,16 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
     static const snakehead::Descriptor descriptor;
     greeter* inner_1 = nullptr;
 
-    dog_greeter() {}
+    dog_greeter();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::str& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L73: yield from greeter()
-            inner_1 = snakehead::make<greeter>();
-        case 1:;
-            inner_1->sent = snakehead::as_element<decltype(inner_1->sent)>(sent);
-            sent = snakehead::nothing_sent<decltype(sent)>();
-            if (snakehead::delegate(inner_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType dog_greeter::gc_type{sizeof(dog_greeter),
-                                             &snakehead::trace_object<dog_greeter>, nullptr, true,
-                                             0, &dog_greeter::descriptor};
-const snakehead::Descriptor dog_greeter::descriptor{"dog_greeter", nullptr, &dog_greeter::gc_type,
-                                                    nullptr, 0, snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<dog_greeter>};
 
 // L76: def main() -> None:
-void main()
-{
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<count>(2);
-    std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>});
-    std::variant<snakehead::Int, std::monostate> b = snakehead::next_or(g,
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>});
-    std::variant<snakehead::Int, std::monostate> c = snakehead::next_or(g,
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::print(union_text_(a), union_text_(b), union_text_(c));
-    if (a.index() != 1) {
-        snakehead::print("first", *std::get_if<0>(&a) + 1);
-    }
-    if (c.index() == 1) {
-        snakehead::print("finished");
-    }
-    snakehead::Iterator<snakehead::str>* w = snakehead::make<words>();
-    // L87: print(next(w, 0), next(w, 0))
-    std::variant<snakehead::Int, snakehead::str> tmp_1 = snakehead::next_or(w,
-                                                                            std::variant<snakehead::Int,
-                                                                            snakehead::str>{std::in_place_index<0>, 0});
-    std::variant<snakehead::Int, snakehead::str> tmp_2 = snakehead::next_or(w,
-                                                                            std::variant<snakehead::Int,
-                                                                            snakehead::str>{std::in_place_index<0>, 0});
-    snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
-    Animal* an;
-    animals* animals_1 = snakehead::make<animals>();
-    while (animals_1->next(an)) {
-        // L89: print(an.name, an.sound())
-        snakehead::str tmp_3 = an->name;
-        snakehead::str sound_1 = an->sound();
-        snakehead::print(tmp_3, sound_1);
-    }
-    std::variant<snakehead::Int, snakehead::str> m;
-    mixed* mixed_1 = snakehead::make<mixed>();
-    while (mixed_1->next(m)) {
-        snakehead::print("mixed", union_text_(m));
-    }
-    std::variant<snakehead::Int, snakehead::str, std::monostate> v;
-    maybe* maybe_1 = snakehead::make<maybe>();
-    while (maybe_1->next(v)) {
-        snakehead::print("maybe", union_text_(v));
-    }
-    snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<dog_greeter>();
-    // L95: print(next(dg))
-    snakehead::str tmp_4 = snakehead::next_or_stop(dg);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_4);
-    // L96: print(dg.send(Dog("rex")))
-    snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_5);
-    // L97: print(dg.send(Dog("max")))
-    snakehead::str tmp_6 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_6);
-    snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<wrapper>();
-    // L99: print(next(wr).name)
-    Animal* tmp_7 = snakehead::next_or_stop(wr);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_7->name);
-    snakehead::close_by_hand(wr);
-    snakehead::print("closed");
-}
+void main();
 
 }  // namespace generator_kinds

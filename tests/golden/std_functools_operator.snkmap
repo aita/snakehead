@@ -26,50 +26,52 @@ file operator_.cppm ../../stdlib/operator.py
 102 77 return a % b
 107 80 def neg[T: (int, float)](a: T, /) -> T:
 109 82 return -a
-114 85 def and_(a: int, b: int, /) -> int:
-116 87 return a & b
-121 90 def or_(a: int, b: int, /) -> int:
-123 92 return a | b
-128 95 def xor(a: int, b: int, /) -> int:
-130 97 return a ^ b
-135 100 def invert(a: int, /) -> int:
-137 102 return ~a
-142 105 def lshift(a: int, b: int, /) -> int:
-144 107 return a << b
-149 110 def rshift(a: int, b: int, /) -> int:
-151 112 return a >> b
-156 115 def index(a: int, /) -> int:
-158 117 return a
-163 120 def pos[T: (int, float)](a: T, /) -> T:
-165 122 return +a
-168 120 def pos[T: (int, float)](a: T, /) -> T:
-170 122 return +a
-175 125 def abs[T: (int, float)](a: T, /) -> T:
-177 128 return a if a > 0 else 0 - a
-180 125 def abs[T: (int, float)](a: T, /) -> T:
-182 128 return a if a > 0 else 0 - a
-187 131 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-189 133 return b in a
-194 136 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-196 138 n = 0
-197 139 for x in a:
-198 140 if x == b:
-199 141 n += 1
-202 142 return n
-207 145 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-209 147 i = 0
-210 148 for x in a:
-211 149 if x == b:
-212 150 return i
-214 151 i += 1
-216 152 raise ValueError("sequence.index(x): x not in sequence")
-221 155 def getitem[T](a: list[T], b: int, /) -> T:
-223 157 return a[b]
+142 120 def pos[T: (int, float)](a: T, /) -> T:
+144 122 return +a
+147 120 def pos[T: (int, float)](a: T, /) -> T:
+149 122 return +a
+154 125 def abs[T: (int, float)](a: T, /) -> T:
+156 128 return a if a > 0 else 0 - a
+159 125 def abs[T: (int, float)](a: T, /) -> T:
+161 128 return a if a > 0 else 0 - a
+166 131 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+168 133 return b in a
+173 136 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+175 138 n = 0
+176 139 for x in a:
+177 140 if x == b:
+178 141 n += 1
+181 142 return n
+186 145 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+188 147 i = 0
+189 148 for x in a:
+190 149 if x == b:
+191 150 return i
+193 151 i += 1
+195 152 raise ValueError("sequence.index(x): x not in sequence")
+200 155 def getitem[T](a: list[T], b: int, /) -> T:
+202 157 return a[b]
+file operator_.impl.cpp ../../stdlib/operator.py
+23 85 def and_(a: int, b: int, /) -> int:
+25 87 return a & b
+30 90 def or_(a: int, b: int, /) -> int:
+32 92 return a | b
+37 95 def xor(a: int, b: int, /) -> int:
+39 97 return a ^ b
+44 100 def invert(a: int, /) -> int:
+46 102 return ~a
+51 105 def lshift(a: int, b: int, /) -> int:
+53 107 return a << b
+58 110 def rshift(a: int, b: int, /) -> int:
+60 112 return a >> b
+65 115 def index(a: int, /) -> int:
+67 117 return a
 file string.cppm ../../stdlib/string.py
+file string.impl.cpp ../../stdlib/string.py
 21 16 def capwords(s: str, sep: str | None = None) -> str:
-25 19 words = s.split() if sep is None else s.split(sep)
-26 20 joiner = " " if sep is None or sep == "" else sep
-29 21 return joiner.join([w.capitalize() for w in words])
+23 19 words = s.split() if sep is None else s.split(sep)
+24 20 joiner = " " if sep is None or sep == "" else sep
+27 21 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
 39 21 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], initial: T | None = None, /) -> T:
 43 24 it = iter(iterable)
@@ -88,6 +90,7 @@ file functools.cppm ../../stdlib/functools.py
 78 39 return [x]
 80 38 for x in it:
 82 40 return []
+file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 51 82 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
 83 95 total = total + element if func is None else func(total, element)
@@ -106,8 +109,11 @@ file itertools.cppm ../../stdlib/itertools.py
 183 289 return [x]
 185 288 for x in it:
 187 290 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+file std_functools_operator.impl.cpp std_functools_operator.py
+24 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 32 10 def main() -> None:
 34 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
 36 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))

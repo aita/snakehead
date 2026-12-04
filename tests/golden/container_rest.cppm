@@ -247,20 +247,13 @@ struct Cell {
     snakehead::Int y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Cell(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Cell& other) const { return x == other.x && y == other.y; }
+    bool eq_(const Cell& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Cell"),
-                                             snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.x, o.y); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
@@ -274,28 +267,13 @@ struct Tag {
     snakehead::Int weight;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Tag(rank=", rank, ", cell=", cell.repr_(), ", weight=", weight,
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag& other) const
-    {
-        return rank == other.rank && cell.eq_(other.cell) && weight == other.weight;
-    }
+    bool eq_(const Tag& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->rank);
-        snakehead::trace(t, this->cell);
-        snakehead::trace(t, this->weight);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Tag& o) { return snakehead::hash_fields(o.rank, o.cell,
                                                                             o.weight); }
@@ -306,297 +284,44 @@ struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L45: def middle(n: int) -> int:
-snakehead::Int middle(snakehead::Int n)
-{
-    snakehead::print("middle", n);
-    if (n < 0) {
-        // L48: raise Oops()
-        snakehead::raise(snakehead::make<Oops>());
-        return 0;
-    }
-    return n;
-}
+snakehead::Int middle(snakehead::Int n);
 
 // L52: def count(n: int) -> int:
-snakehead::Int count(snakehead::Int n)
-{
-    snakehead::print("count", n);
-    return n;
-}
+snakehead::Int count(snakehead::Int n);
 
 // L57: def equality() -> None:
-void equality()
-{
-    snakehead::list<snakehead::Int> a{1, 2, 3};
-    snakehead::list<snakehead::Int> b{1, 2, 3};
-    snakehead::print(snakehead::py_eq(a, b), !snakehead::py_eq(a, b),
-                     snakehead::py_eq(a, snakehead::list<snakehead::Int>{1, 2}),
-                     snakehead::py_eq(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2}}, snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2}}));
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{3, 1, 2};
-    snakehead::set<snakehead::Int> t = snakehead::set<snakehead::Int>{1, 2, 3};
-    snakehead::print(snakehead::py_eq(s, t), !snakehead::py_eq(s, t),
-                     snakehead::py_eq(s, snakehead::set<snakehead::Int>{1, 2}),
-                     snakehead::py_eq(snakehead::set<snakehead::str>{"a", "b"}, snakehead::set<snakehead::str>{"b", "a"}));
-    snakehead::print(snakehead::py_eq(snakehead::dict<snakehead::Int, snakehead::str>{{1, "a"}, {2, "b"}}, snakehead::dict<snakehead::Int, snakehead::str>{{2, "b"}, {1, "a"}}),
-                     !snakehead::py_eq(snakehead::dict<snakehead::Int, snakehead::str>{{1, "a"}}, snakehead::dict<snakehead::Int, snakehead::str>{{1, "b"}}));
-    snakehead::print(snakehead::py_eq(std::tuple<snakehead::Int, snakehead::str, double>{1, "a", 2.5}, std::tuple<snakehead::Int, snakehead::str, double>{1, "a", 2.5}),
-                     !snakehead::py_eq(std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{1, 3}));
-    snakehead::set<Cell> cells = snakehead::set<Cell>{Cell{1, 2}, Cell{3, 4}};
-    snakehead::print(snakehead::py_eq(cells, snakehead::set<Cell>{Cell{3, 4}, Cell{1, 2}}),
-                     snakehead::py_eq(snakehead::list<Cell>{Cell{1, 2}}, snakehead::list<Cell>{Cell{1, 2}}));
-    snakehead::print(snakehead::py_eq(snakehead::set<double>{0.0, 1.5},
-                                      snakehead::set<double>{-0.0, 1.5}));
-}
+void equality();
 
 // L71: def keys() -> None:
-void keys()
-{
-    snakehead::dict<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>, snakehead::Int> grid;
-    grid.set(std::pair<std::pair<snakehead::Int, snakehead::Int>,
-             snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}, 5);
-    grid.set(std::pair<std::pair<snakehead::Int, snakehead::Int>,
-             snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "b"}, 6);
-    grid[std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int,
-                                                                              snakehead::Int>{1, 2},
-                                                                              "a"}] += 10;
-    snakehead::print(grid,
-                     grid.contains(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}),
-                     grid.contains(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{2, 1}, "a"}));
-    snakehead::set<std::pair<snakehead::Int, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>>> seen = snakehead::set<std::pair<snakehead::Int, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>>>{std::pair<snakehead::Int,
-                                                                                                                                                                                                                                           std::pair<snakehead::Int,
-                                                                                                                                                                                                                                           std::pair<snakehead::Int,
-                                                                                                                                                                                                                                           snakehead::str>>>{1, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{2, std::pair<snakehead::Int, snakehead::str>{3, "x"}}}};
-    snakehead::print(seen.contains(std::pair<snakehead::Int, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>>{1, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{2, std::pair<snakehead::Int, snakehead::str>{3, "x"}}}),
-                     seen.contains(std::pair<snakehead::Int, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>>{1, std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{2, std::pair<snakehead::Int, snakehead::str>{3, "y"}}}));
-    snakehead::dict<Cell, snakehead::str> where = snakehead::dict<Cell, snakehead::str>{{Cell{0, 0},
-                                                                                         "origin"}};
-    where.set(Cell{1, 1}, "one");
-    where.set(Cell{0, 0}, "zero");
-    snakehead::print(where[Cell{0, 0}], snakehead::len(where), where.contains(Cell{1, 1}),
-                     where.contains(Cell{2, 2}));
-    snakehead::set<Tag> tags = snakehead::set<Tag>{Tag{1, Cell{1, 2}, 5}, Tag{1, Cell{1, 2}, 5},
-                                                   Tag{2, Cell{1, 2}, 5}};
-    snakehead::print(snakehead::len(tags), tags.contains(Tag{2, Cell{1, 2}, 5}),
-                     tags.contains(Tag{2, Cell{1, 3}, 5}));
-    // L85: print(sorted([c.x for c in where]))
-    snakehead::list<snakehead::Int> __snk_comp_85_17;
-    for (const Cell& __snk_v_c_85_17 : where) {
-        __snk_comp_85_17.append(__snk_v_c_85_17.x);
-    }
-    snakehead::print(snakehead::sorted(__snk_comp_85_17, false));
-}
+void keys();
 
 // L88: def fixed() -> None:
-void fixed()
-{
-    snakehead::dict<std::int16_t, snakehead::str> small = snakehead::dict<std::int16_t, snakehead::str>{{static_cast<std::int16_t>(-3), "minus three"},
-                                                                                                        {static_cast<std::int16_t>(7), "seven"}};
-    snakehead::print(small[static_cast<std::int16_t>(-3)],
-                     small.contains(static_cast<std::int16_t>(7)), small);
-    snakehead::set<std::uint64_t> big = snakehead::set<std::uint64_t>{static_cast<std::uint64_t>(std::uint64_t{18446744073709551613ULL}),
-                                                                      static_cast<std::uint64_t>(1)};
-    snakehead::print(big.contains(static_cast<std::uint64_t>(std::uint64_t{18446744073709551613ULL})),
-                     big.contains(static_cast<std::uint64_t>(std::uint64_t{18446744073709551612ULL})));
-    snakehead::list<std::uint32_t> ws{static_cast<std::uint32_t>(1),
-                                      static_cast<std::uint32_t>(4000000000)};
-    snakehead::print(ws, snakehead::list<std::uint8_t>{static_cast<std::uint8_t>(255)},
-                     snakehead::dict<std::uint32_t,
-                     snakehead::list<std::uint64_t>>{{static_cast<std::uint32_t>(3), snakehead::list<std::uint64_t>{static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})}}},
-                     std::pair<std::uint32_t,
-                     float>{static_cast<std::uint32_t>(9), static_cast<float>(0.5)});
-    snakehead::dict<float, snakehead::Int> fs = snakehead::dict<float, snakehead::Int>{{static_cast<float>(0.25),
-                                                                                        1}};
-    snakehead::print(fs[static_cast<float>(0.25)], fs.contains(static_cast<float>(0.5)));
-    snakehead::print(static_cast<double>(THIRD), static_cast<double>(NEG),
-                     static_cast<std::int64_t>(SMALL), snakehead::list<float>{THIRD});
-}
+void fixed();
 
 // L100: def no_key() -> None:
-void no_key()
-{
-    snakehead::list<snakehead::Int> xs{3, 1, 2};
-    xs.sort(false);
-    snakehead::print(xs, snakehead::sorted(snakehead::list<snakehead::Int>{5, 4}, true),
-                     snakehead::list_min(xs),
-                     snakehead::list_max(snakehead::list<snakehead::Int>{1, 9}));
-}
+void no_key();
 
 // L106: def empty() -> None:
-void empty()
-{
-    snakehead::print(false, true, 0, 0, 0, 0, false, true);
-}
+void empty();
 
 // L121: len
 struct lambda_closure_121_56 {
-    snakehead::Int operator()(snakehead::str __snk_key) { return snakehead::len(__snk_key); }
+    snakehead::Int operator()(snakehead::str __snk_key);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L110: def chains() -> None:
-void chains()
-{
-    snakehead::Int n = 2;
-    // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
-    bool chain_1 = false;
-    snakehead::list<snakehead::str> __snk_comp_112_18;
-    for (snakehead::str __snk_v_c_112_18 : snakehead::str("abc").chars()) {
-        __snk_comp_112_18.append(__snk_v_c_112_18);
-    }
-    snakehead::Int tmp_1 = snakehead::len(__snk_comp_112_18);
-    chain_1 = 0 < tmp_1;
-    if (chain_1) {
-        chain_1 = tmp_1 <= 3;
-    }
-    bool chain_2 = false;
-    chain_2 = 0 < n;
-    if (chain_2) {
-        snakehead::list<snakehead::str> __snk_comp_112_56;
-        for (snakehead::str __snk_v_c_112_56 : snakehead::str("ab").chars()) {
-            __snk_comp_112_56.append(__snk_v_c_112_56);
-        }
-        chain_2 = n < snakehead::len(__snk_comp_112_56);
-    }
-    snakehead::print(chain_1, chain_2);
-    // L113: print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-    snakehead::Int tmp_2 = count(1);
-    bool tmp_3 = 5 < tmp_2 && tmp_2 < count(2);
-    bool chain_3 = false;
-    snakehead::Int tmp_4 = count(3);
-    chain_3 = 0 < tmp_4;
-    if (chain_3) {
-        snakehead::Int tmp_5 = count(4);
-        chain_3 = tmp_4 < tmp_5;
-        if (chain_3) {
-            snakehead::Int tmp_6 = count(1);
-            chain_3 = tmp_5 < tmp_6;
-            if (chain_3) {
-                chain_3 = tmp_6 < count(9);
-            }
-        }
-    }
-    snakehead::print(tmp_3, chain_3);
-    // L114: print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
-    bool chain_4 = false;
-    snakehead::Int tmp_7 = count(1);
-    chain_4 = 5 < tmp_7;
-    if (chain_4) {
-        snakehead::Int tmp_8 = count(2);
-        chain_4 = tmp_7 < tmp_8;
-        if (chain_4) {
-            chain_4 = tmp_8 < count(3);
-        }
-    }
-    bool chain_5 = false;
-    snakehead::Int tmp_9 = count(1);
-    chain_5 = 0 < tmp_9;
-    if (chain_5) {
-        snakehead::Int tmp_10 = count(2);
-        chain_5 = tmp_9 < tmp_10;
-        if (chain_5) {
-            snakehead::Int tmp_11 = count(3);
-            chain_5 = tmp_10 < tmp_11;
-            if (chain_5) {
-                chain_5 = tmp_11 < count(0);
-            }
-        }
-    }
-    snakehead::print(chain_4, chain_5);
-    for (snakehead::Int k : snakehead::list<snakehead::Int>{2, -1, 5}) {
-        snakehead::try_(
-            [&] {
-                // L117: print(1 < middle(k) < 3, 9 < k < middle(k))
-                bool chain_6 = false;
-                snakehead::Int middle_1 = middle(k);
-                if (snakehead::raised())
-                    return;
-                snakehead::Int tmp_12 = middle_1;
-                chain_6 = 1 < tmp_12;
-                if (chain_6) {
-                    chain_6 = tmp_12 < 3;
-                }
-                bool chain_7 = false;
-                chain_7 = 9 < k;
-                if (chain_7) {
-                    snakehead::Int middle_2 = middle(k);
-                    if (snakehead::raised())
-                        return;
-                    chain_7 = k < middle_2;
-                }
-                snakehead::print(chain_6, chain_7);
-            },
-            snakehead::except<Oops>([&](Oops*) {
-                snakehead::print("oops", k);
-            }));
-    }
-    snakehead::list<snakehead::str> words{"a", "bb"};
-    // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-    snakehead::str tmp_13 = words[0] + "b";
-    snakehead::print("a" < tmp_13 && tmp_13 <= "ab" && "ab" < snakehead::list_max_by(words,
-                                                                                     lambda_closure_121_56{}));
-}
+void chains();
 
 // L124: def flags() -> None:
-void flags()
-{
-    Color v = Color::BLUE | Color::RED;
-    // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-    snakehead::Int tmp_1 = enum_bit_count_(v);
-    std::int64_t member_1 = enum_index_(Color{}, 0);
-    if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 0, 126));
-    }
-    snakehead::print(tmp_1, enum_bit_count_(static_cast<Color>(member_1)),
-                     enum_bit_count_(Color::PURPLE), enum_bit_count_(Color::GREEN));
-    for (Color c : enum_value_members_(v)) {
-        snakehead::print(c);
-    }
-    // L129: print([c for c in Color.PURPLE | Color.GREEN])
-    snakehead::list<Color> __snk_comp_129_10;
-    for (Color __snk_v_c_129_10 : enum_value_members_(Color::PURPLE | Color::GREEN)) {
-        __snk_comp_129_10.append(__snk_v_c_129_10);
-    }
-    snakehead::print(__snk_comp_129_10);
-    // L130: p = Perm.R | Perm.X | 8
-    Perm tmp_2 = Perm::R | Perm::X;
-    std::int64_t member_2 = enum_index_(Perm{}, 8);
-    if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 130));
-    }
-    Perm p = tmp_2 | static_cast<Perm>(member_2);
-    // L131: print(len(p), [m for m in p])
-    snakehead::Int tmp_3 = enum_bit_count_(p);
-    snakehead::list<Perm> __snk_comp_131_18;
-    for (Perm __snk_v_m_131_18 : enum_value_members_(p)) {
-        __snk_comp_131_18.append(__snk_v_m_131_18);
-    }
-    snakehead::print(tmp_3, __snk_comp_131_18);
-}
+void flags();
 
 // L134: def main() -> None:
-void main()
-{
-    equality();
-    keys();
-    fixed();
-    no_key();
-    empty();
-    chains();
-    flags();
-}
+void main();
 
 }  // namespace container_rest

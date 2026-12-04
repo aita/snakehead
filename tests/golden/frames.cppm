@@ -26,27 +26,13 @@ struct Vec : snakehead::Object {
     double y{};
 
     // (the __init__ @dataclass generates)
-    void init_(double x, double y)
-    {
-        this->x = x;
-        this->y = y;
-    }
+    void init_(double x, double y);
 
     // L14: def length2(self) -> float:
-    double length2() { return x * x + y * y; }
+    double length2();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Vec::gc_type{sizeof(Vec), &snakehead::trace_object<Vec>, nullptr, false, 0,
-                                     &Vec::descriptor};
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Vec>};
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -55,25 +41,13 @@ struct Shape : snakehead::Object {
     double w{};
 
     // L19: def __init__(self, w: float) -> None:
-    void init_(double w)
-    {
-        this->w = w;
-    }
+    void init_(double w);
 
     // L22: def area(self) -> float:
-    virtual double area() { return w * w; }
+    virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->w);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
@@ -81,88 +55,25 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L27: def area(self) -> float:
-    double area() override { return 3.0 * w * w; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L31: def scale(v: Vec, k: float) -> None:
-void scale(Vec* v, double k)
-{
-    v->x *= k;
-    v->y *= k;
-}
+void scale(Vec* v, double k);
 
 // L36: def total_area(s: Shape) -> float:
-double total_area(Shape* s)
-{
-    return s->area();
-}
+double total_area(Shape* s);
 
 // L40: @realtime
 // L41: def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-double dist2(double ax, double ay, double bx, double by)
-{
-    snakehead::stack<Vec> vec_obj;
-    Vec* d = snakehead::init(vec_obj.make(), bx - ax, by - ay);
-    return d->length2();
-}
+double dist2(double ax, double ay, double bx, double by);
 
 // L46: def depth(n: int) -> int:
-snakehead::Int depth(snakehead::Int n)
-{
-    snakehead::recursion_guard depth_1;
-    snakehead::stack<Vec> vec_obj;
-    Vec* v = snakehead::init(vec_obj.make(), snakehead::to_float(n), 1.0);
-    if (n == 0) {
-        return snakehead::to_int(v->x);
-    }
-    return depth(n - 1) + snakehead::to_int(v->y);
-}
+snakehead::Int depth(snakehead::Int n);
 
 // L53: def main() -> None:
-void main()
-{
-    snakehead::stack<Vec> vec_obj;
-    snakehead::stack<Vec> vec_obj_1;
-    snakehead::stack<Shape> shape_obj;
-    snakehead::stack<Circle> circle_obj;
-    snakehead::stack<Vec> vec_obj_2;
-    double acc = 0.0;
-    for (std::int64_t i = 0; i < 5; i++) {
-        Vec* v = snakehead::init(vec_obj.make(), static_cast<double>(i), 2.0);
-        scale(v, 0.5);
-        acc += v->length2();
-    }
-    snakehead::print(acc);
-    Vec* a = snakehead::init(vec_obj_1.make(), 1.0, 1.0);
-    Vec* b = a;
-    scale(b, 3.0);
-    snakehead::print(a->x, b->y);
-    double shapes = 0.0;
-    for (std::int64_t k = 0; k < 3; k++) {
-        Shape* s = snakehead::init(shape_obj.make(), static_cast<double>(k));
-        if (snakehead::Int(k) % 2 == 0) {
-            s = snakehead::init(circle_obj.make(), static_cast<double>(k));
-        }
-        shapes += total_area(s);
-        snakehead::print(k, s->area());
-    }
-    snakehead::print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5));
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    Vec* w = snakehead::init(vec_obj_2.make(), 7.0, 8.0);
-    snakehead::print(w->x, w->length2());
-    snakehead::print(xs[snakehead::to_int(w->y)]);
-}
+void main();
 
 }  // namespace frames

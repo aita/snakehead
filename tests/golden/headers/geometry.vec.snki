@@ -11,4 +11,4 @@ class Vec: value dataclass frozen
   def scaled(k: float) -> Vec: realtime
 def dot(a: Vec, b: Vec) -> float: realtime
 def is_zero(v: Vec) -> bool: realtime
-cpp-interface 28592b61be31c95a3764853919435456
+cpp-interface eff73bab8a674a5c0686b7bc81e75ca9

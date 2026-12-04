@@ -14,7 +14,6 @@ export namespace recursion {
 
 bool is_odd(snakehead::Int n);
 
-
 // L5: class Tree:
 struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -24,96 +23,30 @@ struct Tree : snakehead::Object {
     snakehead::member<Tree> right{};
 
     // L6: def __init__(self, depth: int) -> None:
-    void init_(snakehead::Int depth)
-    {
-        this->depth = depth;
-        left = nullptr;
-        right = nullptr;
-    }
+    void init_(snakehead::Int depth);
 
     // L11: def size(self) -> int:
-    snakehead::Int size()
-    {
-        snakehead::recursion_guard depth_1;
-        snakehead::Int n = 1;
-        Tree* left = this->left;
-        if (left != nullptr) {
-            n += left->size();
-        }
-        Tree* right = this->right;
-        if (right != nullptr) {
-            n += right->size();
-        }
-        return n;
-    }
+    snakehead::Int size();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->depth);
-        snakehead::trace(t, this->left);
-        snakehead::trace(t, this->right);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false,
-                                      0, &Tree::descriptor};
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Tree"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Tree>};
 
 // L22: def build(depth: int) -> Tree:
-Tree* build(snakehead::Int depth)
-{
-    snakehead::recursion_guard depth_1;
-    Tree* t = snakehead::init(snakehead::make<Tree>(), depth);
-    if (depth > 0) {
-        t->left = build(depth - 1);
-        t->right = build(depth - 1);
-    }
-    return t;
-}
+Tree* build(snakehead::Int depth);
 
 // L30: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n < 2) {
-        return n;
-    }
-    return fib(n - 1) + fib(n - 2);
-}
+snakehead::Int fib(snakehead::Int n);
 
 // L36: def is_even(n: int) -> bool:
-bool is_even(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n == 0) {
-        return true;
-    }
-    return is_odd(n - 1);
-}
+bool is_even(snakehead::Int n);
 
 // L42: def is_odd(n: int) -> bool:
-bool is_odd(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n == 0) {
-        return false;
-    }
-    return is_even(n - 1);
-}
+bool is_odd(snakehead::Int n);
 
 // L48: def square(n: int) -> int:
-snakehead::Int square(snakehead::Int n)
-{
-    return n * n;
-}
+snakehead::Int square(snakehead::Int n);
 
 // L52: def main() -> None:
-void main()
-{
-    snakehead::print(fib(20), is_even(10), is_odd(7), square(9));
-    snakehead::print(build(6)->size());
-}
+void main();
 
 }  // namespace recursion

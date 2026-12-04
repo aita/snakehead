@@ -25,14 +25,8 @@ struct ABC : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType ABC::gc_type{sizeof(ABC), &snakehead::trace_object<ABC>, nullptr, false, 0,
-                                     &ABC::descriptor};
-const snakehead::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "abc",
-                                            snakehead::type_id("abc", "ABC"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<ABC>};
 
 // L19: def abstractmethod[F](funcobj: F, /) -> F:
 // A decorator marking an abstract method.

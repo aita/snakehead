@@ -19,50 +19,23 @@ export namespace match_closures {
 // L11: lambda:
 struct lambda_closure_11_26 {
     snakehead::Cell<snakehead::Int>* n;
-    snakehead::str operator()() { return snakehead::format("int ", n->value); }
+    snakehead::str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: lambda:
 struct lambda_closure_13_26 {
     snakehead::Cell<snakehead::str>* s;
-    snakehead::str operator()() { return "str " + s->value; }
+    snakehead::str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L6: def describe_all(xs: list[int | str]) -> None:
-void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
-{
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
-    snakehead::list<snakehead::fn<snakehead::str()>> fs;
-    for (std::variant<snakehead::Int, snakehead::str> x : xs) {
-        if (x.index() == 0) {
-            n->value = *std::get_if<0>(&x);
-            fs.append(lambda_closure_11_26{n});
-        } else {
-            s->value = snakehead::shaded(*std::get_if<1>(&x));
-            fs.append(lambda_closure_13_26{s});
-        }
-    }
-    for (snakehead::fn<snakehead::str()> g : fs) {
-        snakehead::print(g());
-    }
-}
+void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // L18: def main() -> None:
-void main()
-{
-    describe_all(snakehead::list<std::variant<snakehead::Int,
-                 snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}});
-}
+void main();
 
 }  // namespace match_closures

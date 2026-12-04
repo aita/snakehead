@@ -40,22 +40,10 @@ struct Say : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L22: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = n;
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Say::gc_type{sizeof(Say), &snakehead::trace_object<Say>, nullptr, false, 0,
-                                     &Say::descriptor};
-const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Say"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Say>};
 
 // L26: class Quiet(Say):
 struct Quiet : Say {
@@ -64,27 +52,10 @@ struct Quiet : Say {
     snakehead::Int k{};
 
     // L27: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k)
-    {
-        this->k = k;
-        if (k > 0) {
-            Say::init_(k * 10);
-        }
-    }
+    void init_(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Say::trace_fields(t);
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>,
-                                       Say::gc_type.finalize, false, 0, &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", &Say::descriptor, &Quiet::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Quiet"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Quiet>, 1,
-                                              snakehead::ancestors<Say>};
 
 // L70: class Base:
 struct Base : snakehead::Object {
@@ -94,22 +65,10 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L71: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L75: class Child(Base):
 struct Child : Base {
@@ -118,27 +77,10 @@ struct Child : Base {
     snakehead::Int extra{};
 
     // L76: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k)
-    {
-        extra = 2;
-        if (k == 1) {
-            Base::init_();
-        }
-    }
+    void init_(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->extra);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-                                       Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Child"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Child>, 1,
-                                              snakehead::ancestors<Base>};
 
 // L82: class Shown:
 struct Shown : snakehead::Object {
@@ -147,29 +89,13 @@ struct Shown : snakehead::Object {
     bool ready{};
 
     // L83: def __init__(self) -> None:
-    void init_()
-    {
-        ready = true;
-        show();
-    }
+    void init_();
 
     // L87: def show(self) -> None:
-    virtual void show()
-    {
-        snakehead::print("shown");
-    }
+    virtual void show();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
-const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shown"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shown>};
 
 // L91: class Later(Shown):
 struct Later : Shown {
@@ -179,165 +105,27 @@ struct Later : Shown {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L92: def __init__(self) -> None:
-    void init_()
-    {
-        Shown::init_();
-        snakehead::set_field(this, &Later::late, &Later::fields_set_, 0) = 3;
-    }
+    void init_();
 
     // L96: def show(self) -> None:
-    void show() override
-    {
-        Later* __snk_subject_97_8 = this;
-        if (snakehead::field_is_set(__snk_subject_97_8, &Later::fields_set_, 0)) {
-            snakehead::Int v = snakehead::get_field(__snk_subject_97_8, &Later::late,
-                                                    &Later::fields_set_, 0, "late");
-            snakehead::print("late is", v);
-        } else if (__snk_subject_97_8->ready) {
-            snakehead::print("ready, late not set yet");
-        } else {
-            snakehead::print("neither");
-        }
-    }
+    void show() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shown::trace_fields(t);
-        snakehead::trace(t, this->late);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>,
-                                       Shown::gc_type.finalize, false, 0, &Later::descriptor};
-const snakehead::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Later"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Later>, 1,
-                                              snakehead::ancestors<Shown>};
 
 // L33: def first(v: Say | int) -> str:
-snakehead::str first(std::variant<Say*, snakehead::Int> v)
-{
-    if (v.index() == 0 && snakehead::field_is_set(*std::get_if<0>(&v), &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(*std::get_if<0>(&v), &Say::n, &Say::fields_set_, 0,
-                                                "n");
-        return "say " + snakehead::to_str(m);
-    } else if (v.index() == 1) {
-        return "int";
-    } else {
-        return "a Say without n";
-    }
-}
+snakehead::str first(std::variant<Say*, snakehead::Int> v);
 
 // L43: def last(v: Say | None) -> str:
-snakehead::str last(Say* v)
-{
-    if (v == nullptr) {
-        return "none";
-    } else if (v != nullptr && snakehead::field_is_set(v, &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return "say " + snakehead::to_str(m);
-    }
-    return "no case matched";
-}
+snakehead::str last(Say* v);
 
 // L52: def again(v: Say) -> str:
-snakehead::str again(Say* v)
-{
-    if (snakehead::field_is_set(v, &Say::fields_set_,
-                                0) && snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0) {
-        return "zero";
-    } else if (snakehead::field_is_set(v, &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return "say " + snakehead::to_str(m);
-    } else {
-        return "a Say all the same";
-    }
-}
+snakehead::str again(Say* v);
 
 // L62: def of_any(v: Any) -> str:
-snakehead::str of_any(snakehead::Any v)
-{
-    bool __snk_matched_63_4 = false;
-    if (snakehead::any_is_object<Say>(v)) {
-        Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v);
-        if (snakehead::field_is_set(__snk_part_object_64_13, &Say::fields_set_, 0)) {
-            snakehead::Int m = snakehead::get_field(__snk_part_object_64_13, &Say::n,
-                                                    &Say::fields_set_, 0, "n");
-            __snk_matched_63_4 = true;
-            return "say " + snakehead::to_str(m);
-        }
-    }
-    if (!__snk_matched_63_4) {
-        return "other";
-    }
-    snakehead::unreachable();
-}
+snakehead::str of_any(snakehead::Any v);
 
 // L106: def main() -> None:
-void main()
-{
-    snakehead::stack<Quiet> quiet_obj;
-    snakehead::stack<Child> child_obj;
-    snakehead::stack<Later> later_obj;
-    snakehead::list<std::variant<Say*, snakehead::Int>> vs{std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Say>(), 1)},
-                                                           std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Quiet>(), 2)},
-                                                           std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Quiet>(), 0)},
-                                                           std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<1>, 7}};
-    for (std::variant<Say*, snakehead::Int> v : vs) {
-        snakehead::print(first(v));
-    }
-    snakehead::list<Say*> ws{snakehead::init(snakehead::make<Say>(), 0),
-                             snakehead::init(snakehead::make<Quiet>(), 3),
-                             snakehead::init(snakehead::make<Quiet>(), 0), nullptr};
-    for (Say* w : ws) {
-        snakehead::print(last(w));
-    }
-    for (Say* x : snakehead::list<Say*>{snakehead::init(snakehead::make<Say>(), 0),
-                                        snakehead::init(snakehead::make<Say>(), 5),
-                                        snakehead::init(snakehead::make<Quiet>(), 1),
-                                        snakehead::init(snakehead::make<Quiet>(), 0)}) {
-        snakehead::print(again(x));
-    }
-    Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
-    bool __snk_matched_115_4 = false;
-    if (snakehead::field_is_set(__snk_subject_115_4, &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(__snk_subject_115_4, &Say::n, &Say::fields_set_, 0,
-                                                "n");
-        if (m > 0) {
-            __snk_matched_115_4 = true;
-            snakehead::print("guarded");
-        }
-    }
-    snakehead::Int k;
-    if (!__snk_matched_115_4) {
-        k = __snk_subject_115_4->k;
-        snakehead::print("quiet", k);
-    }
-    for (snakehead::Int k_item_1 : snakehead::list<snakehead::Int>{0, 1}) {
-        k = k_item_1;
-        Base* d = snakehead::init(child_obj.make(), k);
-        if (snakehead::field_is_set(d, &Base::fields_set_,
-                                    0) && snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 0) {
-            snakehead::print("zero");
-        } else if (snakehead::field_is_set(d, &Base::fields_set_,
-                                           0) && snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 5) {
-            snakehead::print("five");
-        } else {
-            snakehead::print("other");
-        }
-    }
-    Later* o = snakehead::init(later_obj.make());
-    o->show();
-    snakehead::list<snakehead::Any> anys{snakehead::box(snakehead::init(snakehead::make<Say>(), 1)),
-                                         snakehead::box(snakehead::init(snakehead::make<Quiet>(), 0)),
-                                         snakehead::box(snakehead::Int(3))};
-    for (snakehead::Any y : anys) {
-        snakehead::print(of_any(y));
-    }
-}
+void main();
 
 }  // namespace super_init_skipped_pattern

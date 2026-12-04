@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file textwrap.cppm ../../stdlib/textwrap.py
+file textwrap.impl.cpp ../../stdlib/textwrap.py
 30 22 def dedent(text: str) -> str:
 32 25 lines = text.split("\n")
 33 28 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
@@ -19,6 +20,9 @@ file textwrap.cppm ../../stdlib/textwrap.py
 file std_textwrap.cppm std_textwrap.py
 16 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
 23 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
+file std_textwrap.impl.cpp std_textwrap.py
+15 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
+22 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
 37 6 def main() -> None:
 39 7 print(repr(textwrap.dedent("    a\n      b\n    c\n")))
 41 8 print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))

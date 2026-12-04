@@ -1,69 +1,70 @@
 snakehead-sourcemap 1
 file init_late_fields.cppm init_late_fields.py
 29 14 class Refused(Exception):
-46 18 class Base:
-52 19 def __init__(self, seen: list["Base"], fail: bool) -> None:
-54 20 self.name = "base"
-55 21 seen.append(self)
-56 22 self.describe()
-57 23 if fail:
-59 24 raise Refused()
-65 26 def describe(self) -> None:
-67 27 print("describe", self.name)
-83 30 class Child(Base):
-92 31 def __init__(self, seen: list[Base], fail: bool) -> None:
-94 32 self.early = 1
-95 33 super().__init__(seen, fail)
-98 34 self.late = 10
-99 35 self.items: list[int] = [self.late]
-104 37 def describe(self) -> None:
-106 38 print("child describe", self.name, self.early)
-107 39 self.late = 5   # set early here; __init__ sets it again after super().__init__()
-111 41 def grow(self, k: int) -> None:
-113 42 self.late = k
-114 43 self.items = [k]
-135 46 class Shortened(Base):
-142 47 def __init__(self, seen: list[Base], short: bool) -> None:
-144 48 super().__init__(seen, False)
-147 49 if short:
-148 50 return
-150 51 self.extra = 3
-154 53 def describe(self) -> None:
-156 54 print("shortened describe", self.name)
-176 57 class Grand(Child):
-183 58 def __init__(self, seen: list[Base]) -> None:
-185 59 super().__init__(seen, False)
-188 60 self.depth = 3
-192 62 def describe(self) -> None:
-194 63 print("grand describe", self.early)
-212 66 def main() -> None:
-214 67 seen: list[Base] = []
-215 68 c = Child(seen, False)
-219 69 print(c.late, c.items, c.early)
-222 70 c.late += 1
-223 71 print(c.late)
-224 72 try:
-226 73 Child(seen, True)
-231 75 print("refused")
-233 76 p = seen[1]
-234 77 print(p.name)
-235 78 if isinstance(p, Child):
-236 79 print(p.early, p.late)   # set by describe() before the raise
-238 80 p.grow(7)
-240 81 print(p.late, p.items)
-244 82 p.late += 1
-246 83 print(p.late)
-249 84 try:
-251 85 Child(seen, True)
-256 87 print("refused again")
-258 88 q = seen[2]
-259 89 if isinstance(q, Child):
-260 90 setattr(q, "items", [4, 2])
-262 91 print(q.items)
-265 92 o = Shortened(seen, False)
-268 93 print(o.extra)
-270 94 s = Shortened(seen, True)
-273 95 s.extra = 9
-274 96 print(s.extra)
-276 97 g = Grand(seen)
-280 98 print(g.early, g.late, g.depth, len(seen))
+37 18 class Base:
+52 30 class Child(Base):
+73 46 class Shortened(Base):
+89 57 class Grand(Child):
+file init_late_fields.impl.cpp init_late_fields.py
+41 19 def __init__(self, seen: list["Base"], fail: bool) -> None:
+43 20 self.name = "base"
+44 21 seen.append(self)
+45 22 self.describe()
+46 23 if fail:
+48 24 raise Refused()
+54 26 def describe(self) -> None:
+56 27 print("describe", self.name)
+72 31 def __init__(self, seen: list[Base], fail: bool) -> None:
+74 32 self.early = 1
+75 33 super().__init__(seen, fail)
+78 34 self.late = 10
+79 35 self.items: list[int] = [self.late]
+84 37 def describe(self) -> None:
+86 38 print("child describe", self.name, self.early)
+87 39 self.late = 5   # set early here; __init__ sets it again after super().__init__()
+91 41 def grow(self, k: int) -> None:
+93 42 self.late = k
+94 43 self.items = [k]
+115 47 def __init__(self, seen: list[Base], short: bool) -> None:
+117 48 super().__init__(seen, False)
+120 49 if short:
+121 50 return
+123 51 self.extra = 3
+127 53 def describe(self) -> None:
+129 54 print("shortened describe", self.name)
+149 58 def __init__(self, seen: list[Base]) -> None:
+151 59 super().__init__(seen, False)
+154 60 self.depth = 3
+158 62 def describe(self) -> None:
+160 63 print("grand describe", self.early)
+178 66 def main() -> None:
+180 67 seen: list[Base] = []
+181 68 c = Child(seen, False)
+185 69 print(c.late, c.items, c.early)
+188 70 c.late += 1
+189 71 print(c.late)
+190 72 try:
+192 73 Child(seen, True)
+197 75 print("refused")
+199 76 p = seen[1]
+200 77 print(p.name)
+201 78 if isinstance(p, Child):
+202 79 print(p.early, p.late)   # set by describe() before the raise
+204 80 p.grow(7)
+206 81 print(p.late, p.items)
+210 82 p.late += 1
+212 83 print(p.late)
+215 84 try:
+217 85 Child(seen, True)
+222 87 print("refused again")
+224 88 q = seen[2]
+225 89 if isinstance(q, Child):
+226 90 setattr(q, "items", [4, 2])
+228 91 print(q.items)
+231 92 o = Shortened(seen, False)
+234 93 print(o.extra)
+236 94 s = Shortened(seen, True)
+239 95 s.extra = 9
+240 96 print(s.extra)
+242 97 g = Grand(seen)
+246 98 print(g.early, g.late, g.depth, len(seen))

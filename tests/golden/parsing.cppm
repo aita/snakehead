@@ -20,70 +20,18 @@ struct Box : snakehead::Object {
     snakehead::Int v{};
 
     // L8: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v)
-    {
-        this->v = v;
-    }
+    void init_(snakehead::Int v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
-Box* biggest(snakehead::list<Box*> boxes)
-{
-    Box* best = nullptr;
-    for (Box* b : boxes) {
-        if (best == nullptr || b->v > best->v) {
-            best = b;
-        }
-    }
-    return best;
-}
+Box* biggest(snakehead::list<Box*> boxes);
 
 // L20: def describe(b: Box | None) -> str:
-snakehead::str describe(Box* b)
-{
-    if (b == nullptr || b->v < 0) {
-        return "none or negative";
-    }
-    return "box " + snakehead::to_str(b->v);
-}
+snakehead::str describe(Box* b);
 
 // L26: def main() -> None:
-void main()
-{
-    snakehead::stack<Box> box_obj;
-    snakehead::str s;
-    for (snakehead::str s_item_1 : snakehead::list<snakehead::str>{"42", " -7 ", "+3", "1_000", "0",
-                                                                   "-0", "007",
-                                                                   "9223372036854775807",
-                                                                   "-9223372036854775808",
-                                                                   "\t5\n"}) {
-        s = s_item_1;
-        snakehead::print(snakehead::repr(s), snakehead::parse_int(s));
-    }
-    for (snakehead::str s_item_2 : snakehead::list<snakehead::str>{"1.5", " -2e3 ", "1_0.2_5",
-                                                                   "inf", "-Infinity", ".5",
-                                                                   "5."}) {
-        s = s_item_2;
-        snakehead::print(snakehead::repr(s), snakehead::parse_float(s));
-    }
-    Box* b = biggest(snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
-                                           snakehead::init(snakehead::make<Box>(), 9),
-                                           snakehead::init(snakehead::make<Box>(), 4)});
-    snakehead::print(describe(b), describe(nullptr), describe(snakehead::init(box_obj.make(), -1)));
-    snakehead::list<snakehead::str> words{"12", "x", "34"};
-    snakehead::print(snakehead::parse_int(words[0]) + snakehead::parse_int(words[2]),
-                     snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]));
-}
+void main();
 
 }  // namespace parsing

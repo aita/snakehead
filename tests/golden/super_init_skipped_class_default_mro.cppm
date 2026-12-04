@@ -46,7 +46,7 @@ struct HasY : snakehead::Object {
     snakehead::SetBit y_set_;
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
-    HasY(snakehead::str& y, snakehead::SetBit y_set) : y(y), y_set_(y_set) {}
+    HasY(snakehead::str& y, snakehead::SetBit y_set);
 
     snakehead::SetBit y_set_bit_() const { return y_set_; }
 };
@@ -103,25 +103,12 @@ struct B : snakehead::Object {
     snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // (the class defaults an object of this class reads where it has not set the field)
-    B()
-    {
-        this->B::y = "d";
-        snakehead::give_default(this->B::fields_set_, 1, 1);
-    }
+    B();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "d")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "d");
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // B's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -141,13 +128,6 @@ inline constexpr snakehead::TypeTable B_table_{reflect_pool_, B_members_, B_by_n
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, nullptr, false, 0,
-                                   &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "B"),
-                                          snakehead::Kind::Class,
-                                          snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                          snakehead::object_offset_of<B>, 0, nullptr, &B_table_};
 
 // L33: @dataclass
 // L34: class OverrideT(B):
@@ -156,33 +136,15 @@ struct OverrideT : B {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    OverrideT()
-    {
-        this->B::y = "t";
-        snakehead::give_default(this->B::fields_set_, 1, 1);
-    }
+    OverrideT();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "t")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "t");
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        snakehead::require_set(this, &B::fields_set_, 0, "x");
-        snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-        return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=",
-                                 snakehead::repr(y), ")");
-    }
+    virtual snakehead::str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // OverrideT's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -207,15 +169,6 @@ inline constexpr snakehead::TypeTable OverrideT_table_{reflect_pool_, OverrideT_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType OverrideT::gc_type{sizeof(OverrideT), &snakehead::trace_object<OverrideT>,
-                                           B::gc_type.finalize, false, 0, &OverrideT::descriptor};
-const snakehead::Descriptor OverrideT::descriptor{"OverrideT", &B::descriptor, &OverrideT::gc_type,
-                                                  "__main__",
-                                                  snakehead::type_id("__main__", "OverrideT"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<OverrideT>, 1,
-                                                  snakehead::ancestors<B>, &OverrideT_table_};
 
 // L38: class SkipOverride(OverrideT):
 struct SkipOverride : OverrideT {
@@ -224,16 +177,9 @@ struct SkipOverride : OverrideT {
     snakehead::Int s{};
 
     // L39: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        OverrideT::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipOverride's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -257,18 +203,6 @@ inline constexpr snakehead::TypeTable SkipOverride_table_{reflect_pool_, SkipOve
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipOverride::gc_type{sizeof(SkipOverride),
-                                              &snakehead::trace_object<SkipOverride>,
-                                              OverrideT::gc_type.finalize, false, 0,
-                                              &SkipOverride::descriptor};
-const snakehead::Descriptor SkipOverride::descriptor{"SkipOverride", &OverrideT::descriptor,
-                                                     &SkipOverride::gc_type, "__main__",
-                                                     snakehead::type_id("__main__", "SkipOverride"),
-                                                     snakehead::Kind::Class,
-                                                     snakehead::DescFlags::closed,
-                                                     snakehead::object_offset_of<SkipOverride>, 2,
-                                                     snakehead::ancestors<B, OverrideT>,
-                                                     &SkipOverride_table_};
 
 // L43: @dataclass
 // L44: class NoDefault:
@@ -280,16 +214,9 @@ struct NoDefault : snakehead::Object {
     snakehead::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x)
-    {
-        this->fields_order_.mark_each({0});
-        snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = x;
-    }
+    void init_(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // NoDefault's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -314,15 +241,6 @@ inline constexpr snakehead::TypeTable NoDefault_table_{reflect_pool_, NoDefault_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType NoDefault::gc_type{sizeof(NoDefault), &snakehead::trace_object<NoDefault>,
-                                           nullptr, false, 0, &NoDefault::descriptor};
-const snakehead::Descriptor NoDefault::descriptor{"NoDefault", nullptr, &NoDefault::gc_type,
-                                                  "__main__",
-                                                  snakehead::type_id("__main__", "NoDefault"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<NoDefault>, 0,
-                                                  nullptr, &NoDefault_table_};
 
 // L48: @dataclass
 // L49: class AddT(NoDefault):
@@ -331,23 +249,12 @@ struct AddT : NoDefault {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    AddT()
-    {
-        this->NoDefault::x = 5;
-        snakehead::give_default(this->NoDefault::fields_set_, 0, 1);
-    }
+    AddT();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x = 5)
-    {
-        this->fields_order_.mark_each({0});
-        snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = x;
-    }
+    void init_(snakehead::Int x = 5);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        NoDefault::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // AddT's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -372,14 +279,6 @@ inline constexpr snakehead::TypeTable AddT_table_{reflect_pool_, AddT_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType AddT::gc_type{sizeof(AddT), &snakehead::trace_object<AddT>,
-                                      NoDefault::gc_type.finalize, false, 0, &AddT::descriptor};
-const snakehead::Descriptor AddT::descriptor{"AddT", &NoDefault::descriptor, &AddT::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "AddT"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<AddT>, 1,
-                                             snakehead::ancestors<NoDefault>, &AddT_table_};
 
 // L53: class SkipAdd(AddT):
 struct SkipAdd : AddT {
@@ -388,16 +287,9 @@ struct SkipAdd : AddT {
     snakehead::Int s{};
 
     // L54: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 1) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        AddT::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipAdd's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -420,16 +312,6 @@ inline constexpr snakehead::TypeTable SkipAdd_table_{reflect_pool_, SkipAdd_memb
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipAdd::gc_type{sizeof(SkipAdd), &snakehead::trace_object<SkipAdd>,
-                                         AddT::gc_type.finalize, false, 0, &SkipAdd::descriptor};
-const snakehead::Descriptor SkipAdd::descriptor{"SkipAdd", &AddT::descriptor, &SkipAdd::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "SkipAdd"),
-                                                snakehead::Kind::Class,
-                                                snakehead::DescFlags::closed,
-                                                snakehead::object_offset_of<SkipAdd>, 2,
-                                                snakehead::ancestors<NoDefault, AddT>,
-                                                &SkipAdd_table_};
 
 // L58: @dataclass
 // L59: class Redeclare(B):
@@ -438,17 +320,9 @@ struct Redeclare : B {
     static const snakehead::Descriptor descriptor;
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y)
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Redeclare's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -473,15 +347,6 @@ inline constexpr snakehead::TypeTable Redeclare_table_{reflect_pool_, Redeclare_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Redeclare::gc_type{sizeof(Redeclare), &snakehead::trace_object<Redeclare>,
-                                           B::gc_type.finalize, false, 0, &Redeclare::descriptor};
-const snakehead::Descriptor Redeclare::descriptor{"Redeclare", &B::descriptor, &Redeclare::gc_type,
-                                                  "__main__",
-                                                  snakehead::type_id("__main__", "Redeclare"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<Redeclare>, 1,
-                                                  snakehead::ancestors<B>, &Redeclare_table_};
 
 // L63: class SkipRedeclare(Redeclare):
 struct SkipRedeclare : Redeclare {
@@ -490,16 +355,9 @@ struct SkipRedeclare : Redeclare {
     snakehead::Int s{};
 
     // L64: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Redeclare::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipRedeclare's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -523,18 +381,6 @@ inline constexpr snakehead::TypeTable SkipRedeclare_table_{reflect_pool_, SkipRe
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipRedeclare::gc_type{sizeof(SkipRedeclare),
-                                               &snakehead::trace_object<SkipRedeclare>,
-                                               Redeclare::gc_type.finalize, false, 0,
-                                               &SkipRedeclare::descriptor};
-const snakehead::Descriptor SkipRedeclare::descriptor{"SkipRedeclare", &Redeclare::descriptor,
-                                                      &SkipRedeclare::gc_type, "__main__",
-                                                      snakehead::type_id("__main__", "SkipRedeclare"),
-                                                      snakehead::Kind::Class,
-                                                      snakehead::DescFlags::closed,
-                                                      snakehead::object_offset_of<SkipRedeclare>, 2,
-                                                      snakehead::ancestors<B, Redeclare>,
-                                                      &SkipRedeclare_table_};
 
 // L68: @dataclass
 // L69: class Factory(B):
@@ -543,17 +389,9 @@ struct Factory : B {
     static const snakehead::Descriptor descriptor;
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y)
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Factory's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -578,15 +416,6 @@ inline constexpr snakehead::TypeTable Factory_table_{reflect_pool_, Factory_memb
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Factory::gc_type{sizeof(Factory), &snakehead::trace_object<Factory>,
-                                         B::gc_type.finalize, false, 0, &Factory::descriptor};
-const snakehead::Descriptor Factory::descriptor{"Factory", &B::descriptor, &Factory::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Factory"),
-                                                snakehead::Kind::Class,
-                                                snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                snakehead::object_offset_of<Factory>, 1,
-                                                snakehead::ancestors<B>, &Factory_table_};
 
 // L73: class SkipFactory(Factory):
 struct SkipFactory : Factory {
@@ -595,16 +424,9 @@ struct SkipFactory : Factory {
     snakehead::Int s{};
 
     // L74: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Factory::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipFactory's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -628,18 +450,6 @@ inline constexpr snakehead::TypeTable SkipFactory_table_{reflect_pool_, SkipFact
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipFactory::gc_type{sizeof(SkipFactory),
-                                             &snakehead::trace_object<SkipFactory>,
-                                             Factory::gc_type.finalize, false, 0,
-                                             &SkipFactory::descriptor};
-const snakehead::Descriptor SkipFactory::descriptor{"SkipFactory", &Factory::descriptor,
-                                                    &SkipFactory::gc_type, "__main__",
-                                                    snakehead::type_id("__main__", "SkipFactory"),
-                                                    snakehead::Kind::Class,
-                                                    snakehead::DescFlags::closed,
-                                                    snakehead::object_offset_of<SkipFactory>, 2,
-                                                    snakehead::ancestors<B, Factory>,
-                                                    &SkipFactory_table_};
 
 // L78: @dataclass
 // L79: class InitFalse(B):
@@ -648,23 +458,12 @@ struct InitFalse : B {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    InitFalse()
-    {
-        this->B::y = "i";
-        snakehead::give_default(this->B::fields_set_, 1, 1);
-    }
+    InitFalse();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x)
-    {
-        this->fields_order_.mark_each({0});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-    }
+    void init_(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // InitFalse's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -689,15 +488,6 @@ inline constexpr snakehead::TypeTable InitFalse_table_{reflect_pool_, InitFalse_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType InitFalse::gc_type{sizeof(InitFalse), &snakehead::trace_object<InitFalse>,
-                                           B::gc_type.finalize, false, 0, &InitFalse::descriptor};
-const snakehead::Descriptor InitFalse::descriptor{"InitFalse", &B::descriptor, &InitFalse::gc_type,
-                                                  "__main__",
-                                                  snakehead::type_id("__main__", "InitFalse"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<InitFalse>, 1,
-                                                  snakehead::ancestors<B>, &InitFalse_table_};
 
 // L83: class SkipInitFalse(InitFalse):
 struct SkipInitFalse : InitFalse {
@@ -706,16 +496,9 @@ struct SkipInitFalse : InitFalse {
     snakehead::Int s{};
 
     // L84: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        InitFalse::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipInitFalse's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -739,18 +522,6 @@ inline constexpr snakehead::TypeTable SkipInitFalse_table_{reflect_pool_, SkipIn
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipInitFalse::gc_type{sizeof(SkipInitFalse),
-                                               &snakehead::trace_object<SkipInitFalse>,
-                                               InitFalse::gc_type.finalize, false, 0,
-                                               &SkipInitFalse::descriptor};
-const snakehead::Descriptor SkipInitFalse::descriptor{"SkipInitFalse", &InitFalse::descriptor,
-                                                      &SkipInitFalse::gc_type, "__main__",
-                                                      snakehead::type_id("__main__", "SkipInitFalse"),
-                                                      snakehead::Kind::Class,
-                                                      snakehead::DescFlags::closed,
-                                                      snakehead::object_offset_of<SkipInitFalse>, 2,
-                                                      snakehead::ancestors<B, InitFalse>,
-                                                      &SkipInitFalse_table_};
 
 // L88: @dataclass
 // L89: class Level2(OverrideT):
@@ -761,36 +532,15 @@ struct Level2 : OverrideT {
     std::uint64_t fields_set_[2]{};   // a bit for each field that may be read before it is set, then its default bits
 
     // (the class defaults an object of this class reads where it has not set the field)
-    Level2()
-    {
-        this->Level2::z = 0;
-        snakehead::give_default(this->Level2::fields_set_, 0, 1);
-    }
+    Level2();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "t", snakehead::Int z = 0)
-    {
-        this->fields_order_.mark_each({0, 1, 2});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-        snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
-    }
+    void init_(snakehead::Int x, snakehead::str y = "t", snakehead::Int z = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        snakehead::require_set(this, &B::fields_set_, 0, "x");
-        snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-        snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
-        return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=",
-                                 snakehead::repr(y), ", z=", z, ")");
-    }
+    snakehead::str repr_() const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        OverrideT::trace_fields(t);
-        snakehead::trace(t, this->z);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Level2's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -815,14 +565,6 @@ inline constexpr snakehead::TypeTable Level2_table_{reflect_pool_, Level2_member
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Level2::gc_type{sizeof(Level2), &snakehead::trace_object<Level2>,
-                                        OverrideT::gc_type.finalize, false, 0, &Level2::descriptor};
-const snakehead::Descriptor Level2::descriptor{"Level2", &OverrideT::descriptor, &Level2::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Level2"),
-                                               snakehead::Kind::Class,
-                                               snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                               snakehead::object_offset_of<Level2>, 2,
-                                               snakehead::ancestors<B, OverrideT>, &Level2_table_};
 
 // L93: @dataclass
 // L94: class Level3(Level2):
@@ -831,35 +573,15 @@ struct Level3 : Level2 {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    Level3()
-    {
-        this->B::y = "v";
-        snakehead::give_default(this->B::fields_set_, 1, 1);
-    }
+    Level3();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "v", snakehead::Int z = 0)
-    {
-        this->fields_order_.mark_each({0, 1, 2});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-        snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
-    }
+    void init_(snakehead::Int x, snakehead::str y = "v", snakehead::Int z = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        snakehead::require_set(this, &B::fields_set_, 0, "x");
-        snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-        snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
-        return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=",
-                                 snakehead::repr(y), ", z=", z, ")");
-    }
+    snakehead::str repr_() const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Level2::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Level3's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -884,15 +606,6 @@ inline constexpr snakehead::TypeTable Level3_table_{reflect_pool_, Level3_member
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Level3::gc_type{sizeof(Level3), &snakehead::trace_object<Level3>,
-                                        Level2::gc_type.finalize, false, 0, &Level3::descriptor};
-const snakehead::Descriptor Level3::descriptor{"Level3", &Level2::descriptor, &Level3::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Level3"),
-                                               snakehead::Kind::Class,
-                                               snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                               snakehead::object_offset_of<Level3>, 3,
-                                               snakehead::ancestors<B, OverrideT, Level2>,
-                                               &Level3_table_};
 
 // L98: class SkipLevel2(Level2):
 struct SkipLevel2 : Level2 {
@@ -901,16 +614,9 @@ struct SkipLevel2 : Level2 {
     snakehead::Int s{};
 
     // L99: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 3) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Level2::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipLevel2's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -934,18 +640,6 @@ inline constexpr snakehead::TypeTable SkipLevel2_table_{reflect_pool_, SkipLevel
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipLevel2::gc_type{sizeof(SkipLevel2),
-                                            &snakehead::trace_object<SkipLevel2>,
-                                            Level2::gc_type.finalize, false, 0,
-                                            &SkipLevel2::descriptor};
-const snakehead::Descriptor SkipLevel2::descriptor{"SkipLevel2", &Level2::descriptor,
-                                                   &SkipLevel2::gc_type, "__main__",
-                                                   snakehead::type_id("__main__", "SkipLevel2"),
-                                                   snakehead::Kind::Class,
-                                                   snakehead::DescFlags::closed,
-                                                   snakehead::object_offset_of<SkipLevel2>, 3,
-                                                   snakehead::ancestors<B, OverrideT, Level2>,
-                                                   &SkipLevel2_table_};
 
 // L103: class SkipLevel3(Level3):
 struct SkipLevel3 : Level3 {
@@ -954,16 +648,9 @@ struct SkipLevel3 : Level3 {
     snakehead::Int s{};
 
     // L104: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 3) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Level3::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipLevel3's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -987,28 +674,13 @@ inline constexpr snakehead::TypeTable SkipLevel3_table_{reflect_pool_, SkipLevel
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipLevel3::gc_type{sizeof(SkipLevel3),
-                                            &snakehead::trace_object<SkipLevel3>,
-                                            Level3::gc_type.finalize, false, 0,
-                                            &SkipLevel3::descriptor};
-const snakehead::Descriptor SkipLevel3::descriptor{"SkipLevel3", &Level3::descriptor,
-                                                   &SkipLevel3::gc_type, "__main__",
-                                                   snakehead::type_id("__main__", "SkipLevel3"),
-                                                   snakehead::Kind::Class,
-                                                   snakehead::DescFlags::closed,
-                                                   snakehead::object_offset_of<SkipLevel3>, 4,
-                                                   snakehead::ancestors<B, OverrideT, Level2,
-                                                   Level3>, &SkipLevel3_table_};
 
 // L108: class Plain(B):
 struct Plain : B {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Plain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1023,14 +695,6 @@ inline constexpr snakehead::TypeTable Plain_table_{reflect_pool_, nullptr, nullp
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>,
-                                       B::gc_type.finalize, false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", &B::descriptor, &Plain::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Plain"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Plain>, 1,
-                                              snakehead::ancestors<B>, &Plain_table_};
 
 // L112: @dataclass
 // L113: class OverPlain(Plain):
@@ -1039,24 +703,12 @@ struct OverPlain : Plain {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    OverPlain()
-    {
-        this->B::y = "p";
-        snakehead::give_default(this->B::fields_set_, 1, 1);
-    }
+    OverPlain();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "p")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "p");
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Plain::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // OverPlain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1077,17 +729,6 @@ inline constexpr snakehead::TypeTable OverPlain_table_{reflect_pool_, OverPlain_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType OverPlain::gc_type{sizeof(OverPlain), &snakehead::trace_object<OverPlain>,
-                                           Plain::gc_type.finalize, false, 0,
-                                           &OverPlain::descriptor};
-const snakehead::Descriptor OverPlain::descriptor{"OverPlain", &Plain::descriptor,
-                                                  &OverPlain::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "OverPlain"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<OverPlain>, 2,
-                                                  snakehead::ancestors<B, Plain>,
-                                                  &OverPlain_table_};
 
 // L117: class SkipPlain(Plain):
 struct SkipPlain : Plain {
@@ -1096,16 +737,9 @@ struct SkipPlain : Plain {
     snakehead::Int s{};
 
     // L118: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Plain::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipPlain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1128,17 +762,6 @@ inline constexpr snakehead::TypeTable SkipPlain_table_{reflect_pool_, SkipPlain_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipPlain::gc_type{sizeof(SkipPlain), &snakehead::trace_object<SkipPlain>,
-                                           Plain::gc_type.finalize, false, 0,
-                                           &SkipPlain::descriptor};
-const snakehead::Descriptor SkipPlain::descriptor{"SkipPlain", &Plain::descriptor,
-                                                  &SkipPlain::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "SkipPlain"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed,
-                                                  snakehead::object_offset_of<SkipPlain>, 2,
-                                                  snakehead::ancestors<B, Plain>,
-                                                  &SkipPlain_table_};
 
 // L122: class SkipOverPlain(OverPlain):
 struct SkipOverPlain : OverPlain {
@@ -1147,16 +770,9 @@ struct SkipOverPlain : OverPlain {
     snakehead::Int s{};
 
     // L123: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        OverPlain::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipOverPlain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1180,18 +796,6 @@ inline constexpr snakehead::TypeTable SkipOverPlain_table_{reflect_pool_, SkipOv
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipOverPlain::gc_type{sizeof(SkipOverPlain),
-                                               &snakehead::trace_object<SkipOverPlain>,
-                                               OverPlain::gc_type.finalize, false, 0,
-                                               &SkipOverPlain::descriptor};
-const snakehead::Descriptor SkipOverPlain::descriptor{"SkipOverPlain", &OverPlain::descriptor,
-                                                      &SkipOverPlain::gc_type, "__main__",
-                                                      snakehead::type_id("__main__", "SkipOverPlain"),
-                                                      snakehead::Kind::Class,
-                                                      snakehead::DescFlags::closed,
-                                                      snakehead::object_offset_of<SkipOverPlain>, 3,
-                                                      snakehead::ancestors<B, Plain, OverPlain>,
-                                                      &SkipOverPlain_table_};
 
 // L127: @dataclass(slots=True)
 // L128: class Slots:
@@ -1204,18 +808,9 @@ struct Slots : snakehead::Object {
     snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "d")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
-        snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "d");
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Slots's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1236,14 +831,6 @@ inline constexpr snakehead::TypeTable Slots_table_{reflect_pool_, Slots_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Slots::gc_type{sizeof(Slots), &snakehead::trace_object<Slots>, nullptr,
-                                       false, 0, &Slots::descriptor};
-const snakehead::Descriptor Slots::descriptor{"Slots", nullptr, &Slots::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Slots"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Slots>, 0, nullptr,
-                                              &Slots_table_};
 
 // L133: class SkipSlots(Slots):
 struct SkipSlots : Slots {
@@ -1252,16 +839,9 @@ struct SkipSlots : Slots {
     snakehead::Int s{};
 
     // L134: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Slots::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipSlots's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1284,16 +864,6 @@ inline constexpr snakehead::TypeTable SkipSlots_table_{reflect_pool_, SkipSlots_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipSlots::gc_type{sizeof(SkipSlots), &snakehead::trace_object<SkipSlots>,
-                                           Slots::gc_type.finalize, false, 0,
-                                           &SkipSlots::descriptor};
-const snakehead::Descriptor SkipSlots::descriptor{"SkipSlots", &Slots::descriptor,
-                                                  &SkipSlots::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "SkipSlots"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed,
-                                                  snakehead::object_offset_of<SkipSlots>, 1,
-                                                  snakehead::ancestors<Slots>, &SkipSlots_table_};
 
 // L138: @dataclass(slots=True)
 // L139: class SlotsOverB(B):
@@ -1304,25 +874,12 @@ struct SlotsOverB : B {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // (the class defaults an object of this class reads where it has not set the field)
-    SlotsOverB()
-    {
-        snakehead::drop_default(this->B::fields_set_, 1, 1);
-    }
+    SlotsOverB();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "d", snakehead::Int z = 0)
-    {
-        this->fields_order_.mark_each({0, 1, 2});
-        snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
-        snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-        snakehead::set_field(this, &SlotsOverB::z, &SlotsOverB::fields_set_, 0) = z;
-    }
+    void init_(snakehead::Int x, snakehead::str y = "d", snakehead::Int z = 0);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        B::trace_fields(t);
-        snakehead::trace(t, this->z);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SlotsOverB's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1348,16 +905,6 @@ inline constexpr snakehead::TypeTable SlotsOverB_table_{reflect_pool_, SlotsOver
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SlotsOverB::gc_type{sizeof(SlotsOverB),
-                                            &snakehead::trace_object<SlotsOverB>,
-                                            B::gc_type.finalize, false, 0, &SlotsOverB::descriptor};
-const snakehead::Descriptor SlotsOverB::descriptor{"SlotsOverB", &B::descriptor,
-                                                   &SlotsOverB::gc_type, "__main__",
-                                                   snakehead::type_id("__main__", "SlotsOverB"),
-                                                   snakehead::Kind::Class,
-                                                   snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                   snakehead::object_offset_of<SlotsOverB>, 1,
-                                                   snakehead::ancestors<B>, &SlotsOverB_table_};
 
 // L143: class SkipSlotsOverB(SlotsOverB):
 struct SkipSlotsOverB : SlotsOverB {
@@ -1366,16 +913,9 @@ struct SkipSlotsOverB : SlotsOverB {
     snakehead::Int s{};
 
     // L144: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 3) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        SlotsOverB::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipSlotsOverB's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1399,18 +939,6 @@ inline constexpr snakehead::TypeTable SkipSlotsOverB_table_{reflect_pool_, SkipS
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipSlotsOverB::gc_type{sizeof(SkipSlotsOverB),
-                                                &snakehead::trace_object<SkipSlotsOverB>,
-                                                SlotsOverB::gc_type.finalize, false, 0,
-                                                &SkipSlotsOverB::descriptor};
-const snakehead::Descriptor SkipSlotsOverB::descriptor{"SkipSlotsOverB", &SlotsOverB::descriptor,
-                                                       &SkipSlotsOverB::gc_type, "__main__",
-                                                       snakehead::type_id("__main__", "SkipSlotsOverB"),
-                                                       snakehead::Kind::Class,
-                                                       snakehead::DescFlags::closed,
-                                                       snakehead::object_offset_of<SkipSlotsOverB>,
-                                                       2, snakehead::ancestors<B, SlotsOverB>,
-                                                       &SkipSlotsOverB_table_};
 
 // L148: @dataclass
 // L149: class OverSlots(Slots):
@@ -1421,26 +949,12 @@ struct OverSlots : Slots {
     std::uint64_t fields_set_[2]{};   // a bit for each field that may be read before it is set, then its default bits
 
     // (the class defaults an object of this class reads where it has not set the field)
-    OverSlots()
-    {
-        this->OverSlots::z = 0;
-        snakehead::give_default(this->OverSlots::fields_set_, 0, 1);
-    }
+    OverSlots();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "d", snakehead::Int z = 0)
-    {
-        this->fields_order_.mark_each({0, 1, 2});
-        snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
-        snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
-        snakehead::set_field(this, &OverSlots::z, &OverSlots::fields_set_, 0) = z;
-    }
+    void init_(snakehead::Int x, snakehead::str y = "d", snakehead::Int z = 0);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Slots::trace_fields(t);
-        snakehead::trace(t, this->z);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // OverSlots's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1465,16 +979,6 @@ inline constexpr snakehead::TypeTable OverSlots_table_{reflect_pool_, OverSlots_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType OverSlots::gc_type{sizeof(OverSlots), &snakehead::trace_object<OverSlots>,
-                                           Slots::gc_type.finalize, false, 0,
-                                           &OverSlots::descriptor};
-const snakehead::Descriptor OverSlots::descriptor{"OverSlots", &Slots::descriptor,
-                                                  &OverSlots::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "OverSlots"),
-                                                  snakehead::Kind::Class,
-                                                  snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                  snakehead::object_offset_of<OverSlots>, 1,
-                                                  snakehead::ancestors<Slots>, &OverSlots_table_};
 
 // L153: @dataclass
 // L154: class OverSlotsAgain(Slots):
@@ -1483,24 +987,12 @@ struct OverSlotsAgain : Slots {
     static const snakehead::Descriptor descriptor;
 
     // (the class defaults an object of this class reads where it has not set the field)
-    OverSlotsAgain()
-    {
-        this->Slots::y = "t";
-        snakehead::give_default(this->Slots::fields_set_, 1, 1);
-    }
+    OverSlotsAgain();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "t")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
-        snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "t");
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Slots::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // OverSlotsAgain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1526,18 +1018,6 @@ inline constexpr snakehead::TypeTable OverSlotsAgain_table_{reflect_pool_, OverS
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType OverSlotsAgain::gc_type{sizeof(OverSlotsAgain),
-                                                &snakehead::trace_object<OverSlotsAgain>,
-                                                Slots::gc_type.finalize, false, 0,
-                                                &OverSlotsAgain::descriptor};
-const snakehead::Descriptor OverSlotsAgain::descriptor{"OverSlotsAgain", &Slots::descriptor,
-                                                       &OverSlotsAgain::gc_type, "__main__",
-                                                       snakehead::type_id("__main__", "OverSlotsAgain"),
-                                                       snakehead::Kind::Class,
-                                                       snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                                       snakehead::object_offset_of<OverSlotsAgain>,
-                                                       1, snakehead::ancestors<Slots>,
-                                                       &OverSlotsAgain_table_};
 
 // L158: class SkipOverSlots(OverSlots):
 struct SkipOverSlots : OverSlots {
@@ -1546,16 +1026,9 @@ struct SkipOverSlots : OverSlots {
     snakehead::Int s{};
 
     // L159: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 3) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        OverSlots::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipOverSlots's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1579,18 +1052,6 @@ inline constexpr snakehead::TypeTable SkipOverSlots_table_{reflect_pool_, SkipOv
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipOverSlots::gc_type{sizeof(SkipOverSlots),
-                                               &snakehead::trace_object<SkipOverSlots>,
-                                               OverSlots::gc_type.finalize, false, 0,
-                                               &SkipOverSlots::descriptor};
-const snakehead::Descriptor SkipOverSlots::descriptor{"SkipOverSlots", &OverSlots::descriptor,
-                                                      &SkipOverSlots::gc_type, "__main__",
-                                                      snakehead::type_id("__main__", "SkipOverSlots"),
-                                                      snakehead::Kind::Class,
-                                                      snakehead::DescFlags::closed,
-                                                      snakehead::object_offset_of<SkipOverSlots>, 2,
-                                                      snakehead::ancestors<Slots, OverSlots>,
-                                                      &SkipOverSlots_table_};
 
 // L163: class SkipOverSlotsAgain(OverSlotsAgain):
 struct SkipOverSlotsAgain : OverSlotsAgain {
@@ -1599,16 +1060,9 @@ struct SkipOverSlotsAgain : OverSlotsAgain {
     snakehead::Int s{};
 
     // L164: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(s, this->fields_order_, 2) = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        OverSlotsAgain::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // SkipOverSlotsAgain's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -1637,41 +1091,12 @@ inline constexpr snakehead::TypeTable SkipOverSlotsAgain_table_{reflect_pool_,
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType SkipOverSlotsAgain::gc_type{sizeof(SkipOverSlotsAgain),
-                                                    &snakehead::trace_object<SkipOverSlotsAgain>,
-                                                    OverSlotsAgain::gc_type.finalize, false, 0,
-                                                    &SkipOverSlotsAgain::descriptor};
-const snakehead::Descriptor SkipOverSlotsAgain::descriptor{"SkipOverSlotsAgain",
-                                                           &OverSlotsAgain::descriptor,
-                                                           &SkipOverSlotsAgain::gc_type, "__main__",
-                                                           snakehead::type_id("__main__", "SkipOverSlotsAgain"),
-                                                           snakehead::Kind::Class,
-                                                           snakehead::DescFlags::closed,
-                                                           snakehead::object_offset_of<SkipOverSlotsAgain>,
-                                                           2, snakehead::ancestors<Slots,
-                                                           OverSlotsAgain>,
-                                                           &SkipOverSlotsAgain_table_};
 
 // L168: def names_b(o: B) -> list[str]:
-snakehead::list<snakehead::str> names_b(B* o)
-{
-    snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(o).items()) {
-        out_.append(k);
-    }
-    return out_;
-}
+snakehead::list<snakehead::str> names_b(B* o);
 
 // L175: def shape(o: B) -> str:
-snakehead::str shape(B* o)
-{
-    if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
-        snakehead::str yy = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
-        return "y=" + yy;
-    } else {
-        return "no y";
-    }
-}
+snakehead::str shape(B* o);
 
 // L183: def y_of(h: HasY) -> str:
 template <HasY_protocol HasY_h> snakehead::str y_of(HasY_h h)
@@ -1680,78 +1105,9 @@ template <HasY_protocol HasY_h> snakehead::str y_of(HasY_h h)
 }
 
 // L187: def show(name: str, o: B) -> None:
-void show(snakehead::str name, B* o)
-{
-    snakehead::str y = snakehead::field_is_readable(o, &B::fields_set_, 1,
-                                                    1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "-";
-    snakehead::Any by_name = snakehead::reflect::getattr_or(o,
-                                                            snakehead::list<snakehead::str>{"y"}[0],
-                                                            snakehead::box(snakehead::str("?")));
-    // L190: print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
-    bool tmp_1 = snakehead::field_is_readable(o, &B::fields_set_, 1, 1);
-    bool tmp_2 = snakehead::reflect::hasattr(o, snakehead::list<snakehead::str>{"y"}[0]);
-    snakehead::str tmp_3 = snakehead::field_is_readable(o, &B::fields_set_, 1,
-                                                        1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "?";
-    snakehead::str shape_1 = shape(o);
-    snakehead::list<snakehead::str> names_b_1 = names_b(o);
-    snakehead::print(name, tmp_1, tmp_2, y, tmp_3, shape_1, names_b_1);
-    snakehead::print("  by name",
-                     snakehead::any_is_str(by_name) ? snakehead::unbox_str(by_name) : "",
-                     "protocol",
-                     snakehead::field_is_readable(o, &B::fields_set_, 1, 1) ? y_of<B*>(o) : "-");
-}
+void show(snakehead::str name, B* o);
 
 // L194: def main() -> None:
-void main()
-{
-    snakehead::stack<SkipOverride> skipoverride_obj;
-    snakehead::stack<SkipAdd> skipadd_obj;
-    snakehead::stack<SkipOverSlots> skipoverslots_obj;
-    snakehead::stack<SkipOverSlotsAgain> skipoverslotsagain_obj;
-    show("override", snakehead::init(snakehead::make<SkipOverride>()));
-    OverrideT* t = snakehead::init(skipoverride_obj.make());
-    snakehead::print("override as T", snakehead::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
-    NoDefault* a = snakehead::init(skipadd_obj.make());
-    snakehead::print("add", snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1),
-                     snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1) ? snakehead::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x") : snakehead::Int(-1));
-    show("redeclare", snakehead::init(snakehead::make<SkipRedeclare>()));
-    show("factory", snakehead::init(snakehead::make<SkipFactory>()));
-    show("init=False", snakehead::init(snakehead::make<SkipInitFalse>()));
-    show("level2", snakehead::init(snakehead::make<SkipLevel2>()));
-    show("level3", snakehead::init(snakehead::make<SkipLevel3>()));
-    show("plain", snakehead::init(snakehead::make<SkipPlain>()));
-    show("over plain", snakehead::init(snakehead::make<SkipOverPlain>()));
-    B* sb = snakehead::init(snakehead::make<SkipSlotsOverB>());
-    // L208: print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
-    bool tmp_1 = snakehead::field_is_readable(sb, &B::fields_set_, 1, 1);
-    bool tmp_2 = snakehead::reflect::hasattr(sb, snakehead::list<snakehead::str>{"y"}[0]);
-    snakehead::str tmp_3 = snakehead::field_is_readable(sb, &B::fields_set_, 1,
-                                                        1) ? snakehead::get_field_d(sb, &B::y, &B::fields_set_, 1, 1, "y") : "?";
-    snakehead::str shape_1 = shape(sb);
-    snakehead::print("slots over B", tmp_1, tmp_2, tmp_3, shape_1);
-    Slots* s = snakehead::init(snakehead::make<SkipSlots>());
-    // L210: print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
-    bool tmp_4 = snakehead::field_is_readable(s, &Slots::fields_set_, 1, 1);
-    bool tmp_5 = snakehead::reflect::hasattr(s, snakehead::list<snakehead::str>{"y"}[0]);
-    snakehead::print("slots", tmp_4, tmp_5);
-    Slots* o = snakehead::init(skipoverslots_obj.make());
-    snakehead::print("over slots", snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1) ? snakehead::get_field_d(static_cast<OverSlots*>(o), &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z") : snakehead::Int(-1));
-    Slots* g = snakehead::init(skipoverslotsagain_obj.make());
-    snakehead::print("over slots again", snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1),
-                     snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1) ? snakehead::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y") : "-");
-    SkipOverride* r = snakehead::init(snakehead::make<SkipOverride>());
-    snakehead::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
-    // L217: print(repr(r), names_b(r))
-    snakehead::str tmp_6 = snakehead::str(repr_text(r));
-    snakehead::list<snakehead::str> names_b_1 = names_b(r);
-    snakehead::print(tmp_6, names_b_1);
-    snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) += "!";
-    // L219: print(repr(r), names_b(r))
-    snakehead::str tmp_7 = snakehead::str(repr_text(r));
-    snakehead::list<snakehead::str> names_b_2 = names_b(r);
-    snakehead::print(tmp_7, names_b_2);
-}
+void main();
 
 }  // namespace super_init_skipped_class_default_mro

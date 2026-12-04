@@ -98,9 +98,6 @@ constexpr std::int64_t BASE_ = 10;
 export namespace colors {
 
 // L15: def mix(a: int, b: int) -> int:
-snakehead::Int mix(snakehead::Int a, snakehead::Int b)
-{
-    return a * BASE_ + b;
-}
+snakehead::Int mix(snakehead::Int a, snakehead::Int b);
 
 }  // namespace colors

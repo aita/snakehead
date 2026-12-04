@@ -1,56 +1,57 @@
 snakehead-sourcemap 1
 file regions.cppm regions.py
 26 14 class Payload:
-33 15 def __init__(self, seed: int) -> None:
-35 16 self.values = [seed * k + 1 for k in range(6)]
-40 17 self.name = f"payload{seed}"
-44 19 def total(self) -> int:
-44 20 return sum(self.values)
-60 23 class Boom(Exception):
-66 24 def __init__(self, payload: Payload) -> None:
-68 26 self.payload = payload
-87 29 class Scope:
-93 30 def __init__(self, payload: Payload) -> None:
-95 31 self.payload = payload
-99 33 def __enter__(self) -> None:
-101 34 print("enter", self.payload.name)
-105 36 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-107 38 print("exit", self.payload.name, self.payload.total())
-108 39 return self.payload.total() < 0   # never swallows
-127 42 def held(seed: int) -> Iterator[int]:
-145 46 try:
-152 49 yield 1
-161 50 yield 2
-169 46 try:
-184 47 raise Boom(Payload(seed))
-212 45 try:
-219 52 print("caught", e.payload.name, e.payload.total())
-220 45 try:
-225 53 yield 3
-257 56 def scoped(seed: int) -> Iterator[int]:
-272 59 for k in range(3):
-274 60 yield seed + k
-297 58 with Scope(Payload(seed)):
-311 61 yield -1
-341 64 def inner(seed: int) -> Iterator[int]:
-359 67 for v in p.values:
-365 68 yield v
-382 70 print("inner finally", p.name, p.total())
-393 65 p = Payload(seed)
-396 66 try:
-433 73 def outer(seed: int) -> Iterator[int]:
-451 77 for v in inner(seed):
-467 82 print("outer finally")
-476 78 if v > 3 * seed + 1:
-477 79 break
-480 80 yield v * 10
-504 76 try:
-515 83 yield 0
-547 86 def churn(r: int) -> int:
-549 88 junk: list[str] = []
-550 89 for k in range(200):
-551 90 junk.append(f"j{r}-{k}")
-553 91 total = 0
-554 92 for s in junk:
-555 93 total += len(s)
-557 94 return total
+42 23 class Boom(Exception):
+54 29 class Scope:
+75 42 def held(seed: int) -> Iterator[int]:
+105 56 def scoped(seed: int) -> Iterator[int]:
+127 64 def inner(seed: int) -> Iterator[int]:
+157 73 def outer(seed: int) -> Iterator[int]:
+file regions.impl.cpp regions.py
+26 15 def __init__(self, seed: int) -> None:
+28 16 self.values = [seed * k + 1 for k in range(6)]
+33 17 self.name = f"payload{seed}"
+37 19 def total(self) -> int:
+39 20 return sum(self.values)
+56 24 def __init__(self, payload: Payload) -> None:
+58 26 self.payload = payload
+77 30 def __init__(self, payload: Payload) -> None:
+79 31 self.payload = payload
+83 33 def __enter__(self) -> None:
+85 34 print("enter", self.payload.name)
+89 36 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+91 38 print("exit", self.payload.name, self.payload.total())
+92 39 return self.payload.total() < 0   # never swallows
+116 46 try:
+123 49 yield 1
+132 50 yield 2
+140 46 try:
+155 47 raise Boom(Payload(seed))
+183 45 try:
+190 52 print("caught", e.payload.name, e.payload.total())
+191 45 try:
+196 53 yield 3
+232 59 for k in range(3):
+234 60 yield seed + k
+257 58 with Scope(Payload(seed)):
+271 61 yield -1
+306 67 for v in p.values:
+312 68 yield v
+329 70 print("inner finally", p.name, p.total())
+340 65 p = Payload(seed)
+343 66 try:
+384 77 for v in inner(seed):
+400 82 print("outer finally")
+409 78 if v > 3 * seed + 1:
+410 79 break
+413 80 yield v * 10
+437 76 try:
+448 83 yield 0
+480 86 def churn(r: int) -> int:
+482 88 junk: list[str] = []
+483 89 for k in range(200):
+484 90 junk.append(f"j{r}-{k}")
+486 91 total = 0
+487 92 for s in junk:
+488 93 total += len(s)
+490 94 return total

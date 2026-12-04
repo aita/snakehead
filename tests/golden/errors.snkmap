@@ -1,77 +1,78 @@
 snakehead-sourcemap 1
 file errors.cppm errors.py
 20 6 class Oops(Exception):
-26 7 def __init__(self, code: int) -> None:
-28 9 self.code = code
-47 12 class Worse(Oops):
-66 16 class Scope:
-73 17 def __init__(self, name: str) -> None:
-75 18 self.name = name
-76 19 self.depth = 0
-80 21 def __enter__(self) -> "Scope":
-82 22 print("enter", self.name)
-83 23 self.depth += 1
-84 24 return self
-88 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-90 28 print("exit", self.name, exc is not None)
-108 31 def check(n: int) -> int:
-110 32 if n % 3 == 0:
-112 33 raise Oops(n)
-115 34 if n % 5 == 0:
-117 35 raise Worse(n)
-120 36 return n * 2
-124 39 def total(limit: int) -> int:
-126 40 s = 0
-127 41 for i in range(limit):
-130 42 try:
-133 43 s += check(i)
-139 45 print("worse", e.code)
-140 46 if e.code > 10:
-141 47 break
-144 48 continue
-147 50 print("oops", e.code)
-150 52 print("fine", i)
-153 54 s += 1
-155 42 try:
-160 55 return s
-164 58 def first_big(xs: list[int], bound: int) -> int:
-168 59 with Scope("search") as sc:
-169 60 for x in xs:
-170 61 if x > bound:
-171 62 return x * sc.depth
-177 59 with Scope("search") as sc:
-179 63 return -1
-183 66 def relay(n: int) -> int:
-186 67 try:
-189 68 return check(n) + check(n + 1)
-198 70 print("relay caught", e.code)
-200 71 raise
-202 67 try:
-208 74 def outer(n: int) -> int:
-211 75 try:
-214 76 return relay(n)
-220 78 return -2
-223 80 return -1
-225 75 try:
-229 83 def count_down(n: int) -> int:
-231 84 steps = 0
-232 85 while n > 0:
-233 86 try:
-236 87 n = n - check(n) // 2 - 1
-242 89 n -= 1
-244 90 steps += 1
-246 91 return steps
-250 94 def main() -> None:
-252 95 print("total", total(20))
-253 96 print("first_big", first_big([1, 5, 9, 12], 8))
-254 97 print("first_big", first_big([1, 2], 8))
-255 98 for n in [1, 2, 4, 6, 9]:
-256 99 print("outer", n, outer(n))
-258 100 print("count_down", count_down(17))
-259 101 try:
-261 102 with Scope("fails"):
-262 103 check(3)
-265 104 print("not reached")
-267 102 with Scope("fails"):
-271 106 print("after with", e.code)
-273 107 print("done")
+32 12 class Worse(Oops):
+40 16 class Scope:
+file errors.impl.cpp errors.py
+20 7 def __init__(self, code: int) -> None:
+22 9 self.code = code
+55 17 def __init__(self, name: str) -> None:
+57 18 self.name = name
+58 19 self.depth = 0
+62 21 def __enter__(self) -> "Scope":
+64 22 print("enter", self.name)
+65 23 self.depth += 1
+66 24 return self
+70 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+72 28 print("exit", self.name, exc is not None)
+90 31 def check(n: int) -> int:
+92 32 if n % 3 == 0:
+94 33 raise Oops(n)
+97 34 if n % 5 == 0:
+99 35 raise Worse(n)
+102 36 return n * 2
+106 39 def total(limit: int) -> int:
+108 40 s = 0
+109 41 for i in range(limit):
+112 42 try:
+115 43 s += check(i)
+121 45 print("worse", e.code)
+122 46 if e.code > 10:
+123 47 break
+126 48 continue
+129 50 print("oops", e.code)
+132 52 print("fine", i)
+135 54 s += 1
+137 42 try:
+142 55 return s
+146 58 def first_big(xs: list[int], bound: int) -> int:
+150 59 with Scope("search") as sc:
+151 60 for x in xs:
+152 61 if x > bound:
+153 62 return x * sc.depth
+159 59 with Scope("search") as sc:
+161 63 return -1
+165 66 def relay(n: int) -> int:
+168 67 try:
+171 68 return check(n) + check(n + 1)
+180 70 print("relay caught", e.code)
+182 71 raise
+184 67 try:
+190 74 def outer(n: int) -> int:
+193 75 try:
+196 76 return relay(n)
+202 78 return -2
+205 80 return -1
+207 75 try:
+211 83 def count_down(n: int) -> int:
+213 84 steps = 0
+214 85 while n > 0:
+215 86 try:
+218 87 n = n - check(n) // 2 - 1
+224 89 n -= 1
+226 90 steps += 1
+228 91 return steps
+232 94 def main() -> None:
+234 95 print("total", total(20))
+235 96 print("first_big", first_big([1, 5, 9, 12], 8))
+236 97 print("first_big", first_big([1, 2], 8))
+237 98 for n in [1, 2, 4, 6, 9]:
+238 99 print("outer", n, outer(n))
+240 100 print("count_down", count_down(17))
+241 101 try:
+243 102 with Scope("fails"):
+244 103 check(3)
+247 104 print("not reached")
+249 102 with Scope("fails"):
+253 106 print("after with", e.code)
+255 107 print("done")

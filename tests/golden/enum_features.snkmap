@@ -1,50 +1,51 @@
 snakehead-sourcemap 1
 file enum_features.cppm enum_features.py
-424 61 def describe(p: Perm) -> str:
-426 62 out = ""
-427 63 for m in Perm:
-428 64 n = m.name
-429 65 if m in p:
-430 66 out += n if n is not None else "?"
-433 67 return out
-437 70 def main() -> None:
-439 71 rw = Perm.R | Perm.W
-440 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
-442 73 rx = Perm.X | Perm.R
-443 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
-445 75 none = rw & Perm.X
-446 76 print(none, repr(none), none.name, bool(none), bool(rw))
-448 77 if not none:
-449 78 print("empty")
-451 79 perms = [p for p in Perm]
-457 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
-465 81 names = [m.name for m in Perm]
-470 82 print(describe(rx), describe(Perm.RW), names)
-471 83 flags = {Perm.R: "read", rw: "read-write"}
-473 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
-474 85 m = Mode.A | Mode.C
-476 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
-498 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
-500 88 colors = [c for c in Color]
-505 89 crimson = Color.CRIMSON
-507 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-514 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-516 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-517 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-521 94 print(Perm(8))
-529 29 def parse(s: str) -> "Color":
-532 30 return Color[s.upper()]
-541 33 def first(cls) -> "Color":
-543 34 for c in cls:
-544 35 return c
-546 36 return cls.RED
-550 39 def count(cls) -> int:
-552 40 return len(cls)
-556 43 def warm(self) -> bool:
-558 44 return self is Color.RED
-562 46 def mix(self, other: "Color") -> str:
-564 47 return self.name + "+" + other.name
-568 54 def __str__(self) -> str:
-570 55 return self.name.lower()
-574 57 def __repr__(self) -> str:
-576 58 return "Suit(" + self.value + ")"
+file enum_features.impl.cpp enum_features.py
+26 61 def describe(p: Perm) -> str:
+28 62 out = ""
+29 63 for m in Perm:
+30 64 n = m.name
+31 65 if m in p:
+32 66 out += n if n is not None else "?"
+35 67 return out
+39 70 def main() -> None:
+41 71 rw = Perm.R | Perm.W
+42 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
+44 73 rx = Perm.X | Perm.R
+45 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
+47 75 none = rw & Perm.X
+48 76 print(none, repr(none), none.name, bool(none), bool(rw))
+50 77 if not none:
+51 78 print("empty")
+53 79 perms = [p for p in Perm]
+59 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
+67 81 names = [m.name for m in Perm]
+72 82 print(describe(rx), describe(Perm.RW), names)
+73 83 flags = {Perm.R: "read", rw: "read-write"}
+75 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
+76 85 m = Mode.A | Mode.C
+78 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
+100 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
+102 88 colors = [c for c in Color]
+107 89 crimson = Color.CRIMSON
+109 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
+116 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+118 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+119 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+123 94 print(Perm(8))
+131 29 def parse(s: str) -> "Color":
+134 30 return Color[s.upper()]
+143 33 def first(cls) -> "Color":
+145 34 for c in cls:
+146 35 return c
+148 36 return cls.RED
+152 39 def count(cls) -> int:
+154 40 return len(cls)
+158 43 def warm(self) -> bool:
+160 44 return self is Color.RED
+164 46 def mix(self, other: "Color") -> str:
+166 47 return self.name + "+" + other.name
+170 54 def __str__(self) -> str:
+172 55 return self.name.lower()
+176 57 def __repr__(self) -> str:
+178 58 return "Suit(" + self.value + ")"

@@ -1,34 +1,35 @@
 snakehead-sourcemap 1
 file raise_fault.cppm raise_fault.py
 18 9 class Empty(Exception):
-35 13 def checked_sqrt(x: float) -> float:
-37 14 if x < 0:
-38 15 raise ValueError(f"math domain error: {x}")
-41 16 return math.sqrt(x)
-45 19 def kind(n: int) -> str:
-47 20 if n == 0:
-48 21 return "zero"
-50 22 if n > 0:
-51 23 return "positive"
-53 24 if n < 0:
-54 25 return "negative"
-56 26 raise RuntimeError("unreachable")
-60 29 def first(xs: list[int]) -> int:
-62 30 if not xs:
-64 31 raise Empty()
-67 32 if xs[0] < 0:
-68 33 raise IndexError("negative head")
-70 34 return xs[0]
-74 37 def pick(d: dict[str, int], k: str) -> int:
-76 38 if k in d:
-77 39 return d[k]
-79 40 raise KeyError(k)
-83 43 def main() -> None:
-85 44 print(checked_sqrt(16.0))
-86 45 print(kind(3), kind(0), kind(-2))
-87 46 print(pick({"a": 1, "b": 2}, "b"))
-89 47 for xs in [[4, 5], []]:
-91 48 try:
-94 49 print(first(xs))
-100 51 print("empty")
-103 53 print("checked", len(xs))
+file raise_fault.impl.cpp raise_fault.py
+30 13 def checked_sqrt(x: float) -> float:
+32 14 if x < 0:
+33 15 raise ValueError(f"math domain error: {x}")
+36 16 return math.sqrt(x)
+40 19 def kind(n: int) -> str:
+42 20 if n == 0:
+43 21 return "zero"
+45 22 if n > 0:
+46 23 return "positive"
+48 24 if n < 0:
+49 25 return "negative"
+51 26 raise RuntimeError("unreachable")
+55 29 def first(xs: list[int]) -> int:
+57 30 if not xs:
+59 31 raise Empty()
+62 32 if xs[0] < 0:
+63 33 raise IndexError("negative head")
+65 34 return xs[0]
+69 37 def pick(d: dict[str, int], k: str) -> int:
+71 38 if k in d:
+72 39 return d[k]
+74 40 raise KeyError(k)
+78 43 def main() -> None:
+80 44 print(checked_sqrt(16.0))
+81 45 print(kind(3), kind(0), kind(-2))
+82 46 print(pick({"a": 1, "b": 2}, "b"))
+84 47 for xs in [[4, 5], []]:
+86 48 try:
+89 49 print(first(xs))
+95 51 print("empty")
+98 53 print("checked", len(xs))

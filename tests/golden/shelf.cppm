@@ -23,92 +23,33 @@ export namespace shelf {
 
 // L13: def count_items(tools: list[int]) -> int:
 // A parameter named like an imported module: tools is the list here.
-snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
-{
-    snakehead::Int total = 0;
-    for (snakehead::Int t : tools) {
-        total += t;
-    }
-    return total + snakehead::len(tools);
-}
+snakehead::Int count_items(snakehead::list<snakehead::Int> tools);
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-snakehead::Int shadowed()
-{
-    snakehead::list<snakehead::Int> measures{1, 2, 3};
-    measures.append(4);
-    return snakehead::len(measures);
-}
+snakehead::Int shadowed();
 
 // L28: def lazy_area(w: float, h: float) -> float:
-double lazy_area(double w, double h)
-{
-    return ::measures::area(w, h);
-}
+double lazy_area(double w, double h);
 
 // L34: def lazy_root(x: float) -> float:
-double lazy_root(double x)
-{
-    return snakehead::math::sqrt(x) + snakehead::math::sqrt(x + 9.0);
-}
+double lazy_root(double x);
 
 // L40: def lazy_module(n: int) -> int:
-snakehead::Int lazy_module(snakehead::Int n)
-{
-    return ::tools::double_(n) + ::tools::triple(n);
-}
+snakehead::Int lazy_module(snakehead::Int n);
 
 // L49: def inner(k: int) -> int:
 struct inner_closure_49_4 {
     snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int k) { return ::colors::mix(k, n); }
+    snakehead::Int operator()(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L46: def nested(n: int) -> int:
-snakehead::Int nested(snakehead::Int n)
-{
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_49_4{n};
-    return inner(snakehead::Int(1));
-}
+snakehead::Int nested(snakehead::Int n);
 
 // L55: def main() -> None:
-void main()
-{
-    snakehead::stack<::tools::Counter> counter_obj;
-    snakehead::print(::colors::RED, ::colors::GREEN, ::colors::mix(::colors::RED, ::colors::GREEN),
-                     ::colors::Shade::DARK, enum_value_(::colors::Shade::LIGHT));
-    // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-    snakehead::Int double_1 = ::tools::double_(4);
-    snakehead::Int triple_1 = ::tools::triple(2);
-    snakehead::Int bump_1 = snakehead::init(counter_obj.make(), 3)->bump();
-    snakehead::Int double_2 = ::tools::double_(5);
-    snakehead::print(double_1, triple_1, bump_1, double_2);
-    // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-    snakehead::Int count_items_1 = count_items(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::Int shadowed_1 = shadowed();
-    double lazy_area_1 = lazy_area(2.0, 3.5);
-    double lazy_root_1 = lazy_root(16.0);
-    snakehead::Int lazy_module_1 = lazy_module(21);
-    snakehead::Int nested_1 = nested(4);
-    snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
-    // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-    snakehead::list<snakehead::Int> __snk_comp_59_10;
-    for (std::int64_t __snk_v_tools_59_10 = 0; __snk_v_tools_59_10 < 3; __snk_v_tools_59_10++) {
-        __snk_comp_59_10.append(snakehead::Int(__snk_v_tools_59_10) * 2);
-    }
-    snakehead::list<snakehead::str> __snk_comp_59_45;
-    for (snakehead::str __snk_v_measures_59_45 : snakehead::str("ab").chars()) {
-        __snk_comp_59_45.append(__snk_v_measures_59_45);
-    }
-    snakehead::print(__snk_comp_59_10, __snk_comp_59_45);
-    snakehead::print(::measures::UNIT, ::measures::area(1.0, 2.0), ::measures::Box{2.0}.volume());
-    ::tools::lookup("missing");
-}
+void main();
 
 }  // namespace shelf

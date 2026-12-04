@@ -13,20 +13,9 @@ import snakehead;
 export namespace fault_order {
 
 // L5: def say(v: int) -> int:
-snakehead::Int say(snakehead::Int v)
-{
-    snakehead::print("say", v);
-    return v;
-}
+snakehead::Int say(snakehead::Int v);
 
 // L10: def main() -> None:
-void main()
-{
-    snakehead::list<snakehead::Int> ys{1, 2};
-    // L12: print(say(1) + ys[5])
-    snakehead::Int say_1 = say(1);
-    snakehead::Int tmp_1 = ys[5];
-    snakehead::print(say_1 + tmp_1);
-}
+void main();
 
 }  // namespace fault_order

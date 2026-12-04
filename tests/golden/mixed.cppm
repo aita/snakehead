@@ -31,36 +31,16 @@ struct Item : snakehead::Object {
     snakehead::Int tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
-    {
-        this->name_len = name_len;
-        this->weight = weight;
-        this->tag = tag;
-    }
+    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag,
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name_len);
-        snakehead::trace(t, this->weight);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L20: class Node:
 struct Node : snakehead::Object {
@@ -70,24 +50,10 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value)
-    {
-        this->value = value;
-        next = nullptr;
-    }
+    void init_(snakehead::Int value);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->next);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -97,153 +63,31 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int n;
     snakehead::Int k;
 
-    explicit evens(snakehead::Int n) : n(n) {}
+    explicit evens(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            k = 0;
-            while (k < n) {
-                if (k % 2 == 0) {
-                    // L68: yield k * 10
-                    out = k * 10;
-                    state = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                }
-                k += 1;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr,
-                                       true, 0, &evens::descriptor};
-const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<evens>};
 
 // L26: def tick(label: str, n: int) -> int:
-snakehead::Int tick(snakehead::str label, snakehead::Int n)
-{
-    snakehead::print("tick", label);
-    return n;
-}
+snakehead::Int tick(snakehead::str label, snakehead::Int n);
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7)
-{
-    return snakehead::init(snakehead::make<Item>(), n, weight, tag);
-}
+Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7);
 
 // L35: def chain(n: int) -> Node:
-Node* chain(snakehead::Int n)
-{
-    Node* head = snakehead::init(snakehead::make<Node>(), 0);
-    Node* cur = head;
-    for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * i);
-        cur->next = nxt;
-        cur = nxt;
-    }
-    return head;
-}
+Node* chain(snakehead::Int n);
 
 // L45: def length(node: Node | None) -> int:
-snakehead::Int length(Node* node)
-{
-    snakehead::Int k = 0;
-    while (node != nullptr) {
-        k += 1;
-        node = node->next;
-    }
-    return k;
-}
+snakehead::Int length(Node* node);
 
 // L53: def minmax(xs: list[int]) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int lo = xs[0];
-    snakehead::Int hi = xs[0];
-    for (snakehead::Int x : xs) {
-        if (x < lo) {
-            lo = x;
-        }
-        if (x > hi) {
-            hi = x;
-        }
-    }
-    return {lo, hi};
-}
+std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int> xs);
 
 // L72: def main() -> None:
-void main()
-{
-    Item* a = make(3, 2.5, 7);
-    Item* b = make(4, 2.5, 9);
-    Item* c = make(5, 0.25, 7);
-    snakehead::print(a->str_(), b->str_(), c->str_());
-    // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    snakehead::Int tick_1 = tick("ab", 2);
-    snakehead::Int tick_2 = tick("cde", 3);
-    snakehead::Int tick_3 = tick("f", 1);
-    snakehead::print(tick_1 + tick_2 * tick_3);
-    // L78: print(length(chain(5)), length(None))
-    snakehead::Int length_1 = length(chain(5));
-    snakehead::print(length_1, length(nullptr));
-    auto [lo, hi] = minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
-    snakehead::print("minmax", lo, hi);
-    for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
-        snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
-                         snakehead::floordiv(-x, snakehead::Int(3)), x % -4);
-    }
-    snakehead::Int v;
-    evens* evens_1 = snakehead::make<evens>(7);
-    while (evens_1->next(v)) {
-        snakehead::print("even", v);
-    }
-    double y = 2.0;
-    snakehead::print(1 < y && y < 3, 0 < y && y < 1,
-                     snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);
-    snakehead::random::seed(7);
-    double first = snakehead::random::random();
-    double second = snakehead::random::random();
-    snakehead::print(first < 1.0, second < 1.0, first != second);
-    snakehead::list<Item*> items;
-    for (std::int64_t i = 0; i < LIMIT; i++) {
-        if (snakehead::Int(i) % 4 == 1) {
-            continue;
-        }
-        items.append(snakehead::init(snakehead::make<Item>(), i, static_cast<double>(i) * SCALE,
-                                     -1));
-        if (snakehead::len(items) > 6) {
-            break;
-        }
-    }
-    double s = 0.0;
-    for (Item* it : items) {
-        s += it->weight;
-    }
-    snakehead::print("items", snakehead::len(items), s, items[-1]->str_());
-    bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
-    snakehead::print("flag", flag, !flag);
-}
+void main();
 
 }  // namespace mixed

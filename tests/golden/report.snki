@@ -2,4 +2,4 @@ snakehead-interface 1
 module report (report.py)
 imports totals
 def main() -> None: may fault; not realtime
-cpp-interface b7b1262494e1cd5e8ef4ba5b9ee19f69
+cpp-interface 40bb4ab5c40df5d316ef8bf5dbb0ec50

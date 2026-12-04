@@ -4,4 +4,4 @@ imports heapq
 def drain(h: list[int]) -> list[int]: may fault; not realtime
 def main() -> None: may fault; not realtime
 def sevens(n: int) -> Iterator[int]: generator; may fault; realtime; escapes n
-cpp-interface a740cf3dbac49fd365cc4bc2caa8bad9
+cpp-interface bac583d5e3e30282f76dd87187acb177

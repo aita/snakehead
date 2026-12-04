@@ -1,27 +1,21 @@
 (* Interface summaries (specification 7.2, 7.6): what the modules importing a module depend
-   on, written beside its .cppm as <module>.snki and part of their build cache keys.
+   on, written beside its .cppm as <module>.snki. Not part of the build cache keys: an object is
+   keyed by the interface units (or headers) it reads, Build.deps_of.
 
    A summary has two parts:
    - the module's facts as the checker and the whole-program analyses left them: signatures,
      effects (may raise, may fault, realtime), escape summaries of parameters, class layouts
      (base, fields, value or heap, which methods are virtual and what overrides them);
-   - the C++ interface: what an importer's compilation reads from the module's BMI. That is
-     the module's C++ without the bodies of its namespace-scope functions that are not inline,
-     constexpr or templates (no importer compiles those: clang and MSVC call them), with each
-     part that is kept marked by its line, since an importer that compiles a copy of it (a
-     template, an inline function, and for MSVC the member functions of a class) names its
-     lines in its debug information, from which faults are reported. Comments are blanked:
-     they carry Python lines, not code.
-
-   In the header form (Split) the C++ interface is the module's header.
+   - the C++ interface: what an importer's compilation reads from the module's BMI, the module
+     interface unit (Cppgen.Split.split_module: declarations, templates and inline functions,
+     no bodies of other functions or of member functions), or in the header form the module's
+     header, with its comments blanked: they carry Python lines, not code.
 
    The effects are whole-program facts: a subclass in an importing module that overrides a
    method makes it virtual and may make it fault, which changes the summary (and the C++) of
    the module defining it, so that module and every module depending on it are redone. *)
 
 open Hir
-module C = Cppgen.Cpp
-module E = Cppgen.Emit
 
 (* -- the module's facts ----------------------------------------------------------- *)
 
@@ -118,66 +112,25 @@ let facts (m : module_) =
 
 (* -- the C++ interface ------------------------------------------------------------ *)
 
-(* A namespace-scope function an importer compiles a copy of. *)
-let copied = Cppgen.Split.copied
-
 let blank_comments text =
   String.concat "\n" (List.map (fun l -> if String.starts_with ~prefix:"//" (String.trim l) then "//" else l) (String.split_on_char '\n' text))
-
-(* The text one declaration emits, as the file emits it at indentation 0. *)
-let decl_text d =
-  let o = { E.buf = Buffer.create 256; line = 1; records = [] } in
-  E.decl o 0 d;
-  Buffer.contents o.buf
-
-let cpp_interface (f : C.file) (text : string) =
-  let b = Buffer.create 4096 in
-  let add s = Buffer.add_string b s; Buffer.add_char b '\n' in
-  add ("module " ^ Option.value f.module_name ~default:"");
-  List.iter (fun i -> add ("#include <" ^ i ^ ">")) f.includes;
-  List.iter (fun i -> add ("#include \"" ^ i ^ "\"")) f.local_includes;
-  List.iter (fun i -> add ("import " ^ i)) f.imports;
-  (* each kept declaration at its line in the file: found in order, from where the last one was *)
-  let pos = ref 0 in
-  let line_at k = let n = ref 1 in String.iteri (fun i c -> if i < k && c = '\n' then incr n) text; !n in
-  let find s =
-    let ls = String.length s and lt = String.length text in
-    let matches i = let rec k j = j = ls || (text.[i + j] = s.[j] && k (j + 1)) in k 0 in
-    let rec go i = if i + ls > lt then None else if matches i then Some i else go (i + 1) in
-    if ls = 0 then None else go !pos in
-  let rec decl = function
-    | C.DComment _ | C.DBlank -> ()
-    | C.DNamespace (n, exported, ds) -> add ((if exported then "export " else "") ^ "namespace " ^ n); List.iter decl ds; add "end"
-    | C.DFunc fn when not (copied fn) ->
-      (* its body is compiled only here *)
-      let t = decl_text (C.DFunc fn) in
-      (match find t with Some i -> pos := i + String.length t | None -> ());
-      add (fn.prefix ^ E.signature fn ^ ";")
-    | d ->
-      let t = decl_text d in
-      let at = match find t with Some i -> pos := i + String.length t; Printf.sprintf "@%d" (line_at i) | None -> "@?" in
-      add at;
-      add (blank_comments t)
-  in
-  List.iter decl f.decls;
-  Buffer.contents b
 
 (* -- the summary ------------------------------------------------------------------ *)
 
 let digest s = Digest.to_hex (Digest.string s)
 
-(* In the header form the C++ interface is the header itself (comments blanked): it holds
-   every line a file including it compiles, member functions included, and no body that only
-   the module's source compiles. *)
-let header_interface (header : string) = "header
-" ^ blank_comments header
+(* The C++ interface: the module interface unit (or in the header form the header) with its
+   comments blanked. It holds every line an importer compiles (templates, inline functions, the
+   classes with their members declared) and no body that only the implementation unit (or the
+   source) compiles, so the caveat that MSVC compiles copies of a class's member functions into
+   importers is covered by construction. A comment becomes "//", so the lines stay where they
+   are. *)
+let interface_digest (interface : string) = digest (blank_comments interface)
 
-(* The summary of module [m], whose C++ is [cppm] (emitted as [text]); [header]: the header's
-   text, in the header form. *)
-let make ?header (m : module_) (cppm : C.file) (text : string) =
-  let iface = match header with Some h -> header_interface h | None -> cpp_interface cppm text in
+(* The summary of module [m], whose interface unit (or header) is [interface]. *)
+let make ~interface (m : module_) =
   String.concat "\n"
     ([ "snakehead-interface 1"; Printf.sprintf "module %s (%s)" m.mod_name m.file;
        "imports " ^ String.concat " " m.imports ]
      @ facts m
-     @ [ "cpp-interface " ^ digest iface; "" ])
+     @ [ "cpp-interface " ^ interface_digest interface; "" ])

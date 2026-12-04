@@ -17,7 +17,6 @@ export namespace generators_mutual {
 struct Group;
 struct Item;
 
-
 // L18: class Group:
 struct Group : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -27,18 +26,8 @@ struct Group : snakehead::Object {
 
     void init_(snakehead::str name, snakehead::list<Item*> items);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Group::gc_type{sizeof(Group), &snakehead::trace_object<Group>, nullptr,
-                                       false, 0, &Group::descriptor};
-const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Group"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Group>};
 
 // L24: class Item:
 struct Item : snakehead::Object {
@@ -48,31 +37,10 @@ struct Item : snakehead::Object {
     snakehead::list<Group*> groups{};
 
     // L25: def __init__(self, name: str, groups: list[Group]) -> None:
-    void init_(snakehead::str name, snakehead::list<Group*> groups)
-    {
-        this->name = snakehead::shaded(name);
-        this->groups = snakehead::shaded(groups);
-    }
+    void init_(snakehead::str name, snakehead::list<Group*> groups);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->groups);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
-
-// L19: def __init__(self, name: str, items: "list[Item]") -> None:
-void Group::init_(snakehead::str name, snakehead::list<Item*> items)
-{
-    this->name = snakehead::shaded(name);
-    this->items = snakehead::shaded(items);
-}
 
 struct ping;
 struct walk_group;
@@ -85,16 +53,11 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     snakehead::Int n;
     ping* inner_1 = nullptr;
 
-    explicit pong(snakehead::Int n) : n(n) {}
+    explicit pong(snakehead::Int n);
 
     bool next(snakehead::Int& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType pong::gc_type{sizeof(pong), &snakehead::trace_object<pong>, nullptr, true,
-                                      0, &pong::descriptor};
-const snakehead::Descriptor pong::descriptor{"pong", nullptr, &pong::gc_type, nullptr, 0,
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<pong>};
 
 // L8: def ping(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -104,47 +67,14 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     snakehead::Int n;
     pong* inner_1 = nullptr;
 
-    explicit ping(snakehead::Int n) : n(n) {}
+    explicit ping(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        snakehead::recursion_guard depth;
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            if (n > 0) {
-                // L10: yield from pong(n - 1)
-                inner_1 = snakehead::make<pong>(n - 1);
-            case 1:;
-                if (snakehead::delegate(inner_1, out)) {
-                    state = 1;
-                    return true;
-                }
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType ping::gc_type{sizeof(ping), &snakehead::trace_object<ping>, nullptr, true,
-                                      0, &ping::descriptor};
-const snakehead::Descriptor ping::descriptor{"ping", nullptr, &ping::gc_type, nullptr, 0,
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<ping>};
 
 // L40: def walk_item(it: Item, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -158,16 +88,11 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     snakehead::iterator_of<snakehead::list<Group*>> g_it_1;
     walk_group* inner_1 = nullptr;
 
-    walk_item(Item* it, snakehead::Int depth) : it(it), depth(depth) {}
+    walk_item(Item* it, snakehead::Int depth);
 
     bool next(snakehead::str& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType walk_item::gc_type{sizeof(walk_item), &snakehead::trace_object<walk_item>,
-                                           nullptr, true, 0, &walk_item::descriptor};
-const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, &walk_item::gc_type,
-                                                  nullptr, 0, snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<walk_item>};
 
 // L30: def walk_group(g: Group, depth: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -185,243 +110,25 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     walk_item* walk_item_1 = nullptr;
     int tstate_2 = 0;
 
-    walk_group(Group* g, snakehead::Int depth) : g(g), depth(depth) {}
+    walk_group(Group* g, snakehead::Int depth);
 
     // L31: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L32: yield "  " * depth + "group " + g.name
-            out = snakehead::str("  ") * depth + "group " + g->name;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            it_seq_1 = g->items;
-            it_it_1 = it_seq_1.begin();
-            while (it_it_1 != it_seq_1.end()) {
-                it = *it_it_1;
-                ++it_it_1;
-                // L34: for line in walk_item(it, depth + 1):
-                walk_item_1 = snakehead::make<walk_item>(it, depth + 1);
-            case 2:;
-                if (snakehead::cleanup_on_fault([&] { return body_2(out); },
-                                                [&] { snakehead::close_generator(walk_item_1); })) {
-                    tstate_1 = 2;
-                    return true;
-                }
-                snakehead::close_generator(walk_item_1);
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::str& out);
 
     // L31: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("left group", g->name);
-    }
+    void finally_1();
 
     // L34: for: the body, to its next yield (false when it ends)
-    bool body_2(snakehead::str& out)
-    {
-        switch (tstate_2) {
-        case 0:
-            while (walk_item_1->next(line)) {
-                // L35: yield line
-                out = line;
-                tstate_2 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_2 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_2 = 0;
-        return false;
-    }
+    bool body_2(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::str& out) override
-    {
-        snakehead::recursion_guard depth_1;
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L31: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->g);
-        snakehead::trace(t, this->depth);
-        snakehead::trace(t, this->it);
-        snakehead::trace(t, this->line);
-        snakehead::trace(t, this->it_seq_1);
-        snakehead::trace(t, this->it_it_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-        snakehead::trace(t, this->walk_item_1);
-        snakehead::trace(t, this->tstate_2);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType walk_group::gc_type{sizeof(walk_group),
-                                            &snakehead::trace_object<walk_group>, nullptr, true, 0,
-                                            &walk_group::descriptor};
-const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_group::gc_type,
-                                                   nullptr, 0, snakehead::Kind::Class, 0,
-                                                   snakehead::object_offset_of<walk_group>};
-
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
-bool pong::next(snakehead::Int& out)
-{
-    snakehead::recursion_guard depth;
-    const int resume = state;
-    state = -1;
-    switch (resume) {
-    case 0:
-        // L14: yield n
-        out = n;
-        state = 1;
-        return true;
-    case 1:;
-        if (snakehead::raised()) {
-            state = -1;
-            return false;
-        }
-        // L15: yield from ping(n)
-        inner_1 = snakehead::make<ping>(n);
-    case 2:;
-        if (snakehead::delegate(inner_1, out)) {
-            state = 2;
-            return true;
-        }
-        if (snakehead::raised()) {
-            state = -1;
-            return false;
-        }
-    }
-    state = -1;
-    return false;
-}
-
-void pong::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->inner_1);
-}
-
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
-bool walk_item::next(snakehead::str& out)
-{
-    snakehead::recursion_guard depth_1;
-    const int resume = state;
-    state = -1;
-    switch (resume) {
-    case 0:
-        // L41: yield "  " * depth + "item " + it.name
-        out = snakehead::str("  ") * depth + "item " + it->name;
-        state = 1;
-        return true;
-    case 1:;
-        if (snakehead::raised()) {
-            state = -1;
-            return false;
-        }
-        g_seq_1 = it->groups;
-        g_it_1 = g_seq_1.begin();
-        while (g_it_1 != g_seq_1.end()) {
-            g = *g_it_1;
-            ++g_it_1;
-            // L43: yield from walk_group(g, depth + 1)
-            inner_1 = snakehead::make<walk_group>(g, depth + 1);
-        case 2:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-    }
-    state = -1;
-    return false;
-}
-
-void walk_item::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->it);
-    snakehead::trace(t, this->depth);
-    snakehead::trace(t, this->g);
-    snakehead::trace(t, this->g_seq_1);
-    snakehead::trace(t, this->g_it_1);
-    snakehead::trace(t, this->inner_1);
-}
 
 // L46: def main() -> None:
-void main()
-{
-    snakehead::Int x;
-    ping* ping_1 = snakehead::make<ping>(3);
-    while (ping_1->next(x)) {
-        snakehead::print(x);
-    }
-    Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
-                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
-    Group* root = snakehead::init(snakehead::make<Group>(), "root",
-                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf}), snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>())});
-    snakehead::str line;
-    walk_group* walk_group_1 = snakehead::make<walk_group>(root, 0);
-    snakehead::try_(
-        [&] {
-            while (walk_group_1->next(line)) {
-                snakehead::print(line);
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(walk_group_1);
-        }));
-    walk_group* walk_group_2 = snakehead::make<walk_group>(root, 0);
-    snakehead::try_(
-        [&] {
-            while (walk_group_2->next(line)) {
-                snakehead::print("first only:", line);
-                break;
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(walk_group_2);
-        }));
-}
+void main();
 
 }  // namespace generators_mutual

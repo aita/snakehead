@@ -98,40 +98,16 @@ struct Item : snakehead::Object {
     double weight{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, Kind kind = Kind::TOOL, double weight = 1.0)
-    {
-        this->name = snakehead::shaded(name);
-        this->kind = kind;
-        this->weight = weight;
-    }
+    void init_(snakehead::str name, Kind kind = Kind::TOOL, double weight = 1.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Item(name=", snakehead::repr(name), ", kind=", repr_text(kind),
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* other) const
-    {
-        return this == other || name == other->name && kind == other->kind &&
-               weight == other->weight;
-    }
+    bool eq_(const Item* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->kind);
-        snakehead::trace(t, this->weight);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L26: @dataclass
 // L27: class Inventory:
@@ -152,68 +128,22 @@ struct Inventory : snakehead::Object {
     void init_(snakehead::str owner, snakehead::list<Item*> items,
                snakehead::set<snakehead::str> tags, snakehead::dict<snakehead::str,
                snakehead::Int> counts, snakehead::list<Item*> starters,
-               snakehead::list<snakehead::Int> slots)
-    {
-        this->owner = snakehead::shaded(owner);
-        this->items = snakehead::shaded(items);
-        this->tags = snakehead::shaded(tags);
-        this->counts = snakehead::shaded(counts);
-        this->starters = snakehead::shaded(starters);
-        this->slots = snakehead::shaded(slots);
-        this->log = snakehead::shaded(snakehead::list<snakehead::str>());
-        this->version = 1;
-    }
+               snakehead::list<snakehead::Int> slots);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Inventory(owner=", snakehead::repr(owner), ", items=", items,
-                                 ", counts=", counts, ", starters=", starters, ", slots=", slots,
-                                 ", log=", log, ", version=", version, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Inventory* other) const
-    {
-        return this == other || owner == other->owner && snakehead::py_eq(items,
-                                                                          other->items) && snakehead::py_eq(tags, other->tags) && snakehead::py_eq(counts, other->counts) && snakehead::py_eq(starters, other->starters) && snakehead::py_eq(slots, other->slots) && version == other->version;
-    }
+    bool eq_(const Inventory* other) const;
 
     // L40: def add(self, item: Item) -> bool:
-    bool add(Item* item)
-    {
-        if (snakehead::len(items) >= Inventory::LIMIT) {
-            log.append("full: " + item->name);
-            return false;
-        }
-        items.append(item);
-        log.append("added " + item->name);
-        version += 1;
-        return true;
-    }
+    bool add(Item* item);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->owner);
-        snakehead::trace(t, this->items);
-        snakehead::trace(t, this->tags);
-        snakehead::trace(t, this->counts);
-        snakehead::trace(t, this->starters);
-        snakehead::trace(t, this->slots);
-        snakehead::trace(t, this->log);
-        snakehead::trace(t, this->version);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Inventory::gc_type{sizeof(Inventory), &snakehead::trace_object<Inventory>,
-                                           nullptr, false, 0, &Inventory::descriptor};
-const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, &Inventory::gc_type,
-                                                  "__main__",
-                                                  snakehead::type_id("__main__", "Inventory"),
-                                                  snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<Inventory>};
 
 // L50: @dataclass(kw_only=True)
 // L51: class Options:
@@ -225,36 +155,16 @@ struct Options : snakehead::Object {
     snakehead::str title{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int width, snakehead::Int height, snakehead::str title)
-    {
-        this->width = width;
-        this->height = height;
-        this->title = snakehead::shaded(title);
-    }
+    void init_(snakehead::Int width, snakehead::Int height, snakehead::str title);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Options(width=", width, ", height=", height, ", title=",
-                                 snakehead::repr(title), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->width);
-        snakehead::trace(t, this->height);
-        snakehead::trace(t, this->title);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Options::gc_type{sizeof(Options), &snakehead::trace_object<Options>,
-                                         nullptr, false, 0, &Options::descriptor};
-const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Options"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Options>};
 
 // L57: @dataclass
 // L58: class Window:
@@ -267,38 +177,17 @@ struct Window : snakehead::Object {
     bool visible{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int x = 0, snakehead::Int y = 0, bool visible = true)
-    {
-        this->name = snakehead::shaded(name);
-        this->x = x;
-        this->y = y;
-        this->visible = visible;
-    }
+    void init_(snakehead::str name, snakehead::Int x = 0, snakehead::Int y = 0,
+               bool visible = true);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Window(name=", snakehead::repr(name), ", x=", x, ", y=", y,
-                                 ", visible=", visible, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->visible);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Window::gc_type{sizeof(Window), &snakehead::trace_object<Window>, nullptr,
-                                        false, 0, &Window::descriptor};
-const snakehead::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Window"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Window>};
 
 // L66: @dataclass
 // L67: class Account:
@@ -311,48 +200,22 @@ struct Account : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::str owner, snakehead::Int cents, snakehead::str secret = "",
-               double rate = 0.0, snakehead::Int bonus = 0)
-    {
-        this->owner = snakehead::shaded(owner);
-        this->cents = cents;
-        this->secret = snakehead::shaded(secret);
-        post_init_(rate, bonus);
-    }
+               double rate = 0.0, snakehead::Int bonus = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Account(owner=", snakehead::repr(owner), ", cents=", cents, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Account* other) const
-    {
-        return this == other || owner == other->owner && cents == other->cents;
-    }
+    bool eq_(const Account* other) const;
 
     // L74: def __post_init__(self, rate: float, bonus: int) -> None:
-    void post_init_(double rate, snakehead::Int bonus)
-    {
-        cents = cents + snakehead::to_int(snakehead::to_float(cents) * rate) + bonus;
-    }
+    void post_init_(double rate, snakehead::Int bonus);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->owner);
-        snakehead::trace(t, this->cents);
-        snakehead::trace(t, this->secret);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Account::gc_type{sizeof(Account), &snakehead::trace_object<Account>,
-                                         nullptr, false, 0, &Account::descriptor};
-const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Account"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Account>};
 
 // L78: @dataclass
 // L79: class Size:
@@ -365,38 +228,19 @@ struct Size : snakehead::Object {
     snakehead::str unit{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int w, snakehead::Int h, snakehead::str unit = "px")
-    {
-        this->w = w;
-        this->h = h;
-        this->unit = snakehead::shaded(unit);
-    }
+    void init_(snakehead::Int w, snakehead::Int h, snakehead::str unit = "px");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Size(w=", w, ", h=", h, ", unit=", snakehead::repr(unit), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // L85: def scaled(self) -> float:
-    double scaled() { return snakehead::to_float(w) * Size::SCALE; }
+    double scaled();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->h);
-        snakehead::trace(t, this->unit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Size::gc_type{sizeof(Size), &snakehead::trace_object<Size>, nullptr, false,
-                                      0, &Size::descriptor};
-const snakehead::Descriptor Size::descriptor{"Size", nullptr, &Size::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Size"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Size>};
 
 // L89: @dataclass(frozen=True)
 // L90: class Point:
@@ -407,24 +251,13 @@ struct Point {
     snakehead::Int label = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Point(x=", x, ", y=", y, ", label=", label, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& other) const { return x == other.x && y == other.y; }
+    bool eq_(const Point& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 
 // L96: @dataclass
 // L97: class Rgb:
@@ -436,35 +269,16 @@ struct Rgb : snakehead::Object {
     snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int r, snakehead::Int g, snakehead::Int b)
-    {
-        this->r = r;
-        this->g = g;
-        this->b = b;
-    }
+    void init_(snakehead::Int r, snakehead::Int g, snakehead::Int b);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Rgb(r=", r, ", g=", g, ", b=", b, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->g);
-        snakehead::trace(t, this->b);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Rgb::gc_type{sizeof(Rgb), &snakehead::trace_object<Rgb>, nullptr, false, 0,
-                                     &Rgb::descriptor};
-const snakehead::Descriptor Rgb::descriptor{"Rgb", nullptr, &Rgb::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Rgb"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Rgb>};
 
 // L103: @dataclass(frozen=True)
 // L104: class Seg:
@@ -473,111 +287,13 @@ struct Seg {
     Point a;
     Point b;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->a);
-        snakehead::trace(t, this->b);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Seg"),
-                                            snakehead::Kind::Value};
 
 // L21: def starter_items() -> list[Item]:
-snakehead::list<Item*> starter_items()
-{
-    snakehead::print("starter_items runs");
-    return snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "knife", Kind::TOOL, 1.0),
-                                  snakehead::init(snakehead::make<Item>(), "bread", Kind::FOOD, 0.5)};
-}
+snakehead::list<Item*> starter_items();
 
 // L109: def main() -> None:
-void main()
-{
-    snakehead::stack<Inventory> inventory_obj;
-    snakehead::stack<Inventory> inventory_obj_1;
-    snakehead::stack<Inventory> inventory_obj_2;
-    snakehead::stack<Inventory> inventory_obj_3;
-    snakehead::stack<Options> options_obj;
-    snakehead::stack<Options> options_obj_1;
-    snakehead::stack<Window> window_obj;
-    snakehead::stack<Window> window_obj_1;
-    snakehead::stack<Account> account_obj;
-    snakehead::stack<Account> account_obj_1;
-    snakehead::stack<Account> account_obj_2;
-    snakehead::stack<Account> account_obj_3;
-    snakehead::stack<Size> size_obj;
-    snakehead::stack<Size> size_obj_1;
-    snakehead::stack<Size> size_obj_2;
-    snakehead::stack<Account> account_obj_4;
-    snakehead::stack<Rgb> rgb_obj;
-    Inventory* a = snakehead::init(inventory_obj.make(), "ann", snakehead::list<Item*>(),
-                                   snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), starter_items(),
-                                   snakehead::list<snakehead::Int>{0, 0, 0});
-    Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", snakehead::list<Item*>(),
-                                   snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), starter_items(),
-                                   snakehead::list<snakehead::Int>{0, 0, 0});
-    a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
-    a->items[0]->weight = 2.5;
-    a->slots.store(0) = 5;
-    a->tags.add("red");
-    a->counts.set("rope", 1);
-    snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),
-                     a->counts, b->counts);
-    for (snakehead::str name : snakehead::list<snakehead::str>{"axe", "saw", "pin"}) {
-        a->add(snakehead::init(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
-    }
-    snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);
-    snakehead::print(a->str_());
-    snakehead::print(a->eq_(snakehead::init(inventory_obj_2.make(), "ann", a->items, a->tags,
-                                            snakehead::dict<snakehead::str, snakehead::Int>(),
-                                            a->starters,
-                                            snakehead::list<snakehead::Int>{0, 0, 0})));
-    Inventory* c = snakehead::init(inventory_obj_3.make(), "cy",
-                                   snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "cup", Kind::FOOD, 1.0)},
-                                   snakehead::set<snakehead::str>{"blue"},
-                                   snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}},
-                                   starter_items(), snakehead::list<snakehead::Int>{0, 0, 0});
-    snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
-                     c->slots);
-    snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
-    Options* o = snakehead::init(options_obj.make(), 80, 24, "main");
-    snakehead::print(o->str_(), snakehead::init(options_obj_1.make(), 5, 10, "t")->str_());
-    Window* w = snakehead::init(window_obj.make(), "w", 3, 0, false);
-    snakehead::print(w->str_(), snakehead::init(window_obj_1.make(), "v", 0, 7, true)->str_());
-    Account* acc = snakehead::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
-    snakehead::print(acc->str_(), acc->cents);
-    snakehead::print(snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0)->str_(),
-                     snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1)->str_());
-    snakehead::print(acc->eq_(snakehead::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0)));
-    Size* s = snakehead::init(size_obj.make(), 3, 4, "px");
-    snakehead::print(s->scaled(), Size::SCALE, s->str_());
-    Size* t = snakehead::init(size_obj_1.make(), s->w, 10, s->unit);
-    snakehead::print(t->str_(), s->str_(),
-                     snakehead::init(size_obj_2.make(), 1, t->h, "em")->str_());
-    Account* acc2 = snakehead::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
-    snakehead::print(acc2->str_(), acc2->secret);
-    Point p{1, 2, 9};
-    Point q{p.x, 5, p.label};
-    snakehead::print(p, q, p.eq_(Point{1, 2, 0}), std::tuple<snakehead::Int, snakehead::Int,
-                     snakehead::Int>{p.x, p.y, p.label}, std::tuple<snakehead::Int, snakehead::Int,
-                     snakehead::Int>{q.x, q.y, q.label});
-    Seg seg{p, q};
-    snakehead::print(std::pair<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
-                     std::tuple<snakehead::Int, snakehead::Int,
-                     snakehead::Int>>{std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.a.x, seg.a.y, seg.a.label}, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.b.x, seg.b.y, seg.b.label}},
-                     std::tuple<snakehead::Int, snakehead::Int,
-                     snakehead::str>{s->w, s->h, s->unit}, std::tuple<snakehead::str,
-                     snakehead::Int, snakehead::Int, bool>{w->name, w->x, w->y, w->visible});
-    Rgb* rgb = snakehead::init(rgb_obj.make(), 10, 20, 30);
-    snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r},
-                                                                                                        {"g", rgb->g},
-                                                                                                        {"b", rgb->b}};
-    d.set("g", 0);
-    snakehead::print(d, rgb->str_(), snakehead::dict<snakehead::str,
-                     snakehead::Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}});
-}
+void main();
 
 }  // namespace dataclass_fields

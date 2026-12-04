@@ -40,19 +40,12 @@ struct Base : snakehead::Object {
     snakehead::Int first{};
 
     // L13: def __init__(self) -> None:
-    void init_()
-    {
-        first = 1;
-        hook();
-    }
+    void init_();
 
     // L17: def hook(self) -> None:
-    virtual void hook() {}
+    virtual void hook();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->first);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -70,14 +63,6 @@ inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Base>, 0, nullptr,
-                                             &Base_table_};
 
 // L21: class Child(Base):
 struct Child : Base {
@@ -89,34 +74,12 @@ struct Child : Base {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L22: def __init__(self) -> None:
-    void init_()
-    {
-        this->fields_order_.mark_each({0});
-        Base::init_();
-        snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_,
-                             1) = 2;
-        snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_,
-                             2) = 3;
-    }
+    void init_();
 
     // L27: def hook(self) -> None:
-    void hook() override
-    {
-        snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_,
-                             2) = 30;
-        snakehead::list<snakehead::str> names;
-        for (auto [k, v] : snakehead::reflect::vars(this).items()) {
-            names.append(k);
-        }
-        snakehead::print("in hook", names);
-    }
+    void hook() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->late);
-        snakehead::trace(t, this->after);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Child's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -136,13 +99,6 @@ inline constexpr snakehead::TypeTable Child_table_{reflect_pool_, Child_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-                                       Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Child"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Child>, 1,
-                                              snakehead::ancestors<Base>, &Child_table_};
 
 // L35: class Point:
 struct Point : snakehead::Object {
@@ -155,20 +111,9 @@ struct Point : snakehead::Object {
     snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // L36: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x)
-    {
-        snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_, 0) = x;
-        snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                             1) = snakehead::shaded("p");
-        snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
-    }
+    void init_(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Point's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -189,14 +134,6 @@ inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Point>, 0, nullptr,
-                                              &Point_table_};
 
 // L42: class Lazy(Point):
 struct Lazy : Point {
@@ -205,19 +142,9 @@ struct Lazy : Point {
     bool ready{};
 
     // L43: def __init__(self, ready: bool) -> None:
-    void init_(bool ready)
-    {
-        snakehead::stamp_field(this->ready, this->fields_order_, 3) = ready;
-        if (ready) {
-            Point::init_(1);
-        }
-    }
+    void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Lazy's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -238,13 +165,6 @@ inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-                                      Point::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lazy"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Lazy>, 1,
-                                             snakehead::ancestors<Point>, &Lazy_table_};
 
 // L49: class Twice(Point):
 struct Twice : Point {
@@ -253,25 +173,9 @@ struct Twice : Point {
     snakehead::Int k{};
 
     // L50: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k)
-    {
-        snakehead::stamp_field(this->k, this->fields_order_, 3) = k;
-        if (k == 0) {
-            snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_,
-                                 2) = 0;
-            Point::init_(5);
-        } else {
-            Point::init_(6);
-            snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_,
-                                 2) = 1;
-        }
-    }
+    void init_(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Twice's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -292,13 +196,6 @@ inline constexpr snakehead::TypeTable Twice_table_{reflect_pool_, Twice_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Twice::gc_type{sizeof(Twice), &snakehead::trace_object<Twice>,
-                                       Point::gc_type.finalize, false, 0, &Twice::descriptor};
-const snakehead::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twice::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Twice"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Twice>, 1,
-                                              snakehead::ancestors<Point>, &Twice_table_};
 
 // L60: class Early(Point):
 struct Early : Point {
@@ -307,18 +204,9 @@ struct Early : Point {
     bool mine{};
 
     // L61: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 9;
-        snakehead::stamp_field(mine, this->fields_order_, 3) = true;
-        Point::init_(2);
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->mine);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Early's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -339,14 +227,6 @@ inline constexpr snakehead::TypeTable Early_table_{reflect_pool_, Early_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Early::gc_type{sizeof(Early), &snakehead::trace_object<Early>,
-                                       Point::gc_type.finalize, false, 0, &Early::descriptor};
-const snakehead::Descriptor Early::descriptor{"Early", &Point::descriptor, &Early::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Early"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Early>, 1,
-                                              snakehead::ancestors<Point>, &Early_table_};
 
 // L67: class Root:
 struct Root : snakehead::Object {
@@ -357,15 +237,9 @@ struct Root : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L68: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Root::r, &Root::fields_set_, 0, &Root::fields_order_, 0) = 0;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Root's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -388,14 +262,6 @@ inline constexpr snakehead::TypeTable Root_table_{reflect_pool_, Root_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-                                      0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Root"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Root>, 0, nullptr,
-                                             &Root_table_};
 
 // L72: class Mid(Root):
 struct Mid : Root {
@@ -405,17 +271,9 @@ struct Mid : Root {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L73: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Mid::m, &Mid::fields_set_, 0, &Mid::fields_order_, 1) = 1;
-        Root::init_();
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Root::trace_fields(t);
-        snakehead::trace(t, this->m);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Mid's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -438,14 +296,6 @@ inline constexpr snakehead::TypeTable Mid_table_{reflect_pool_, Mid_members_, Mi
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>,
-                                     Root::gc_type.finalize, false, 0, &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Mid"),
-                                            snakehead::Kind::Class,
-                                            snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                            snakehead::object_offset_of<Mid>, 1,
-                                            snakehead::ancestors<Root>, &Mid_table_};
 
 // L78: class Leaf(Mid):
 struct Leaf : Mid {
@@ -454,19 +304,9 @@ struct Leaf : Mid {
     snakehead::Int leaf{};
 
     // L79: def __init__(self, go: bool) -> None:
-    void init_(bool go)
-    {
-        if (go) {
-            Mid::init_();
-        }
-        snakehead::stamp_field(leaf, this->fields_order_, 2) = 2;
-    }
+    void init_(bool go);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Mid::trace_fields(t);
-        snakehead::trace(t, this->leaf);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Leaf's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -487,89 +327,14 @@ inline constexpr snakehead::TypeTable Leaf_table_{reflect_pool_, Leaf_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                      Mid::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Leaf>, 2,
-                                             snakehead::ancestors<Root, Mid>, &Leaf_table_};
 
 // L85: def names(o: Base | Point | Root) -> list[str]:
-snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
-{
-    snakehead::list<snakehead::str> out_;
-    snakehead::str k;
-    snakehead::Any v;
-    if (o.index() == 0) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item88_12 : snakehead::reflect::vars(*std::get_if<0>(&o)).items()) {
-            // L88: for k, v in vars(o).items():
-            auto values_1 = __snk_item88_12;
-            k = values_1.first;
-            v = values_1.second;
-            out_.append(k);
-        }
-    } else if (o.index() == 1) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item91_12 : snakehead::reflect::vars(*std::get_if<1>(&o)).items()) {
-            // L91: for k, v in vars(o).items():
-            auto values_2 = __snk_item91_12;
-            k = values_2.first;
-            v = values_2.second;
-            out_.append(k);
-        }
-    } else {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item94_12 : snakehead::reflect::vars(*std::get_if<2>(&o)).items()) {
-            // L94: for k, v in vars(o).items():
-            auto values_3 = __snk_item94_12;
-            k = values_3.first;
-            v = values_3.second;
-            out_.append(k);
-        }
-    }
-    return out_;
-}
+snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o);
 
 // L99: def show(name: str, o: Base | Point | Root) -> None:
-void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
-{
-    snakehead::print(name, names(o));
-}
+void show(snakehead::str name, std::variant<Base*, Point*, Root*> o);
 
 // L103: def main() -> None:
-void main()
-{
-    show("Child", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<0>, snakehead::init(snakehead::make<Child>())});
-    show("Lazy", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Lazy>(), true)});
-    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
-    snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
-    snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                         1) = snakehead::shaded("late");
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}[0],
-                                snakehead::box(snakehead::Int(3)));
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
-    snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
-    show("Lazy", std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
-    show("Twice", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 0)});
-    show("Twice", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 1)});
-    show("Early", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Early>())});
-    show("Point", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Point>(), 4)});
-    show("Leaf", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), true)});
-    show("Leaf", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), false)});
-    show("Mid", std::variant<Base*, Point*,
-         Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Mid>())});
-}
+void main();
 
 }  // namespace vars_assignment_order

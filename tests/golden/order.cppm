@@ -25,112 +25,32 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L13: def __init__(self) -> None:
-    void init_()
-    {
-        n = 0;
-    }
+    void init_();
 
     // L16: def bump(self, by: int) -> int:
-    snakehead::Int bump(snakehead::Int by)
-    {
-        n += by;
-        return n;
-    }
+    snakehead::Int bump(snakehead::Int by);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L21: class Empty(Exception):
 struct Empty : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
-                                       false, 0, &Empty::descriptor};
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor,
-                                              &Empty::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Empty"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Empty>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
 
 // L25: def trace(label: str, v: int) -> int:
-snakehead::Int trace(snakehead::str label, snakehead::Int v)
-{
-    snakehead::print("eval", label);
-    return v;
-}
+snakehead::Int trace(snakehead::str label, snakehead::Int v);
 
 // L30: def pair(first: int, second: int) -> int:
-snakehead::Int pair(snakehead::Int first, snakehead::Int second)
-{
-    return first * 10 + second;
-}
+snakehead::Int pair(snakehead::Int first, snakehead::Int second);
 
 // L34: def must(v: int) -> int:
-snakehead::Int must(snakehead::Int v)
-{
-    if (v == 0) {
-        // L36: raise Empty()
-        snakehead::raise(snakehead::make<Empty>());
-        return 0;
-    }
-    return v;
-}
+snakehead::Int must(snakehead::Int v);
 
 // L40: def main() -> None:
-void main()
-{
-    snakehead::stack<Counter> counter_obj;
-    // L41: print(pair(trace("a", 1), trace("b", 2)))
-    snakehead::Int first = trace("a", 1);
-    snakehead::Int second = trace("b", 2);
-    snakehead::print(pair(first, second));
-    // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
-    snakehead::Int second_1 = trace("c", 3);
-    snakehead::Int first_1 = trace("d", 4);
-    snakehead::print(pair(first_1, second_1));
-    // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-    snakehead::Int trace_1 = trace("e", 5);
-    snakehead::Int trace_2 = trace("f", 6);
-    snakehead::Int trace_3 = trace("g", 7);
-    snakehead::print(trace_1 - trace_2 * trace_3);
-    Counter* c = snakehead::init(counter_obj.make());
-    // L45: c.n += c.bump(5)
-    snakehead::Int old_1 = c->n;
-    c->n = old_1 + c->bump(5);
-    snakehead::print("counter", c->n);
-    // L47: print(0 < c.bump(1) < 20, c.n)
-    snakehead::Int tmp_1 = c->bump(1);
-    snakehead::print(0 < tmp_1 && tmp_1 < 20, c->n);
-    snakehead::try_(
-        [&] {
-            // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-            bool and_1 = trace("h", 1) > 0;
-            if (and_1) {
-                snakehead::Int must_1 = must(trace("i", 0));
-                if (snakehead::raised())
-                    return;
-                and_1 = must_1 > 0;
-            }
-            bool ok = and_1;
-            snakehead::print("ok", ok);
-        },
-        snakehead::except<Empty>([&](Empty*) {
-            snakehead::print("empty");
-        }));
-}
+void main();
 
 }  // namespace order

@@ -1,525 +1,526 @@
 snakehead-sourcemap 1
 file super_init_skipped_word_edges.cppm super_init_skipped_word_edges.py
 33 7 class W64:
-104 8 def __init__(self) -> None:
-106 9 self.a000 = 0
-107 10 self.a001 = 1
-108 11 self.a002 = 2
-109 12 self.a003 = 3
-110 13 self.a004 = 4
-111 14 self.a005 = 5
-112 15 self.a006 = 6
-113 16 self.a007 = 7
-114 17 self.a008 = 8
-115 18 self.a009 = 9
-116 19 self.a010 = 10
-117 20 self.a011 = 11
-118 21 self.a012 = 12
-119 22 self.a013 = 13
-120 23 self.a014 = 14
-121 24 self.a015 = 15
-122 25 self.a016 = 16
-123 26 self.a017 = 17
-124 27 self.a018 = 18
-125 28 self.a019 = 19
-126 29 self.a020 = 20
-127 30 self.a021 = 21
-128 31 self.a022 = 22
-129 32 self.a023 = 23
-130 33 self.a024 = 24
-131 34 self.a025 = 25
-132 35 self.a026 = 26
-133 36 self.a027 = 27
-134 37 self.a028 = 28
-135 38 self.a029 = 29
-136 39 self.a030 = 30
-137 40 self.a031 = 31
-138 41 self.a032 = 32
-139 42 self.a033 = 33
-140 43 self.a034 = 34
-141 44 self.a035 = 35
-142 45 self.a036 = 36
-143 46 self.a037 = 37
-144 47 self.a038 = 38
-145 48 self.a039 = 39
-146 49 self.a040 = 40
-147 50 self.a041 = 41
-148 51 self.a042 = 42
-149 52 self.a043 = 43
-150 53 self.a044 = 44
-151 54 self.a045 = 45
-152 55 self.a046 = 46
-153 56 self.a047 = 47
-154 57 self.a048 = 48
-155 58 self.a049 = 49
-156 59 self.a050 = 50
-157 60 self.a051 = 51
-158 61 self.a052 = 52
-159 62 self.a053 = 53
-160 63 self.a054 = 54
-161 64 self.a055 = 55
-162 65 self.a056 = 56
-163 66 self.a057 = 57
-164 67 self.a058 = 58
-165 68 self.a059 = 59
-166 69 self.a060 = 60
-167 70 self.a061 = 61
-168 71 self.a062 = 62
-169 72 self.a063 = 63
-407 75 class LazyW64(W64):
-413 76 def __init__(self, go: bool) -> None:
-415 77 self.go = go
-416 78 if go:
-417 79 super().__init__()
-473 82 class W65:
-545 83 def __init__(self) -> None:
-547 84 self.a000 = 0
-548 85 self.a001 = 1
-549 86 self.a002 = 2
-550 87 self.a003 = 3
-551 88 self.a004 = 4
-552 89 self.a005 = 5
-553 90 self.a006 = 6
-554 91 self.a007 = 7
-555 92 self.a008 = 8
-556 93 self.a009 = 9
-557 94 self.a010 = 10
-558 95 self.a011 = 11
-559 96 self.a012 = 12
-560 97 self.a013 = 13
-561 98 self.a014 = 14
-562 99 self.a015 = 15
-563 100 self.a016 = 16
-564 101 self.a017 = 17
-565 102 self.a018 = 18
-566 103 self.a019 = 19
-567 104 self.a020 = 20
-568 105 self.a021 = 21
-569 106 self.a022 = 22
-570 107 self.a023 = 23
-571 108 self.a024 = 24
-572 109 self.a025 = 25
-573 110 self.a026 = 26
-574 111 self.a027 = 27
-575 112 self.a028 = 28
-576 113 self.a029 = 29
-577 114 self.a030 = 30
-578 115 self.a031 = 31
-579 116 self.a032 = 32
-580 117 self.a033 = 33
-581 118 self.a034 = 34
-582 119 self.a035 = 35
-583 120 self.a036 = 36
-584 121 self.a037 = 37
-585 122 self.a038 = 38
-586 123 self.a039 = 39
-587 124 self.a040 = 40
-588 125 self.a041 = 41
-589 126 self.a042 = 42
-590 127 self.a043 = 43
-591 128 self.a044 = 44
-592 129 self.a045 = 45
-593 130 self.a046 = 46
-594 131 self.a047 = 47
-595 132 self.a048 = 48
-596 133 self.a049 = 49
-597 134 self.a050 = 50
-598 135 self.a051 = 51
-599 136 self.a052 = 52
-600 137 self.a053 = 53
-601 138 self.a054 = 54
-602 139 self.a055 = 55
-603 140 self.a056 = 56
-604 141 self.a057 = 57
-605 142 self.a058 = 58
-606 143 self.a059 = 59
-607 144 self.a060 = 60
-608 145 self.a061 = 61
-609 146 self.a062 = 62
-610 147 self.a063 = 63
-611 148 self.a064 = 64
-852 151 class LazyW65(W65):
-858 152 def __init__(self, go: bool) -> None:
-860 153 self.go = go
-861 154 if go:
-862 155 super().__init__()
-918 158 class W128:
-1053 159 def __init__(self) -> None:
-1055 160 self.a000 = 0
-1056 161 self.a001 = 1
-1057 162 self.a002 = 2
-1058 163 self.a003 = 3
-1059 164 self.a004 = 4
-1060 165 self.a005 = 5
-1061 166 self.a006 = 6
-1062 167 self.a007 = 7
-1063 168 self.a008 = 8
-1064 169 self.a009 = 9
-1065 170 self.a010 = 10
-1067 171 self.a011 = 11
-1069 172 self.a012 = 12
-1071 173 self.a013 = 13
-1073 174 self.a014 = 14
-1075 175 self.a015 = 15
-1077 176 self.a016 = 16
-1079 177 self.a017 = 17
-1081 178 self.a018 = 18
-1083 179 self.a019 = 19
-1085 180 self.a020 = 20
-1087 181 self.a021 = 21
-1089 182 self.a022 = 22
-1091 183 self.a023 = 23
-1093 184 self.a024 = 24
-1095 185 self.a025 = 25
-1097 186 self.a026 = 26
-1099 187 self.a027 = 27
-1101 188 self.a028 = 28
-1103 189 self.a029 = 29
-1105 190 self.a030 = 30
-1107 191 self.a031 = 31
-1109 192 self.a032 = 32
-1111 193 self.a033 = 33
-1113 194 self.a034 = 34
-1115 195 self.a035 = 35
-1117 196 self.a036 = 36
-1119 197 self.a037 = 37
-1121 198 self.a038 = 38
-1123 199 self.a039 = 39
-1125 200 self.a040 = 40
-1127 201 self.a041 = 41
-1129 202 self.a042 = 42
-1131 203 self.a043 = 43
-1133 204 self.a044 = 44
-1135 205 self.a045 = 45
-1137 206 self.a046 = 46
-1139 207 self.a047 = 47
-1141 208 self.a048 = 48
-1143 209 self.a049 = 49
-1145 210 self.a050 = 50
-1147 211 self.a051 = 51
-1149 212 self.a052 = 52
-1151 213 self.a053 = 53
-1153 214 self.a054 = 54
-1155 215 self.a055 = 55
-1157 216 self.a056 = 56
-1159 217 self.a057 = 57
-1161 218 self.a058 = 58
-1163 219 self.a059 = 59
-1165 220 self.a060 = 60
-1167 221 self.a061 = 61
-1169 222 self.a062 = 62
-1171 223 self.a063 = 63
-1173 224 self.a064 = 64
-1175 225 self.a065 = 65
-1177 226 self.a066 = 66
-1179 227 self.a067 = 67
-1181 228 self.a068 = 68
-1183 229 self.a069 = 69
-1185 230 self.a070 = 70
-1187 231 self.a071 = 71
-1189 232 self.a072 = 72
-1191 233 self.a073 = 73
-1193 234 self.a074 = 74
-1195 235 self.a075 = 75
-1197 236 self.a076 = 76
-1199 237 self.a077 = 77
-1201 238 self.a078 = 78
-1203 239 self.a079 = 79
-1205 240 self.a080 = 80
-1207 241 self.a081 = 81
-1209 242 self.a082 = 82
-1211 243 self.a083 = 83
-1213 244 self.a084 = 84
-1215 245 self.a085 = 85
-1217 246 self.a086 = 86
-1219 247 self.a087 = 87
-1221 248 self.a088 = 88
-1223 249 self.a089 = 89
-1225 250 self.a090 = 90
-1227 251 self.a091 = 91
-1229 252 self.a092 = 92
-1231 253 self.a093 = 93
-1233 254 self.a094 = 94
-1235 255 self.a095 = 95
-1237 256 self.a096 = 96
-1239 257 self.a097 = 97
-1241 258 self.a098 = 98
-1243 259 self.a099 = 99
-1245 260 self.a100 = 100
-1247 261 self.a101 = 101
-1249 262 self.a102 = 102
-1251 263 self.a103 = 103
-1253 264 self.a104 = 104
-1255 265 self.a105 = 105
-1257 266 self.a106 = 106
-1259 267 self.a107 = 107
-1261 268 self.a108 = 108
-1263 269 self.a109 = 109
-1265 270 self.a110 = 110
-1267 271 self.a111 = 111
-1269 272 self.a112 = 112
-1271 273 self.a113 = 113
-1273 274 self.a114 = 114
-1275 275 self.a115 = 115
-1277 276 self.a116 = 116
-1279 277 self.a117 = 117
-1281 278 self.a118 = 118
-1283 279 self.a119 = 119
-1285 280 self.a120 = 120
-1287 281 self.a121 = 121
-1289 282 self.a122 = 122
-1291 283 self.a123 = 123
-1293 284 self.a124 = 124
-1295 285 self.a125 = 125
-1297 286 self.a126 = 126
-1299 287 self.a127 = 127
-1750 290 class LazyW128(W128):
-1756 291 def __init__(self, go: bool) -> None:
-1758 292 self.go = go
-1759 293 if go:
-1760 294 super().__init__()
-1832 297 class W129:
-1968 298 def __init__(self) -> None:
-1970 299 self.a000 = 0
-1971 300 self.a001 = 1
-1972 301 self.a002 = 2
-1973 302 self.a003 = 3
-1974 303 self.a004 = 4
-1975 304 self.a005 = 5
-1976 305 self.a006 = 6
-1977 306 self.a007 = 7
-1978 307 self.a008 = 8
-1979 308 self.a009 = 9
-1980 309 self.a010 = 10
-1982 310 self.a011 = 11
-1984 311 self.a012 = 12
-1986 312 self.a013 = 13
-1988 313 self.a014 = 14
-1990 314 self.a015 = 15
-1992 315 self.a016 = 16
-1994 316 self.a017 = 17
-1996 317 self.a018 = 18
-1998 318 self.a019 = 19
-2000 319 self.a020 = 20
-2002 320 self.a021 = 21
-2004 321 self.a022 = 22
-2006 322 self.a023 = 23
-2008 323 self.a024 = 24
-2010 324 self.a025 = 25
-2012 325 self.a026 = 26
-2014 326 self.a027 = 27
-2016 327 self.a028 = 28
-2018 328 self.a029 = 29
-2020 329 self.a030 = 30
-2022 330 self.a031 = 31
-2024 331 self.a032 = 32
-2026 332 self.a033 = 33
-2028 333 self.a034 = 34
-2030 334 self.a035 = 35
-2032 335 self.a036 = 36
-2034 336 self.a037 = 37
-2036 337 self.a038 = 38
-2038 338 self.a039 = 39
-2040 339 self.a040 = 40
-2042 340 self.a041 = 41
-2044 341 self.a042 = 42
-2046 342 self.a043 = 43
-2048 343 self.a044 = 44
-2050 344 self.a045 = 45
-2052 345 self.a046 = 46
-2054 346 self.a047 = 47
-2056 347 self.a048 = 48
-2058 348 self.a049 = 49
-2060 349 self.a050 = 50
-2062 350 self.a051 = 51
-2064 351 self.a052 = 52
-2066 352 self.a053 = 53
-2068 353 self.a054 = 54
-2070 354 self.a055 = 55
-2072 355 self.a056 = 56
-2074 356 self.a057 = 57
-2076 357 self.a058 = 58
-2078 358 self.a059 = 59
-2080 359 self.a060 = 60
-2082 360 self.a061 = 61
-2084 361 self.a062 = 62
-2086 362 self.a063 = 63
-2088 363 self.a064 = 64
-2090 364 self.a065 = 65
-2092 365 self.a066 = 66
-2094 366 self.a067 = 67
-2096 367 self.a068 = 68
-2098 368 self.a069 = 69
-2100 369 self.a070 = 70
-2102 370 self.a071 = 71
-2104 371 self.a072 = 72
-2106 372 self.a073 = 73
-2108 373 self.a074 = 74
-2110 374 self.a075 = 75
-2112 375 self.a076 = 76
-2114 376 self.a077 = 77
-2116 377 self.a078 = 78
-2118 378 self.a079 = 79
-2120 379 self.a080 = 80
-2122 380 self.a081 = 81
-2124 381 self.a082 = 82
-2126 382 self.a083 = 83
-2128 383 self.a084 = 84
-2130 384 self.a085 = 85
-2132 385 self.a086 = 86
-2134 386 self.a087 = 87
-2136 387 self.a088 = 88
-2138 388 self.a089 = 89
-2140 389 self.a090 = 90
-2142 390 self.a091 = 91
-2144 391 self.a092 = 92
-2146 392 self.a093 = 93
-2148 393 self.a094 = 94
-2150 394 self.a095 = 95
-2152 395 self.a096 = 96
-2154 396 self.a097 = 97
-2156 397 self.a098 = 98
-2158 398 self.a099 = 99
-2160 399 self.a100 = 100
-2162 400 self.a101 = 101
-2164 401 self.a102 = 102
-2166 402 self.a103 = 103
-2168 403 self.a104 = 104
-2170 404 self.a105 = 105
-2172 405 self.a106 = 106
-2174 406 self.a107 = 107
-2176 407 self.a108 = 108
-2178 408 self.a109 = 109
-2180 409 self.a110 = 110
-2182 410 self.a111 = 111
-2184 411 self.a112 = 112
-2186 412 self.a113 = 113
-2188 413 self.a114 = 114
-2190 414 self.a115 = 115
-2192 415 self.a116 = 116
-2194 416 self.a117 = 117
-2196 417 self.a118 = 118
-2198 418 self.a119 = 119
-2200 419 self.a120 = 120
-2202 420 self.a121 = 121
-2204 421 self.a122 = 122
-2206 422 self.a123 = 123
-2208 423 self.a124 = 124
-2210 424 self.a125 = 125
-2212 425 self.a126 = 126
-2214 426 self.a127 = 127
-2216 427 self.a128 = 128
-2671 430 class LazyW129(W129):
-2677 431 def __init__(self, go: bool) -> None:
-2679 432 self.go = go
-2680 433 if go:
-2681 434 super().__init__()
-2753 437 class Base:
-2759 438 def __init__(self) -> None:
-2761 439 self.ok = True
-2762 440 self.peek()
-2766 442 def peek(self) -> None:
-2799 446 class Late65(Base):
-2871 447 def __init__(self) -> None:
-2873 448 super().__init__()
-2875 449 self.b00 = 0
-2877 450 self.b01 = 1
-2879 451 self.b02 = 2
-2881 452 self.b03 = 3
-2883 453 self.b04 = 4
-2885 454 self.b05 = 5
-2887 455 self.b06 = 6
-2889 456 self.b07 = 7
-2891 457 self.b08 = 8
-2893 458 self.b09 = 9
-2895 459 self.b10 = 10
-2897 460 self.b11 = 11
-2899 461 self.b12 = 12
-2901 462 self.b13 = 13
-2903 463 self.b14 = 14
-2905 464 self.b15 = 15
-2907 465 self.b16 = 16
-2909 466 self.b17 = 17
-2911 467 self.b18 = 18
-2913 468 self.b19 = 19
-2915 469 self.b20 = 20
-2917 470 self.b21 = 21
-2919 471 self.b22 = 22
-2921 472 self.b23 = 23
-2923 473 self.b24 = 24
-2925 474 self.b25 = 25
-2927 475 self.b26 = 26
-2929 476 self.b27 = 27
-2931 477 self.b28 = 28
-2933 478 self.b29 = 29
-2935 479 self.b30 = 30
-2937 480 self.b31 = 31
-2939 481 self.b32 = 32
-2941 482 self.b33 = 33
-2943 483 self.b34 = 34
-2945 484 self.b35 = 35
-2947 485 self.b36 = 36
-2949 486 self.b37 = 37
-2951 487 self.b38 = 38
-2953 488 self.b39 = 39
-2955 489 self.b40 = 40
-2957 490 self.b41 = 41
-2959 491 self.b42 = 42
-2961 492 self.b43 = 43
-2963 493 self.b44 = 44
-2965 494 self.b45 = 45
-2967 495 self.b46 = 46
-2969 496 self.b47 = 47
-2971 497 self.b48 = 48
-2973 498 self.b49 = 49
-2975 499 self.b50 = 50
-2977 500 self.b51 = 51
-2979 501 self.b52 = 52
-2981 502 self.b53 = 53
-2983 503 self.b54 = 54
-2985 504 self.b55 = 55
-2987 505 self.b56 = 56
-2989 506 self.b57 = 57
-2991 507 self.b58 = 58
-2993 508 self.b59 = 59
-2995 509 self.b60 = 60
-2997 510 self.b61 = 61
-2999 511 self.b62 = 62
-3001 512 self.b63 = 63
-3003 513 self.b64 = 64
-3008 515 def peek(self) -> None:
-3010 516 self.b64 = -1
-3012 517 print("peek", hasattr(self, "b63"), hasattr(self, "b64"))
-3258 520 def count(o: W64 | W65 | W128 | W129 | Base) -> tuple[int, str, str]:
-3261 521 names: list[str] = []
-3264 522 if isinstance(o, W64):
-3265 523 for k, v in vars(o).items():
-3271 524 names.append(k)
-3273 525 elif isinstance(o, W65):
-3274 526 for k, v in vars(o).items():
-3280 527 names.append(k)
-3282 528 elif isinstance(o, W128):
-3283 529 for k, v in vars(o).items():
-3289 530 names.append(k)
-3291 531 elif isinstance(o, W129):
-3292 532 for k, v in vars(o).items():
-3298 533 names.append(k)
-3301 535 for k, v in vars(o).items():
-3307 536 names.append(k)
-3310 537 return (len(names), names[0], names[-1])
-3314 540 def main() -> None:
-3316 541 a = LazyW64(False)
-3317 542 b = LazyW65(False)
-3318 543 c = LazyW128(False)
-3319 544 d = LazyW129(False)
-3320 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
-3324 546 a.a063 = 1
-3325 547 b.a064 = 2
-3326 548 setattr(c, ["a127"][0], 3)
-3328 549 d.a128 = 4
-3329 550 setattr(d, ["a064"][0], 5)
-3331 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
-3337 552 print(count(a), count(b), count(c), count(d))
-3351 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
-3364 554 e = Late65()
-3366 555 print(count(e), e.b64)
+267 75 class LazyW64(W64):
+314 82 class W65:
+551 151 class LazyW65(W65):
+598 158 class W128:
+1044 290 class LazyW128(W128):
+1107 297 class W129:
+1557 430 class LazyW129(W129):
+1620 437 class Base:
+1651 446 class Late65(Base):
+file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
+26 8 def __init__(self) -> None:
+28 9 self.a000 = 0
+29 10 self.a001 = 1
+30 11 self.a002 = 2
+31 12 self.a003 = 3
+32 13 self.a004 = 4
+33 14 self.a005 = 5
+34 15 self.a006 = 6
+35 16 self.a007 = 7
+36 17 self.a008 = 8
+37 18 self.a009 = 9
+38 19 self.a010 = 10
+39 20 self.a011 = 11
+40 21 self.a012 = 12
+41 22 self.a013 = 13
+42 23 self.a014 = 14
+43 24 self.a015 = 15
+44 25 self.a016 = 16
+45 26 self.a017 = 17
+46 27 self.a018 = 18
+47 28 self.a019 = 19
+48 29 self.a020 = 20
+49 30 self.a021 = 21
+50 31 self.a022 = 22
+51 32 self.a023 = 23
+52 33 self.a024 = 24
+53 34 self.a025 = 25
+54 35 self.a026 = 26
+55 36 self.a027 = 27
+56 37 self.a028 = 28
+57 38 self.a029 = 29
+58 39 self.a030 = 30
+59 40 self.a031 = 31
+60 41 self.a032 = 32
+61 42 self.a033 = 33
+62 43 self.a034 = 34
+63 44 self.a035 = 35
+64 45 self.a036 = 36
+65 46 self.a037 = 37
+66 47 self.a038 = 38
+67 48 self.a039 = 39
+68 49 self.a040 = 40
+69 50 self.a041 = 41
+70 51 self.a042 = 42
+71 52 self.a043 = 43
+72 53 self.a044 = 44
+73 54 self.a045 = 45
+74 55 self.a046 = 46
+75 56 self.a047 = 47
+76 57 self.a048 = 48
+77 58 self.a049 = 49
+78 59 self.a050 = 50
+79 60 self.a051 = 51
+80 61 self.a052 = 52
+81 62 self.a053 = 53
+82 63 self.a054 = 54
+83 64 self.a055 = 55
+84 65 self.a056 = 56
+85 66 self.a057 = 57
+86 67 self.a058 = 58
+87 68 self.a059 = 59
+88 69 self.a060 = 60
+89 70 self.a061 = 61
+90 71 self.a062 = 62
+91 72 self.a063 = 63
+172 76 def __init__(self, go: bool) -> None:
+174 77 self.go = go
+175 78 if go:
+176 79 super().__init__()
+197 83 def __init__(self) -> None:
+199 84 self.a000 = 0
+200 85 self.a001 = 1
+201 86 self.a002 = 2
+202 87 self.a003 = 3
+203 88 self.a004 = 4
+204 89 self.a005 = 5
+205 90 self.a006 = 6
+206 91 self.a007 = 7
+207 92 self.a008 = 8
+208 93 self.a009 = 9
+209 94 self.a010 = 10
+210 95 self.a011 = 11
+211 96 self.a012 = 12
+212 97 self.a013 = 13
+213 98 self.a014 = 14
+214 99 self.a015 = 15
+215 100 self.a016 = 16
+216 101 self.a017 = 17
+217 102 self.a018 = 18
+218 103 self.a019 = 19
+219 104 self.a020 = 20
+220 105 self.a021 = 21
+221 106 self.a022 = 22
+222 107 self.a023 = 23
+223 108 self.a024 = 24
+224 109 self.a025 = 25
+225 110 self.a026 = 26
+226 111 self.a027 = 27
+227 112 self.a028 = 28
+228 113 self.a029 = 29
+229 114 self.a030 = 30
+230 115 self.a031 = 31
+231 116 self.a032 = 32
+232 117 self.a033 = 33
+233 118 self.a034 = 34
+234 119 self.a035 = 35
+235 120 self.a036 = 36
+236 121 self.a037 = 37
+237 122 self.a038 = 38
+238 123 self.a039 = 39
+239 124 self.a040 = 40
+240 125 self.a041 = 41
+241 126 self.a042 = 42
+242 127 self.a043 = 43
+243 128 self.a044 = 44
+244 129 self.a045 = 45
+245 130 self.a046 = 46
+246 131 self.a047 = 47
+247 132 self.a048 = 48
+248 133 self.a049 = 49
+249 134 self.a050 = 50
+250 135 self.a051 = 51
+251 136 self.a052 = 52
+252 137 self.a053 = 53
+253 138 self.a054 = 54
+254 139 self.a055 = 55
+255 140 self.a056 = 56
+256 141 self.a057 = 57
+257 142 self.a058 = 58
+258 143 self.a059 = 59
+259 144 self.a060 = 60
+260 145 self.a061 = 61
+261 146 self.a062 = 62
+262 147 self.a063 = 63
+263 148 self.a064 = 64
+345 152 def __init__(self, go: bool) -> None:
+347 153 self.go = go
+348 154 if go:
+349 155 super().__init__()
+370 159 def __init__(self) -> None:
+372 160 self.a000 = 0
+373 161 self.a001 = 1
+374 162 self.a002 = 2
+375 163 self.a003 = 3
+376 164 self.a004 = 4
+377 165 self.a005 = 5
+378 166 self.a006 = 6
+379 167 self.a007 = 7
+380 168 self.a008 = 8
+381 169 self.a009 = 9
+382 170 self.a010 = 10
+383 171 self.a011 = 11
+384 172 self.a012 = 12
+385 173 self.a013 = 13
+386 174 self.a014 = 14
+387 175 self.a015 = 15
+388 176 self.a016 = 16
+389 177 self.a017 = 17
+390 178 self.a018 = 18
+391 179 self.a019 = 19
+392 180 self.a020 = 20
+393 181 self.a021 = 21
+394 182 self.a022 = 22
+395 183 self.a023 = 23
+396 184 self.a024 = 24
+397 185 self.a025 = 25
+398 186 self.a026 = 26
+399 187 self.a027 = 27
+400 188 self.a028 = 28
+401 189 self.a029 = 29
+402 190 self.a030 = 30
+403 191 self.a031 = 31
+404 192 self.a032 = 32
+405 193 self.a033 = 33
+406 194 self.a034 = 34
+407 195 self.a035 = 35
+408 196 self.a036 = 36
+409 197 self.a037 = 37
+410 198 self.a038 = 38
+411 199 self.a039 = 39
+412 200 self.a040 = 40
+413 201 self.a041 = 41
+414 202 self.a042 = 42
+415 203 self.a043 = 43
+416 204 self.a044 = 44
+417 205 self.a045 = 45
+418 206 self.a046 = 46
+419 207 self.a047 = 47
+420 208 self.a048 = 48
+421 209 self.a049 = 49
+422 210 self.a050 = 50
+423 211 self.a051 = 51
+424 212 self.a052 = 52
+425 213 self.a053 = 53
+426 214 self.a054 = 54
+427 215 self.a055 = 55
+428 216 self.a056 = 56
+429 217 self.a057 = 57
+430 218 self.a058 = 58
+431 219 self.a059 = 59
+432 220 self.a060 = 60
+433 221 self.a061 = 61
+434 222 self.a062 = 62
+435 223 self.a063 = 63
+436 224 self.a064 = 64
+437 225 self.a065 = 65
+438 226 self.a066 = 66
+439 227 self.a067 = 67
+440 228 self.a068 = 68
+441 229 self.a069 = 69
+442 230 self.a070 = 70
+443 231 self.a071 = 71
+444 232 self.a072 = 72
+445 233 self.a073 = 73
+446 234 self.a074 = 74
+447 235 self.a075 = 75
+448 236 self.a076 = 76
+449 237 self.a077 = 77
+450 238 self.a078 = 78
+451 239 self.a079 = 79
+452 240 self.a080 = 80
+453 241 self.a081 = 81
+454 242 self.a082 = 82
+455 243 self.a083 = 83
+456 244 self.a084 = 84
+457 245 self.a085 = 85
+458 246 self.a086 = 86
+459 247 self.a087 = 87
+460 248 self.a088 = 88
+461 249 self.a089 = 89
+462 250 self.a090 = 90
+463 251 self.a091 = 91
+464 252 self.a092 = 92
+465 253 self.a093 = 93
+466 254 self.a094 = 94
+467 255 self.a095 = 95
+468 256 self.a096 = 96
+469 257 self.a097 = 97
+470 258 self.a098 = 98
+471 259 self.a099 = 99
+472 260 self.a100 = 100
+474 261 self.a101 = 101
+476 262 self.a102 = 102
+478 263 self.a103 = 103
+480 264 self.a104 = 104
+482 265 self.a105 = 105
+484 266 self.a106 = 106
+486 267 self.a107 = 107
+488 268 self.a108 = 108
+490 269 self.a109 = 109
+492 270 self.a110 = 110
+494 271 self.a111 = 111
+496 272 self.a112 = 112
+498 273 self.a113 = 113
+500 274 self.a114 = 114
+502 275 self.a115 = 115
+504 276 self.a116 = 116
+506 277 self.a117 = 117
+508 278 self.a118 = 118
+510 279 self.a119 = 119
+512 280 self.a120 = 120
+514 281 self.a121 = 121
+516 282 self.a122 = 122
+518 283 self.a123 = 123
+520 284 self.a124 = 124
+522 285 self.a125 = 125
+524 286 self.a126 = 126
+526 287 self.a127 = 127
+672 291 def __init__(self, go: bool) -> None:
+674 292 self.go = go
+675 293 if go:
+676 294 super().__init__()
+697 298 def __init__(self) -> None:
+699 299 self.a000 = 0
+700 300 self.a001 = 1
+701 301 self.a002 = 2
+702 302 self.a003 = 3
+703 303 self.a004 = 4
+704 304 self.a005 = 5
+705 305 self.a006 = 6
+706 306 self.a007 = 7
+707 307 self.a008 = 8
+708 308 self.a009 = 9
+709 309 self.a010 = 10
+710 310 self.a011 = 11
+711 311 self.a012 = 12
+712 312 self.a013 = 13
+713 313 self.a014 = 14
+714 314 self.a015 = 15
+715 315 self.a016 = 16
+716 316 self.a017 = 17
+717 317 self.a018 = 18
+718 318 self.a019 = 19
+719 319 self.a020 = 20
+720 320 self.a021 = 21
+721 321 self.a022 = 22
+722 322 self.a023 = 23
+723 323 self.a024 = 24
+724 324 self.a025 = 25
+725 325 self.a026 = 26
+726 326 self.a027 = 27
+727 327 self.a028 = 28
+728 328 self.a029 = 29
+729 329 self.a030 = 30
+730 330 self.a031 = 31
+731 331 self.a032 = 32
+732 332 self.a033 = 33
+733 333 self.a034 = 34
+734 334 self.a035 = 35
+735 335 self.a036 = 36
+736 336 self.a037 = 37
+737 337 self.a038 = 38
+738 338 self.a039 = 39
+739 339 self.a040 = 40
+740 340 self.a041 = 41
+741 341 self.a042 = 42
+742 342 self.a043 = 43
+743 343 self.a044 = 44
+744 344 self.a045 = 45
+745 345 self.a046 = 46
+746 346 self.a047 = 47
+747 347 self.a048 = 48
+748 348 self.a049 = 49
+749 349 self.a050 = 50
+750 350 self.a051 = 51
+751 351 self.a052 = 52
+752 352 self.a053 = 53
+753 353 self.a054 = 54
+754 354 self.a055 = 55
+755 355 self.a056 = 56
+756 356 self.a057 = 57
+757 357 self.a058 = 58
+758 358 self.a059 = 59
+759 359 self.a060 = 60
+760 360 self.a061 = 61
+761 361 self.a062 = 62
+762 362 self.a063 = 63
+763 363 self.a064 = 64
+764 364 self.a065 = 65
+765 365 self.a066 = 66
+766 366 self.a067 = 67
+767 367 self.a068 = 68
+768 368 self.a069 = 69
+769 369 self.a070 = 70
+770 370 self.a071 = 71
+771 371 self.a072 = 72
+772 372 self.a073 = 73
+773 373 self.a074 = 74
+774 374 self.a075 = 75
+775 375 self.a076 = 76
+776 376 self.a077 = 77
+777 377 self.a078 = 78
+778 378 self.a079 = 79
+779 379 self.a080 = 80
+780 380 self.a081 = 81
+781 381 self.a082 = 82
+782 382 self.a083 = 83
+783 383 self.a084 = 84
+784 384 self.a085 = 85
+785 385 self.a086 = 86
+786 386 self.a087 = 87
+787 387 self.a088 = 88
+788 388 self.a089 = 89
+789 389 self.a090 = 90
+790 390 self.a091 = 91
+791 391 self.a092 = 92
+792 392 self.a093 = 93
+793 393 self.a094 = 94
+794 394 self.a095 = 95
+795 395 self.a096 = 96
+796 396 self.a097 = 97
+797 397 self.a098 = 98
+798 398 self.a099 = 99
+799 399 self.a100 = 100
+801 400 self.a101 = 101
+803 401 self.a102 = 102
+805 402 self.a103 = 103
+807 403 self.a104 = 104
+809 404 self.a105 = 105
+811 405 self.a106 = 106
+813 406 self.a107 = 107
+815 407 self.a108 = 108
+817 408 self.a109 = 109
+819 409 self.a110 = 110
+821 410 self.a111 = 111
+823 411 self.a112 = 112
+825 412 self.a113 = 113
+827 413 self.a114 = 114
+829 414 self.a115 = 115
+831 415 self.a116 = 116
+833 416 self.a117 = 117
+835 417 self.a118 = 118
+837 418 self.a119 = 119
+839 419 self.a120 = 120
+841 420 self.a121 = 121
+843 421 self.a122 = 122
+845 422 self.a123 = 123
+847 423 self.a124 = 124
+849 424 self.a125 = 125
+851 425 self.a126 = 126
+853 426 self.a127 = 127
+855 427 self.a128 = 128
+1002 431 def __init__(self, go: bool) -> None:
+1004 432 self.go = go
+1005 433 if go:
+1006 434 super().__init__()
+1027 438 def __init__(self) -> None:
+1029 439 self.ok = True
+1030 440 self.peek()
+1034 442 def peek(self) -> None:
+1051 447 def __init__(self) -> None:
+1053 448 super().__init__()
+1055 449 self.b00 = 0
+1057 450 self.b01 = 1
+1059 451 self.b02 = 2
+1061 452 self.b03 = 3
+1063 453 self.b04 = 4
+1065 454 self.b05 = 5
+1067 455 self.b06 = 6
+1069 456 self.b07 = 7
+1071 457 self.b08 = 8
+1073 458 self.b09 = 9
+1075 459 self.b10 = 10
+1077 460 self.b11 = 11
+1079 461 self.b12 = 12
+1081 462 self.b13 = 13
+1083 463 self.b14 = 14
+1085 464 self.b15 = 15
+1087 465 self.b16 = 16
+1089 466 self.b17 = 17
+1091 467 self.b18 = 18
+1093 468 self.b19 = 19
+1095 469 self.b20 = 20
+1097 470 self.b21 = 21
+1099 471 self.b22 = 22
+1101 472 self.b23 = 23
+1103 473 self.b24 = 24
+1105 474 self.b25 = 25
+1107 475 self.b26 = 26
+1109 476 self.b27 = 27
+1111 477 self.b28 = 28
+1113 478 self.b29 = 29
+1115 479 self.b30 = 30
+1117 480 self.b31 = 31
+1119 481 self.b32 = 32
+1121 482 self.b33 = 33
+1123 483 self.b34 = 34
+1125 484 self.b35 = 35
+1127 485 self.b36 = 36
+1129 486 self.b37 = 37
+1131 487 self.b38 = 38
+1133 488 self.b39 = 39
+1135 489 self.b40 = 40
+1137 490 self.b41 = 41
+1139 491 self.b42 = 42
+1141 492 self.b43 = 43
+1143 493 self.b44 = 44
+1145 494 self.b45 = 45
+1147 495 self.b46 = 46
+1149 496 self.b47 = 47
+1151 497 self.b48 = 48
+1153 498 self.b49 = 49
+1155 499 self.b50 = 50
+1157 500 self.b51 = 51
+1159 501 self.b52 = 52
+1161 502 self.b53 = 53
+1163 503 self.b54 = 54
+1165 504 self.b55 = 55
+1167 505 self.b56 = 56
+1169 506 self.b57 = 57
+1171 507 self.b58 = 58
+1173 508 self.b59 = 59
+1175 509 self.b60 = 60
+1177 510 self.b61 = 61
+1179 511 self.b62 = 62
+1181 512 self.b63 = 63
+1183 513 self.b64 = 64
+1188 515 def peek(self) -> None:
+1190 516 self.b64 = -1
+1192 517 print("peek", hasattr(self, "b63"), hasattr(self, "b64"))
+1275 520 def count(o: W64 | W65 | W128 | W129 | Base) -> tuple[int, str, str]:
+1278 521 names: list[str] = []
+1281 522 if isinstance(o, W64):
+1282 523 for k, v in vars(o).items():
+1288 524 names.append(k)
+1290 525 elif isinstance(o, W65):
+1291 526 for k, v in vars(o).items():
+1297 527 names.append(k)
+1299 528 elif isinstance(o, W128):
+1300 529 for k, v in vars(o).items():
+1306 530 names.append(k)
+1308 531 elif isinstance(o, W129):
+1309 532 for k, v in vars(o).items():
+1315 533 names.append(k)
+1318 535 for k, v in vars(o).items():
+1324 536 names.append(k)
+1327 537 return (len(names), names[0], names[-1])
+1331 540 def main() -> None:
+1333 541 a = LazyW64(False)
+1334 542 b = LazyW65(False)
+1335 543 c = LazyW128(False)
+1336 544 d = LazyW129(False)
+1337 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
+1341 546 a.a063 = 1
+1342 547 b.a064 = 2
+1343 548 setattr(c, ["a127"][0], 3)
+1345 549 d.a128 = 4
+1346 550 setattr(d, ["a064"][0], 5)
+1348 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
+1354 552 print(count(a), count(b), count(c), count(d))
+1368 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
+1381 554 e = Late65()
+1383 555 print(count(e), e.b64)

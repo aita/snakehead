@@ -24,26 +24,13 @@ struct Animal : snakehead::Object {
     snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L11: def sound(self) -> str:
-    virtual snakehead::str sound() { return "..."; }
+    virtual snakehead::str sound();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Animal::gc_type{sizeof(Animal), &snakehead::trace_object<Animal>, nullptr,
-                                        false, 0, &Animal::descriptor};
-const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type,
-                                               "creatures",
-                                               snakehead::type_id("creatures", "Animal"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Animal>};
 
 // L15: class Dog(Animal):
 struct Dog : Animal {
@@ -52,28 +39,13 @@ struct Dog : Animal {
     snakehead::Int tricks{};
 
     // L16: def __init__(self, name: str, tricks: int) -> None:
-    void init_(snakehead::str name, snakehead::Int tricks)
-    {
-        Animal::init_(name);
-        this->tricks = tricks;
-    }
+    void init_(snakehead::str name, snakehead::Int tricks);
 
     // L20: def sound(self) -> str:
-    snakehead::str sound() override { return "woof"; }
+    snakehead::str sound() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Animal::trace_fields(t);
-        snakehead::trace(t, this->tricks);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>,
-                                     Animal::gc_type.finalize, false, 0, &Dog::descriptor};
-const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
-                                            "creatures", snakehead::type_id("creatures", "Dog"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Dog>, 1,
-                                            snakehead::ancestors<Animal>};
 
 // L24: class Puppy(Dog):
 struct Puppy : Dog {
@@ -82,25 +54,10 @@ struct Puppy : Dog {
     snakehead::Int age_weeks{};
 
     // L25: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        Dog::init_(name, 0);
-        age_weeks = 8;
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Dog::trace_fields(t);
-        snakehead::trace(t, this->age_weeks);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Puppy::gc_type{sizeof(Puppy), &snakehead::trace_object<Puppy>,
-                                       Dog::gc_type.finalize, false, 0, &Puppy::descriptor};
-const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
-                                              "creatures", snakehead::type_id("creatures", "Puppy"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Puppy>, 2,
-                                              snakehead::ancestors<Animal, Dog>};
 
 // L30: @dataclass
 // L31: class Tag:
@@ -111,38 +68,19 @@ struct Tag : snakehead::Object {
     snakehead::str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label)
-    {
-        this->label = snakehead::shaded(label);
-    }
+    void init_(snakehead::str label);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(label=",
-                                 snakehead::repr(label), ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Tag* other) const
-    {
-        return this == other || type == other->type && label == other->label;
-    }
+    virtual bool eq_(const Tag* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
-                                     &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_type, "creatures",
-                                            snakehead::type_id("creatures", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>};
 
 // L36: @dataclass
 // L37: class Badge(Tag):
@@ -152,40 +90,16 @@ struct Badge : Tag {
     snakehead::Int level{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label, snakehead::Int level = 1)
-    {
-        this->label = snakehead::shaded(label);
-        this->level = level;
-    }
+    void init_(snakehead::str label, snakehead::Int level = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(label=",
-                                 snakehead::repr(label), ", level=", level, ")");
-    }
+    snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag* other_) const override
-    {
-        const Badge* other = static_cast<const Badge*>(other_);
-        return this == other || type == other->type &&
-               (label == other->label && level == other->level);
-    }
+    bool eq_(const Tag* other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Tag::trace_fields(t);
-        snakehead::trace(t, this->level);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Badge::gc_type{sizeof(Badge), &snakehead::trace_object<Badge>,
-                                       Tag::gc_type.finalize, false, 0, &Badge::descriptor};
-const snakehead::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, &Badge::gc_type,
-                                              "creatures", snakehead::type_id("creatures", "Badge"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Badge>, 1,
-                                              snakehead::ancestors<Tag>};
 
 // L41: class Spot(NamedTuple):
 struct Spot {
@@ -194,36 +108,19 @@ struct Spot {
     snakehead::Int y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Spot(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr, "creatures",
-                                             snakehead::type_id("creatures", "Spot"),
-                                             snakehead::Kind::Value};
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Spot& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Spot& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Spot& a,
                       const Spot& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
-snakehead::Int tricks_of(Animal* a)
-{
-    if (snakehead::is<Dog>(a)) {
-        return static_cast<Dog*>(a)->tricks;
-    }
-    return -1;
-}
+snakehead::Int tricks_of(Animal* a);
 
 // L53: def kind(a: Animal) -> str:
-snakehead::str kind(Animal* a)
-{
-    return snakehead::type_attr_module(snakehead::type_of(a)) + "." +
-           snakehead::type_attr_name(snakehead::type_of(a));
-}
+snakehead::str kind(Animal* a);
 
 }  // namespace creatures

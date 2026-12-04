@@ -52,7 +52,9 @@ file heapq.cppm ../../stdlib/heapq.py
 132 284 childpos = 2 * pos + 1
 134 285 heap[pos] = newitem
 135 286 _siftdown_max(heap, startpos, pos)
+file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq_max.cppm std_heapq_max.py
+file std_heapq_max.impl.cpp std_heapq_max.py
 22 8 def main() -> None:
 24 9 h = [1, 5, 3, 8, 2, 9, 4]
 25 10 heapq.heapify_max(h)

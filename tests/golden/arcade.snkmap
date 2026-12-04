@@ -1,30 +1,34 @@
 snakehead-sourcemap 1
 file arcade.cppm arcade/__init__.py
+file arcade.impl.cpp arcade/__init__.py
 file arcade.board.cppm arcade/board.py
 20 5 class Board:
-26 6 def __init__(self) -> None:
-28 7 self.cells: list[int] = []
-29 8 for _ in range(SIZE * SIZE):
-30 9 self.cells.append(0)
-35 11 def put(self, row: int, col: int, value: int) -> None:
-37 12 self.cells[row * SIZE + col] = value
-41 14 def get(self, row: int, col: int) -> int:
-43 15 return self.cells[row * SIZE + col]
-47 17 def score(self) -> int:
-47 18 return sum(self.cells)
+file arcade.board.impl.cpp arcade/board.py
+20 6 def __init__(self) -> None:
+22 7 self.cells: list[int] = []
+23 8 for _ in range(SIZE * SIZE):
+24 9 self.cells.append(0)
+29 11 def put(self, row: int, col: int, value: int) -> None:
+31 12 self.cells[row * SIZE + col] = value
+35 14 def get(self, row: int, col: int) -> int:
+37 15 return self.cells[row * SIZE + col]
+41 17 def score(self) -> int:
+43 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
-90 14 def walk(b: Board, moves: list[Move]) -> int:
-92 15 row = 0
-93 16 col = 0
-94 17 step = 1
-95 18 for m in moves:
-96 19 if m == Move.RIGHT:
-97 20 col += 1
-99 22 row += 1
-101 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-102 24 step += 1
-104 25 return b.score()
+file arcade.rules.impl.cpp arcade/rules.py
+23 14 def walk(b: Board, moves: list[Move]) -> int:
+25 15 row = 0
+26 16 col = 0
+27 17 step = 1
+28 18 for m in moves:
+29 19 if m == Move.RIGHT:
+30 20 col += 1
+32 22 row += 1
+34 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+35 24 step += 1
+37 25 return b.score()
 file arcade.main_.cppm arcade/__main__.py
+file arcade.main_.impl.cpp arcade/__main__.py
 19 9 def main() -> None:
 22 10 b = Board()
 23 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))

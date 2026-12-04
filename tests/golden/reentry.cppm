@@ -29,57 +29,15 @@ struct Mover : host::Node {
     snakehead::list<snakehead::Int> slots{};
 
     // L12: def __init__(self, i: int) -> None:
-    void init_(snakehead::Int i)
-    {
-        x = snakehead::to_float(i % 100);
-        y = snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100);
-        vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
-        vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
-        hits = 0;
-        slots = snakehead::shaded(snakehead::list<snakehead::Int>{0, 0, 0});
-    }
+    void init_(snakehead::Int i);
 
     // L21: def update(self, dt: float) -> None:
-    void update(double dt) override
-    {
-        snakehead::recursion_guard depth;
-        x += vx * dt;
-        y += vy * dt;
-        if (x < 0.0 || x > 100.0) {
-            vx = -vx;
-            // L26: emit(self)
-            if (snakehead::host_call_allocating(host::emit, this))
-                snakehead::refault();
-        }
-        if (y < 0.0 || y > 100.0) {
-            vy = -vy;
-        }
-    }
+    void update(double dt) override;
 
     // L30: def on_bounce(self) -> None:
-    void on_bounce() override
-    {
-        hits += 1;
-        slots[hits] += 1;
-    }
+    void on_bounce() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace_base<host::Node>(this, t);
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->vx);
-        snakehead::trace(t, this->vy);
-        snakehead::trace(t, this->hits);
-        snakehead::trace(t, this->slots);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
-                                       host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
-const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Mover"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::host,
-                                              snakehead::object_offset_of<Mover>, 1,
-                                              snakehead::ancestors<host::Node>};
 
 }  // namespace reentry

@@ -19,7 +19,6 @@ export namespace generic_constrained_ops {
 
 template <class N> double sum_ratio(N total, snakehead::list<N> xs);
 
-
 // L5: def ratio[N: (int, float)](a: N, b: N) -> float:
 template <class N> double ratio(N a, N b)
 {
@@ -59,15 +58,6 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
 }
 
 // L31: def main() -> None:
-void main()
-{
-    snakehead::print(ratio<snakehead::Int>(7, 2), ratio<double>(7.5, 2.5),
-                     ratio<snakehead::Int>(-7, 2));
-    snakehead::print(split<snakehead::Int>(7, 2), split<snakehead::Int>(-7, 2),
-                     split<double>(7.5, 2.0), split<double>(-7.5, 2.0));
-    snakehead::print(negated<snakehead::Int>(3), negated<double>(-2.5));
-    snakehead::print(mean<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 4}),
-                     mean<double>(snakehead::list<double>{0.5, 1.5}));
-}
+void main();
 
 }  // namespace generic_constrained_ops

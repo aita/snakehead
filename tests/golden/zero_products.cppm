@@ -19,43 +19,15 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        this->n = n;
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L10: def total(xs: list[int]) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int t = xs[0] * 0;
-    for (snakehead::Int x : xs) {
-        t = t + x;
-    }
-    return t;
-}
+snakehead::Int total(snakehead::list<snakehead::Int> xs);
 
 // L17: def main() -> None:
-void main()
-{
-    snakehead::stack<Counter> counter_obj;
-    snakehead::list<snakehead::Int> xs{3, 4, 5};
-    snakehead::Int n = 7;
-    Counter* c = snakehead::init(counter_obj.make(), 9);
-    snakehead::print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
-    snakehead::print(snakehead::str("ab") * 0 == "",
-                     snakehead::len(snakehead::list<snakehead::Int>{1} * 0));
-}
+void main();
 
 }  // namespace zero_products

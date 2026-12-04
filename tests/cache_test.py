@@ -2,16 +2,22 @@
 built again, and each build must compile exactly the files the edit concerns (`snakehead build
 --explain` prints them) and give CPython's output.
 
-    python tests/cache_test.py [--cc clang] [--snakehead PATH] [--keep DIR] [--no-modules]
+    python tests/cache_test.py [--cc clang|msvc|gcc] [--snakehead PATH] [--keep DIR] [--no-modules]
 
-A module's object is keyed by its C++ and the interface summaries of the modules it imports,
-so: an edit of a function's body recompiles that module alone; an edit of a class (whose
-member functions an importer may compile a copy of) or of what a function may raise recompiles
-the modules depending on it; an override in an importing module makes the base's method
-virtual and so recompiles the base's module and everything depending on it; nothing changed
+Each module is two units (COMPILER.md "Build speed", S2): its interface unit (`m.cppm`, the
+declarations) and its implementation unit (`m.impl.cpp`, the bodies of its functions and member
+functions). An object is keyed by its own C++ and the interface units of the modules it imports
+(the implementation unit's by its own interface too), so: an edit of a function's or a method's
+body recompiles that module's implementation unit alone; an edit of what a function may raise
+recompiles the modules whose C++ changes and what imports a changed interface; an override in an importing module makes the base's method
+virtual and so recompiles the base's module and everything depending on it; an edit of what
+an importer reads (a signature, a default value, a field, a base class, a dataclass's field)
+recompiles the module and everything importing it, while a method's body that adds lines
+recompiles the module's interface unit too (the Python lines in its comments), not its
+importers; nothing changed
 recompiles nothing (and does not even run the front end). A module written without hints is
 keyed on the signatures inferred for it, which its callers decide: a call with a new type
-recompiles it and its importers (its C++ and its summary change), while an edit that infers
+recompiles it and its importers (its interface changes), while an edit that infers
 the same signature recompiles it alone. The profile is part of every key: a release build
 (--release) builds in its own directory beside dev's, so switching profiles compiles nothing
 again, and an edit recompiles the same module in each. Other compiler flags (SNAKEHEAD_CLANG_FLAGS,
@@ -25,9 +31,11 @@ without debug information, which share it) both succeed: the directory's lock ru
 after the other, so each object is keyed as it was compiled, and a build after them finds its
 cache consistent.
 
-With --no-modules the program is built in the header form, where a module's object is keyed by
-its header and source and the summaries (whose C++ interface is the header) of the modules it
-includes: the same steps compile the same modules' sources (`util.cpp` for `util.cppm`).
+With --no-modules the program is built in the header form, where a module is a header and a
+source (`m.hpp` with the declarations, `m.cpp` with the bodies, member functions among them) and
+its object is keyed by both and the headers of the modules it includes: the same steps compile
+the same modules' sources (`util.cpp` where the module form compiles `util.cppm` or
+`util.impl.cpp`).
 """
 from __future__ import annotations
 
@@ -43,31 +51,62 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FARM = ROOT / "tests" / "cache" / "farm"
 
-# (what, edits as (file, old text, new text), the files compiled again, or None not to check)
+EVERYTHING = {"animals.cppm", "animals.impl.cpp", "chorus.cppm", "chorus.impl.cpp", "util.cppm", "util.impl.cpp",
+              "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}
+# animals.py and the modules importing it, directly or not (everything but util)
+ANIMALS_AND_IMPORTERS = EVERYTHING - {"util.cppm", "util.impl.cpp"}
+
+# (what, edits as (file, old text, new text), the files compiled again with modules, or None not
+# to check; the header form compiles m.cpp where these name m.cppm or m.impl.cpp)
 STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
-    ("first build", [], {"(runtime)", "animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}),
+    ("first build", [], EVERYTHING | {"(runtime)"}),
     ("no change", [], set()),
-    ("a function's body (util.scale)", [("util.py", "n * 2", "n * 3")], {"util.cppm"}),
+    ("a function's body (util.scale)", [("util.py", "n * 2", "n * 3")], {"util.impl.cpp"}),
     ("a function's body that adds lines (util.scale)",
-     [("util.py", "    return n * 3", "    m = n * 3\n    return m")], {"util.cppm"}),
-    ("a function's body in the first module (main)", [("farm.py", "scale(21))", "scale(20))")], {"farm.cppm"}),
-    ("a method's body (Animal.speak)", [("animals.py", '" says hello"', '" says hi"')],
-     {"animals.cppm", "chorus.cppm", "farm.cppm", "farm_main.cpp"}),
+     [("util.py", "    return n * 3", "    m = n * 3\n    return m")], {"util.impl.cpp"}),
+    ("a function's body in the first module (main)", [("farm.py", "scale(21))", "scale(20))")], {"farm.impl.cpp"}),
+    # a member function's body is in its module's implementation unit (or source), which no
+    # importer reads
+    ("a method's body (Animal.speak)", [("animals.py", '" says hello"', '" says hi"')], {"animals.impl.cpp"}),
     ("an override in the first module (Dog.speak makes Animal.speak virtual)",
      [("farm.py", "# (subclasses)",
        'class Dog(Animal):\n    def speak(self) -> str:\n        return self.name + " barks"'),
       ("farm.py", 'xs = [Animal("cow"), Animal("hen")]', 'xs: list[Animal] = [Animal("cow"), Dog("rex")]')],
-     {"animals.cppm", "chorus.cppm", "farm.cppm", "farm_main.cpp"}),
+     {"animals.cppm", "animals.impl.cpp", "chorus.cppm", "chorus.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
     ("what a function may raise (util.scale raises Negative)",
      [("util.py", "    m = n * 3\n", "    m = n * 3\n    if m < 0:\n        raise Negative()\n")],
-     {"util.cppm", "farm.cppm", "farm_main.cpp"}),
+     {"util.cppm", "util.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
     ("no change again", [], set()),
+    # a method's body that adds lines moves the Python lines of what follows it in the interface
+    # (its comments): the interface unit is compiled again for them, its importers are not
+    ("a method's body that adds lines (Animal.legs)",
+     [("animals.py", "        return 4", "        n = 4\n        return n")], {"animals.cppm", "animals.impl.cpp"}),
+    # what an importer reads of a module changes: the module and everything importing it
+    ("a signature (count_legs takes another parameter)",
+     [("animals.py", "def count_legs(xs: list[Animal]) -> int:", "def count_legs(xs: list[Animal], extra: int = 0) -> int:"),
+      ("animals.py", "    return total", "    return total + extra")], ANIMALS_AND_IMPORTERS),
+    ("a default value (count_legs's extra)",
+     [("animals.py", "extra: int = 0", "extra: int = 1")], ANIMALS_AND_IMPORTERS),
+    ("a field (Animal.age)",
+     [("animals.py", "        self.name = name", "        self.name = name\n        self.age = 0")], ANIMALS_AND_IMPORTERS),
+    ("a base class (Animal derives from Being)",
+     [("animals.py", "class Animal:", "class Being:\n    pass\n\n\nclass Animal(Being):")], ANIMALS_AND_IMPORTERS),
+    ("a dataclass the first module uses (animals.Pen)",
+     [("animals.py", '"""A base class the other modules use; tests/cache_test.py edits it."""',
+       '"""A base class the other modules use; tests/cache_test.py edits it."""\nfrom dataclasses import dataclass\n\n\n'
+       '@dataclass\nclass Pen:\n    size: int\n'),
+      ("farm.py", "from animals import Animal, count_legs", "from animals import Animal, Pen, count_legs"),
+      ("farm.py", "count_legs(xs),", "count_legs(xs), Pen(3).size,")], ANIMALS_AND_IMPORTERS),
+    ("a dataclass field (Pen.gate)", [("animals.py", "    size: int\n", "    size: int\n    gate: int = 1\n")], ANIMALS_AND_IMPORTERS),
+    ("no change after the interface edits", [], set()),
     # inference (point 6): a module without hints is keyed on the signatures inferred for it
-    # (its C++ and its summary), which its callers decide
+    # (its C++), which its callers decide; the interface unit (or header) is compiled again for
+    # its comment (the Python signature), its importers are not
     ("util.scale written without hints (inferred as written: the same signature)",
-     [("util.py", "def scale(n: int) -> int:", "def scale(n):")], {"util.cppm"}),
+     [("util.py", "def scale(n: int) -> int:", "def scale(n):")], {"util.cppm", "util.impl.cpp"}),
     ("a call with a float (util.scale inferred anew: its module and its importers)",
-     [("farm.py", "scale(20))", "scale(2.5))")], {"util.cppm", "farm.cppm", "farm_main.cpp"}),
+     [("farm.py", "scale(20))", "scale(2.5))")],
+     {"util.cppm", "util.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
     ("no change (inferred)", [], set()),
 ]
 
@@ -116,12 +155,14 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
     args = ap.parse_args()
     form = ["--no-modules"] if args.no_modules else []
+    # GCC builds the header form alone (--cc gcc chooses it without --no-modules)
+    headers = args.no_modules or args.cc.split("=")[0] == "gcc"
 
     def named(files: set[str] | None) -> set[str] | None:
-        """A module's file as this form compiles it: m.cppm, or m.cpp in the header form."""
-        if files is None or not args.no_modules:
+        """The files this form compiles: m.cppm and m.impl.cpp, or m.cpp in the header form."""
+        if files is None or not headers:
             return files
-        return {f[:-len(".cppm")] + ".cpp" if f.endswith(".cppm") else f for f in files}
+        return {f[:-len(".impl.cpp")] + ".cpp" if f.endswith(".impl.cpp") else f for f in files if not f.endswith(".cppm")}
     work = args.keep or Path(tempfile.mkdtemp(prefix="snakehead_cache_"))
     if args.keep and work.exists():
         shutil.rmtree(work)
@@ -136,9 +177,9 @@ def main() -> int:
     def step(what: str, expected: set[str] | None, env: dict[str, str], py_env: dict[str, str],
              profile: list[str] | None = None) -> None:
         nonlocal failed
-        expected = named(expected)
         compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, env, form + (profile or []))
-        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=py_env).stdout
+        # -B: no .pyc, which an edit of the same size in the same second would leave stale
+        py = subprocess.run([sys.executable, "-B", str(src)], capture_output=True, text=True, env=py_env).stdout
         got = run_exe(exe)
         problems = []
         if expected is not None and compiled != expected:
@@ -159,18 +200,18 @@ def main() -> int:
             if old not in text:
                 raise SystemExit(f"{what}: {old!r} not in {name}")
             f.write_text(text.replace(old, new, 1), encoding="utf-8")
-        step(what, expected, env, py_env)
+        step(what, named(expected), env, py_env)
     # the profiles (COMPILER.md, "Build profiles"): release builds in its own directory, so it
     # compiles everything once, and switching back to dev, or to release again, compiles nothing
-    everything = {"animals.cppm", "chorus.cppm", "util.cppm", "farm.cppm", "farm_main.cpp"}
+    everything = named(EVERYTHING)
     step("the release profile (--release: its own directory)", everything | {"(runtime)"}, env, py_env, ["--release"])
     step("no change (release)", set(), env, py_env, ["--release"])
     step("back to dev (its cache kept)", set(), env, py_env)
     # an edit then concerns each profile's cache on its own
     util = work / "farm" / "util.py"
     util.write_text(util.read_text(encoding="utf-8").replace("m = n * 3", "m = n * 4", 1), encoding="utf-8")
-    step("a function's body (util.scale), dev", {"util.cppm"}, env, py_env)
-    step("the same edit, release", {"util.cppm"}, env, py_env, ["--release"])
+    step("a function's body (util.scale), dev", named({"util.impl.cpp"}), env, py_env)
+    step("the same edit, release", named({"util.impl.cpp"}), env, py_env, ["--release"])
     # other compiler flags (SNAKEHEAD_CLANG_FLAGS, as another profile, debug information or link-time
     # optimisation would be) rebuild the runtime's objects too, not only the program's: objects
     # built with other flags are not linked together
@@ -179,16 +220,18 @@ def main() -> int:
     step("no change (those flags)", set(), flags_env, py_env)
     step("the flags as before: the runtime and the program again", everything | {"(runtime)"}, env, py_env)
     # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
-    # directory, it is found there, and its new place is in its summary
+    # directory, it is found there, and its new place is in its summary and its C++ (the comment
+    # at the top: no importer's object depends on it)
     lib = work / "lib"
     lib.mkdir()
     shutil.move(str(work / "farm" / "util.py"), str(lib / "util.py"))
     sp_env = {**env, "SNAKEHEADPATH": str(lib)}
-    step("util.py moved to a SNAKEHEADPATH directory", {"util.cppm", "farm.cppm", "farm_main.cpp"}, sp_env,
+    step("util.py moved to a SNAKEHEADPATH directory",
+         named({"util.cppm", "util.impl.cpp"}), sp_env,
          {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
     sp_py_env = {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])}
     step("no change (SNAKEHEADPATH)", set(), sp_env, sp_py_env)
-    py_out = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env=sp_py_env).stdout
+    py_out = subprocess.run([sys.executable, "-B", str(src)], capture_output=True, text=True, env=sp_py_env).stdout
     # two builds at once into one directory, with and without debug information (which share
     # it): both succeed, and the builds after them find the cache as the last one left it
     procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), *form, *extra],

@@ -106,11 +106,7 @@ struct Range {
     double lo;
     double hi;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->lo);
-        snakehead::trace(t, this->hi);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Range's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -130,11 +126,6 @@ inline constexpr snakehead::TypeTable Range_table_{reflect_pool_, Range_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::Descriptor Range::descriptor{"Range", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Range"),
-                                              snakehead::Kind::Value,
-                                              0 | snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              0, 0, nullptr, &Range_table_};
 
 // L22: @dataclass
 // L23: class Drone:
@@ -151,28 +142,12 @@ struct Drone : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(double speed, snakehead::str label, snakehead::Int hp, Team team,
-               std::int32_t armour, snakehead::list<snakehead::Any> cargo)
-    {
-        this->speed = speed;
-        this->label = snakehead::shaded(label);
-        this->hp = hp;
-        this->team = team;
-        this->armour = armour;
-        this->cargo = snakehead::shaded(cargo);
-    }
+               std::int32_t armour, snakehead::list<snakehead::Any> cargo);
 
     // L32: def describe(self) -> str:
-    snakehead::str describe() { return snakehead::format(label, " at ", speed); }
+    snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->speed);
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->hp);
-        snakehead::trace(t, this->team);
-        snakehead::trace(t, this->armour);
-        snakehead::trace(t, this->cargo);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Drone's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -211,14 +186,6 @@ inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Drone::gc_type{sizeof(Drone), &snakehead::trace_object<Drone>, nullptr,
-                                       false, 0, &Drone::descriptor};
-const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Drone"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Drone>, 0, nullptr,
-                                              &Drone_table_};
 
 // L36: @dataclass
 // L37: class Scout(Drone):
@@ -231,24 +198,9 @@ struct Scout : Drone {
     // (the __init__ @dataclass generates)
     void init_(double speed, snakehead::str label, snakehead::Int hp, Team team,
                std::int32_t armour, snakehead::list<snakehead::Any> cargo, double range_km = 2.5,
-               Drone* target = nullptr)
-    {
-        this->speed = speed;
-        this->label = snakehead::shaded(label);
-        this->hp = hp;
-        this->team = team;
-        this->armour = armour;
-        this->cargo = snakehead::shaded(cargo);
-        this->range_km = range_km;
-        this->target = target;
-    }
+               Drone* target = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Drone::trace_fields(t);
-        snakehead::trace(t, this->range_km);
-        snakehead::trace(t, this->target);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Scout's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -270,14 +222,6 @@ inline constexpr snakehead::TypeTable Scout_table_{reflect_pool_, Scout_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Scout::gc_type{sizeof(Scout), &snakehead::trace_object<Scout>,
-                                       Drone::gc_type.finalize, false, 0, &Scout::descriptor};
-const snakehead::Descriptor Scout::descriptor{"Scout", &Drone::descriptor, &Scout::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Scout"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Scout>, 1,
-                                              snakehead::ancestors<Drone>, &Scout_table_};
 
 // L42: class Point:
 struct Point : snakehead::Object {
@@ -288,19 +232,9 @@ struct Point : snakehead::Object {
     snakehead::str note{};
 
     // L43: def __init__(self, x: int, y: int) -> None:
-    void init_(snakehead::Int x, snakehead::Int y)
-    {
-        this->x = x;
-        this->y = y;
-        note = snakehead::shaded("p");
-    }
+    void init_(snakehead::Int x, snakehead::Int y);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->note);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Point's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -320,14 +254,6 @@ inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class,
-                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                              snakehead::object_offset_of<Point>, 0, nullptr,
-                                              &Point_table_};
 
 // L49: class Point3(Point):
 struct Point3 : Point {
@@ -337,19 +263,9 @@ struct Point3 : Point {
     snakehead::str tag{};
 
     // L50: def __init__(self, x: int, y: int, z: int) -> None:
-    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
-    {
-        this->z = z;
-        Point::init_(x, y);
-        tag = snakehead::shaded("p3");
-    }
+    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->z);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Point3's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -368,14 +284,6 @@ inline constexpr snakehead::TypeTable Point3_table_{reflect_pool_, Point3_member
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Point3::gc_type{sizeof(Point3), &snakehead::trace_object<Point3>,
-                                        Point::gc_type.finalize, false, 0, &Point3::descriptor};
-const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Point3::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Point3"),
-                                               snakehead::Kind::Class,
-                                               snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                               snakehead::object_offset_of<Point3>, 1,
-                                               snakehead::ancestors<Point>, &Point3_table_};
 
 // L56: class Secret:
 struct Secret : snakehead::Object {
@@ -385,20 +293,12 @@ struct Secret : snakehead::Object {
     snakehead::str _hint{};
 
     // L57: def __init__(self) -> None:
-    void init_()
-    {
-        pin__ = 7;
-        _hint = snakehead::shaded("h");
-    }
+    void init_();
 
     // L61: def pin(self) -> int:
-    snakehead::Int pin() { return pin__; }
+    snakehead::Int pin();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->pin__);
-        snakehead::trace(t, this->_hint);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Secret's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -418,185 +318,17 @@ inline constexpr snakehead::TypeTable Secret_table_{reflect_pool_, Secret_member
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Secret::gc_type{sizeof(Secret), &snakehead::trace_object<Secret>, nullptr,
-                                        false, 0, &Secret::descriptor};
-const snakehead::Descriptor Secret::descriptor{"Secret", nullptr, &Secret::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Secret"),
-                                               snakehead::Kind::Class,
-                                               snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                               snakehead::object_offset_of<Secret>, 0, nullptr,
-                                               &Secret_table_};
 
 // L65: def inspect_rows(obj: Drone) -> None:
-void inspect_rows(Drone* obj)
-{
-    for (snakehead::reflect::FieldInfo* f : snakehead::reflect::fields(obj)) {
-        std::variant<Range, std::monostate> r = snakehead::reflect::tag<std::variant<Range, std::monostate>, Range>(f,
-                                                                                                                    &Range::descriptor);
-        if (f->kind == snakehead::reflect::Kind::FLOAT && r.index() != 1) {
-            // L69: print(f.name, reflect.get(obj, f.name, float), "in", r.lo, r.hi, reflect.tags(f, str))
-            snakehead::str tmp_1 = f->name;
-            double tmp_2 = snakehead::reflect::get<double, double>(obj, f->name,
-                                                                   &snakehead::float_type);
-            snakehead::list<snakehead::str> tmp_3 = snakehead::reflect::tags<snakehead::list<snakehead::str>, snakehead::str>(f,
-                                                                                                                              &snakehead::StrObject::descriptor);
-            snakehead::print(tmp_1, tmp_2, "in", (*std::get_if<0>(&r)).lo, (*std::get_if<0>(&r)).hi,
-                             tmp_3);
-        } else if (f->kind == snakehead::reflect::Kind::ENUM) {
-            // L71: print(f.name, reflect.get(obj, f.name, Team).name, f.optional)
-            snakehead::str tmp_4 = f->name;
-            snakehead::str tmp_5 = snakehead::str(enum_name_(snakehead::reflect::get<Team,
-                                                             Team>(obj, f->name, &Team_type_)));
-            snakehead::print(tmp_4, tmp_5, f->optional);
-        } else {
-            snakehead::Any v = snakehead::reflect::getattr(obj, f->name);
-            if (snakehead::any_is_bool(v)) {
-                snakehead::print(f->name, "bool", snakehead::unbox_bool(v));
-            } else if (snakehead::any_is_int(v)) {
-                snakehead::print(f->name, "int", snakehead::unbox_int(v));
-            } else if (snakehead::any_is_str(v)) {
-                snakehead::print(f->name, "str", snakehead::unbox_str(v));
-            } else {
-                snakehead::print(f->name, "other", snakehead::str(enum_name_(f->kind)),
-                                 f->optional);
-            }
-        }
-    }
-}
+void inspect_rows(Drone* obj);
 
 // L84: def load(obj: Drone, saved: dict[str, Any]) -> None:
-void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved)
-{
-    for (auto [k, v] : saved.items()) {
-        if (snakehead::reflect::hasattr(obj, k)) {
-            snakehead::reflect::set(obj, k, v);
-        } else {
-            snakehead::print("no field", k);
-        }
-    }
-}
+void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved);
 
 // L92: def names(p: Point) -> None:
-void names(Point* p)
-{
-    for (auto [k, v] : snakehead::reflect::vars(p).items()) {
-        if (snakehead::any_is_int(v)) {
-            snakehead::print(" ", k, "=", snakehead::unbox_int(v));
-        } else if (snakehead::any_is_str(v)) {
-            snakehead::print(" ", k, "=", snakehead::repr(snakehead::unbox_str(v)));
-        }
-    }
-}
+void names(Point* p);
 
 // L100: def main() -> None:
-void main()
-{
-    Drone* d = snakehead::init(snakehead::make<Drone>(), 100.0, "drone", 3, Team::RED,
-                               static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>());
-    inspect_rows(d);
-    load(d, snakehead::dict<snakehead::str,
-         snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
-    snakehead::print(d->speed, d->hp, d->label);
-    for (snakehead::str n : snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"}) {
-        snakehead::print(n, snakehead::reflect::hasattr(d, n));
-    }
-    snakehead::Any lim = snakehead::reflect::getattr(d,
-                                                     snakehead::list<snakehead::str>{"LIMIT"}[0]);
-    if (snakehead::any_is_int(lim)) {
-        snakehead::print("LIMIT", snakehead::unbox_int(lim));
-    }
-    snakehead::str absent_name = "nothing";
-    snakehead::Any missing = snakehead::reflect::getattr_or(d, absent_name,
-                                                            snakehead::box(snakehead::str("fallback")));
-    if (snakehead::any_is_str(missing)) {
-        snakehead::print("default", snakehead::unbox_str(missing));
-    }
-    snakehead::str key = "hp";
-    snakehead::reflect::setattr(d, key, snakehead::box(snakehead::Int(7)));
-    snakehead::print("hp", d->hp);
-    snakehead::Any hp_box = snakehead::reflect::getattr(d, key);
-    if (snakehead::any_is_int(hp_box)) {
-        snakehead::print("hp boxed", snakehead::unbox_int(hp_box) + 1);
-    }
-    for (snakehead::reflect::DcField* f : snakehead::reflect::dc_fields_of(&Drone::descriptor)) {
-        snakehead::Any doc = f->metadata.get("doc", snakehead::box(snakehead::str("-")));
-        if (snakehead::any_is_str(doc)) {
-            snakehead::print(f->name, f->init, f->repr, f->compare, f->kw_only,
-                             snakehead::len(f->metadata), snakehead::unbox_str(doc));
-        }
-    }
-    Scout* s = snakehead::init(snakehead::make<Scout>(), 100.0, "drone", 3, Team::RED,
-                               static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>(), 2.5,
-                               d);
-    // L129: print([f.name for f in fields(s)])
-    snakehead::list<snakehead::str> __snk_comp_129_10;
-    for (snakehead::reflect::DcField* __snk_v_f_129_10 : snakehead::reflect::dc_fields(s)) {
-        __snk_comp_129_10.append(__snk_v_f_129_10->name);
-    }
-    snakehead::print(__snk_comp_129_10);
-    // L130: print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
-    snakehead::Int tmp_1 = snakehead::len(snakehead::reflect::fields_of(&Scout::descriptor));
-    double tmp_2 = snakehead::reflect::get<double, double>(s, "range_km", &snakehead::float_type);
-    snakehead::print(tmp_1, tmp_2);
-    Drone* t = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target", &Drone::descriptor);
-    if (t != nullptr) {
-        snakehead::print("target", t->label);
-    }
-    snakehead::reflect::set(s, "target", snakehead::Any());
-    snakehead::print("target now", snakehead::reflect::get_optional<Drone*,
-                     Drone*>(s, "target", &Drone::descriptor) == nullptr);
-    // L136: print("armour", reflect.get(d, "armour", int), reflect.get(d, "armour", float))
-    snakehead::Int tmp_3 = snakehead::reflect::get<snakehead::Int, snakehead::Int>(d, "armour",
-                                                                                   &snakehead::int_type);
-    double tmp_4 = snakehead::reflect::get<double, double>(d, "armour", &snakehead::float_type);
-    snakehead::print("armour", tmp_3, tmp_4);
-    snakehead::reflect::set(d, "armour", snakehead::box(snakehead::Int(70000)));
-    snakehead::print("armour", static_cast<std::int64_t>(d->armour));
-    Drone* base = s;
-    // L142: print([hasattr(base, n) for n in ["range_km", "fuel"]])
-    snakehead::list<bool> __snk_comp_142_10;
-    for (snakehead::str __snk_v_n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
-        __snk_comp_142_10.append(snakehead::reflect::hasattr(base, __snk_v_n_142_10));
-    }
-    snakehead::print(__snk_comp_142_10);
-    snakehead::Any rk = snakehead::reflect::getattr(base,
-                                                    snakehead::str("range_") + snakehead::str("km"));
-    if (snakehead::any_is_float(rk)) {
-        snakehead::print("range_km", snakehead::unbox_float(rk));
-    }
-    snakehead::print("Point");
-    names(snakehead::init(snakehead::make<Point>(), 1, 2));
-    snakehead::print("Point3");
-    names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
-    Secret* sc = snakehead::init(snakehead::make<Secret>());
-    // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-    snakehead::list<bool> __snk_comp_154_10;
-    for (snakehead::str __snk_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin",
-                                                                           "_hint", "pin"}) {
-        __snk_comp_154_10.append(snakehead::reflect::hasattr(sc, __snk_v_n_154_10));
-    }
-    snakehead::print(__snk_comp_154_10, sc->pin());
-    snakehead::Any pin = snakehead::reflect::getattr(sc,
-                                                     snakehead::str("_Secret") + snakehead::str("__pin"));
-    if (snakehead::any_is_int(pin)) {
-        snakehead::print("pin", snakehead::unbox_int(pin));
-    }
-    snakehead::list<snakehead::Int> xs{10, 20, 30};
-    snakehead::Int total = 0;
-    // L162: for i in range(len(xs)):
-    //           setattr(d, key, xs[i])
-    //           total += xs[i] + d.hp
-    snakehead::Int i_stop_1 = snakehead::len(xs);
-    for (std::int64_t i = 0; i < i_stop_1; i++) {
-        snakehead::reflect::setattr(d, key, snakehead::box(xs[i]));
-        total += xs[i] + d->hp;
-    }
-    snakehead::print("total", total);
-    snakehead::Any cargo = snakehead::box(d->cargo);
-    if (snakehead::any_is_list(cargo)) {
-        snakehead::unbox_list(cargo).append(snakehead::box(snakehead::Int(1)));
-    }
-    snakehead::print("cargo", snakehead::len(d->cargo));
-}
+void main();
 
 }  // namespace reflect_fields

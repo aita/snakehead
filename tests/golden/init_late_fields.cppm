@@ -30,17 +30,8 @@ struct Refused : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Refused::gc_type{sizeof(Refused), &snakehead::trace_object<Refused>,
-                                         nullptr, false, 0, &Refused::descriptor};
-const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception::descriptor,
-                                                &Refused::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Refused"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Refused>, 2,
-                                                snakehead::ancestors<snakehead::BaseException,
-                                                snakehead::Exception>};
 
 // L18: class Base:
 struct Base : snakehead::Object {
@@ -49,35 +40,13 @@ struct Base : snakehead::Object {
     snakehead::str name{};
 
     // L19: def __init__(self, seen: list["Base"], fail: bool) -> None:
-    void init_(snakehead::list<Base*> seen, bool fail)
-    {
-        name = snakehead::shaded("base");
-        seen.append(this);
-        describe();
-        if (fail) {
-            // L24: raise Refused()
-            snakehead::raise(snakehead::make<Refused>());
-            return;
-        }
-    }
+    void init_(snakehead::list<Base*> seen, bool fail);
 
     // L26: def describe(self) -> None:
-    virtual void describe()
-    {
-        snakehead::print("describe", name);
-    }
+    virtual void describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L30: class Child(Base):
 struct Child : Base {
@@ -89,47 +58,16 @@ struct Child : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L31: def __init__(self, seen: list[Base], fail: bool) -> None:
-    void init_(snakehead::list<Base*> seen, bool fail)
-    {
-        early = 1;
-        Base::init_(seen, fail);
-        if (snakehead::raised())
-            return;
-        snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 10;
-        snakehead::set_field(this, &Child::items, &Child::fields_set_,
-                             1) = snakehead::shaded(snakehead::list<snakehead::Int>{snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
-    }
+    void init_(snakehead::list<Base*> seen, bool fail);
 
     // L37: def describe(self) -> None:
-    void describe() override
-    {
-        snakehead::print("child describe", name, early);
-        snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 5;
-    }
+    void describe() override;
 
     // L41: def grow(self, k: int) -> None:
-    void grow(snakehead::Int k)
-    {
-        snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = k;
-        snakehead::set_field(this, &Child::items, &Child::fields_set_,
-                             1) = snakehead::shaded(snakehead::list<snakehead::Int>{k});
-    }
+    void grow(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->early);
-        snakehead::trace(t, this->late);
-        snakehead::trace(t, this->items);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-                                       Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Child"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Child>, 1,
-                                              snakehead::ancestors<Base>};
 
 // L46: class Shortened(Base):
 struct Shortened : Base {
@@ -139,38 +77,13 @@ struct Shortened : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L47: def __init__(self, seen: list[Base], short: bool) -> None:
-    void init_(snakehead::list<Base*> seen, bool short_)
-    {
-        Base::init_(seen, false);
-        if (snakehead::raised())
-            return;
-        if (short_) {
-            return;
-        }
-        snakehead::set_field(this, &Shortened::extra, &Shortened::fields_set_, 0) = 3;
-    }
+    void init_(snakehead::list<Base*> seen, bool short_);
 
     // L53: def describe(self) -> None:
-    void describe() override
-    {
-        snakehead::print("shortened describe", name);
-    }
+    void describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->extra);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shortened::gc_type{sizeof(Shortened), &snakehead::trace_object<Shortened>,
-                                           Base::gc_type.finalize, false, 0,
-                                           &Shortened::descriptor};
-const snakehead::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor,
-                                                  &Shortened::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "Shortened"),
-                                                  snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<Shortened>, 1,
-                                                  snakehead::ancestors<Base>};
 
 // L57: class Grand(Child):
 struct Grand : Child {
@@ -180,108 +93,15 @@ struct Grand : Child {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L58: def __init__(self, seen: list[Base]) -> None:
-    void init_(snakehead::list<Base*> seen)
-    {
-        Child::init_(seen, false);
-        if (snakehead::raised())
-            return;
-        snakehead::set_field(this, &Grand::depth, &Grand::fields_set_, 0) = 3;
-    }
+    void init_(snakehead::list<Base*> seen);
 
     // L62: def describe(self) -> None:
-    void describe() override
-    {
-        snakehead::print("grand describe", early);
-    }
+    void describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Child::trace_fields(t);
-        snakehead::trace(t, this->depth);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Grand::gc_type{sizeof(Grand), &snakehead::trace_object<Grand>,
-                                       Child::gc_type.finalize, false, 0, &Grand::descriptor};
-const snakehead::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Grand::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Grand"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Grand>, 2,
-                                              snakehead::ancestors<Base, Child>};
 
 // L66: def main() -> None:
-void main()
-{
-    snakehead::list<Base*> seen;
-    Child* c = snakehead::init(snakehead::make<Child>(), seen, false);
-    if (snakehead::raised())
-        return;
-    // L69: print(c.late, c.items, c.early)
-    snakehead::Int tmp_1 = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
-    snakehead::print(tmp_1, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
-                     c->early);
-    snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
-    snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
-    snakehead::try_(
-        [&] {
-            snakehead::init(snakehead::make<Child>(), seen, true);
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<Refused>([&](Refused*) {
-            snakehead::print("refused");
-        }));
-    Base* p = seen[1];
-    snakehead::print(p->name);
-    if (snakehead::is<Child>(p)) {
-        snakehead::print(static_cast<Child*>(p)->early,
-                         snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late"));
-        static_cast<Child*>(p)->grow(7);
-        // L81: print(p.late, p.items)
-        snakehead::Int tmp_2 = snakehead::get_field(static_cast<Child*>(p), &Child::late,
-                                                    &Child::fields_set_, 0, "late");
-        snakehead::print(tmp_2,
-                         snakehead::get_field(static_cast<Child*>(p), &Child::items, &Child::fields_set_, 1, "items"));
-        snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0,
-                             "late") += 1;
-        snakehead::print(snakehead::get_field(static_cast<Child*>(p), &Child::late,
-                                              &Child::fields_set_, 0, "late"));
-    }
-    snakehead::try_(
-        [&] {
-            snakehead::init(snakehead::make<Child>(), seen, true);
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<Refused>([&](Refused*) {
-            snakehead::print("refused again");
-        }));
-    Base* q = seen[2];
-    if (snakehead::is<Child>(q)) {
-        snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,
-                             1) = snakehead::shaded(snakehead::list<snakehead::Int>{4, 2});
-        snakehead::print(snakehead::get_field(static_cast<Child*>(q), &Child::items,
-                                              &Child::fields_set_, 1, "items"));
-    }
-    Shortened* o = snakehead::init(snakehead::make<Shortened>(), seen, false);
-    if (snakehead::raised())
-        return;
-    snakehead::print(snakehead::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0,
-                                          "extra"));
-    Shortened* s = snakehead::init(snakehead::make<Shortened>(), seen, true);
-    if (snakehead::raised())
-        return;
-    snakehead::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
-    snakehead::print(snakehead::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0,
-                                          "extra"));
-    Grand* g = snakehead::init(snakehead::make<Grand>(), seen);
-    if (snakehead::raised())
-        return;
-    // L98: print(g.early, g.late, g.depth, len(seen))
-    snakehead::Int tmp_3 = g->early;
-    snakehead::Int tmp_4 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
-    snakehead::print(tmp_3, tmp_4,
-                     snakehead::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
-                     snakehead::len(seen));
-}
+void main();
 
 }  // namespace init_late_fields

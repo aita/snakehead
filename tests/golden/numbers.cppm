@@ -20,24 +20,9 @@ export namespace numbers {
 constexpr double HALF = 0.5;
 
 // L9: def ratio(a: int, b: int) -> float:
-double ratio(snakehead::Int a, snakehead::Int b)
-{
-    return snakehead::truediv(a, b);
-}
+double ratio(snakehead::Int a, snakehead::Int b);
 
 // L13: def main() -> None:
-void main()
-{
-    snakehead::Int big = std::int64_t{9007199254740993};
-    snakehead::print(ratio(big, 3),
-                     ratio(std::int64_t{18014398509481983}, std::int64_t{9007199254740991}),
-                     ratio(1, 3));
-    snakehead::print(big == 9007199254740992.0, big > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
-    double x = 1.0;
-    snakehead::print(x / 4.0, x * HALF, x / HALF);
-    double zero = 0.0;
-    snakehead::print("before");
-    snakehead::print(snakehead::div(x, zero));
-}
+void main();
 
 }  // namespace numbers

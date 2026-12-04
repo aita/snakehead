@@ -26,79 +26,24 @@ constexpr std::int64_t STEP = 3;
 constexpr std::int64_t LIMIT = STEP * 4 + 1;
 
 // L16: def triangle(n: int) -> int:
-snakehead::Int triangle(snakehead::Int n)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < n; i++) {
-        total += i;
-    }
-    return total;
-}
+snakehead::Int triangle(snakehead::Int n);
 
 // L23: def mixed(n: int) -> float:
-double mixed(snakehead::Int n)
-{
-    double acc = 0.0;
-    for (std::int64_t i = 1; i < n; i = (snakehead::Int(i) + 2).value()) {
-        acc += snakehead::truediv(i, n) + snakehead::to_float(snakehead::Int(i) * STEP);
-    }
-    return acc;
-}
+double mixed(snakehead::Int n);
 
 // L30: def floors() -> None:
-void floors()
-{
-    for (snakehead::Int a : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
-        snakehead::print(snakehead::floordiv(a, snakehead::Int(2)), a % 3,
-                         snakehead::floordiv(-a, snakehead::Int(3)), a % -4);
-    }
-}
+void floors();
 
 // L35: def weighted(xs: list[int]) -> int:
-snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
-        s += (snakehead::Int(i) + 1) * xs.unchecked(i);
-    }
-    return s;
-}
+snakehead::Int weighted(snakehead::list<snakehead::Int> xs);
 
 // L42: def last_index(xs: list[int], target: int) -> int:
-snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int target)
-{
-    snakehead::Int found = -1;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
-        if (xs.unchecked(i) == target) {
-            found = i;
-        }
-    }
-    return found;
-}
+snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int target);
 
 // L50: def countdown(n: int) -> int:
-snakehead::Int countdown(snakehead::Int n)
-{
-    snakehead::Int steps = 0;
-    for (std::int64_t k = n.value(); k > 0; k--) {
-        steps += snakehead::Int(k) % STEP;
-    }
-    return steps;
-}
+snakehead::Int countdown(snakehead::Int n);
 
 // L57: def main() -> None:
-void main()
-{
-    snakehead::print(triangle(LIMIT), mixed(5),
-                     weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5}));
-    floors();
-    snakehead::print(last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9}, 2), countdown(10),
-                     LIMIT * 2);
-    snakehead::Int k = -7;
-    for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
-                         snakehead::abs_int(-LIMIT));
-    }
-}
+void main();
 
 }  // namespace ints

@@ -10,4 +10,4 @@ def walk(node: Node, depth: int) -> int: may fault; realtime; escapes depth
 def countdown(n: int) -> int: may raise walker.Bad; may fault; not realtime
 def leaf(n: int) -> int: may fault; realtime
 def twice(n: int) -> int: may fault; realtime
-cpp-interface 77d4f2c00fbb8dcd00ff4f7c102fc7d9
+cpp-interface ee8275c137ea69bad2af23b3589dbe8c

@@ -47,7 +47,6 @@ template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items
 template <class T> bool _advance(snakehead::Iterator<T>* it);
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
-
 constexpr std::int64_t MISSING_ = (-std::int64_t{9223372036854775807} - 1);
 
 // L162: class _GroupBy[T: Ordered]:
@@ -149,47 +148,14 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int step;
     snakehead::Int n;
 
-    count(snakehead::Int start = 0, snakehead::Int step = 1) : start(start), step(step) {}
+    count(snakehead::Int start = 0, snakehead::Int step = 1);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            n = start;
-            while (true) {
-                // L54: yield n
-                out = n;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                n += step;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->start);
-        snakehead::trace(t, this->step);
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType count::gc_type{sizeof(count), &snakehead::trace_object<count>, nullptr,
-                                       true, 0, &count::descriptor};
-const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<count>};
 
 // L58: def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
 // The elements of iterable, then the same again, endlessly (none if it is empty).

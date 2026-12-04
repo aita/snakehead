@@ -19,4 +19,4 @@ class Chain: heap
   def __init__(n: int) -> None: may fault; not realtime; escapes n
   def length() -> int: may fault; realtime
 def main() -> None: may raise Other, walker.Bad; may fault; not realtime
-cpp-interface 276b542f26b5441e8d47cb310a0c2949
+cpp-interface 9d0c4ccf6b1235eea00143014b6d5f95

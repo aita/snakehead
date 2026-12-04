@@ -1,39 +1,40 @@
 snakehead-sourcemap 1
 file super_init_skipped_vars.cppm super_init_skipped_vars.py
 31 8 class Base:
-40 9 def __init__(self, n: int) -> None:
-42 10 self.n = n
-43 11 self.label = "b"
-80 14 class Lazy(Base):
-86 15 def __init__(self, ready: bool) -> None:
-88 16 self.ready = ready
-89 17 if ready:
-90 18 super().__init__(4)
-128 21 class Patch(Base):
-134 22 def __init__(self, k: int) -> None:
-136 23 self.k = k
-137 24 if k == 1:
-138 25 self.n = 8
-177 28 class Top(Lazy):
-183 29 def __init__(self) -> None:
-185 30 super().__init__(False)
-186 31 self.top = True
-223 34 def show(o: Base) -> None:
-225 35 names: list[str] = []
-226 36 for k, v in vars(o).items():
-227 37 names.append(k)
-229 38 print(type(o).__name__, names)
-233 41 def main() -> None:
-235 42 a = Lazy(True)
-236 43 b = Lazy(False)
-237 44 show(a)
-238 45 show(b)
-239 46 setattr(b, "n", 9)
-240 47 show(b)
-241 48 c = Lazy(False)
-242 49 c.label = "direct"
-244 50 show(c)
-245 51 show(Patch(1))
-246 52 show(Patch(0))
-247 53 show(Top())
-248 54 show(Base(2))
+63 14 class Lazy(Base):
+94 21 class Patch(Base):
+125 28 class Top(Lazy):
+file super_init_skipped_vars.impl.cpp super_init_skipped_vars.py
+24 9 def __init__(self, n: int) -> None:
+26 10 self.n = n
+27 11 self.label = "b"
+47 15 def __init__(self, ready: bool) -> None:
+49 16 self.ready = ready
+50 17 if ready:
+51 18 super().__init__(4)
+70 22 def __init__(self, k: int) -> None:
+72 23 self.k = k
+73 24 if k == 1:
+74 25 self.n = 8
+93 29 def __init__(self) -> None:
+95 30 super().__init__(False)
+96 31 self.top = True
+114 34 def show(o: Base) -> None:
+116 35 names: list[str] = []
+117 36 for k, v in vars(o).items():
+118 37 names.append(k)
+120 38 print(type(o).__name__, names)
+124 41 def main() -> None:
+126 42 a = Lazy(True)
+127 43 b = Lazy(False)
+128 44 show(a)
+129 45 show(b)
+130 46 setattr(b, "n", 9)
+131 47 show(b)
+132 48 c = Lazy(False)
+133 49 c.label = "direct"
+135 50 show(c)
+136 51 show(Patch(1))
+137 52 show(Patch(0))
+138 53 show(Top())
+139 54 show(Base(2))

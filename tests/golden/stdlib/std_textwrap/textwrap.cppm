@@ -27,45 +27,12 @@ export namespace textwrap {
 // L22: def dedent(text: str) -> str:
 // text without the whitespace every line begins with (tabs and spaces are not equal);
 // lines of whitespace alone become empty.
-snakehead::str dedent(snakehead::str text)
-{
-    snakehead::list<snakehead::str> lines = text.split("\n");
-    snakehead::list<snakehead::str> __snk_comp_28_22;
-    for (snakehead::str __snk_v_ln_28_22 : lines) {
-        if (snakehead::len(__snk_v_ln_28_22) != 0 && !__snk_v_ln_28_22.isspace_()) {
-            __snk_comp_28_22.append(__snk_v_ln_28_22);
-        }
-    }
-    snakehead::list<snakehead::str> non_blank_lines = __snk_comp_28_22;
-    snakehead::str l1 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_min(non_blank_lines) : "";
-    snakehead::str l2 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_max(non_blank_lines) : "";
-    snakehead::Int margin = 0;
-    while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
-        margin += 1;
-    }
-    // L36: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> __snk_comp_36_21;
-    for (snakehead::str __snk_v_ln_36_21 : lines) {
-        __snk_comp_36_21.append(!__snk_v_ln_36_21.isspace_() ? __snk_v_ln_36_21.slice(margin,
-                                                                                      snakehead::len(__snk_v_ln_36_21)) : "");
-    }
-    return snakehead::str("\n").join(__snk_comp_36_21);
-}
+snakehead::str dedent(snakehead::str text);
 
 // L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // prefix added to the lines of text for which predicate is true (by default, the lines
 // that are not whitespace alone).
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
-                      snakehead::fn<bool(snakehead::str)> predicate = nullptr)
-{
-    snakehead::list<snakehead::str> prefixed_lines;
-    for (snakehead::str line : text.splitlines(true)) {
-        if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
-            prefixed_lines.append(prefix);
-        }
-        prefixed_lines.append(line);
-    }
-    return snakehead::str("").join(prefixed_lines);
-}
+                      snakehead::fn<bool(snakehead::str)> predicate = nullptr);
 
 }  // namespace textwrap

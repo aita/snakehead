@@ -96,23 +96,13 @@ struct Card {
     Suit suit;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Card(rank=", rank, ", suit=", repr_text(suit), ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Card& other) const { return rank == other.rank && suit == other.suit; }
+    bool eq_(const Card& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->rank);
-        snakehead::trace(t, this->suit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Card::descriptor{"Card", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Card"),
-                                             snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Card& o) { return snakehead::hash_fields(o.rank, o.suit); }
 inline bool key_equal(const Card& a, const Card& b) { return snakehead::py_eq(a, b); }
@@ -126,24 +116,13 @@ struct Cell {
     snakehead::Int note = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Cell(row=", row, ", col=", col, ", note=", note, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Cell& other) const { return row == other.row && col == other.col; }
+    bool eq_(const Cell& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->row);
-        snakehead::trace(t, this->col);
-        snakehead::trace(t, this->note);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Cell"),
-                                             snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.row, o.col); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
@@ -156,23 +135,13 @@ struct Move {
     Cell end;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Move(start=", start.repr_(), ", end=", end.repr_(), ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Move& other) const { return start.eq_(other.start) && end.eq_(other.end); }
+    bool eq_(const Move& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->start);
-        snakehead::trace(t, this->end);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Move::descriptor{"Move", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Move"),
-                                             snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Move& o) { return snakehead::hash_fields(o.start, o.end); }
 inline bool key_equal(const Move& a, const Move& b) { return snakehead::py_eq(a, b); }
@@ -187,39 +156,16 @@ struct Tag : snakehead::Object {
     snakehead::Int uses{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::str color = "", snakehead::Int uses = 0)
-    {
-        this->name = snakehead::shaded(name);
-        this->color = snakehead::shaded(color);
-        this->uses = uses;
-    }
+    void init_(snakehead::str name, snakehead::str color = "", snakehead::Int uses = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Tag(name=", snakehead::repr(name), ", color=",
-                                 snakehead::repr(color), ", uses=", uses, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag* other) const
-    {
-        return this == other || name == other->name && color == other->color;
-    }
+    bool eq_(const Tag* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->color);
-        snakehead::trace(t, this->uses);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
-                                     &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(Tag* o) { return snakehead::hash_fields(o->name); }
 inline bool key_equal(Tag* a, Tag* b) { return snakehead::py_eq(a, b); }
@@ -234,92 +180,25 @@ struct Version : snakehead::Object {
     snakehead::str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "")
-    {
-        this->major = major;
-        this->minor = minor;
-        this->label = snakehead::shaded(label);
-    }
+    void init_(snakehead::Int major, snakehead::Int minor = 0, snakehead::str label = "");
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Version* other) const
-    {
-        return this == other || major == other->major && minor == other->minor;
-    }
+    bool eq_(const Version* other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Version* other) const
-    {
-        if (this == other) {
-            return false;
-        }
-        if (major != other->major) {
-            return major < other->major;
-        }
-        if (minor != other->minor) {
-            return minor < other->minor;
-        }
-        return false;
-    }
+    bool lt_(const Version* other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Version* other) const
-    {
-        if (this == other) {
-            return true;
-        }
-        if (major != other->major) {
-            return major <= other->major;
-        }
-        if (minor != other->minor) {
-            return minor <= other->minor;
-        }
-        return true;
-    }
+    bool le_(const Version* other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Version* other) const
-    {
-        if (this == other) {
-            return false;
-        }
-        if (major != other->major) {
-            return major > other->major;
-        }
-        if (minor != other->minor) {
-            return minor > other->minor;
-        }
-        return false;
-    }
+    bool gt_(const Version* other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Version* other) const
-    {
-        if (this == other) {
-            return true;
-        }
-        if (major != other->major) {
-            return major >= other->major;
-        }
-        if (minor != other->minor) {
-            return minor >= other->minor;
-        }
-        return true;
-    }
+    bool ge_(const Version* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->major);
-        snakehead::trace(t, this->minor);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Version::gc_type{sizeof(Version), &snakehead::trace_object<Version>,
-                                         nullptr, false, 0, &Version::descriptor};
-const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Version"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Version>};
 
 // L47: @dataclass(order=True)
 // L48: class Release:
@@ -330,90 +209,25 @@ struct Release : snakehead::Object {
     double when{};
 
     // (the __init__ @dataclass generates)
-    void init_(Version* version, double when)
-    {
-        this->version = version;
-        this->when = when;
-    }
+    void init_(Version* version, double when);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Release* other) const
-    {
-        return this == other || version->eq_(other->version) && when == other->when;
-    }
+    bool eq_(const Release* other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Release* other) const
-    {
-        if (this == other) {
-            return false;
-        }
-        if (!version->eq_(other->version)) {
-            return version->lt_(other->version);
-        }
-        if (when != other->when) {
-            return when < other->when;
-        }
-        return false;
-    }
+    bool lt_(const Release* other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Release* other) const
-    {
-        if (this == other) {
-            return true;
-        }
-        if (!version->eq_(other->version)) {
-            return version->le_(other->version);
-        }
-        if (when != other->when) {
-            return when <= other->when;
-        }
-        return true;
-    }
+    bool le_(const Release* other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Release* other) const
-    {
-        if (this == other) {
-            return false;
-        }
-        if (!version->eq_(other->version)) {
-            return version->gt_(other->version);
-        }
-        if (when != other->when) {
-            return when > other->when;
-        }
-        return false;
-    }
+    bool gt_(const Release* other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Release* other) const
-    {
-        if (this == other) {
-            return true;
-        }
-        if (!version->eq_(other->version)) {
-            return version->ge_(other->version);
-        }
-        if (when != other->when) {
-            return when >= other->when;
-        }
-        return true;
-    }
+    bool ge_(const Release* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->version);
-        snakehead::trace(t, this->when);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>,
-                                         nullptr, false, 0, &Release::descriptor};
-const snakehead::Descriptor Release::descriptor{"Release", nullptr, &Release::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Release"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Release>};
 
 // L53: @dataclass(order=True, frozen=True)
 // L54: class Stamp:
@@ -423,65 +237,22 @@ struct Stamp {
     double hour;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Stamp& other) const { return day == other.day && hour == other.hour; }
+    bool eq_(const Stamp& other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Stamp& other) const
-    {
-        if (day != other.day) {
-            return day < other.day;
-        }
-        if (hour != other.hour) {
-            return hour < other.hour;
-        }
-        return false;
-    }
+    bool lt_(const Stamp& other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Stamp& other) const
-    {
-        if (day != other.day) {
-            return day <= other.day;
-        }
-        if (hour != other.hour) {
-            return hour <= other.hour;
-        }
-        return true;
-    }
+    bool le_(const Stamp& other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Stamp& other) const
-    {
-        if (day != other.day) {
-            return day > other.day;
-        }
-        if (hour != other.hour) {
-            return hour > other.hour;
-        }
-        return false;
-    }
+    bool gt_(const Stamp& other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Stamp& other) const
-    {
-        if (day != other.day) {
-            return day >= other.day;
-        }
-        if (hour != other.hour) {
-            return hour >= other.hour;
-        }
-        return true;
-    }
+    bool ge_(const Stamp& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->day);
-        snakehead::trace(t, this->hour);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Stamp::descriptor{"Stamp", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Stamp"),
-                                              snakehead::Kind::Value};
 
 // L59: @dataclass(eq=False)
 // L60: class Handle:
@@ -491,22 +262,10 @@ struct Handle : snakehead::Object {
     snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n)
-    {
-        this->n = n;
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Handle::gc_type{sizeof(Handle), &snakehead::trace_object<Handle>, nullptr,
-                                        false, 0, &Handle::descriptor};
-const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Handle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Handle>};
 
 // L64: @dataclass
 // L65: class Group:
@@ -519,111 +278,15 @@ struct Group : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::set<snakehead::str> members, std::variant<snakehead::Int,
-               snakehead::str> owner, Group* parent = nullptr)
-    {
-        this->members = snakehead::shaded(members);
-        this->owner = snakehead::shaded(owner);
-        this->parent = parent;
-    }
+               snakehead::str> owner, Group* parent = nullptr);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Group* other) const
-    {
-        return this == other || snakehead::py_eq(members,
-                                                 other->members) && snakehead::py_eq(owner, other->owner) && snakehead::py_eq(parent, other->parent);
-    }
+    bool eq_(const Group* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->members);
-        snakehead::trace(t, this->owner);
-        snakehead::trace(t, this->parent);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Group::gc_type{sizeof(Group), &snakehead::trace_object<Group>, nullptr,
-                                       false, 0, &Group::descriptor};
-const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Group"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Group>};
 
 // L71: def main() -> None:
-void main()
-{
-    snakehead::stack<Tag> tag_obj;
-    snakehead::stack<Tag> tag_obj_1;
-    snakehead::stack<Tag> tag_obj_2;
-    snakehead::stack<Version> version_obj;
-    snakehead::stack<Version> version_obj_1;
-    snakehead::stack<Version> version_obj_2;
-    snakehead::stack<Version> version_obj_3;
-    snakehead::stack<Release> release_obj;
-    snakehead::stack<Release> release_obj_1;
-    snakehead::stack<Release> release_obj_2;
-    snakehead::stack<Release> release_obj_3;
-    snakehead::set<Card> hand = snakehead::set<Card>{Card{10, Suit::HEARTS}, Card{1, Suit::SPADES},
-                                                     Card{10, Suit::HEARTS}};
-    snakehead::print(snakehead::len(hand), hand.contains(Card{10, Suit::HEARTS}),
-                     hand.contains(Card{2, Suit::HEARTS}));
-    snakehead::dict<Cell, snakehead::str> seen = snakehead::dict<Cell, snakehead::str>{{Cell{0, 0, 1},
-                                                                                        "origin"}};
-    seen.set(Cell{0, 0, 2}, "again");
-    seen.set(Cell{1, 2, 0}, "other");
-    snakehead::print(snakehead::len(seen), seen[Cell{0, 0, 0}], seen.contains(Cell{1, 2, 9}), seen);
-    snakehead::dict<Move, snakehead::Int> moves = snakehead::dict<Move, snakehead::Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}},
-                                                                                         1}};
-    moves[Move{Cell{0, 0, 5}, Cell{0, 1, 0}}] += 1;
-    snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
-    snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init(snakehead::make<Tag>(), "a", "red", 0),
-                                                     snakehead::init(snakehead::make<Tag>(), "a", "blue", 0),
-                                                     snakehead::init(snakehead::make<Tag>(), "b", "", 0)};
-    snakehead::print(snakehead::len(tags),
-                     tags.contains(snakehead::init(tag_obj.make(), "a", "green", 0)),
-                     tags.contains(snakehead::init(tag_obj_1.make(), "a", "red", 3)),
-                     !tags.contains(snakehead::init(tag_obj_2.make(), "c", "", 0)));
-    snakehead::dict<Tag*, snakehead::Int> by_tag;
-    for (Tag* t : snakehead::list<Tag*>{snakehead::init(snakehead::make<Tag>(), "x", "", 0),
-                                        snakehead::init(snakehead::make<Tag>(), "y", "", 0),
-                                        snakehead::init(snakehead::make<Tag>(), "x", "", 4)}) {
-        by_tag.set(t, by_tag.get(t, 0) + 1);
-    }
-    snakehead::print(by_tag);
-    Version* v1 = snakehead::init(snakehead::make<Version>(), 1, 2, "beta");
-    Version* v2 = snakehead::init(version_obj.make(), 1, 10, "");
-    snakehead::print(v1->lt_(v2), v1->le_(v2), v1->gt_(v2), v1->ge_(v2),
-                     v1->eq_(snakehead::init(version_obj_1.make(), 1, 2, "")),
-                     v1->le_(snakehead::init(version_obj_2.make(), 1, 2, "")),
-                     v1->lt_(snakehead::init(version_obj_3.make(), 1, 2, "")));
-    Release* r1 = snakehead::init(release_obj.make(), v1, 0.5);
-    Release* r2 = snakehead::init(release_obj_1.make(),
-                                  snakehead::init(snakehead::make<Version>(), 1, 2, "rc"), 0.25);
-    snakehead::print(r1->lt_(r2), r1->gt_(r2),
-                     r1->ge_(snakehead::init(release_obj_2.make(), snakehead::init(snakehead::make<Version>(), 1, 2, ""), 0.5)),
-                     snakehead::init(release_obj_3.make(), snakehead::init(snakehead::make<Version>(), 0, 9, ""), 9.0)->lt_(r1),
-                     r1->le_(r1));
-    Stamp s1{1, 0.5};
-    double nan = snakehead::parse_float("nan");
-    snakehead::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
-                     Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
-    Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);
-    Handle* h2 = snakehead::init(snakehead::make<Handle>(), 1);
-    snakehead::print(h1 == h2, h1 == h1, h1 != h2,
-                     snakehead::py_contains(snakehead::list<Handle*>{h2}, h1),
-                     snakehead::py_contains(snakehead::list<Handle*>{h2, h1}, h1));
-    Group* g1 = snakehead::init(snakehead::make<Group>(),
-                                snakehead::set<snakehead::str>{"ann", "bob"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g2 = snakehead::init(snakehead::make<Group>(),
-                                snakehead::set<snakehead::str>{"bob", "ann"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<1>, "1"}, nullptr);
-    snakehead::print(g1->eq_(g2), g1->eq_(g3),
-                     snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g1)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2)),
-                     snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1)));
-}
+void main();
 
 }  // namespace dataclass_compare

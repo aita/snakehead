@@ -313,7 +313,9 @@ let rec decl o ind = function
     line o 0 "";
     line o ind ("}  // namespace " ^ n)
 
-let file (f : file) =
+(* [implementation]: the file is a module implementation unit (`module m;`, Split.split_module),
+   not the module's interface unit (`export module m;`). *)
+let file ?(implementation = false) (f : file) =
   let o = { buf = Buffer.create 8192; line = 1; records = [] } in
   List.iter (fun l -> line o 0 (comment_line l)) f.header;
   (match f.module_name with
@@ -326,7 +328,7 @@ let file (f : file) =
        List.iter (fun i -> line o 0 ("#include \"" ^ i ^ "\"")) f.local_includes;
        line o 0 ""
      end;
-     line o 0 ("export module " ^ m ^ ";");
+     line o 0 ((if implementation then "module " else "export module ") ^ m ^ ";");
      line o 0 ""
    | None ->
      (* an ordinary header or source (the header form) *)

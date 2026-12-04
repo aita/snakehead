@@ -10,6 +10,8 @@
 
 namespace inventory {
 
+void StockError::trace_fields(snakehead::Tracer&) const {}
+
 const snakehead::GcType StockError::gc_type{sizeof(StockError),
                                             &snakehead::trace_object<StockError>, nullptr, false, 0,
                                             &StockError::descriptor};
@@ -22,6 +24,31 @@ const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
                                                    snakehead::ancestors<snakehead::BaseException,
                                                    snakehead::Exception>};
 
+// L30: def __init__(self, kind: Kind, count: int) -> None:
+void Stock::init_(Kind kind, snakehead::Int count)
+{
+    this->kind = kind;
+    this->count = count;
+}
+
+// L34: def take(self, n: int) -> int:
+snakehead::Int Stock::take(snakehead::Int n)
+{
+    if (n > count) {
+        // L36: raise StockError()
+        snakehead::raise(snakehead::make<StockError>());
+        return 0;
+    }
+    count -= n;
+    return count;
+}
+
+void Stock::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->kind);
+    snakehead::trace(t, this->count);
+}
+
 const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr,
                                        false, 0, &Stock::descriptor};
 const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type,
@@ -29,11 +56,119 @@ const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Stock>};
 
+counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+bool counts::next(snakehead::Int& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        s_seq_1 = stocks;
+        s_it_1 = s_seq_1.begin();
+        while (s_it_1 != s_seq_1.end()) {
+            s = *s_it_1;
+            ++s_it_1;
+            // L43: yield s.count
+            out = s->count;
+            state = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+void counts::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->stocks);
+    snakehead::trace(t, this->s);
+    snakehead::trace(t, this->s_seq_1);
+    snakehead::trace(t, this->s_it_1);
+}
+
 const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr,
                                         true, 0, &counts::descriptor};
 const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<counts>};
+
+guarded::guarded(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+
+// L48: try (finally): the body, to its next yield (false when it ends)
+bool guarded::body_1(snakehead::Int& out)
+{
+    switch (tstate_1) {
+    case 0:
+        s_seq_1 = stocks;
+        s_it_1 = s_seq_1.begin();
+        while (s_it_1 != s_seq_1.end()) {
+            s = *s_it_1;
+            ++s_it_1;
+            // L50: yield s.count
+            out = s->count;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L48: finally: (when a fault unwinds the try)
+void guarded::finally_1()
+{
+    snakehead::print("guarded done");
+}
+
+// The next value into `out`, or false when the generator is finished.
+// It is marked finished while it runs: a fault leaves it so.
+bool guarded::next(snakehead::Int& out)
+{
+    const int resume = state;
+    state = -1;
+    switch (resume) {
+    case 0:
+        // L48: try:
+    case 1:;
+        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+            state = 1;
+            return true;
+        }
+        held_1 = snakehead::take_raised();
+        finally_1();
+        if (snakehead::after_finally(held_1)) {
+            state = -1;
+            return false;
+        }
+    }
+    state = -1;
+    return false;
+}
+
+void guarded::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->stocks);
+    snakehead::trace(t, this->s);
+    snakehead::trace(t, this->s_seq_1);
+    snakehead::trace(t, this->s_it_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->held_1);
+}
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
                                          nullptr, true, 0, &guarded::descriptor};

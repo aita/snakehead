@@ -20,7 +20,6 @@ export namespace generic_classes {
 
 struct Tag;
 
-
 // L9: class Box[T]:
 template <class T>
 struct Box : snakehead::Object {
@@ -170,31 +169,16 @@ struct Unit : snakehead::Object {
     snakehead::str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Unit(name=", snakehead::repr(name), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // L97: class Tagged[T]:
 template <class T>
@@ -230,22 +214,10 @@ struct Tag : snakehead::Object {
     snakehead::str s{};
 
     // L106: def __init__(self, s: str) -> None:
-    void init_(snakehead::str s)
-    {
-        this->s = snakehead::shaded(s);
-    }
+    void init_(snakehead::str s);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
-                                     &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>};
 
 // L111: @dataclass(frozen=True)
 // L112: class Mark[T]:
@@ -294,60 +266,12 @@ template <class T> Stack<T>* fill(Stack<T>* s, snakehead::list<T> xs)
 
 // L70: lambda x:
 struct lambda_closure_70_12 {
-    snakehead::Int operator()(snakehead::Int x) { return x * 10; }
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L67: def main() -> None:
-void main()
-{
-    snakehead::stack<Box<snakehead::Int>> box_obj;
-    snakehead::stack<Box<snakehead::str>> box_obj_1;
-    snakehead::stack<Box<Unit*>> box_obj_2;
-    snakehead::stack<Stack<double>> stack_obj;
-    snakehead::stack<Pair<snakehead::str, snakehead::Int>> pair_obj;
-    snakehead::stack<Pair<snakehead::str, snakehead::list<snakehead::Int>>> pair_obj_1;
-    snakehead::stack<Tagged<snakehead::Int>> tagged_obj;
-    snakehead::stack<Stack<snakehead::str>> stack_obj_1;
-    Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
-    b->put(4);
-    b->apply(lambda_closure_70_12{});
-    snakehead::print(b->get(), b->history, unbox<snakehead::Int>(b));
-    Box<snakehead::str>* s = snakehead::init(box_obj_1.make(), "hi");
-    s->put(s->get() + "!");
-    snakehead::print(s->get(), s->history, s->pair_with<double>(2.5),
-                     b->pair_with<snakehead::str>("z"));
-    Box<snakehead::Int>* c = b->copy();
-    c->put(1);
-    snakehead::print(b->get(), c->get());
-    Box<Unit*>* u = snakehead::init(box_obj_2.make(),
-                                    snakehead::init(snakehead::make<Unit>(), "orc"));
-    snakehead::print(u->get()->name, u->get()->str_());
-    Stack<double>* st = snakehead::init(stack_obj.make());
-    st->push(1.5);
-    st->push(2.5);
-    // L83: print(st.size(), st.pop(), st.size())
-    snakehead::Int size_1 = st->size();
-    double pop_1 = st->pop();
-    snakehead::print(size_1, pop_1, st->size());
-    Stack<snakehead::Int>* ints = fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
-                                                       snakehead::list<snakehead::Int>{1, 2, 3});
-    // L85: print(ints.pop(), ints.items)
-    snakehead::Int pop_2 = ints->pop();
-    snakehead::print(pop_2, ints->items);
-    Pair<snakehead::str, snakehead::Int>* p = snakehead::init(pair_obj.make(), "a", 1, 0);
-    Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = snakehead::init(pair_obj_1.make(),
-                                                                               "xs",
-                                                                               snakehead::list<snakehead::Int>{1, 2},
-                                                                               5);
-    q->value.append(3);
-    snakehead::print(p->str_(), q->str_(), p->key, q->value, q->count);
-    snakehead::print(snakehead::init(tagged_obj.make(), 3)->tag->s);
-    Mark<snakehead::str> mark{3};
-    snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
-    Stack<snakehead::str>* empty = snakehead::init(stack_obj_1.make());
-    snakehead::print(empty->pop());
-}
+void main();
 
 }  // namespace generic_classes

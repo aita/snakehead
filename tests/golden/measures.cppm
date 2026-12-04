@@ -21,21 +21,12 @@ struct Box {
     double side;
 
     // L17: def volume(self) -> float:
-    double volume() const { return side * side * side; }
+    double volume() const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Box::descriptor{"measures.Box", nullptr, nullptr, "measures",
-                                            snakehead::type_id("measures", "Box"),
-                                            snakehead::Kind::Value};
 
 // L9: def area(w: float, h: float) -> float:
-double area(double w, double h)
-{
-    return w * h * UNIT;
-}
+double area(double w, double h);
 
 }  // namespace measures

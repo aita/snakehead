@@ -18,7 +18,6 @@ export namespace init_names_later {
 
 struct Tag;
 
-
 // L6: class Bag:
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -30,18 +29,8 @@ struct Bag : snakehead::Object {
 
     snakehead::Int take();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->items);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
-                                     &Bag::descriptor};
-const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Bag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Bag>};
 
 // L15: class Shelf:
 struct Shelf : snakehead::Object {
@@ -51,24 +40,10 @@ struct Shelf : snakehead::Object {
     snakehead::Int count{};
 
     // L16: def __init__(self) -> None:
-    void init_()
-    {
-        bag = snakehead::init(snakehead::make<Bag>(), 2, 10);
-        count = 0;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->bag);
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr,
-                                       false, 0, &Shelf::descriptor};
-const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shelf"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shelf>};
 
 // L26: class Tag:
 struct Tag : snakehead::Object {
@@ -77,22 +52,10 @@ struct Tag : snakehead::Object {
     snakehead::str name{};
 
     // L27: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
-                                     &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>};
 
 // L21: def numbers(n: int, step: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -103,87 +66,16 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int step;
     std::int64_t i = 0;
 
-    numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
+    numbers(snakehead::Int n, snakehead::Int step);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            for (i = 0; i < n; i++) {
-                // L23: yield i * step
-                out = i * step;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->step);
-        snakehead::trace(t, this->i);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>,
-                                         nullptr, true, 0, &numbers::descriptor};
-const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<numbers>};
-
-// L7: def __init__(self, n: int, step: int = 10) -> None:
-void Bag::init_(snakehead::Int n, snakehead::Int step)
-{
-    items = snakehead::shaded(snakehead::make<numbers>(n, step));
-    tag = snakehead::init(snakehead::make<Tag>(), "bag");
-}
-
-// L11: def take(self) -> int:
-snakehead::Int Bag::take()
-{
-    return snakehead::next_or_stop(items);
-}
 
 // L31: def main() -> None:
-void main()
-{
-    snakehead::stack<Shelf> shelf_obj;
-    Bag* b = snakehead::init(snakehead::make<Bag>(), 3, 10);
-    // L33: print(b.take(), b.take(), b.tag.name)
-    snakehead::Int take_1 = b->take();
-    if (snakehead::raised())
-        return;
-    snakehead::Int take_2 = b->take();
-    if (snakehead::raised())
-        return;
-    snakehead::print(take_1, take_2, b->tag->name);
-    Bag* c = snakehead::init(snakehead::make<Bag>(), 2, 7);
-    // L35: print(c.take(), c.take())
-    snakehead::Int take_3 = c->take();
-    if (snakehead::raised())
-        return;
-    snakehead::Int take_4 = c->take();
-    if (snakehead::raised())
-        return;
-    snakehead::print(take_3, take_4);
-    Shelf* s = snakehead::init(shelf_obj.make());
-    // L37: print(s.bag.take(), s.count)
-    snakehead::Int take_5 = s->bag->take();
-    if (snakehead::raised())
-        return;
-    snakehead::print(take_5, s->count);
-}
+void main();
 
 }  // namespace init_names_later

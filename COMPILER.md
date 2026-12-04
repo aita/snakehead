@@ -13,7 +13,7 @@ header form) g++ 13 or later for `build`.
 ```
 dune build                                          # _build/default/bin/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
-snakehead cpp app.py -o out                   # app.cppm, app_main.cpp, app.snkmap
+snakehead cpp app.py -o out                   # app.cppm, app.impl.cpp, app_main.cpp, app.snkmap
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
 snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
@@ -21,7 +21,7 @@ snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/ree
 snakehead stubgen --check --project tests/hosts/counter/snakehead.build
 snakehead run corpus/paths.py --cc wasm                 # Emscripten (after emsdk_env.sh), run by node
 node build/wasm-dev/paths.js 2>&1 | snakehead symbolize build/wasm-dev/paths.js   # the same report, run elsewhere
-snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .cppm each
+snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .cppm and a .impl.cpp each
 snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
 snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form: zoo.hpp and zoo.cpp, ... (below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
@@ -160,11 +160,13 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 
 - **One C++ module per Python module** (SPEC.md 7.3): `geometry/vec.py` becomes
   `geometry.vec.cppm`, `export module geometry.vec;` with its names in `export namespace
-  geometry::vec`. A module imports the C++ modules of the Python modules it imports and of any
+  geometry::vec`, and its implementation unit `geometry.vec.impl.cpp` (`module geometry.vec;`),
+  which holds the bodies ("The build cache"). A module imports the C++ modules of the Python modules it imports and of any
   other module whose names its C++ writes, and names them fully qualified
   (`::geometry::vec::Vec`), since a local or a namespace may share the name. Parts are made
   identifiers without C++'s reserved double underscores: a package's `__main__` is `main_`.
-  `snakehead build` compiles each module after the ones it imports, then `<program>_main.cpp`, and
+  `snakehead build` compiles each module's interface after the ones it imports, its
+  implementation unit after its own interface, then `<program>_main.cpp`, and
   links them; `snakehead cpp` writes them all and one source map with a `file` section each. The
   executable is named after the first module, or after the package.
 - **Names the compiler makes.** The locals the checker makes itself (`Context.Hidden`: a
@@ -386,27 +388,42 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 
 - The facts are what the checker and the whole-program analyses left: signatures, effects,
   which parameters escape, class layouts and which methods are virtual and overridden where.
-- `cpp-interface` is a digest of what an importer's compilation reads from the module's BMI:
-  the C++ without the bodies of namespace-scope functions that are not inline, constexpr or
-  templates (no importer compiles those; clang and MSVC call them, checked by changing such a
-  body under a stale importer), with each part that is kept marked by its line. Member
-  functions are kept: MSVC compiles copies of a class's member functions into importers
-  (checked: a stale importer ran the old body), and those copies, templates and inline
-  functions name their lines in the importer's debug information, from which faults are
-  reported. Comments are blanked (they carry Python lines, not code).
-- **The key** of a module's object is its `.cppm`'s digest with the summaries of every module it
-  imports, directly or not, the toolchain and its options (the profile among them, "Build
-  profiles"), the runtime objects (the stamp of their compile) and the host's
-  C++ (sources, the headers beside them, a hand-written main); the entry point's adds the first
-  module's. It is kept in `<object>.key`, removed before the compile and written (renamed into
-  place) after the compiler succeeded, so an object is never taken for one its key does not
-  describe; the executable is linked again when an object changed. Host sources are keyed the
-  same way. A build holds its directory's lock (`snakehead.lock`), so two builds into one
-  directory run one after the other ("Build speed", S3).
+  They are not part of an object's key (below): they are the record of a module's interface
+  that the per-module front end (S6b) builds on.
+- **Two units a module** (S2 of "Build speed"): `m.cppm`, the **interface unit** (`export module
+  m;`), holds the declarations: classes with their member functions declared, Enums, constants,
+  inline and constexpr functions, templates (generic functions and classes, whose members stay in
+  them), and the declaration of every other function. `m.impl.cpp`, the **implementation unit**
+  (`module m;`, with the interface's headers and imports), holds the bodies: every other member
+  function, defined out of line (`Vec Vec::scaled(double k) const`), the namespace-scope
+  functions and the heap classes' `gc_type`s and `descriptor`s. `Cppgen.Split.split_module`
+  makes the two from the module's C++; no importer reads the implementation unit. The source map
+  has a `file` section for each, and a fault in a body is reported at its line in `m.impl.cpp`.
+- `cpp-interface` is a digest of the interface unit with its comments blanked (they carry Python
+  lines, not code; a blanked comment keeps its line, so the code keeps its lines). It holds
+  every line an importer compiles and no body only the implementation unit compiles, so the
+  caveat that MSVC compiles copies of a class's member functions into importers (checked: a
+  stale importer ran the old body) is covered by construction: they are not in the interface.
+- **The key** of an object is its unit's digest with the C++ interfaces (above) of every module
+  it imports, directly or not; an implementation unit's has its own module's too. An object is
+  a function of its own text and the BMIs it reads, so the summaries' facts are not in the key:
+  every build generates every module's C++ again from the whole program, so a fact that changes
+  an importer's code changes that importer's text, and a fact that does not change it does not
+  change its object either. The key also holds the toolchain and its options (the profile among
+  them, "Build profiles"), the runtime objects (the stamp of their compile) and the host's C++
+  (sources, the headers beside them, a hand-written main); the entry point's holds the first
+  module's interface and those it imports. It is kept in `<object>.key`, removed before the
+  compile and written (renamed into place) after the compiler succeeded, so an object is never
+  taken for one its key does not describe; the executable is linked again when an object
+  changed. Host sources are keyed the same way. A build holds its directory's lock
+  (`snakehead.lock`), so two builds into one directory run one after the other ("Build speed",
+  S3). The interface unit's object is `m.o`, the implementation unit's `m-impl.o` (a module's
+  name has no `-`, so no module's object has that name).
 - **Whole-program effects stay right**: every build checks the whole program and regenerates
-  every `.cppm` (in memory; a file is written only when its text changed), so an override in
-  an importing module that makes a base method virtual, or a callee that may now raise, changes
-  the C++ of the modules concerned and the summaries their importers' keys hold.
+  every module's C++ (in memory; a file is written only when its text changed), so an override
+  in an importing module that makes a base method virtual, or a callee that may now raise,
+  changes the C++ of the modules concerned, and so their keys and those of what imports a
+  changed interface.
 - **No change**: `<program>.inputs` records the files the build read (modules, project, stubs,
   host sources), the listings of the directories modules are found in (a new file may shadow a
   module) and the options; when all are as recorded and the executable is there, the build
@@ -418,15 +435,19 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 | edit | compiled again |
 |---|---|
 | none | nothing (no front end either) |
-| a function's body, even adding lines (`util.scale`) | `util.cppm` |
-| a function's body in the first module | `farm.cppm` |
-| a method's body (`Animal.speak`) | `animals`, `chorus`, `farm`, `farm_main.cpp` |
-| a subclass in the first module overriding `Animal.speak` | `animals`, `chorus`, `farm`, `farm_main.cpp` |
-| `util.scale` may now raise | `util`, `farm`, `farm_main.cpp` (`chorus` does not import util) |
-| `util.py` moved to a `SNAKEHEADPATH` directory | `util`, `farm`, `farm_main.cpp` (its file is in its summary) |
+| a function's body, even adding lines (`util.scale`) | `util.impl.cpp` |
+| a function's body in the first module | `farm.impl.cpp` |
+| a method's body (`Animal.speak`) | `animals.impl.cpp` |
+| a subclass in the first module overriding `Animal.speak` | `animals`, `chorus`, `farm` (each both units), `farm_main.cpp` |
+| `util.scale` may now raise | `util`, `farm` (each both units), `farm_main.cpp` (`chorus` does not import util) |
+| `util.scale` written without hints, inferred as written | `util` (both units: the interface's comment shows the Python signature) |
+| `util.py` moved to a `SNAKEHEADPATH` directory | `util` (both units: the file is named in the comment at the top) |
 | the first `--release` build | everything (its own directory, `<toolchain>-release`) |
 | none, then back to dev | nothing (each profile keeps its cache) |
-| a function's body, built in dev and then in release | `util.cppm` in each |
+| a function's body, built in dev and then in release | `util.impl.cpp` in each |
+
+The header form compiles the same modules, each as its one source (`util.cpp` for `util.cppm`
+and `util.impl.cpp`; "The header form").
 
 ## The header form (`--no-modules`)
 
@@ -436,14 +457,29 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
 
 - **`m.hpp`** (`#pragma once`): the standard headers, `snakehead/snakehead.hpp`, the host headers and
   the headers of the program's modules it imports or names, then `namespace m` with the
-  classes (their member functions defined inside them, so inline), Enums, constants as `inline
+  classes (their member functions declared, as in the module form's interface unit; a
+  generic class keeps its members inside it), Enums, constants as `inline
   constexpr` variables, inline functions, templates (generic functions and classes, and their
   descriptors), and a declaration of every other function with its comment and its default
   arguments.
-- **`m.cpp`**: `#include "m.hpp"`, then what must be defined once: the bodies of the
+- **`m.cpp`**: the headers of the module's whole import closure, each after the ones it
+  includes, then `#include "m.hpp"`, then what must be defined once: the bodies of the
   namespace-scope functions that are not inline, constexpr or templates (their defaults left
-  out), the member functions defined after the classes (out of line, where a class and what
-  it makes need each other), and the heap classes' `gc_type`s and `descriptor`s.
+  out), the member functions of the classes that are not templates (out of line, as in the
+  module form's implementation unit: "The build cache"), and the heap classes' `gc_type`s and
+  `descriptor`s.
+- **A release build without link-time optimisation** (GCC, Emscripten, clang without lld:
+  `Toolchain.lto` false) keeps the member functions inside their classes, in the header,
+  implicitly inline, as before B4b: there no link inlines a method into another module, and
+  release must not get slower at run time. Such a build compiles a module's includers
+  again for a method edit, which matters in dev, not in release.
+- **The includes nest two deep.** A header includes the headers of the modules it imports, so
+  a chain of modules nested its includes as deep as the chain, and clang stops at 200 (`#include
+  nested too deeply`, with no flag to raise it): the 400-module chain of `tools/buildbench.py`
+  did not build. Each source includes the headers of its import closure first, in dependency
+  order, so when a header's own includes come, `#pragma once` finds them included already
+  (`tests/header_depth_test.py`, a chain of 250, checks the nesting; with `--cc` it builds the
+  chain).
 - **The order** inside a header is the module's own (`module_order`): a function's definition
   is replaced by its declaration where it stood, so what an inline function or a class sees is
   unchanged. Headers include each other without a cycle, since modules that import each other
@@ -452,7 +488,8 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   scope, no unnamed namespace), so nothing local to a translation unit lands in a header; a
   private name (`_x`) is in the header too, but its module's namespace keeps it from others'
   names.
-- **The entry point** `<program>_main.cpp` includes the first module's header. A module named
+- **The entry point** `<program>_main.cpp` includes the first module's header, after the
+  headers of its import closure, as a source does. A module named
   `<program>_main` would share its file and is rejected in this form.
 - **The runtime** is included as headers and built from `runtime/src/*.cpp` as ordinary
   translation units (`snakehead_rt_*.o`, once per toolchain), so each of its objects is defined
@@ -466,22 +503,24 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   (__cpp_header__)".
   Mixing an imported host module with the runtime included as headers would give two
   `snakehead`s, one attached to the module and one not.
-- **The source map** has a `file` section for each `.hpp` and each `.cpp`: a fault in a member
-  function or an inline function is reported at its line in the header (`(generated C++:
-  arcade.board.hpp, line 38)`), one in a function body at its line in the source.
-- **The build cache:** a module's object is keyed by its header and source and the summaries of
-  the modules it includes, directly or not. A summary's C++ interface is then the header itself
-  (comments blanked): it holds every line an includer compiles and no body only the source
-  compiles, so the caveat of the module form (MSVC compiles copies of a class's member
-  functions into importers) is covered by construction. The same edits recompile the same
-  modules (`tests/cache_test.py --no-modules`). The generated headers' directory is on the
+- **The source map** has a `file` section for each `.hpp` and each `.cpp`: a fault in an inline
+  function or a template is reported at its line in the header (`(generated C++:
+  arcade.board.hpp, line 38)`), one in a function body or a member function at its line in the
+  source.
+- **The build cache:** a module's object is keyed by its header and source and the headers
+  (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
+  then the header too. It holds every line an includer compiles and no body only the source
+  compiles. The same edits recompile the same modules' sources (`tests/cache_test.py
+  --no-modules`): a method's body, as a function's, its module's source alone (since B4b; until
+  then the member functions were in the header, inline, and such an edit compiled every module
+  including it). The generated headers' directory is on the
   include path but not part of the host key.
 
 The header form costs build time: every translation unit parses the runtime's headers, which
 the module form reads once as a BMI. Measured (seconds, the median of three; the
 runtime already built; zoo's edits are in `geometry/vec.py`, which the other modules import:
-`dot`'s body, then `Vec.scaled`'s, a member function, so in the header; spells' are `main`'s
-body, then `Mage.combo`'s):
+`dot`'s body, then `Vec.scaled`'s, a member function, then in the header; spells' are `main`'s
+body, then `Mage.combo`'s; before B4 and B4b, so the method rows compiled every importer):
 
 | program | toolchain | form | clean build | function body edit | method body edit |
 |---|---|---|---|---|---|
@@ -5448,9 +5487,10 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 ## Build speed (planned)
 
-A design note, not a description of what is built: only S1 and S3 are implemented (task B1,
-"Build profiles" under "Building and running", with its measurements below in S1; task B3, the
-parallel build, under S3). The goal, set
+A design note, not a description of what is built: only S1, S2 and S3 are implemented (task B1,
+"Build profiles" under "Building and running", with its measurements below in S1; task B4, the
+interface and implementation units, under S2 and "The build cache"; task B3, the parallel
+build, under S3). The goal, set
 by the maintainer, is **a snakehead build that is faster than Rust's** on the same game
 code. This note measures where Snakehead stands, says where the time goes, and proposes the steps
 B0 to B8 with the questions Q1 to Q5 for the maintainer. The maintainer answered Q1 to Q5 on
@@ -5633,7 +5673,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - `m.cppm` (`export module m;`): the declarations. Classes with their members declared, not
     defined. Enums, constants, inline and constexpr functions, templates (generic functions
     and classes, and their descriptors), and the declaration of every other function.
-  - `m_impl.cpp` (`module m;`): the definitions. Every member function out of line, the bodies
+  - `m.impl.cpp` (`module m;`, its object `m-impl.o`): the definitions. Every member function out of line, the bodies
     of the namespace-scope functions, and the heap classes' `gc_type`s and `descriptor`s.
 - `Cppgen.Split` already makes this split for the header form, and the header form keeps
   member functions inside classes only to make them inline. In this form they move out like
@@ -5653,9 +5693,112 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   interface unit has none.
 - **The source map** gets a `file` section for the implementation unit, as for the header
   form's `.cpp`.
-- **Faults** in a member function are reported at its line in `m_impl.cpp`.
+- **Faults** in a member function are reported at its line in `m.impl.cpp`.
 - Estimate for a method edit in the 400-module chain: one implementation unit (about 0.4 s at
   `-O0`), plus the link (0.21 s), plus the front end (4.5 s today; S6), against 485 s today.
+- **Built (B4).** As above ("The build cache" says how), with these details:
+  - The implementation unit is `m.impl.cpp` and its object `m-impl.o`: a module's name has no
+    `-`, so neither can be another module's file. It repeats the interface's headers and
+    imports, and exists for every module, empty or not.
+  - The header form (`--no-modules`, and so GCC) makes the same split since B4b (
+    compilers without C++20 modules get the build-speed gains too): `m.hpp` holds
+    the declarations, `m.cpp` the bodies, member functions among them, and an object is keyed by
+    the headers it includes (comments blanked), not by the summaries. A release build without
+    link-time optimisation keeps the member functions in the header (below).
+  - The interface unit's own key is its text with its comments, so a change of its comments
+    alone (an inferred signature, the file's new place) compiles that unit again, not its
+    importers, whose keys hold the interface with its comments blanked.
+  - **Decision 2's check.** `reentry` (tests/hosts/reentry) and `aobench`, `--release
+    --no-debug`, in WSL2 with clang 21.1.8 and ld.lld (a load of about 8 from other work), 15
+    alternating runs each, new time over old (best runs), in two rounds:
+    reentry 0.983 and 1.024 (10000 x 3000), aobench 0.989 and 1.098 (256,
+    2): noise. The executables agree: `aobench` has `.text` sections of the same
+    size as before, and its disassembly differs in the order of functions and an empty
+    module initializer. Each is one module (reentry with its host's), so its bodies are in one
+    translation unit as before, and ThinLTO inlines across units. So `release` keeps the split.
+  - **Across modules, without link-time optimisation** (the review of B4b): those
+    three are one module each, so they did not see what the split costs a call into another
+    module. `tests/modules/vecbench` calls `vec.Vec`'s `dot` and `getx` from another module in
+    a loop (`vecbench.py 200000000`, `--release --no-debug`, WSL2, best of 5 runs, seconds;
+    "before" is `0.2` at 88be98f4, "split" this branch at 8c29f523, before the rule below,
+    "now" with it; "no lld" is clang with `ld.lld` hidden, so `Toolchain.lto` is false):
+
+    | toolchain, form | link-time optimisation | before | split | now |
+    |---|---|---|---|---|
+    | GCC 15, headers | none | 0.15 | 0.66 | 0.17 |
+    | clang 21, headers, no lld | none | 0.16 | 2.10 | 0.16 |
+    | clang 21, headers, ld.lld | ThinLTO | 0.16 | 0.16 | 0.15 |
+    | clang 21, modules, ld.lld | ThinLTO | 0.15 | 0.15 | 0.15 |
+    | clang 21, modules, no lld | none | 2.08 | 2.05 | 2.04 |
+
+    - In the header form a method defined in its class is inline, so before B4b every
+      includer could inline it; out of line in `m.cpp` only a link-time optimiser can. So a
+      release build without link-time optimisation (GCC, Emscripten, clang without lld)
+      keeps the methods in their classes (decision, release must not get
+      slower at run time; edit speed matters in dev): "The header form". With ThinLTO the
+      split costs nothing.
+    - **The module form had already paid this** without link-time optimisation, before B4: a
+      member function defined in its class in a named module is not implicitly inline (C++20
+      [dcl.inline]), and clang compiles no other module's non-inline bodies, so `vecbench`
+      takes 2.1 s with clang without lld whether the bodies are in the interface or the
+      implementation unit. Emscripten's release (no LTO) is such a build: it pays that for
+      every call into another module, as before B4. Asking for LTO there is a later task.
+    - GCC could link with `-flto=auto` instead; not done here, since the rule holds without
+      it.
+  - **MSVC's dev profile** (`/Od /Ob1`) inlines only functions marked inline or defined in
+    their class, and the split takes the methods out of their classes, so in dev a method is
+    no longer inlined even within its module. clang's and GCC's dev (`-O0`) inline nothing at
+    all, so this puts MSVC's dev where theirs already was, and it is dev only: release is
+    `/O2 /GL` with `/LTCG`. `/Ob2` in dev would inline them again at the cost of stepping
+    through inlined code in the debugger and of some compile time; marking the moved bodies
+    `inline` would need them in every unit calling them, which is what the split removes.
+    Neither is done.
+  - **Measured** with `tools/buildbench.py --no-rust --jobs 3 --repeat 3` in the dev profile,
+    in WSL2 (16 threads, clang 21.1.8 with ld.lld 21, a load of 8 to 10 from other work),
+    seconds; "before" is `0.2` at 88be98f4. Clean builds are one run each, so their noise is
+    large:
+
+    | program | build | clean | function body edit | method edit, `mod_0` | method edit, `core` |
+    |---|---|---|---|---|---|
+    | chain, 100 modules | before | 18.7 | 1.44 | 18.9 (102 files) | 18.1 (103) |
+    | | B4 | 25.2 | 1.40 | 1.21 (1) | 1.11 (1) |
+    | wide, 100 modules | before | 25.7 | 1.89 | 2.05 (3) | 20.3 (103) |
+    | | B4 | 20.8 | 1.30 | 1.35 (1) | 0.99 (1) |
+    | chain, 400 modules | before | 272 | 5.85 | 256 (402) | 271 (403) |
+    | | B4 | 218 | 6.86 | 8.17 (1) | 8.57 (1) |
+    | wide, 400 modules | before | 84.6 | 4.79 | 8.53 (3) | 72.8 (403) |
+    | | B4 | 70.8 | 4.09 | 3.91 (1) | 3.40 (1) |
+
+    - A method edit compiles one implementation unit, as a function body edit does, also in
+      the base class every module derives from: 256 s to 8 s on the 400-module chain.
+    - What is left of an edit is the front end (`check` alone is 2.2 to 2.8 s at 400 modules
+      under this load), the lowering and the link: S6b's.
+    - A clean build compiles twice the units (805 at 400 modules), each smaller. The chain's
+      critical path is still the 400 `--precompile` jobs, of smaller BMIs.
+  - **Measured in the header form** (B4b) with `tools/buildbench.py --no-rust --jobs 2 --repeat
+    3 --snakehead-flag=--no-modules`, the same machine (a load of 4 to 8 from other work),
+    seconds; "before" is `0.2` at 88be98f4, "B4b" the branch merged with `0.2` at c6fc8f80.
+    The chain of 400 modules did not build in the header form, before or then: each module's
+    header includes the one before it, past clang's include depth (`#include nested too
+    deeply`, 200). Since the sources include their import closure first ("The header form")
+    it builds; its row is of the branch at 84034ad7.
+
+    | program | build | clean | function body edit | method edit, `mod_0` | method edit, `core` |
+    |---|---|---|---|---|---|
+    | chain, 100 modules | before | 115 | 2.84 | 89.9 (102 files) | 131 (103) |
+    | | B4b | 81.7 | 2.20 | 1.96 (1) | 1.88 (1) |
+    | chain, 400 modules | before | does not build | | | |
+    | | B4b | 275 | 5.09 | 5.25 (1) | 5.18 (1) |
+    | wide, 100 modules | before | 66.7 | 1.87 | 3.03 (3) | 64.1 (103) |
+    | | B4b | 75.5 | 2.07 | 2.13 (1) | 2.01 (1) |
+    | wide, 400 modules | before | 250 | 3.17 | 9.30 (3) | 352 (403) |
+    | | B4b | 319 | 5.00 | 5.37 (1) | 5.20 (1) |
+
+    - A method edit compiles its module's source alone, as in the module form: 352 s to 5 s
+      on the 400-module wide program.
+    - A clean build compiles as many units as before (one source a module), each with its
+      member functions out of line; its rows are one run each under a changing load, too few
+      to tell whether the wide program's clean builds (+13% and +28%) are slower.
 
 **S3. A parallel build.**
 
@@ -5663,7 +5806,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   worker is a system thread blocked in `waitpid`, which works with OCaml's `Unix` on Windows
   too). The jobs:
   - `precompile m.cppm -> m.pcm`, after the BMIs it imports;
-  - `m.pcm -> m.o` (clang) and `m_impl.cpp -> m_impl.o`, after the BMIs they read;
+  - `m.pcm -> m.o` (clang) and `m.impl.cpp -> m-impl.o`, after the BMIs they read;
   - the link, after every object.
 - With clang this is the two-phase compile (`--precompile`, then `-c m.pcm`). MSVC writes the
   IFC and the object in one compile, and still runs in parallel once the IFCs it imports exist.

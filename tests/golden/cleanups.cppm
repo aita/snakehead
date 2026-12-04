@@ -15,42 +15,13 @@ export namespace cleanups {
 
 void inner(snakehead::list<snakehead::Int> xs);
 
-
 // L6: def outer(xs: list[int], zero: int) -> None:
-void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
-{
-    snakehead::try_(
-        [&] {
-            inner(xs);
-        },
-        snakehead::finally([&] {
-            snakehead::print("outer cleanup", snakehead::floordiv(snakehead::Int(10), zero));
-        }));
-}
+void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero);
 
 // L13: def inner(xs: list[int]) -> None:
-void inner(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::try_(
-        [&] {
-            snakehead::print(xs[5]);
-        },
-        snakehead::finally([&] {
-            snakehead::print("inner cleanup", snakehead::len(xs));
-        }));
-}
+void inner(snakehead::list<snakehead::Int> xs);
 
 // L20: def main() -> None:
-void main()
-{
-    snakehead::try_(
-        [&] {
-            snakehead::print("calm", 7);
-        },
-        snakehead::finally([&] {
-            snakehead::print("calm cleanup");
-        }));
-    outer(snakehead::list<snakehead::Int>{1, 2}, 0);
-}
+void main();
 
 }  // namespace cleanups

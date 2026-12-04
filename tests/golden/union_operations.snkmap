@@ -1,60 +1,61 @@
 snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
 124 14 class Tagged:
-g 139
-159 19 class Node:
-166 20 def __init__(self, name: str, next: "Node | None") -> None:
-168 21 self.name = name
-169 22 self.next = next
-186 25 class Counter:
-194 26 def __init__(self) -> None:
-196 27 self.count: int | None = None
-197 28 self.label: int | str = 0
-199 29 self.head: Node | None = None
-203 31 def bump(self) -> None:
-205 32 if self.count is None:
-206 33 self.count = 0
-208 34 self.count += 1
-210 35 self.count *= 2
-215 37 def relabel(self) -> None:
-217 38 if isinstance(self.label, str):
-218 39 self.label += "!"
-221 41 self.label += 10
-227 43 def drop_first(self) -> str:
-229 44 if self.head is not None:
-230 45 name = self.head.name
-231 46 self.head = self.head.next
-232 47 return name
-234 48 return "-"
-252 51 def same(a: int | str, b: int | str) -> bool:
-255 52 return a == b
-259 55 def describe(k: int | str | None) -> str:
-261 56 if k == None:   # noqa: E711
-262 57 return "none"
-264 58 if k == 0 or k == "zero":
-267 59 return "zero"
-269 60 if k != 1:
-271 61 return "other"
-273 62 return "one"
-277 65 def main() -> None:
-279 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-284 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-303 68 print([describe(k) for k in keys])
-308 69 shade: Color | int = Color.RED
-310 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-315 71 flag: bool | str = True
-317 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-320 73 c = Counter()
-321 74 c.bump()
-322 75 c.bump()
-323 76 print(c.count)
-324 77 c.relabel()
-325 78 print(c.label)
-326 79 c.label = "x"
-328 80 c.relabel()
-329 81 c.relabel()
-330 82 print(c.label)
-331 83 c.head = Node("a", Node("b", None))
-334 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-338 85 a = Tagged(1, [1, "x"])
-342 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+141 19 class Node:
+154 25 class Counter:
+file union_operations.impl.cpp union_operations.py
+g 32
+52 20 def __init__(self, name: str, next: "Node | None") -> None:
+54 21 self.name = name
+55 22 self.next = next
+72 26 def __init__(self) -> None:
+74 27 self.count: int | None = None
+75 28 self.label: int | str = 0
+77 29 self.head: Node | None = None
+81 31 def bump(self) -> None:
+83 32 if self.count is None:
+84 33 self.count = 0
+86 34 self.count += 1
+88 35 self.count *= 2
+93 37 def relabel(self) -> None:
+95 38 if isinstance(self.label, str):
+96 39 self.label += "!"
+99 41 self.label += 10
+105 43 def drop_first(self) -> str:
+107 44 if self.head is not None:
+108 45 name = self.head.name
+109 46 self.head = self.head.next
+110 47 return name
+112 48 return "-"
+130 51 def same(a: int | str, b: int | str) -> bool:
+133 52 return a == b
+137 55 def describe(k: int | str | None) -> str:
+139 56 if k == None:   # noqa: E711
+140 57 return "none"
+142 58 if k == 0 or k == "zero":
+145 59 return "zero"
+147 60 if k != 1:
+149 61 return "other"
+151 62 return "one"
+155 65 def main() -> None:
+157 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+162 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+181 68 print([describe(k) for k in keys])
+186 69 shade: Color | int = Color.RED
+188 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+193 71 flag: bool | str = True
+195 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+198 73 c = Counter()
+199 74 c.bump()
+200 75 c.bump()
+201 76 print(c.count)
+202 77 c.relabel()
+203 78 print(c.label)
+204 79 c.label = "x"
+206 80 c.relabel()
+207 81 c.relabel()
+208 82 print(c.label)
+209 83 c.head = Node("a", Node("b", None))
+212 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+216 85 a = Tagged(1, [1, "x"])
+220 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))

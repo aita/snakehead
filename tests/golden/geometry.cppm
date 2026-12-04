@@ -13,9 +13,6 @@ import geometry.vec;
 export namespace geometry {
 
 // L7: def unit_x() -> Vec:
-::geometry::vec::Vec unit_x()
-{
-    return {1.0, 0.0};
-}
+::geometry::vec::Vec unit_x();
 
 }  // namespace geometry

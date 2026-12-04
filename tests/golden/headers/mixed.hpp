@@ -29,29 +29,15 @@ struct Item : snakehead::Object {
     snakehead::Int tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1)
-    {
-        this->name_len = name_len;
-        this->weight = weight;
-        this->tag = tag;
-    }
+    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag,
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name_len);
-        snakehead::trace(t, this->weight);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: class Node:
@@ -62,17 +48,9 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value)
-    {
-        this->value = value;
-        next = nullptr;
-    }
+    void init_(snakehead::Int value);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->next);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L64: def evens(n: int) -> Iterator[int]:
@@ -83,42 +61,13 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int n;
     snakehead::Int k;
 
-    explicit evens(snakehead::Int n) : n(n) {}
+    explicit evens(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            k = 0;
-            while (k < n) {
-                if (k % 2 == 0) {
-                    // L68: yield k * 10
-                    out = k * 10;
-                    state = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                }
-                k += 1;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: def tick(label: str, n: int) -> int:

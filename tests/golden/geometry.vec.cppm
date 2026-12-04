@@ -35,31 +35,18 @@ struct Vec {
     double y;
 
     // L14: def __add__(self, o: "Vec") -> "Vec":
-    Vec operator+(const Vec& o) const { return {x + o.x, y + o.y}; }
+    Vec operator+(const Vec& o) const;
 
     // L17: def scaled(self, k: float) -> "Vec":
-    Vec scaled(double k) const { return {x * k, y * k}; }
+    Vec scaled(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
-                                            snakehead::type_id("geometry.vec", "Vec"),
-                                            snakehead::Kind::Value};
 
 // L21: def dot(a: Vec, b: Vec) -> float:
-double dot(const Vec& a, const Vec& b)
-{
-    return a.x * b.x + a.y * b.y;
-}
+double dot(const Vec& a, const Vec& b);
 
 // L25: def is_zero(v: Vec) -> bool:
-bool is_zero(const Vec& v)
-{
-    return snakehead::abs(v.x) < EPSILON_ && snakehead::abs(v.y) < EPSILON_;
-}
+bool is_zero(const Vec& v);
 
 }  // namespace geometry::vec

@@ -9,6 +9,23 @@
 
 namespace geometry::vec {
 
+// L14: def __add__(self, o: "Vec") -> "Vec":
+Vec Vec::operator+(const Vec& o) const
+{
+    return {x + o.x, y + o.y};
+}
+
+// L17: def scaled(self, k: float) -> "Vec":
+Vec Vec::scaled(double k) const
+{
+    return {x * k, y * k};
+}
+
+void Vec::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
 const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
                                             snakehead::type_id("geometry.vec", "Vec"),
                                             snakehead::Kind::Value};

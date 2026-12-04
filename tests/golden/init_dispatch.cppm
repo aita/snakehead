@@ -20,7 +20,6 @@ struct Widget;
 snakehead::str label_of(Widget* w);
 snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 
-
 // L10: class Base:
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -28,26 +27,13 @@ struct Base : snakehead::Object {
     snakehead::str name{};
 
     // L11: def __init__(self) -> None:
-    void init_()
-    {
-        name = snakehead::shaded("");
-        name = snakehead::shaded(describe());
-    }
+    void init_();
 
     // L15: def describe(self) -> str:
-    virtual snakehead::str describe() { return "base"; }
+    virtual snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L19: class Derived(Base):
 struct Derived : Base {
@@ -55,21 +41,10 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
 
     // L20: def describe(self) -> str:
-    snakehead::str describe() override { return "derived"; }
+    snakehead::str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
-                                         Base::gc_type.finalize, false, 0, &Derived::descriptor};
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Derived"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Derived>, 1,
-                                                snakehead::ancestors<Base>};
 
 struct Widget;
 
@@ -77,10 +52,7 @@ struct Widget;
 struct grow_closure_35_8 {
     Widget* self_;
     snakehead::Int operator()(snakehead::Int k);
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: class Widget:
@@ -92,35 +64,16 @@ struct Widget : snakehead::Object {
     snakehead::Int size{};
 
     // L29: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        this->n = n;
-        label = snakehead::shaded("");
-        size = 0;
-        label = snakehead::shaded(label_of(this));
-        snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_35_8{this};
-        size = grow(n);
-    }
+    void init_(snakehead::Int n);
 
     // L40: def kind(self) -> str:
-    virtual snakehead::str kind() { return "plain"; }
+    virtual snakehead::str kind();
 
     // L43: def scale(self) -> int:
-    virtual snakehead::Int scale() { return 1; }
+    virtual snakehead::Int scale();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Widget::gc_type{sizeof(Widget), &snakehead::trace_object<Widget>, nullptr,
-                                        false, 0, &Widget::descriptor};
-const snakehead::Descriptor Widget::descriptor{"Widget", nullptr, &Widget::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Widget"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Widget>};
 
 // L47: class BigWidget(Widget):
 struct BigWidget : Widget {
@@ -128,25 +81,13 @@ struct BigWidget : Widget {
     static const snakehead::Descriptor descriptor;
 
     // L48: def kind(self) -> str:
-    snakehead::str kind() override { return "big"; }
+    snakehead::str kind() override;
 
     // L51: def scale(self) -> int:
-    snakehead::Int scale() override { return 10; }
+    snakehead::Int scale() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Widget::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType BigWidget::gc_type{sizeof(BigWidget), &snakehead::trace_object<BigWidget>,
-                                           Widget::gc_type.finalize, false, 0,
-                                           &BigWidget::descriptor};
-const snakehead::Descriptor BigWidget::descriptor{"BigWidget", &Widget::descriptor,
-                                                  &BigWidget::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "BigWidget"),
-                                                  snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<BigWidget>, 1,
-                                                  snakehead::ancestors<Widget>};
 
 // L55: class Named:
 struct Named : snakehead::Object {
@@ -155,26 +96,13 @@ struct Named : snakehead::Object {
     snakehead::str text{};
 
     // L56: def __init__(self) -> None:
-    void init_()
-    {
-        text = snakehead::shaded("");
-        text = snakehead::shaded("<" + str_() + ">");
-    }
+    void init_();
 
     // L60: def __str__(self) -> str:
-    virtual snakehead::str str_() { return "named"; }
+    virtual snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->text);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>};
 
 // L64: class Special(Named):
 struct Special : Named {
@@ -182,21 +110,10 @@ struct Special : Named {
     static const snakehead::Descriptor descriptor;
 
     // L65: def __str__(self) -> str:
-    snakehead::str str_() override { return "special"; }
+    snakehead::str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Named::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Special::gc_type{sizeof(Special), &snakehead::trace_object<Special>,
-                                         Named::gc_type.finalize, false, 0, &Special::descriptor};
-const snakehead::Descriptor Special::descriptor{"Special", &Named::descriptor, &Special::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Special"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Special>, 1,
-                                                snakehead::ancestors<Named>};
 
 // L69: @dataclass
 // L70: class Shape:
@@ -207,34 +124,16 @@ struct Shape : snakehead::Object {
     double area{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double area = 0.0)
-    {
-        this->name = snakehead::shaded(name);
-        this->area = area;
-        post_init_();
-    }
+    void init_(snakehead::str name, double area = 0.0);
 
     // L74: def __post_init__(self) -> None:
-    void post_init_()
-    {
-        area = compute();
-    }
+    void post_init_();
 
     // L77: def compute(self) -> float:
-    virtual double compute() { return 0.0; }
+    virtual double compute();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->area);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L81: @dataclass
 // L82: class Square(Shape):
@@ -244,30 +143,13 @@ struct Square : Shape {
     double side{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double area = 0.0, double side = 1.0)
-    {
-        this->name = snakehead::shaded(name);
-        this->area = area;
-        this->side = side;
-        post_init_();
-    }
+    void init_(snakehead::str name, double area = 0.0, double side = 1.0);
 
     // L85: def compute(self) -> float:
-    double compute() override { return side * side; }
+    double compute() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L89: class Circle(Shape):
 struct Circle : Shape {
@@ -275,20 +157,10 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L90: def compute(self) -> float:
-    double compute() override { return 3.0; }
+    double compute() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L94: class Root:
 struct Root : snakehead::Object {
@@ -297,26 +169,13 @@ struct Root : snakehead::Object {
     snakehead::str tag{};
 
     // L95: def __init__(self) -> None:
-    void init_()
-    {
-        tag = snakehead::shaded("");
-        tag = snakehead::shaded(kind());
-    }
+    void init_();
 
     // L99: def kind(self) -> str:
-    virtual snakehead::str kind() { return "root"; }
+    virtual snakehead::str kind();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-                                      0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Root"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Root>};
 
 // L103: class Middle(Root):
 struct Middle : Root {
@@ -325,28 +184,13 @@ struct Middle : Root {
     snakehead::str k{};
 
     // L104: def __init__(self, k: str) -> None:
-    void init_(snakehead::str k)
-    {
-        this->k = snakehead::shaded(k);
-        Root::init_();
-    }
+    void init_(snakehead::str k);
 
     // L108: def kind(self) -> str:
-    snakehead::str kind() override { return "middle " + k; }
+    snakehead::str kind() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Root::trace_fields(t);
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Middle::gc_type{sizeof(Middle), &snakehead::trace_object<Middle>,
-                                        Root::gc_type.finalize, false, 0, &Middle::descriptor};
-const snakehead::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Middle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Middle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Middle>, 1,
-                                               snakehead::ancestors<Root>};
 
 // L112: class Leaf(Middle):
 struct Leaf : Middle {
@@ -354,20 +198,10 @@ struct Leaf : Middle {
     static const snakehead::Descriptor descriptor;
 
     // L113: def kind(self) -> str:
-    snakehead::str kind() override { return "leaf " + k; }
+    snakehead::str kind() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Middle::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                      Middle::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Leaf>, 2,
-                                             snakehead::ancestors<Root, Middle>};
 
 // L122: class Box:
 struct Box : snakehead::Object {
@@ -376,25 +210,10 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L123: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs)
-    {
-        // L124: self.n = xs[0] + grow_list(xs)
-        snakehead::Int tmp_1 = xs[0];
-        snakehead::Int grow_list_1 = grow_list(xs);
-        n = tmp_1 + grow_list_1;
-    }
+    void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // L127: class Counted:
 struct Counted : snakehead::Object {
@@ -403,22 +222,10 @@ struct Counted : snakehead::Object {
     snakehead::Int n{};
 
     // L128: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        this->n = n;
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counted::gc_type{sizeof(Counted), &snakehead::trace_object<Counted>,
-                                         nullptr, false, 0, &Counted::descriptor};
-const snakehead::Descriptor Counted::descriptor{"Counted", nullptr, &Counted::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counted"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counted>};
 
 // L132: class FromOrder(Counted):
 struct FromOrder : Counted {
@@ -426,28 +233,10 @@ struct FromOrder : Counted {
     static const snakehead::Descriptor descriptor;
 
     // L133: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs)
-    {
-        // L134: super().__init__(xs[0] + grow_list(xs))
-        snakehead::Int tmp_1 = xs[0];
-        snakehead::Int grow_list_1 = grow_list(xs);
-        Counted::init_(tmp_1 + grow_list_1);
-    }
+    void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Counted::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType FromOrder::gc_type{sizeof(FromOrder), &snakehead::trace_object<FromOrder>,
-                                           Counted::gc_type.finalize, false, 0,
-                                           &FromOrder::descriptor};
-const snakehead::Descriptor FromOrder::descriptor{"FromOrder", &Counted::descriptor,
-                                                  &FromOrder::gc_type, "__main__",
-                                                  snakehead::type_id("__main__", "FromOrder"),
-                                                  snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<FromOrder>, 1,
-                                                  snakehead::ancestors<Counted>};
 
 // L137: class FromComprehension(Counted):
 struct FromComprehension : Counted {
@@ -455,95 +244,18 @@ struct FromComprehension : Counted {
     static const snakehead::Descriptor descriptor;
 
     // L138: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs)
-    {
-        // L139: super().__init__(len([x for x in xs]))
-        snakehead::list<snakehead::Int> __snk_comp_139_29;
-        for (snakehead::Int __snk_v_x_139_29 : xs) {
-            __snk_comp_139_29.append(__snk_v_x_139_29);
-        }
-        Counted::init_(snakehead::len(__snk_comp_139_29));
-    }
+    void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Counted::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType FromComprehension::gc_type{sizeof(FromComprehension),
-                                                   &snakehead::trace_object<FromComprehension>,
-                                                   Counted::gc_type.finalize, false, 0,
-                                                   &FromComprehension::descriptor};
-const snakehead::Descriptor FromComprehension::descriptor{"FromComprehension", &Counted::descriptor,
-                                                          &FromComprehension::gc_type, "__main__",
-                                                          snakehead::type_id("__main__", "FromComprehension"),
-                                                          snakehead::Kind::Class, 0,
-                                                          snakehead::object_offset_of<FromComprehension>,
-                                                          1, snakehead::ancestors<Counted>};
-// L35: def grow(k: int) -> int:
-snakehead::Int grow_closure_35_8::operator()(snakehead::Int k)
-{
-    return self_->scale() * k;
-}
 
 // L24: def label_of(w: "Widget") -> str:
-snakehead::str label_of(Widget* w)
-{
-    return "widget of " + w->kind();
-}
+snakehead::str label_of(Widget* w);
 
 // L117: def grow_list(xs: list[int]) -> int:
-snakehead::Int grow_list(snakehead::list<snakehead::Int> xs)
-{
-    xs.append(1);
-    return snakehead::len(xs);
-}
+snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 
 // L142: def main() -> None:
-void main()
-{
-    snakehead::stack<Derived> derived_obj;
-    snakehead::stack<Base> base_obj;
-    snakehead::stack<Special> special_obj;
-    snakehead::stack<Named> named_obj;
-    snakehead::stack<Square> square_obj;
-    snakehead::stack<Circle> circle_obj;
-    snakehead::stack<Shape> shape_obj;
-    snakehead::stack<Leaf> leaf_obj;
-    snakehead::stack<Middle> middle_obj;
-    snakehead::stack<Root> root_obj;
-    snakehead::stack<Box> box_obj;
-    snakehead::stack<FromOrder> fromorder_obj;
-    snakehead::stack<FromComprehension> fromcomprehension_obj;
-    // L143: print(Derived().name, Base().name)
-    snakehead::str tmp_1 = snakehead::init(derived_obj.make())->name;
-    snakehead::str tmp_2 = snakehead::init(base_obj.make())->name;
-    snakehead::print(tmp_1, tmp_2);
-    BigWidget* big = snakehead::init(snakehead::make<BigWidget>(), 3);
-    Widget* plain = snakehead::init(snakehead::make<Widget>(), 3);
-    snakehead::print(big->label, big->size, plain->label, plain->size);
-    // L147: print(Special().text, Named().text)
-    snakehead::str tmp_3 = snakehead::init(special_obj.make())->text;
-    snakehead::str tmp_4 = snakehead::init(named_obj.make())->text;
-    snakehead::print(tmp_3, tmp_4);
-    // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-    double tmp_5 = snakehead::init(square_obj.make(), "sq", 0.0, 3.0)->area;
-    double tmp_6 = snakehead::init(circle_obj.make(), "c", 0.0)->area;
-    double tmp_7 = snakehead::init(shape_obj.make(), "s", 0.0)->area;
-    snakehead::print(tmp_5, tmp_6, tmp_7);
-    // L149: print(Leaf("x").tag, Middle("y").tag, Root().tag)
-    snakehead::str tmp_8 = snakehead::init(leaf_obj.make(), "x")->tag;
-    snakehead::str tmp_9 = snakehead::init(middle_obj.make(), "y")->tag;
-    snakehead::str tmp_10 = snakehead::init(root_obj.make())->tag;
-    snakehead::print(tmp_8, tmp_9, tmp_10);
-    // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-    snakehead::Int tmp_11 = snakehead::init(box_obj.make(),
-                                            snakehead::list<snakehead::Int>{1, 2})->n;
-    snakehead::Int tmp_12 = snakehead::init(fromorder_obj.make(),
-                                            snakehead::list<snakehead::Int>{1, 2})->n;
-    snakehead::Int tmp_13 = snakehead::init(fromcomprehension_obj.make(),
-                                            snakehead::list<snakehead::Int>{1, 2})->n;
-    snakehead::print(tmp_11, tmp_12, tmp_13);
-}
+void main();
 
 }  // namespace init_dispatch

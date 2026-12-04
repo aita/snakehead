@@ -23,40 +23,18 @@ struct Board : snakehead::Object {
     snakehead::list<snakehead::Int> cells{};
 
     // L6: def __init__(self) -> None:
-    void init_()
-    {
-        cells = snakehead::shaded(snakehead::list<snakehead::Int>());
-        for (std::int64_t _ = 0; _ < ::arcade::SIZE * ::arcade::SIZE; _++) {
-            cells.append(0);
-        }
-    }
+    void init_();
 
     // L11: def put(self, row: int, col: int, value: int) -> None:
-    void put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
-    {
-        cells.store(row * ::arcade::SIZE + col) = value;
-    }
+    void put(snakehead::Int row, snakehead::Int col, snakehead::Int value);
 
     // L14: def get(self, row: int, col: int) -> int:
-    snakehead::Int get(snakehead::Int row, snakehead::Int col)
-    {
-        return cells[row * ::arcade::SIZE + col];
-    }
+    snakehead::Int get(snakehead::Int row, snakehead::Int col);
 
     // L17: def score(self) -> int:
-    snakehead::Int score() { return snakehead::list_sum(cells); }
+    snakehead::Int score();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->cells);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr,
-                                       false, 0, &Board::descriptor};
-const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, &Board::gc_type,
-                                              "arcade.board",
-                                              snakehead::type_id("arcade.board", "Board"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Board>};
 
 }  // namespace arcade::board

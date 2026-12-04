@@ -20,15 +20,9 @@ export namespace generator_closures {
 // L10: def add(k: int) -> None:
 struct add_closure_10_4 {
     snakehead::Cell<snakehead::Int>* total;
-    void operator()(snakehead::Int k)
-    {
-        total->value += k;
-    }
+    void operator()(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L7: def counter(n: int) -> Iterator[int]:
@@ -41,60 +35,21 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::fn<void(snakehead::Int)> add;
     std::int64_t i = 0;
 
-    explicit counter(snakehead::Int n) : n(n) {}
+    explicit counter(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-            total->value = 0;
-            add = add_closure_10_4{total};
-            for (i = 0; i < n; i++) {
-                add(snakehead::Int(i));
-                // L16: yield total
-                out = total->value;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->total);
-        snakehead::trace(t, this->add);
-        snakehead::trace(t, this->i);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>,
-                                         nullptr, true, 0, &counter::descriptor};
-const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<counter>};
 
 // L21: lambda:
 struct lambda_closure_21_30 {
     snakehead::Cell<snakehead::Int>* seen;
-    snakehead::Int operator()() { return seen->value * 10; }
+    snakehead::Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->seen);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: def watcher() -> Iterator[Callable[[], int]]:
@@ -105,76 +60,16 @@ struct watcher final : snakehead::Generator<snakehead::fn<snakehead::Int()>, sna
     snakehead::Cell<snakehead::Int>* seen = nullptr;
     snakehead::fn<snakehead::Int()> peek;
 
-    watcher() {}
+    watcher();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::fn<snakehead::Int()>& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            seen = snakehead::make<snakehead::Cell<snakehead::Int>>();
-            seen->value = 1;
-            peek = lambda_closure_21_30{seen};
-            // L22: yield peek
-            out = peek;
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            seen->value = 2;
-            // L24: yield peek
-            out = peek;
-            state = 2;
-            return true;
-        case 2:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            seen->value = 3;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::fn<snakehead::Int()>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::fn<snakehead::Int()>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->seen);
-        snakehead::trace(t, this->peek);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType watcher::gc_type{sizeof(watcher), &snakehead::trace_object<watcher>,
-                                         nullptr, true, 0, &watcher::descriptor};
-const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<watcher>};
 
 // L28: def main() -> None:
-void main()
-{
-    snakehead::Int t;
-    counter* counter_1 = snakehead::make<counter>(4);
-    while (counter_1->next(t)) {
-        snakehead::print("total", t);
-    }
-    snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
-    snakehead::fn<snakehead::Int()> p;
-    watcher* watcher_1 = snakehead::make<watcher>();
-    while (watcher_1->next(p)) {
-        snakehead::print("peek now", p());
-        peeks.append(p);
-    }
-    for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
-        p = p_item_1;
-        snakehead::print("peek after", p());
-    }
-}
+void main();
 
 }  // namespace generator_closures

@@ -1,32 +1,34 @@
 snakehead-sourcemap 1
 file parts.cppm parts.py
 20 5 class Part:
-28 6 def __init__(self, n: int) -> None:
-30 7 self.n = n
-31 8 self.label = ""
-32 9 self.label = self.describe()
-37 11 def describe(self) -> str:
-39 12 return "part " + str(self.n)
-57 15 def show(p: Part) -> str:
-60 16 return p.label + " / " + str(p.n)
+file parts.impl.cpp parts.py
+20 6 def __init__(self, n: int) -> None:
+22 7 self.n = n
+23 8 self.label = ""
+24 9 self.label = self.describe()
+28 11 def describe(self) -> str:
+30 12 return "part " + str(self.n)
+48 15 def show(p: Part) -> str:
+51 16 return p.label + " / " + str(p.n)
 file skipped.cppm skipped.py
 20 9 class Maybe(Part):
-26 10 def __init__(self, n: int, ready: bool) -> None:
-28 11 self.ready = ready
-29 12 if ready:
-30 13 super().__init__(n)
-35 15 def describe(self) -> str:
-37 16 return "maybe " + str(self.n)
-58 19 class Own(Part):
-63 20 def __init__(self) -> None:
-65 21 self.n = 3
-82 24 def main() -> None:
-89 25 print(show(Maybe(2, True)), show(Part(1)))
-92 26 m = Maybe(5, False)
-93 27 print(m.ready)
-94 28 m.label = "set later"
-96 29 m.n = 6
-97 30 print(show(m))
-98 31 o = Own()
-99 32 print(o.n)
-101 33 print(show(o))
+35 19 class Own(Part):
+file skipped.impl.cpp skipped.py
+20 10 def __init__(self, n: int, ready: bool) -> None:
+22 11 self.ready = ready
+23 12 if ready:
+24 13 super().__init__(n)
+29 15 def describe(self) -> str:
+31 16 return "maybe " + str(self.n)
+51 20 def __init__(self) -> None:
+53 21 self.n = 3
+70 24 def main() -> None:
+77 25 print(show(Maybe(2, True)), show(Part(1)))
+80 26 m = Maybe(5, False)
+81 27 print(m.ready)
+82 28 m.label = "set later"
+84 29 m.n = 6
+85 30 print(show(m))
+86 31 o = Own()
+87 32 print(o.n)
+89 33 print(show(o))

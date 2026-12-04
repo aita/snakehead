@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file varargs_builtins.cppm varargs_builtins.py
 16 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+file varargs_builtins.impl.cpp varargs_builtins.py
+15 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
 30 5 def describe(*xs: int) -> None:
 33 6 print(len(xs), sorted(xs), list(reversed(xs)))
 45 7 it = iter(xs)

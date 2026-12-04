@@ -20,40 +20,16 @@ struct Shape : snakehead::Object {
     ::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
-    void init_(snakehead::str name, const ::geometry::vec::Vec& at)
-    {
-        this->name = snakehead::shaded(name);
-        this->at = at;
-    }
+    void init_(snakehead::str name, const ::geometry::vec::Vec& at);
 
     // L10: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
     // L13: def describe(self) -> str:
-    snakehead::str describe()
-    {
-        // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-        snakehead::str tmp_1 = name;
-        double tmp_2 = at.x;
-        double tmp_3 = at.y;
-        double area_1 = area();
-        return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
-                                 snakehead::fixed(area_1, 2));
-    }
+    snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->at);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
-                                              "geometry.shapes",
-                                              snakehead::type_id("geometry.shapes", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L17: class Square(Shape):
 struct Square : Shape {
@@ -62,51 +38,19 @@ struct Square : Shape {
     double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double side)
-    {
-        Shape::init_("square", at);
-        this->side = side;
-    }
+    void init_(const ::geometry::vec::Vec& at, double side);
 
     // L22: def area(self) -> float:
-    double area() override { return side * side; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
-                                               &Square::gc_type, "geometry.shapes",
-                                               snakehead::type_id("geometry.shapes", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L26: def total_area(shapes: list[Shape]) -> float:
-double total_area(snakehead::list<Shape*> shapes)
-{
-    double total = 0.0;
-    for (Shape* s : shapes) {
-        total += s->area();
-    }
-    return total;
-}
+double total_area(snakehead::list<Shape*> shapes);
 
 // L33: def spread(shapes: list[Shape]) -> float:
 // The largest dot product of two positions.
-double spread(snakehead::list<Shape*> shapes)
-{
-    double best = 0.0;
-    for (Shape* a : shapes) {
-        for (Shape* b : shapes) {
-            best = snakehead::max_of<double>(best, ::geometry::vec::dot(a->at, b->at));
-        }
-    }
-    return best;
-}
+double spread(snakehead::list<Shape*> shapes);
 
 }  // namespace geometry::shapes

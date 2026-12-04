@@ -29,216 +29,51 @@ import snakehead;
 export namespace range_proofs {
 
 // L18: def pairs(xs: list[float]) -> float:
-double pairs(snakehead::list<double> xs)
-{
-    double total = 0.0;
-    snakehead::Int n = snakehead::len(xs);
-    for (std::int64_t i = 0; i < n; i++) {
-        double a = xs.unchecked(i);
-        for (std::int64_t j = (snakehead::Int(i) + 1).value(); j < n; j++) {
-            total += a * xs.unchecked(j);
-        }
-    }
-    return total;
-}
+double pairs(snakehead::list<double> xs);
 
 // L29: def steps(xs: list[int]) -> int:
-snakehead::Int steps(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs) - 1; i++) {
-        total = total * 10 + (xs.unchecked((snakehead::Int(i) + 1).value()) - xs.unchecked(i));
-    }
-    return total;
-}
+snakehead::Int steps(snakehead::list<snakehead::Int> xs);
 
 // L37: def from_one(xs: list[int]) -> int:
-snakehead::Int from_one(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = 1; i < snakehead::len(xs); i++) {
-        total += xs.unchecked((snakehead::Int(i) - 1).value()) * xs.unchecked(i);
-    }
-    return total;
-}
+snakehead::Int from_one(snakehead::list<snakehead::Int> xs);
 
 // L44: def backwards(xs: list[int]) -> int:
-snakehead::Int backwards(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = (snakehead::len(xs) - 1).value(); i > -1; i--) {
-        total = total * 10 + xs.unchecked(i);
-    }
-    return total;
-}
+snakehead::Int backwards(snakehead::list<snakehead::Int> xs);
 
 // L51: def reversed_ranges(xs: list[int]) -> int:
-snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    snakehead::Int n = snakehead::len(xs);
-    for (std::int64_t i = snakehead::range_last(0, n, 1).value(); i > 0 - 1; i--) {
-        total = total * 10 + xs.unchecked(i);
-    }
-    for (std::int64_t k = snakehead::range_last(1, n, 1).value(); k > 1 - 1; k--) {
-        total = total * 10 + xs.unchecked((snakehead::Int(k) - 1).value());
-    }
-    for (std::int64_t m = snakehead::range_last(0, snakehead::len(xs) - 1,
-                                                1).value(); m > 0 - 1; m--) {
-        total = total * 10 + xs.unchecked((snakehead::Int(m) + 1).value());
-    }
-    return total;
-}
+snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs);
 
 // L63: def doubled_then_summed(xs: list[int]) -> int:
-snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int n = snakehead::len(xs);
-    snakehead::list<snakehead::Int> __snk_comp_66_9;
-    for (snakehead::Int __snk_v_x_66_9 : xs) {
-        __snk_comp_66_9.append(__snk_v_x_66_9 * 2);
-    }
-    snakehead::list<snakehead::Int> ys = __snk_comp_66_9;
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < n; i++) {
-        total += xs.unchecked(i) + ys[0];
-    }
-    return total;
-}
+snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs);
 
 // L73: def prefix_pairs(xs: list[int]) -> int:
-snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int count = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
-        for (std::int64_t j = 0; j < i; j++) {
-            if (xs.unchecked(j) < xs.unchecked(i)) {
-                count += 1;
-            }
-        }
-    }
-    return count;
-}
+snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs);
 
 // L82: def smooth(xs: list[int]) -> None:
-void smooth(snakehead::list<snakehead::Int> xs)
-{
-    for (std::int64_t i = 0; i < snakehead::len(xs) - 1; i++) {
-        xs.unchecked(i) = xs.unchecked(i) * 2;
-        xs.unchecked((snakehead::Int(i) + 1).value()) += 1;
-    }
-}
+void smooth(snakehead::list<snakehead::Int> xs);
 
 // L89: def rounds(xs: list[int]) -> int:
-snakehead::Int rounds(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    snakehead::Int k = 0;
-    snakehead::Int n = snakehead::len(xs);
-    while (k < 2) {
-        for (std::int64_t i = 0; i < n; i++) {
-            total += xs.unchecked(i);
-        }
-        k += 1;
-    }
-    return total;
-}
+snakehead::Int rounds(snakehead::list<snakehead::Int> xs);
 
 // L105: def negative_start(xs: list[int]) -> int:
-snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = -1; i < snakehead::len(xs); i++) {
-        total = total * 10 + xs[i];
-    }
-    return total;
-}
+snakehead::Int negative_start(snakehead::list<snakehead::Int> xs);
 
 // L113: def other_list(xs: list[int], ys: list[int]) -> int:
-snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
-        total += ys[i];
-    }
-    return total;
-}
+snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys);
 
 // L120: def append_in_loop(xs: list[int]) -> int:
-snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    snakehead::Int n = snakehead::len(xs);
-    for (std::int64_t i = 0; i < n; i++) {
-        xs.append(i);
-        total += xs[i];
-    }
-    return total;
-}
+snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs);
 
 // L129: def alias_reassigned(xs: list[int], shrink: bool) -> int:
-snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
-{
-    snakehead::Int n = snakehead::len(xs);
-    if (shrink) {
-        n = n - 1;
-    }
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < n; i++) {
-        total += xs[i];
-    }
-    return total;
-}
+snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink);
 
 // L139: def wide_step(xs: list[int]) -> int:
-snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i += 2) {
-        total += xs[i];
-    }
-    return total;
-}
+snakehead::Int wide_step(snakehead::list<snakehead::Int> xs);
 
 // L146: def first(xs: list[int]) -> int:
-snakehead::Int first(snakehead::list<snakehead::Int> xs)
-{
-    return xs[0] + xs[snakehead::len(xs) - 1];
-}
+snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
 // L150: def main() -> None:
-void main()
-{
-    snakehead::print(pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0}),
-                     pairs(snakehead::list<double>()), pairs(snakehead::list<double>{5.0}));
-    snakehead::print(steps(snakehead::list<snakehead::Int>{1, 4, 9, 16}),
-                     steps(snakehead::list<snakehead::Int>()),
-                     steps(snakehead::list<snakehead::Int>{7}));
-    snakehead::print(from_one(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     from_one(snakehead::list<snakehead::Int>()),
-                     backwards(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     backwards(snakehead::list<snakehead::Int>()));
-    snakehead::print(reversed_ranges(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     reversed_ranges(snakehead::list<snakehead::Int>()),
-                     prefix_pairs(snakehead::list<snakehead::Int>{3, 1, 2, 5}));
-    snakehead::list<snakehead::Int> ys{1, 2, 3};
-    smooth(ys);
-    snakehead::print(ys, rounds(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     rounds(snakehead::list<snakehead::Int>()));
-    // L158: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-    snakehead::Int negative_start_1 = negative_start(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::Int other_list_1 = other_list(snakehead::list<snakehead::Int>{1, 2},
-                                             snakehead::list<snakehead::Int>{5, 6, 7});
-    snakehead::Int append_in_loop_1 = append_in_loop(snakehead::list<snakehead::Int>{1, 2});
-    snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
-    snakehead::print(alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, false),
-                     alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3}, true),
-                     wide_step(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}));
-    // L160: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-    snakehead::Int first_1 = first(snakehead::list<snakehead::Int>{4, 5, 6});
-    snakehead::Int doubled_then_summed_1 = doubled_then_summed(snakehead::list<snakehead::Int>{1, 2,
-                                                                                               3});
-    snakehead::print(first_1, doubled_then_summed_1);
-}
+void main();
 
 }  // namespace range_proofs

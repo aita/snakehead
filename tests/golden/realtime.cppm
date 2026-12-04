@@ -25,20 +25,13 @@ struct Vec {
     double y;
 
     // L14: def __add__(self, other: "Vec") -> "Vec":
-    Vec operator+(const Vec& other) const { return {x + other.x, y + other.y}; }
+    Vec operator+(const Vec& other) const;
 
     // L17: def scaled(self, k: float) -> "Vec":
-    Vec scaled(double k) const { return {x * k, y * k}; }
+    Vec scaled(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Value};
 
 // L21: class Body:
 struct Body : snakehead::Object {
@@ -49,100 +42,33 @@ struct Body : snakehead::Object {
     snakehead::Int steps{};
 
     // L22: def __init__(self, pos: Vec, vel: Vec) -> None:
-    void init_(const Vec& pos, const Vec& vel)
-    {
-        this->pos = pos;
-        this->vel = vel;
-        steps = 0;
-    }
+    void init_(const Vec& pos, const Vec& vel);
 
     // L27: @realtime
     // L28: def step(self, dt: float) -> None:
-    void step(double dt)
-    {
-        pos = pos + vel.scaled(dt);
-        steps += 1;
-    }
+    void step(double dt);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->pos);
-        snakehead::trace(t, this->vel);
-        snakehead::trace(t, this->steps);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Body"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Body>};
 
 // L33: @realtime
 // L34: def clamp(v: float, lo: float, hi: float) -> float:
-double clamp(double v, double lo, double hi)
-{
-    if (v < lo) {
-        return lo;
-    }
-    if (v > hi) {
-        return hi;
-    }
-    return v;
-}
+double clamp(double v, double lo, double hi);
 
 // L42: @realtime
 // L43: def total(xs: list[int], n: int) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
-{
-    snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < n; i++) {
-        s += xs[i];
-    }
-    return s;
-}
+snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n);
 
 // L50: @realtime
 // L51: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n < 2) {
-        return n;
-    }
-    return fib(n - 1) + fib(n - 2);
-}
+snakehead::Int fib(snakehead::Int n);
 
 // L57: @realtime
 // L58: def count_in(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
-                        snakehead::list<snakehead::str> keys)
-{
-    snakehead::Int found = 0;
-    for (snakehead::str k : keys) {
-        if (d.contains(k)) {
-            found += d[k];
-        }
-    }
-    return found;
-}
+                        snakehead::list<snakehead::str> keys);
 
 // L66: def main() -> None:
-void main()
-{
-    snakehead::stack<Body> body_obj;
-    Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
-    for (std::int64_t _ = 0; _ < 4; _++) {
-        b->step(0.25);
-    }
-    snakehead::print(b->pos.x, b->pos.y, b->steps);
-    snakehead::print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0));
-    snakehead::print(fib(20));
-    snakehead::print(count_in(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
-                              snakehead::list<snakehead::str>{"a", "c", "b", "b"}));
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::print(total(xs, 3));
-    snakehead::print(total(xs, 4));
-}
+void main();
 
 }  // namespace realtime

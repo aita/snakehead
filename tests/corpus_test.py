@@ -95,6 +95,8 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
+    # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
+    ("vecbench", "tests/modules/vecbench/vecbench.py", "tests/modules/vecbench/vecbench.py", ["1000"]),
     # star imports, imports inside functions, locals named like modules, and a module on
     # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),

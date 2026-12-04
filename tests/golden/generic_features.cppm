@@ -26,25 +26,13 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L12: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L16: class Square(Shape):
 struct Square : Shape {
@@ -53,28 +41,13 @@ struct Square : Shape {
     double side{};
 
     // L17: def __init__(self, side: float) -> None:
-    void init_(double side)
-    {
-        Shape::init_("square");
-        this->side = side;
-    }
+    void init_(double side);
 
     // L21: def area(self) -> float:
-    double area() override { return side * side; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L25: class Circle(Shape):
 struct Circle : Shape {
@@ -83,28 +56,13 @@ struct Circle : Shape {
     double r{};
 
     // L26: def __init__(self, r: float) -> None:
-    void init_(double r)
-    {
-        Shape::init_("circle");
-        this->r = r;
-    }
+    void init_(double r);
 
     // L30: def area(self) -> float:
-    double area() override { return 3.0 * r * r; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L95: class Labeler:
 struct Labeler : snakehead::Object {
@@ -114,11 +72,7 @@ struct Labeler : snakehead::Object {
     snakehead::Int count{};
 
     // L96: def __init__(self, prefix: str) -> None:
-    void init_(snakehead::str prefix)
-    {
-        this->prefix = snakehead::shaded(prefix);
-        count = 0;
-    }
+    void init_(snakehead::str prefix);
 
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
     template <class T> std::pair<snakehead::str, T> tag(T x)
@@ -134,18 +88,8 @@ struct Labeler : snakehead::Object {
         return v;
     }
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->prefix);
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Labeler::gc_type{sizeof(Labeler), &snakehead::trace_object<Labeler>,
-                                         nullptr, false, 0, &Labeler::descriptor};
-const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, &Labeler::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Labeler"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Labeler>};
 
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
 template <class S> S largest(snakehead::list<S> shapes)
@@ -271,77 +215,19 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
 
 // L125: lambda v:
 struct lambda_closure_125_27 {
-    snakehead::Int operator()(snakehead::Int v) { return v * 3; }
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L125: lambda s:
 struct lambda_closure_125_64 {
-    snakehead::str operator()(snakehead::str s) { return s + "!"; }
+    snakehead::str operator()(snakehead::str s);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L109: def main() -> None:
-void main()
-{
-    snakehead::stack<Circle> circle_obj;
-    snakehead::stack<Labeler> labeler_obj;
-    snakehead::list<Square*> sq{snakehead::init(snakehead::make<Square>(), 2.0),
-                                snakehead::init(snakehead::make<Square>(), 3.0),
-                                snakehead::init(snakehead::make<Square>(), 1.5)};
-    Square* big = largest<Square*>(sq);
-    snakehead::print(big->side, big->area());
-    snakehead::list<Shape*> mixed{snakehead::init(snakehead::make<Circle>(), 1.0),
-                                  snakehead::init(snakehead::make<Square>(), 2.0)};
-    // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-    snakehead::str tmp_1 = largest<Shape*>(mixed)->name;
-    snakehead::str describe_1 = describe<Circle*>(snakehead::init(circle_obj.make(), 2.0));
-    snakehead::str describe_2 = describe<Square*>(big);
-    snakehead::print(tmp_1, describe_1, describe_2);
-    snakehead::print(total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3, 4}));
-    snakehead::print(twice<snakehead::Int>(21), twice<snakehead::str>("ab"),
-                     biggest<snakehead::Int>(3, 7), biggest<double>(2.5, -1.0),
-                     biggest<snakehead::str>("pear", "apple"));
-    // L117: print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-    snakehead::list<snakehead::Int> pad_1 = pad<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
-                                                                0, 3);
-    snakehead::list<snakehead::str> pad_2 = pad<snakehead::str>(snakehead::list<snakehead::str>{"a"},
-                                                                "-", 4);
-    snakehead::list<snakehead::Int> pad_3 = pad<snakehead::Int>(snakehead::list<snakehead::Int>{5},
-                                                                9, 3);
-    snakehead::list<snakehead::str> pad_4 = pad<snakehead::str>(snakehead::list<snakehead::str>{"x"},
-                                                                "z", 2);
-    snakehead::print(pad_1, pad_2, pad_3, pad_4);
-    snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)> pick = first<snakehead::str>;
-    snakehead::print(pick(snakehead::list<snakehead::str>{"p", "q"}));
-    snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> get_int = first<snakehead::Int>;
-    snakehead::print(apply<snakehead::list<snakehead::Int>,
-                     snakehead::Int>(get_int, snakehead::list<snakehead::Int>{4, 5}));
-    snakehead::list<snakehead::str> words{"a", "b", "a"};
-    snakehead::fn<snakehead::Int(snakehead::str)> c = counter_of<snakehead::str>(words);
-    // L124: print(c(words[0]), c(words[1]))
-    snakehead::Int tmp_2 = c(words[0]);
-    snakehead::Int tmp_3 = c(words[1]);
-    snakehead::print(tmp_2, tmp_3);
-    // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_125_27{};
-    snakehead::list<snakehead::Int> map_with_1 = map_with<snakehead::Int>(xs, f, 2);
-    snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"x"};
-    snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_125_64{};
-    snakehead::list<snakehead::str> map_with_2 = map_with<snakehead::str>(xs_1, f_1, 3);
-    snakehead::print(map_with_1, map_with_2);
-    Labeler* lab = snakehead::init(labeler_obj.make(), "#");
-    // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-    std::pair<snakehead::str, double> tag_1 = lab->tag<double>(3.5);
-    std::pair<snakehead::str, snakehead::str> tag_2 = lab->tag<snakehead::str>("s");
-    snakehead::Int pick_1 = lab->pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20}, 1);
-    snakehead::str pick_2 = lab->pick<snakehead::str>(snakehead::list<snakehead::str>{"k"}, 0);
-    snakehead::print(tag_1, tag_2, pick_1, pick_2, lab->count);
-    snakehead::list<snakehead::Int> empty;
-    snakehead::print(first<snakehead::Int>(empty));
-}
+void main();
 
 }  // namespace generic_features

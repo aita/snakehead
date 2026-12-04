@@ -364,7 +364,6 @@ Dir Dir_turned(Dir self);
 Dir Dir_opposite(Dir self);
 snakehead::str Dir_label(Dir self, snakehead::str prefix);
 
-
 constexpr State START = State::IDLE;
 
 // L71: @dataclass
@@ -376,33 +375,16 @@ struct Order : snakehead::Object {
     Mode mode{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int target, Mode mode)
-    {
-        this->target = target;
-        this->mode = mode;
-    }
+    void init_(snakehead::Int target, Mode mode);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Order(target=", target, ", mode=", repr_text(mode), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->target);
-        snakehead::trace(t, this->mode);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Order::gc_type{sizeof(Order), &snakehead::trace_object<Order>, nullptr,
-                                       false, 0, &Order::descriptor};
-const snakehead::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Order"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Order>};
 
 // L77: @dataclass(frozen=True)
 // L78: class Tile:
@@ -411,15 +393,8 @@ struct Tile {
     snakehead::Int x;
     Mode kind;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->kind);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Tile::descriptor{"Tile", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Tile"),
-                                             snakehead::Kind::Value};
 
 // L83: class Unit:
 struct Unit : snakehead::Object {
@@ -430,197 +405,45 @@ struct Unit : snakehead::Object {
     snakehead::Int hp{};
 
     // L84: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-        state_ = START;
-        hp = 3;
-    }
+    void init_(snakehead::str name);
 
     // L89: def hit(self) -> None:
-    void hit()
-    {
-        if (state_ == State::DEAD) {
-            return;
-        }
-        hp -= 1;
-        state_ = hp == 0 ? State::DEAD : State::ATTACKING;
-    }
+    void hit();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->state_);
-        snakehead::trace(t, this->hp);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // L60: def weight(n: int) -> int:
-snakehead::Int weight(snakehead::Int n)
-{
-    return n * 100;
-}
+snakehead::Int weight(snakehead::Int n);
 
 // L64: def greet(s: str) -> str:
-snakehead::str greet(snakehead::str s)
-{
-    return "hi " + s;
-}
+snakehead::str greet(snakehead::str s);
 
 // L96: def next_state(s: State) -> State:
-State next_state(State s)
-{
-    if (s == State::IDLE) {
-        return State::WALKING;
-    }
-    if (s == State::WALKING) {
-        return State::ATTACKING;
-    }
-    return s;
-}
+State next_state(State s);
 
 // L104: def describe(s: State, m: Mode = Mode.SAFE) -> str:
-snakehead::str describe(State s, Mode m = Mode::SAFE)
-{
-    return snakehead::format(snakehead::str(enum_name_(s)), "=", enum_value_(s), " in ",
-                             enum_value_(m), " mode");
-}
+snakehead::str describe(State s, Mode m = Mode::SAFE);
 
 // L108: def main() -> None:
-void main()
-{
-    snakehead::stack<Unit> unit_obj;
-    snakehead::stack<Order> order_obj;
-    State s;
-    for (State s_item_1 : enum_members_(State{})) {
-        s = s_item_1;
-        snakehead::print(s, snakehead::str(repr_text(s)), snakehead::str(enum_name_(s)),
-                         enum_value_(s));
-    }
-    snakehead::print(4, 2, enum_value_(State::DEAD));
-    snakehead::print(next_state(State::IDLE), next_state(State::WALKING), next_state(State::DEAD));
-    snakehead::print(describe(State::WALKING, Mode::SAFE), describe(State::DEAD, Mode::FAST));
-    Unit* u = snakehead::init(unit_obj.make(), "orc");
-    for (std::int64_t _ = 0; _ < 4; _++) {
-        u->hit();
-        snakehead::print(u->name, u->state_, u->hp);
-    }
-    snakehead::dict<State, snakehead::Int> counts;
-    for (State s_item_2 : snakehead::list<State>{State::IDLE, State::DEAD, State::IDLE,
-                                                 State::WALKING}) {
-        s = s_item_2;
-        counts.set(s, counts.get(s, 0) + 1);
-    }
-    snakehead::print(counts);
-    snakehead::set<Mode> seen = snakehead::set<Mode>{Mode::FAST};
-    snakehead::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), snakehead::len(seen));
-    snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
-                     snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
-    Order* o = snakehead::init(order_obj.make(), 7, Mode::FAST);
-    snakehead::print(o->str_(), o->mode == Mode::FAST, o->mode != Mode::SAFE);
-    Tile t{2, Mode::SAFE};
-    snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);
-    // L129: print(str(State.WALKING), State(10), Mode("safe"))
-    snakehead::str tmp_1 = snakehead::str(to_text(State::WALKING));
-    int member_1 = enum_index_(State{}, 10);
-    if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
-    }
-    State tmp_2 = static_cast<State>(member_1);
-    int member_2 = enum_index_(Mode{}, "safe");
-    if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
-    }
-    snakehead::print(tmp_1, tmp_2, static_cast<Mode>(member_2));
-    snakehead::print(Level::MID, snakehead::str(repr_text(Level::MID)),
-                     enum_value_(Level::HIGH) + 1, enum_value_(Level::LOW) == snakehead::len("a"),
-                     enum_value_(Level::MID) < enum_value_(Level::HIGH),
-                     weight(enum_value_(Level::HIGH)));
-    snakehead::print(Level_doubled(Level::MID), Level_above(Level::HIGH, Level::LOW),
-                     Level_above(Level::LOW, Level::MID),
-                     snakehead::format(Level::HIGH, "-", snakehead::format_int(enum_value_(Level::MID), "03d")));
-    snakehead::print(Color::RED, snakehead::str(repr_text(Color::GREEN)), enum_value_(Color::RED),
-                     enum_value_(Color::GREEN) == snakehead::str("G").lower(),
-                     enum_value_(Color::RED) + "dish", greet(enum_value_(Color::GREEN)));
-    snakehead::print(Color_shout(Color::RED), enum_value_(Color::GREEN).upper(),
-                     snakehead::len(enum_value_(Color::RED)),
-                     snakehead::format("[", Color::RED, "]"));
-    Dir d = Dir::WEST;
-    snakehead::print(Dir_turned(d), Dir_opposite(d), Dir_label(d, "to"),
-                     Dir_label(Dir::NORTH, "go"), Dir_label(Dir_turned(d), "back"));
-    snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
-    // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-    Dir tmp_3 = Dir::EAST;
-    int member_3 = enum_name_index_(Dir{}, name);
-    if (member_3 < 0) {
-        snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Dir{}, name, 137));
-    }
-    Dir tmp_4 = static_cast<Dir>(member_3);
-    snakehead::Int tmp_5 = enum_value_(Level::HIGH);
-    snakehead::str value_1 = name.replace("SOUTH", "GREEN");
-    int member_4 = enum_name_index_(Color{}, value_1);
-    if (member_4 < 0) {
-        snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
-    }
-    snakehead::print(tmp_3, tmp_4, tmp_5, static_cast<Color>(member_4));
-    snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
-                     enum_value_(Level::LOW) ^ -1, snakehead::abs_int(enum_value_(Level::LOW)),
-                     -enum_value_(Level::MID) * 2);
-    // L139: print(State(len(sys.argv) + 2))
-    snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
-    int member_5 = enum_index_(State{}, value_2);
-    if (member_5 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_2, 139));
-    }
-    snakehead::print(static_cast<State>(member_5));
-}
+void main();
 
 // L29: def doubled(self) -> int:
-snakehead::Int Level_doubled(Level self)
-{
-    return enum_value_(self) * 2;
-}
+snakehead::Int Level_doubled(Level self);
 
 // L32: def above(self, other: "Level") -> bool:
-bool Level_above(Level self, Level other)
-{
-    return enum_value_(self) > enum_value_(other);
-}
+bool Level_above(Level self, Level other);
 
 // L40: def shout(self) -> str:
-snakehead::str Color_shout(Color self)
-{
-    return enum_value_(self).upper() + "!";
-}
+snakehead::str Color_shout(Color self);
 
 // L50: def turned(self) -> "Dir":
-Dir Dir_turned(Dir self)
-{
-    // L51: return Dir((self.value + 1) % 4)
-    snakehead::Int value_1 = (enum_value_(self) + 1) % 4;
-    int member_1 = enum_index_(Dir{}, value_1);
-    if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));
-    }
-    return static_cast<Dir>(member_1);
-}
+Dir Dir_turned(Dir self);
 
 // L53: def opposite(self) -> "Dir":
-Dir Dir_opposite(Dir self)
-{
-    return Dir_turned(Dir_turned(self));
-}
+Dir Dir_opposite(Dir self);
 
 // L56: def label(self, prefix: str = "to") -> str:
-snakehead::str Dir_label(Dir self, snakehead::str prefix = "to")
-{
-    return snakehead::format(prefix, " ", snakehead::str(enum_name_(self)).lower());
-}
+snakehead::str Dir_label(Dir self, snakehead::str prefix = "to");
 
 }  // namespace enums

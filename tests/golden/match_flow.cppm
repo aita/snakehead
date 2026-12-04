@@ -165,24 +165,10 @@ struct Move : snakehead::Object {
     snakehead::Int dy{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int dx, snakehead::Int dy)
-    {
-        this->dx = dx;
-        this->dy = dy;
-    }
+    void init_(snakehead::Int dx, snakehead::Int dy);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->dx);
-        snakehead::trace(t, this->dy);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Move::gc_type{sizeof(Move), &snakehead::trace_object<Move>, nullptr, false,
-                                      0, &Move::descriptor};
-const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Move"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Move>};
 
 // L27: @dataclass
 // L28: class Say:
@@ -192,22 +178,10 @@ struct Say : snakehead::Object {
     snakehead::str text{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str text)
-    {
-        this->text = snakehead::shaded(text);
-    }
+    void init_(snakehead::str text);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->text);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Say::gc_type{sizeof(Say), &snakehead::trace_object<Say>, nullptr, false, 0,
-                                     &Say::descriptor};
-const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Say"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Say>};
 
 // L32: @dataclass
 // L33: class Quit:
@@ -217,22 +191,10 @@ struct Quit : snakehead::Object {
     snakehead::Int code{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int code)
-    {
-        this->code = code;
-    }
+    void init_(snakehead::Int code);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->code);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Quit::gc_type{sizeof(Quit), &snakehead::trace_object<Quit>, nullptr, false,
-                                      0, &Quit::descriptor};
-const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Quit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Quit>};
 
 // L42: class Machine:
 struct Machine : snakehead::Object {
@@ -242,42 +204,13 @@ struct Machine : snakehead::Object {
     snakehead::Int steps{};
 
     // L43: def __init__(self) -> None:
-    void init_()
-    {
-        state_ = State::IDLE;
-        steps = 0;
-    }
+    void init_();
 
     // L47: def step(self) -> str:
-    snakehead::str step()
-    {
-        State __snk_subject_48_8 = state_;
-        if (__snk_subject_48_8 == State::IDLE) {
-            state_ = State::RUNNING;
-            return "start";
-        } else if (__snk_subject_48_8 == State::RUNNING && steps < 2) {
-            steps += 1;
-            return snakehead::format("run ", steps);
-        } else if (__snk_subject_48_8 == State::RUNNING) {
-            state_ = State::DONE;
-            return "finish";
-        } else {
-            return "done";
-        }
-    }
+    snakehead::str step();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->state_);
-        snakehead::trace(t, this->steps);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Machine::gc_type{sizeof(Machine), &snakehead::trace_object<Machine>,
-                                         nullptr, false, 0, &Machine::descriptor};
-const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, &Machine::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Machine"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Machine>};
 
 // L102: def tokens(words: list[str]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -289,243 +222,36 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     snakehead::list<snakehead::str> w_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> w_it_1;
 
-    explicit tokens(snakehead::list<snakehead::str> words) : words(words) {}
+    explicit tokens(snakehead::list<snakehead::str> words);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::str& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            w_seq_1 = words;
-            w_it_1 = w_seq_1.begin();
-            while (w_it_1 != w_seq_1.end()) {
-                w = *w_it_1;
-                ++w_it_1;
-                if (w == "+" || w == "-") {
-                    // L106: yield "op " + w
-                    out = "op " + w;
-                    state = 1;
-                    return true;
-                case 1:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                } else if (w == "(" || w == ")") {
-                    // L108: yield "paren"
-                    out = "paren";
-                    state = 2;
-                    return true;
-                case 2:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                } else if (w.isdigit_()) {
-                    // L110: yield "number " + w
-                    out = "number " + w;
-                    state = 3;
-                    return true;
-                case 3:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                } else {
-                    // L112: yield "name " + w
-                    out = "name " + w;
-                    state = 4;
-                    return true;
-                case 4:;
-                    if (snakehead::raised()) {
-                        state = -1;
-                        return false;
-                    }
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->words);
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->w_seq_1);
-        snakehead::trace(t, this->w_it_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType tokens::gc_type{sizeof(tokens), &snakehead::trace_object<tokens>, nullptr,
-                                        true, 0, &tokens::descriptor};
-const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, &tokens::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<tokens>};
 
 // L37: def next_value(n: int) -> int:
-snakehead::Int next_value(snakehead::Int n)
-{
-    snakehead::print("evaluating", n);
-    return n * 10;
-}
+snakehead::Int next_value(snakehead::Int n);
 
 // L62: def guard_binds(n: int) -> int:
-snakehead::Int guard_binds(snakehead::Int n)
-{
-    snakehead::Int k = -1;
-    k = n;
-    if (k > 100) {
-        return 0;
-    }
-    return k;
-}
+snakehead::Int guard_binds(snakehead::Int n);
 
 // L72: def evaluated_once(n: int) -> str:
-snakehead::str evaluated_once(snakehead::Int n)
-{
-    snakehead::Int __snk_subject_73_4 = next_value(n);
-    if (__snk_subject_73_4 == 10) {
-        return "ten";
-    } else if (__snk_subject_73_4 == 20) {
-        return "twenty";
-    } else {
-        snakehead::Int other = __snk_subject_73_4;
-        return snakehead::format("other ", other);
-    }
-}
+snakehead::str evaluated_once(snakehead::Int n);
 
 // L82: def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<std::variant<Move*,
-                                                               Quit*, Say*>> commands)
-{
-    snakehead::Int x = 0;
-    snakehead::Int y = 0;
-    snakehead::Int code = 0;
-    for (std::variant<Move*, Quit*, Say*> c : commands) {
-        bool __snk_matched_87_8 = false;
-        if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
-            continue;
-        } else if (c.index() == 0) {
-            snakehead::Int dx = (*std::get_if<0>(&c))->dx;
-            snakehead::Int dy = (*std::get_if<0>(&c))->dy;
-            x += dx;
-            y += dy;
-        } else {
-            snakehead::str text;
-            if (c.index() == 2) {
-                text = (*std::get_if<2>(&c))->text;
-                if (text == "") {
-                    __snk_matched_87_8 = true;
-                    snakehead::print("(silence)");
-                }
-            }
-            if (!__snk_matched_87_8) {
-                if (c.index() == 2) {
-                    text = (*std::get_if<2>(&c))->text;
-                    snakehead::print("say", text);
-                } else {
-                    code = (*std::get_if<1>(&c))->code;
-                    break;
-                }
-            }
-        }
-    }
-    return {x, y, code};
-}
+                                                               Quit*, Say*>> commands);
 
 // L115: def nested(v: int | str | None, w: int | None) -> str:
 snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostate> v,
-                      std::variant<snakehead::Int, std::monostate> w)
-{
-    bool __snk_matched_116_4 = false;
-    if (v.index() == 0) {
-        snakehead::Int n = *std::get_if<0>(&v);
-        if (n > 0) {
-            __snk_matched_116_4 = true;
-            if (w.index() == 1) {
-                return snakehead::format("positive ", n, ", no w");
-            } else {
-                snakehead::Int m = *std::get_if<0>(&w);
-                return snakehead::format("positive ", n, ", w ", m);
-            }
-        }
-    }
-    if (!__snk_matched_116_4) {
-        if (v.index() == 0) {
-            return "not positive";
-        } else if (v.index() == 1) {
-            snakehead::str s = *std::get_if<1>(&v);
-            return "text " + s;
-        } else {
-            return "none";
-        }
-    }
-    snakehead::unreachable();
-}
+                      std::variant<snakehead::Int, std::monostate> w);
 
 // L131: def level(lv: Level) -> str:
-snakehead::str level(Level lv)
-{
-    if (lv == Level::LOW) {
-        return "low";
-    } else {
-        return "high";
-    }
-}
+snakehead::str level(Level lv);
 
 // L139: def main() -> None:
-void main()
-{
-    snakehead::stack<Machine> machine_obj;
-    Machine* m = snakehead::init(machine_obj.make());
-    for (std::int64_t _ = 0; _ < 6; _++) {
-        snakehead::print(m->step());
-    }
-    snakehead::print(guard_binds(7), guard_binds(700));
-    // L144: print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
-    snakehead::str evaluated_once_1 = evaluated_once(1);
-    snakehead::str evaluated_once_2 = evaluated_once(2);
-    snakehead::str evaluated_once_3 = evaluated_once(3);
-    snakehead::print(evaluated_once_1, evaluated_once_2, evaluated_once_3);
-    snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                         Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 2)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 0, 0)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, snakehead::init(snakehead::make<Say>(), "hi")}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 3, 3)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, snakehead::init(snakehead::make<Quit>(), 4)}, std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 100, 100)}}));
-    snakehead::print(run(snakehead::list<std::variant<Move*, Quit*,
-                         Say*>>{std::variant<Move*, Quit*, Say*>{std::in_place_index<0>, snakehead::init(snakehead::make<Move>(), 1, 1)}}));
-    snakehead::list<snakehead::str> out_;
-    snakehead::str t;
-    tokens* tokens_1 = snakehead::make<tokens>(snakehead::list<snakehead::str>{"(", "a", "+", "12",
-                                                                               ")", "-"});
-    while (tokens_1->next(t)) {
-        out_.append(t);
-    }
-    snakehead::print(out_);
-    // L151: print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-    snakehead::str nested_1 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, 5},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::str nested_2 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, 5},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 6});
-    snakehead::str nested_3 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<0>, -1},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::str nested_4 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<1>, "x"},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 1});
-    snakehead::str nested_5 = nested(std::variant<snakehead::Int, snakehead::str,
-                                     std::monostate>{std::in_place_index<2>},
-                                     std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::print(nested_1, nested_2, nested_3, nested_4, nested_5);
-    snakehead::print(level(Level::LOW), level(Level::HIGH));
-}
+void main();
 
 }  // namespace match_flow

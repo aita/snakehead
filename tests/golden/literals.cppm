@@ -97,140 +97,39 @@ struct Job : snakehead::Object {
     snakehead::str mode{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::str mode = "slow")
-    {
-        this->name = snakehead::shaded(name);
-        this->mode = snakehead::shaded(mode);
-    }
+    void init_(snakehead::str name, snakehead::str mode = "slow");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Job(name=", snakehead::repr(name), ", mode=",
-                                 snakehead::repr(mode), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->mode);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Job::gc_type{sizeof(Job), &snakehead::trace_object<Job>, nullptr, false, 0,
-                                     &Job::descriptor};
-const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Job"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Job>};
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
-snakehead::Int speed(snakehead::str m)
-{
-    if (m == "fast") {
-        return 10;
-    } else if (m == "slow") {
-        return 1;
-    } else {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 26));
-    }
-}
+snakehead::Int speed(snakehead::str m);
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-snakehead::str pick(snakehead::Int n)
-{
-    if (n > 2) {
-        return "fast";
-    }
-    return "slow";
-}
+snakehead::str pick(snakehead::Int n);
 
 // L35: def shade(c: Color) -> str:
-snakehead::str shade(Color c)
-{
-    if (c == Color::RED) {
-        return "warm";
-    } else if (c == Color::GREEN) {
-        return "fresh";
-    } else if (c == Color::BLUE) {
-        return "cool";
-    } else {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 43));
-    }
-}
+snakehead::str shade(Color c);
 
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
-snakehead::str dice(snakehead::Int d)
-{
-    if (d == 1 || d == 2 || d == 3) {
-        return "low " + snakehead::to_str(d);
-    }
-    return "high " + snakehead::to_str(d + 0);
-}
+snakehead::str dice(snakehead::Int d);
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
-bool warm(Color c)
-{
-    return c == Color::RED;
-}
+bool warm(Color c);
 
 // L56: def flag(on: Literal[True]) -> str:
-snakehead::str flag(bool on)
-{
-    return on ? snakehead::str("on") : snakehead::str("off");
-}
+snakehead::str flag(bool on);
 
 // L60: def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-snakehead::str first_word(snakehead::str w)
-{
-    if (w != "a" && w != "b") {
-        return "a";
-    } else {
-        return w;
-    }
-}
+snakehead::str first_word(snakehead::str w);
 
 // L73: def main() -> None:
-void main()
-{
-    snakehead::str m = "fast";
-    snakehead::print(m, speed(m), speed("slow"));
-    snakehead::str x = pick(5);
-    snakehead::print(x, speed(x));
-    x = pick(1);
-    snakehead::print(x, snakehead::len(x), x.upper());
-    for (Color c : enum_members_(Color{})) {
-        snakehead::print(shade(c));
-    }
-    for (snakehead::Int d : snakehead::list<snakehead::Int>{1, 4}) {
-        snakehead::print(d == 1 ? dice(1) : dice(6));
-    }
-    snakehead::print(warm(Color::RED), warm(Color::GREEN), flag(true));
-    snakehead::print(first_word("b"), first_word("c"));
-    Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
-    snakehead::print(j->str_());
-    j->mode = snakehead::shaded("fast");
-    snakehead::print(j->mode, speed(j->mode));
-    snakehead::list<snakehead::str> modes{"fast", "slow"};
-    modes.append("fast");
-    // L92: print(modes, [speed(k) for k in modes])
-    snakehead::list<snakehead::Int> __snk_comp_92_17;
-    for (snakehead::str __snk_v_k_92_17 : modes) {
-        __snk_comp_92_17.append(speed(__snk_v_k_92_17));
-    }
-    snakehead::print(modes, __snk_comp_92_17);
-    snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",
-                                                                                                              0}};
-    counts.set("slow", LIMIT);
-    snakehead::print(counts);
-    snakehead::Int level = 2;
-    snakehead::print(level * 10, level == 2);
-    snakehead::str choice = level > 1 ? snakehead::str("slow") : snakehead::str("fast");
-    snakehead::print(choice);
-}
+void main();
 
 }  // namespace literals

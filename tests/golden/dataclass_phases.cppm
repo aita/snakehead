@@ -22,25 +22,10 @@ struct BadValue : snakehead::Exception {
     snakehead::str what{};
 
     // L10: def __init__(self, what: str) -> None:
-    void init_(snakehead::str what)
-    {
-        this->what = snakehead::shaded(what);
-    }
+    void init_(snakehead::str what);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->what);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType BadValue::gc_type{sizeof(BadValue), &snakehead::trace_object<BadValue>,
-                                          nullptr, false, 0, &BadValue::descriptor};
-const snakehead::Descriptor BadValue::descriptor{"BadValue", &snakehead::Exception::descriptor,
-                                                 &BadValue::gc_type, "__main__",
-                                                 snakehead::type_id("__main__", "BadValue"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<BadValue>, 2,
-                                                 snakehead::ancestors<snakehead::BaseException,
-                                                 snakehead::Exception>};
 
 // L15: @dataclass
 // L16: class Meter:
@@ -52,48 +37,19 @@ struct Meter : snakehead::Object {
     snakehead::list<double> history{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double value)
-    {
-        this->name = snakehead::shaded(name);
-        this->value = value;
-        this->history = snakehead::shaded(snakehead::list<double>());
-        post_init_();
-    }
+    void init_(snakehead::str name, double value);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
-                                 ", value=", value, ", history=", history, ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // L21: def __post_init__(self) -> None:
-    virtual void post_init_()
-    {
-        if (value < 0) {
-            // L23: raise BadValue(self.name + " is negative")
-            snakehead::raise(snakehead::init(snakehead::make<BadValue>(), name + " is negative"));
-            return;
-        }
-        history.append(value);
-    }
+    virtual void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->history);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Meter::gc_type{sizeof(Meter), &snakehead::trace_object<Meter>, nullptr,
-                                       false, 0, &Meter::descriptor};
-const snakehead::Descriptor Meter::descriptor{"Meter", nullptr, &Meter::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Meter"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Meter>};
 
 // L27: @dataclass
 // L28: class Gauge(Meter):
@@ -103,36 +59,13 @@ struct Gauge : Meter {
     snakehead::str unit{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double value, snakehead::str unit = "V")
-    {
-        this->name = snakehead::shaded(name);
-        this->value = value;
-        this->history = snakehead::shaded(snakehead::list<double>());
-        this->unit = snakehead::shaded(unit);
-        post_init_();
-    }
+    void init_(snakehead::str name, double value, snakehead::str unit = "V");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
-                                 ", value=", value, ", history=", history, ", unit=",
-                                 snakehead::repr(unit), ")");
-    }
+    snakehead::str repr_() const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Meter::trace_fields(t);
-        snakehead::trace(t, this->unit);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Gauge::gc_type{sizeof(Gauge), &snakehead::trace_object<Gauge>,
-                                       Meter::gc_type.finalize, false, 0, &Gauge::descriptor};
-const snakehead::Descriptor Gauge::descriptor{"Gauge", &Meter::descriptor, &Gauge::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Gauge"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Gauge>, 1,
-                                              snakehead::ancestors<Meter>};
 
 // L32: @dataclass
 // L33: class Dial(Meter):
@@ -142,41 +75,16 @@ struct Dial : Meter {
     snakehead::Int ticks{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double value, snakehead::Int ticks = 10)
-    {
-        this->name = snakehead::shaded(name);
-        this->value = value;
-        this->history = snakehead::shaded(snakehead::list<double>());
-        this->ticks = ticks;
-        post_init_();
-    }
+    void init_(snakehead::str name, double value, snakehead::Int ticks = 10);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        return snakehead::format("Dial(name=", snakehead::repr(name), ", value=", value,
-                                 ", history=", history, ", ticks=", ticks, ")");
-    }
+    snakehead::str repr_() const override;
 
     // L36: def __post_init__(self) -> None:
-    void post_init_() override
-    {
-        history.append(snakehead::to_float(ticks));
-    }
+    void post_init_() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Meter::trace_fields(t);
-        snakehead::trace(t, this->ticks);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Dial::gc_type{sizeof(Dial), &snakehead::trace_object<Dial>,
-                                      Meter::gc_type.finalize, false, 0, &Dial::descriptor};
-const snakehead::Descriptor Dial::descriptor{"Dial", &Meter::descriptor, &Dial::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Dial"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Dial>, 1,
-                                             snakehead::ancestors<Meter>};
 
 // L40: class Panel(Gauge):
 struct Panel : Gauge {
@@ -185,25 +93,10 @@ struct Panel : Gauge {
     snakehead::str label{};
 
     // L41: def __init__(self, name: str, value: float) -> None:
-    void init_(snakehead::str name, double value)
-    {
-        label = snakehead::shaded(name.upper());
-        Gauge::init_(name, value, "A");
-    }
+    void init_(snakehead::str name, double value);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Gauge::trace_fields(t);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Panel::gc_type{sizeof(Panel), &snakehead::trace_object<Panel>,
-                                       Gauge::gc_type.finalize, false, 0, &Panel::descriptor};
-const snakehead::Descriptor Panel::descriptor{"Panel", &Gauge::descriptor, &Panel::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Panel"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Panel>, 2,
-                                              snakehead::ancestors<Meter, Gauge>};
 
 // L46: @dataclass(frozen=True)
 // L47: class Box:
@@ -214,27 +107,13 @@ struct Box {
     snakehead::Int h;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Box(w=", w, ", depth=", depth, ", h=", h, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Box& other) const
-    {
-        return w == other.w && depth == other.depth && h == other.h;
-    }
+    bool eq_(const Box& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->depth);
-        snakehead::trace(t, this->h);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Value};
 
 // L54: @dataclass(frozen=True)
 // L55: class Spot:
@@ -245,68 +124,18 @@ struct Spot {
     snakehead::Int z = 7;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Spot(x=", x, ", y=", y, ", z=", z, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Spot& other) const { return x == other.x && y == other.y && z == other.z; }
+    bool eq_(const Spot& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->z);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Spot"),
-                                             snakehead::Kind::Value};
 
 // L61: def make(name: str, value: float) -> None:
-void make(snakehead::str name, double value)
-{
-    snakehead::stack<Gauge> gauge_obj;
-    snakehead::try_(
-        [&] {
-            Gauge* g = snakehead::init(gauge_obj.make(), name, value, "V");
-            if (snakehead::raised())
-                return;
-            snakehead::print(g->str_(), g->history);
-        },
-        snakehead::except<BadValue>([&](BadValue* e) {
-            snakehead::print("error:", e->what);
-        }));
-}
+void make(snakehead::str name, double value);
 
 // L69: def main() -> None:
-void main()
-{
-    snakehead::stack<Dial> dial_obj;
-    snakehead::stack<Panel> panel_obj;
-    snakehead::stack<Panel> panel_obj_1;
-    make("v", 1.5);
-    make("w", -1.0);
-    Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
-    snakehead::print(d->str_(), d->history);
-    snakehead::try_(
-        [&] {
-            Panel* p = snakehead::init(panel_obj.make(), "p", 2.0);
-            if (snakehead::raised())
-                return;
-            snakehead::print(p->str_(), p->label, p->history);
-            snakehead::init(panel_obj_1.make(), "q", -2.0);
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<BadValue>([&](BadValue* e) {
-            snakehead::print("error:", e->what);
-        }));
-    Box b{2, 1, 3};
-    snakehead::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));
-    Spot s{.x = 1, .y = 2};
-    snakehead::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));
-}
+void main();
 
 }  // namespace dataclass_phases

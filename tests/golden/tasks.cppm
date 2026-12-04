@@ -28,7 +28,6 @@ export namespace tasks {
 
 struct Counter;
 
-
 // L18: class Oops(Exception):
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -36,25 +35,10 @@ struct Oops : snakehead::Exception {
     snakehead::Int code{};
 
     // L19: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code)
-    {
-        this->code = code;
-    }
+    void init_(snakehead::Int code);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->code);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L24: class Span:
 struct Span : snakehead::Object {
@@ -63,41 +47,16 @@ struct Span : snakehead::Object {
     snakehead::str name{};
 
     // L25: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L28: def __enter__(self) -> None:
-    void enter_()
-    {
-        // L29: print("enter", self.name, frame())
-        snakehead::str tmp_1 = name;
-        std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
-        snakehead::print("enter", tmp_1, frame_1);
-    }
+    void enter_();
 
     // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException* exc)
-    {
-        // L33: print("exit", self.name, frame(), exc is not None)
-        snakehead::str tmp_1 = name;
-        std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
-        snakehead::print("exit", tmp_1, frame_1, exc != nullptr);
-        return false;
-    }
+    bool exit_(snakehead::BaseException* exc);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false,
-                                      0, &Span::descriptor};
-const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Span"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Span>};
 
 // L36: class Counter:
 struct Counter : snakehead::Object {
@@ -109,17 +68,8 @@ struct Counter : snakehead::Object {
 
     snakehead::Coroutine<snakehead::Int>* tick(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->ticks);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L152: class Score:
 struct Score : snakehead::Object {
@@ -129,24 +79,10 @@ struct Score : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L153: def __init__(self) -> None:
-    void init_()
-    {
-        points = 0;
-        log = snakehead::shaded(snakehead::list<snakehead::str>());
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->points);
-        snakehead::trace(t, this->log);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Score::gc_type{sizeof(Score), &snakehead::trace_object<Score>, nullptr,
-                                       false, 0, &Score::descriptor};
-const snakehead::Descriptor Score::descriptor{"Score", nullptr, &Score::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Score"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Score>};
 
 // L47: async def nap(n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -157,55 +93,14 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     snakehead::Int woke;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    explicit nap(snakehead::Int n) : n(n) {}
+    explicit nap(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L48: woke = await sleep(n)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            woke = awaiting_1->result();
-            // L49: return woke * 10
-            returned = woke * 10;
-            state = -1;
-            return false;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->woke);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType nap::gc_type{sizeof(nap), &snakehead::trace_object<nap>, nullptr, true, 0,
-                                     &nap::descriptor};
-const snakehead::Descriptor nap::descriptor{"nap", nullptr, &nap::gc_type, nullptr, 0,
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<nap>};
 
 // L52: async def load_all(names: list[str]) -> list[str]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -220,67 +115,14 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     snakehead::iterator_of<snakehead::list<snakehead::str>> n_it_1;
     mockcore::Fetch* awaiting_1 = nullptr;
 
-    explicit load_all(snakehead::list<snakehead::str> names) : names(names) {}
+    explicit load_all(snakehead::list<snakehead::str> names);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            out_ = snakehead::list<snakehead::str>();
-            n_seq_1 = names;
-            n_it_1 = n_seq_1.begin();
-            while (n_it_1 != n_seq_1.end()) {
-                n = *n_it_1;
-                ++n_it_1;
-                // L55: text = await fetch(n)
-                awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, n.view());
-                if (!awaiting_1->ready()) {
-                    out = awaiting_1;
-                    state = 1;
-                    return true;
-                }
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                if (snakehead::await_failed(awaiting_1)) {
-                    state = -1;
-                    return false;
-                }
-                text = snakehead::str(awaiting_1->result());
-                out_.append(text);
-            }
-            // L57: return out
-            returned = out_;
-            state = -1;
-            return false;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<snakehead::str>>::trace_fields(t);
-        snakehead::trace(t, this->names);
-        snakehead::trace(t, this->out_);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->text);
-        snakehead::trace(t, this->n_seq_1);
-        snakehead::trace(t, this->n_it_1);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType load_all::gc_type{sizeof(load_all), &snakehead::trace_object<load_all>,
-                                          nullptr, true, 0, &load_all::descriptor};
-const snakehead::Descriptor load_all::descriptor{"load_all", nullptr, &load_all::gc_type, nullptr,
-                                                 0, snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<load_all>};
 
 // L60: async def child(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -290,51 +132,14 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     snakehead::str label;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    explicit child(snakehead::str label) : label(label) {}
+    explicit child(snakehead::str label);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            snakehead::print("child", label, "starts", snakehead::host_call(mockcore::frame));
-            // L62: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            snakehead::print("child", label, "ends", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType child::gc_type{sizeof(child), &snakehead::trace_object<child>, nullptr,
-                                       true, 0, &child::descriptor};
-const snakehead::Descriptor child::descriptor{"child", nullptr, &child::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<child>};
 
 // L40: async def tick(self, n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -347,62 +152,14 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     snakehead::Int woke;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    Counter_tick(Counter* self, snakehead::Int n) : self(self), n(n) {}
+    Counter_tick(Counter* self, snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            for (_ = 0; _ < n; _++) {
-                // L42: woke = await sleep(1)
-                awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-                if (!awaiting_1->ready()) {
-                    out = awaiting_1;
-                    state = 1;
-                    return true;
-                }
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                if (snakehead::await_failed(awaiting_1)) {
-                    state = -1;
-                    return false;
-                }
-                woke = awaiting_1->result();
-                self->ticks.append(woke);
-            }
-            // L44: return len(self.ticks)
-            returned = snakehead::len(self->ticks);
-            state = -1;
-            return false;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
-        snakehead::trace(t, this->self);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->_);
-        snakehead::trace(t, this->woke);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter_tick::gc_type{sizeof(Counter_tick),
-                                              &snakehead::trace_object<Counter_tick>, nullptr, true,
-                                              0, &Counter_tick::descriptor};
-const snakehead::Descriptor Counter_tick::descriptor{"Counter_tick", nullptr,
-                                                     &Counter_tick::gc_type, nullptr, 0,
-                                                     snakehead::Kind::Class, 0,
-                                                     snakehead::object_offset_of<Counter_tick>};
 
 // L66: async def walker() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -420,123 +177,17 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     int tstate_1 = 0;
     Counter_tick* awaited_3 = nullptr;
 
-    walker() {}
+    walker();
 
     // L72: with: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L73: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                tstate_1 = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            snakehead::print("walker starts", snakehead::host_call(mockcore::frame));
-            // L68: w = await nap(2)
-            awaited_1 = snakehead::make<nap>(2);
-        case 1:;
-            if (snakehead::delegate(awaited_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            w = awaited_1->returned;
-            snakehead::print("walker woke", w, snakehead::host_call(mockcore::frame));
-            // L70: texts = await load_all(["ab", "c"])
-            awaited_2 = snakehead::make<load_all>(snakehead::list<snakehead::str>{"ab", "c"});
-        case 2:;
-            if (snakehead::delegate(awaited_2, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            texts = awaited_2->returned;
-            snakehead::print("walker loaded", texts, snakehead::host_call(mockcore::frame));
-            // L72: with Span("walk"):
-            with_1 = snakehead::init(snakehead::make<Span>(), "walk");
-            with_1->enter_();
-        case 3:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                            [&] { with_1->exit_(nullptr); })) {
-                state = 3;
-                return true;
-            }
-            if (snakehead::exit_with(with_1)) {
-                state = -1;
-                return false;
-            }
-            c = snakehead::init(snakehead::make<Counter>());
-            // L75: n = await c.tick(2)
-            awaited_3 = snakehead::make<Counter_tick>(c, 2);
-        case 4:;
-            if (snakehead::delegate(awaited_3, out)) {
-                state = 4;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            n = awaited_3->returned;
-            snakehead::print("walker ticked", n, c->ticks);
-            snakehead::host_call_allocating(mockcore::spawn, snakehead::make<child>("late"));
-            snakehead::print("walker ends", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->texts);
-        snakehead::trace(t, this->c);
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->awaited_1);
-        snakehead::trace(t, this->awaited_2);
-        snakehead::trace(t, this->with_1);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->awaited_3);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType walker::gc_type{sizeof(walker), &snakehead::trace_object<walker>, nullptr,
-                                        true, 0, &walker::descriptor};
-const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<walker>};
 
 // L81: async def failing(code: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -546,53 +197,14 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     snakehead::Int code;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    explicit failing(snakehead::Int code) : code(code) {}
+    explicit failing(snakehead::Int code);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L82: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            // L83: raise Oops(code)
-            snakehead::raise(snakehead::init(snakehead::make<Oops>(), code));
-            state = -1;
-            return false;
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->code);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType failing::gc_type{sizeof(failing), &snakehead::trace_object<failing>,
-                                         nullptr, true, 0, &failing::descriptor};
-const snakehead::Descriptor failing::descriptor{"failing", nullptr, &failing::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<failing>};
 
 // L86: async def faulting(xs: list[int]) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -604,80 +216,20 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
-    explicit faulting(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+    explicit faulting(snakehead::list<snakehead::Int> xs);
 
     // L87: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L88: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                tstate_1 = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                tstate_1 = 0;
-                return false;
-            }
-            snakehead::print("fault ahead", xs[5]);
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // L87: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("faulting cleanup", snakehead::host_call(mockcore::frame));
-    }
+    void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L87: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->xs);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType faulting::gc_type{sizeof(faulting), &snakehead::trace_object<faulting>,
-                                          nullptr, true, 0, &faulting::descriptor};
-const snakehead::Descriptor faulting::descriptor{"faulting", nullptr, &faulting::gc_type, nullptr,
-                                                 0, snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<faulting>};
 
 // L94: async def waiter(name: str, t: Task) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -692,90 +244,17 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     mockcore::Task* awaiting_1 = nullptr;
     int tstate_1 = 0;
 
-    waiter(snakehead::str name, mockcore::Task* t) : name(name), t(t) {}
+    waiter(snakehead::str name, mockcore::Task* t);
 
     // L95: try (except): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L96: await t
-            awaiting_1 = t;
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                tstate_1 = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                tstate_1 = 0;
-                return false;
-            }
-            snakehead::print(name, "saw done", snakehead::host_call(mockcore::frame));
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L95: try:
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised_is<Oops>()) {
-                // L98: except Oops as e:
-                e = snakehead::take_raised<Oops>();
-                // L99: print(name, "saw Oops", e.code, frame())
-                tmp_1 = e->code;
-                frame_1 = snakehead::host_call(mockcore::frame);
-                snakehead::print(name, "saw Oops", tmp_1, frame_1);
-            } else if (snakehead::raised_is<snakehead::TaskFailed>()) {
-                // L100: except TaskFailed:
-                snakehead::take_raised();
-                snakehead::print(name, "saw TaskFailed", snakehead::host_call(mockcore::frame));
-            } else if (snakehead::raised_is<snakehead::TaskCancelled>()) {
-                // L102: except TaskCancelled:
-                snakehead::take_raised();
-                snakehead::print(name, "saw TaskCancelled", snakehead::host_call(mockcore::frame));
-            } else if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->t);
-        snakehead::trace(t, this->e);
-        snakehead::trace(t, this->tmp_1);
-        snakehead::trace(t, this->frame_1);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType waiter::gc_type{sizeof(waiter), &snakehead::trace_object<waiter>, nullptr,
-                                        true, 0, &waiter::descriptor};
-const snakehead::Descriptor waiter::descriptor{"waiter", nullptr, &waiter::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<waiter>};
 
 // L106: async def sleeper() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -786,81 +265,20 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
-    sleeper() {}
+    sleeper();
 
     // L107: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (true) {
-                // L109: await sleep(1)
-                awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-                if (!awaiting_1->ready()) {
-                    out = awaiting_1;
-                    tstate_1 = 1;
-                    return true;
-                }
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                if (snakehead::await_failed(awaiting_1)) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                snakehead::print("sleeper tick", snakehead::host_call(mockcore::frame));
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // L107: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("sleeper cleanup", snakehead::host_call(mockcore::frame));
-    }
+    void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L107: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType sleeper::gc_type{sizeof(sleeper), &snakehead::trace_object<sleeper>,
-                                         nullptr, true, 0, &sleeper::descriptor};
-const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<sleeper>};
 
 // L115: async def canceller(t: Task, after: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -875,65 +293,14 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     std::int64_t frame_2;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    canceller(mockcore::Task* t, snakehead::Int after) : t(t), after(after) {}
+    canceller(mockcore::Task* t, snakehead::Int after);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L116: await sleep(after)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            // L117: print("cancelling", t.number(), frame())
-            number_1 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
-                                            t);
-            frame_1 = snakehead::host_call(mockcore::frame);
-            snakehead::print("cancelling", number_1, frame_1);
-            snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
-            // L119: print("cancel asked", t.number(), frame())
-            number_2 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
-                                            t);
-            frame_2 = snakehead::host_call(mockcore::frame);
-            snakehead::print("cancel asked", number_2, frame_2);
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->t);
-        snakehead::trace(t, this->after);
-        snakehead::trace(t, this->number_1);
-        snakehead::trace(t, this->frame_1);
-        snakehead::trace(t, this->number_2);
-        snakehead::trace(t, this->frame_2);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType canceller::gc_type{sizeof(canceller), &snakehead::trace_object<canceller>,
-                                           nullptr, true, 0, &canceller::descriptor};
-const snakehead::Descriptor canceller::descriptor{"canceller", nullptr, &canceller::gc_type,
-                                                  nullptr, 0, snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<canceller>};
 
 // L122: async def stubborn() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -944,92 +311,17 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     int tstate_1 = 0;
     mockcore::Sleep* awaiting_2 = nullptr;
 
-    stubborn() {}
+    stubborn();
 
     // L123: try (except): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L124: await sleep(5)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 5);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                tstate_1 = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L123: try:
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised_is<snakehead::TaskCancelled>()) {
-                // L125: except TaskCancelled:
-                snakehead::take_raised();
-                snakehead::print("stubborn ignores the cancel",
-                                 snakehead::host_call(mockcore::frame));
-            } else if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            // L127: await sleep(1)
-            awaiting_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_2->ready()) {
-                out = awaiting_2;
-                state = 2;
-                return true;
-            }
-        case 2:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_2)) {
-                state = -1;
-                return false;
-            }
-            snakehead::print("stubborn ends", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->awaiting_2);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>,
-                                          nullptr, true, 0, &stubborn::descriptor};
-const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type, nullptr,
-                                                 0, snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<stubborn>};
 
 // L131: async def bad_fetch() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1040,76 +332,17 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     mockcore::Fetch* awaiting_1 = nullptr;
     int tstate_1 = 0;
 
-    bad_fetch() {}
+    bad_fetch();
 
     // L132: try (except): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L133: text = await fetch("")
-            awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, "");
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                tstate_1 = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                tstate_1 = 0;
-                return false;
-            }
-            text = snakehead::str(awaiting_1->result());
-            snakehead::print("fetched", text);
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L132: try:
-        case 1:;
-            if (body_1(out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised_is<snakehead::TaskFailed>()) {
-                // L135: except TaskFailed:
-                snakehead::take_raised();
-                snakehead::print("fetch failed", snakehead::host_call(mockcore::frame));
-            } else if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->text);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->tstate_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType bad_fetch::gc_type{sizeof(bad_fetch), &snakehead::trace_object<bad_fetch>,
-                                           nullptr, true, 0, &bad_fetch::descriptor};
-const snakehead::Descriptor bad_fetch::descriptor{"bad_fetch", nullptr, &bad_fetch::gc_type,
-                                                  nullptr, 0, snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<bad_fetch>};
 
 // L139: async def quick(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1118,33 +351,14 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
 
-    explicit quick(snakehead::str label) : label(label) {}
+    explicit quick(snakehead::str label);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            snakehead::print("quick", label, "runs", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType quick::gc_type{sizeof(quick), &snakehead::trace_object<quick>, nullptr,
-                                       true, 0, &quick::descriptor};
-const snakehead::Descriptor quick::descriptor{"quick", nullptr, &quick::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<quick>};
 
 // L143: async def spawner() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1154,53 +368,14 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     mockcore::Task* t = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    spawner() {}
+    spawner();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            t = snakehead::host_call_allocating(mockcore::spawn, snakehead::make<quick>("never"));
-            snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
-            snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-never", t));
-            // L148: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            snakehead::print("spawner ends", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->t);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType spawner::gc_type{sizeof(spawner), &snakehead::trace_object<spawner>,
-                                         nullptr, true, 0, &spawner::descriptor};
-const snakehead::Descriptor spawner::descriptor{"spawner", nullptr, &spawner::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<spawner>};
 
 // L158: async def twice[T](x: T) -> list[T]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1303,285 +478,23 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     twice<snakehead::str>* awaited_13 = nullptr;
     twice<snakehead::Int>* awaited_14 = nullptr;
 
-    explicit scorer(Score* sc) : sc(sc) {}
+    explicit scorer(Score* sc);
 
     // L176: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Awaitable*& out)
-    {
-        switch (tstate_1) {
-        case 0:
-        case 1:;
-            if (body_2(out)) {
-                tstate_1 = 1;
-                return true;
-            }
-            if (snakehead::raised_is<Oops>()) {
-                // L178: except Oops as e:
-                e = snakehead::take_raised<Oops>();
-                // L179: print("scorer caught", e.code, frame())
-                tmp_3 = e->code;
-                frame_2 = snakehead::host_call(mockcore::frame);
-                snakehead::print("scorer caught", tmp_3, frame_2);
-            } else if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Awaitable*& out);
 
     // L176: finally: (when a fault unwinds the try, without suspending at its yields)
-    void finally_1()
-    {
-        // L182: w = await sleep(1)
-        // (a fault is unwinding: the finally ends here, where it would suspend)
-        static_cast<void>(snakehead::host_call_allocating(mockcore::sleep, 1));
-        return;
-    }
+    void finally_1();
 
     // L176: try (except): the body, to its next yield (false when it ends)
-    bool body_2(snakehead::Awaitable*& out)
-    {
-        switch (tstate_2) {
-        case 0:
-            // L177: await failing(3)
-            awaited_12 = snakehead::make<failing>(3);
-        case 1:;
-            if (snakehead::delegate(awaited_12, out)) {
-                tstate_2 = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-        }
-        tstate_2 = 0;
-        return false;
-    }
+    bool body_2(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L167: await nap(1) + await nap(1)
-            awaited_9 = snakehead::make<nap>(1);
-        case 1:;
-            if (snakehead::delegate(awaited_9, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            awaited_1 = awaited_9->returned;
-            // L167: await nap(1)
-            awaited_10 = snakehead::make<nap>(1);
-        case 2:;
-            if (snakehead::delegate(awaited_10, out)) {
-                state = 2;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            awaited_2 = awaited_10->returned;
-            total = awaited_1 + awaited_2;
-            snakehead::print("scorer total", total, snakehead::host_call(mockcore::frame));
-            operand_1 = sc->log;
-            // L169: await fetch('xyz')} at {frame()}")
-            awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, "xyz");
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 3;
-                return true;
-            }
-        case 3:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            awaited_3 = snakehead::str(awaiting_1->result());
-            operand_1.append(snakehead::format("fetched ", awaited_3, " at ",
-                                               snakehead::host_call(mockcore::frame)));
-            current_1 = sc->points;
-            // L170: await sleep(1)
-            awaiting_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_2->ready()) {
-                out = awaiting_2;
-                state = 4;
-                return true;
-            }
-        case 4:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_2)) {
-                state = -1;
-                return false;
-            }
-            awaited_4 = awaiting_2->result();
-            current_1 += awaited_4;
-            sc->points = current_1;
-            // L171: print("scorer points", sc.points, sc.log, frame())
-            tmp_1 = sc->points;
-            tmp_2 = sc->log;
-            frame_1 = snakehead::host_call(mockcore::frame);
-            snakehead::print("scorer points", tmp_1, tmp_2, frame_1);
-            // L172: await load_all(["q"])) == 1:
-            awaited_11 = snakehead::make<load_all>(snakehead::list<snakehead::str>{"q"});
-        case 5:;
-            if (snakehead::delegate(awaited_11, out)) {
-                state = 5;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            awaited_5 = awaited_11->returned;
-            if (snakehead::len(awaited_5) == 1) {
-                snakehead::print("scorer loaded one", snakehead::host_call(mockcore::frame));
-            }
-            while (true) {
-                // L174: await sleep(1) < 12:
-                awaiting_3 = snakehead::host_call_allocating(mockcore::sleep, 1);
-                if (!awaiting_3->ready()) {
-                    out = awaiting_3;
-                    state = 6;
-                    return true;
-                }
-            case 6:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-                if (snakehead::await_failed(awaiting_3)) {
-                    state = -1;
-                    return false;
-                }
-                awaited_6 = awaiting_3->result();
-                if (awaited_6 < 12) {
-                } else {
-                    break;
-                }
-                snakehead::print("scorer waits", snakehead::host_call(mockcore::frame));
-            }
-            // L176: try:
-        case 7:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 7;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            // finally:
-            // L182: w = await sleep(1)
-            awaiting_4 = snakehead::host_call_allocating(mockcore::sleep, 1);
-            if (!awaiting_4->ready()) {
-                out = awaiting_4;
-                state = 8;
-                return true;
-            }
-        case 8:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_4)) {
-                state = -1;
-                return false;
-            }
-            w = awaiting_4->result();
-            snakehead::print("scorer finally", w, snakehead::host_call(mockcore::frame));
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-            // L184: await twice("ab"), await twice(3), frame())
-            awaited_13 = snakehead::make<twice<snakehead::str>>("ab");
-        case 9:;
-            if (snakehead::delegate(awaited_13, out)) {
-                state = 9;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            awaited_7 = awaited_13->returned;
-            // L184: await twice(3), frame())
-            awaited_14 = snakehead::make<twice<snakehead::Int>>(3);
-        case 10:;
-            if (snakehead::delegate(awaited_14, out)) {
-                state = 10;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            awaited_8 = awaited_14->returned;
-            snakehead::print("scorer twice", awaited_7, awaited_8,
-                             snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->sc);
-        snakehead::trace(t, this->awaited_1);
-        snakehead::trace(t, this->awaited_2);
-        snakehead::trace(t, this->total);
-        snakehead::trace(t, this->operand_1);
-        snakehead::trace(t, this->awaited_3);
-        snakehead::trace(t, this->current_1);
-        snakehead::trace(t, this->awaited_4);
-        snakehead::trace(t, this->awaited_5);
-        snakehead::trace(t, this->awaited_6);
-        snakehead::trace(t, this->e);
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->awaited_7);
-        snakehead::trace(t, this->awaited_8);
-        snakehead::trace(t, this->tmp_1);
-        snakehead::trace(t, this->tmp_2);
-        snakehead::trace(t, this->frame_1);
-        snakehead::trace(t, this->tmp_3);
-        snakehead::trace(t, this->frame_2);
-        snakehead::trace(t, this->awaited_9);
-        snakehead::trace(t, this->awaited_10);
-        snakehead::trace(t, this->awaiting_1);
-        snakehead::trace(t, this->awaiting_2);
-        snakehead::trace(t, this->awaited_11);
-        snakehead::trace(t, this->awaiting_3);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-        snakehead::trace(t, this->awaited_12);
-        snakehead::trace(t, this->tstate_2);
-        snakehead::trace(t, this->awaiting_4);
-        snakehead::trace(t, this->awaited_13);
-        snakehead::trace(t, this->awaited_14);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType scorer::gc_type{sizeof(scorer), &snakehead::trace_object<scorer>, nullptr,
-                                        true, 0, &scorer::descriptor};
-const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<scorer>};
 
 // L187: async def meddler(sc: Score) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
@@ -1591,101 +504,20 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     Score* sc = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
-    explicit meddler(Score* sc) : sc(sc) {}
+    explicit meddler(Score* sc);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Awaitable*& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L188: await sleep(3)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 3);
-            if (!awaiting_1->ready()) {
-                out = awaiting_1;
-                state = 1;
-                return true;
-            }
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            if (snakehead::await_failed(awaiting_1)) {
-                state = -1;
-                return false;
-            }
-            sc->points = 100;
-            snakehead::print("meddler set points", snakehead::host_call(mockcore::frame));
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Awaitable*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->sc);
-        snakehead::trace(t, this->awaiting_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType meddler::gc_type{sizeof(meddler), &snakehead::trace_object<meddler>,
-                                         nullptr, true, 0, &meddler::descriptor};
-const snakehead::Descriptor meddler::descriptor{"meddler", nullptr, &meddler::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<meddler>};
-
-// L37: def __init__(self) -> None:
-void Counter::init_()
-{
-    ticks = snakehead::shaded(snakehead::list<snakehead::Int>());
-}
-
-// L40: async def tick(self, n: int) -> int:
-snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
-{
-    return snakehead::make<Counter_tick>(this, n);
-}
 
 // L193: def setup() -> None:
-void setup()
-{
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<walker>());
-    mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<failing>(7));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-fail", f));
-    mockcore::Task* g = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<faulting>(snakehead::list<snakehead::Int>{1, 2}));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-fault", g));
-    mockcore::Task* s = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<sleeper>());
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-cancel", s));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<canceller>(s, 2));
-    mockcore::Task* st = snakehead::host_call_allocating(mockcore::spawn,
-                                                         snakehead::make<stubborn>());
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<canceller>(st, 1));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<bad_fetch>());
-    mockcore::Task* q = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<quick>("first"));
-    snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<waiter>("w-quick", q));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<spawner>());
-    Score* sc = snakehead::init(snakehead::make<Score>());
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<scorer>(sc));
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<meddler>(sc));
-}
+void setup();
 
 // L214: def churn(r: int) -> int:
 // Garbage between frames.
-snakehead::Int churn(snakehead::Int r)
-{
-    snakehead::list<snakehead::list<snakehead::Int>> junk;
-    for (std::int64_t i = 0; i < 40; i++) {
-        junk.append(snakehead::list<snakehead::Int>{r, i, r * i});
-    }
-    return snakehead::len(junk);
-}
+snakehead::Int churn(snakehead::Int r);
 
 }  // namespace tasks

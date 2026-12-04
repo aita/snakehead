@@ -18,22 +18,6 @@ import snakehead;
 export namespace frozenset_keys {
 
 // L6: def main() -> None:
-void main()
-{
-    snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> a = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
-                                                                                                                           snakehead::Int>,
-                                                                                                                           snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}});
-    snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> b = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
-                                                                                                                           snakehead::Int>,
-                                                                                                                           snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}});
-    snakehead::print(a == b,
-                     snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
-                     snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
-                     snakehead::len(a));
-    snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
-                                                                                                       {static_cast<std::int32_t>(-1), "y"}};
-    snakehead::print(keys, keys[static_cast<std::int32_t>(3)],
-                     snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)}) == snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)}));
-}
+void main();
 
 }  // namespace frozenset_keys

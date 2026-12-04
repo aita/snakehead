@@ -19,23 +19,13 @@ export namespace cycles {
 
 snakehead::Int pong(snakehead::Int n);
 
-
 // L10: class Other(Exception):
 struct Other : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>, nullptr,
-                                       false, 0, &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::descriptor,
-                                              &Other::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Other"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Other>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
 
 // L14: class Deep(Node):
 struct Deep : ::walker::Node {
@@ -43,25 +33,10 @@ struct Deep : ::walker::Node {
     static const snakehead::Descriptor descriptor;
 
     // L15: def visit(self, depth: int) -> int:
-    snakehead::Int visit(snakehead::Int depth) override
-    {
-        snakehead::recursion_guard depth_1;
-        return ::walker::walk(this, depth);
-    }
+    snakehead::Int visit(snakehead::Int depth) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::walker::Node::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Deep::gc_type{sizeof(Deep), &snakehead::trace_object<Deep>,
-                                      ::walker::Node::gc_type.finalize, false, 0,
-                                      &Deep::descriptor};
-const snakehead::Descriptor Deep::descriptor{"Deep", &::walker::Node::descriptor, &Deep::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Deep"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Deep>, 1,
-                                             snakehead::ancestors<::walker::Node>};
 
 // L19: class Shallow(Node):
 struct Shallow : ::walker::Node {
@@ -69,22 +44,10 @@ struct Shallow : ::walker::Node {
     static const snakehead::Descriptor descriptor;
 
     // L20: def visit(self, depth: int) -> int:
-    snakehead::Int visit(snakehead::Int depth) override { return ::walker::leaf(depth); }
+    snakehead::Int visit(snakehead::Int depth) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::walker::Node::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shallow::gc_type{sizeof(Shallow), &snakehead::trace_object<Shallow>,
-                                         ::walker::Node::gc_type.finalize, false, 0,
-                                         &Shallow::descriptor};
-const snakehead::Descriptor Shallow::descriptor{"Shallow", &::walker::Node::descriptor,
-                                                &Shallow::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Shallow"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Shallow>, 1,
-                                                snakehead::ancestors<::walker::Node>};
 
 // L42: class Counter:
 struct Counter : snakehead::Object {
@@ -93,33 +56,13 @@ struct Counter : snakehead::Object {
     snakehead::Int calls{};
 
     // L43: def __init__(self) -> None:
-    void init_()
-    {
-        calls = 0;
-    }
+    void init_();
 
     // L46: def down(self, n: int) -> int:
-    snakehead::Int down(snakehead::Int n)
-    {
-        snakehead::recursion_guard depth;
-        calls += 1;
-        if (n == 0) {
-            return 0;
-        }
-        return down(n - 1) + 1;
-    }
+    snakehead::Int down(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->calls);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L53: class Chain:
 struct Chain : snakehead::Object {
@@ -129,123 +72,24 @@ struct Chain : snakehead::Object {
     snakehead::member<Chain> next{};
 
     // L54: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        snakehead::recursion_guard depth;
-        this->n = n;
-        next = nullptr;
-        if (n > 0) {
-            next = snakehead::init(snakehead::make<Chain>(), n - 1);
-        }
-    }
+    void init_(snakehead::Int n);
 
     // L60: def length(self) -> int:
-    snakehead::Int length()
-    {
-        snakehead::recursion_guard depth;
-        Chain* nxt = next;
-        return nxt == nullptr ? snakehead::Int(1) : 1 + nxt->length();
-    }
+    snakehead::Int length();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->next);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Chain::gc_type{sizeof(Chain), &snakehead::trace_object<Chain>, nullptr,
-                                       false, 0, &Chain::descriptor};
-const snakehead::Descriptor Chain::descriptor{"Chain", nullptr, &Chain::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Chain"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Chain>};
 
 // L24: def ping(n: int) -> int:
-snakehead::Int ping(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n == 1) {
-        // L26: raise Other()
-        snakehead::raise(snakehead::make<Other>());
-        return 0;
-    }
-    if (n <= 0) {
-        return 0;
-    }
-    return pong(n - 1);
-}
+snakehead::Int ping(snakehead::Int n);
 
 // L32: def pong(n: int) -> int:
-snakehead::Int pong(snakehead::Int n)
-{
-    snakehead::recursion_guard depth;
-    if (n == 7) {
-        // L34: raise Bad()
-        snakehead::raise(snakehead::make<::walker::Bad>());
-        return 0;
-    }
-    // L35: return ping(n - 1) + countdown(n)
-    snakehead::Int ping_1 = ping(n - 1);
-    if (snakehead::raised())
-        return 0;
-    snakehead::Int countdown_1 = ::walker::countdown(n);
-    if (snakehead::raised())
-        return 0;
-    return ping_1 + countdown_1;
-}
+snakehead::Int pong(snakehead::Int n);
 
 // L38: def caller(n: int) -> int:
-snakehead::Int caller(snakehead::Int n)
-{
-    // L39: return ping(n) + twice(n)
-    snakehead::Int ping_1 = ping(n);
-    if (snakehead::raised())
-        return 0;
-    return ping_1 + ::walker::twice(n);
-}
+snakehead::Int caller(snakehead::Int n);
 
 // L65: def main() -> None:
-void main()
-{
-    snakehead::stack<Deep> deep_obj;
-    snakehead::stack<Shallow> shallow_obj;
-    snakehead::stack<::walker::Node> node_obj;
-    snakehead::stack<Counter> counter_obj;
-    snakehead::stack<Chain> chain_obj;
-    // L66: print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-    snakehead::Int walk_1 = ::walker::walk(snakehead::init(deep_obj.make(), 1), 0);
-    snakehead::Int walk_2 = ::walker::walk(snakehead::init(shallow_obj.make(), 2), 0);
-    snakehead::Int walk_3 = ::walker::walk(snakehead::init(node_obj.make(), 3), 0);
-    snakehead::print(walk_1, walk_2, walk_3);
-    // L67: print(caller(4))
-    snakehead::Int caller_1 = caller(4);
-    if (snakehead::raised())
-        return;
-    snakehead::print(caller_1);
-    for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 8, -1}) {
-        snakehead::try_(
-            [&] {
-                // L70: print(ping(n), countdown(n))
-                snakehead::Int ping_1 = ping(n);
-                if (snakehead::raised())
-                    return;
-                snakehead::Int countdown_1 = ::walker::countdown(n);
-                if (snakehead::raised())
-                    return;
-                snakehead::print(ping_1, countdown_1);
-            },
-            snakehead::except<Other>([&](Other*) {
-                snakehead::print("other", n);
-            }),
-            snakehead::except<::walker::Bad>([&](::walker::Bad*) {
-                snakehead::print("bad", n);
-            }));
-    }
-    Counter* c = snakehead::init(counter_obj.make());
-    // L76: print(c.down(5), c.calls)
-    snakehead::Int down_1 = c->down(5);
-    snakehead::print(down_1, c->calls);
-    snakehead::print(snakehead::init(chain_obj.make(), 4)->length());
-}
+void main();
 
 }  // namespace cycles

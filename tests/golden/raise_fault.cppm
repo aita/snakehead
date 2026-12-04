@@ -19,90 +19,22 @@ struct Empty : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
-                                       false, 0, &Empty::descriptor};
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor,
-                                              &Empty::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Empty"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Empty>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
 
 // L13: def checked_sqrt(x: float) -> float:
-double checked_sqrt(double x)
-{
-    if (x < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>(snakehead::format("math domain error: ",
-                                                                                   x));
-    }
-    return snakehead::math::sqrt(x);
-}
+double checked_sqrt(double x);
 
 // L19: def kind(n: int) -> str:
-snakehead::str kind(snakehead::Int n)
-{
-    if (n == 0) {
-        return "zero";
-    }
-    if (n > 0) {
-        return "positive";
-    }
-    if (n < 0) {
-        return "negative";
-    }
-    snakehead::raise_fault<snakehead::FaultKind::RuntimeError>("unreachable");
-}
+snakehead::str kind(snakehead::Int n);
 
 // L29: def first(xs: list[int]) -> int:
-snakehead::Int first(snakehead::list<snakehead::Int> xs)
-{
-    if (snakehead::len(xs) == 0) {
-        // L31: raise Empty()
-        snakehead::raise(snakehead::make<Empty>());
-        return 0;
-    }
-    if (xs[0] < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::IndexError>("negative head");
-    }
-    return xs[0];
-}
+snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
 // L37: def pick(d: dict[str, int], k: str) -> int:
-snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k)
-{
-    if (d.contains(k)) {
-        return d[k];
-    }
-    snakehead::raise_fault<snakehead::FaultKind::KeyError>(snakehead::repr(k));
-}
+snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
 
 // L43: def main() -> None:
-void main()
-{
-    snakehead::print(checked_sqrt(16.0));
-    snakehead::print(kind(3), kind(0), kind(-2));
-    snakehead::print(pick(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
-                          "b"));
-    for (snakehead::list<snakehead::Int> xs : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
-                                                                                               snakehead::list<snakehead::Int>()}) {
-        snakehead::try_(
-            [&] {
-                // L49: print(first(xs))
-                snakehead::Int first_1 = first(xs);
-                if (snakehead::raised())
-                    return;
-                snakehead::print(first_1);
-            },
-            snakehead::except<Empty>([&](Empty*) {
-                snakehead::print("empty");
-            }),
-            snakehead::finally([&] {
-                snakehead::print("checked", snakehead::len(xs));
-            }));
-    }
-}
+void main();
 
 }  // namespace raise_fault

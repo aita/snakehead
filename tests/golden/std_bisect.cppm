@@ -18,67 +18,9 @@ import bisect;
 export namespace std_bisect {
 
 // L7: def grade(score: int) -> str:
-snakehead::str grade(snakehead::Int score)
-{
-    snakehead::Int i = ::bisect::bisect<snakehead::Int>(snakehead::list<snakehead::Int>{60, 70, 80, 90},
-                                                        score, 0, std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-    return snakehead::str("FDCBA")[i];
-}
+snakehead::str grade(snakehead::Int score);
 
 // L13: def main() -> None:
-void main()
-{
-    snakehead::list<snakehead::Int> xs{1, 2, 2, 2, 3, 5, 8};
-    for (snakehead::Int x : snakehead::list<snakehead::Int>{0, 1, 2, 4, 8, 9}) {
-        snakehead::print(x,
-                         ::bisect::bisect_left<snakehead::Int>(xs, x, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                         ::bisect::bisect_right<snakehead::Int>(xs, x, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                         ::bisect::bisect<snakehead::Int>(xs, x, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    }
-    snakehead::print(::bisect::bisect_left<snakehead::Int>(xs, 2, 2, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                     ::bisect::bisect_right<snakehead::Int>(xs, 2, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
-                     ::bisect::bisect_left<snakehead::Int>(xs, 5, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}),
-                     ::bisect::bisect_right<snakehead::Int>(xs, 9, 7, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::print(::bisect::bisect_left<snakehead::Int>(xs, 2, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}),
-                     ::bisect::bisect_right<snakehead::Int>(xs, 2, 5, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}));
-    // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-    snakehead::list<snakehead::str> __snk_comp_19_10;
-    for (snakehead::Int __snk_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90,
-                                                                          100}) {
-        __snk_comp_19_10.append(grade(__snk_v_s_19_10));
-    }
-    snakehead::print(__snk_comp_19_10);
-    snakehead::list<snakehead::Int> ys;
-    for (snakehead::Int v : snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}) {
-        ::bisect::insort<snakehead::Int>(ys, v, 0, std::variant<snakehead::Int,
-                                         std::monostate>{std::in_place_index<1>});
-    }
-    snakehead::print(ys);
-    ::bisect::insort_left<snakehead::Int>(ys, 4, 0, std::variant<snakehead::Int,
-                                          std::monostate>{std::in_place_index<1>});
-    ::bisect::insort_right<snakehead::Int>(ys, 4, 0, std::variant<snakehead::Int,
-                                           std::monostate>{std::in_place_index<0>, snakehead::len(ys)});
-    snakehead::print(ys);
-    snakehead::list<snakehead::str> words{"apple", "fig", "kiwi"};
-    ::bisect::insort<snakehead::str>(words, "grape", 0, std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::print(words,
-                     ::bisect::bisect_left<snakehead::str>(words, "fig", 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                     ::bisect::bisect_right<snakehead::str>(words, "zzz", 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::list<double> fs{0.5, 1.5, 2.5};
-    snakehead::print(::bisect::bisect_left<double>(fs, 1.5, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                     ::bisect::bisect_right<double>(fs, -0.0, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
-                                                                     snakehead::str>{1, "a"},
-                                                                     std::pair<snakehead::Int,
-                                                                     snakehead::str>{2, "b"},
-                                                                     std::pair<snakehead::Int,
-                                                                     snakehead::str>{2, "d"}};
-    snakehead::print(::bisect::bisect_left<std::pair<snakehead::Int,
-                     snakehead::str>>(pairs, std::pair<snakehead::Int, snakehead::str>{2, "c"}, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                     ::bisect::bisect_right<std::pair<snakehead::Int,
-                     snakehead::str>>(pairs, std::pair<snakehead::Int, snakehead::str>{2, "b"}, 0, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-}
+void main();
 
 }  // namespace std_bisect

@@ -32,20 +32,13 @@ struct P {
     double y;
 
     // L20: def __add__(self, o: "P") -> "P":
-    P operator+(const P& o) const { return {x + o.x, y + o.y}; }
+    P operator+(const P& o) const;
 
     // L23: def norm1(self) -> float:
-    double norm1() const { return snakehead::abs(x) + snakehead::abs(y); }
+    double norm1() const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
-                                          snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Value};
 
 // L27: @dataclass
 // L28: class Item:
@@ -56,33 +49,16 @@ struct Item : snakehead::Object {
     double weight{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int count, double weight = 1.0)
-    {
-        this->count = count;
-        this->weight = weight;
-    }
+    void init_(snakehead::Int count, double weight = 1.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Item(count=", count, ", weight=", weight, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->count);
-        snakehead::trace(t, this->weight);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L33: class Box:
 struct Box : snakehead::Object {
@@ -93,26 +69,10 @@ struct Box : snakehead::Object {
     bool opened{};
 
     // L34: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size)
-    {
-        this->size = size;
-        items = snakehead::shaded(snakehead::list<Item*>());
-        opened = false;
-    }
+    void init_(snakehead::Int size);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->size);
-        snakehead::trace(t, this->items);
-        snakehead::trace(t, this->opened);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // L40: class Shelf:
 struct Shelf : snakehead::Object {
@@ -122,27 +82,10 @@ struct Shelf : snakehead::Object {
     snakehead::Int total{};
 
     // L41: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        boxes = snakehead::shaded(snakehead::list<Box*>());
-        for (std::int64_t i = 0; i < n; i++) {
-            boxes.append(snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1));
-        }
-        total = n;
-    }
+    void init_(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->boxes);
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr,
-                                       false, 0, &Shelf::descriptor};
-const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shelf"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shelf>};
 
 // L48: class Base:
 struct Base : snakehead::Object {
@@ -151,25 +94,13 @@ struct Base : snakehead::Object {
     snakehead::Int tag{};
 
     // L49: def __init__(self, tag: int) -> None:
-    void init_(snakehead::Int tag)
-    {
-        this->tag = tag;
-    }
+    void init_(snakehead::Int tag);
 
     // L52: def describe(self) -> int:
-    snakehead::Int describe() { return tag * 10; }
+    snakehead::Int describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L56: class Derived(Base):
 struct Derived : Base {
@@ -177,21 +108,10 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
 
     // L57: def twice(self) -> int:
-    snakehead::Int twice() { return describe() * 2; }
+    snakehead::Int twice();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
-                                         Base::gc_type.finalize, false, 0, &Derived::descriptor};
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Derived"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Derived>, 1,
-                                                snakehead::ancestors<Base>};
 
 // L61: class Cursor:
 struct Cursor : snakehead::Object {
@@ -200,49 +120,15 @@ struct Cursor : snakehead::Object {
     snakehead::Int x{};
 
     // L62: def __init__(self) -> None:
-    void init_()
-    {
-        x = 0;
-    }
+    void init_();
 
     // L65: def move(self, x: int) -> int:
-    snakehead::Int move(snakehead::Int x)
-    {
-        this->x += x;
-        return this->x;
-    }
+    snakehead::Int move(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Cursor::gc_type{sizeof(Cursor), &snakehead::trace_object<Cursor>, nullptr,
-                                        false, 0, &Cursor::descriptor};
-const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, &Cursor::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Cursor"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Cursor>};
 
 // L70: def main() -> None:
-void main()
-{
-    snakehead::stack<Box> box_obj;
-    snakehead::stack<Shelf> shelf_obj;
-    snakehead::stack<Derived> derived_obj;
-    snakehead::stack<Cursor> cursor_obj;
-    P p = P{1.0, -2.0} + P{0.5, 0.5};
-    snakehead::print(p.x, p.y, p.norm1());
-    Box* b = snakehead::init(box_obj.make(), 3);
-    b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
-    b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
-    snakehead::print(b->size, snakehead::len(b->items), b->items[1]->str_(), b->opened);
-    Shelf* s = snakehead::init(shelf_obj.make(), 3);
-    snakehead::print(s->total, s->boxes[2]->size);
-    snakehead::print(snakehead::init(derived_obj.make(), 4)->twice());
-    Cursor* c = snakehead::init(cursor_obj.make());
-    c->move(3);
-    snakehead::print(c->move(4));
-}
+void main();
 
 }  // namespace classes

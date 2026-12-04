@@ -178,48 +178,50 @@ file heapq.cppm ../../stdlib/heapq.py
 573 334 return [x]
 575 333 for x in it:
 577 335 return []
+file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq.cppm std_heapq.py
 22 56 def sevens(n: int) -> Iterator[int]:
-38 57 for i in range(n):
-40 58 yield (i * 7) % 5
-68 8 def drain(h: list[int]) -> list[int]:
-70 9 out: list[int] = []
-71 10 while h:
-72 11 out.append(heappop(h))
-74 12 return out
-78 15 def main() -> None:
-80 16 h: list[int] = []
-81 17 for x in [5, 3, 8, 1, 9, 2, 7]:
-82 18 heappush(h, x)
-84 19 print(h)
-85 20 print(drain(h))
-86 21 xs = [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]
-87 22 heapq.heapify(xs)
-88 23 print(xs)
-90 24 print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
-93 25 print(heapq.heapreplace(xs, 4), xs)
-95 26 print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
-101 27 print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
-106 29 tasks: list[tuple[int, str]] = []
-107 30 heappush(tasks, (3, "write"))
-109 31 heappush(tasks, (1, "plan"))
-111 32 heappush(tasks, (2, "test"))
-113 33 heappush(tasks, (1, "eat"))
-115 34 while tasks:
-116 35 prio, name = heappop(tasks)
-117 36 print(prio, name)
-119 37 words = ["pear", "fig", "apple", "kiwi"]
-120 38 heapq.heapify(words)
-121 39 print(heappop(words), words)
-122 40 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
-123 41 heapq.heapify(fs)
-125 42 print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
-128 43 empty: list[int] = []
-129 44 print(heapq.heappushpop(empty, 4), empty)
-131 46 print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
-141 48 print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
-156 49 print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
-184 50 print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
-214 51 print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
-242 52 print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
-258 53 print([x for x in heapq.merge([3, 1], [2])])
+file std_heapq.impl.cpp std_heapq.py
+30 57 for i in range(n):
+32 58 yield (i * 7) % 5
+60 8 def drain(h: list[int]) -> list[int]:
+62 9 out: list[int] = []
+63 10 while h:
+64 11 out.append(heappop(h))
+66 12 return out
+70 15 def main() -> None:
+72 16 h: list[int] = []
+73 17 for x in [5, 3, 8, 1, 9, 2, 7]:
+74 18 heappush(h, x)
+76 19 print(h)
+77 20 print(drain(h))
+78 21 xs = [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]
+79 22 heapq.heapify(xs)
+80 23 print(xs)
+82 24 print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
+85 25 print(heapq.heapreplace(xs, 4), xs)
+87 26 print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
+93 27 print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
+98 29 tasks: list[tuple[int, str]] = []
+99 30 heappush(tasks, (3, "write"))
+101 31 heappush(tasks, (1, "plan"))
+103 32 heappush(tasks, (2, "test"))
+105 33 heappush(tasks, (1, "eat"))
+107 34 while tasks:
+108 35 prio, name = heappop(tasks)
+109 36 print(prio, name)
+111 37 words = ["pear", "fig", "apple", "kiwi"]
+112 38 heapq.heapify(words)
+113 39 print(heappop(words), words)
+114 40 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
+115 41 heapq.heapify(fs)
+117 42 print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
+120 43 empty: list[int] = []
+121 44 print(heapq.heappushpop(empty, 4), empty)
+123 46 print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
+133 48 print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
+148 49 print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
+176 50 print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
+206 51 print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
+234 52 print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
+250 53 print([x for x in heapq.merge([3, 1], [2])])

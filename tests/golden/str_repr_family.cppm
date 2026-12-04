@@ -189,11 +189,6 @@ snakehead::str Shade_str_(Shade self);
 
 }  // namespace str_repr_family
 
-namespace str_repr_family {
-
-
-}  // namespace str_repr_family
-
 export namespace str_repr_family {
 
 // L9: class Shown:
@@ -203,32 +198,19 @@ struct Shown : snakehead::Object {
     snakehead::str s{};
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_() { return repr_(); }
+    virtual snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
     // L10: def __init__(self) -> None:
-    void init_()
-    {
-        s = snakehead::shaded("");
-        s = snakehead::shaded(str_());
-    }
+    void init_();
 
     // L14: def __repr__(self) -> str:
-    snakehead::str repr_() { return "Shown()"; }
+    snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
-const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shown"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shown>};
 
 // L18: class Three(Shown):
 struct Three : Shown {
@@ -236,20 +218,10 @@ struct Three : Shown {
     static const snakehead::Descriptor descriptor;
 
     // L19: def __str__(self) -> str:
-    snakehead::str str_() { return "three"; }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shown::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Three::gc_type{sizeof(Three), &snakehead::trace_object<Three>,
-                                       Shown::gc_type.finalize, false, 0, &Three::descriptor};
-const snakehead::Descriptor Three::descriptor{"Three", &Shown::descriptor, &Three::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Three"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Three>, 1,
-                                              snakehead::ancestors<Shown>};
 
 // L28: class Named:
 struct Named : snakehead::Object {
@@ -257,19 +229,13 @@ struct Named : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
     // L29: def __str__(self) -> str:
-    virtual snakehead::str str_() { return "named"; }
+    virtual snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>};
 
 // L33: class Tagged(Named):
 struct Tagged : Named {
@@ -277,20 +243,10 @@ struct Tagged : Named {
     static const snakehead::Descriptor descriptor;
 
     // L34: def __repr__(self) -> str:
-    snakehead::str repr_() { return "Tagged()"; }
+    snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Named::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>,
-                                        Named::gc_type.finalize, false, 0, &Tagged::descriptor};
-const snakehead::Descriptor Tagged::descriptor{"Tagged", &Named::descriptor, &Tagged::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Tagged"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Tagged>, 1,
-                                               snakehead::ancestors<Named>};
 
 // L38: class Labelled(Tagged):
 struct Labelled : Tagged {
@@ -298,22 +254,10 @@ struct Labelled : Tagged {
     static const snakehead::Descriptor descriptor;
 
     // L39: def __str__(self) -> str:
-    snakehead::str str_() override { return "labelled"; }
+    snakehead::str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Tagged::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Labelled::gc_type{sizeof(Labelled), &snakehead::trace_object<Labelled>,
-                                          Tagged::gc_type.finalize, false, 0,
-                                          &Labelled::descriptor};
-const snakehead::Descriptor Labelled::descriptor{"Labelled", &Tagged::descriptor,
-                                                 &Labelled::gc_type, "__main__",
-                                                 snakehead::type_id("__main__", "Labelled"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Labelled>, 2,
-                                                 snakehead::ancestors<Named, Tagged>};
 
 // L52: class Root:
 struct Root : snakehead::Object {
@@ -321,22 +265,16 @@ struct Root : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_() { return repr_(); }
+    virtual snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
     // L53: def __repr__(self) -> str:
-    virtual snakehead::str repr_() { return "Root()"; }
+    virtual snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-                                      0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Root"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Root>};
 
 // L57: class Middle(Root):
 struct Middle : Root {
@@ -344,20 +282,10 @@ struct Middle : Root {
     static const snakehead::Descriptor descriptor;
 
     // L58: def __str__(self) -> str:
-    snakehead::str str_() { return "middle"; }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Root::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Middle::gc_type{sizeof(Middle), &snakehead::trace_object<Middle>,
-                                        Root::gc_type.finalize, false, 0, &Middle::descriptor};
-const snakehead::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Middle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Middle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Middle>, 1,
-                                               snakehead::ancestors<Root>};
 
 // L62: class Leaf(Middle):
 struct Leaf : Middle {
@@ -365,20 +293,10 @@ struct Leaf : Middle {
     static const snakehead::Descriptor descriptor;
 
     // L63: def __repr__(self) -> str:
-    snakehead::str repr_() override { return "Leaf()"; }
+    snakehead::str repr_() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Middle::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                      Middle::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Leaf>, 2,
-                                             snakehead::ancestors<Root, Middle>};
 
 // L77: class Money:
 struct Money : snakehead::Object {
@@ -387,31 +305,19 @@ struct Money : snakehead::Object {
     snakehead::Int cents{};
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_() { return repr_(); }
+    virtual snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    virtual snakehead::str format_(snakehead::str) { return str_(); }
+    virtual snakehead::str format_(snakehead::str);
 
     // L78: def __init__(self, cents: int) -> None:
-    void init_(snakehead::Int cents)
-    {
-        this->cents = cents;
-    }
+    void init_(snakehead::Int cents);
 
     // L81: def __repr__(self) -> str:
-    snakehead::str repr_() { return snakehead::format("Money(", cents, ")"); }
+    snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->cents);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Money::gc_type{sizeof(Money), &snakehead::trace_object<Money>, nullptr,
-                                       false, 0, &Money::descriptor};
-const snakehead::Descriptor Money::descriptor{"Money", nullptr, &Money::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Money"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Money>};
 
 // L85: class Euros(Money):
 struct Euros : Money {
@@ -419,30 +325,13 @@ struct Euros : Money {
     static const snakehead::Descriptor descriptor;
 
     // L86: def __format__(self, spec: str) -> str:
-    snakehead::str format_(snakehead::str spec)
-    {
-        if (spec == "") {
-            return str_();
-        }
-        return snakehead::format("EUR ",
-                                 snakehead::format_float(snakehead::truediv(cents, 100), snakehead::format(spec)));
-    }
+    snakehead::str format_(snakehead::str spec);
 
     // L91: def __str__(self) -> str:
-    snakehead::str str_() { return snakehead::format(cents, " cents"); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Money::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Euros::gc_type{sizeof(Euros), &snakehead::trace_object<Euros>,
-                                       Money::gc_type.finalize, false, 0, &Euros::descriptor};
-const snakehead::Descriptor Euros::descriptor{"Euros", &Money::descriptor, &Euros::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Euros"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Euros>, 1,
-                                              snakehead::ancestors<Money>};
 
 // L104: @dataclass
 // L105: class Point:
@@ -453,36 +342,19 @@ struct Point : snakehead::Object {
     snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y)
-    {
-        this->x = x;
-        this->y = y;
-    }
+    void init_(snakehead::Int x, snakehead::Int y);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_() { return repr_(); }
+    virtual snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str) { return str_(); }
+    snakehead::str format_(snakehead::str);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Point>};
 
 // L110: class Pixel(Point):
 struct Pixel : Point {
@@ -490,215 +362,51 @@ struct Pixel : Point {
     static const snakehead::Descriptor descriptor;
 
     // L111: def __str__(self) -> str:
-    snakehead::str str_() { return snakehead::format("pixel at ", x, ",", y); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>,
-                                       Point::gc_type.finalize, false, 0, &Pixel::descriptor};
-const snakehead::Descriptor Pixel::descriptor{"Pixel", &Point::descriptor, &Pixel::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Pixel"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Pixel>, 1,
-                                              snakehead::ancestors<Point>};
 
 // L23: def as_text(x: Shown) -> str:
-snakehead::str as_text(Shown* x)
-{
-    return x->str_();
-}
+snakehead::str as_text(Shown* x);
 
 // L43: def named_text(x: Named) -> str:
-snakehead::str named_text(Named* x)
-{
-    // L44: return str(x) + " " + f"{x}" + " " + format(x, "")
-    snakehead::str tmp_1 = x->str_() + " ";
-    snakehead::str tmp_2 = snakehead::format(x->format_(""));
-    return tmp_1 + tmp_2 + " " + snakehead::format(x->format_(""));
-}
+snakehead::str named_text(Named* x);
 
 // L47: def tagged_text(x: Tagged) -> str:
-snakehead::str tagged_text(Tagged* x)
-{
-    // L48: return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
-    snakehead::str tmp_1 = x->str_() + " ";
-    snakehead::str tmp_2 = tmp_1 + snakehead::str(repr_text(x)) + " ";
-    snakehead::str tmp_3 = snakehead::str(repr_text(x));
-    snakehead::str __format___1 = x->format_("");
-    snakehead::str __format___2 = x->format_("");
-    snakehead::str tmp_4 = snakehead::format(tmp_3, " ", __format___1, " ", __format___2);
-    return tmp_2 + tmp_4;
-}
+snakehead::str tagged_text(Tagged* x);
 
 // L67: def root_text(x: Root) -> str:
-snakehead::str root_text(Root* x)
-{
-    // L68: return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
-    snakehead::str __format___1 = x->format_("");
-    snakehead::str tmp_1 = snakehead::str(repr_text(x));
-    snakehead::str __format___2 = x->format_("");
-    snakehead::str tmp_2 = snakehead::format(__format___1, " ", tmp_1, " ", __format___2, " ");
-    snakehead::str __str___1 = x->str_();
-    snakehead::str tmp_3 = tmp_2 + __str___1 + " " + snakehead::str(repr_text(x)) + " ";
-    snakehead::str tmp_4 = snakehead::format(x->format_(""));
-    return tmp_3 + tmp_4;
-}
+snakehead::str root_text(Root* x);
 
 // L71: def show_root(x: Root) -> None:
-void show_root(Root* x)
-{
-    snakehead::print(x->str_());
-    snakehead::print(snakehead::list<Root*>{x});
-}
+void show_root(Root* x);
 
 // L95: def money_text(x: Money) -> str:
-snakehead::str money_text(Money* x)
-{
-    // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-    snakehead::str tmp_1 = snakehead::format(x->format_(""), "|");
-    snakehead::str tmp_2 = snakehead::format(x->format_(""));
-    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(x->format_("")) + "|";
-    snakehead::str __str___1 = x->str_();
-    return tmp_3 + __str___1;
-}
+snakehead::str money_text(Money* x);
 
 // L99: def euros_text(x: Euros, spec: str) -> str:
-snakehead::str euros_text(Euros* x, snakehead::str spec)
-{
-    return snakehead::format(x->format_(".2f"), "|", x->format_(">10.1f"),
-                             "|") + snakehead::format(x->format_(".3f")) + "|" + snakehead::format(x->format_(snakehead::format(spec))) + snakehead::format("|", x->format_(snakehead::format(spec)), "|", x->format_(""));
-}
+snakehead::str euros_text(Euros* x, snakehead::str spec);
 
 // L115: def point_text(p: Point) -> str:
-snakehead::str point_text(Point* p)
-{
-    // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
-    snakehead::str tmp_1 = p->str_() + " / ";
-    snakehead::str tmp_2 = tmp_1 + snakehead::str(repr_text(p)) + " / ";
-    snakehead::str tmp_3 = snakehead::format(p->format_(""));
-    return tmp_2 + tmp_3;
-}
+snakehead::str point_text(Point* p);
 
 // L135: def maybe(x: Root | None) -> None:
-void maybe(Root* x)
-{
-    snakehead::print(x);
-    snakehead::print(snakehead::to_str(x));
-    snakehead::print(snakehead::format(x));
-}
+void maybe(Root* x);
 
 // L141: def maybe_named(x: Named | None) -> None:
-void maybe_named(Named* x)
-{
-    snakehead::print(x, snakehead::to_str(x), snakehead::format(x));
-}
+void maybe_named(Named* x);
 
 // L145: def either(x: Root | int) -> None:
-void either(std::variant<Root*, snakehead::Int> x)
-{
-    snakehead::print(union_text_(x));
-    snakehead::print(snakehead::str(union_text_(x)));
-    snakehead::print(snakehead::format(union_text_(x)));
-}
+void either(std::variant<Root*, snakehead::Int> x);
 
 // L151: def main() -> None:
-void main()
-{
-    snakehead::stack<Three> three_obj;
-    snakehead::stack<Shown> shown_obj;
-    snakehead::stack<Shown> shown_obj_1;
-    snakehead::stack<Shown> shown_obj_2;
-    snakehead::stack<Shown> shown_obj_3;
-    snakehead::stack<Named> named_obj;
-    snakehead::stack<Tagged> tagged_obj;
-    snakehead::stack<Labelled> labelled_obj;
-    snakehead::stack<Tagged> tagged_obj_1;
-    snakehead::stack<Labelled> labelled_obj_1;
-    snakehead::stack<Money> money_obj;
-    snakehead::stack<Root> root_obj;
-    snakehead::stack<Middle> middle_obj;
-    snakehead::stack<Leaf> leaf_obj;
-    snakehead::stack<Named> named_obj_1;
-    snakehead::stack<Labelled> labelled_obj_2;
-    snakehead::stack<Root> root_obj_1;
-    snakehead::stack<Leaf> leaf_obj_1;
-    Three* t = snakehead::init(three_obj.make());
-    snakehead::print(t->s);
-    snakehead::print(snakehead::init(shown_obj.make())->s);
-    // L155: print(str(t), as_text(t), f"{t}")
-    snakehead::str __str___1 = t->str_();
-    snakehead::str as_text_1 = as_text(t);
-    snakehead::str tmp_1 = snakehead::format(t->format_(""));
-    snakehead::print(__str___1, as_text_1, tmp_1);
-    // L156: print(as_text(Shown()), str(Shown()), f"{Shown()}")
-    snakehead::str as_text_2 = as_text(snakehead::init(shown_obj_1.make()));
-    snakehead::str __str___2 = snakehead::init(shown_obj_2.make())->str_();
-    snakehead::str tmp_2 = snakehead::format(snakehead::init(shown_obj_3.make())->format_(""));
-    snakehead::print(as_text_2, __str___2, tmp_2);
-    // L158: print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
-    snakehead::str named_text_1 = named_text(named_obj.make());
-    snakehead::str named_text_2 = named_text(tagged_obj.make());
-    snakehead::str named_text_3 = named_text(labelled_obj.make());
-    snakehead::print(named_text_1, "|", named_text_2, "|", named_text_3);
-    // L159: print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
-    snakehead::str tagged_text_1 = tagged_text(tagged_obj_1.make());
-    snakehead::str tagged_text_2 = tagged_text(labelled_obj_1.make());
-    snakehead::print(tagged_text_1, "|", tagged_text_2);
-    snakehead::print(snakehead::list<Tagged*>{snakehead::make<Tagged>(),
-                                              snakehead::make<Labelled>()});
-    for (Root* r : snakehead::list<Root*>{snakehead::make<Root>(), snakehead::make<Middle>(),
-                                          snakehead::make<Leaf>()}) {
-        snakehead::print(root_text(r));
-        show_root(r);
-    }
-    snakehead::print(snakehead::list<Root*>{snakehead::make<Root>(), snakehead::make<Middle>(),
-                                            snakehead::make<Leaf>()});
-    Money* m = snakehead::init(money_obj.make(), 250);
-    Euros* e = snakehead::init(snakehead::make<Euros>(), 1999);
-    snakehead::print(money_text(m));
-    snakehead::print(money_text(e));
-    snakehead::print(euros_text(e, "8.1f"));
-    snakehead::print(e->str_(), snakehead::list<Euros*>{e});
-    Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);
-    Pixel* q = snakehead::init(snakehead::make<Pixel>(), 3, 4);
-    snakehead::print(point_text(p));
-    snakehead::print(point_text(q));
-    // L178: print(p, q, [p, q])
-    snakehead::str __str___3 = p->str_();
-    snakehead::print(__str___3, q->str_(), snakehead::list<Point*>{p, q});
-    snakehead::print(Color::RED, snakehead::str(to_text(Color::GREEN)),
-                     snakehead::str(repr_text(Color::RED)), snakehead::format(Color::RED),
-                     snakehead::format(Color::GREEN), snakehead::list<Color>{Color::RED});
-    snakehead::print(Shade_str_(Shade::DARK), Shade_str_(Shade::DARK),
-                     snakehead::str(repr_text(Shade::DARK)),
-                     snakehead::format(Shade_str_(Shade::DARK)),
-                     snakehead::format(Shade_str_(Shade::DARK)),
-                     snakehead::list<Shade>{Shade::DARK});
-    maybe(nullptr);
-    maybe(root_obj.make());
-    maybe(middle_obj.make());
-    maybe(leaf_obj.make());
-    maybe_named(nullptr);
-    maybe_named(named_obj_1.make());
-    maybe_named(labelled_obj_2.make());
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<1>, 3});
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<0>, root_obj_1.make()});
-    either(std::variant<Root*, snakehead::Int>{std::in_place_index<0>, leaf_obj_1.make()});
-}
+void main();
 
 // L124: def __repr__(self) -> str:
-snakehead::str Color_repr_(Color self)
-{
-    return "<color " + snakehead::str(enum_name_(self)).lower() + ">";
-}
+snakehead::str Color_repr_(Color self);
 
 // L131: def __str__(self) -> str:
-snakehead::str Shade_str_(Shade self)
-{
-    return "dark shade";
-}
+snakehead::str Shade_str_(Shade self);
 
 }  // namespace str_repr_family

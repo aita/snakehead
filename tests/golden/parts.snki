@@ -7,4 +7,4 @@ class Part: heap
   def __init__(n: int) -> None: may fault; not realtime; escapes n
   def describe() -> str: virtual; may fault; not realtime; overridden in skipped.Maybe
 def show(p: Part) -> str: may fault; not realtime
-cpp-interface 89f71eedc7109e3329fb9d5b11df5aaf
+cpp-interface a8bddc39601a873fbee472a0fb33adb5

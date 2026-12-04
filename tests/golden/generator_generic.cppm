@@ -22,7 +22,6 @@ export namespace generator_generic {
 
 template <class T> struct Bag;
 
-
 // L9: class Point:
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -30,28 +29,16 @@ struct Point : snakehead::Object {
     snakehead::Int x{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // L10: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x)
-    {
-        this->x = x;
-    }
+    void init_(snakehead::Int x);
 
     // L13: def __repr__(self) -> str:
-    snakehead::str repr_() { return snakehead::format("Point(", x, ")"); }
+    snakehead::str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Point>};
 
 // L41: class Bag[T]:
 template <class T>
@@ -375,56 +362,14 @@ struct again final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int r;
     last_of<snakehead::Int>* inner_1 = nullptr;
 
-    explicit again(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+    explicit again(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L55: r = yield from last_of(xs)
-            inner_1 = snakehead::make<last_of<snakehead::Int>>(xs);
-        case 1:;
-            if (snakehead::delegate(inner_1, out)) {
-                state = 1;
-                return true;
-            }
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-            r = inner_1->returned;
-            snakehead::print("last", r);
-            // L57: yield r * 10
-            out = r * 10;
-            state = 2;
-            return true;
-        case 2:;
-            if (snakehead::raised()) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->xs);
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->inner_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType again::gc_type{sizeof(again), &snakehead::trace_object<again>, nullptr,
-                                       true, 0, &again::descriptor};
-const snakehead::Descriptor again::descriptor{"again", nullptr, &again::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<again>};
 
 // L45: def each(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -569,92 +514,6 @@ template <class T> snakehead::Iterator<T>* Bag<T>::twice(snakehead::Int n)
 }
 
 // L60: def main() -> None:
-void main()
-{
-    snakehead::Int n;
-    each<snakehead::Int>* each_1 = snakehead::make<each<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                         2,
-                                                                                                         3});
-    while (each_1->next(n)) {
-        snakehead::print(n);
-    }
-    snakehead::str s;
-    each<snakehead::str>* each_2 = snakehead::make<each<snakehead::str>>(snakehead::list<snakehead::str>{"a",
-                                                                                                         "b"});
-    while (each_2->next(s)) {
-        snakehead::print(s);
-    }
-    Point* p;
-    each<Point*>* each_3 = snakehead::make<each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
-                                                                                 snakehead::init(snakehead::make<Point>(), 2)});
-    while (each_3->next(p)) {
-        snakehead::print(p->str_(), p->x);
-    }
-    snakehead::Int v;
-    again* again_1 = snakehead::make<again>(snakehead::list<snakehead::Int>{4, 5});
-    while (again_1->next(v)) {
-        snakehead::print("again", v);
-    }
-    snakehead::Int t;
-    tagged<snakehead::Int>* tagged_1 = snakehead::make<tagged<snakehead::Int>>(snakehead::list<snakehead::Int>{7,
-                                                                                                               8,
-                                                                                                               9});
-    snakehead::try_(
-        [&] {
-            while (tagged_1->next(t)) {
-                snakehead::print(t);
-                if (t == 8) {
-                    break;
-                }
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(tagged_1);
-        }));
-    std::pair<snakehead::str, double> __snk_item73_8;
-    pairs<snakehead::str, double>* pairs_1 = snakehead::make<pairs<snakehead::str, double>>(snakehead::list<snakehead::str>{"x", "y", "z"},
-                                                                                            snakehead::list<double>{1.5, 2.5});
-    while (pairs_1->next(__snk_item73_8)) {
-        auto [k, v2] = __snk_item73_8;
-        snakehead::print(k, v2);
-    }
-    snakehead::str w;
-    // L75: for w in Bag(["p", "q"]).twice(2):
-    //          print("bag", w)
-    snakehead::Iterator<snakehead::str>* generator_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
-                                                                       snakehead::list<snakehead::str>{"p", "q"})->twice(2);
-    snakehead::try_(
-        [&] {
-            while (generator_1->next(w)) {
-                snakehead::print("bag", w);
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-        }));
-    if (snakehead::raised())
-        return;
-    Bag<snakehead::Int>* bag = snakehead::init(snakehead::make<Bag<snakehead::Int>>(),
-                                               snakehead::list<snakehead::Int>{1, 2});
-    snakehead::Iterator<snakehead::Int>* it = bag->each();
-    // L79: print("bag next", next(it), next(it), next(it, 0))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_2 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
-    snakehead::print("bag next", tmp_1, tmp_2, snakehead::next_or(it, 0));
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<each<snakehead::Int>>(snakehead::list<snakehead::Int>{10,
-                                                                                                                   20});
-    // L81: print(next(g), next(g), next(g, -1))
-    snakehead::Int tmp_3 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_4 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_3, tmp_4, snakehead::next_or(g, -1));
-}
+void main();
 
 }  // namespace generator_generic

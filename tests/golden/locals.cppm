@@ -30,113 +30,30 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L12: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value)
-    {
-        this->value = value;
-        next = nullptr;
-    }
+    void init_(snakehead::Int value);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->value);
-        snakehead::trace(t, this->next);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L17: def sign(x: int) -> str:
-snakehead::str sign(snakehead::Int x)
-{
-    snakehead::str word;
-    if (x < 0) {
-        word = "negative";
-    } else if (x == 0) {
-        word = "zero";
-    } else {
-        word = "positive";
-    }
-    return word;
-}
+snakehead::str sign(snakehead::Int x);
 
 // L27: def bounds(xs: list[int]) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int lo = xs[0];
-    snakehead::Int hi = xs[0];
-    for (snakehead::Int x : xs) {
-        if (x < lo) {
-            lo = x;
-        }
-        if (x > hi) {
-            hi = x;
-        }
-    }
-    return {lo, hi};
-}
+std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int> xs);
 
 // L38: def last_even(xs: list[int]) -> int:
-snakehead::Int last_even(snakehead::list<snakehead::Int> xs)
-{
-    snakehead::Int x = -1;
-    for (snakehead::Int x_item_1 : xs) {
-        x = x_item_1;
-        if (x % 2 == 0) {
-            break;
-        }
-    }
-    return x;
-}
+snakehead::Int last_even(snakehead::list<snakehead::Int> xs);
 
 // L46: def chain(n: int) -> Node:
-Node* chain(snakehead::Int n)
-{
-    Node* head = snakehead::init(snakehead::make<Node>(), 0);
-    Node* cur = head;
-    for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::init(snakehead::make<Node>(), i);
-        cur->next = nxt;
-        cur = nxt;
-    }
-    return head;
-}
+Node* chain(snakehead::Int n);
 
 // L56: def total(node: Node | None) -> int:
-snakehead::Int total(Node* node)
-{
-    snakehead::Int s = 0;
-    while (node != nullptr) {
-        s += node->value;
-        node = node->next;
-    }
-    return s;
-}
+snakehead::Int total(Node* node);
 
 // L64: def first_value(node: Node | None) -> int:
-snakehead::Int first_value(Node* node)
-{
-    if (node != nullptr) {
-        return node->value;
-    }
-    return -1;
-}
+snakehead::Int first_value(Node* node);
 
 // L70: def main() -> None:
-void main()
-{
-    snakehead::print(sign(-3), sign(0), sign(8));
-    auto [lo, hi] = bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
-    snakehead::print(lo, hi, last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
-    // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-    snakehead::Int total_1 = total(chain(5));
-    snakehead::Int total_2 = total(nullptr);
-    snakehead::Int first_value_1 = first_value(nullptr);
-    snakehead::Int first_value_2 = first_value(chain(2));
-    snakehead::print(total_1, total_2, first_value_1, first_value_2);
-}
+void main();
 
 }  // namespace locals

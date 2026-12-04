@@ -28,71 +28,28 @@ struct Point {
     snakehead::Int y = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Point(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& other) const { return x == other.x && y == other.y; }
+    bool eq_(const Point& other) const;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Point& other) const
-    {
-        if (x != other.x) {
-            return x < other.x;
-        }
-        if (y != other.y) {
-            return y < other.y;
-        }
-        return false;
-    }
+    bool lt_(const Point& other) const;
 
     // (tuple order: the first field that differs decides)
-    bool le_(const Point& other) const
-    {
-        if (x != other.x) {
-            return x <= other.x;
-        }
-        if (y != other.y) {
-            return y <= other.y;
-        }
-        return true;
-    }
+    bool le_(const Point& other) const;
 
     // (tuple order: the first field that differs decides)
-    bool gt_(const Point& other) const
-    {
-        if (x != other.x) {
-            return x > other.x;
-        }
-        if (y != other.y) {
-            return y > other.y;
-        }
-        return false;
-    }
+    bool gt_(const Point& other) const;
 
     // (tuple order: the first field that differs decides)
-    bool ge_(const Point& other) const
-    {
-        if (x != other.x) {
-            return x >= other.x;
-        }
-        if (y != other.y) {
-            return y >= other.y;
-        }
-        return true;
-    }
+    bool ge_(const Point& other) const;
 
     // L14: def norm1(self) -> int:
-    snakehead::Int norm1() const { return snakehead::abs_int(x) + snakehead::abs_int(y); }
+    snakehead::Int norm1() const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
@@ -107,40 +64,16 @@ struct Person : snakehead::Object {
     snakehead::list<snakehead::str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
-    {
-        this->name = snakehead::shaded(name);
-        this->age = age;
-        this->tags = snakehead::shaded(tags);
-    }
+    void init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Person(name=", snakehead::repr(name), ", age=", age, ", tags=",
-                                 tags, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Person* other) const
-    {
-        return this == other || name == other->name && age == other->age && snakehead::py_eq(tags,
-                                                                                             other->tags);
-    }
+    bool eq_(const Person* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->age);
-        snakehead::trace(t, this->tags);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr,
-                                        false, 0, &Person::descriptor};
-const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Person"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Person>};
 inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
                                                                                                                         o->age,
                                                                                                                         o->tags}; }
@@ -153,55 +86,19 @@ struct Grade : snakehead::Object {
     snakehead::Int score{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str subject, snakehead::Int score)
-    {
-        this->subject = snakehead::shaded(subject);
-        this->score = score;
-    }
+    void init_(snakehead::str subject, snakehead::Int score);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Grade(subject=", snakehead::repr(subject), ", score=", score,
-                                 ")");
-    }
+    snakehead::str repr_() const;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Grade* other) const
-    {
-        if (subject != other->subject) {
-            return subject < other->subject;
-        }
-        if (score != other->score) {
-            return score < other->score;
-        }
-        return false;
-    }
+    bool lt_(const Grade* other) const;
 
     // (tuple order: the first field that differs decides)
-    bool gt_(const Grade* other) const
-    {
-        if (subject != other->subject) {
-            return subject > other->subject;
-        }
-        if (score != other->score) {
-            return score > other->score;
-        }
-        return false;
-    }
+    bool gt_(const Grade* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->subject);
-        snakehead::trace(t, this->score);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr,
-                                       false, 0, &Grade::descriptor};
-const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Grade"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Grade>};
 inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
                                                                                      o->score}; }
 inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tuple_(o)); }
@@ -216,127 +113,33 @@ struct Marked {
     snakehead::Int rank = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Marked(at=", at.repr_(), ", rank=", rank, ")");
-    }
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Marked& other) const { return at.eq_(other.at) && rank == other.rank; }
+    bool eq_(const Marked& other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Marked& other) const
-    {
-        if (!at.eq_(other.at)) {
-            return at.lt_(other.at);
-        }
-        if (rank != other.rank) {
-            return rank < other.rank;
-        }
-        return false;
-    }
+    bool lt_(const Marked& other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Marked& other) const
-    {
-        if (!at.eq_(other.at)) {
-            return at.le_(other.at);
-        }
-        if (rank != other.rank) {
-            return rank <= other.rank;
-        }
-        return true;
-    }
+    bool le_(const Marked& other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Marked& other) const
-    {
-        if (!at.eq_(other.at)) {
-            return at.gt_(other.at);
-        }
-        if (rank != other.rank) {
-            return rank > other.rank;
-        }
-        return false;
-    }
+    bool gt_(const Marked& other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Marked& other) const
-    {
-        if (!at.eq_(other.at)) {
-            return at.ge_(other.at);
-        }
-        if (rank != other.rank) {
-            return rank >= other.rank;
-        }
-        return true;
-    }
+    bool ge_(const Marked& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->at);
-        snakehead::trace(t, this->rank);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
-                                               snakehead::type_id("__main__", "Marked"),
-                                               snakehead::Kind::Value};
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
 inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-Point shift(const Point& p, snakehead::Int dx)
-{
-    return {p.x + dx, p.y};
-}
+Point shift(const Point& p, snakehead::Int dx);
 
 // L39: def main() -> None:
-void main()
-{
-    snakehead::stack<Grade> grade_obj;
-    snakehead::stack<Grade> grade_obj_1;
-    snakehead::stack<Grade> grade_obj_2;
-    snakehead::stack<Grade> grade_obj_3;
-    snakehead::stack<Person> person_obj;
-    snakehead::stack<Person> person_obj_1;
-    snakehead::stack<Person> person_obj_2;
-    Point p{3, -4};
-    Point q{1, 0};
-    snakehead::print(p, q, p.norm1(), q.y);
-    snakehead::print(p.x, p.y, p.y, 2);
-    auto [x, y] = as_tuple_(p);
-    snakehead::print(x + y);
-    snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
-                     p.gt_(q));
-    snakehead::print(shift(p, 2), Point{p.x, 9});
-    snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
-    snakehead::Int total = 0;
-    for (const Point& __snk_item50_8 : points) {
-        auto [a, b] = as_tuple_(__snk_item50_8);
-        total += a * b;
-    }
-    snakehead::print(total,
-                     snakehead::init(grade_obj.make(), "math", 3)->lt_(snakehead::init(grade_obj_1.make(), "math", 4)),
-                     snakehead::init(grade_obj_2.make(), "art", 9)->gt_(snakehead::init(grade_obj_3.make(), "math", 1)));
-    snakehead::set<Point> seen = snakehead::set<Point>{p, Point{3, -4}, q};
-    snakehead::print(snakehead::len(seen), seen.contains(Point{1, 0}));
-    snakehead::dict<Grade*, snakehead::str> best = snakehead::dict<Grade*, snakehead::str>{{snakehead::init(snakehead::make<Grade>(), "art", 9),
-                                                                                            "top"}};
-    best.set(snakehead::init(snakehead::make<Grade>(), "art", 9), "still top");
-    snakehead::print(best);
-    Person* ann = snakehead::init(person_obj.make(), "Ann", 31,
-                                  snakehead::list<snakehead::str>{"a"});
-    ann->tags.append("b");
-    snakehead::print(ann, ann->name,
-                     ann->eq_(snakehead::init(person_obj_1.make(), "Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
-    Person* older = snakehead::init(person_obj_2.make(), ann->name, 32, ann->tags);
-    snakehead::print(older->age, snakehead::len(older->tags), older->eq_(ann));
-    Marked m{Point{1, 2}, 1};
-    snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
-                     m.eq_(Marked{Point{1, 2}, 1}));
-    snakehead::set<Marked> marks = snakehead::set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
-    snakehead::print(snakehead::len(marks), marks.contains(Marked{Point{1, 0}, 0}));
-}
+void main();
 
 }  // namespace named_tuples

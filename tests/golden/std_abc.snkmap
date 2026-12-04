@@ -1,34 +1,36 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
 24 14 class ABC:
-39 19 def abstractmethod[F](funcobj: F, /) -> F:
-41 21 return funcobj
+33 19 def abstractmethod[F](funcobj: F, /) -> F:
+35 21 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
 file std_abc.cppm std_abc.py
 16 8 class Shape(ABC):
-21 10 def area(self) -> float: ...
-28 13 def name(self) -> str:
-34 17 def describe(self) -> str:
-37 18 return f"{self.name()} of area {self.area():.2f}"
-56 21 class Square(Shape):
-62 22 def __init__(self, side: float) -> None:
-64 23 self.side = side
-68 25 def area(self) -> float:
-68 26 return self.side * self.side
-71 28 def name(self) -> str:
-71 29 return "square"
-89 33 class Circle(Shape):
-101 36 def area(self) -> float:
-101 37 return 3.14159 * self.r * self.r
-104 39 def name(self) -> str:
-104 40 return "circle"
-121 43 class Named(abc.ABC):
-126 45 def label(self) -> str: ...
-145 48 class Tag(Named):
-150 49 def label(self) -> str:
-150 50 return "tag"
-166 53 def main() -> None:
-169 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-171 55 for s in shapes:
-172 56 print(s.describe())
-174 57 print(Tag().label())
-175 58 print(isinstance(shapes[0], ABC))
+34 21 class Square(Shape):
+53 33 class Circle(Shape):
+71 43 class Named(abc.ABC):
+82 48 class Tag(Named):
+file std_abc.impl.cpp std_abc.py
+16 10 def area(self) -> float: ...
+23 13 def name(self) -> str:
+29 17 def describe(self) -> str:
+32 18 return f"{self.name()} of area {self.area():.2f}"
+51 22 def __init__(self, side: float) -> None:
+53 23 self.side = side
+57 25 def area(self) -> float:
+59 26 return self.side * self.side
+63 28 def name(self) -> str:
+65 29 return "square"
+89 36 def area(self) -> float:
+91 37 return 3.14159 * self.r * self.r
+95 39 def name(self) -> str:
+97 40 return "circle"
+115 45 def label(self) -> str: ...
+134 49 def label(self) -> str:
+136 50 return "tag"
+153 53 def main() -> None:
+156 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+158 55 for s in shapes:
+159 56 print(s.describe())
+161 57 print(Tag().label())
+162 58 print(isinstance(shapes[0], ABC))

@@ -28,20 +28,12 @@ struct Circle : ::geometry::shapes::Shape {
     double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double radius)
-    {
-        ::geometry::shapes::Shape::init_("circle", at);
-        this->radius = radius;
-    }
+    void init_(const ::geometry::vec::Vec& at, double radius);
 
     // L25: def area(self) -> float:
-    double area() override { return 3.0 * radius * radius; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::geometry::shapes::Shape::trace_fields(t);
-        snakehead::trace(t, this->radius);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
@@ -54,59 +46,16 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     ::inventory::guarded* guarded_1 = nullptr;
     int tstate_1 = 0;
 
-    explicit guarded(snakehead::list<::inventory::Stock*> stocks) : stocks(stocks) {}
+    explicit guarded(snakehead::list<::inventory::Stock*> stocks);
 
     // L72: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (guarded_1->next(c)) {
-                // L73: yield c * 10
-                out = c * 10;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L72: for c in inventory.guarded(stocks):
-            guarded_1 = snakehead::make<::inventory::guarded>(stocks);
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                            [&] { snakehead::close_generator(guarded_1); })) {
-                state = 1;
-                return true;
-            }
-            snakehead::close_generator(guarded_1);
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->stocks);
-        snakehead::trace(t, this->c);
-        snakehead::trace(t, this->guarded_1);
-        snakehead::trace(t, this->tstate_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: @realtime

@@ -33,37 +33,16 @@ struct Pixel : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
-               float alpha = static_cast<float>(1.0))
-    {
-        this->r = r;
-        this->g = g;
-        this->b = b;
-        this->alpha = alpha;
-    }
+               float alpha = static_cast<float>(1.0));
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Pixel(r=", r, ", g=", g, ", b=", b, ", alpha=", alpha, ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->r);
-        snakehead::trace(t, this->g);
-        snakehead::trace(t, this->b);
-        snakehead::trace(t, this->alpha);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>, nullptr,
-                                       false, 0, &Pixel::descriptor};
-const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Pixel"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Pixel>};
 
 // L23: @dataclass(frozen=True)
 // L24: class Cell:
@@ -72,15 +51,8 @@ struct Cell {
     std::int16_t x;
     std::int16_t y;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Cell"),
-                                             snakehead::Kind::Value};
 
 // L29: class Unit:
 struct Unit : snakehead::Object {
@@ -91,110 +63,30 @@ struct Unit : snakehead::Object {
     double mass{};
 
     // L30: def __init__(self, hp: int) -> None:
-    void init_(snakehead::Int hp)
-    {
-        this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(hp.value()));
-        speed = static_cast<float>(0.1);
-        mass = 2.5;
-    }
+    void init_(snakehead::Int hp);
 
     // L35: def hit(self, damage: int) -> None:
-    void hit(snakehead::Int damage)
-    {
-        std::int32_t left = snakehead::fixed_sub<std::int32_t>(hp,
-                                                               static_cast<std::int32_t>(static_cast<std::uint32_t>(damage.value())));
-        hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
-    }
+    void hit(snakehead::Int damage);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->hp);
-        snakehead::trace(t, this->speed);
-        snakehead::trace(t, this->mass);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // L40: def channel(v: u8, by: int) -> u8:
-std::uint8_t channel(std::uint8_t v, snakehead::Int by)
-{
-    snakehead::Int s = static_cast<std::int64_t>(v) + by;
-    return static_cast<std::uint8_t>((s < 255 ? s : snakehead::Int(255)).value());
-}
+std::uint8_t channel(std::uint8_t v, snakehead::Int by);
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
-Pixel* brighter(Pixel* p, snakehead::Int by)
-{
-    return snakehead::init(snakehead::make<Pixel>(), channel(p->r, by), channel(p->g, by),
-                           channel(p->b, by), p->alpha);
-}
+Pixel* brighter(Pixel* p, snakehead::Int by);
 
 // L49: def total(xs: list[i32]) -> int:
-snakehead::Int total(snakehead::list<std::int32_t> xs)
-{
-    snakehead::Int s = 0;
-    for (std::int32_t x : xs) {
-        s += static_cast<std::int64_t>(x);
-    }
-    return s;
-}
+snakehead::Int total(snakehead::list<std::int32_t> xs);
 
 // L56: def halve(v: u16) -> u16:
-std::uint16_t halve(std::uint16_t v)
-{
-    return snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
-}
+std::uint16_t halve(std::uint16_t v);
 
 // L60: def big(n: int) -> i64:
-std::int64_t big(snakehead::Int n)
-{
-    return (n * 1000000).value();
-}
+std::int64_t big(snakehead::Int n);
 
 // L64: def main() -> None:
-void main()
-{
-    snakehead::stack<Unit> unit_obj;
-    snakehead::stack<Pixel> pixel_obj;
-    Unit* u = snakehead::init(unit_obj.make(), 10);
-    u->hit(3);
-    snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
-                     snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
-                     static_cast<std::int64_t>(snakehead::fixed_sub<std::int32_t>(LIMIT, u->hp)));
-    Pixel* p = brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
-                        10);
-    snakehead::print(p->str_(),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g)),
-                     static_cast<double>(p->alpha));
-    Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
-    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
-                     static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));
-    snakehead::list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
-                                     static_cast<std::int32_t>(30000)};
-    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
-    xs.store(0) = snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100));
-    snakehead::print(xs, total(xs), snakehead::len(xs));
-    snakehead::print(static_cast<std::int64_t>(halve(static_cast<std::uint16_t>(65535))), big(3),
-                     static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),
-                     static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),
-                     static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648)),
-                     static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));
-    std::int32_t h = u->hp;
-    h = snakehead::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
-    snakehead::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
-                     static_cast<double>(static_cast<float>(3.4e38)) * 10.0,
-                     static_cast<double>(static_cast<float>(0.1)) == 0.1);
-    snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
-    snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>((2147483647 + snakehead::len(snakehead::sys::argv)).value()))));
-}
+void main();
 
 }  // namespace fixed_width

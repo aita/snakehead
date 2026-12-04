@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file operators.cppm operators.py
+file operators.impl.cpp operators.py
 22 8 def squares(n: int) -> list[int]:
 24 9 return [i * i for i in range(n)]
 32 12 def evens_of(xs: list[int]) -> list[int]:

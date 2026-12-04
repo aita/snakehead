@@ -57,102 +57,34 @@ struct Box : snakehead::Object {
     snakehead::str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label)
-    {
-        this->label = snakehead::shaded(label);
-    }
+    void init_(snakehead::str label);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const
-    {
-        return snakehead::format("Box(label=", snakehead::repr(label), ")");
-    }
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // L19: def double(x: int | str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)
-{
-    if (x.index() == 0) {
-        return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                            *std::get_if<0>(&x) * 2};
-    }
-    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                        *std::get_if<1>(&x) + *std::get_if<1>(&x)};
-}
+std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
+                                                     snakehead::str> x);
 
 // L29: def find(name: str, missing_ok: bool = False) -> Box | None:
-Box* find(snakehead::str name, bool missing_ok = false)
-{
-    if (name == "" && missing_ok) {
-        return nullptr;
-    }
-    return snakehead::init(snakehead::make<Box>(), name.upper());
-}
+Box* find(snakehead::str name, bool missing_ok = false);
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
 std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
-                                           snakehead::Int by = 3)
-{
-    if (x.index() == 1) {
-        return std::variant<double, snakehead::Int>{std::in_place_index<1>,
-                                                    *std::get_if<1>(&x) * by};
-    }
-    return std::variant<double, snakehead::Int>{std::in_place_index<0>,
-                                                *std::get_if<0>(&x) * snakehead::to_float(by)};
-}
+                                           snakehead::Int by = 3);
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
 std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehead::Int,
-                                                           snakehead::str> text, bool as_int = true)
-{
-    if (text.index() == 0) {
-        return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                    *std::get_if<0>(&text)};
-    }
-    if (as_int) {
-        return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                    snakehead::parse_int(*std::get_if<1>(&text))};
-    }
-    return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>,
-                                                                *std::get_if<1>(&text)};
-}
+                                                           snakehead::str> text,
+                                                           bool as_int = true);
 
 // L57: def main() -> None:
-void main()
-{
-    snakehead::Int n = snakehead::overload_member<0>(double_(std::variant<snakehead::Int,
-                                                             snakehead::str>{std::in_place_index<0>, 21}));
-    snakehead::str s = snakehead::overload_member<1>(double_(std::variant<snakehead::Int,
-                                                             snakehead::str>{std::in_place_index<1>, "ab"}));
-    snakehead::print(n + 1, s.upper());
-    Box* b = snakehead::overload_not_none(find("key", false));
-    snakehead::print(b->label);
-    Box* maybe = find("", true);
-    snakehead::print(maybe == nullptr, find("x", false));
-    snakehead::print(snakehead::overload_member<1>(scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 3)),
-                     snakehead::overload_member<0>(scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5}, 3)),
-                     snakehead::overload_member<1>(scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2}, 10)),
-                     snakehead::overload_member<0>(scale(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.5}, 4)));
-    std::variant<snakehead::Int, snakehead::str> v = snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse(std::variant<snakehead::Int,
-                                                                                                                               snakehead::str>{std::in_place_index<1>, "12"},
-                                                                                                                               true));
-    snakehead::print(union_text_(v),
-                     snakehead::overload_member<1>(parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 7}, true)) + 1,
-                     union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "ab"}, false))));
-}
+void main();
 
 }  // namespace overloads

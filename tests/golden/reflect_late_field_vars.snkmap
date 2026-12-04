@@ -1,21 +1,22 @@
 snakehead-sourcemap 1
 file reflect_late_field_vars.cppm reflect_late_field_vars.py
 33 10 class Base:
-39 11 def __init__(self) -> None:
-41 12 self.ready = True
-42 13 self.announce()
-46 15 def announce(self) -> None:
-48 16 print("ready", hasattr(self, ["ready"][0]))
-83 19 class Child(Base):
-91 20 def __init__(self) -> None:
-93 21 super().__init__()
-95 22 self.late = 1
-100 24 def announce(self) -> None:
-102 25 print("late", hasattr(self, ["late"][0]))
-104 26 for k, v in vars(self).items():
-105 27 print(k)
-141 30 def main() -> None:
-143 31 Base()
-144 32 c = Child()
-145 33 for k, v in vars(c).items():
-146 34 print(k)
+64 19 class Child(Base):
+file reflect_late_field_vars.impl.cpp reflect_late_field_vars.py
+26 11 def __init__(self) -> None:
+28 12 self.ready = True
+29 13 self.announce()
+33 15 def announce(self) -> None:
+35 16 print("ready", hasattr(self, ["ready"][0]))
+54 20 def __init__(self) -> None:
+56 21 super().__init__()
+58 22 self.late = 1
+62 24 def announce(self) -> None:
+64 25 print("late", hasattr(self, ["late"][0]))
+66 26 for k, v in vars(self).items():
+67 27 print(k)
+86 30 def main() -> None:
+88 31 Base()
+89 32 c = Child()
+90 33 for k, v in vars(c).items():
+91 34 print(k)

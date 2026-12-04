@@ -53,4 +53,4 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may fault; not realtime; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may fault; not realtime; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may fault; not realtime; escapes self
-cpp-interface c99e82d8f52eaae13f932cca45d60563
+cpp-interface 75389129b8c5fee11af31a6f5e42e961

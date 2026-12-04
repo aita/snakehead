@@ -31,47 +31,25 @@ struct Helper_ : snakehead::Object {
     snakehead::Int base{};
 
     // L10: def __init__(self, base: int) -> None:
-    void init_(snakehead::Int base)
-    {
-        this->base = base;
-    }
+    void init_(snakehead::Int base);
 
     // L13: def apply(self, x: int) -> int:
-    snakehead::Int apply(snakehead::Int x) { return base + x * SCALE; }
+    snakehead::Int apply(snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->base);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Helper_::gc_type{sizeof(Helper_), &snakehead::trace_object<Helper_>,
-                                         nullptr, false, 0, &Helper_::descriptor};
-const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "_Helper"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Helper_>};
 
 // L17: def _shifted(x: int) -> int:
-snakehead::Int _shifted(snakehead::Int x)
-{
-    return x + OFFSET_;
-}
+snakehead::Int _shifted(snakehead::Int x);
 
 }  // namespace visibility
 
 export namespace visibility {
 
 // L21: def compute(x: int) -> int:
-snakehead::Int compute(snakehead::Int x)
-{
-    snakehead::stack<Helper_> _helper_obj;
-    return snakehead::init(_helper_obj.make(), _shifted(x))->apply(x);
-}
+snakehead::Int compute(snakehead::Int x);
 
 // L25: def main() -> None:
-void main()
-{
-    snakehead::print(compute(2), compute(-1));
-}
+void main();
 
 }  // namespace visibility

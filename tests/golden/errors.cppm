@@ -23,44 +23,18 @@ struct Oops : snakehead::Exception {
     snakehead::Int code{};
 
     // L7: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code)
-    {
-        this->code = code;
-    }
+    void init_(snakehead::Int code);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->code);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L12: class Worse(Oops):
 struct Worse : Oops {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Oops::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Worse::gc_type{sizeof(Worse), &snakehead::trace_object<Worse>,
-                                       Oops::gc_type.finalize, false, 0, &Worse::descriptor};
-const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Worse"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Worse>, 3,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception, Oops>};
 
 // L16: class Scope:
 struct Scope : snakehead::Object {
@@ -70,207 +44,36 @@ struct Scope : snakehead::Object {
     snakehead::Int depth{};
 
     // L17: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-        depth = 0;
-    }
+    void init_(snakehead::str name);
 
     // L21: def __enter__(self) -> "Scope":
-    Scope* enter_()
-    {
-        snakehead::print("enter", name);
-        depth += 1;
-        return this;
-    }
+    Scope* enter_();
 
     // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException* exc)
-    {
-        snakehead::print("exit", name, exc != nullptr);
-        return false;
-    }
+    bool exit_(snakehead::BaseException* exc);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->depth);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr,
-                                       false, 0, &Scope::descriptor};
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Scope"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Scope>};
 
 // L31: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n)
-{
-    if (n % 3 == 0) {
-        // L33: raise Oops(n)
-        snakehead::raise(snakehead::init(snakehead::make<Oops>(), n));
-        return 0;
-    }
-    if (n % 5 == 0) {
-        // L35: raise Worse(n)
-        snakehead::raise(snakehead::init(snakehead::make<Worse>(), n));
-        return 0;
-    }
-    return n * 2;
-}
+snakehead::Int check(snakehead::Int n);
 
 // L39: def total(limit: int) -> int:
-snakehead::Int total(snakehead::Int limit)
-{
-    snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < limit; i++) {
-        bool breaking = false;
-        bool continuing = false;
-        snakehead::try_(
-            [&] {
-                // L43: s += check(i)
-                snakehead::Int check_1 = check(i);
-                if (snakehead::raised())
-                    return;
-                s += check_1;
-            },
-            snakehead::except<Worse>([&](Worse* e) {
-                snakehead::print("worse", e->code);
-                if (e->code > 10) {
-                    breaking = true;
-                    return;
-                }
-                continuing = true;
-            }),
-            snakehead::except<Oops>([&](Oops* e) {
-                snakehead::print("oops", e->code);
-            }),
-            snakehead::otherwise([&] {
-                snakehead::print("fine", i);
-            }),
-            snakehead::finally([&] {
-                s += 1;
-            }));
-        if (breaking)
-            break;
-        if (continuing)
-            continue;
-    }
-    return s;
-}
+snakehead::Int total(snakehead::Int limit);
 
 // L58: def first_big(xs: list[int], bound: int) -> int:
-snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int bound)
-{
-    snakehead::Int result = 0;
-    bool returning = false;
-    snakehead::with_(snakehead::init(snakehead::make<Scope>(), "search"), [&](Scope* sc) {
-        for (snakehead::Int x : xs) {
-            if (x > bound) {
-                result = x * sc->depth;
-                returning = true;
-                return;
-            }
-        }
-    });
-    if (returning)
-        return result;
-    return -1;
-}
+snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int bound);
 
 // L66: def relay(n: int) -> int:
-snakehead::Int relay(snakehead::Int n)
-{
-    snakehead::Int result = 0;
-    snakehead::try_(
-        [&] {
-            // L68: return check(n) + check(n + 1)
-            snakehead::Int check_1 = check(n);
-            if (snakehead::raised())
-                return;
-            snakehead::Int check_2 = check(n + 1);
-            if (snakehead::raised())
-                return;
-            result = check_1 + check_2;
-        },
-        snakehead::except<Oops>([&](Oops* e) {
-            snakehead::print("relay caught", e->code);
-            // L71: raise
-            snakehead::raise(e);
-        }));
-    if (snakehead::raised())
-        return 0;
-    return result;
-}
+snakehead::Int relay(snakehead::Int n);
 
 // L74: def outer(n: int) -> int:
-snakehead::Int outer(snakehead::Int n)
-{
-    snakehead::Int result = 0;
-    snakehead::try_(
-        [&] {
-            // L76: return relay(n)
-            snakehead::Int relay_1 = relay(n);
-            if (snakehead::raised())
-                return;
-            result = relay_1;
-        },
-        snakehead::except<Worse>([&](Worse*) {
-            result = -2;
-        }),
-        snakehead::except<Oops>([&](Oops*) {
-            result = -1;
-        }));
-    return result;
-}
+snakehead::Int outer(snakehead::Int n);
 
 // L83: def count_down(n: int) -> int:
-snakehead::Int count_down(snakehead::Int n)
-{
-    snakehead::Int steps = 0;
-    while (n > 0) {
-        snakehead::try_(
-            [&] {
-                // L87: n = n - check(n) // 2 - 1
-                snakehead::Int check_1 = check(n);
-                if (snakehead::raised())
-                    return;
-                n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
-            },
-            snakehead::except<Oops>([&](Oops*) {
-                n -= 1;
-            }));
-        steps += 1;
-    }
-    return steps;
-}
+snakehead::Int count_down(snakehead::Int n);
 
 // L94: def main() -> None:
-void main()
-{
-    snakehead::print("total", total(20));
-    snakehead::print("first_big", first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12}, 8));
-    snakehead::print("first_big", first_big(snakehead::list<snakehead::Int>{1, 2}, 8));
-    for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 2, 4, 6, 9}) {
-        snakehead::print("outer", n, outer(n));
-    }
-    snakehead::print("count_down", count_down(17));
-    snakehead::try_(
-        [&] {
-            snakehead::with_(snakehead::init(snakehead::make<Scope>(), "fails"), [&](Scope*) {
-                check(3);
-                if (snakehead::raised())
-                    return;
-                snakehead::print("not reached");
-            });
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<Oops>([&](Oops* e) {
-            snakehead::print("after with", e->code);
-        }));
-    snakehead::print("done");
-}
+void main();
 
 }  // namespace errors

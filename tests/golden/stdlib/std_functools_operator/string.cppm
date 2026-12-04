@@ -20,17 +20,6 @@ export namespace string {
 // sep (a space when it is None or empty).
 snakehead::str capwords(snakehead::str s, std::variant<snakehead::str,
                         std::monostate> sep = std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<1>})
-{
-    snakehead::list<snakehead::str> words = sep.index() == 1 ? s.split() : s.split(*std::get_if<0>(&sep));
-    snakehead::str joiner = sep.index() == 1 ||
-                            *std::get_if<0>(&sep) == "" ? " " : *std::get_if<0>(&sep);
-    // L21: return joiner.join([w.capitalize() for w in words])
-    snakehead::list<snakehead::str> __snk_comp_21_23;
-    for (snakehead::str __snk_v_w_21_23 : words) {
-        __snk_comp_21_23.append(__snk_v_w_21_23.capitalize());
-    }
-    return joiner.join(__snk_comp_21_23);
-}
+                        std::monostate>{std::in_place_index<1>});
 
 }  // namespace string

@@ -21,7 +21,7 @@ struct Shape : snakehead::Object {
     snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Shape(snakehead::str& name) : name(name) {}
+    explicit Shape(snakehead::str& name);
 
     // L14: def area(self) -> float:
     virtual double area() = 0;
@@ -70,7 +70,7 @@ struct Named : snakehead::Object {
     snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Named(snakehead::str& name) : name(name) {}
+    explicit Named(snakehead::str& name);
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -109,33 +109,16 @@ struct Square : snakehead::Object {
     double side{};
 
     // L24: def __init__(self, side: float) -> None:
-    void init_(double side)
-    {
-        name = snakehead::shaded("square");
-        this->side = side;
-    }
+    void init_(double side);
 
     // L28: def area(self) -> float:
-    virtual double area() { return side * side; }
+    virtual double area();
 
     // L31: def scale(self, k: float) -> None:
-    void scale(double k)
-    {
-        side *= k;
-    }
+    void scale(double k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>, nullptr,
-                                        false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>};
 
 // L35: @dataclass
 // L36: class Circle:
@@ -146,33 +129,16 @@ struct Circle : snakehead::Object {
     double r{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double r)
-    {
-        this->name = snakehead::shaded(name);
-        this->r = r;
-    }
+    void init_(snakehead::str name, double r);
 
     // L40: def area(self) -> float:
-    double area() { return 3.0 * r * r; }
+    double area();
 
     // L43: def scale(self, k: float) -> None:
-    void scale(double k)
-    {
-        r *= k;
-    }
+    void scale(double k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr,
-                                        false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>};
 
 // L47: class Ring(Square):
 struct Ring : Square {
@@ -180,37 +146,18 @@ struct Ring : Square {
     static const snakehead::Descriptor descriptor;
 
     // L48: def area(self) -> float:
-    double area() override { return 1.0; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Square::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Ring::gc_type{sizeof(Ring), &snakehead::trace_object<Ring>,
-                                      Square::gc_type.finalize, false, 0, &Ring::descriptor};
-const snakehead::Descriptor Ring::descriptor{"Ring", &Square::descriptor, &Ring::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Ring"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Ring>, 1,
-                                             snakehead::ancestors<Square>};
 
 // L52: class TooBig(Exception):
 struct TooBig : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType TooBig::gc_type{sizeof(TooBig), &snakehead::trace_object<TooBig>, nullptr,
-                                        false, 0, &TooBig::descriptor};
-const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::descriptor,
-                                               &TooBig::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "TooBig"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<TooBig>, 2,
-                                               snakehead::ancestors<snakehead::BaseException,
-                                               snakehead::Exception>};
 
 // L56: class Fragile:
 struct Fragile : snakehead::Object {
@@ -219,33 +166,16 @@ struct Fragile : snakehead::Object {
     snakehead::str name{};
 
     // L57: def __init__(self) -> None:
-    void init_()
-    {
-        name = snakehead::shaded("fragile");
-    }
+    void init_();
 
     // L60: def area(self) -> float:
-    double area()
-    {
-        // L61: raise TooBig()
-        snakehead::raise(snakehead::make<TooBig>());
-        return 0.0;
-    }
+    double area();
 
     // L63: def scale(self, k: float) -> None:
-    void scale(double k) {}
+    void scale(double k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Fragile::gc_type{sizeof(Fragile), &snakehead::trace_object<Fragile>,
-                                         nullptr, false, 0, &Fragile::descriptor};
-const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, &Fragile::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Fragile"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Fragile>};
 
 // L67: class Scene:
 struct Scene : snakehead::Object {
@@ -255,30 +185,13 @@ struct Scene : snakehead::Object {
     snakehead::list<Shape*> all{};
 
     // L68: def __init__(self, main: Shape) -> None:
-    void init_(Shape* main)
-    {
-        this->main = main;
-        all = snakehead::shaded(snakehead::list<Shape*>{main});
-    }
+    void init_(Shape* main);
 
     // L72: def add(self, s: Shape) -> None:
-    void add(Shape* s)
-    {
-        all.append(s);
-    }
+    void add(Shape* s);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->main);
-        snakehead::trace(t, this->all);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Scene::gc_type{sizeof(Scene), &snakehead::trace_object<Scene>, nullptr,
-                                       false, 0, &Scene::descriptor};
-const snakehead::Descriptor Scene::descriptor{"Scene", nullptr, &Scene::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Scene"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Scene>};
 
 // L76: def describe(s: Shape) -> str:
 template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
@@ -307,18 +220,7 @@ template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
 }
 
 // L90: def total(shapes: list[Shape]) -> float:
-double total(snakehead::list<Shape*> shapes)
-{
-    double t = 0.0;
-    for (Shape* s : shapes) {
-        // L93: t += s.area()
-        double area_1 = s->area();
-        if (snakehead::raised())
-            return 0.0;
-        t += area_1;
-    }
-    return t;
-}
+double total(snakehead::list<Shape*> shapes);
 
 // L97: def safe_area(s: Shape) -> float:
 template <Shape_protocol Shape_s> double safe_area(Shape_s s)
@@ -339,56 +241,6 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 }
 
 // L104: def main() -> None:
-void main()
-{
-    snakehead::stack<Scene> scene_obj;
-    snakehead::stack<Fragile> fragile_obj;
-    Square* sq = snakehead::init(snakehead::make<Square>(), 2.0);
-    Circle* c = snakehead::init(snakehead::make<Circle>(), "circle", 1.0);
-    // L107: print(describe(sq), describe(c), label(sq), label(c))
-    snakehead::str describe_1 = describe<Square*>(sq);
-    if (snakehead::raised())
-        return;
-    snakehead::str describe_2 = describe<Circle*>(c);
-    if (snakehead::raised())
-        return;
-    snakehead::print(describe_1, describe_2, label<Square*>(sq), label<Circle*>(c));
-    Scene* scene = snakehead::init(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
-    scene->add(snakehead::make<Shape_of<Circle*>>(c));
-    scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::init(snakehead::make<Ring>(), 5.0)));
-    // L111: print(total(scene.all), describe(scene.main))
-    double total_1 = total(scene->all);
-    if (snakehead::raised())
-        return;
-    snakehead::str describe_3 = describe<Shape*>(scene->main);
-    if (snakehead::raised())
-        return;
-    snakehead::print(total_1, describe_3);
-    Shape* g = grow<Circle*>(c);
-    // L113: print(g.name, c.name, c.r, g.area())
-    snakehead::str tmp_1 = g->name;
-    snakehead::str tmp_2 = c->name;
-    double tmp_3 = c->r;
-    double area_1 = g->area();
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_1, tmp_2, tmp_3, area_1);
-    Shape* first = scene->all[0];
-    // L115: print(label(first), describe(first))
-    snakehead::str label_1 = label<Shape*>(first);
-    snakehead::str describe_4 = describe<Shape*>(first);
-    if (snakehead::raised())
-        return;
-    snakehead::print(label_1, describe_4);
-    // L116: print(safe_area(Fragile()), safe_area(sq))
-    double safe_area_1 = safe_area<Fragile*>(snakehead::init(fragile_obj.make()));
-    double safe_area_2 = safe_area<Square*>(sq);
-    snakehead::print(safe_area_1, safe_area_2);
-    snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 1.0)),
-                                   snakehead::make<Shape_of<Fragile*>>(snakehead::init(snakehead::make<Fragile>()))};
-    // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = safe_area<Shape*>(shapes[1]);
-    snakehead::print(safe_area_3, snakehead::len(shapes));
-}
+void main();
 
 }  // namespace protocols

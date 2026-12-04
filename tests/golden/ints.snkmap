@@ -1,38 +1,39 @@
 snakehead-sourcemap 1
 file ints.cppm ints.py
-29 16 def triangle(n: int) -> int:
-31 17 total = 0
-32 18 for i in range(n):
-33 19 total += i
-35 20 return total
-39 23 def mixed(n: int) -> float:
-41 24 acc = 0.0
-42 25 for i in range(1, n, 2):
-43 26 acc += i / n + float(i * STEP)
-45 27 return acc
-49 30 def floors() -> None:
-51 31 for a in [-7, -1, 0, 1, 7]:
-52 32 print(a // 2, a % 3, -a // 3, a % -4)
-58 35 def weighted(xs: list[int]) -> int:
-60 36 s = 0
-61 37 for i in range(len(xs)):
-62 38 s += (i + 1) * xs[i]
-64 39 return s
-68 42 def last_index(xs: list[int], target: int) -> int:
-70 43 found = -1
-71 44 for i in range(len(xs)):
-72 45 if xs[i] == target:
-73 46 found = i
-76 47 return found
-80 50 def countdown(n: int) -> int:
-82 51 steps = 0
-83 52 for k in range(n, 0, -1):
-84 53 steps += k % STEP
-86 54 return steps
-90 57 def main() -> None:
-92 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-94 59 floors()
-95 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-97 61 k = -7
-98 62 for i in range(-2, 3):
-99 63 print(abs(i), abs(k * i), abs(-LIMIT))
+file ints.impl.cpp ints.py
+26 16 def triangle(n: int) -> int:
+28 17 total = 0
+29 18 for i in range(n):
+30 19 total += i
+32 20 return total
+36 23 def mixed(n: int) -> float:
+38 24 acc = 0.0
+39 25 for i in range(1, n, 2):
+40 26 acc += i / n + float(i * STEP)
+42 27 return acc
+46 30 def floors() -> None:
+48 31 for a in [-7, -1, 0, 1, 7]:
+49 32 print(a // 2, a % 3, -a // 3, a % -4)
+55 35 def weighted(xs: list[int]) -> int:
+57 36 s = 0
+58 37 for i in range(len(xs)):
+59 38 s += (i + 1) * xs[i]
+61 39 return s
+65 42 def last_index(xs: list[int], target: int) -> int:
+67 43 found = -1
+68 44 for i in range(len(xs)):
+69 45 if xs[i] == target:
+70 46 found = i
+73 47 return found
+77 50 def countdown(n: int) -> int:
+79 51 steps = 0
+80 52 for k in range(n, 0, -1):
+81 53 steps += k % STEP
+83 54 return steps
+87 57 def main() -> None:
+89 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+91 59 floors()
+92 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+94 61 k = -7
+95 62 for i in range(-2, 3):
+96 63 print(abs(i), abs(k * i), abs(-LIMIT))

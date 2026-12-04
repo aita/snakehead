@@ -1,30 +1,35 @@
 snakehead-sourcemap 1
 file measures.cppm ../shared/measures.py
 19 14 class Box:
-24 17 def volume(self) -> float:
-24 18 return self.side * self.side * self.side
-36 9 def area(w: float, h: float) -> float:
-38 10 return w * h * UNIT
+file measures.impl.cpp ../shared/measures.py
+16 17 def volume(self) -> float:
+18 18 return self.side * self.side * self.side
+30 9 def area(w: float, h: float) -> float:
+32 10 return w * h * UNIT
 file tools.cppm tools.py
 21 17 class Counter:
-27 18 def __init__(self, n: int) -> None:
-29 19 self.n = n
-33 21 def bump(self) -> int:
-35 22 self.n = helper(self.n)
-36 23 return self.n
-52 5 def double(n: int) -> int:
-54 6 return n * 2
-58 9 def triple(n: int) -> int:
-60 10 return n * 3
-68 13 def helper(n: int) -> int:
-70 14 return n + 1
-78 26 def lookup(key: str) -> int:
-80 27 table = {"one": 1, "two": 2}
-82 28 return table[key]
+file tools.impl.cpp tools.py
+15 18 def __init__(self, n: int) -> None:
+17 19 self.n = n
+21 21 def bump(self) -> int:
+23 22 self.n = helper(self.n)
+24 23 return self.n
+40 5 def double(n: int) -> int:
+42 6 return n * 2
+46 9 def triple(n: int) -> int:
+48 10 return n * 3
+56 13 def helper(n: int) -> int:
+58 14 return n + 1
+66 26 def lookup(key: str) -> int:
+68 27 table = {"one": 1, "two": 2}
+70 28 return table[key]
 file colors.cppm colors.py
-101 15 def mix(a: int, b: int) -> int:
-103 16 return a * _BASE + b
+file colors.impl.cpp colors.py
+21 15 def mix(a: int, b: int) -> int:
+23 16 return a * _BASE + b
 file shelf.cppm shelf.py
+42 49 def inner(k: int) -> int:
+file shelf.impl.cpp shelf.py
 26 13 def count_items(tools: list[int]) -> int:
 28 15 total = 0
 29 16 for t in tools:
@@ -40,15 +45,15 @@ file shelf.cppm shelf.py
 53 37 return math.sqrt(x) + m.sqrt(x + 9.0)
 57 40 def lazy_module(n: int) -> int:
 59 43 return t.double(n) + tools.triple(n)
-63 49 def inner(k: int) -> int:
-65 50 return colors.mix(k, n)
-74 46 def nested(n: int) -> int:
-76 49 def inner(k: int) -> int:
-77 52 return inner(1)
-81 55 def main() -> None:
-84 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-87 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-93 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-101 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-110 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-111 61 tools.lookup("missing")
+62 49 def inner(k: int) -> int:
+64 50 return colors.mix(k, n)
+73 46 def nested(n: int) -> int:
+75 49 def inner(k: int) -> int:
+76 52 return inner(1)
+80 55 def main() -> None:
+83 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+86 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+92 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+100 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+109 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+110 61 tools.lookup("missing")

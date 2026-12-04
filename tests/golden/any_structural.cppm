@@ -25,22 +25,10 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L14: class Polygon(Shape):
 struct Polygon : Shape {
@@ -49,26 +37,10 @@ struct Polygon : Shape {
     snakehead::Int sides{};
 
     // L15: def __init__(self, name: str, sides: int) -> None:
-    void init_(snakehead::str name, snakehead::Int sides)
-    {
-        Shape::init_(name);
-        this->sides = sides;
-    }
+    void init_(snakehead::str name, snakehead::Int sides);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->sides);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
-                                         Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
-const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Polygon"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Polygon>, 1,
-                                                snakehead::ancestors<Shape>};
 
 // L20: class Square(Polygon):
 struct Square : Polygon {
@@ -76,23 +48,10 @@ struct Square : Polygon {
     static const snakehead::Descriptor descriptor;
 
     // L21: def __init__(self) -> None:
-    void init_()
-    {
-        Polygon::init_("square", 4);
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Polygon::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Polygon::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 2,
-                                               snakehead::ancestors<Shape, Polygon>};
 
 // L25: @dataclass(order=True)
 // L26: class Version:
@@ -104,33 +63,13 @@ struct Version : snakehead::Object {
     snakehead::list<snakehead::str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags)
-    {
-        this->major = major;
-        this->minor = minor;
-        this->tags = snakehead::shaded(tags);
-    }
+    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags);
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Version* other) const
-    {
-        return this == other || type == other->type && (major == other->major && minor == other->minor && snakehead::py_eq(tags,
-                                                                                                                           other->tags));
-    }
+    virtual bool eq_(const Version* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->major);
-        snakehead::trace(t, this->minor);
-        snakehead::trace(t, this->tags);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Version::gc_type{sizeof(Version), &snakehead::trace_object<Version>,
-                                         nullptr, false, 0, &Version::descriptor};
-const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Version"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Version>};
 
 // L32: @dataclass
 // L33: class Release(Version):
@@ -141,36 +80,13 @@ struct Release : Version {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags,
-               snakehead::str title = "")
-    {
-        this->major = major;
-        this->minor = minor;
-        this->tags = snakehead::shaded(tags);
-        this->title = snakehead::shaded(title);
-    }
+               snakehead::str title = "");
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Version* other_) const override
-    {
-        const Release* other = static_cast<const Release*>(other_);
-        return this == other || type == other->type && (major == other->major && minor == other->minor && snakehead::py_eq(tags,
-                                                                                                                           other->tags) && title == other->title);
-    }
+    bool eq_(const Version* other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Version::trace_fields(t);
-        snakehead::trace(t, this->title);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>,
-                                         Version::gc_type.finalize, false, 0, &Release::descriptor};
-const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor, &Release::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Release"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Release>, 1,
-                                                snakehead::ancestors<Version>};
 
 // L37: class Span(NamedTuple):
 struct Span : snakehead::Object {
@@ -180,24 +96,10 @@ struct Span : snakehead::Object {
     snakehead::list<snakehead::Int> parts{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label, snakehead::list<snakehead::Int> parts)
-    {
-        this->label = snakehead::shaded(label);
-        this->parts = snakehead::shaded(parts);
-    }
+    void init_(snakehead::str label, snakehead::list<snakehead::Int> parts);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->parts);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false,
-                                      0, &Span::descriptor};
-const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Span"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Span>};
 inline std::pair<snakehead::str, snakehead::list<snakehead::Int>> as_tuple_(const Span* o) { return {o->label,
                                                                                                      o->parts}; }
 
@@ -206,118 +108,22 @@ struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L49: def classify(v: Any) -> str:
-snakehead::str classify(snakehead::Any v)
-{
-    if (snakehead::any_is_object<Square>(v)) {
-        return snakehead::format("Square(", snakehead::unbox_object<Square>(v)->sides, ")");
-    }
-    if (snakehead::any_is_object<Polygon>(v)) {
-        return snakehead::format("Polygon(", snakehead::unbox_object<Polygon>(v)->name, ", ",
-                                 snakehead::unbox_object<Polygon>(v)->sides, ")");
-    }
-    if (snakehead::any_is_object<Shape>(v)) {
-        return snakehead::format("Shape(", snakehead::unbox_object<Shape>(v)->name, ")");
-    }
-    if (snakehead::any_is_object<Release>(v)) {
-        return snakehead::format("Release(", snakehead::unbox_object<Release>(v)->title, ", ",
-                                 snakehead::unbox_object<Release>(v)->major, ".",
-                                 snakehead::unbox_object<Release>(v)->minor, ")");
-    }
-    if (snakehead::any_is_object<Version>(v)) {
-        return snakehead::format("Version(", snakehead::unbox_object<Version>(v)->major, ".",
-                                 snakehead::unbox_object<Version>(v)->minor, ")");
-    }
-    if (snakehead::any_is_object<Span>(v)) {
-        return snakehead::format("Span(", snakehead::unbox_object<Span>(v)->label, ", ",
-                                 snakehead::len(snakehead::unbox_object<Span>(v)->parts), ")");
-    }
-    if (snakehead::any_is_object<Oops>(v)) {
-        return "Oops";
-    }
-    if (snakehead::any_is_str(v)) {
-        return "str " + snakehead::unbox_str(v);
-    }
-    return "other";
-}
+snakehead::str classify(snakehead::Any v);
 
 // L70: def shape_name(v: Any) -> str:
-snakehead::str shape_name(snakehead::Any v)
-{
-    if (snakehead::any_is_object<Shape>(v)) {
-        return snakehead::type_attr_name(snakehead::type_of(snakehead::unbox_object<Shape>(v))) +
-               " " +
-        snakehead::unbox_object<Shape>(v)->name;
-    }
-    return "-";
-}
+snakehead::str shape_name(snakehead::Any v);
 
 // L80: def parse(text: str, as_int: bool) -> Any:
-snakehead::Any parse(snakehead::str text, bool as_int)
-{
-    if (as_int) {
-        return snakehead::box(snakehead::parse_int(text));
-    }
-    return snakehead::box(text);
-}
+snakehead::Any parse(snakehead::str text, bool as_int);
 
 // L86: def mode_of(m: Mode) -> Any:
-snakehead::Any mode_of(snakehead::str m)
-{
-    return snakehead::box(m);
-}
+snakehead::Any mode_of(snakehead::str m);
 
 // L90: def main() -> None:
-void main()
-{
-    snakehead::stack<Release> release_obj;
-    snakehead::stack<Release> release_obj_1;
-    snakehead::list<snakehead::Any> things{snakehead::box(snakehead::init(snakehead::make<Square>())),
-                                           snakehead::box(snakehead::init(snakehead::make<Polygon>(), "tri", 3)),
-                                           snakehead::box(snakehead::init(snakehead::make<Shape>(), "dot")),
-                                           snakehead::box(snakehead::init(snakehead::make<Version>(), 1, 2, snakehead::list<snakehead::str>())),
-                                           snakehead::box(snakehead::init(snakehead::make<Release>(), 2, 0, snakehead::list<snakehead::str>{"x"}, "big")),
-                                           snakehead::box(snakehead::init(snakehead::make<Span>(), "s", snakehead::list<snakehead::Int>{1, 2, 3})),
-                                           snakehead::box(snakehead::make<Oops>()),
-                                           snakehead::box(snakehead::str("text")),
-                                           snakehead::box(snakehead::Int(4))};
-    for (snakehead::Any t : things) {
-        snakehead::print(classify(t));
-    }
-    snakehead::print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]));
-    snakehead::Any keep = snakehead::Any();
-    snakehead::Any first = things[0];
-    if (snakehead::any_is_object<Polygon>(first)) {
-        snakehead::print("a polygon of", snakehead::unbox_object<Polygon>(first)->sides);
-        keep = first;
-    }
-    snakehead::print(classify(keep));
-    snakehead::Any v = snakehead::box(snakehead::init(release_obj.make(), 3, 1,
-                                                      snakehead::list<snakehead::str>(), ""));
-    if (snakehead::any_is_object<Version>(v)) {
-        snakehead::print(snakehead::unbox_object<Version>(v)->major,
-                         snakehead::unbox_object<Version>(v)->tags,
-                         snakehead::unbox_object<Version>(v)->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
-    }
-    snakehead::Any m = mode_of("w");
-    if (snakehead::any_is_str(m)) {
-        snakehead::print("mode", snakehead::unbox_str(m));
-    }
-    snakehead::Int n = snakehead::unbox_int(parse("41", true));
-    snakehead::str s = snakehead::unbox_str(parse("41", false));
-    snakehead::print(n + 1, s + "!");
-}
+void main();
 
 }  // namespace any_structural

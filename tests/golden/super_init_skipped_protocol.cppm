@@ -28,7 +28,7 @@ struct Named : snakehead::Object {
     snakehead::SetBit name_set_;
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
-    Named(snakehead::str& name, snakehead::SetBit name_set) : name(name), name_set_(name_set) {}
+    Named(snakehead::str& name, snakehead::SetBit name_set);
 
     snakehead::SetBit name_set_bit_() const { return name_set_; }
 };
@@ -81,13 +81,7 @@ struct Labelled : snakehead::Object {
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
     Labelled(snakehead::str& name, snakehead::Int& size, snakehead::SetBit name_set,
-             snakehead::SetBit size_set)
-        : name(name),
-          size(size),
-          name_set_(name_set),
-          size_set_(size_set)
-    {
-    }
+             snakehead::SetBit size_set);
 
     snakehead::SetBit name_set_bit_() const { return name_set_; }
 
@@ -161,24 +155,10 @@ struct Base : snakehead::Object {
                                                 0}; }   // read through a Protocol (item 6)
 
     // L21: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        snakehead::set_field(this, &Base::name, &Base::fields_set_, 0) = snakehead::shaded(name);
-        snakehead::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
-    }
+    void init_(snakehead::str name);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L26: class Lazy(Base):
 struct Lazy : Base {
@@ -187,27 +167,10 @@ struct Lazy : Base {
     bool ready{};
 
     // L27: def __init__(self, ready: bool) -> None:
-    void init_(bool ready)
-    {
-        this->ready = ready;
-        if (ready) {
-            Base::init_("lazy");
-        }
-    }
+    void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-                                      Base::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lazy"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Lazy>, 1,
-                                             snakehead::ancestors<Base>};
 
 // L33: class Plain:
 struct Plain : snakehead::Object {
@@ -217,24 +180,10 @@ struct Plain : snakehead::Object {
     snakehead::Int size{};
 
     // L34: def __init__(self) -> None:
-    void init_()
-    {
-        name = snakehead::shaded("plain");
-        size = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Plain"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Plain>};
 
 // L39: class Shown:
 struct Shown : snakehead::Object {
@@ -243,26 +192,13 @@ struct Shown : snakehead::Object {
     snakehead::Int size{};
 
     // L40: def __init__(self) -> None:
-    void init_()
-    {
-        size = 0;
-        show();
-    }
+    void init_();
 
     // L44: def show(self) -> None:
-    virtual void show() {}
+    virtual void show();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->size);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
-const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shown"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shown>};
 
 // L48: class Later(Shown):
 struct Later : Shown {
@@ -274,32 +210,13 @@ struct Later : Shown {
                                                 0}; }   // read through a Protocol (item 6)
 
     // L49: def __init__(self) -> None:
-    void init_()
-    {
-        Shown::init_();
-        snakehead::set_field(this, &Later::name, &Later::fields_set_,
-                             0) = snakehead::shaded("later");
-    }
+    void init_();
 
     // L53: def show(self) -> None:
-    void show() override
-    {
-        snakehead::print("shown, name set:", snakehead::field_is_set(this, &Later::fields_set_, 0));
-    }
+    void show() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shown::trace_fields(t);
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>,
-                                       Shown::gc_type.finalize, false, 0, &Later::descriptor};
-const snakehead::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Later"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Later>, 1,
-                                              snakehead::ancestors<Shown>};
 
 // L57: def show(n: Named) -> str:
 template <Named_protocol Named_n> snakehead::str show(Named_n n)
@@ -328,43 +245,6 @@ template <Labelled_protocol Labelled_x> Named* keep(Labelled_x x)
 }
 
 // L73: def main() -> None:
-void main()
-{
-    snakehead::stack<Lazy> lazy_obj;
-    snakehead::stack<Plain> plain_obj;
-    snakehead::stack<Later> later_obj;
-    snakehead::stack<Named_of<Lazy*>> named_of_obj;
-    snakehead::stack<Named_of<Plain*>> named_of_obj_1;
-    snakehead::stack<Lazy> lazy_obj_1;
-    snakehead::stack<Named_of<Lazy*>> named_of_obj_2;
-    // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
-    snakehead::str show_1 = show<Lazy*>(snakehead::init(lazy_obj.make(), true));
-    snakehead::str show_2 = show<Plain*>(snakehead::init(plain_obj.make()));
-    snakehead::str show_3 = show<Later*>(snakehead::init(later_obj.make()));
-    snakehead::print(show_1, show_2, show_3);
-    Named* a = named_of_obj.make(snakehead::init(snakehead::make<Lazy>(), true));
-    snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
-    Named* p = named_of_obj_1.make(snakehead::init(snakehead::make<Plain>()));
-    snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
-    Lazy* late = snakehead::init(lazy_obj_1.make(), false);
-    rename<Lazy*>(late, "set later");
-    snakehead::print(snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name"),
-                     show<Lazy*>(late));
-    // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
-    Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(snakehead::init(snakehead::make<Lazy>(),
-                                                                                  true));
-    Labelled* labelled_of_2 = snakehead::make<Labelled_of<Plain*>>(snakehead::init(snakehead::make<Plain>()));
-    Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(snakehead::init(snakehead::make<Later>()));
-    snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};
-    for (Labelled* h : held) {
-        snakehead::print(both<Labelled*>(h),
-                         snakehead::proto_get(Named_name_(keep<Labelled*>(h)), "name"),
-                         show<Labelled*>(h));
-    }
-    Named* b = named_of_obj_2.make(snakehead::init(snakehead::make<Lazy>(), false));
-    snakehead::proto_set(Named_name_(b)) = snakehead::shaded("via the protocol");
-    snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
-                     snakehead::field_is_set(late, &Base::fields_set_, 1));
-}
+void main();
 
 }  // namespace super_init_skipped_protocol

@@ -28,7 +28,9 @@ file bisect.cppm ../../stdlib/bisect.py
 101 59 return bisect_right(a, x, lo, hi)
 106 62 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 111 64 insort_right(a, x, lo, hi)
+file bisect.impl.cpp ../../stdlib/bisect.py
 file std_bisect.cppm std_bisect.py
+file std_bisect.impl.cpp std_bisect.py
 21 7 def grade(score: int) -> str:
 23 9 i = bisect.bisect([60, 70, 80, 90], score)
 26 10 return "FDCBA"[i]

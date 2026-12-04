@@ -18,34 +18,16 @@ struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L11: class Stop(Exception):
 struct Stop : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-                                      0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
-                                             &Stop::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Stop"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Stop>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L15: def fragile() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -55,124 +37,22 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
-    fragile() {}
+    fragile();
 
     // L16: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L17: yield 1
-            out = 1;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            // L18: yield 2
-            out = 2;
-            tstate_1 = 2;
-            return true;
-        case 2:;
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // L16: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("fragile finally");
-        // L21: raise Oops()
-        snakehead::raise(snakehead::make<Oops>());
-        return;
-    }
+    void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L16: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType fragile::gc_type{sizeof(fragile), &snakehead::trace_object<fragile>,
-                                         nullptr, true, 0, &fragile::descriptor};
-const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<fragile>};
 
 // L24: def main() -> None:
-void main()
-{
-    snakehead::Int n;
-    fragile* fragile_1 = snakehead::make<fragile>();
-    snakehead::try_(
-        [&] {
-            while (fragile_1->next(n)) {
-                snakehead::print(n);
-                break;
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(fragile_1);
-        }));
-    if (snakehead::raised())
-        return;
-    snakehead::print("went on");
-    snakehead::try_(
-        [&] {
-            fragile* fragile_2 = snakehead::make<fragile>();
-            snakehead::try_(
-                [&] {
-                    while (fragile_2->next(n)) {
-                        snakehead::print(n);
-                        // L32: raise Stop()
-                        snakehead::raise(snakehead::make<Stop>());
-                        return;
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(fragile_2);
-                }));
-            if (snakehead::raised())
-                return;
-        },
-        snakehead::except<Stop>([&](Stop*) {
-            snakehead::print("stop, not oops");
-        }));
-    if (snakehead::raised())
-        return;
-}
+void main();
 
 }  // namespace generator_close_raises

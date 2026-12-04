@@ -1,69 +1,70 @@
 snakehead-sourcemap 1
 file init_dispatch_more.cppm init_dispatch_more.py
 21 13 f: Callable[[int], int] = lambda k: self.step() * k
-31 9 class Lam:
-38 10 def __init__(self, n: int) -> None:
-40 11 self.n = n
-41 12 self.out = 0
-42 13 f: Callable[[int], int] = lambda k: self.step() * k
-43 14 self.out = f(n)
-47 16 def step(self) -> int:
-47 17 return 1
-63 20 class BigLam(Lam):
-68 21 def step(self) -> int:
-68 22 return 100
-84 25 class Shown:
-g 92
-g 95
-98 26 def __init__(self) -> None:
-100 27 self.r = ""
-101 28 self.f = ""
-102 29 self.s = ""
-103 30 self.r = repr(self)
-104 31 self.f = f"{self!r}|{self}"
-105 32 self.s = str(self)
-109 34 def __repr__(self) -> str:
-109 35 return "Shown()"
-126 38 class Shown2(Shown):
-131 39 def __repr__(self) -> str:
-131 40 return "Shown2()"
-147 43 class Box[T]:
-155 44 def __init__(self, item: T) -> None:
-157 45 self.item = item
-158 46 self.text = ""
-159 47 self.text = self.show()
-163 49 def show(self) -> str:
-163 50 return "box"
-181 53 class Labelled:
-187 54 def __init__(self) -> None:
-189 55 self.label = ""
-190 56 self.label = self.show()
-194 58 def show(self) -> str:
-194 59 return "labelled"
-210 62 class GBox[T](Labelled):
-217 63 def __init__(self, item: T) -> None:
-219 64 self.items = [item, item]
-220 65 super().__init__()
-224 67 def show(self) -> str:
-226 68 return "gbox of " + str(len(self.items))
-248 71 class Root:
-254 72 def __init__(self) -> None:
-256 73 self.tag = ""
-257 74 self.tag = self.kind()
-261 76 def kind(self) -> str:
-261 77 return "root"
-276 80 class Mid(Root):
-281 81 def kind(self) -> str:
-281 82 return "mid"
-297 85 class Tip(Mid):
-303 86 def __init__(self, k: str) -> None:
-305 87 self.k = k
-306 88 super().__init__()
-323 13 f: Callable[[int], int] = lambda k: self.step() * k
-329 91 def main() -> None:
-346 92 print(BigLam(2).out, Lam(2).out)
-349 93 print(Shown().r, Shown().f, Shown().s)
-351 94 print(Shown2().r, Shown2().f, Shown2().s)
-354 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-360 96 t = Tip("t")
-362 97 print(t.tag, t.k, Mid().tag, Root().tag)
+28 9 class Lam:
+44 20 class BigLam(Lam):
+55 25 class Shown:
+78 38 class Shown2(Shown):
+89 43 class Box[T]:
+97 44 def __init__(self, item: T) -> None:
+99 45 self.item = item
+100 46 self.text = ""
+101 47 self.text = self.show()
+105 49 def show(self) -> str:
+105 50 return "box"
+123 53 class Labelled:
+138 62 class GBox[T](Labelled):
+145 63 def __init__(self, item: T) -> None:
+147 64 self.items = [item, item]
+148 65 super().__init__()
+152 67 def show(self) -> str:
+154 68 return "gbox of " + str(len(self.items))
+176 71 class Root:
+191 80 class Mid(Root):
+202 85 class Tip(Mid):
+file init_dispatch_more.impl.cpp init_dispatch_more.py
+24 10 def __init__(self, n: int) -> None:
+26 11 self.n = n
+27 12 self.out = 0
+28 13 f: Callable[[int], int] = lambda k: self.step() * k
+29 14 self.out = f(n)
+33 16 def step(self) -> int:
+35 17 return 1
+52 21 def step(self) -> int:
+54 22 return 100
+g 71
+g 77
+83 26 def __init__(self) -> None:
+85 27 self.r = ""
+86 28 self.f = ""
+87 29 self.s = ""
+88 30 self.r = repr(self)
+89 31 self.f = f"{self!r}|{self}"
+90 32 self.s = str(self)
+94 34 def __repr__(self) -> str:
+96 35 return "Shown()"
+114 39 def __repr__(self) -> str:
+116 40 return "Shown2()"
+133 54 def __init__(self) -> None:
+135 55 self.label = ""
+136 56 self.label = self.show()
+140 58 def show(self) -> str:
+142 59 return "labelled"
+159 72 def __init__(self) -> None:
+161 73 self.tag = ""
+162 74 self.tag = self.kind()
+166 76 def kind(self) -> str:
+168 77 return "root"
+184 81 def kind(self) -> str:
+186 82 return "mid"
+203 86 def __init__(self, k: str) -> None:
+205 87 self.k = k
+206 88 super().__init__()
+224 13 f: Callable[[int], int] = lambda k: self.step() * k
+230 91 def main() -> None:
+247 92 print(BigLam(2).out, Lam(2).out)
+250 93 print(Shown().r, Shown().f, Shown().s)
+252 94 print(Shown2().r, Shown2().f, Shown2().s)
+255 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+261 96 t = Tip("t")
+263 97 print(t.tag, t.k, Mid().tag, Root().tag)

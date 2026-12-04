@@ -28,30 +28,13 @@ struct Circle : ::geometry::shapes::Shape {
     double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double radius)
-    {
-        ::geometry::shapes::Shape::init_("circle", at);
-        this->radius = radius;
-    }
+    void init_(const ::geometry::vec::Vec& at, double radius);
 
     // L25: def area(self) -> float:
-    double area() override { return 3.0 * radius * radius; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        ::geometry::shapes::Shape::trace_fields(t);
-        snakehead::trace(t, this->radius);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        ::geometry::shapes::Shape::gc_type.finalize, false, 0,
-                                        &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
-                                               &Circle::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<::geometry::shapes::Shape>};
 
 // L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -63,173 +46,26 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     ::inventory::guarded* guarded_1 = nullptr;
     int tstate_1 = 0;
 
-    explicit guarded(snakehead::list<::inventory::Stock*> stocks) : stocks(stocks) {}
+    explicit guarded(snakehead::list<::inventory::Stock*> stocks);
 
     // L72: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            while (guarded_1->next(c)) {
-                // L73: yield c * 10
-                out = c * 10;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L72: for c in inventory.guarded(stocks):
-            guarded_1 = snakehead::make<::inventory::guarded>(stocks);
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                            [&] { snakehead::close_generator(guarded_1); })) {
-                state = 1;
-                return true;
-            }
-            snakehead::close_generator(guarded_1);
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->stocks);
-        snakehead::trace(t, this->c);
-        snakehead::trace(t, this->guarded_1);
-        snakehead::trace(t, this->tstate_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<guarded>};
 
 // L29: @realtime
 // L30: def capped(n: int) -> int:
-snakehead::Int capped(snakehead::Int n)
-{
-    return ::inventory::clamp(n) + ::inventory::clamp(n - 1);
-}
+snakehead::Int capped(snakehead::Int n);
 
 // L34: def take_all(stocks: list[Stock], n: int) -> int:
-snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::Int n)
-{
-    snakehead::Int failures = 0;
-    for (::inventory::Stock* s : stocks) {
-        snakehead::try_(
-            [&] {
-                s->take(n);
-                if (snakehead::raised())
-                    return;
-            },
-            snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
-                failures += 1;
-            }));
-    }
-    return failures;
-}
+snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::Int n);
 
 // L44: def main() -> None:
-void main()
-{
-    snakehead::stack<::inventory::Stock> stock_obj;
-    ::geometry::vec::Vec a{1.0, 2.0};
-    ::geometry::vec::Vec b = ::geometry::unit_x() + a.scaled(2.0);
-    snakehead::print(b.x, b.y, ::geometry::vec::dot(a, b),
-                     ::geometry::vec::is_zero(::geometry::vec::Vec{0.0, 0.0}),
-                     ::geometry::vec::DIMENSIONS);
-    snakehead::list<::geometry::shapes::Shape*> shapes{snakehead::init(snakehead::make<::geometry::shapes::Square>(), a, 2.0),
-                                                       snakehead::init(snakehead::make<Circle>(), b, 1.0),
-                                                       snakehead::init(snakehead::make<::geometry::shapes::Square>(), ::geometry::vec::Vec{0.0, 0.0}, 0.5)};
-    for (::geometry::shapes::Shape* s : shapes) {
-        snakehead::print(s->describe());
-    }
-    // L51: print(total_area(shapes), geometry.shapes.spread(shapes))
-    double total_area_1 = ::geometry::shapes::total_area(shapes);
-    snakehead::print(total_area_1, ::geometry::shapes::spread(shapes));
-    snakehead::list<::inventory::Stock*> stocks{snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::FOOD, 3),
-                                                snakehead::init(snakehead::make<::inventory::Stock>(), ::inventory::Kind::TOY, 1)};
-    snakehead::list<snakehead::Int> __snk_comp_53_11;
-    snakehead::Int __snk_v_c_53_11;
-    ::inventory::counts* counts_1 = snakehead::make<::inventory::counts>(stocks);
-    while (counts_1->next(__snk_v_c_53_11)) {
-        __snk_comp_53_11.append(__snk_v_c_53_11);
-    }
-    snakehead::list<snakehead::Int> left = __snk_comp_53_11;
-    snakehead::print(take_all(stocks, 2), left);
-    // L55: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-    snakehead::str Kind_label_1 = ::inventory::Kind_label(::inventory::Kind::FOOD);
-    int member_1 = enum_index_(::inventory::Kind{}, 2);
-    if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError,
-                         enum_missing_(::inventory::Kind{}, 2, 55));
-    }
-    snakehead::print(Kind_label_1, static_cast<::inventory::Kind>(member_1),
-                     enum_value_(::inventory::Priority::HIGH) + 1,
-                     enum_value_(::inventory::Priority::LOW) < enum_value_(::inventory::Priority::HIGH));
-    snakehead::print(::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30}, 4),
-                     ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"}, 3),
-                     ::inventory::LIMIT, ::inventory::LIMIT);
-    snakehead::print(capped(9), capped(2));
-    snakehead::Int c;
-    ::inventory::guarded* guarded_1 = snakehead::make<::inventory::guarded>(stocks);
-    snakehead::try_(
-        [&] {
-            while (guarded_1->next(c)) {
-                snakehead::print("first", c);
-                break;
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_1);
-        }));
-    snakehead::list<snakehead::Int> __snk_comp_61_11;
-    snakehead::Int __snk_v_c_61_11;
-    ::inventory::guarded* guarded_2 = snakehead::make<::inventory::guarded>(stocks);
-    snakehead::try_(
-        [&] {
-            while (guarded_2->next(__snk_v_c_61_11)) {
-                __snk_comp_61_11.append(__snk_v_c_61_11);
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_2);
-        }));
-    snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
-    snakehead::print(snakehead::list_sum(seen));
-    guarded* guarded_3 = snakehead::make<guarded>(stocks);
-    snakehead::try_(
-        [&] {
-            while (guarded_3->next(c)) {
-                snakehead::print("wrapped", c);
-                break;
-            }
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_3);
-        }));
-    snakehead::init(stock_obj.make(), ::inventory::Kind::TOY, 0)->take(1);
-    if (snakehead::raised())
-        return;
-}
+void main();
 
 }  // namespace zoo

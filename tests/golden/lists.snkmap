@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file lists.cppm lists.py
+file lists.impl.cpp lists.py
 21 7 def main() -> None:
 23 8 xs = [5, 3, 8, 1]
 24 9 xs.append(9)

@@ -41,43 +41,18 @@ struct Pair : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // (the class defaults an object of this class reads where it has not set the field)
-    Pair()
-    {
-        this->Pair::y = "d";
-        snakehead::give_default(this->Pair::fields_set_, 1, 1);
-    }
+    Pair();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "d")
-    {
-        this->fields_order_.mark_each({0, 1});
-        snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = x;
-        snakehead::set_field(this, &Pair::y, &Pair::fields_set_, 1) = snakehead::shaded(y);
-    }
+    void init_(snakehead::Int x, snakehead::str y = "d");
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        snakehead::require_set(this, &Pair::fields_set_, 0, "x");
-        snakehead::require_readable(this, &Pair::fields_set_, 1, 1, "y");
-        return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=",
-                                 snakehead::repr(y), ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Pair* other) const
-    {
-        return this == other || type == other->type && (snakehead::require_set(this,
-                                                                               &Pair::fields_set_,
-                                                                               0,
-                                                                               "x") && snakehead::require_set(other, &Pair::fields_set_, 0, "x") && x == other->x && (snakehead::require_readable(this, &Pair::fields_set_, 1, 1, "y") && snakehead::require_readable(other, &Pair::fields_set_, 1, 1, "y") && y == other->y));
-    }
+    bool eq_(const Pair* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Pair's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -98,14 +73,6 @@ inline constexpr snakehead::TypeTable Pair_table_{reflect_pool_, Pair_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pair>, nullptr, false,
-                                      0, &Pair::descriptor};
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Pair"),
-                                             snakehead::Kind::Class,
-                                             snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-                                             snakehead::object_offset_of<Pair>, 0, nullptr,
-                                             &Pair_table_};
 
 // L19: class Maybe(Pair):
 struct Maybe : Pair {
@@ -114,19 +81,9 @@ struct Maybe : Pair {
     bool ready{};
 
     // L20: def __init__(self, ready: bool) -> None:
-    void init_(bool ready)
-    {
-        snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
-        if (ready) {
-            Pair::init_(1, "a");
-        }
-    }
+    void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Pair::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Maybe's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -149,13 +106,6 @@ inline constexpr snakehead::TypeTable Maybe_table_{reflect_pool_, Maybe_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Maybe::gc_type{sizeof(Maybe), &snakehead::trace_object<Maybe>,
-                                       Pair::gc_type.finalize, false, 0, &Maybe::descriptor};
-const snakehead::Descriptor Maybe::descriptor{"Maybe", &Pair::descriptor, &Maybe::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Maybe"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Maybe>, 1,
-                                              snakehead::ancestors<Pair>, &Maybe_table_};
 
 // L43: @dataclass
 // L44: class Point:
@@ -170,40 +120,15 @@ struct Point : snakehead::Object {
     snakehead::FieldOrder<7> fields_order_;   // the order of first assignments, for vars()
 
     // (the class defaults an object of this class reads where it has not set the field)
-    Point()
-    {
-        this->Point::w = 0;
-        snakehead::give_default(this->Point::fields_set_, 1, 1);
-        this->Point::y = 2;
-        snakehead::give_default(this->Point::fields_set_, 2, 1);
-    }
+    Point();
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags)
-    {
-        this->fields_order_.mark_each({0, 2, 3});
-        snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
-        snakehead::set_field(this, &Point::y, &Point::fields_set_, 2) = y;
-        snakehead::set_field(this, &Point::tags, &Point::fields_set_, 3) = tags;
-        post_init_();
-    }
+    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags);
 
     // L50: def __post_init__(self) -> None:
-    void post_init_()
-    {
-        if (snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x") > 5) {
-            snakehead::set_field(this, &Point::w, &Point::fields_set_, 1, &Point::fields_order_,
-                                 1) = 9;
-        }
-    }
+    void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->w);
-        snakehead::trace(t, this->y);
-        snakehead::trace(t, this->tags);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Point's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -228,13 +153,6 @@ inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                              snakehead::object_offset_of<Point>, 0, nullptr,
-                                              &Point_table_};
 
 // L55: class Some(Point):
 struct Some : Point {
@@ -243,19 +161,9 @@ struct Some : Point {
     snakehead::Int s{};
 
     // L56: def __init__(self, go: bool, x: int) -> None:
-    void init_(bool go, snakehead::Int x)
-    {
-        snakehead::stamp_field(s, this->fields_order_, 4) = 1;
-        if (go) {
-            Point::init_(x, 2, 5);
-        }
-    }
+    void init_(bool go, snakehead::Int x);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->s);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Some's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -278,13 +186,6 @@ inline constexpr snakehead::TypeTable Some_table_{reflect_pool_, Some_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Some::gc_type{sizeof(Some), &snakehead::trace_object<Some>,
-                                      Point::gc_type.finalize, false, 0, &Some::descriptor};
-const snakehead::Descriptor Some::descriptor{"Some", &Point::descriptor, &Some::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Some"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Some>, 1,
-                                             snakehead::ancestors<Point>, &Some_table_};
 
 // L62: class Late(Point):
 struct Late : Point {
@@ -296,21 +197,9 @@ struct Late : Point {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L63: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::stamp_field(f, this->fields_order_, 4) = 0;
-        Point::init_(8, 2, 5);
-        snakehead::set_field(this, &Late::g, &Late::fields_set_, 0, &Late::fields_order_, 5) = 3;
-        snakehead::set_field(this, &Late::z, &Late::fields_set_, 1, &Late::fields_order_, 6) = 4;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Point::trace_fields(t);
-        snakehead::trace(t, this->f);
-        snakehead::trace(t, this->g);
-        snakehead::trace(t, this->z);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // Late's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
@@ -334,111 +223,17 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-                                      Point::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Point::descriptor, &Late::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Late"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::closed,
-                                             snakehead::object_offset_of<Late>, 1,
-                                             snakehead::ancestors<Point>, &Late_table_};
 
 // L26: def names(p: Pair) -> list[str]:
-snakehead::list<snakehead::str> names(Pair* p)
-{
-    snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(p).items()) {
-        out_.append(k);
-    }
-    return out_;
-}
+snakehead::list<snakehead::str> names(Pair* p);
 
 // L33: def what(p: Pair) -> str:
-snakehead::str what(Pair* p)
-{
-    snakehead::str yy;
-    if (snakehead::field_is_set(p, &Pair::fields_set_,
-                                0) && snakehead::get_field(p, &Pair::x, &Pair::fields_set_, 0, "x") == 1 && snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
-        yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-        return "one, y=" + yy;
-    } else if (snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
-        yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-        return "y=" + yy;
-    } else {
-        return "none";
-    }
-}
+snakehead::str what(Pair* p);
 
 // L70: def pnames(p: Point) -> list[str]:
-snakehead::list<snakehead::str> pnames(Point* p)
-{
-    snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(p).items()) {
-        out_.append(k);
-    }
-    return out_;
-}
+snakehead::list<snakehead::str> pnames(Point* p);
 
 // L77: def main() -> None:
-void main()
-{
-    snakehead::stack<Maybe> maybe_obj;
-    snakehead::stack<Maybe> maybe_obj_1;
-    snakehead::stack<Maybe> maybe_obj_2;
-    Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
-    Pair* d = snakehead::init(maybe_obj.make(), false);
-    // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
-    bool tmp_1 = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
-    bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
-    snakehead::str tmp_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-    snakehead::list<snakehead::str> names_1 = names(c);
-    snakehead::str what_1 = what(c);
-    snakehead::print(tmp_1, tmp_2, tmp_3, names_1, what_1);
-    snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
-    snakehead::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
-    // L83: print(repr(c), c == d, names(c), what(c))
-    snakehead::str tmp_4 = snakehead::str(repr_text(c));
-    snakehead::list<snakehead::str> names_2 = names(c);
-    snakehead::str what_2 = what(c);
-    snakehead::print(tmp_4, c->eq_(d), names_2, what_2);
-    snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
-                           1) += "e";
-    // L85: print(c.y, names(c), what(c), c == d)
-    snakehead::str tmp_5 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-    snakehead::list<snakehead::str> names_3 = names(c);
-    snakehead::str what_3 = what(c);
-    snakehead::print(tmp_5, names_3, what_3, c->eq_(d));
-    // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-    snakehead::str tmp_6 = snakehead::str(repr_text(snakehead::init(maybe_obj_1.make(), true)));
-    snakehead::str what_4 = what(snakehead::init(maybe_obj_2.make(), true));
-    snakehead::list<snakehead::str> names_4 = names(snakehead::init(snakehead::make<Maybe>(),
-                                                                    true));
-    snakehead::print(tmp_6, what_4, names_4);
-    Point* a = snakehead::init(snakehead::make<Some>(), true, 7);
-    Point* b = snakehead::init(snakehead::make<Some>(), true, 3);
-    Point* e = snakehead::init(snakehead::make<Some>(), false, 0);
-    // L90: print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-    snakehead::list<snakehead::str> pnames_1 = pnames(a);
-    snakehead::list<snakehead::str> pnames_2 = pnames(b);
-    snakehead::list<snakehead::str> pnames_3 = pnames(e);
-    snakehead::Int tmp_7 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_8 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_9 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_10 = snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y");
-    snakehead::print(pnames_1, pnames_2, pnames_3, tmp_7, tmp_8, tmp_9, tmp_10);
-    snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
-    snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}[0],
-                                snakehead::box(snakehead::Int(1)));
-    // L93: print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-    snakehead::list<snakehead::str> pnames_4 = pnames(b);
-    snakehead::list<snakehead::str> pnames_5 = pnames(e);
-    snakehead::Int tmp_11 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::print(pnames_4, pnames_5, tmp_11,
-                     snakehead::field_is_readable(e, &Point::fields_set_, 2, 1));
-    Point* late = snakehead::init(snakehead::make<Late>());
-    // L95: print(pnames(late), late.w)
-    snakehead::list<snakehead::str> pnames_6 = pnames(late);
-    snakehead::Int tmp_12 = snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::print(pnames_6, tmp_12);
-}
+void main();
 
 }  // namespace super_init_skipped_class_default

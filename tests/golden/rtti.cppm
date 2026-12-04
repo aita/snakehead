@@ -95,25 +95,13 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L12: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L15: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L19: class Circle(Shape):
 struct Circle : Shape {
@@ -122,28 +110,13 @@ struct Circle : Shape {
     double r{};
 
     // L20: def __init__(self, r: float) -> None:
-    void init_(double r)
-    {
-        Shape::init_("circle");
-        this->r = r;
-    }
+    void init_(double r);
 
     // L24: def area(self) -> float:
-    double area() override { return 3.0 * r * r; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L28: class Square(Shape):
 struct Square : Shape {
@@ -152,28 +125,13 @@ struct Square : Shape {
     double side{};
 
     // L29: def __init__(self, side: float) -> None:
-    void init_(double side)
-    {
-        Shape::init_("square");
-        this->side = side;
-    }
+    void init_(double side);
 
     // L33: def area(self) -> float:
-    double area() override { return side * side; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L37: class Cube(Square):
 struct Cube : Square {
@@ -182,25 +140,10 @@ struct Cube : Square {
     snakehead::Int depth{};
 
     // L38: def __init__(self, side: float, depth: int) -> None:
-    void init_(double side, snakehead::Int depth)
-    {
-        Square::init_(side);
-        this->depth = depth;
-    }
+    void init_(double side, snakehead::Int depth);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Square::trace_fields(t);
-        snakehead::trace(t, this->depth);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Cube::gc_type{sizeof(Cube), &snakehead::trace_object<Cube>,
-                                      Square::gc_type.finalize, false, 0, &Cube::descriptor};
-const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Cube"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Cube>, 2,
-                                             snakehead::ancestors<Shape, Square>};
 
 // L43: class Holder:
 struct Holder : snakehead::Object {
@@ -209,22 +152,10 @@ struct Holder : snakehead::Object {
     snakehead::member<Shape> item{};
 
     // L44: def __init__(self, item: Shape | None) -> None:
-    void init_(Shape* item)
-    {
-        this->item = item;
-    }
+    void init_(Shape* item);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->item);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
 
 // L48: @dataclass(frozen=True)
 // L49: class Point:
@@ -233,15 +164,8 @@ struct Point {
     snakehead::Int x;
     snakehead::Int y;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 
 // L59: class Movie(TypedDict):
 struct Movie : snakehead::Object {
@@ -251,19 +175,10 @@ struct Movie : snakehead::Object {
     snakehead::KeyOrder<1> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(snakehead::KeyOrder<1> keys, snakehead::str title) : title(title), keys_(keys) {}
+    Movie(snakehead::KeyOrder<1> keys, snakehead::str title);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->title);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr,
-                                       false, 0, &Movie::descriptor};
-const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Movie"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Movie>};
 
 // L63: @dataclass
 // L64: class Unit:
@@ -274,38 +189,19 @@ struct Unit : snakehead::Object {
     snakehead::str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const
-    {
-        return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
-                                 ")");
-    }
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_() { return repr_(); }
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Unit* other) const
-    {
-        return this == other || type == other->type && name == other->name;
-    }
+    virtual bool eq_(const Unit* other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // L69: @dataclass
 // L70: class Tank(Unit):
@@ -315,190 +211,36 @@ struct Tank : Unit {
     snakehead::Int armor{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int armor = 5)
-    {
-        this->name = snakehead::shaded(name);
-        this->armor = armor;
-    }
+    void init_(snakehead::str name, snakehead::Int armor = 5);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override
-    {
-        return snakehead::format("Tank(name=", snakehead::repr(name), ", armor=", armor, ")");
-    }
+    snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Unit* other_) const override
-    {
-        const Tank* other = static_cast<const Tank*>(other_);
-        return this == other || type == other->type &&
-               (name == other->name && armor == other->armor);
-    }
+    bool eq_(const Unit* other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Unit::trace_fields(t);
-        snakehead::trace(t, this->armor);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Tank::gc_type{sizeof(Tank), &snakehead::trace_object<Tank>,
-                                      Unit::gc_type.finalize, false, 0, &Tank::descriptor};
-const snakehead::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, &Tank::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Tank"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Tank>, 1,
-                                             snakehead::ancestors<Unit>};
 
 // L74: def structural() -> None:
-void structural()
-{
-    snakehead::stack<Movie> movie_obj;
-    snakehead::stack<Tank> tank_obj;
-    Movie* m = movie_obj.make(snakehead::KeyOrder<1>{0}, "Alien");
-    snakehead::str mode = "fast";
-    snakehead::print(snakehead::type_repr(&snakehead::dict_type),
-                     &snakehead::dict_type == &snakehead::dict_type,
-                     snakehead::type_repr(&snakehead::StrObject::descriptor),
-                     &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor);
-    snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "u"),
-                                 snakehead::init(snakehead::make<Tank>(), "t", 9)};
-    for (Unit* u : units) {
-        snakehead::print(u->str_(), snakehead::type_attr_name(snakehead::type_of(u)),
-                         u->eq_(snakehead::init(tank_obj.make(), "t", 9)), true, Unit::LIMIT,
-                         snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
-                         Unit>(u, "armor")->armor : snakehead::Int(-1));
-        if (snakehead::type_of(u) == &Tank::descriptor) {
-            snakehead::print("armor", static_cast<Tank*>(u)->armor);
-        }
-    }
-}
+void structural();
 
 // L85: def describe(s: Shape) -> str:
-snakehead::str describe(Shape* s)
-{
-    if (snakehead::is<Cube>(s)) {
-        return snakehead::format("cube ", static_cast<Cube*>(s)->side, " x ",
-                                 static_cast<Cube*>(s)->depth);
-    }
-    if (snakehead::is<Circle>(s)) {
-        return snakehead::format("circle of radius ", static_cast<Circle*>(s)->r);
-    }
-    if (snakehead::is<Square>(s)) {
-        return snakehead::format("square of side ", static_cast<Square*>(s)->side);
-    }
-    return "some shape";
-}
+snakehead::str describe(Shape* s);
 
 // L96: def exact(s: Shape) -> str:
-snakehead::str exact(Shape* s)
-{
-    if (snakehead::type_of(s) == &Square::descriptor) {
-        return "exactly a square, side " + snakehead::to_str(static_cast<Square*>(s)->side);
-    }
-    if (snakehead::type_of(s) == &Cube::descriptor) {
-        return "exactly a cube, depth " + snakehead::to_str(static_cast<Cube*>(s)->depth);
-    }
-    if (snakehead::type_of(s) != &Circle::descriptor) {
-        return "not a circle: " + snakehead::type_attr_name(snakehead::type_of(s));
-    }
-    return "a circle";
-}
+snakehead::str exact(Shape* s);
 
 // L107: def either(s: Shape | None) -> str:
-snakehead::str either(Shape* s)
-{
-    if (snakehead::is<Square>(s) || snakehead::is<Cube>(s)) {
-        return "a square or a cube of side " + snakehead::to_str(static_cast<Square*>(s)->side);
-    }
-    if (s == nullptr) {
-        return "nothing";
-    }
-    if (!snakehead::is<Circle>(s)) {
-        return "another shape";
-    }
-    return "a circle of radius " + snakehead::to_str(static_cast<Circle*>(s)->r);
-}
+snakehead::str either(Shape* s);
 
 // L118: def held(h: Holder) -> float:
-double held(Holder* h)
-{
-    if (snakehead::is<Square>(h->item)) {
-        return snakehead::narrowed_as<Square, Shape>(h->item)->side;
-    }
-    if (snakehead::is<Circle>(h->item) && snakehead::narrowed_as<Circle, Shape>(h->item)->r > 1.0) {
-        return snakehead::narrowed_as<Circle, Shape>(h->item)->r;
-    }
-    return -1.0;
-}
+double held(Holder* h);
 
 // L127: def attributes(s: Shape) -> None:
-void attributes(Shape* s)
-{
-    // L129: print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
-    double tmp_1 = snakehead::bind_method(s, &Shape::area)();
-    double tmp_2 = snakehead::is<Square>(s) ? snakehead::attr_as<Square, Shape>(s,
-                                                                                "side")->side : 0.0;
-    snakehead::print(tmp_1, snakehead::is<Circle>(s), tmp_2, s->name);
-    if (snakehead::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = static_cast<Cube*>(s)->depth + 1;
-        snakehead::print("depth", static_cast<Cube*>(s)->depth);
-    }
-}
+void attributes(Shape* s);
 
 // L135: def main() -> None:
-void main()
-{
-    snakehead::stack<Holder> holder_obj;
-    snakehead::stack<Holder> holder_obj_1;
-    snakehead::stack<Holder> holder_obj_2;
-    snakehead::stack<Holder> holder_obj_3;
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Circle>(), 2.0),
-                                   snakehead::init(snakehead::make<Square>(), 3.0),
-                                   snakehead::init(snakehead::make<Cube>(), 4.0, 5),
-                                   snakehead::init(snakehead::make<Shape>(), "blob")};
-    for (Shape* s : shapes) {
-        snakehead::print(describe(s), "|", exact(s), "|", either(s));
-        attributes(s);
-        snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
-                         snakehead::type_attr_name(snakehead::type_of(s)),
-                         snakehead::type_attr_name(snakehead::type_of(s)),
-                         snakehead::type_attr_module(snakehead::type_of(s)));
-        // L141: print(f"{type(s)} {s.area()}")
-        snakehead::str tmp_1 = snakehead::type_repr(snakehead::type_of(s));
-        double area_1 = s->area();
-        snakehead::print(snakehead::format(tmp_1, " ", area_1));
-    }
-    snakehead::print(either(nullptr));
-    const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
-    snakehead::print(t == &Square::descriptor, t == &Shape::descriptor,
-                     t == snakehead::type_of(shapes[2]), snakehead::type_repr(t),
-                     snakehead::type_repr(t));
-    snakehead::print(held(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Square>(), 7.0))),
-                     held(snakehead::init(holder_obj_1.make(), snakehead::init(snakehead::make<Circle>(), 2.5))),
-                     held(snakehead::init(holder_obj_2.make(), snakehead::init(snakehead::make<Circle>(), 0.5))),
-                     held(snakehead::init(holder_obj_3.make(), nullptr)));
-    snakehead::print(true, snakehead::is<Square>(shapes[2]));
-    Point p{1, 2};
-    Color c = Color::GREEN;
-    snakehead::Int n = 3;
-    double f = 2.5;
-    bool b = true;
-    snakehead::str text = "x";
-    snakehead::list<snakehead::Int> xs{1, 2};
-    snakehead::print(snakehead::type_repr(&Point::descriptor),
-                     snakehead::type_attr_name(&Point::descriptor),
-                     &Point::descriptor == &Point::descriptor, snakehead::type_repr(&Color_type_),
-                     &Color_type_ == &Color_type_, snakehead::type_attr_name(&Color_type_));
-    snakehead::print(snakehead::type_repr(&snakehead::int_type),
-                     snakehead::type_repr(&snakehead::float_type),
-                     snakehead::type_repr(&snakehead::bool_type),
-                     snakehead::type_repr(&snakehead::StrObject::descriptor),
-                     snakehead::type_repr(&snakehead::list_type),
-                     snakehead::type_repr(&snakehead::none_type),
-                     &snakehead::bool_type == &snakehead::int_type,
-                     &snakehead::int_type == &snakehead::int_type);
-    snakehead::print("Shape", "Cube", "__main__");
-    structural();
-}
+void main();
 
 }  // namespace rtti

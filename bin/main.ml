@@ -50,9 +50,10 @@ options:
   -j N, --jobs N     build, run: run up to N compiles at a time (default: SNAKEHEAD_JOBS, or the number
                      of cores); the output is printed in the order of a serial build
 
-A build compiles only what changed since the last one in the same directory: a module's object
-is keyed by its C++ and the interface summaries (<module>.snki) of the modules it imports (their
-C++ interface: what an importer reads of the module, or its header). More
+A build compiles only what changed since the last one in the same directory: a module's objects
+(its interface and implementation units, or in the header form its source) are keyed by their
+own C++ and the C++ interfaces of the modules it imports (their interface units, or headers,
+with comments blanked: what an importer reads of a module). More
 directories to find modules in: build(paths=[...]) in snakehead.build, then SNAKEHEADPATH.
 |}
 

@@ -92,23 +92,16 @@ snakehead::Int on_land(snakehead::str m);
 snakehead::str low_name(Gear g);
 snakehead::str land_name(snakehead::str m);
 
-
 // L13: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     // L14: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L18: class Circle(Shape):
 struct Circle : Shape {
@@ -117,27 +110,13 @@ struct Circle : Shape {
     double r{};
 
     // L19: def __init__(self, r: float) -> None:
-    void init_(double r)
-    {
-        this->r = r;
-    }
+    void init_(double r);
 
     // L22: def area(self) -> float:
-    double area() override { return 3.0 * r * r; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->r);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L26: class Leaf:
 struct Leaf : snakehead::Object {
@@ -146,22 +125,10 @@ struct Leaf : snakehead::Object {
     snakehead::Int v{};
 
     // L27: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v)
-    {
-        this->v = v;
-    }
+    void init_(snakehead::Int v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>, nullptr, false,
-                                      0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Leaf>};
 
 // L31: class Mid:
 struct Mid : snakehead::Object {
@@ -171,25 +138,10 @@ struct Mid : snakehead::Object {
     std::variant<snakehead::Int, snakehead::str> tag{};
 
     // L32: def __init__(self, leaf: Leaf | None) -> None:
-    void init_(Leaf* leaf)
-    {
-        this->leaf = leaf;
-        tag = snakehead::shaded(std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<1>, "mid"});
-    }
+    void init_(Leaf* leaf);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->leaf);
-        snakehead::trace(t, this->tag);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>, nullptr, false, 0,
-                                     &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", nullptr, &Mid::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Mid"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Mid>};
 
 // L37: class Body:
 struct Body : snakehead::Object {
@@ -198,22 +150,10 @@ struct Body : snakehead::Object {
     snakehead::member<Shape> shape{};
 
     // L38: def __init__(self, shape: Shape) -> None:
-    void init_(Shape* shape)
-    {
-        this->shape = shape;
-    }
+    void init_(Shape* shape);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->shape);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Body"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Body>};
 
 // L42: class Config:
 struct Config : snakehead::Object {
@@ -223,24 +163,10 @@ struct Config : snakehead::Object {
     Gear gear{};
 
     // L43: def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
-    void init_(snakehead::str mode, Gear gear)
-    {
-        this->mode = snakehead::shaded(mode);
-        this->gear = gear;
-    }
+    void init_(snakehead::str mode, Gear gear);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->mode);
-        snakehead::trace(t, this->gear);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Config::gc_type{sizeof(Config), &snakehead::trace_object<Config>, nullptr,
-                                        false, 0, &Config::descriptor};
-const snakehead::Descriptor Config::descriptor{"Config", nullptr, &Config::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Config"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Config>};
 
 // L48: class Top:
 struct Top : snakehead::Object {
@@ -252,107 +178,34 @@ struct Top : snakehead::Object {
     snakehead::str mode{};
 
     // L49: def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
-    void init_(Leaf* leaf, snakehead::str mode)
-    {
-        mid = snakehead::init(snakehead::make<Mid>(), leaf);
-        body = snakehead::init(snakehead::make<Body>(),
-                               snakehead::init(snakehead::make<Circle>(), 2.0));
-        cfg = snakehead::init(snakehead::make<Config>(), mode, Gear::HIGH);
-        this->mode = snakehead::shaded(mode);
-    }
+    void init_(Leaf* leaf, snakehead::str mode);
 
     // L55: def leaf_value(self) -> int:
-    snakehead::Int leaf_value()
-    {
-        if (mid->leaf != nullptr) {
-            return snakehead::not_none(mid->leaf)->v;
-        }
-        return -1;
-    }
+    snakehead::Int leaf_value();
 
     // L60: def leaf_or_zero(self) -> int:
-    snakehead::Int leaf_or_zero()
-    {
-        if (mid->leaf == nullptr) {
-            return 0;
-        }
-        return snakehead::not_none(mid->leaf)->v * 10;
-    }
+    snakehead::Int leaf_or_zero();
 
     // L65: def radius(self) -> float:
-    double radius()
-    {
-        if (snakehead::is<Circle>(body->shape)) {
-            return snakehead::narrowed_as<Circle, Shape>(body->shape)->r;
-        }
-        return 0.0;
-    }
+    double radius();
 
     // L70: def tag_length(self) -> int:
-    snakehead::Int tag_length()
-    {
-        if (mid->tag.index() == 1) {
-            return snakehead::len(snakehead::narrowed_member<1>(mid->tag));
-        }
-        return snakehead::narrowed_member<0>(mid->tag);
-    }
+    snakehead::Int tag_length();
 
     // L75: def speed(self) -> int:
-    snakehead::Int speed()
-    {
-        if (mode == "walk") {
-            return walk_speed(mode);
-        } else if (mode == "run") {
-            return 8;
-        } else if (mode == "swim") {
-            return 2;
-        } else {
-            snakehead::fault(snakehead::FaultKind::AssertionError,
-                             snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 83));
-        }
-    }
+    snakehead::Int speed();
 
     // L85: def deep_speed(self) -> int:
-    snakehead::Int deep_speed()
-    {
-        if (cfg->mode == "walk" || cfg->mode == "run") {
-            return on_land(cfg->mode);
-        }
-        return 1;
-    }
+    snakehead::Int deep_speed();
 
     // L90: def gear_name(self) -> str:
-    snakehead::str gear_name()
-    {
-        if (cfg->gear == Gear::LOW) {
-            return low_name(cfg->gear);
-        }
-        return "high";
-    }
+    snakehead::str gear_name();
 
     // L95: def not_swimming(self) -> str:
-    snakehead::str not_swimming()
-    {
-        if (mode != "swim") {
-            return land_name(mode);
-        }
-        return "wet";
-    }
+    snakehead::str not_swimming();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->mid);
-        snakehead::trace(t, this->body);
-        snakehead::trace(t, this->cfg);
-        snakehead::trace(t, this->mode);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Top::gc_type{sizeof(Top), &snakehead::trace_object<Top>, nullptr, false, 0,
-                                     &Top::descriptor};
-const snakehead::Descriptor Top::descriptor{"Top", nullptr, &Top::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Top"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Top>};
 
 // L139: class Node:
 struct Node : snakehead::Object {
@@ -362,24 +215,10 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L140: def __init__(self, v: int, next: "Node | None") -> None:
-    void init_(snakehead::Int v, Node* next)
-    {
-        this->v = v;
-        this->next = next;
-    }
+    void init_(snakehead::Int v, Node* next);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->v);
-        snakehead::trace(t, this->next);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L145: class Cursor:
 struct Cursor : snakehead::Object {
@@ -388,189 +227,60 @@ struct Cursor : snakehead::Object {
     snakehead::member<Node> at{};
 
     // L146: def __init__(self, at: Node) -> None:
-    void init_(Node* at)
-    {
-        this->at = at;
-    }
+    void init_(Node* at);
 
     // L149: def walk_to_end(self) -> int:
-    snakehead::Int walk_to_end()
-    {
-        while (at->next != nullptr) {
-            at = snakehead::not_none(at->next);
-        }
-        return at->v;
-    }
+    snakehead::Int walk_to_end();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->at);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Cursor::gc_type{sizeof(Cursor), &snakehead::trace_object<Cursor>, nullptr,
-                                        false, 0, &Cursor::descriptor};
-const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, &Cursor::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Cursor"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Cursor>};
 
 // L101: def walk_speed(m: Literal["walk"]) -> int:
-snakehead::Int walk_speed(snakehead::str m)
-{
-    return snakehead::len(m);
-}
+snakehead::Int walk_speed(snakehead::str m);
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
-snakehead::Int on_land(snakehead::str m)
-{
-    return snakehead::len(m) * 2;
-}
+snakehead::Int on_land(snakehead::str m);
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
-snakehead::str low_name(Gear g)
-{
-    return snakehead::str(enum_name_(g)).lower();
-}
+snakehead::str low_name(Gear g);
 
 // L113: def land_name(m: Literal["run", "walk"]) -> str:
-snakehead::str land_name(snakehead::str m)
-{
-    return m.upper();
-}
+snakehead::str land_name(snakehead::str m);
 
 // L117: def early(t: Top) -> str:
-snakehead::str early(Top* t)
-{
-    if (t->mode == "swim") {
-        return "swim";
-    }
-    return land_name(t->mode);
-}
+snakehead::str early(Top* t);
 
 // L123: def through_union(x: Mid | int) -> int:
-snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x)
-{
-    if (x.index() == 0) {
-        if ((*std::get_if<0>(&x))->leaf != nullptr) {
-            return snakehead::not_none((*std::get_if<0>(&x))->leaf)->v;
-        }
-        return 0;
-    }
-    return *std::get_if<1>(&x);
-}
+snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x);
 
 // L132: def chained(t: Top) -> int:
-snakehead::Int chained(Top* t)
-{
-    if (t->mid->leaf != nullptr && snakehead::not_none(t->mid->leaf)->v > 2) {
-        return snakehead::not_none(t->mid->leaf)->v;
-    }
-    return 0;
-}
+snakehead::Int chained(Top* t);
 
 // L156: def leaf_else(t: Top) -> int:
-snakehead::Int leaf_else(Top* t)
-{
-    if (t->mid->leaf == nullptr) {
-        return -1;
-    } else {
-        return snakehead::not_none(t->mid->leaf)->v;
-    }
-}
+snakehead::Int leaf_else(Top* t);
 
 // L163: def assigned_path(t: Top) -> int:
-snakehead::Int assigned_path(Top* t)
-{
-    t->mid->leaf = snakehead::init(snakehead::make<Leaf>(), 8);
-    return snakehead::not_none(t->mid->leaf)->v;
-}
+snakehead::Int assigned_path(Top* t);
 
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
-snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
-{
-    if (t->mode == "walk") {
-        snakehead::print("walking");
-        snakehead::Int n = snakehead::len(xs) + 1;
-        snakehead::print(snakehead::to_str(n), snakehead::len(xs));
-        return land_name(t->mode) + snakehead::to_str(n);
-    }
-    return "-";
-}
+snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs);
 
 // L179: def one_constant(t: Top) -> int:
-snakehead::Int one_constant(Top* t)
-{
-    if (t->mode == "walk") {
-        return walk_speed(t->mode);
-    }
-    return 0;
-}
+snakehead::Int one_constant(Top* t);
 
 // L185: def leaving_branch_runs_code(t: Top) -> str:
-snakehead::str leaving_branch_runs_code(Top* t)
-{
-    if (t->mode == "swim") {
-        snakehead::print("swimming", t->leaf_value());
-        return "s";
-    }
-    return land_name(t->mode);
-}
+snakehead::str leaving_branch_runs_code(Top* t);
 
 // L193: def elif_after_call(t: Top) -> int:
-snakehead::Int elif_after_call(Top* t)
-{
-    if (t->mode == "swim") {
-        t->mid->leaf = nullptr;
-        return t->leaf_value();
-    } else if (t->mode == "run") {
-        return 8;
-    } else {
-        return walk_speed(t->mode);
-    }
-}
+snakehead::Int elif_after_call(Top* t);
 
 // L204: def show(t: Top) -> None:
-void show(Top* t)
-{
-    snakehead::print(t->leaf_value(), t->leaf_or_zero(), t->radius(), t->tag_length());
-    snakehead::print(t->speed(), t->deep_speed(), t->gear_name(), t->not_swimming(), early(t),
-                     chained(t));
-    if (t->mid->leaf != nullptr) {
-        snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);
-    }
-    t->cfg->gear = Gear::LOW;
-    snakehead::print(t->gear_name(),
-                     through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<0>, t->mid}),
-                     through_union(std::variant<Mid*, snakehead::Int>{std::in_place_index<1>, 5}));
-}
+void show(Top* t);
 
 // L213: def more(t: Top) -> None:
-void more(Top* t)
-{
-    // L214: print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-    snakehead::Int leaf_else_1 = leaf_else(t);
-    snakehead::str survives_plain_code_1 = survives_plain_code(t,
-                                                               snakehead::list<snakehead::Int>{1, 2});
-    snakehead::print(leaf_else_1, survives_plain_code_1, one_constant(t));
-    // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
-    snakehead::str leaving_branch_runs_code_1 = leaving_branch_runs_code(t);
-    snakehead::Int elif_after_call_1 = elif_after_call(t);
-    snakehead::Int assigned_path_1 = assigned_path(t);
-    snakehead::print(leaving_branch_runs_code_1, elif_after_call_1, assigned_path_1);
-}
+void more(Top* t);
 
 // L218: def main() -> None:
-void main()
-{
-    snakehead::stack<Cursor> cursor_obj;
-    for (Top* t : snakehead::list<Top*>{snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 3), "walk"),
-                                        snakehead::init(snakehead::make<Top>(), nullptr, "run"),
-                                        snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 7), "swim")}) {
-        show(t);
-        more(t);
-    }
-    snakehead::print(snakehead::init(cursor_obj.make(),
-                                     snakehead::init(snakehead::make<Node>(), 1, snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, nullptr))))->walk_to_end());
-}
+void main();
 
 }  // namespace attr_narrowing

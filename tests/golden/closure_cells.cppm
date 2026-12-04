@@ -22,17 +22,13 @@ export namespace closure_cells {
 
 std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 
-
 struct Button;
 
 // L82: lambda:
 struct lambda_closure_82_43 {
     Button* self_;
     snakehead::str operator()();
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L78: class Button:
@@ -44,33 +40,13 @@ struct Button : snakehead::Object {
     snakehead::fn<snakehead::str()> on_click{};
 
     // L79: def __init__(self, label: str) -> None:
-    void init_(snakehead::str label)
-    {
-        this->label = snakehead::shaded(label);
-        clicks = 0;
-        on_click = snakehead::shaded(lambda_closure_82_43{this});
-    }
+    void init_(snakehead::str label);
 
     // L84: def click(self) -> str:
-    snakehead::str click()
-    {
-        clicks += 1;
-        return on_click();
-    }
+    snakehead::str click();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->label);
-        snakehead::trace(t, this->clicks);
-        snakehead::trace(t, this->on_click);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Button::gc_type{sizeof(Button), &snakehead::trace_object<Button>, nullptr,
-                                        false, 0, &Button::descriptor};
-const snakehead::Descriptor Button::descriptor{"Button", nullptr, &Button::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Button"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Button>};
 
 // L89: @dataclass(frozen=True)
 // L90: class Vec:
@@ -80,31 +56,21 @@ struct Vec {
     double y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const { return snakehead::format("Vec(x=", x, ", y=", y, ")"); }
+    snakehead::str repr_() const;
 
     snakehead::fn<Vec(double)> scaler() const;
 
     double dot(const Vec& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-        snakehead::trace(t, this->y);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Value};
 
 // L95: lambda k:
 struct lambda_closure_95_15 {
     Vec self_;
-    Vec operator()(double k) { return {self_.x * k, self_.y * k}; }
+    Vec operator()(double k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->self_);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L101: class Account:
@@ -115,31 +81,13 @@ struct Account : snakehead::Object {
     snakehead::Int balance{};
 
     // L102: def __init__(self, owner: str) -> None:
-    void init_(snakehead::str owner)
-    {
-        this->owner = snakehead::shaded(owner);
-        balance = 0;
-    }
+    void init_(snakehead::str owner);
 
     // L106: def deposit(self, n: int) -> int:
-    virtual snakehead::Int deposit(snakehead::Int n)
-    {
-        balance += n;
-        return balance;
-    }
+    virtual snakehead::Int deposit(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->owner);
-        snakehead::trace(t, this->balance);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Account::gc_type{sizeof(Account), &snakehead::trace_object<Account>,
-                                         nullptr, false, 0, &Account::descriptor};
-const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Account"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Account>};
 
 // L111: class Savings(Account):
 struct Savings : Account {
@@ -147,372 +95,134 @@ struct Savings : Account {
     static const snakehead::Descriptor descriptor;
 
     // L112: def deposit(self, n: int) -> int:
-    snakehead::Int deposit(snakehead::Int n) override
-    {
-        balance += n * 2;
-        return balance;
-    }
+    snakehead::Int deposit(snakehead::Int n) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Account::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Savings::gc_type{sizeof(Savings), &snakehead::trace_object<Savings>,
-                                         Account::gc_type.finalize, false, 0, &Savings::descriptor};
-const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Savings"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Savings>, 1,
-                                                snakehead::ancestors<Account>};
-// L82: lambda:
-snakehead::str lambda_closure_82_43::operator()()
-{
-    return self_->label + " clicked " + snakehead::to_str(self_->clicks);
-}
-
-// L94: def scaler(self) -> "Callable[[float], Vec]":
-snakehead::fn<Vec(double)> Vec::scaler() const
-{
-    return lambda_closure_95_15{*this};
-}
-
-// L97: def dot(self, other: "Vec") -> float:
-double Vec::dot(const Vec& other) const
-{
-    return x * other.x + y * other.y;
-}
 
 // L13: def bump() -> int:
 struct bump_closure_13_4 {
     snakehead::Cell<snakehead::Int>* count;
-    snakehead::Int operator()()
-    {
-        count->value += 1;
-        return count->value;
-    }
+    snakehead::Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: def peek() -> int:
 struct peek_closure_18_4 {
     snakehead::Cell<snakehead::Int>* count;
-    snakehead::Int operator()() { return count->value; }
+    snakehead::Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(snakehead::Int start)
-{
-    snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = start;
-    snakehead::fn<snakehead::Int()> bump = bump_closure_13_4{count};
-    snakehead::fn<snakehead::Int()> peek = peek_closure_18_4{count};
-    return {bump, peek};
-}
+std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(snakehead::Int start);
 
 // L26: def add(s: str) -> str:
 struct add_closure_26_4 {
     snakehead::Cell<snakehead::str>* text;
-    snakehead::str operator()(snakehead::str s)
-    {
-        if (snakehead::len(text->value) != 0) {
-            text->value = snakehead::shaded(text->value + "," + s);
-        } else {
-            text->value = snakehead::shaded(s);
-        }
-        return text->value;
-    }
+    snakehead::str operator()(snakehead::str s);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->text);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: def running_text() -> Callable[[str], str]:
-snakehead::fn<snakehead::str(snakehead::str)> running_text()
-{
-    snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
-    text->value = snakehead::shaded("");
-    snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_26_4{text};
-    return add;
-}
+snakehead::fn<snakehead::str(snakehead::str)> running_text();
 
 // L38: lambda:
 struct lambda_closure_38_27 {
     snakehead::Cell<snakehead::Int>* x;
-    snakehead::Int operator()() { return x->value * 10; }
+    snakehead::Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->x);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L36: def late_binding() -> list[int]:
-snakehead::list<snakehead::Int> late_binding()
-{
-    snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    x->value = 1;
-    snakehead::fn<snakehead::Int()> f = lambda_closure_38_27{x};
-    snakehead::Int first = f();
-    x->value = 2;
-    return snakehead::list<snakehead::Int>{first, f()};
-}
+snakehead::list<snakehead::Int> late_binding();
 
 // L45: def fact(k: int) -> int:
 struct fact_closure_45_4 {
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact;
-    snakehead::Int operator()(snakehead::Int k)
-    {
-        if (k <= 1) {
-            return 1;
-        }
-        return k * fact->value(k - 1);
-    }
+    snakehead::Int operator()(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->fact);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L44: def factorial(n: int) -> int:
-snakehead::Int factorial(snakehead::Int n)
-{
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    fact->value = snakehead::shaded(fact_closure_45_4{fact});
-    return fact->value(n);
-}
+snakehead::Int factorial(snakehead::Int n);
 
 // L55: def fib(k: int) -> int:
 struct fib_closure_55_4 {
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib;
-    snakehead::Int operator()(snakehead::Int k)
-    {
-        if (k < 2) {
-            return k;
-        }
-        if (memo.contains(k)) {
-            return memo[k];
-        }
-        // L60: r = fib(k - 1) + fib(k - 2)
-        snakehead::Int tmp_1 = fib->value(k - 1);
-        snakehead::Int tmp_2 = fib->value(k - 2);
-        snakehead::Int r = tmp_1 + tmp_2;
-        memo.set(k, r);
-        return r;
-    }
+    snakehead::Int operator()(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->memo);
-        snakehead::trace(t, this->fib);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: def fib_memo(n: int) -> int:
-snakehead::Int fib_memo(snakehead::Int n)
-{
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    snakehead::dict<snakehead::Int, snakehead::Int> memo;
-    fib->value = snakehead::shaded(fib_closure_55_4{memo, fib});
-    return fib->value(n);
-}
+snakehead::Int fib_memo(snakehead::Int n);
 
 // L67: def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
 struct greet_closure_67_4 {
     snakehead::str operator()(snakehead::str name, snakehead::str greeting = "hello",
-                              snakehead::Int times = 1)
-    {
-        return (greeting + " " + name + "! ") * times;
-    }
+                              snakehead::Int times = 1);
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L66: def greet_all(names: list[str]) -> list[str]:
-snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
-{
-    snakehead::fn<snakehead::str(snakehead::str, snakehead::str,
-                                 snakehead::Int)> greet = greet_closure_67_4{};
-    snakehead::list<snakehead::str> out_;
-    for (snakehead::str n : names) {
-        out_.append(greet(n, "hello", snakehead::Int(1)));
-    }
-    out_.append(greet("bob", "hi", snakehead::Int(1)));
-    out_.append(greet("cy", "hello", snakehead::Int(2)));
-    out_.append(greet("dee", "yo", snakehead::Int(3)));
-    return out_;
-}
+snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names);
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
-{
-    f(x);
-    return f(x);
-}
+snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L148: def remember(k: int) -> None:
 struct remember_closure_148_4 {
     snakehead::list<snakehead::Int> seen;
-    void operator()(snakehead::Int k)
-    {
-        seen.append(k);
-    }
+    void operator()(snakehead::Int k);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->seen);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L154: def add_seen() -> None:
 struct add_seen_closure_154_4 {
     snakehead::list<snakehead::Int> seen;
     snakehead::Cell<snakehead::Int>* total;
-    void operator()()
-    {
-        for (snakehead::Int k : seen) {
-            total->value += k;
-        }
-    }
+    void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->seen);
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L122: def main() -> None:
-void main()
-{
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto [bump, peek] = make_counter(10);
-    // L124: print(bump(), bump(), peek())
-    snakehead::Int tmp_1 = bump();
-    snakehead::Int tmp_2 = bump();
-    snakehead::Int tmp_3 = peek();
-    snakehead::print(tmp_1, tmp_2, tmp_3);
-    auto [bump2, peek2] = make_counter(0);
-    // L126: print(bump2(), peek(), peek2())
-    snakehead::Int tmp_4 = bump2();
-    snakehead::Int tmp_5 = peek();
-    snakehead::Int tmp_6 = peek2();
-    snakehead::print(tmp_4, tmp_5, tmp_6);
-    snakehead::fn<snakehead::str(snakehead::str)> add = running_text();
-    add("a");
-    add("b");
-    snakehead::print(add("c"));
-    // L131: print(late_binding(), factorial(10), fib_memo(30))
-    snakehead::list<snakehead::Int> late_binding_1 = late_binding();
-    snakehead::Int factorial_1 = factorial(10);
-    snakehead::Int fib_memo_1 = fib_memo(30);
-    snakehead::print(late_binding_1, factorial_1, fib_memo_1);
-    snakehead::print(greet_all(snakehead::list<snakehead::str>{"ann"}));
-    Button* b = snakehead::init(snakehead::make<Button>(), "ok");
-    b->click();
-    snakehead::print(b->click());
-    Vec v{1.0, 2.0};
-    snakehead::fn<Vec(double)> s = v.scaler();
-    // L138: print(s(3.0), s(0.5).dot(v))
-    Vec tmp_7 = s(3.0);
-    double dot_1 = s(0.5).dot(v);
-    snakehead::print(tmp_7, dot_1);
-    Account* acct = snakehead::init(snakehead::make<Account>(), "ann");
-    snakehead::fn<snakehead::Int(snakehead::Int)> dep = snakehead::bind_method(acct,
-                                                                               &Account::deposit);
-    // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-    snakehead::Int tmp_8 = dep(snakehead::Int(5));
-    snakehead::Int apply_twice_1 = apply_twice(snakehead::bind_method(acct, &Account::deposit), 10);
-    snakehead::print(tmp_8, apply_twice_1, acct->balance);
-    Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
-    snakehead::print(apply_twice(snakehead::bind_method(sav, &Account::deposit), 1));
-    snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
-    snakehead::print(dot_v(Vec{3.0, 4.0}));
-    snakehead::list<snakehead::Int> seen;
-    snakehead::fn<void(snakehead::Int)> remember = remember_closure_148_4{seen};
-    for (std::int64_t i = 0; i < 3; i++) {
-        remember(snakehead::Int(i) * i);
-    }
-    total->value = 0;
-    snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};
-    add_seen();
-    snakehead::print(assigned_inside());
-    snakehead::print(seen, total->value, seen[total->value]);
-}
+void main();
 
 // L169: def setk(v: int) -> None:
 struct setk_closure_169_4 {
     snakehead::Cell<snakehead::Int>* k;
-    void operator()(snakehead::Int v)
-    {
-        k->value = v;
-    }
+    void operator()(snakehead::Int v);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->k);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L174: def deep() -> None:
 struct deep_closure_174_8 {
     snakehead::Cell<snakehead::Int>* total;
-    void operator()()
-    {
-        total->value = 7;
-    }
+    void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L173: def outer() -> int:
 struct outer_closure_173_4 {
     snakehead::Cell<snakehead::Int>* total;
-    snakehead::Int operator()()
-    {
-        snakehead::fn<void()> deep = deep_closure_174_8{total};
-        deep();
-        return total->value;
-    }
+    snakehead::Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->total);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L163: def assigned_inside() -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> assigned_inside()
-{
-    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    k->value = 1;
-    total->value = 0;
-    snakehead::fn<void(snakehead::Int)> setk = setk_closure_169_4{k};
-    snakehead::fn<snakehead::Int()> outer = outer_closure_173_4{total};
-    setk(snakehead::Int(5));
-    // L180: return (k, outer() + total)
-    snakehead::Int tmp_1 = k->value;
-    snakehead::Int tmp_2 = outer();
-    snakehead::Int tmp_3 = tmp_2 + total->value;
-    return {tmp_1, tmp_3};
-}
+std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 
 }  // namespace closure_cells

@@ -87,21 +87,6 @@ inline std::uint64_t hash_key(Move c) { return snakehead::hash_key(snakehead::In
 inline bool key_equal(Move a, Move b) { return a == b; }
 
 // L14: def walk(b: Board, moves: list[Move]) -> int:
-snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
-{
-    snakehead::Int row = 0;
-    snakehead::Int col = 0;
-    snakehead::Int step = 1;
-    for (Move m : moves) {
-        if (m == Move::RIGHT) {
-            col += 1;
-        } else {
-            row += 1;
-        }
-        b->put(row % ::arcade::SIZE, col % ::arcade::SIZE, step);
-        step += 1;
-    }
-    return b->score();
-}
+snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves);
 
 }  // namespace arcade::rules

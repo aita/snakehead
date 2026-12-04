@@ -20,32 +20,15 @@ struct Shape : snakehead::Object {
     ::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
-    void init_(snakehead::str name, const ::geometry::vec::Vec& at)
-    {
-        this->name = snakehead::shaded(name);
-        this->at = at;
-    }
+    void init_(snakehead::str name, const ::geometry::vec::Vec& at);
 
     // L10: def area(self) -> float:
-    virtual double area() { return 0.0; }
+    virtual double area();
 
     // L13: def describe(self) -> str:
-    snakehead::str describe()
-    {
-        // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-        snakehead::str tmp_1 = name;
-        double tmp_2 = at.x;
-        double tmp_3 = at.y;
-        double area_1 = area();
-        return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
-                                 snakehead::fixed(area_1, 2));
-    }
+    snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-        snakehead::trace(t, this->at);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: class Square(Shape):
@@ -55,20 +38,12 @@ struct Square : Shape {
     double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double side)
-    {
-        Shape::init_("square", at);
-        this->side = side;
-    }
+    void init_(const ::geometry::vec::Vec& at, double side);
 
     // L22: def area(self) -> float:
-    double area() override { return side * side; }
+    double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Shape::trace_fields(t);
-        snakehead::trace(t, this->side);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: def total_area(shapes: list[Shape]) -> float:

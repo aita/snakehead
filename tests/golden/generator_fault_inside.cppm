@@ -24,36 +24,16 @@ struct Scope : snakehead::Object {
     snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name)
-    {
-        this->name = snakehead::shaded(name);
-    }
+    void init_(snakehead::str name);
 
     // L12: def __enter__(self) -> "Scope":
-    Scope* enter_()
-    {
-        snakehead::print("enter", name);
-        return this;
-    }
+    Scope* enter_();
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*)
-    {
-        snakehead::print("exit", name);
-        return false;
-    }
+    bool exit_(snakehead::BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->name);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr,
-                                       false, 0, &Scope::descriptor};
-const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Scope"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Scope>};
 
 // L21: def inner(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -69,130 +49,29 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     int tstate_3 = 0;
     snakehead::BaseException* held_3 = nullptr;
 
-    explicit inner(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+    explicit inner(snakehead::list<snakehead::Int> xs);
 
     // L22: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L23: with Scope("inner"):
-            with_2 = snakehead::init(snakehead::make<Scope>(), "inner");
-            with_2->enter_();
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_2(out); },
-                                            [&] { with_2->exit_(nullptr); })) {
-                tstate_1 = 1;
-                return true;
-            }
-            if (snakehead::exit_with(with_2)) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // L22: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("inner finally");
-    }
+    void finally_1();
 
     // L23: with: the body, to its next yield (false when it ends)
-    bool body_2(snakehead::Int& out)
-    {
-        switch (tstate_2) {
-        case 0:
-            for (i = 0; i < 4; i++) {
-                // L25: try:
-            case 1:;
-                if (snakehead::cleanup_on_fault([&] { return body_3(out); },
-                                                [&] { finally_3(); })) {
-                    tstate_2 = 1;
-                    return true;
-                }
-                held_3 = snakehead::take_raised();
-                finally_3();
-                if (snakehead::after_finally(held_3)) {
-                    tstate_2 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_2 = 0;
-        return false;
-    }
+    bool body_2(snakehead::Int& out);
 
     // L25: try (finally): the body, to its next yield (false when it ends)
-    bool body_3(snakehead::Int& out)
-    {
-        switch (tstate_3) {
-        case 0:
-            // L26: yield xs[i]
-            out = xs[i];
-            tstate_3 = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_3 = 0;
-                return false;
-            }
-        }
-        tstate_3 = 0;
-        return false;
-    }
+    bool body_3(snakehead::Int& out);
 
     // L25: finally: (when a fault unwinds the try)
-    void finally_3()
-    {
-        snakehead::print("inner step", i);
-    }
+    void finally_3();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L22: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->xs);
-        snakehead::trace(t, this->i);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-        snakehead::trace(t, this->with_2);
-        snakehead::trace(t, this->tstate_2);
-        snakehead::trace(t, this->tstate_3);
-        snakehead::trace(t, this->held_3);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
-                                       true, 0, &inner::descriptor};
-const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<inner>};
 
 // L33: def middle(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -208,141 +87,28 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     Scope* with_3 = nullptr;
     int tstate_3 = 0;
 
-    explicit middle(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+    explicit middle(snakehead::list<snakehead::Int> xs);
 
     // L34: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            // L35: for v in inner(xs):
-            inner_1 = snakehead::make<inner>(xs);
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_2(out); },
-                                            [&] { snakehead::close_generator(inner_1); })) {
-                tstate_1 = 1;
-                return true;
-            }
-            snakehead::close_generator(inner_1);
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // L34: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("middle finally");
-    }
+    void finally_1();
 
     // L35: for: the body, to its next yield (false when it ends)
-    bool body_2(snakehead::Int& out)
-    {
-        switch (tstate_2) {
-        case 0:
-            while (inner_1->next(v)) {
-                // L36: with Scope("middle"):
-                with_3 = snakehead::init(snakehead::make<Scope>(), "middle");
-                with_3->enter_();
-            case 1:;
-                if (snakehead::cleanup_on_fault([&] { return body_3(out); },
-                                                [&] { with_3->exit_(nullptr); })) {
-                    tstate_2 = 1;
-                    return true;
-                }
-                if (snakehead::exit_with(with_3)) {
-                    tstate_2 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_2 = 0;
-        return false;
-    }
+    bool body_2(snakehead::Int& out);
 
     // L36: with: the body, to its next yield (false when it ends)
-    bool body_3(snakehead::Int& out)
-    {
-        switch (tstate_3) {
-        case 0:
-            // L37: yield v * 10
-            out = v * 10;
-            tstate_3 = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                tstate_3 = 0;
-                return false;
-            }
-        }
-        tstate_3 = 0;
-        return false;
-    }
+    bool body_3(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L34: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->xs);
-        snakehead::trace(t, this->v);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-        snakehead::trace(t, this->inner_1);
-        snakehead::trace(t, this->tstate_2);
-        snakehead::trace(t, this->with_3);
-        snakehead::trace(t, this->tstate_3);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType middle::gc_type{sizeof(middle), &snakehead::trace_object<middle>, nullptr,
-                                        true, 0, &middle::descriptor};
-const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<middle>};
 
 // L42: def main() -> None:
-void main()
-{
-    snakehead::try_(
-        [&] {
-            snakehead::Int m;
-            middle* middle_1 = snakehead::make<middle>(snakehead::list<snakehead::Int>{1, 2});
-            snakehead::try_(
-                [&] {
-                    while (middle_1->next(m)) {
-                        snakehead::print("got", m);
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(middle_1);
-                }));
-        },
-        snakehead::finally([&] {
-            snakehead::print("main finally");
-        }));
-}
+void main();
 
 }  // namespace generator_fault_inside

@@ -160,19 +160,8 @@ struct StockError : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const {}
+    void trace_fields(snakehead::Tracer&) const;
 };
-const snakehead::GcType StockError::gc_type{sizeof(StockError),
-                                            &snakehead::trace_object<StockError>, nullptr, false, 0,
-                                            &StockError::descriptor};
-const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
-                                                   &snakehead::Exception::descriptor,
-                                                   &StockError::gc_type, "inventory",
-                                                   snakehead::type_id("inventory", "StockError"),
-                                                   snakehead::Kind::Class, 0,
-                                                   snakehead::object_offset_of<StockError>, 2,
-                                                   snakehead::ancestors<snakehead::BaseException,
-                                                   snakehead::Exception>};
 
 // L29: class Stock:
 struct Stock : snakehead::Object {
@@ -182,36 +171,13 @@ struct Stock : snakehead::Object {
     snakehead::Int count{};
 
     // L30: def __init__(self, kind: Kind, count: int) -> None:
-    void init_(Kind kind, snakehead::Int count)
-    {
-        this->kind = kind;
-        this->count = count;
-    }
+    void init_(Kind kind, snakehead::Int count);
 
     // L34: def take(self, n: int) -> int:
-    snakehead::Int take(snakehead::Int n)
-    {
-        if (n > count) {
-            // L36: raise StockError()
-            snakehead::raise(snakehead::make<StockError>());
-            return 0;
-        }
-        count -= n;
-        return count;
-    }
+    snakehead::Int take(snakehead::Int n);
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->kind);
-        snakehead::trace(t, this->count);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr,
-                                       false, 0, &Stock::descriptor};
-const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type,
-                                              "inventory", snakehead::type_id("inventory", "Stock"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Stock>};
 
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -223,50 +189,14 @@ struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::list<Stock*> s_seq_1;
     snakehead::iterator_of<snakehead::list<Stock*>> s_it_1;
 
-    explicit counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+    explicit counts(snakehead::list<Stock*> stocks);
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            s_seq_1 = stocks;
-            s_it_1 = s_seq_1.begin();
-            while (s_it_1 != s_seq_1.end()) {
-                s = *s_it_1;
-                ++s_it_1;
-                // L43: yield s.count
-                out = s->count;
-                state = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    state = -1;
-                    return false;
-                }
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->stocks);
-        snakehead::trace(t, this->s);
-        snakehead::trace(t, this->s_seq_1);
-        snakehead::trace(t, this->s_it_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr,
-                                        true, 0, &counts::descriptor};
-const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<counts>};
 
 // L46: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A yield inside try/finally: the finally runs when a loop in another module leaves early.
@@ -281,80 +211,20 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 
-    explicit guarded(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+    explicit guarded(snakehead::list<Stock*> stocks);
 
     // L48: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out)
-    {
-        switch (tstate_1) {
-        case 0:
-            s_seq_1 = stocks;
-            s_it_1 = s_seq_1.begin();
-            while (s_it_1 != s_seq_1.end()) {
-                s = *s_it_1;
-                ++s_it_1;
-                // L50: yield s.count
-                out = s->count;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        tstate_1 = 0;
-        return false;
-    }
+    bool body_1(snakehead::Int& out);
 
     // L48: finally: (when a fault unwinds the try)
-    void finally_1()
-    {
-        snakehead::print("guarded done");
-    }
+    void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
     // It is marked finished while it runs: a fault leaves it so.
-    bool next(snakehead::Int& out) override
-    {
-        const int resume = state;
-        state = -1;
-        switch (resume) {
-        case 0:
-            // L48: try:
-        case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
-                state = 1;
-                return true;
-            }
-            held_1 = snakehead::take_raised();
-            finally_1();
-            if (snakehead::after_finally(held_1)) {
-                state = -1;
-                return false;
-            }
-        }
-        state = -1;
-        return false;
-    }
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-        snakehead::trace(t, this->stocks);
-        snakehead::trace(t, this->s);
-        snakehead::trace(t, this->s_seq_1);
-        snakehead::trace(t, this->s_it_1);
-        snakehead::trace(t, this->tstate_1);
-        snakehead::trace(t, this->held_1);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<guarded>};
 
 // L55: def pick[T](xs: list[T], i: int) -> T:
 template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
@@ -364,15 +234,9 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
 
 // L59: @realtime
 // L60: def clamp(n: int) -> int:
-snakehead::Int clamp(snakehead::Int n)
-{
-    return snakehead::min_of<snakehead::Int>(n, LIMIT);
-}
+snakehead::Int clamp(snakehead::Int n);
 
 // L16: def label(self) -> str:
-snakehead::str Kind_label(Kind self)
-{
-    return snakehead::str(enum_name_(self)).lower();
-}
+snakehead::str Kind_label(Kind self);
 
 }  // namespace inventory

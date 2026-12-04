@@ -28,33 +28,13 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n)
-    {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
-        snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
-        snakehead::set_field(this, &Base::label, &Base::fields_set_,
-                             1) = snakehead::shaded(describe());
-    }
+    void init_(snakehead::Int n);
 
     // L14: def describe(self) -> str:
-    virtual snakehead::str describe()
-    {
-        return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_,
-                                                                0, "n"));
-    }
+    virtual snakehead::str describe();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        snakehead::trace(t, this->n);
-        snakehead::trace(t, this->label);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // L18: class Maybe(Base):
 struct Maybe : Base {
@@ -63,35 +43,13 @@ struct Maybe : Base {
     bool ready{};
 
     // L19: def __init__(self, n: int, ready: bool) -> None:
-    void init_(snakehead::Int n, bool ready)
-    {
-        this->ready = ready;
-        if (ready) {
-            Base::init_(n);
-        }
-    }
+    void init_(snakehead::Int n, bool ready);
 
     // L24: def describe(self) -> str:
-    snakehead::str describe() override
-    {
-        return "maybe " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_,
-                                                                 0,
-                                                                 "n")) + " " + snakehead::to_str(ready);
-    }
+    snakehead::str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->ready);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Maybe::gc_type{sizeof(Maybe), &snakehead::trace_object<Maybe>,
-                                       Base::gc_type.finalize, false, 0, &Maybe::descriptor};
-const snakehead::Descriptor Maybe::descriptor{"Maybe", &Base::descriptor, &Maybe::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Maybe"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Maybe>, 1,
-                                              snakehead::ancestors<Base>};
 
 // L28: class Retry(Base):
 struct Retry : Base {
@@ -100,34 +58,13 @@ struct Retry : Base {
     snakehead::Int tries{};
 
     // L29: def __init__(self, tries: int) -> None:
-    void init_(snakehead::Int tries)
-    {
-        this->tries = tries;
-        for (std::int64_t i = 0; i < tries; i++) {
-            Base::init_(snakehead::Int(i) * 10);
-        }
-    }
+    void init_(snakehead::Int tries);
 
     // L34: def describe(self) -> str:
-    snakehead::str describe() override
-    {
-        return "retry " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_,
-                                                                 0, "n"));
-    }
+    snakehead::str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->tries);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Retry::gc_type{sizeof(Retry), &snakehead::trace_object<Retry>,
-                                       Base::gc_type.finalize, false, 0, &Retry::descriptor};
-const snakehead::Descriptor Retry::descriptor{"Retry", &Base::descriptor, &Retry::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Retry"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Retry>, 1,
-                                              snakehead::ancestors<Base>};
 
 // L38: class Bare(Base):
 struct Bare : Base {
@@ -135,23 +72,10 @@ struct Bare : Base {
     static const snakehead::Descriptor descriptor;
 
     // L39: def __init__(self) -> None:
-    void init_()
-    {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 7;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Bare::gc_type{sizeof(Bare), &snakehead::trace_object<Bare>,
-                                      Base::gc_type.finalize, false, 0, &Bare::descriptor};
-const snakehead::Descriptor Bare::descriptor{"Bare", &Base::descriptor, &Bare::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Bare"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Bare>, 1,
-                                             snakehead::ancestors<Base>};
 
 // L43: class Never(Base):
 struct Never : Base {
@@ -160,56 +84,15 @@ struct Never : Base {
     snakehead::Int extra{};
 
     // L44: def __init__(self) -> None:
-    void init_()
-    {
-        extra = 1;
-    }
+    void init_();
 
-    void trace_fields(snakehead::Tracer& t) const
-    {
-        Base::trace_fields(t);
-        snakehead::trace(t, this->extra);
-    }
+    void trace_fields(snakehead::Tracer& t) const;
 };
-const snakehead::GcType Never::gc_type{sizeof(Never), &snakehead::trace_object<Never>,
-                                       Base::gc_type.finalize, false, 0, &Never::descriptor};
-const snakehead::Descriptor Never::descriptor{"Never", &Base::descriptor, &Never::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Never"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Never>, 1,
-                                              snakehead::ancestors<Base>};
 
 // L48: def show(b: Base) -> str:
-snakehead::str show(Base* b)
-{
-    // L49: return b.label + " / " + str(b.n)
-    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
-                                                "label") + " / ";
-    return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-}
+snakehead::str show(Base* b);
 
 // L52: def main() -> None:
-void main()
-{
-    snakehead::stack<Maybe> maybe_obj;
-    snakehead::stack<Maybe> maybe_obj_1;
-    snakehead::stack<Retry> retry_obj;
-    snakehead::stack<Base> base_obj;
-    snakehead::stack<Bare> bare_obj;
-    snakehead::stack<Never> never_obj;
-    Maybe* m = snakehead::init(maybe_obj.make(), 3, true);
-    snakehead::print(show(m), m->ready);
-    snakehead::print(snakehead::init(maybe_obj_1.make(), 4, false)->ready);
-    Retry* r = snakehead::init(retry_obj.make(), 3);
-    snakehead::print(show(r), r->tries);
-    snakehead::print(show(snakehead::init(base_obj.make(), 5)));
-    Bare* b = snakehead::init(bare_obj.make());
-    snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-    snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
-    snakehead::print(show(b));
-    Never* nv = snakehead::init(never_obj.make());
-    snakehead::print(nv->extra);
-    snakehead::print(snakehead::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));
-}
+void main();
 
 }  // namespace super_init_skipped
