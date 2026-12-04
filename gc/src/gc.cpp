@@ -474,23 +474,20 @@ void release_empty_blocks(detail::BlockClass *blocks, std::vector<PageHeader *> 
     pages.resize(kept);
 }
 
-#if defined(SNAKEHEAD_GC_ASAN)
-extern "C" void __asan_poison_memory_region(void const volatile *addr, std::size_t size);
-extern "C" void __asan_unpoison_memory_region(void const volatile *addr, std::size_t size);
-void poison(void *p, std::size_t size) noexcept { __asan_poison_memory_region(p, size); }
-void unpoison(void *p, std::size_t size) noexcept { __asan_unpoison_memory_region(p, size); }
-#else
-void poison(void *, std::size_t) noexcept {}
-void unpoison(void *, std::size_t) noexcept {}
-#endif
-
 /* A freed cell's bytes (or those after its free-list link) filled with
  * freed_byte, under SNAKEHEAD_GC_POISON. Allocation zeroes what it hands out,
  * so nothing else changes: a stale header read through a freed cell names the
- * free list or the pattern, never the dead object's type. */
+ * free list or the pattern, never the dead object's type. Under
+ * AddressSanitizer the bytes are unpoisoned first: once freed they are the
+ * collector's again, whatever a user poisoned in them while the object died
+ * (README.md, rule 5; a test runtime buries a finalized object's payload). */
 #if SNAKEHEAD_GC_POISON
 constexpr unsigned char freed_byte = 0xdb;
-void fill_freed(void *p, std::size_t size) noexcept { std::memset(p, freed_byte, size); }
+void fill_freed(void *p, std::size_t size) noexcept
+{
+    unpoison(p, size);
+    std::memset(p, freed_byte, size);
+}
 
 /* A whole page (or run) filled as it goes back to the range: its cells, or a
  * run's object as far as the run is committed. */
@@ -913,6 +910,7 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
             char *cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
             pg->alloc[w] &= ~bit;
             pg->shifted[w] &= ~bit;
+            unpoison(cell, pg->cell);  /* (the collector's again: rule 5) */
             *reinterpret_cast<void **>(cell) = c.free;
             c.free = cell;
             fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));

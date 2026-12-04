@@ -82,6 +82,12 @@ users keep to these rules. Breaking one is a use after free, not a leak.
    while it waits as a spare, so a read of it is reported. A build without the debug checks
    compiles none of it.
 
+   A freed cell is the collector's again, whatever its user poisoned in it under
+   AddressSanitizer while the object died (the core's test runtime poisons a finalized object's
+   payload until the collection frees it). In any build, with or without the pattern, the collector
+   unpoisons a freed cell before it writes the free-list link or the pattern there, and pages and
+   runs as they go back to the range.
+
 These rules are what make the collector work in WebAssembly, where the stack cannot be scanned.
 They also keep it from retaining garbage conservatively, because no word of the stack is ever
 taken for a pointer.

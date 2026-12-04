@@ -61,6 +61,19 @@ static_assert(sizeof(std::atomic<std::uint16_t>) == sizeof(std::uint16_t) &&
 
 namespace {
 
+/* AddressSanitizer's poisoning of [p, p + size) (nothing without it). Memory
+ * that comes back to the collector is unpoisoned before the collector writes
+ * there or hands it on, whatever its user poisoned in it (README.md, rule 5). */
+#if defined(SNAKEHEAD_GC_ASAN)
+extern "C" void __asan_poison_memory_region(void const volatile *addr, std::size_t size);
+extern "C" void __asan_unpoison_memory_region(void const volatile *addr, std::size_t size);
+void poison(void *p, std::size_t size) noexcept { __asan_poison_memory_region(p, size); }
+void unpoison(void *p, std::size_t size) noexcept { __asan_unpoison_memory_region(p, size); }
+#else
+void poison(void *, std::size_t) noexcept {}
+void unpoison(void *, std::size_t) noexcept {}
+#endif
+
 using detail::PageHeader;
 using detail::id_mask;
 using detail::mixed_bit;
@@ -347,6 +360,7 @@ PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::ui
  * `committed`: how far a run is committed (take_run()). */
 void release_pages(PageHeader *pg, std::size_t n, bool run, std::uint32_t committed = 0) noexcept
 {
+    unpoison(pg, run && committed != 0 ? std::size_t{committed} * os_page : n * page_size);
     Space &s = space();
     std::lock_guard<std::mutex> g(s.lock);
     const auto index = static_cast<std::size_t>(reinterpret_cast<char *>(pg) - s.base) / page_size;
@@ -423,6 +437,7 @@ PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::ui
 
 void release_pages(PageHeader *pg, std::size_t n, bool, std::uint32_t = 0) noexcept
 {
+    unpoison(pg, n * page_size);
     {
         Space &s = space();
         std::lock_guard<std::mutex> g(s.lock);

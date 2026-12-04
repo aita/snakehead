@@ -17,6 +17,17 @@
 #include <type_traits>
 #include <utility>
 
+#if defined(__SANITIZE_ADDRESS__)
+#define GC_TEST_ASAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define GC_TEST_ASAN 1
+#endif
+#endif
+#if defined(GC_TEST_ASAN)
+#include <sanitizer/asan_interface.h>
+#endif
+
 using snakehead::gc::Object;
 using snakehead::gc::Ref;
 using snakehead::gc::Root;
@@ -274,6 +285,36 @@ TEST(gc_debug_build_poisons_freed_cells)
     full_collection();
 }
 #endif
+
+/* A freed cell is the collector's again, whatever its user poisoned in it while
+ * the object died (README.md, rule 5): the core's test runtime poisons a
+ * finalized object's payload until the collection frees it. The sweep's link,
+ * its fill and a later allocation's zeroing write there, which under
+ * AddressSanitizer would be reported if the poison stayed. (Without ASan the
+ * poisoning is nothing and the test only frees and reallocates.) */
+TEST(gc_frees_cells_their_user_left_poisoned)
+{
+    full_collection();
+    const std::size_t sizes[] = {48, 400, 4096, 70000};  /* small, medium (two), run */
+    for (std::size_t n : sizes) {
+        void *p = nullptr;
+        CHECK(snakehead::gc::allocate(n, &p) == Status::ok);
+#if defined(GC_TEST_ASAN)
+        ASAN_POISON_MEMORY_REGION(p, n);
+#endif
+    }
+    full_collection();
+    for (int round = 0; round < 2; ++round)
+        for (std::size_t n : sizes) {
+            void *p = nullptr;
+            CHECK(snakehead::gc::allocate(n, &p) == Status::ok);
+            bool zero = true;
+            for (std::size_t k = 0; k < n; ++k)
+                zero = zero && static_cast<unsigned char *>(p)[k] == 0;
+            CHECK(zero);
+        }
+    full_collection();
+}
 
 TEST(gc_marks_through_types)
 {

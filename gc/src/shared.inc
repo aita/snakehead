@@ -1092,6 +1092,7 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
                     if ((pg->alloc[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0)
                         continue;
                     void *cell_at = cells + i * cell;
+                    unpoison(cell_at, cell);  /* (the collector's again: rule 5) */
                     *static_cast<void **>(cell_at) = c.free;
                     c.free = cell_at;
                 }
@@ -1460,6 +1461,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
                 d &= d - 1;
                 char *cell_at = cells + (i * 64 + static_cast<std::size_t>(bit)) * pg->cell;
                 detail::BlockClass &c = s.blocks[medium_class(pg->cell)];
+                unpoison(cell_at, pg->cell);  /* (the collector's again: rule 5) */
                 *reinterpret_cast<void **>(cell_at) = c.free;
                 c.free = cell_at;
                 fill_freed(cell_at + sizeof(void *), pg->cell - sizeof(void *));
