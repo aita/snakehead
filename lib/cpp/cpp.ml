@@ -12,6 +12,9 @@ type expr =
   | Cond of expr * expr * expr
   | Braced of string option * expr list  (** T{a, b} or {a, b} *)
   | Post of string * expr  (** i++ *)
+  | Lined of int * expr
+      (** an operand on a later Python line of its statement (a continuation line), with the
+          id the source map gives that line: printed from a C++ line of its own *)
 
 type init = NoInit | Eq of expr | Brace of expr list
 

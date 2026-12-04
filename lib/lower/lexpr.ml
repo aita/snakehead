@@ -159,8 +159,15 @@ let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
 
 (* A lowered operand made only of temporaries and literals under pure
    operators: its effects have all been evaluated already. *)
+(* The Python lines of the statement being lowered (first and last; 0 outside one), and the
+   last line an operand of it was lowered on: lexpr_k gives an operation on a later line of its
+   own place in the source map. *)
+let stmt_lines = ref (0, 0)
+let cur_line = ref 0
+
 let rec residual_done fx (c : C.expr) =
   match c with
+  | C.Lined (_, a) -> residual_done fx a
   | C.Id t -> Hashtbl.mem fx.temps t || (String.length t > 0 && (match t.[0] with '0' .. '9' | '"' -> true | _ -> false))
   | C.Bin (op, a, b) when op <> "=" && not (String.ends_with ~suffix:"=" op && String.length op = 2 && op <> "==" && op <> "!=" && op <> "<=" && op <> ">=") ->
     residual_done fx a && residual_done fx b
@@ -396,6 +403,41 @@ let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
+  let first, last = !stmt_lines in
+  let l = e.loc.line in
+  (* an operation that faults in this function's own frame (a call of the program's own
+     function faults in its callee's, whose line the traceback's innermost entry gives) *)
+  let operation = match e.e with
+    | Index _ | Field _ -> true
+    | Arith ((Syntax.Ast.Div | Syntax.Ast.FloorDiv | Syntax.Ast.Mod), _, b) -> (
+      (* a division by a constant other than zero cannot fault *)
+      match (b.e, Semantic.Check.const_value b) with
+      | Float (f, _), _ -> f = 0.0
+      | _, Some v -> v = 0L
+      | _ -> true)
+    | Arith (Syntax.Ast.Pow, a, b) ->
+      (* only zero to a negative power faults *)
+      let rec const (x : expr) = match (x.e, Semantic.Check.const_value x) with
+        | Float (f, _), _ -> Some f
+        | ToFloat y, _ -> const y
+        | Neg y, _ -> Option.map Float.neg (const y)
+        | _, Some v -> Some (Int64.to_float v)
+        | _ -> None in
+      (match (const a, const b) with Some x, _ when x <> 0.0 -> false | _, Some y -> y < 0.0 | _ -> true)
+    | Call (Builtin { info = { bfaults; _ }; _ }, _, _) -> bfaults
+    | _ -> false in
+  if operation && first > 0 && l > !cur_line && l > first && l <= last then begin
+    (* an operation on a later line of its statement (a continuation line): its C++ gets that
+       line in the source map, as CPython reports a fault at the line of the failing operation
+       (SPEC.md 4.8); the operations after it on that line go with it *)
+    cur_line := l;
+    let id = fresh_id () in
+    Hashtbl.replace fx.m.stmt_locs id e.loc;
+    let pre, c, k = lexpr_checked fx sx ?text e in
+    (with_src id pre, C.Lined (id, c), k)
+  end else lexpr_checked fx sx ?text e
+
+and lexpr_checked fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let (pre, _, _) as r = lexpr_shape fx sx ?text e in
   if (pre <> []) <> Semantic.Cpp_shape.needs_pre e then
     internal "line %d: Cpp_shape.needs_pre is %b, but the lowering wrote %s statements before the expression"

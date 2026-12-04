@@ -63,7 +63,17 @@ let drop_trailing_return (b : C.stmt list) =
   | { st = C.Return None; _ } :: rest -> List.rev rest
   | _ -> b
 
+(* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
+  let saved = (!stmt_lines, !cur_line) in
+  stmt_lines := (s.sloc.line, s.sloc.end_line);
+  cur_line := s.sloc.line;
+  let restore () = stmt_lines := fst saved; cur_line := snd saved in
+  match lstmt_ fx sx s with
+  | r -> restore (); r
+  | exception ex -> restore (); raise ex
+
+and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in

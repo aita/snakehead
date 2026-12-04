@@ -16,7 +16,11 @@ let bin_prec = function
   | "=" | "+=" | "-=" | "*=" | "/=" -> 2
   | _ -> 1
 
-let prec = function
+(* A Lined operand's mark in the text of a line: the line breaks there (line). *)
+let mark_start = '\001' and mark_end = '\002'
+
+let rec prec = function
+  | Lined (_, e) -> prec e
   | Id s -> if String.length s > 0 && s.[0] = '-' then 14 else 16
   | Call _ | Dot _ | Arrow _ | Index _ | Braced _ | Post _ -> 15
   | Un _ -> 14
@@ -32,6 +36,7 @@ let rec expr e =
   | Index (b, i) -> postfix b ^ "[" ^ expr i ^ "]"
   | Braced (t, xs) -> Option.value t ~default:"" ^ "{" ^ String.concat ", " (List.map expr xs) ^ "}"
   | Post (op, a) -> postfix a ^ op
+  | Lined (id, a) -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end ^ expr a
   | Un (op, a) ->
     let inner = expr a in
     let needs = prec a < 14 || (String.length inner > 0 && inner.[0] = op.[0]) in
@@ -142,7 +147,9 @@ let wrap ~indent text =
       List.rev (!cur :: !lines)
   end
 
-let line o indent text =
+let record o = function Some id -> o.records <- (o.line, id) :: o.records | None -> ()
+
+let plain_line o indent text =
   if text = "" then (Buffer.add_char o.buf '\n'; o.line <- o.line + 1)
   else
     List.iter (fun t ->
@@ -151,7 +158,24 @@ let line o indent text =
         Buffer.add_char o.buf '\n';
         o.line <- o.line + 1) (wrap ~indent:(indent * 4) text)
 
-let record o = function Some id -> o.records <- (o.line, id) :: o.records | None -> ()
+(* A line, broken before each Lined operand's mark: the operand starts a C++ line of its own,
+   two levels in, recorded for its Python line, so that a fault in it is reported there (a
+   compiler gives an operation the line where it starts). *)
+let line o indent text =
+  match String.index_opt text mark_start with
+  | None -> plain_line o indent text
+  | Some _ ->
+    let rstrip s =
+      let n = ref (String.length s) in
+      while !n > 0 && s.[!n - 1] = ' ' do decr n done;
+      String.sub s 0 !n in
+    let pieces = String.split_on_char mark_start text in
+    let first = rstrip (List.hd pieces) in
+    if first <> "" then plain_line o indent first;
+    List.iter (fun p ->
+        let k = String.index p mark_end in
+        record o (Some (int_of_string (String.sub p 0 k)));
+        plain_line o (indent + 2) (rstrip (String.sub p (k + 1) (String.length p - k - 1)))) (List.tl pieces)
 
 let init_text = function
   | NoInit -> ""
@@ -161,6 +185,13 @@ let init_text = function
 (* A comment line. A backslash at its end would splice the next line of C++
    into the comment, so such a line gets a closing mark. *)
 let comment_line l =
+  (* a Lined operand's marks never come from a comment's text (a Python line quoted in it may
+     hold the bytes, in a string literal): written as escapes there *)
+  let l =
+    if String.contains l mark_start || String.contains l mark_end then
+      String.concat "" (List.map (fun c -> if c = mark_start then "\\x01" else if c = mark_end then "\\x02" else String.make 1 c)
+                          (List.init (String.length l) (String.get l)))
+    else l in
   if l = "" then "//"
   else if l.[String.length l - 1] = '\\' then "// " ^ l ^ " (end of line)"
   else "// " ^ l

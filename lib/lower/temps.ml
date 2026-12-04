@@ -24,6 +24,7 @@ let rec map_expr f (e : C.expr) : C.expr =
   | C.Cond (a, b, c) -> C.Cond (m a, m b, m c)
   | C.Braced (t, xs) -> C.Braced (t, List.map m xs)
   | C.Post (op, a) -> C.Post (op, m a)
+  | C.Lined (id, a) -> C.Lined (id, m a)
 
 let rec map_stmt f (x : C.stmt) : C.stmt =
   let e = map_expr f and b = List.map (map_stmt f) in

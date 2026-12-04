@@ -619,6 +619,13 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   function or a template is reported at its line in the header (`(generated C++:
   arcade.board.hpp, line 38)`), one in a function body or a member function at its line in the
   source.
+- **Continuation lines in the source map:** a statement's records give its first line; an
+  operation that can fault in its own frame on a later line of the statement (a subscript, a
+  field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is
+  a `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
+  line, so the fault is reported at the line CPython gives. That reads the operand's own
+  line from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows) gives
+  the statement's first line, as before.
 - **The build cache:** a module's object is keyed by its header and source and the headers
   (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
   then the header too. It holds every line an includer compiles and no body only the source

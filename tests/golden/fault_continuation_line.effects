@@ -1,0 +1,2 @@
+pick: may fault; realtime
+main: may fault; not realtime: line 13 allocates a list

@@ -234,10 +234,16 @@ file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 674 263 b.f064 = 7
 675 264 setattr(b, ["f128"][0], 8)
 685 265 print(
-692 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-694 274 b.f129 = 0
-695 275 print(describe(b))
-696 276 c = Late()
-698 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-705 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-709 279 print(f100_of(b))
+689 269 hasattr(b, ["f128"][0]),
+690 265 print(
+691 270 b.f064,
+692 265 print(
+693 271 b.f128,
+694 265 print(
+695 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+697 274 b.f129 = 0
+698 275 print(describe(b))
+699 276 c = Late()
+701 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+708 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+712 279 print(f100_of(b))

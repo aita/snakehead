@@ -685,9 +685,12 @@ void main()
     bool tmp_6 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
     bool tmp_7 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
     bool tmp_8 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
-    bool tmp_9 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
-    snakehead::Int tmp_10 = snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::Int tmp_11 = snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128");
+    bool tmp_9 =
+            snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
+    snakehead::Int tmp_10 =
+            snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
+    snakehead::Int tmp_11 =
+            snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128");
     snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);
     snakehead::print(f100_of<Lazy*>(a), describe(a), describe(b),
                      describe(snakehead::init(snakehead::make<Wide>(), 0)));
