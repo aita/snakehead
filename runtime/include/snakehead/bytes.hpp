@@ -38,7 +38,7 @@ struct ByteArrayObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<std::uint8_t> items;
-    void trace_fields(Tracer& t) const { items.trace_buffer(t); }
+    inline void trace_fields(Tracer& t) const { items.trace_buffer(t); }
 };
 
 // The bytes of a bytes or a bytearray, read for one call (a bytes-like argument).
@@ -263,7 +263,7 @@ class bytes : public ByteMethods<bytes> {
 public:
     inline bytes() : o_(nullptr) {}
     explicit bytes(std::string_view raw);   // a literal (with its length: it may hold NULs)
-    explicit bytes(ByteView b) : bytes(b.view()) {}
+    inline explicit bytes(ByteView b) : bytes(b.view()) {}
     static inline bytes from(std::string_view raw) { return bytes(raw); }
 
     // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
@@ -279,7 +279,7 @@ public:
         detail::raise_deferred();
         return r;
     }
-    static bytes of_view(ByteView b) { return bytes(b); }
+    inline static bytes of_view(ByteView b) { return bytes(b); }
     SNAKEHEAD_INLINE static bytes fromhex(const str& text)
     {
         std::string raw = detail::bytes_fromhex(text.view());
@@ -314,22 +314,22 @@ public:
     class iterator {
     public:
         iterator() = default;   // a generator's field, set before it is used
-        iterator(BytesObject* o, std::size_t i) : o_(o), i_(i) {}
-        Int operator*() const { return o_->data()[i_]; }
-        iterator& operator++()
+        inline iterator(BytesObject* o, std::size_t i) : o_(o), i_(i) {}
+        inline Int operator*() const { return o_->data()[i_]; }
+        inline iterator& operator++()
         {
             ++i_;
             return *this;
         }
-        bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
-        void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
+        inline void trace_fields(Tracer& t) const { t.mark(o_); }
 
     private:
         BytesObject* o_ = nullptr;
         std::size_t i_ = 0;
     };
-    iterator begin() const { return {o_, 0}; }
-    iterator end() const { return {o_, 0}; }
+    inline iterator begin() const { return {o_, 0}; }
+    inline iterator end() const { return {o_, 0}; }
 
     inline void trace_fields(Tracer& t) const { t.mark(o_); }
     inline BytesObject* object() const { return o_; }
@@ -346,7 +346,7 @@ class bytearray;
 // ba[i] = v and ba[i] op= v: the slot, which takes an int in range(256)
 class ByteSlot {
 public:
-    explicit ByteSlot(std::uint8_t* p) : p_(p) {}
+    inline explicit ByteSlot(std::uint8_t* p) : p_(p) {}
     SNAKEHEAD_INLINE ByteSlot& operator=(Int v)
     {
         *p_ = detail::byte_of(v);
@@ -360,14 +360,14 @@ private:
 
 class bytearray : public ByteMethods<bytearray> {
 public:
-    bytearray() : o_(make<ByteArrayObject>()) {}
+    inline bytearray() : o_(make<ByteArrayObject>()) {}
     // a handle on an object (null: a module variable not assigned yet, as list::of_object)
-    static bytearray of_object(ByteArrayObject* o)
+    inline static bytearray of_object(ByteArrayObject* o)
     {
         bytearray b(o, 0);
         return b;
     }
-    explicit bytearray(std::string_view raw) : o_(make<ByteArrayObject>())
+    inline explicit bytearray(std::string_view raw) : o_(make<ByteArrayObject>())
     {
         const auto* p = reinterpret_cast<const std::uint8_t*>(raw.data());
         o_->items.assign(p, p + raw.size());
@@ -386,7 +386,7 @@ public:
         detail::raise_deferred();
         return r;
     }
-    static bytearray of_view(ByteView b) { return bytearray(b.view()); }
+    inline static bytearray of_view(ByteView b) { return bytearray(b.view()); }
     SNAKEHEAD_INLINE static bytearray fromhex(const str& text)
     {
         std::string raw = detail::bytes_fromhex(text.view());
@@ -407,7 +407,7 @@ public:
     SNAKEHEAD_INLINE ByteSlot store(Int index) const { return ByteSlot(&o_->items[position(index, "bytearray index out of range")]); }
 
     SNAKEHEAD_INLINE void append(Int value) const { o_->items.push_back(detail::byte_of(value)); }
-    void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one
+    inline void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one
     SNAKEHEAD_INLINE void extend(const list<Int>& xs) const { *this += bytearray::of_ints(xs); }
     SNAKEHEAD_INLINE Int pop() const
     {
@@ -447,8 +447,8 @@ public:
             }
         fault(FaultKind::ValueError, "value not found in bytearray");
     }
-    void clear() const { o_->items.clear(); }
-    void reverse() const
+    inline void clear() const { o_->items.clear(); }
+    inline void reverse() const
     {
         std::uint8_t* a = o_->items.begin();
         std::uint8_t* b = o_->items.end();
@@ -458,7 +458,7 @@ public:
             *b = t;
         }
     }
-    bytearray copy() const { return bytearray(view()); }
+    inline bytearray copy() const { return bytearray(view()); }
 
     // del ba[i], del ba[a:b], del ba[a:b:c]
     SNAKEHEAD_INLINE void erase(Int index) const
@@ -466,7 +466,7 @@ public:
         const std::size_t i = position(index, "bytearray index out of range");
         o_->items.erase(o_->items.begin() + i);
     }
-    void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    inline void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         check_step(step);
@@ -474,7 +474,7 @@ public:
     }
     void erase_stepped(Bound start, Bound stop, Int step) const;
     // ba[a:b] = b2 (any length), ba[a:b:c] = b2 (as many as the positions: ValueError otherwise)
-    void set_slice(Bound start, Bound stop, ByteView values) const { replace_slice(start, stop, 1, std::string(values.view())); }
+    inline void set_slice(Bound start, Bound stop, ByteView values) const { replace_slice(start, stop, 1, std::string(values.view())); }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
         check_step(step);
@@ -487,7 +487,7 @@ public:
     }
 
     // ba += b and ba *= n change the bytearray itself (other names for it see the change)
-    friend const bytearray& operator+=(const bytearray& a, ByteView b)
+    friend inline const bytearray& operator+=(const bytearray& a, ByteView b)
     {
         a.extend(b);
         return a;
@@ -508,28 +508,28 @@ public:
     class iterator {
     public:
         iterator() = default;
-        iterator(ByteArrayObject* o, std::size_t i) : o_(o), i_(i) {}
-        Int operator*() const { return o_->items[i_]; }
-        iterator& operator++()
+        inline iterator(ByteArrayObject* o, std::size_t i) : o_(o), i_(i) {}
+        inline Int operator*() const { return o_->items[i_]; }
+        inline iterator& operator++()
         {
             ++i_;
             return *this;
         }
-        bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
+        inline void trace_fields(Tracer& t) const { t.mark(o_); }
 
     private:
         ByteArrayObject* o_ = nullptr;
         std::size_t i_ = 0;
     };
-    iterator begin() const { return {o_, 0}; }
-    iterator end() const { return {o_, 0}; }
+    inline iterator begin() const { return {o_, 0}; }
+    inline iterator end() const { return {o_, 0}; }
 
-    void trace_fields(Tracer& t) const { t.mark(o_); }
-    ByteArrayObject* object() const { return o_; }
+    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline ByteArrayObject* object() const { return o_; }
 
 private:
-    bytearray(ByteArrayObject* o, int) : o_(o) {}
+    inline bytearray(ByteArrayObject* o, int) : o_(o) {}
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
