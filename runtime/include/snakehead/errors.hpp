@@ -4,12 +4,15 @@
 // core.hpp (before int.hpp, which faults), not on its own: the macros and the standard headers
 // are its. The exception classes are exceptions.hpp's.
 //
-// Where E1 leaves it (COMPILER.md "Exceptions (planned)", step 1 of question 1): every
+// Where leaves it (COMPILER.md "Exceptions (planned)", step 2 of question 1, C1): every
 // error of a runtime operation is an exception object of CPython's class. fault() and its
-// family still jump (longjmp) to the innermost recovery record, and now make that object first;
-// a cleanup record runs its cleanup and goes on outward as before, a host entry ends the jump and
-// hands the object to the host (Outcome). The returning raise family (exceptions.hpp) is there
-// for the compiler's step 2 (C1). A fatal error (4.4) is apart: fatal() runs no cleanup.
+// family still jump (longjmp) to the innermost recovery record, after making that object; a
+// try_'s record and a cleanup record (try_finally, with_) make it the pending exception there,
+// which the except clauses, the finally and __exit__ see as any other, and the generated code
+// tests after the guard; a host entry ends the jump and hands the object to the host (Outcome).
+// A generator's regions (finally_on_unwind, cleanup_on_fault) still run their cleanup and go on
+// outward (C3). A fault with no object (MemoryError) goes on outward everywhere. A fatal error
+// (4.4) is apart: fatal() runs no cleanup.
 #pragma once
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -90,7 +93,8 @@ void fault_stage(const char* text, std::size_t size);
 [[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
 // The same fault again with its own object (null: one is made), as Job::result() passes on a
 // job's fault: the object keeps its args, and its __context__ is set as a raise sets it.
-[[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e);
+[[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
+                                              bool uncatchable = false);
 
 // A fault whose message is built as a std::string (or anything with data() and size()) by
 // build(): the message is copied out and destroyed before the fault's longjmp, which must
@@ -113,6 +117,21 @@ template <class Build>
 [[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
 [[noreturn]] void refault();   // go on outward after a cleanup
+namespace detail {
+// A fault landed on a try_'s record or a cleanup record: its object becomes the pending exception
+// (CPython's: raised where the fault was; the report of it, if nothing catches it, is the fault's).
+// False, changing nothing, when the fault stays a fault and goes on outward after the cleanup:
+// one with no object (MemoryError: making one would allocate), and an int's overflow, which
+// CPython's arbitrary precision never raises (uncatchable until C9).
+bool fault_to_pending();
+// The fault being unwound is an int's overflow, which no except clause catches (a job keeps it
+// for its result(), which faults again with it).
+bool fault_uncatchable();
+// A raise in a finally or __exit__ run on the fault's way out ended it (cleanup_or_replace).
+void fault_replaced();
+std::uint32_t save_outer(bool for_job);   // (below, with the host entries)
+void restore_outer(std::uint32_t level);
+}  // namespace detail
 const char* fault_name();      // "IndexError", or the type of an uncaught user exception
 // After script code under a host entry returned: true when it left a user exception
 // pending, which becomes the entry's fault (Uncaught) and is pending no longer, so it
@@ -129,15 +148,19 @@ SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
 // -- recovery points ---------------------------------------------------------------------
 
 // A record on the runtime's recovery stack. A fault jumps to the innermost
-// record, popping it: a cleanup record runs its cleanup and calls refault(); a
-// host-entry record returns "faulted" to the host. A fatal error passes the cleanup records
-// and lands on the innermost entry (setjmp returns 2 there). Generated code does not use
+// record, popping it: a try_'s record and a cleanup record make it the pending exception
+// (detail::fault_to_pending), a generator region's runs its cleanup and calls refault(); a
+// host-entry record returns "faulted" to the host. A fatal error passes the handler and cleanup
+// records and lands on the innermost entry (setjmp returns 2 there). Generated code does not use
 // these directly; the guards below do.
 enum class RecoveryRole : std::uint8_t {
-    cleanup,   // try_finally, with_, a generator's region: runs a cleanup, then refault()
+    cleanup,   // try_finally, with_, a generator's region: its cleanup runs
     entry,     // a host entry (enter, enter_each, guarded_call, guarded_loop)
     main,      // run_main's entry: a fatal error there ends the program
+    handler,   // a try_ with except clauses: the fault becomes the pending exception
 };
+// A record a fatal error passes, and that a raise does not count as a place that tests.
+inline bool passes_fatal(RecoveryRole role) { return role == RecoveryRole::cleanup || role == RecoveryRole::handler; }
 struct Recovery {
     std::jmp_buf jump;
     Recovery* outer = nullptr;
@@ -145,6 +168,7 @@ struct Recovery {
     std::uint32_t script_depth = 0;   // the host entries under way, to go back to
     std::uint64_t host_calls = 0;     // the host calls under way when it was pushed
     BaseException* handling = nullptr;   // the exception being handled, to go back to
+    std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RecoveryRole role = RecoveryRole::cleanup;
 };
 
@@ -186,6 +210,9 @@ struct Context {
     // when the host function returns, so no frame of the host is jumped over.
     bool host_fault;
     FaultKind host_fault_kind;
+    // The states kept aside by save_outer under way (errors.cpp): a fault landing on a record
+    // drops those kept inside it, whose code it jumped past (unwind()).
+    std::uint32_t outer_level;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -212,6 +239,7 @@ inline constinit thread_local Context context = {
     .host_calls = 0,
     .host_fault = false,
     .host_fault_kind = FaultKind::RuntimeError,
+    .outer_level = 0,
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -223,6 +251,7 @@ inline void push_recovery(Recovery* r)
     r->script_depth = snakehead::gc::unrooted_frames();
     r->host_calls = c.host_calls;
     r->handling = c.handling;
+    r->outer_level = c.outer_level;
     c.recovery = r;
 }
 
@@ -447,9 +476,8 @@ inline BaseException* handling() { return ctx().handling; }
 // indeterminate).
 
 // try: body()  finally: cleanup()
-// The cleanup runs after a normal exit, after a user exception (which stays
-// pending unless the cleanup raises its own), and after a fault (which then
-// goes on outward).
+// The cleanup runs after a normal exit and after an exception, a fault's too (which becomes
+// the pending exception here); the exception stays pending unless the cleanup raises its own.
 namespace detail {
 // A cleanup run on a fault's way out: `handling` is the fault's object while it runs (a raise in
 // it takes that as its __context__), then the fault goes on outward.
@@ -462,6 +490,21 @@ template <class Cleanup>
     cleanup();
     c.handling = outer;
     refault();
+}
+// As cleanup_on_the_way, for a finally or __exit__ (not a generator's region, C3): a raise in the
+// cleanup replaces the fault as CPython's does, the fault's object its __context__ (raise() set
+// it from `handling`), and this returns with it pending; otherwise the fault goes on outward.
+template <class Cleanup>
+SNAKEHEAD_NOINLINE void cleanup_or_replace(Cleanup& cleanup)
+{
+    Context& c = ctx();
+    BaseException* const outer = c.handling;
+    c.handling = c.fault_object;
+    cleanup();
+    c.handling = outer;
+    if (c.raised == nullptr)
+        refault();
+    fault_replaced();
 }
 // A cleanup run with `pending` in flight (null: none): handling is it while it runs.
 template <class Cleanup>
@@ -483,11 +526,14 @@ template <class Body, class Cleanup>
 SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
 {
     Recovery r;
-    if (setjmp(r.jump) != 0)
-        detail::cleanup_on_the_way(cleanup);
-    push_recovery(&r);
-    body();
-    pop_recovery(&r);
+    if (setjmp(r.jump) == 0) {
+        push_recovery(&r);
+        body();
+        pop_recovery(&r);
+    } else if (!detail::fault_to_pending()) {
+        detail::cleanup_or_replace(cleanup);
+        return;   // (the cleanup raised: that exception is pending)
+    }
     BaseException* pending = take_raised();
     detail::cleanup_with(pending, cleanup);
     if (pending != nullptr && !raised())
@@ -522,6 +568,15 @@ Except<T, std::decay_t<F>> except(F&& handler)
 // except (A, B, ...) as e: handler(e), e a BaseException*
 template <class A, class B, class... Rest, class F>
 Except<OneOf<A, B, Rest...>, std::decay_t<F>> except(F&& handler)
+{
+    return {std::forward<F>(handler)};
+}
+// except (A, B, ...) as e: handler(e), e a C* (C: a class all of them derive from, the compiler's
+// nearest one)
+template <class C, class... Ts>
+struct OneOfAs {};
+template <class C, class A, class B, class... Rest, class F>
+Except<OneOfAs<C, A, B, Rest...>, std::decay_t<F>> except_as(F&& handler)
 {
     return {std::forward<F>(handler)};
 }
@@ -571,6 +626,14 @@ bool run_except(Except<OneOf<Ts...>, F>& clause)
     run_handler<BaseException, BaseException>(clause.handler, ctx().raised);
     return true;
 }
+template <class C, class... Ts, class F>
+bool run_except(Except<OneOfAs<C, Ts...>, F>& clause)
+{
+    if (!(raised_is<Ts>() || ...))
+        return false;
+    run_handler<C, C>(clause.handler, ctx().raised);
+    return true;
+}
 
 template <class C>
 void run_otherwise(C&) {}
@@ -589,16 +652,49 @@ inline constexpr bool is_finally<Finally<F>> = true;
 
 }  // namespace detail
 
+namespace detail {
+// The body of a try_ with except clauses, under a record where a fault becomes the pending
+// exception, which the clauses then see (step 2 of question 1: the record is the transition's
+// cost, until no operation jumps).
+template <class Body>
+SNAKEHEAD_NOINLINE void catching_faults(Body& body)
+{
+    Recovery r;
+    if (setjmp(r.jump) == 0) {
+        r.role = RecoveryRole::handler;
+        push_recovery(&r);
+        body();
+        pop_recovery(&r);
+    } else if (!fault_to_pending()) {
+        refault();
+    }
+}
+template <class C>
+inline constexpr bool is_except = false;
+template <class T, class F>
+inline constexpr bool is_except<Except<T, F>> = true;
+}  // namespace detail
+
 // try: body()  except ...: ...  else: ...  finally: ...
-// The body returns early after a call that raised (`if (snakehead::raised()) return;`).
-// The first except clause whose type matches takes the exception; one no clause
-// matches stays pending and propagates, after the finally. With a finally the
-// whole statement is a cleanup region, so the cleanup also runs after a fault.
+// The body returns early after a call that raised (`if (snakehead::raised()) return;`), and a
+// fault in it lands on the statement's record and is pending there too. The first except clause
+// whose type matches takes the exception; one no clause matches stays pending and propagates,
+// after the finally. With a finally the whole statement is a cleanup region, so the cleanup also
+// runs after a fault in a clause or in else.
 template <class Body, class... Clauses>
 void try_(Body&& body, Clauses... clauses)
 {
+    // In a cleanup on a fault's way out (a fault that stays one, a generator's region), the
+    // fault is kept aside while the statement runs: the faults it catches are its own, and the
+    // fault goes on outward after the cleanup (as a host entry's save_outer).
+    std::uint32_t outer = 0;
+    if constexpr ((detail::is_except<Clauses> || ...))
+        outer = ctx().fault.pending ? detail::save_outer(false) : 0;
     auto statement = [&] {
-        body();
+        if constexpr ((detail::is_except<Clauses> || ...))
+            detail::catching_faults(body);
+        else
+            body();
         if (raised())
             (detail::run_except(clauses) || ...);
         else
@@ -608,6 +704,8 @@ void try_(Body&& body, Clauses... clauses)
         try_finally(statement, [&] { (detail::run_finally(clauses), ...); });
     else
         statement();
+    if (outer != 0) [[unlikely]]
+        detail::restore_outer(outer);
 }
 
 // A generator's resumption inside a `try`/`finally`: body() runs the stretch up to
@@ -720,9 +818,8 @@ bool exit_with(Manager* manager, bool& suppressed)
 }
 
 // with manager as value: body(value)
-// __exit__ gets the exception leaving the block, or nullptr (also for a fault, which goes on
-// outward until C1 makes it pending); its true return suppresses an exception, never a
-// fault.
+// __exit__ gets the exception leaving the block (a fault's too), or nullptr; its true return
+// suppresses it.
 namespace detail {
 
 // with_ after __enter__: run() under a cleanup region that calls __exit__. fn and line: the
@@ -737,19 +834,23 @@ SNAKEHEAD_NOINLINE bool with_entered(const Function* fn, std::int32_t line, Mana
         return false;
     }
     Recovery r;
-    if (setjmp(r.jump) != 0) {
+    if (setjmp(r.jump) == 0) {
+        push_recovery(&r);
+        run();
+        pop_recovery(&r);
+    } else if (!fault_to_pending()) {   // else __exit__ gets the fault's exception, and may suppress it
         if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), static_cast<BaseException*>(nullptr),
                                                 static_cast<Traceback*>(nullptr)); }) {
             auto exit_three = [manager] { manager->exit_(nullptr, nullptr, nullptr); };
-            cleanup_on_the_way(exit_three);
+            cleanup_or_replace(exit_three);
         } else {
             auto exit_no_exception = [manager] { manager->exit_(nullptr); };
-            cleanup_on_the_way(exit_no_exception);
+            cleanup_or_replace(exit_no_exception);
         }
+        if (fn != nullptr)   // (__exit__ raised its own)
+            tb_here(fn, line);
+        return false;
     }
-    push_recovery(&r);
-    run();
-    pop_recovery(&r);
     BaseException* pending = take_raised();
     const bool suppress = call_exit(manager, pending);
     if (raised()) {   // __exit__ raised its own

@@ -1,11 +1,11 @@
 [../../stdlib/math.py]
-sqrt: may fault; realtime
-$init: may fault; realtime
+sqrt: may raise Exception; realtime
+$init: may raise Exception; realtime
 [raise_fault.py]
-checked_sqrt: may fault; not realtime: line 15 allocates a str
-kind: may fault; realtime
-first: may raise Empty; may fault; not realtime: line 31 raises Empty, which allocates the exception
-pick: may fault; not realtime: line 40 allocates a str
-main: may fault; not realtime: line 44 calls checked_sqrt, which allocates a str (line 15)
-$init: may fault; realtime
-$start: may fault; not realtime: line 43 calls main, which calls checked_sqrt, which allocates a str (line 15)
+checked_sqrt: may raise ValueError, Exception; realtime
+kind: may raise RuntimeError; realtime
+first: may raise Empty, IndexError; realtime
+pick: may raise KeyError; realtime
+main: may raise ValueError, Exception, RuntimeError, KeyError, IndexError; not realtime: line 46 allocates a dict
+$init: may raise Exception; realtime
+$start: may raise Exception, ValueError, RuntimeError, KeyError, IndexError; not realtime: line 43 calls main, which allocates a dict (line 46)

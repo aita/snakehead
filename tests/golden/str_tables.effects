@@ -1,11 +1,11 @@
 label: not realtime: line 15 allocates a str
 pair: not realtime: line 20 calls label, which allocates a str (line 15)
-translating: may fault; not realtime: line 24 allocates a dict
-mapping: may fault; not realtime: line 45 allocates a dict
-lookups: may fault; not realtime: line 59 allocates a list
-percent: may fault; not realtime: line 71 allocates a dict
-indexing: may fault; not realtime: line 94 allocates a list
-main: may fault; not realtime: line 107 calls translating, which allocates a dict (line 24)
+translating: may raise Exception, KeyError; not realtime: line 24 allocates a dict
+mapping: may raise KeyError, Exception; not realtime: line 45 allocates a dict
+lookups: may raise IndexError, KeyError; not realtime: line 59 allocates a list
+percent: may raise KeyError, Exception; not realtime: line 71 allocates a dict
+indexing: may raise Exception; not realtime: line 94 allocates a list
+main: may raise Exception, KeyError, IndexError; not realtime: line 107 calls translating, which allocates a dict (line 24)
 lambda (line 95): realtime
-lambda (line 97): may fault; realtime
+lambda (line 97): realtime
 lambda (line 100): realtime

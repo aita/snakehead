@@ -357,7 +357,7 @@ std::string one_report(FaultKind kind, const char* message, void* address, const
     else
         text += location_lines(address);
     if (kind == FaultKind::Uncaught || *message == '\0')   // CPython: the type alone when str(e) is empty
-        text += kind == FaultKind::Uncaught ? message : kind_name(kind);
+        text += kind == FaultKind::Uncaught ? message : kind_name(kind);   // (Uncaught: uncaught_message's)
     else
         text += std::string(kind_name(kind)) + ": " + message;
     return text + "\n";
@@ -371,17 +371,20 @@ std::string fault_report_text()
     const Context& c = ctx();
     const std::string none;
     std::string text;
+    const std::string uncaught =
+        c.fault.kind == FaultKind::Uncaught && c.fault_object != nullptr ? detail::uncaught_message(c.fault_object) : std::string();
+    const char* message = uncaught.empty() ? c.fault.message : uncaught.c_str();
 #if defined(__EMSCRIPTEN__)
     if (c.fault.has_context)
         text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, context_wasm_file,
                           context_wasm_offset) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
+    text += one_report(c.fault.kind, message, c.fault.address, wasm_file, wasm_offset);
 #else
     if (c.fault.has_context)
         text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, none, none) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
+    text += one_report(c.fault.kind, message, c.fault.address, none, none);
 #endif
     return text;
 }

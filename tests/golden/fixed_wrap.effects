@@ -2,10 +2,10 @@ Board.occupied: realtime
 north: realtime
 east: realtime
 west: realtime
-popcount: may fault; realtime
-lsb: may fault; realtime
-squares: may fault; not realtime: line 66 allocates a list
-king_moves: may fault; realtime
+popcount: may raise OverflowError; realtime
+lsb: may raise OverflowError; realtime
+squares: may raise OverflowError; not realtime: line 66 allocates a list
+king_moves: may raise ValueError; realtime
 pick: realtime
-kept: may fault; not realtime: line 94 allocates a list
-main: may fault; not realtime: line 120 calls squares, which allocates a list (line 66)
+kept: may raise Exception, OverflowError, KeyError; not realtime: line 94 allocates a list
+main: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, Exception, KeyError; not realtime: line 120 calls squares, which allocates a list (line 66)

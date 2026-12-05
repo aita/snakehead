@@ -5,9 +5,9 @@ class Bad(Exception): heap
 class Node: heap
   field n: int
   def __init__(n: int) -> None: realtime; escapes n
-  def visit(depth: int) -> int: virtual; may fault; realtime; overridden in cycles.Deep, cycles.Shallow
-def walk(node: Node, depth: int) -> int: may fault; realtime; escapes depth
-def countdown(n: int) -> int: may raise walker.Bad; may fault; not realtime
-def leaf(n: int) -> int: may fault; realtime
-def twice(n: int) -> int: may fault; realtime
+  def visit(depth: int) -> int: virtual; realtime; overridden in cycles.Deep, cycles.Shallow
+def walk(node: Node, depth: int) -> int: may raise RecursionError; realtime; escapes depth
+def countdown(n: int) -> int: may raise walker.Bad, RecursionError; realtime
+def leaf(n: int) -> int: realtime
+def twice(n: int) -> int: realtime
 cpp-interface ee8275c137ea69bad2af23b3589dbe8c

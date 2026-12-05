@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_math_fma (std_math_fma.py)
 imports math
-def main() -> None: may fault; realtime
-def $init() -> None: may fault; realtime
-def $start() -> None: may fault; realtime
+def main() -> None: may raise Exception, OverflowError, ZeroDivisionError, ValueError; realtime
+def $init() -> None: may raise Exception; realtime
+def $start() -> None: may raise Exception, OverflowError, ZeroDivisionError, ValueError; realtime
 cpp-interface cae9e463a8abb0bc50b0e7da173d8c39

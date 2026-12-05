@@ -196,6 +196,8 @@ void main()
         snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused");
         }));
+    if (snakehead::raised())
+        return;
     Base* p = seen[1];
     snakehead::print(p->name);
     if (snakehead::is<Child>(p)) {
@@ -221,6 +223,8 @@ void main()
         snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused again");
         }));
+    if (snakehead::raised())
+        return;
     Base* q = seen[2];
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,

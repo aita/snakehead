@@ -3,20 +3,20 @@ file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
 30 22 def dedent(text: str) -> str:
 32 25 lines = text.split("\n")
-33 28 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-40 29 l1 = min(non_blank_lines) if non_blank_lines else ""
-41 30 l2 = max(non_blank_lines) if non_blank_lines else ""
-42 31 margin = 0
-43 34 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-44 35 margin += 1
-47 36 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-58 39 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-61 42 prefixed_lines: list[str] = []
-62 43 for line in text.splitlines(True):
-63 44 if (not line.isspace()) if predicate is None else predicate(line):
-64 45 prefixed_lines.append(prefix)
-66 46 prefixed_lines.append(line)
-68 47 return "".join(prefixed_lines)
+35 28 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
+43 29 l1 = min(non_blank_lines) if non_blank_lines else ""
+54 30 l2 = max(non_blank_lines) if non_blank_lines else ""
+64 31 margin = 0
+65 34 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+66 35 margin += 1
+69 36 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+80 39 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+83 42 prefixed_lines: list[str] = []
+84 43 for line in text.splitlines(True):
+85 44 if (not line.isspace()) if predicate is None else predicate(line):
+86 45 prefixed_lines.append(prefix)
+88 46 prefixed_lines.append(line)
+90 47 return "".join(prefixed_lines)
 file std_textwrap.cppm std_textwrap.py
 16 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
 23 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
@@ -24,10 +24,10 @@ file std_textwrap.impl.cpp std_textwrap.py
 15 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
 22 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
 37 6 def main() -> None:
-39 7 print(repr(textwrap.dedent("    a\n      b\n    c\n")))
-41 8 print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
-46 9 print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
-51 10 print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
-55 11 print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
-59 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-64 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
+40 7 print(repr(textwrap.dedent("    a\n      b\n    c\n")))
+45 8 print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
+59 9 print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
+73 10 print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
+83 11 print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
+87 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
+92 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))

@@ -1,4 +1,4 @@
-(* The builtins' facts: which exceptions are faults, the methods of list, dict, set and
+(* The builtins' facts: the methods of list, dict, set and
    str, the math functions, the operators classes define, what sort() orders, what print
    shows, what == compares, and str() and repr() of a value. *)
 
@@ -8,23 +8,6 @@ open Context
 open Types
 
 let error = Syntax.Diag.error
-
-let fault_types =
-  [ ("IndexError", "check the index first: `if 0 <= i < len(xs)`");
-    ("KeyError", "use `d.get(k, default)` or `if k in d`");
-    ("ZeroDivisionError", "check the divisor first");
-    ("OverflowError", "keep values in the 64-bit range");
-    ("AssertionError", "a failed assert is a fault");
-    ("RecursionError", "recursion beyond the limit is a fault");
-    ("MemoryError", "heap exhaustion is a fault");
-    ("ValueError", "a bad argument (a math domain error, int() of a str that is no int, index() or remove() of a missing value, a raise ValueError(...)) is a fault: check it first");
-    ("AttributeError", "an attribute missing where it is read (by name too: getattr()) is a fault: test hasattr(obj, name) first, or give getattr() a default");
-    ("TypeError", "a raise TypeError(...) (or ord() of a str whose length is not 1) is a fault: check the argument first");
-    ("RuntimeError", "a raise RuntimeError(...) (or a dict changed during iteration) is a fault");
-    ("NotImplementedError", "a raise NotImplementedError (an abstract method's placeholder too) is a fault");
-    ("NameError", "a module variable the module's top left unassigned, read by a function, is a fault: assign it on every path of the top");
-    ("UnicodeDecodeError", "bytes that do not decode in the codec are a fault: decode only data known to be valid");
-    ("UnicodeEncodeError", "a character the codec cannot encode is a fault: check the text first") ]
 
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)

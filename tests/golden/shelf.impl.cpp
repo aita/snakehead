@@ -52,7 +52,16 @@ double lazy_area(double w, double h)
 double lazy_root(double x)
 {
     ::math::__snk_init();
-    return snakehead::math::sqrt(x) + snakehead::math::sqrt(x + 9.0);
+    if (snakehead::raised())
+        return 0.0;
+    // L37: return math.sqrt(x) + m.sqrt(x + 9.0)
+    double tmp_1 = snakehead::math::sqrt(x);
+    if (snakehead::raised())
+        return 0.0;
+    double tmp_2 = snakehead::math::sqrt(x + 9.0);
+    if (snakehead::raised())
+        return 0.0;
+    return tmp_1 + tmp_2;
 }
 
 // L40: def lazy_module(n: int) -> int:
@@ -95,6 +104,8 @@ void main()
     snakehead::Int shadowed_1 = ::shelf::shadowed();
     double lazy_area_1 = ::shelf::lazy_area(2.0, 3.5);
     double lazy_root_1 = ::shelf::lazy_root(16.0);
+    if (snakehead::raised())
+        return;
     snakehead::Int lazy_module_1 = ::shelf::lazy_module(21);
     snakehead::Int nested_1 = ::shelf::nested(4);
     snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
@@ -110,12 +121,16 @@ void main()
     snakehead::print(__snk_comp_59_10, __snk_comp_59_45);
     snakehead::print(::measures::UNIT, ::measures::area(1.0, 2.0), ::measures::Box{2.0}.volume());
     ::tools::lookup("missing");
+    if (snakehead::raised())
+        return;
 }
 
 // shelf.py's top, which the initialisation runs.
 void __snk_top()
 {
     ::math::__snk_init();
+    if (snakehead::raised())
+        return;
 }
 
 // The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -136,7 +151,11 @@ void __snk_init()
 void __snk_start()
 {
     ::shelf::__snk_init();
+    if (snakehead::raised())
+        return;
     ::shelf::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace shelf

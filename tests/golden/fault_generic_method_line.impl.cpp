@@ -32,8 +32,16 @@ void main()
 {
     snakehead::stack<Box> box_obj;
     Box* b = snakehead::init(box_obj.make(), 5);
-    snakehead::print(b->pick<snakehead::str>("s", 10));
-    snakehead::print(b->pick<double>(2.5, 1));
+    // L17: print(b.pick("s", 10))
+    snakehead::str pick_1 = b->pick<snakehead::str>("s", 10);
+    if (snakehead::raised())
+        return;
+    snakehead::print(pick_1);
+    // L18: print(b.pick(2.5, 1))
+    double pick_2 = b->pick<double>(2.5, 1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(pick_2);
 }
 
 }  // namespace fault_generic_method_line

@@ -127,6 +127,10 @@ template <class T> bool accumulate<T>::next(T& out)
             total = *std::get_if<0>(&initial);
         } else {
             first = ::itertools::_take<T>(it);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;

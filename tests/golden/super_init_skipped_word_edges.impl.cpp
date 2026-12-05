@@ -1279,8 +1279,12 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
     snakehead::str k;
     snakehead::Any v;
     if (o.index() == 3) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item523_12 : snakehead::reflect::vars(*std::get_if<3>(&o)).items()) {
+        // L523: for k, v in vars(o).items():
+        //           names.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(*std::get_if<3>(&o));
+        if (snakehead::raised())
+            return {};
+        for (std::pair<snakehead::str, snakehead::Any> __snk_item523_12 : tmp_1.items()) {
             // L523: for k, v in vars(o).items():
             auto values_1 = __snk_item523_12;
             k = values_1.first;
@@ -1288,8 +1292,12 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             names.append(k);
         }
     } else if (o.index() == 4) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item526_12 : snakehead::reflect::vars(*std::get_if<4>(&o)).items()) {
+        // L526: for k, v in vars(o).items():
+        //           names.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<4>(&o));
+        if (snakehead::raised())
+            return {};
+        for (std::pair<snakehead::str, snakehead::Any> __snk_item526_12 : tmp_2.items()) {
             // L526: for k, v in vars(o).items():
             auto values_2 = __snk_item526_12;
             k = values_2.first;
@@ -1297,8 +1305,12 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             names.append(k);
         }
     } else if (o.index() == 1) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item529_12 : snakehead::reflect::vars(*std::get_if<1>(&o)).items()) {
+        // L529: for k, v in vars(o).items():
+        //           names.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<1>(&o));
+        if (snakehead::raised())
+            return {};
+        for (std::pair<snakehead::str, snakehead::Any> __snk_item529_12 : tmp_3.items()) {
             // L529: for k, v in vars(o).items():
             auto values_3 = __snk_item529_12;
             k = values_3.first;
@@ -1306,8 +1318,12 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             names.append(k);
         }
     } else if (o.index() == 2) {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item532_12 : snakehead::reflect::vars(*std::get_if<2>(&o)).items()) {
+        // L532: for k, v in vars(o).items():
+        //           names.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::reflect::vars(*std::get_if<2>(&o));
+        if (snakehead::raised())
+            return {};
+        for (std::pair<snakehead::str, snakehead::Any> __snk_item532_12 : tmp_4.items()) {
             // L532: for k, v in vars(o).items():
             auto values_4 = __snk_item532_12;
             k = values_4.first;
@@ -1315,8 +1331,12 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             names.append(k);
         }
     } else {
-        for (std::pair<snakehead::str,
-             snakehead::Any> __snk_item535_12 : snakehead::reflect::vars(*std::get_if<0>(&o)).items()) {
+        // L535: for k, v in vars(o).items():
+        //           names.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_5 = snakehead::reflect::vars(*std::get_if<0>(&o));
+        if (snakehead::raised())
+            return {};
+        for (std::pair<snakehead::str, snakehead::Any> __snk_item535_12 : tmp_5.items()) {
             // L535: for k, v in vars(o).items():
             auto values_5 = __snk_item535_12;
             k = values_5.first;
@@ -1342,9 +1362,13 @@ void main()
     snakehead::set_field(b, &W65::a064, &W65::fields_set_, 64, &W65::fields_order_, 64) = 2;
     snakehead::reflect::setattr(c, snakehead::list<snakehead::str>{"a127"}[0],
                                 snakehead::box(snakehead::Int(3)));
+    if (snakehead::raised())
+        return;
     snakehead::set_field(d, &W129::a128, &W129::fields_set_, 128, &W129::fields_order_, 128) = 4;
     snakehead::reflect::setattr(d, snakehead::list<snakehead::str>{"a064"}[0],
                                 snakehead::box(snakehead::Int(5)));
+    if (snakehead::raised())
+        return;
     snakehead::print(snakehead::field_is_set(a, &W64::fields_set_, 63),
                      snakehead::field_is_set(b, &W65::fields_set_, 64),
                      snakehead::field_is_set(c, &W128::fields_set_, 127),
@@ -1356,21 +1380,29 @@ void main()
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<3>, a});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_2 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<4>, b});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_3 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<1>, c});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_4 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<2>, d});
+    if (snakehead::raised())
+        return;
     snakehead::print(count_1, count_2, count_3, count_4);
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_5 = ::super_init_skipped_word_edges::count(std::variant<Base*,
@@ -1378,21 +1410,29 @@ void main()
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<3>, snakehead::init(snakehead::make<LazyW64>(), true)});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_6 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<4>, snakehead::init(snakehead::make<LazyW65>(), true)});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_7 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<1>, snakehead::init(snakehead::make<LazyW128>(), true)});
+    if (snakehead::raised())
+        return;
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_8 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<2>, snakehead::init(snakehead::make<LazyW129>(), true)});
+    if (snakehead::raised())
+        return;
     snakehead::print(count_5, count_6, count_7, count_8);
     Late65* e = snakehead::init(snakehead::make<Late65>());
     // L555: print(count(e), e.b64)
@@ -1401,8 +1441,10 @@ void main()
                                                                                                                 W129*,
                                                                                                                 W64*,
                                                                                                                 W65*>{std::in_place_index<0>, e});
-    snakehead::Int tmp_1 = snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64");
-    snakehead::print(count_9, tmp_1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(count_9,
+                     snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
 }
 
 }  // namespace super_init_skipped_word_edges

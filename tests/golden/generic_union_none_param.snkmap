@@ -45,15 +45,15 @@ file generic_union_none_param.impl.cpp generic_union_none_param.py
 97 69 print(opt(None, "z"))
 100 70 print(opt("a", "b"))
 103 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
-105 72 print(lst([5], 0))
-108 73 print(lst(None, 1.5))
-111 74 empty: list[str] = []
-112 75 print(lst(empty, "empty"))
-115 76 words: list[str] | None = ["x", "y"]
-117 77 print(lst(words, "none"))
-118 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-120 79 print(first(is_or_s(2)), first(is_or_s(0)))
-122 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-124 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-126 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-128 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+106 72 print(lst([5], 0))
+113 73 print(lst(None, 1.5))
+119 74 empty: list[str] = []
+121 75 print(lst(empty, "empty"))
+127 76 words: list[str] | None = ["x", "y"]
+130 77 print(lst(words, "none"))
+134 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+136 79 print(first(is_or_s(2)), first(is_or_s(0)))
+138 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+140 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+142 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+144 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))

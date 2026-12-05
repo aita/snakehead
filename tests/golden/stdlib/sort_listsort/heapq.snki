@@ -1,10 +1,10 @@
 snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
-def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may fault; not realtime; escapes n
-def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may fault; not realtime; escapes n
-def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may fault; not realtime; escapes values, orders, reverse
-def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may fault; realtime
-def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
-def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may fault; realtime
-cpp-interface f7a4cc28e0928f7de21584d51d5d9144
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise Exception, IndexError; not realtime; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise Exception, IndexError; not realtime; escapes n
+def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, Exception; not realtime; escapes values, orders, reverse
+def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; realtime
+def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
+def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
+cpp-interface af2a8699e6e822a08a4e7403bc269051

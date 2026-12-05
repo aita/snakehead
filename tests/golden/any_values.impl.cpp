@@ -89,41 +89,84 @@ snakehead::str describe(snakehead::Any v)
         return "none";
     }
     if (snakehead::any_is_bool(v)) {
-        return snakehead::format("bool ", snakehead::unbox_bool(v));
+        // L32: return f"bool {v}"
+        bool tmp_1 = snakehead::unbox_bool(v);
+        if (snakehead::raised())
+            return {};
+        return snakehead::format("bool ", tmp_1);
     }
     if (snakehead::any_is_int(v)) {
-        return snakehead::format("int ", snakehead::unbox_int(v) + 1);
+        // L34: return f"int {v + 1}"
+        snakehead::Int tmp_2 = snakehead::unbox_int(v);
+        if (snakehead::raised())
+            return {};
+        return snakehead::format("int ", tmp_2 + 1);
     }
     if (snakehead::any_is_float(v)) {
-        return snakehead::format("float ", snakehead::unbox_float(v) * 2.0);
+        // L36: return f"float {v * 2.0}"
+        double tmp_3 = snakehead::unbox_float(v);
+        if (snakehead::raised())
+            return {};
+        return snakehead::format("float ", tmp_3 * 2.0);
     }
     if (snakehead::any_is_str(v)) {
-        return "str " + snakehead::unbox_str(v).upper();
+        // L38: return "str " + v.upper()
+        snakehead::str tmp_4 = snakehead::unbox_str(v);
+        if (snakehead::raised())
+            return {};
+        return "str " + tmp_4.upper();
     }
     if (snakehead::any_is_list(v)) {
         // L40: return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
-        snakehead::str tmp_1 = snakehead::format("list of ",
-                                                 snakehead::len(snakehead::unbox_list(v)), ": ");
+        snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(v);
+        if (snakehead::raised())
+            return {};
+        snakehead::str tmp_6 = snakehead::format("list of ", snakehead::len(tmp_5), ": ");
         snakehead::list<snakehead::str> __snk_comp_40_49;
-        for (snakehead::Any __snk_v_x_40_49 : snakehead::unbox_list(v)) {
-            __snk_comp_40_49.append(::any_values::describe(__snk_v_x_40_49));
+        // L40: [describe(x) for x in v])
+        snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_list(v);
+        if (snakehead::raised())
+            return {};
+        for (snakehead::Any __snk_v_x_40_49 : tmp_7) {
+            // L40: [describe(x) for x in v])
+            snakehead::str describe_1 = ::any_values::describe(__snk_v_x_40_49);
+            if (snakehead::raised())
+                return {};
+            __snk_comp_40_49.append(describe_1);
         }
-        snakehead::str tmp_2 = snakehead::str(", ").join(__snk_comp_40_49);
-        return tmp_1 + tmp_2;
+        snakehead::str tmp_8 = snakehead::str(", ").join(__snk_comp_40_49);
+        return tmp_6 + tmp_8;
     }
     if (snakehead::any_is_dict(v)) {
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
         snakehead::list<snakehead::str> __snk_comp_42_35;
-        for (snakehead::str __snk_v_k_42_35 : snakehead::unbox_dict(v)) {
-            __snk_comp_42_35.append(__snk_v_k_42_35 + "=" + ::any_values::describe(snakehead::unbox_dict(v)[__snk_v_k_42_35]));
+        // L42: [k + "=" + describe(v[k]) for k in v])
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_9 = snakehead::unbox_dict(v);
+        if (snakehead::raised())
+            return {};
+        for (snakehead::str __snk_v_k_42_35 : tmp_9) {
+            // L42: [k + "=" + describe(v[k]) for k in v])
+            snakehead::dict<snakehead::str, snakehead::Any> tmp_10 = snakehead::unbox_dict(v);
+            if (snakehead::raised())
+                return {};
+            snakehead::str describe_2 = ::any_values::describe(tmp_10[__snk_v_k_42_35]);
+            if (snakehead::raised())
+                return {};
+            __snk_comp_42_35.append(__snk_v_k_42_35 + "=" + describe_2);
         }
         return "dict " + snakehead::str(", ").join(__snk_comp_42_35);
     }
     if (snakehead::any_is_object<Shape>(v)) {
         // L44: return f"{v.name} {v.area()}"
-        snakehead::str tmp_3 = snakehead::unbox_object<Shape>(v)->name;
-        double area_1 = snakehead::unbox_object<Shape>(v)->area();
-        return snakehead::format(tmp_3, " ", area_1);
+        Shape* tmp_11 = snakehead::unbox_object<Shape>(v);
+        if (snakehead::raised())
+            return {};
+        snakehead::str tmp_12 = tmp_11->name;
+        Shape* tmp_13 = snakehead::unbox_object<Shape>(v);
+        if (snakehead::raised())
+            return {};
+        double area_1 = tmp_13->area();
+        return snakehead::format(tmp_12, " ", area_1);
     }
     return "other";
 }
@@ -140,7 +183,11 @@ snakehead::Int total(snakehead::list<snakehead::Any> xs)
     snakehead::Int n = 0;
     for (snakehead::Any x : xs) {
         if (snakehead::any_is_int(x) && !snakehead::any_is_bool(x)) {
-            n += snakehead::unbox_int(x);
+            // L56: n += x
+            snakehead::Int tmp_1 = snakehead::unbox_int(x);
+            if (snakehead::raised())
+                return 0;
+            n += tmp_1;
         }
     }
     return n;
@@ -150,7 +197,11 @@ snakehead::Int total(snakehead::list<snakehead::Any> xs)
 snakehead::Any bump(snakehead::Any v)
 {
     if (snakehead::any_is_int(v)) {
-        v = snakehead::box(snakehead::unbox_int(v) + 10);
+        // L62: v += 10
+        snakehead::Int tmp_1 = snakehead::unbox_int(v);
+        if (snakehead::raised())
+            return {};
+        v = snakehead::box(tmp_1 + 10);
     }
     return v;
 }
@@ -165,12 +216,25 @@ void main()
                                        snakehead::Any(), snakehead::box(sq),
                                        snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::str("four"))})};
     for (snakehead::Any x : xs) {
-        snakehead::print(::any_values::describe(x));
+        // L70: print(describe(x))
+        snakehead::str describe_1 = ::any_values::describe(x);
+        if (snakehead::raised())
+            return;
+        snakehead::print(describe_1);
     }
     xs.append(snakehead::box(snakehead::dict<snakehead::str,
                              snakehead::Any>{{"k", snakehead::box(snakehead::Int(1))}, {"j", snakehead::box(snakehead::list<snakehead::Any>{snakehead::Any()})}}));
-    snakehead::print(::any_values::describe(xs[-1]));
-    snakehead::print(snakehead::len(xs), ::any_values::total(xs));
+    // L72: print(describe(xs[-1]))
+    snakehead::str describe_2 = ::any_values::describe(xs[-1]);
+    if (snakehead::raised())
+        return;
+    snakehead::print(describe_2);
+    // L73: print(len(xs), total(xs))
+    snakehead::Int tmp_1 = snakehead::len(xs);
+    snakehead::Int total_1 = ::any_values::total(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, total_1);
     snakehead::dict<snakehead::str, snakehead::Any> config = snakehead::dict<snakehead::str, snakehead::Any>{{"width", snakehead::box(snakehead::Int(640))},
                                                                                                              {"title", snakehead::box(snakehead::str("game"))},
                                                                                                              {"scale", snakehead::box(1.5)},
@@ -178,48 +242,108 @@ void main()
     config.set("shape", snakehead::box(snakehead::init(snakehead::make<Shape>(), "circle")));
     snakehead::Any w = config["width"];
     if (snakehead::any_is_int(w)) {
-        snakehead::print("width", snakehead::unbox_int(w) * 2);
+        // L79: print("width", w * 2)
+        snakehead::Int tmp_2 = snakehead::unbox_int(w);
+        if (snakehead::raised())
+            return;
+        snakehead::print("width", tmp_2 * 2);
     }
     snakehead::Any title = config.get("title", snakehead::box(snakehead::str("untitled")));
     if (snakehead::any_is_str(title)) {
-        snakehead::print("title", snakehead::unbox_str(title));
+        // L82: print("title", title)
+        snakehead::str tmp_3 = snakehead::unbox_str(title);
+        if (snakehead::raised())
+            return;
+        snakehead::print("title", tmp_3);
     }
     snakehead::Any missing = config.get("depth", snakehead::Any());
     snakehead::print("depth missing", missing.is_none());
     for (auto [key, value] : config.items()) {
-        snakehead::print(key, ::any_values::describe(value));
+        // L86: print(key, describe(value))
+        snakehead::str describe_3 = ::any_values::describe(value);
+        if (snakehead::raised())
+            return;
+        snakehead::print(key, describe_3);
     }
     Slot* s = snakehead::init(slot_obj.make(), snakehead::box(snakehead::Int(5)));
     if (snakehead::any_is_int(s->value)) {
-        snakehead::print("slot", snakehead::unbox_int(s->value) + 1);
+        // L90: print("slot", s.value + 1)
+        snakehead::Int tmp_4 = snakehead::unbox_int(s->value);
+        if (snakehead::raised())
+            return;
+        snakehead::print("slot", tmp_4 + 1);
     }
     s->value = snakehead::shaded(snakehead::box(snakehead::str("text")));
     if (snakehead::any_is_str(s->value)) {
-        snakehead::print("slot", snakehead::unbox_str(s->value));
+        // L93: print("slot", s.value)
+        snakehead::str tmp_5 = snakehead::unbox_str(s->value);
+        if (snakehead::raised())
+            return;
+        snakehead::print("slot", tmp_5);
     }
     s->value = snakehead::shaded(snakehead::box(sq));
     snakehead::print("same object", snakehead::any_is(s->value, snakehead::box(sq)),
                      !snakehead::any_is(s->value, snakehead::box(sq)));
     if (snakehead::any_is_object<Square>(s->value)) {
-        snakehead::print("side", snakehead::unbox_object<Square>(s->value)->side);
+        // L97: print("side", s.value.side)
+        Square* tmp_6 = snakehead::unbox_object<Square>(s->value);
+        if (snakehead::raised())
+            return;
+        snakehead::print("side", tmp_6->side);
     }
     snakehead::Any a = ::any_values::first(xs);
+    if (snakehead::raised())
+        return;
     if (snakehead::any_is_int(a)) {
-        snakehead::print("first", snakehead::unbox_int(a));
+        // L101: print("first", a)
+        snakehead::Int tmp_7 = snakehead::unbox_int(a);
+        if (snakehead::raised())
+            return;
+        snakehead::print("first", tmp_7);
     }
     // L102: print(describe(bump(5)), describe(bump("x")))
-    snakehead::str describe_1 = ::any_values::describe(::any_values::bump(snakehead::box(snakehead::Int(5))));
-    snakehead::str describe_2 = ::any_values::describe(::any_values::bump(snakehead::box(snakehead::str("x"))));
-    snakehead::print(describe_1, describe_2);
+    snakehead::Any bump_1 = ::any_values::bump(snakehead::box(snakehead::Int(5)));
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_4 = ::any_values::describe(bump_1);
+    if (snakehead::raised())
+        return;
+    snakehead::Any bump_2 = ::any_values::bump(snakehead::box(snakehead::str("x")));
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_5 = ::any_values::describe(bump_2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(describe_4, describe_5);
     snakehead::list<snakehead::Any> nested{snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                                           snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))})})})};
     snakehead::Int depth = 0;
     snakehead::Any cur = snakehead::box(nested);
-    while (snakehead::any_is_list(cur) && snakehead::len(snakehead::unbox_list(cur)) > 0) {
+    // L107: while isinstance(cur, list) and len(cur) > 0:
+    //           depth += 1
+    //           cur = cur[-1]
+    while (true) {
+        bool and_1 = snakehead::any_is_list(cur);
+        if (and_1) {
+            snakehead::list<snakehead::Any> tmp_8 = snakehead::unbox_list(cur);
+            if (snakehead::raised())
+                return;
+            and_1 = snakehead::len(tmp_8) > 0;
+        }
+        if (!and_1)
+            break;
         depth += 1;
-        cur = snakehead::unbox_list(cur)[-1];
+        // L109: cur = cur[-1]
+        snakehead::list<snakehead::Any> tmp_9 = snakehead::unbox_list(cur);
+        if (snakehead::raised())
+            return;
+        cur = tmp_9[-1];
     }
-    snakehead::print("depth", depth, ::any_values::describe(cur));
+    // L110: print("depth", depth, describe(cur))
+    snakehead::str describe_6 = ::any_values::describe(cur);
+    if (snakehead::raised())
+        return;
+    snakehead::print("depth", depth, describe_6);
 }
 
 }  // namespace any_values

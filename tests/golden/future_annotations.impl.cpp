@@ -61,6 +61,8 @@ Node* Tree::deepest()
             best = n;
         }
     }
+    if (snakehead::raised())
+        return nullptr;
     return best;
 }
 
@@ -90,6 +92,10 @@ bool Node_walk::next(Node*& out)
         todo = snakehead::list<Node*>{self};
         while (snakehead::len(todo) != 0) {
             n = todo.pop(0);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
             todo = n->children + todo;
             // L30: yield n
             out = n;
@@ -143,7 +149,20 @@ Tree* build(snakehead::list<snakehead::Int> values)
     Tree* tree = snakehead::init(snakehead::make<Tree>(), 0);
     Node* node = tree->root;
     for (snakehead::Int v : values) {
-        node = v % 2 == 0 ? node->add(v) : tree->root->add(v);
+        // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
+        Node* value_1;
+        if (v % 2 == 0) {
+            Node* add_1 = node->add(v);
+            if (snakehead::raised())
+                return nullptr;
+            value_1 = add_1;
+        } else {
+            Node* add_2 = tree->root->add(v);
+            if (snakehead::raised())
+                return nullptr;
+            value_1 = add_2;
+        }
+        node = value_1;
     }
     return tree;
 }
@@ -158,16 +177,22 @@ snakehead::Int total(Tree* tree)
     while (Node_walk_1->next(__snk_v_n_59_14)) {
         __snk_comp_59_14.append(__snk_v_n_59_14->value);
     }
+    if (snakehead::raised())
+        return 0;
     return snakehead::list_sum(__snk_comp_59_14);
 }
 
 // L62: def depth(node: "Node") -> int:
 snakehead::Int depth(Node* node)
 {
-    snakehead::recursion_guard depth_1;
+    snakehead::recursion_guard depth_2;
     snakehead::Int d = 1;
     for (Node* c : node->children) {
-        d = snakehead::max_of<snakehead::Int>(d, 1 + ::future_annotations::depth(c));
+        // L65: d = max(d, 1 + depth(c))
+        snakehead::Int depth_1 = ::future_annotations::depth(c);
+        if (snakehead::raised())
+            return 0;
+        d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1);
     }
     return d;
 }
@@ -176,13 +201,22 @@ snakehead::Int depth(Node* node)
 void main()
 {
     Tree* tree = ::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
+    if (snakehead::raised())
+        return;
     // L71: print(tree.count, total(tree))
     snakehead::Int tmp_1 = tree->count;
     snakehead::Int total_1 = ::future_annotations::total(tree);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_1, total_1);
     // L72: print(tree.deepest().value, depth(tree.root))
-    snakehead::Int tmp_2 = tree->deepest()->value;
+    Node* deepest_1 = tree->deepest();
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_2 = deepest_1->value;
     snakehead::Int depth_1 = ::future_annotations::depth(tree->root);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_2, depth_1);
     // L73: print([n.value for n in tree.root.walk()])
     snakehead::list<snakehead::Int> __snk_comp_73_10;
@@ -191,6 +225,8 @@ void main()
     while (Node_walk_1->next(__snk_v_n_73_10)) {
         __snk_comp_73_10.append(__snk_v_n_73_10->value);
     }
+    if (snakehead::raised())
+        return;
     snakehead::print(__snk_comp_73_10);
 }
 

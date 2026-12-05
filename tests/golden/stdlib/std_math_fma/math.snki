@@ -1,7 +1,7 @@
 snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
-def fma(x: float, y: float, z: float) -> float: may fault; realtime
+def fma(x: float, y: float, z: float) -> float: may raise Exception; realtime
 def isnan(x: float) -> bool: realtime
-def $init() -> None: may fault; realtime
+def $init() -> None: may raise Exception; realtime
 cpp-interface d3dab43fb4312f642d2661c361a0d84e

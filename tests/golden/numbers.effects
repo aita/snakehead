@@ -1,2 +1,2 @@
-ratio: may fault; realtime
-main: may fault; realtime
+ratio: may raise ZeroDivisionError; realtime
+main: may raise ZeroDivisionError; realtime

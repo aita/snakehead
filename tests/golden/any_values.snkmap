@@ -19,70 +19,70 @@ file any_values.impl.cpp any_values.py
 88 29 if v is None:
 89 30 return "none"
 91 31 if isinstance(v, bool):
-92 32 return f"bool {v}"
-94 33 if isinstance(v, int):
-95 34 return f"int {v + 1}"
-97 35 if isinstance(v, float):
-98 36 return f"float {v * 2.0}"
-100 37 if isinstance(v, str):
-101 38 return "str " + v.upper()
-103 39 if isinstance(v, list):
-105 40 return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
-114 41 if isinstance(v, dict):
-116 42 return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
-122 43 if isinstance(v, Shape):
-124 44 return f"{v.name} {v.area()}"
-128 45 return "other"
-132 48 def first(xs: list[Any]) -> Any:
-134 49 return xs[0]
-138 52 def total(xs: list[Any]) -> int:
-140 53 n = 0
-141 54 for x in xs:
-142 55 if isinstance(x, int) and not isinstance(x, bool):
-143 56 n += x
-146 57 return n
-150 60 def bump(v: Any) -> Any:
-152 61 if isinstance(v, int):
-153 62 v += 10
-155 63 return v
-159 66 def main() -> None:
-162 67 sq = Square(3.0)
-163 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
-167 69 for x in xs:
-168 70 print(describe(x))
-170 71 xs.append({"k": 1, "j": [None]})
-172 72 print(describe(xs[-1]))
-173 73 print(len(xs), total(xs))
-174 75 config: dict[str, Any] = {"width": 640, "title": "game", "scale": 1.5, "fullscreen": False}
-178 76 config["shape"] = Shape("circle")
-179 77 w = config["width"]
-180 78 if isinstance(w, int):
-181 79 print("width", w * 2)
-183 80 title = config.get("title", "untitled")
-184 81 if isinstance(title, str):
-185 82 print("title", title)
-187 83 missing = config.get("depth", None)
-188 84 print("depth missing", missing is None)
-189 85 for key, value in config.items():
-190 86 print(key, describe(value))
-192 88 s = Slot(5)
-193 89 if isinstance(s.value, int):
-194 90 print("slot", s.value + 1)
-196 91 s.value = "text"
-197 92 if isinstance(s.value, str):
-198 93 print("slot", s.value)
-200 94 s.value = sq
-201 95 print("same object", s.value is sq, s.value is not sq)
-203 96 if isinstance(s.value, Square):
-204 97 print("side", s.value.side)
-206 99 a = first(xs)
-207 100 if isinstance(a, int):
-208 101 print("first", a)
-211 102 print(describe(bump(5)), describe(bump("x")))
-214 104 nested: list[Any] = [[1, [2, [3]]]]
-216 105 depth = 0
-217 106 cur: Any = nested
-218 107 while isinstance(cur, list) and len(cur) > 0:
-219 108 depth += 1
-220 109 cur = cur[-1]
-222 110 print("depth", depth, describe(cur))
+93 32 return f"bool {v}"
+98 33 if isinstance(v, int):
+100 34 return f"int {v + 1}"
+105 35 if isinstance(v, float):
+107 36 return f"float {v * 2.0}"
+112 37 if isinstance(v, str):
+114 38 return "str " + v.upper()
+119 39 if isinstance(v, list):
+121 40 return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
+140 41 if isinstance(v, dict):
+142 42 return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
+159 43 if isinstance(v, Shape):
+161 44 return f"{v.name} {v.area()}"
+171 45 return "other"
+175 48 def first(xs: list[Any]) -> Any:
+177 49 return xs[0]
+181 52 def total(xs: list[Any]) -> int:
+183 53 n = 0
+184 54 for x in xs:
+185 55 if isinstance(x, int) and not isinstance(x, bool):
+187 56 n += x
+193 57 return n
+197 60 def bump(v: Any) -> Any:
+199 61 if isinstance(v, int):
+201 62 v += 10
+206 63 return v
+210 66 def main() -> None:
+213 67 sq = Square(3.0)
+214 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
+218 69 for x in xs:
+220 70 print(describe(x))
+225 71 xs.append({"k": 1, "j": [None]})
+228 72 print(describe(xs[-1]))
+233 73 print(len(xs), total(xs))
+238 75 config: dict[str, Any] = {"width": 640, "title": "game", "scale": 1.5, "fullscreen": False}
+242 76 config["shape"] = Shape("circle")
+243 77 w = config["width"]
+244 78 if isinstance(w, int):
+246 79 print("width", w * 2)
+251 80 title = config.get("title", "untitled")
+252 81 if isinstance(title, str):
+254 82 print("title", title)
+259 83 missing = config.get("depth", None)
+260 84 print("depth missing", missing is None)
+261 85 for key, value in config.items():
+263 86 print(key, describe(value))
+268 88 s = Slot(5)
+269 89 if isinstance(s.value, int):
+271 90 print("slot", s.value + 1)
+276 91 s.value = "text"
+277 92 if isinstance(s.value, str):
+279 93 print("slot", s.value)
+284 94 s.value = sq
+285 95 print("same object", s.value is sq, s.value is not sq)
+287 96 if isinstance(s.value, Square):
+289 97 print("side", s.value.side)
+294 99 a = first(xs)
+297 100 if isinstance(a, int):
+299 101 print("first", a)
+305 102 print(describe(bump(5)), describe(bump("x")))
+318 104 nested: list[Any] = [[1, [2, [3]]]]
+320 105 depth = 0
+321 106 cur: Any = nested
+325 107 while isinstance(cur, list) and len(cur) > 0:
+335 108 depth += 1
+337 109 cur = cur[-1]
+343 110 print("depth", depth, describe(cur))

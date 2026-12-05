@@ -15,15 +15,38 @@ namespace str_translate_fault {
 // L5: def table(n: int) -> dict[int, int]:
 snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
 {
-    return snakehead::dict<snakehead::Int, snakehead::Int>{{snakehead::ord("a"), snakehead::ord("b")},
-                                                           {snakehead::ord("z"), n}};
+    // L6: return {ord("a"): ord("b"), ord("z"): n}
+    snakehead::Int tmp_1 = snakehead::ord("a");
+    if (snakehead::raised())
+        return {};
+    snakehead::Int tmp_2 = snakehead::ord("b");
+    if (snakehead::raised())
+        return {};
+    snakehead::Int tmp_3 = snakehead::ord("z");
+    if (snakehead::raised())
+        return {};
+    return snakehead::dict<snakehead::Int, snakehead::Int>{{tmp_1, tmp_2}, {tmp_3, n}};
 }
 
 // L9: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::str_translate("abc", ::str_translate_fault::table(1114112)));
-    snakehead::print(snakehead::str_translate("xyz", ::str_translate_fault::table(1114112)));
+    // L10: print("abc".translate(table(0x110000)))
+    snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::str_translate_fault::table(1114112);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1);
+    // L11: print("xyz".translate(table(0x110000)))
+    snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::str_translate_fault::table(1114112);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_2 = snakehead::str_translate("xyz", table_2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_2);
 }
 
 }  // namespace str_translate_fault

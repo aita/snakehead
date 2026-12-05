@@ -20,6 +20,8 @@ void main()
 {
     snakehead::str text = snakehead::third_party_notices();
     snakehead::list<snakehead::str> lines = text.split("\n");
+    if (snakehead::raised())
+        return;
     snakehead::print(lines[0]);
     snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
     snakehead::print(text.contains("UNICODE LICENSE V3"));

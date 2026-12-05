@@ -99,14 +99,14 @@ file zoo.cpp zoo.py
 156 53 left = [c for c in inventory.counts(stocks)]
 163 54 print(take_all(stocks, 2), left)
 165 55 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-174 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-177 57 print(capped(9), capped(2))
-179 58 for c in inventory.guarded(stocks):
-183 59 print("first", c)
-184 60 break
-190 61 seen = [c for c in inventory.guarded(stocks)]
-203 62 print(sum(seen))
-204 63 for c in guarded(stocks):
-208 64 print("wrapped", c)
-209 65 break
-215 66 inventory.Stock(Kind.TOY, 0).take(1)
+175 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+184 57 print(capped(9), capped(2))
+186 58 for c in inventory.guarded(stocks):
+190 59 print("first", c)
+191 60 break
+197 61 seen = [c for c in inventory.guarded(stocks)]
+211 62 print(sum(seen))
+215 63 for c in guarded(stocks):
+219 64 print("wrapped", c)
+220 65 break
+226 66 inventory.Stock(Kind.TOY, 0).take(1)

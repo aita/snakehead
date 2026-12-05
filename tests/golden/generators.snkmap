@@ -143,8 +143,9 @@ file generators.impl.cpp generators.py
 1025 187 print("scoped", k)
 1027 188 for k in indexed([5, 6]):
 1030 189 print("indexed", k)
-1032 190 try:
-1034 191 for k in leaky([1, -5, 2]):
-1038 192 print("leaky", k)
-1040 191 for k in leaky([1, -5, 2]):
-1044 194 print("leaked", e.code)
+1032 188 for k in indexed([5, 6]):
+1034 190 try:
+1036 191 for k in leaky([1, -5, 2]):
+1040 192 print("leaky", k)
+1042 191 for k in leaky([1, -5, 2]):
+1046 194 print("leaked", e.code)

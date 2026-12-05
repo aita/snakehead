@@ -1,4 +1,4 @@
-grow: may fault; not realtime: line 12 grows a bytearray, which can allocate
-main: may fault; not realtime: line 18 allocates a bytearray
-$init: may fault; not realtime: line 5 allocates a bytearray
-$start: may fault; not realtime: line 17 calls $init, which allocates a bytearray (line 5)
+grow: may raise IndexError; not realtime: line 12 grows a bytearray, which can allocate
+main: may raise IndexError, Exception; not realtime: line 18 allocates a bytearray
+$init: may raise Exception; not realtime: line 5 allocates a bytearray
+$start: may raise Exception, IndexError; not realtime: line 17 calls $init, which allocates a bytearray (line 5)

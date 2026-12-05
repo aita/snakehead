@@ -32,6 +32,8 @@ snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
             row += 1;
         }
         b->put(row % ::arcade::SIZE, col % ::arcade::SIZE, step);
+        if (snakehead::raised())
+            return 0;
         step += 1;
     }
     return b->score();

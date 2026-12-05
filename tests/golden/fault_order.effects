@@ -1,2 +1,2 @@
 say: realtime
-main: may fault; not realtime: line 11 allocates a list
+main: may raise IndexError; not realtime: line 11 allocates a list

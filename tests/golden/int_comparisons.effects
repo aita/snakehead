@@ -1,11 +1,11 @@
 same: realtime
 count_below: realtime
-count_range: may fault; realtime
-literals: may fault; realtime
+count_range: realtime
+literals: realtime
 limits: realtime
 negatives: realtime
 counters: realtime
 constants: realtime
-floats: may fault; realtime
-fixed: may fault; realtime
-main: may fault; realtime
+floats: may raise OverflowError, ZeroDivisionError, ValueError; realtime
+fixed: may raise OverflowError; realtime
+main: may raise OverflowError, ZeroDivisionError, ValueError; realtime

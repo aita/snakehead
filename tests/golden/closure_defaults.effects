@@ -1,11 +1,11 @@
 trace: realtime
-computed_defaults: may fault; not realtime: line 15 makes a function value, which allocates
-defaults_per_def: may fault; not realtime: line 23 allocates a list
-default_read_in_closure: may fault; not realtime: line 32 makes a function value, which allocates
-keywords_in_order_written: may fault; not realtime: line 42 makes a function value, which allocates
-main: may fault; not realtime: line 51 allocates a list
-g (line 15): may fault; realtime
-scaled (line 25): may fault; realtime
-add (line 32): may fault; realtime
-later (line 35): may fault; not realtime: line 36 calls a function value, which may do anything
-three (line 42): may fault; realtime
+computed_defaults: not realtime: line 15 makes a function value, which allocates
+defaults_per_def: not realtime: line 23 allocates a list
+default_read_in_closure: not realtime: line 32 makes a function value, which allocates
+keywords_in_order_written: not realtime: line 42 makes a function value, which allocates
+main: not realtime: line 51 allocates a list
+g (line 15): realtime
+scaled (line 25): realtime
+add (line 32): realtime
+later (line 35): not realtime: line 36 calls a function value, which may do anything
+three (line 42): realtime

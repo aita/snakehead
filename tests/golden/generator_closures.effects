@@ -1,5 +1,5 @@
-counter: may fault; not realtime: line 7 is a generator, whose call allocates its frame
+counter: not realtime: line 7 is a generator, whose call allocates its frame
 watcher: not realtime: line 19 is a generator, whose call allocates its frame
-main: may fault; not realtime: line 29 creates a generator, which allocates its frame
+main: not realtime: line 29 creates a generator, which allocates its frame
 add (line 10): realtime
-lambda (line 21): may fault; realtime
+lambda (line 21): realtime

@@ -20,10 +20,28 @@ void main()
 {
     snakehead::stack<::arcade::board::Board> board_obj;
     ::arcade::board::Board* b = snakehead::init(board_obj.make());
-    snakehead::print(::arcade::rules::walk(b,
-                                           snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT}));
-    snakehead::print(b->get(0, 1), b->get(2, 2), b->score());
-    snakehead::print(b->get(4, 0));
+    // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+    snakehead::Int walk_1 = ::arcade::rules::walk(b,
+                                                  snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT});
+    if (snakehead::raised())
+        return;
+    snakehead::print(walk_1);
+    // L12: print(b.get(0, 1), b.get(2, 2), b.score())
+    snakehead::Int get_1 = b->get(0, 1);
+    if (snakehead::raised())
+        return;
+    snakehead::Int get_2 = b->get(2, 2);
+    if (snakehead::raised())
+        return;
+    snakehead::Int score_1 = b->score();
+    if (snakehead::raised())
+        return;
+    snakehead::print(get_1, get_2, score_1);
+    // L13: print(b.get(4, 0))
+    snakehead::Int get_3 = b->get(4, 0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(get_3);
 }
 
 }  // namespace arcade::__snk_u_main

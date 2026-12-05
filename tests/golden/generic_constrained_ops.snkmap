@@ -18,7 +18,7 @@ file generic_constrained_ops.cppm generic_constrained_ops.py
 57 28 return total / count
 file generic_constrained_ops.impl.cpp generic_constrained_ops.py
 21 31 def main() -> None:
-23 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
-26 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-30 34 print(negated(3), negated(-2.5))
-32 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
+24 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
+35 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
+50 34 print(negated(3), negated(-2.5))
+53 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))

@@ -5,6 +5,6 @@ monotonic: realtime
 monotonic_ns: realtime
 time: realtime
 time_ns: realtime
-sleep: may fault; realtime
+sleep: may raise Exception; realtime
 [std_time.py]
-main: may fault; not realtime: line 20 makes a function value, which allocates
+main: may raise Exception; not realtime: line 20 makes a function value, which allocates

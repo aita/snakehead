@@ -187,9 +187,20 @@ void main()
                      snakehead::len(enum_value_(Color::RED)),
                      snakehead::format("[", Color::RED, "]"));
     Dir d = Dir::WEST;
-    snakehead::print(::enums::Dir_turned(d), ::enums::Dir_opposite(d), ::enums::Dir_label(d, "to"),
-                     ::enums::Dir_label(Dir::NORTH, "go"),
-                     ::enums::Dir_label(::enums::Dir_turned(d), "back"));
+    // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
+    Dir Dir_turned_1 = ::enums::Dir_turned(d);
+    if (snakehead::raised())
+        return;
+    Dir Dir_opposite_1 = ::enums::Dir_opposite(d);
+    if (snakehead::raised())
+        return;
+    snakehead::str Dir_label_1 = ::enums::Dir_label(d, "to");
+    snakehead::str Dir_label_2 = ::enums::Dir_label(Dir::NORTH, "go");
+    Dir Dir_turned_2 = ::enums::Dir_turned(d);
+    if (snakehead::raised())
+        return;
+    snakehead::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2,
+                     ::enums::Dir_label(Dir_turned_2, "back"));
     snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
     // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
     Dir tmp_3 = Dir::EAST;
@@ -205,9 +216,14 @@ void main()
         snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
     }
     snakehead::print(tmp_3, tmp_4, tmp_5, static_cast<Color>(member_4));
-    snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
-                     enum_value_(Level::LOW) ^ -1, snakehead::abs_int(enum_value_(Level::LOW)),
-                     -enum_value_(Level::MID) * 2);
+    // L138: print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+    snakehead::Int tmp_6 = -enum_value_(Level::HIGH);
+    snakehead::Int tmp_7 = enum_value_(Level::MID);
+    snakehead::Int tmp_8 = enum_value_(Level::LOW) ^ -1;
+    snakehead::Int tmp_9 = snakehead::abs_int(enum_value_(Level::LOW));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, -enum_value_(Level::MID) * 2);
     // L139: print(State(len(sys.argv) + 2))
     snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
     int member_5 = enum_index_(State{}, value_2);
@@ -250,7 +266,11 @@ Dir Dir_turned(Dir self)
 // L53: def opposite(self) -> "Dir":
 Dir Dir_opposite(Dir self)
 {
-    return ::enums::Dir_turned(::enums::Dir_turned(self));
+    // L54: return self.turned().turned()
+    Dir Dir_turned_1 = ::enums::Dir_turned(self);
+    if (snakehead::raised())
+        return {};
+    return ::enums::Dir_turned(Dir_turned_1);
 }
 
 // L56: def label(self, prefix: str = "to") -> str:

@@ -12,5 +12,5 @@ file fault_continuation_line.impl.cpp fault_continuation_line.py
 26 16 print("start",
 27 17 xs[2],
 28 18 a // b)
-29 19 print(pick(xs,
-30 21 print(pick(xs, 7))
+31 19 print(pick(xs,
+36 21 print(pick(xs, 7))

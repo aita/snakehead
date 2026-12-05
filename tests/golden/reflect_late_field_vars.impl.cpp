@@ -27,13 +27,18 @@ void Base::init_()
 {
     ready = true;
     announce();
+    if (snakehead::raised())
+        return;
 }
 
 // L15: def announce(self) -> None:
 void Base::announce()
 {
-    snakehead::print("ready",
-                     snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]));
+    // L16: print("ready", hasattr(self, ["ready"][0]))
+    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]);
+    if (snakehead::raised())
+        return;
+    snakehead::print("ready", tmp_1);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -55,15 +60,25 @@ void Child::init_()
 {
     this->fields_order_.mark_each({0});
     Base::init_();
+    if (snakehead::raised())
+        return;
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
 }
 
 // L24: def announce(self) -> None:
 void Child::announce()
 {
-    snakehead::print("late",
-                     snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]));
-    for (auto [k, v] : snakehead::reflect::vars(this).items()) {
+    // L25: print("late", hasattr(self, ["late"][0]))
+    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
+    if (snakehead::raised())
+        return;
+    snakehead::print("late", tmp_1);
+    // L26: for k, v in vars(self).items():
+    //          print(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
+    if (snakehead::raised())
+        return;
+    for (auto [k, v] : tmp_2.items()) {
         snakehead::print(k);
     }
 }
@@ -86,8 +101,17 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 void main()
 {
     snakehead::init(snakehead::make<Base>());
+    if (snakehead::raised())
+        return;
     Child* c = snakehead::init(snakehead::make<Child>());
-    for (auto [k, v] : snakehead::reflect::vars(c).items()) {
+    if (snakehead::raised())
+        return;
+    // L33: for k, v in vars(c).items():
+    //          print(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(c);
+    if (snakehead::raised())
+        return;
+    for (auto [k, v] : tmp_1.items()) {
         snakehead::print(k);
     }
 }

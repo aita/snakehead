@@ -184,6 +184,8 @@ void main()
     snakehead::Int length_1 = ::mixed::length(::mixed::chain(5));
     snakehead::print(length_1, ::mixed::length(nullptr));
     auto [lo, hi] = ::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    if (snakehead::raised())
+        return;
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,

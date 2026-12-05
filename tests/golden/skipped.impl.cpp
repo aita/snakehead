@@ -22,6 +22,8 @@ void Maybe::init_(snakehead::Int n, bool ready)
     this->ready = ready;
     if (ready) {
         ::parts::Part::init_(n);
+        if (snakehead::raised())
+            return;
     }
 }
 
@@ -74,19 +76,39 @@ void main()
     snakehead::stack<Maybe> maybe_obj_1;
     snakehead::stack<Own> own_obj;
     // L25: print(show(Maybe(2, True)), show(Part(1)))
-    snakehead::str show_1 = ::parts::show(snakehead::init(maybe_obj.make(), 2, true));
-    snakehead::str show_2 = ::parts::show(snakehead::init(part_obj.make(), 1));
+    Maybe* maybe_1 = snakehead::init(maybe_obj.make(), 2, true);
+    if (snakehead::raised())
+        return;
+    snakehead::str show_1 = ::parts::show(maybe_1);
+    if (snakehead::raised())
+        return;
+    ::parts::Part* part_1 = snakehead::init(part_obj.make(), 1);
+    if (snakehead::raised())
+        return;
+    snakehead::str show_2 = ::parts::show(part_1);
+    if (snakehead::raised())
+        return;
     snakehead::print(show_1, show_2);
     Maybe* m = snakehead::init(maybe_obj_1.make(), 5, false);
+    if (snakehead::raised())
+        return;
     snakehead::print(m->ready);
     snakehead::set_field(m, &::parts::Part::label, &::parts::Part::fields_set_,
                          1) = snakehead::shaded("set later");
     snakehead::set_field(m, &::parts::Part::n, &::parts::Part::fields_set_, 0) = 6;
-    snakehead::print(::parts::show(m));
+    // L30: print(show(m))
+    snakehead::str show_3 = ::parts::show(m);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_3);
     Own* o = snakehead::init(own_obj.make());
     snakehead::print(snakehead::get_field(o, &::parts::Part::n, &::parts::Part::fields_set_, 0,
                                           "n"));
-    snakehead::print(::parts::show(o));
+    // L33: print(show(o))
+    snakehead::str show_4 = ::parts::show(o);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_4);
 }
 
 }  // namespace skipped

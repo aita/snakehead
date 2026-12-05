@@ -1,7 +1,7 @@
-Base.__init__: may fault; not realtime: line 15 calls Child.hook, which allocates a list (line 29)
+Base.__init__: may raise Exception; not realtime: line 15 calls Child.hook, which allocates a list (line 29)
 Base.hook: realtime
-Child.__init__: may fault; not realtime: line 23 calls Base.__init__, which calls Child.hook, which allocates a list (line 29)
-Child.hook: may fault; not realtime: line 29 allocates a list
+Child.__init__: may raise Exception; not realtime: line 23 calls Base.__init__, which calls Child.hook, which allocates a list (line 29)
+Child.hook: may raise Exception; not realtime: line 29 allocates a list
 Point.__init__: realtime
 Lazy.__init__: realtime
 Twice.__init__: realtime
@@ -9,6 +9,6 @@ Early.__init__: realtime
 Root.__init__: realtime
 Mid.__init__: realtime
 Leaf.__init__: realtime
-names: may fault; not realtime: line 86 allocates a list
-show: may fault; not realtime: line 100 calls names, which allocates a list (line 86)
-main: may fault; not realtime: line 104 allocates a Child object (its __init__ keeps self)
+names: may raise Exception; not realtime: line 86 allocates a list
+show: may raise Exception; not realtime: line 100 calls names, which allocates a list (line 86)
+main: may raise Exception, IndexError; not realtime: line 104 allocates a Child object (its __init__ keeps self)

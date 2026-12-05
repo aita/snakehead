@@ -62,6 +62,8 @@ snakehead::Int speed(snakehead::str m)
     } else {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 26));
+        if (snakehead::raised())
+            return 0;
     }
 }
 
@@ -86,6 +88,8 @@ snakehead::str shade(Color c)
     } else {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 43));
+        if (snakehead::raised())
+            return {};
     }
 }
 
@@ -124,13 +128,28 @@ snakehead::str first_word(snakehead::str w)
 void main()
 {
     snakehead::str m = "fast";
-    snakehead::print(m, ::literals::speed(m), ::literals::speed("slow"));
+    // L75: print(m, speed(m), speed("slow"))
+    snakehead::Int speed_1 = ::literals::speed(m);
+    if (snakehead::raised())
+        return;
+    snakehead::Int speed_2 = ::literals::speed("slow");
+    if (snakehead::raised())
+        return;
+    snakehead::print(m, speed_1, speed_2);
     snakehead::str x = ::literals::pick(5);
-    snakehead::print(x, ::literals::speed(x));
+    // L77: print(x, speed(x))
+    snakehead::Int speed_3 = ::literals::speed(x);
+    if (snakehead::raised())
+        return;
+    snakehead::print(x, speed_3);
     x = ::literals::pick(1);
     snakehead::print(x, snakehead::len(x), x.upper());
     for (Color c : enum_members_(Color{})) {
-        snakehead::print(::literals::shade(c));
+        // L81: print(shade(c))
+        snakehead::str shade_1 = ::literals::shade(c);
+        if (snakehead::raised())
+            return;
+        snakehead::print(shade_1);
     }
     for (snakehead::Int d : snakehead::list<snakehead::Int>{1, 4}) {
         snakehead::print(d == 1 ? ::literals::dice(1) : ::literals::dice(6));
@@ -141,13 +160,22 @@ void main()
     Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
     snakehead::print(j->str_());
     j->mode = snakehead::shaded("fast");
-    snakehead::print(j->mode, ::literals::speed(j->mode));
+    // L89: print(j.mode, speed(j.mode))
+    snakehead::str tmp_1 = j->mode;
+    snakehead::Int speed_4 = ::literals::speed(j->mode);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, speed_4);
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
     snakehead::list<snakehead::Int> __snk_comp_92_17;
     for (snakehead::str __snk_v_k_92_17 : modes) {
-        __snk_comp_92_17.append(::literals::speed(__snk_v_k_92_17));
+        // L92: [speed(k) for k in modes])
+        snakehead::Int speed_5 = ::literals::speed(__snk_v_k_92_17);
+        if (snakehead::raised())
+            return;
+        __snk_comp_92_17.append(speed_5);
     }
     snakehead::print(modes, __snk_comp_92_17);
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",

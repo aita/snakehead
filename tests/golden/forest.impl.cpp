@@ -62,7 +62,11 @@ void Item::init_(snakehead::str name, snakehead::Int seed)
 // L30: def weight(self) -> float:
 double Item::weight()
 {
-    return snakehead::to_float(snakehead::list_sum(payload->values));
+    // L31: return float(sum(self.payload.values))
+    snakehead::Int tmp_1 = snakehead::list_sum(payload->values);
+    if (snakehead::raised())
+        return 0.0;
+    return snakehead::to_float(tmp_1);
 }
 
 // L33: def show(self) -> None:
@@ -73,6 +77,8 @@ void Item::show()
     snakehead::str tmp_2 = payload->label;
     snakehead::str tmp_3 = snakehead::str(",").join(tags);
     std::int64_t child_count_1 = snakehead::host_call(tree::child_count, this);
+    if (snakehead::raised())
+        return;
     snakehead::print(snakehead::format("  ", tmp_1, "/", tmp_2, " tags ", tmp_3, " children ",
                                        child_count_1));
 }
@@ -147,8 +153,19 @@ const snakehead::Descriptor Log::descriptor{"Log", nullptr, &Log::gc_type, "__ma
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:
 void check_link(tree::TreeNode* p, tree::TreeNode* c)
 {
-    if (snakehead::host_call(tree::times_linked,
-                             c) == 0 || snakehead::host_call(tree::child_count, p) == 0) {
+    // L57: if times_linked(c) == 0 or child_count(p) == 0:
+    //          print("bad link event")
+    std::int64_t times_linked_1 = snakehead::host_call(tree::times_linked, c);
+    if (snakehead::raised())
+        return;
+    bool or_1 = times_linked_1 == 0;
+    if (!or_1) {
+        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, p);
+        if (snakehead::raised())
+            return;
+        or_1 = child_count_1 == 0;
+    }
+    if (or_1) {
         snakehead::print("bad link event");
     }
 }
@@ -158,12 +175,19 @@ void on_linked_closure_67_4::operator()(tree::TreeNode* p, tree::TreeNode* c)
     log->count += 1;
     // L69: log.weight += c.weight()
     double old_1 = log->weight;
-    log->weight = old_1 + snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
-                                                         c);
+    double weight_1 = snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
+                                                     c);
+    if (snakehead::raised())
+        return;
+    log->weight = old_1 + weight_1;
     if (log->count % 60 == 0) {
         snakehead::print("links", log->count, "weight", log->weight);
         snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, p);
+        if (snakehead::raised())
+            return;
         snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, c);
+        if (snakehead::raised())
+            return;
     }
 }
 
@@ -179,9 +203,13 @@ void install()
 {
     snakehead::host_call(tree::on_link,
                          snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)>(::forest::check_link));
+    if (snakehead::raised())
+        return;
     Log* log = snakehead::init(snakehead::make<Log>());
     snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_67_4{log};
     snakehead::host_call(tree::on_link, on_linked);
+    if (snakehead::raised())
+        return;
 }
 
 // L78: def nodes(root: TreeNode) -> list[TreeNode]:
@@ -192,9 +220,13 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
     snakehead::list<tree::TreeNode*> stack{root};
     while (snakehead::len(stack) > 0) {
         tree::TreeNode* n = stack.pop();
+        if (snakehead::raised())
+            return {};
         out_.append(n);
         snakehead::list<tree::TreeNode*> kids = snakehead::host_call_allocating(tree::children_of,
                                                                                 n);
+        if (snakehead::raised())
+            return {};
         for (std::int64_t k = (snakehead::len(kids) - 1).value(); k > -1; k--) {
             stack.append(kids[k]);
         }
@@ -211,6 +243,8 @@ tree::TreeNode* build(snakehead::Int count)
         Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
         snakehead::host_call_allocating(tree::link,
                                         made[snakehead::Int(i) * 7 % snakehead::len(made)], it);
+        if (snakehead::raised())
+            return nullptr;
         made.append(it);
     }
     return root;
@@ -223,9 +257,22 @@ tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
 {
     tree::TreeNode* n = root;
     snakehead::Int s = seed;
-    while (snakehead::host_call(tree::child_count, n) > 0 && s % 5 != 0) {
-        n = snakehead::host_call(tree::child, n,
-                                 (s % snakehead::host_call(tree::child_count, n)).value());
+    // L106: while child_count(n) > 0 and s % 5 != 0:
+    //           n = child(n, s % child_count(n))
+    //           s = s // 2
+    while (true) {
+        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, n);
+        if (snakehead::raised())
+            return nullptr;
+        if (!(child_count_1 > 0 && s % 5 != 0))
+            break;
+        // L107: n = child(n, s % child_count(n))
+        std::int64_t child_count_2 = snakehead::host_call(tree::child_count, n);
+        if (snakehead::raised())
+            return nullptr;
+        n = snakehead::host_call(tree::child, n, (s % child_count_2).value());
+        if (snakehead::raised())
+            return nullptr;
         s = snakehead::floordiv(s, snakehead::Int(2));
     }
     return n;
@@ -237,17 +284,49 @@ void step(tree::TreeNode* root, snakehead::Int i)
     std::int64_t k;
     for (std::int64_t k = 0; k < 3; k++) {
         tree::TreeNode* a = ::forest::pick(root, i * 131 + snakehead::Int(k) * 37 + 11);
+        if (snakehead::raised())
+            return;
         tree::TreeNode* b = ::forest::pick(root, i * 71 + snakehead::Int(k) * 53 + 5);
-        if (snakehead::host_call(tree::has_parent,
-                                 a) && !snakehead::host_call(tree::is_within, b, a)) {
+        if (snakehead::raised())
+            return;
+        // L118: if has_parent(a) and not is_within(b, a):
+        //           link(b, a)
+        bool has_parent_1 = snakehead::host_call(tree::has_parent, a);
+        if (snakehead::raised())
+            return;
+        bool and_1 = has_parent_1;
+        if (and_1) {
+            bool is_within_1 = snakehead::host_call(tree::is_within, b, a);
+            if (snakehead::raised())
+                return;
+            and_1 = !is_within_1;
+        }
+        if (and_1) {
             snakehead::host_call_allocating(tree::link, b, a);
+            if (snakehead::raised())
+                return;
         }
     }
     if (i % 4 == 3) {
         tree::TreeNode* victim = ::forest::pick(root, i * 17 + 3);
-        if (snakehead::host_call(tree::has_parent,
-                                 victim) && snakehead::host_call(tree::child_count, victim) < 6) {
+        if (snakehead::raised())
+            return;
+        // L123: if has_parent(victim) and child_count(victim) < 6:
+        //           unlink(victim)
+        bool has_parent_2 = snakehead::host_call(tree::has_parent, victim);
+        if (snakehead::raised())
+            return;
+        bool and_2 = has_parent_2;
+        if (and_2) {
+            std::int64_t child_count_1 = snakehead::host_call(tree::child_count, victim);
+            if (snakehead::raised())
+                return;
+            and_2 = child_count_1 < 6;
+        }
+        if (and_2) {
             snakehead::host_call(tree::unlink, victim);
+            if (snakehead::raised())
+                return;
         }
     }
     snakehead::list<tree::TreeNode*> fresh;
@@ -255,7 +334,13 @@ void step(tree::TreeNode* root, snakehead::Int i)
         fresh.append(snakehead::init(snakehead::make<Item>(), snakehead::format("s", i, ".", k),
                                      i * 3 + k));
     }
-    snakehead::host_call_allocating(tree::adopt_all, ::forest::pick(root, i * 3 + 1), fresh);
+    // L129: adopt_all(pick(root, i * 3 + 1), fresh)
+    tree::TreeNode* pick_1 = ::forest::pick(root, i * 3 + 1);
+    if (snakehead::raised())
+        return;
+    snakehead::host_call_allocating(tree::adopt_all, pick_1, fresh);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> junk;
     for (std::int64_t k = 0; k < 120; k++) {
         junk.append(snakehead::format("g", i, "-", k));
@@ -275,24 +360,59 @@ void report(tree::TreeNode* root)
     snakehead::Int linked = 0;
     snakehead::Int shown = 0;
     snakehead::list<tree::TreeNode*> all_nodes = ::forest::nodes(root);
+    if (snakehead::raised())
+        return;
     snakehead::print(snakehead::format(snakehead::len(all_nodes), " nodes"));
     for (tree::TreeNode* n : all_nodes) {
         snakehead::Int d = 0;
         tree::TreeNode* m = n;
-        while (snakehead::host_call(tree::has_parent, m)) {
+        // L148: while has_parent(m):
+        //           m = parent(m)
+        //           d += 1
+        while (true) {
+            bool has_parent_1 = snakehead::host_call(tree::has_parent, m);
+            if (snakehead::raised())
+                return;
+            if (!has_parent_1)
+                break;
             m = snakehead::host_call(tree::parent, m);
+            if (snakehead::raised())
+                return;
             d += 1;
         }
         depth_sum += d;
-        linked += snakehead::host_call(tree::times_linked, n);
-        total += snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
-                                                n);
-        if (snakehead::host_call(tree::child_count, n) > 0 && shown < 6) {
+        // L152: linked += times_linked(n)
+        snakehead::Int times_linked_1 = snakehead::host_call(tree::times_linked, n);
+        if (snakehead::raised())
+            return;
+        linked += times_linked_1;
+        // L153: total += n.weight()
+        double weight_1 = snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
+                                                         n);
+        if (snakehead::raised())
+            return;
+        total += weight_1;
+        // L154: if child_count(n) > 0 and shown < 6:
+        //           shown += 1
+        //           n.show()
+        //           child(n, 0).show()
+        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, n);
+        if (snakehead::raised())
+            return;
+        if (child_count_1 > 0 && shown < 6) {
             shown += 1;
             snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
                                            n);
+            if (snakehead::raised())
+                return;
+            // L157: child(n, 0).show()
+            tree::TreeNode* child_1 = snakehead::host_call(tree::child, n, 0);
+            if (snakehead::raised())
+                return;
             snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
-                                           snakehead::host_call(tree::child, n, 0));
+                                           child_1);
+            if (snakehead::raised())
+                return;
         }
     }
     snakehead::print(snakehead::format("weight ", total, ", depth ", depth_sum, ", links ",
@@ -306,16 +426,29 @@ void downcasts(tree::TreeNode* root)
 {
     Marker* m = snakehead::init(snakehead::make<Marker>());
     snakehead::host_call_allocating(tree::link, root, m);
+    if (snakehead::raised())
+        return;
     snakehead::Int items = 0;
     snakehead::Int names = 0;
-    for (tree::TreeNode* n : ::forest::nodes(root)) {
+    // L168: for n in nodes(root):
+    //           if isinstance(n, Item):
+    //               items += 1
+    //               names += len(n.name)
+    //           elif type(n) is Marker:
+    //               print("marker under", type(parent(n)).__name__, "weight", n.weight())
+    snakehead::list<tree::TreeNode*> nodes_1 = ::forest::nodes(root);
+    if (snakehead::raised())
+        return;
+    for (tree::TreeNode* n : nodes_1) {
         if (snakehead::is<Item>(n)) {
             items += 1;
             names += snakehead::len(static_cast<Item*>(n)->name);
         } else if (snakehead::type_of(n) == &Marker::descriptor) {
             // L173: print("marker under", type(parent(n)).__name__, "weight", n.weight())
-            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(snakehead::host_call(tree::parent,
-                                                                                                     static_cast<Marker*>(n))));
+            tree::TreeNode* parent_1 = snakehead::host_call(tree::parent, static_cast<Marker*>(n));
+            if (snakehead::raised())
+                return;
+            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(parent_1));
             snakehead::print("marker under", tmp_1, "weight", static_cast<Marker*>(n)->weight());
         }
     }
@@ -323,6 +456,8 @@ void downcasts(tree::TreeNode* root)
                      snakehead::type_attr_name(snakehead::type_of(root)), snakehead::is<Item>(root),
                      false);
     snakehead::host_call(tree::unlink, m);
+    if (snakehead::raised())
+        return;
 }
 
 // L178: def boundary() -> None:
@@ -331,35 +466,62 @@ void boundary()
 {
     snakehead::list<snakehead::str> __snk_comp_180_12;
     for (std::int64_t __snk_v_k_180_12 = -1; __snk_v_k_180_12 < 4; __snk_v_k_180_12++) {
-        __snk_comp_180_12.append(snakehead::str(snakehead::host_call(tree::kind_name,
-                                                                     __snk_v_k_180_12)));
+        // L180: [kind_name(k) for k in range(-1, 4)]
+        snakehead::str kind_name_1 = snakehead::str(snakehead::host_call(tree::kind_name,
+                                                                         __snk_v_k_180_12));
+        if (snakehead::raised())
+            return;
+        __snk_comp_180_12.append(kind_name_1);
     }
     snakehead::list<snakehead::str> kinds = __snk_comp_180_12;
     snakehead::print("kinds", kinds);
     // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
     std::int64_t count_in_1 = snakehead::host_call(tree::count_in, "abcabcab", "ab");
+    if (snakehead::raised())
+        return;
     std::int64_t count_in_2 = snakehead::host_call(tree::count_in, "héllo wörld ö", "ö");
+    if (snakehead::raised())
+        return;
     std::int64_t count_in_3 = snakehead::host_call(tree::count_in, "aaaa", "aa");
+    if (snakehead::raised())
+        return;
     snakehead::print("count", count_in_1, count_in_2, count_in_3);
     // L183: print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
     std::int64_t c_length_1 = snakehead::host_call(tree::c_length, "plain");
+    if (snakehead::raised())
+        return;
     std::int64_t c_length_2 = snakehead::host_call(tree::c_length,
                                                    std::string_view("nul\000inside", 10));
+    if (snakehead::raised())
+        return;
     std::int64_t c_length_3 = snakehead::host_call(tree::c_length, "");
+    if (snakehead::raised())
+        return;
     snakehead::print("c length", c_length_1, c_length_2, c_length_3);
     snakehead::list<snakehead::Int> sizes{1};
     for (snakehead::Int s : sizes) {
         if (snakehead::len(sizes) < 6) {
+            // L188: measure([kind_name(s % 3), "é" * s], sizes)
+            snakehead::str kind_name_2 = snakehead::str(snakehead::host_call(tree::kind_name,
+                                                                             (s % 3).value()));
+            if (snakehead::raised())
+                return;
             snakehead::host_call_allocating(tree::measure,
-                                            snakehead::list<snakehead::str>{snakehead::str(snakehead::host_call(tree::kind_name, (s % 3).value())), snakehead::str("é") * s},
+                                            snakehead::list<snakehead::str>{kind_name_2, snakehead::str("é") * s},
                                             sizes);
+            if (snakehead::raised())
+                return;
         }
     }
     snakehead::print("sizes", sizes);
     snakehead::list<snakehead::Int> xs{5, 6, 7};
     // L191: print("took", take_last(xs), take_last(xs), xs)
     std::int64_t take_last_1 = snakehead::host_call(tree::take_last, xs);
+    if (snakehead::raised())
+        return;
     std::int64_t take_last_2 = snakehead::host_call(tree::take_last, xs);
+    if (snakehead::raised())
+        return;
     snakehead::print("took", take_last_1, take_last_2, xs);
 }
 
@@ -377,6 +539,8 @@ snakehead::Int shrinking()
     for (std::int64_t i = 0; i < i_stop_1; i++) {
         total += xs[i];
         snakehead::host_call(tree::take_last, xs);
+        if (snakehead::raised())
+            return 0;
     }
     return total;
 }

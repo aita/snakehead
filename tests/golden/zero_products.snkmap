@@ -13,5 +13,5 @@ file zero_products.impl.cpp zero_products.py
 47 18 xs = [3, 4, 5]
 48 19 n = 7
 49 20 c = Counter(9)
-50 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-52 22 print("ab" * 0 == "", len([1] * 0))
+51 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+55 22 print("ab" * 0 == "", len([1] * 0))

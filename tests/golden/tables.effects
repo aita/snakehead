@@ -1,19 +1,19 @@
 [registry.py]
 Player.__init__: not realtime: line 7 appends to a list, which can allocate
 log: not realtime: line 11 appends to a list, which can allocate
-bump: may fault; not realtime: line 24 appends to a list, which can allocate
+bump: may raise IndexError; not realtime: line 24 appends to a list, which can allocate
 $init: not realtime: line 15 allocates a list
 [rules.py]
-rule_count: may fault; realtime
+rule_count: realtime
 $init: not realtime: line 2 calls $init, which allocates a list (line 15)
 [lazy.py]
 made: not realtime: line 6 calls log, which appends to a list, which can allocate (line 11)
 $init: not realtime: line 2 calls $init, which allocates a list (line 15)
 [tables.py]
 Walker.__init__: realtime
-Walker.where: may fault; not realtime: line 34 allocates a str
-area: may fault; realtime
+Walker.where: may raise IndexError; not realtime: line 34 allocates a str
+area: may raise IndexError; realtime
 counted: not realtime: line 42 calls $init, which calls $init, which allocates a list (line 15)
-main: may fault; not realtime: line 49 appends to a list, which can allocate
-$init: may fault; not realtime: line 9 calls $init, which allocates a list (line 15)
-$start: may fault; not realtime: line 47 calls $init, which calls $init, which allocates a list (line 15)
+main: may raise IndexError; not realtime: line 49 appends to a list, which can allocate
+$init: not realtime: line 9 calls $init, which allocates a list (line 15)
+$start: may raise IndexError; not realtime: line 47 calls $init, which calls $init, which allocates a list (line 15)

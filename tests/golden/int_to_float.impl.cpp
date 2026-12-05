@@ -109,6 +109,8 @@ void main()
     xs.store(0) = 7.0;
     // L49: print(sum(xs), [v * 1.0 for v in xs])
     double tmp_1 = snakehead::list_fsum(xs);
+    if (snakehead::raised())
+        return;
     snakehead::list<double> __snk_comp_49_19;
     for (double __snk_v_v_49_19 : xs) {
         __snk_comp_49_19.append(__snk_v_v_49_19 * 1.0);

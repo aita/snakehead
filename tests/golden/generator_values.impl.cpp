@@ -741,6 +741,10 @@ bool leaves::next(snakehead::str& out)
                 return false;
             }
         }
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L99: yield str(n)
         out = snakehead::to_str(n);
         state = 3;
@@ -1280,11 +1284,15 @@ void main()
     while (countdown_1->next(c)) {
         snakehead::print("countdown", c);
     }
+    if (snakehead::raised())
+        return;
     snakehead::str leaf;
     ::generator_values::leaves* leaves_1 = snakehead::make<::generator_values::leaves>(2);
     while (leaves_1->next(leaf)) {
         snakehead::print("leaves", leaf);
     }
+    if (snakehead::raised())
+        return;
     Tree* t = snakehead::init(snakehead::make<Tree>(), 1,
                               snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>())}), snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>())});
     ::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::generator_values::Tree_walk>(t);

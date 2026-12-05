@@ -29,15 +29,15 @@ file super_init_skipped_reads.impl.cpp super_init_skipped_reads.py
 133 44 name = "la" + "bel"
 134 45 ok = Base(1)
 135 46 v = getattr(ok, name)
-136 47 if isinstance(v, str):
-137 48 print(v)
-139 49 for k, w in vars(ok).items():
-140 50 print(k)
-142 51 c = Lazy(False)
-143 52 u = getattr(c, "n" + "", -1)
-145 53 if isinstance(u, int):
-147 54 print(hasattr(c, name), u)
-151 55 setattr(c, "n", 9)
-152 56 print(c.n, hasattr(c, "n"))
-154 57 setattr(c, name, "dyn")
-155 58 print(c.label, hasattr(c, "label"))
+138 47 if isinstance(v, str):
+140 48 print(v)
+147 49 for k, w in vars(ok).items():
+151 50 print(k)
+153 51 c = Lazy(False)
+154 52 u = getattr(c, "n" + "", -1)
+158 53 if isinstance(u, int):
+160 54 print(hasattr(c, name), u)
+168 55 setattr(c, "n", 9)
+169 56 print(c.n, hasattr(c, "n"))
+171 57 setattr(c, name, "dyn")
+174 58 print(c.label, hasattr(c, "label"))

@@ -29,23 +29,23 @@ file enum_features.impl.cpp enum_features.py
 102 88 colors = [c for c in Color]
 107 89 crimson = Color.CRIMSON
 109 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-116 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-119 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-121 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-127 94 print(Perm(8))
-135 29 def parse(s: str) -> "Color":
-138 30 return Color[s.upper()]
-147 33 def first(cls) -> "Color":
-149 34 for c in cls:
-150 35 return c
-152 36 return cls.RED
-156 39 def count(cls) -> int:
-158 40 return len(cls)
-162 43 def warm(self) -> bool:
-164 44 return self is Color.RED
-168 46 def mix(self, other: "Color") -> str:
-170 47 return self.name + "+" + other.name
-174 54 def __str__(self) -> str:
-176 55 return self.name.lower()
-180 57 def __repr__(self) -> str:
-182 58 return "Suit(" + self.value + ")"
+117 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+124 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+129 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+135 94 print(Perm(8))
+143 29 def parse(s: str) -> "Color":
+146 30 return Color[s.upper()]
+155 33 def first(cls) -> "Color":
+157 34 for c in cls:
+158 35 return c
+160 36 return cls.RED
+164 39 def count(cls) -> int:
+166 40 return len(cls)
+170 43 def warm(self) -> bool:
+172 44 return self is Color.RED
+176 46 def mix(self, other: "Color") -> str:
+178 47 return self.name + "+" + other.name
+182 54 def __str__(self) -> str:
+184 55 return self.name.lower()
+188 57 def __repr__(self) -> str:
+190 58 return "Suit(" + self.value + ")"

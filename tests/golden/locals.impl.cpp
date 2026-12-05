@@ -123,6 +123,8 @@ void main()
 {
     snakehead::print(::locals::sign(-3), ::locals::sign(0), ::locals::sign(8));
     auto [lo, hi] = ::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
+    if (snakehead::raised())
+        return;
     snakehead::print(lo, hi, ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
     snakehead::Int total_1 = ::locals::total(::locals::chain(5));

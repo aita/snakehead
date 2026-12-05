@@ -226,7 +226,11 @@ snakehead::Int fact_closure_45_4::operator()(snakehead::Int k)
     if (k <= 1) {
         return 1;
     }
-    return k * fact->value(k - 1);
+    // L48: return k * fact(k - 1)
+    snakehead::Int result_1 = fact->value(k - 1);
+    if (snakehead::raised())
+        return 0;
+    return k * result_1;
 }
 
 void fact_closure_45_4::trace_fields(snakehead::Tracer& t) const
@@ -239,7 +243,11 @@ snakehead::Int factorial(snakehead::Int n)
 {
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     fact->value = snakehead::shaded(fact_closure_45_4{fact});
-    return fact->value(n);
+    // L49: return fact(n)
+    snakehead::Int result_1 = fact->value(n);
+    if (snakehead::raised())
+        return 0;
+    return result_1;
 }
 
 snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
@@ -251,9 +259,13 @@ snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
         return memo[k];
     }
     // L60: r = fib(k - 1) + fib(k - 2)
-    snakehead::Int tmp_1 = fib->value(k - 1);
-    snakehead::Int tmp_2 = fib->value(k - 2);
-    snakehead::Int r = tmp_1 + tmp_2;
+    snakehead::Int result_1 = fib->value(k - 1);
+    if (snakehead::raised())
+        return 0;
+    snakehead::Int result_2 = fib->value(k - 2);
+    if (snakehead::raised())
+        return 0;
+    snakehead::Int r = result_1 + result_2;
     memo.set(k, r);
     return r;
 }
@@ -270,7 +282,11 @@ snakehead::Int fib_memo(snakehead::Int n)
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
     fib->value = snakehead::shaded(fib_closure_55_4{memo, fib});
-    return fib->value(n);
+    // L63: return fib(n)
+    snakehead::Int result_1 = fib->value(n);
+    if (snakehead::raised())
+        return 0;
+    return result_1;
 }
 
 snakehead::str greet_closure_67_4::operator()(snakehead::str name, snakehead::str greeting,
@@ -300,7 +316,13 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
 snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
     f(x);
-    return f(x);
+    if (snakehead::raised())
+        return 0;
+    // L119: return f(x)
+    snakehead::Int result_1 = f(x);
+    if (snakehead::raised())
+        return 0;
+    return result_1;
 }
 
 void remember_closure_148_4::operator()(snakehead::Int k)
@@ -349,7 +371,11 @@ void main()
     // L131: print(late_binding(), factorial(10), fib_memo(30))
     snakehead::list<snakehead::Int> late_binding_1 = ::closure_cells::late_binding();
     snakehead::Int factorial_1 = ::closure_cells::factorial(10);
+    if (snakehead::raised())
+        return;
     snakehead::Int fib_memo_1 = ::closure_cells::fib_memo(30);
+    if (snakehead::raised())
+        return;
     snakehead::print(late_binding_1, factorial_1, fib_memo_1);
     snakehead::print(::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"}));
     Button* b = snakehead::init(snakehead::make<Button>(), "ok");
@@ -365,13 +391,21 @@ void main()
     snakehead::fn<snakehead::Int(snakehead::Int)> dep = snakehead::bind_method(acct,
                                                                                &Account::deposit);
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-    snakehead::Int tmp_8 = dep(snakehead::Int(5));
+    snakehead::Int result_1 = dep(snakehead::Int(5));
+    if (snakehead::raised())
+        return;
     snakehead::Int apply_twice_1 = ::closure_cells::apply_twice(snakehead::bind_method(acct, &Account::deposit),
                                                                 10);
-    snakehead::print(tmp_8, apply_twice_1, acct->balance);
+    if (snakehead::raised())
+        return;
+    snakehead::print(result_1, apply_twice_1, acct->balance);
     Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
-    snakehead::print(::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
-                                                  1));
+    // L143: print(apply_twice(sav.deposit, 1))
+    snakehead::Int apply_twice_2 = ::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
+                                                                1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(apply_twice_2);
     snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
     snakehead::print(dot_v(Vec{3.0, 4.0}));
     snakehead::list<snakehead::Int> seen;

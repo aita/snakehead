@@ -197,21 +197,37 @@ void main()
                      flag != std::variant<bool, snakehead::str>{std::in_place_index<1>, "x"});
     Counter* c = snakehead::init(snakehead::make<Counter>());
     c->bump();
+    if (snakehead::raised())
+        return;
     c->bump();
+    if (snakehead::raised())
+        return;
     snakehead::print(union_text_(c->count));
     c->relabel();
+    if (snakehead::raised())
+        return;
     snakehead::print(union_text_(c->label));
     c->label = snakehead::shaded(std::variant<snakehead::Int,
                                  snakehead::str>{std::in_place_index<1>, "x"});
     c->relabel();
+    if (snakehead::raised())
+        return;
     c->relabel();
+    if (snakehead::raised())
+        return;
     snakehead::print(snakehead::narrowed_member<1>(c->label));
     c->head = snakehead::init(snakehead::make<Node>(), "a",
                               snakehead::init(snakehead::make<Node>(), "b", nullptr));
     // L84: print(c.drop_first(), c.drop_first(), c.drop_first())
     snakehead::str drop_first_1 = c->drop_first();
+    if (snakehead::raised())
+        return;
     snakehead::str drop_first_2 = c->drop_first();
+    if (snakehead::raised())
+        return;
     snakehead::str drop_first_3 = c->drop_first();
+    if (snakehead::raised())
+        return;
     snakehead::print(drop_first_1, drop_first_2, drop_first_3);
     Tagged* a = snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int,
                                 snakehead::str, std::monostate>{std::in_place_index<0>, 1},

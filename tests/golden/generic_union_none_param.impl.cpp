@@ -102,19 +102,35 @@ void main()
                                                                      "b"));
     snakehead::print(::generic_union_none_param::opt<snakehead::Int>(::generic_union_none_param::maybe(5), 7),
                      ::generic_union_none_param::opt<snakehead::Int>(::generic_union_none_param::maybe(1), 7));
-    snakehead::print(::generic_union_none_param::lst<snakehead::Int>(std::variant<snakehead::list<snakehead::Int>,
-                                                                     std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{5}},
-                                                                     0));
-    snakehead::print(::generic_union_none_param::lst<double>(std::variant<snakehead::list<double>,
-                                                             std::monostate>{std::in_place_index<1>},
-                                                             1.5));
+    // L72: print(lst([5], 0))
+    snakehead::Int lst_1 = ::generic_union_none_param::lst<snakehead::Int>(std::variant<snakehead::list<snakehead::Int>,
+                                                                           std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{5}},
+                                                                           0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(lst_1);
+    // L73: print(lst(None, 1.5))
+    double lst_2 = ::generic_union_none_param::lst<double>(std::variant<snakehead::list<double>,
+                                                           std::monostate>{std::in_place_index<1>},
+                                                           1.5);
+    if (snakehead::raised())
+        return;
+    snakehead::print(lst_2);
     snakehead::list<snakehead::str> empty;
-    snakehead::print(::generic_union_none_param::lst<snakehead::str>(std::variant<snakehead::list<snakehead::str>,
-                                                                     std::monostate>{std::in_place_index<0>, empty},
-                                                                     "empty"));
+    // L75: print(lst(empty, "empty"))
+    snakehead::str lst_3 = ::generic_union_none_param::lst<snakehead::str>(std::variant<snakehead::list<snakehead::str>,
+                                                                           std::monostate>{std::in_place_index<0>, empty},
+                                                                           "empty");
+    if (snakehead::raised())
+        return;
+    snakehead::print(lst_3);
     std::variant<snakehead::list<snakehead::str>, std::monostate> words = std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
                                                                                                                                         snakehead::list<snakehead::str>{"x", "y"}};
-    snakehead::print(::generic_union_none_param::lst<snakehead::str>(words, "none"));
+    // L77: print(lst(words, "none"))
+    snakehead::str lst_4 = ::generic_union_none_param::lst<snakehead::str>(words, "none");
+    if (snakehead::raised())
+        return;
+    snakehead::print(lst_4);
     snakehead::print(union_text_(::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int, snakehead::str>, std::monostate>>(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, ::generic_union_none_param::is_or_s(2))), ::generic_union_none_param::is_or_s(1))),
                      union_text_(::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int, snakehead::str>, std::monostate>>(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, ::generic_union_none_param::is_or_s(0))), ::generic_union_none_param::is_or_s(5))));
     snakehead::print(union_text_(snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(::generic_union_none_param::first<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int, snakehead::str>, std::monostate>>(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, ::generic_union_none_param::is_or_s(2)))))),

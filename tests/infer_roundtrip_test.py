@@ -126,6 +126,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/closure_shared_targets.py::loop_lambdas:out": PARTIAL_TYPES,
     "tests/cases/closure_shared_targets.py::loop_over_list:out": PARTIAL_TYPES,
     "tests/cases/closure_shared_targets.py::Box.__enter__": PLACEHOLDER_USE,
+    "tests/cases/catch_builtin.py::Manager.__exit__": WITH_UNHINTED,
     "tests/cases/closure_shared_targets.py::Box.__exit__": WITH_UNHINTED,
     "tests/cases/closure_varargs.py::outer.f": NESTED_FUNCTIONS,
     "tests/cases/closures.py": PLACEHOLDER_USE,

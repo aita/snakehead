@@ -27,11 +27,19 @@ snakehead::Int Tree::size()
     snakehead::Int n = 1;
     Tree* left = this->left;
     if (left != nullptr) {
-        n += left->size();
+        // L15: n += left.size()
+        snakehead::Int size_1 = left->size();
+        if (snakehead::raised())
+            return 0;
+        n += size_1;
     }
     Tree* right = this->right;
     if (right != nullptr) {
-        n += right->size();
+        // L18: n += right.size()
+        snakehead::Int size_2 = right->size();
+        if (snakehead::raised())
+            return 0;
+        n += size_2;
     }
     return n;
 }
@@ -56,8 +64,16 @@ Tree* build(snakehead::Int depth)
     snakehead::recursion_guard depth_1;
     Tree* t = snakehead::init(snakehead::make<Tree>(), depth);
     if (depth > 0) {
-        t->left = ::recursion::build(depth - 1);
-        t->right = ::recursion::build(depth - 1);
+        // L25: t.left = build(depth - 1)
+        Tree* build_1 = ::recursion::build(depth - 1);
+        if (snakehead::raised())
+            return nullptr;
+        t->left = build_1;
+        // L26: t.right = build(depth - 1)
+        Tree* build_2 = ::recursion::build(depth - 1);
+        if (snakehead::raised())
+            return nullptr;
+        t->right = build_2;
     }
     return t;
 }
@@ -69,7 +85,14 @@ snakehead::Int fib(snakehead::Int n)
     if (n < 2) {
         return n;
     }
-    return ::recursion::fib(n - 1) + ::recursion::fib(n - 2);
+    // L33: return fib(n - 1) + fib(n - 2)
+    snakehead::Int fib_1 = ::recursion::fib(n - 1);
+    if (snakehead::raised())
+        return 0;
+    snakehead::Int fib_2 = ::recursion::fib(n - 2);
+    if (snakehead::raised())
+        return 0;
+    return fib_1 + fib_2;
 }
 
 // L36: def is_even(n: int) -> bool:
@@ -101,9 +124,25 @@ snakehead::Int square(snakehead::Int n)
 // L52: def main() -> None:
 void main()
 {
-    snakehead::print(::recursion::fib(20), ::recursion::is_even(10), ::recursion::is_odd(7),
-                     ::recursion::square(9));
-    snakehead::print(::recursion::build(6)->size());
+    // L53: print(fib(20), is_even(10), is_odd(7), square(9))
+    snakehead::Int fib_1 = ::recursion::fib(20);
+    if (snakehead::raised())
+        return;
+    bool is_even_1 = ::recursion::is_even(10);
+    if (snakehead::raised())
+        return;
+    bool is_odd_1 = ::recursion::is_odd(7);
+    if (snakehead::raised())
+        return;
+    snakehead::print(fib_1, is_even_1, is_odd_1, ::recursion::square(9));
+    // L54: print(build(6).size())
+    Tree* build_1 = ::recursion::build(6);
+    if (snakehead::raised())
+        return;
+    snakehead::Int size_1 = build_1->size();
+    if (snakehead::raised())
+        return;
+    snakehead::print(size_1);
 }
 
 }  // namespace recursion

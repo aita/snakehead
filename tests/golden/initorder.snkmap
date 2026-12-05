@@ -70,19 +70,19 @@ file initorder.impl.cpp initorder.py
 198 22 DOUBLE: Final = SIZE * 2
 199 23 TRIPLE: Final = sizes.SIZE * 3
 200 24 NOTHING: list[int] | None = None
-202 25 KINDS: frozenset[str] = frozenset(["a", "b"])
-204 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-206 55 CALLBACKS: list[Callable[[], int]] = [helper]
-207 56 ONE = Point(1)
-208 57 BY_NAME = {"one": ONE}
-211 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-215 59 STATE: list[int] = [1, 2]
-216 60 LATE: list[int] = [3, 4, 5]
-217 61 ORIGIN: list[int] = [0]
-218 62 FROM_HANDLER: int = HANDLERS["a"]()
-219 63 FROM_CALLBACK: int = CALLBACKS[0]()
-220 71 NO_LATER = no_later()
-221 102 if __name__ == "__main__":
-224 104 AFTER = log("after the main guard")
-228 13 import sizes
-247 89 def main() -> None:
+203 25 KINDS: frozenset[str] = frozenset(["a", "b"])
+210 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+212 55 CALLBACKS: list[Callable[[], int]] = [helper]
+213 56 ONE = Point(1)
+214 57 BY_NAME = {"one": ONE}
+217 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+226 59 STATE: list[int] = [1, 2]
+227 60 LATE: list[int] = [3, 4, 5]
+228 61 ORIGIN: list[int] = [0]
+229 62 FROM_HANDLER: int = HANDLERS["a"]()
+230 63 FROM_CALLBACK: int = CALLBACKS[0]()
+231 71 NO_LATER = no_later()
+232 102 if __name__ == "__main__":
+235 104 AFTER = log("after the main guard")
+239 13 import sizes
+258 89 def main() -> None:

@@ -41,6 +41,8 @@ void main()
                                                                                               3)));
     // L19: print(grow(ba), ba, len(ba))
     snakehead::Int grow_1 = ::bytearray_alias_grow::grow(ba);
+    if (snakehead::raised())
+        return;
     snakehead::print(grow_1, ba, snakehead::len(ba));
     snakehead::bytearray other = ba;
     // L21: for _ in range(len(ba)):
@@ -50,11 +52,15 @@ void main()
     for (std::int64_t _ = 0; _ < __stop_1; _++) {
         other *= 1;
         other.append(33);
+        if (snakehead::raised())
+            return;
     }
     snakehead::print(ba);
     ::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
     snakehead::Int grow_2 = ::bytearray_alias_grow::grow(::bytearray_alias_grow::BUFFER);
+    if (snakehead::raised())
+        return;
     snakehead::print(grow_2, snakehead::len(::bytearray_alias_grow::BUFFER),
                      ::bytearray_alias_grow::BUFFER);
 }
@@ -62,7 +68,13 @@ void main()
 // bytearray_alias_grow.py's top, which the initialisation runs.
 void __snk_top()
 {
-    ::bytearray_alias_grow::BUFFER = snakehead::shaded(snakehead::bytearray::of_count(2));
+    // L5: BUFFER = bytearray(2)
+    snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(2);
+    if (snakehead::raised())
+        return;
+    ::bytearray_alias_grow::BUFFER = snakehead::shaded(tmp_1);
+    if (snakehead::raised())
+        return;
 }
 
 // The module's initialisation (bytearray_alias_grow.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -88,7 +100,11 @@ void __snk_init()
 void __snk_start()
 {
     ::bytearray_alias_grow::__snk_init();
+    if (snakehead::raised())
+        return;
     ::bytearray_alias_grow::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace bytearray_alias_grow

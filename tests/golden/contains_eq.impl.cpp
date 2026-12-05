@@ -50,22 +50,38 @@ void main()
     Tag* b = snakehead::init(snakehead::make<Tag>(), "b", log);
     Tag* c = snakehead::init(snakehead::make<Tag>(), "c", log);
     snakehead::list<Tag*> tags{a, b, c};
-    snakehead::print(snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log)),
-                     log);
+    // L24: print(Tag("B", log) in tags, log)
+    bool tmp_1 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, log);
     log.clear();
-    snakehead::print(snakehead::py_contains(tags, c), log);
+    // L26: print(c in tags, log)
+    bool tmp_2 = snakehead::py_contains(tags, c);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_2, log);
     log.clear();
-    snakehead::print(!snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log)),
-                     log);
+    // L28: print(Tag("x", log) not in tags, log)
+    bool tmp_3 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log));
+    if (snakehead::raised())
+        return;
+    snakehead::print(!tmp_3, log);
     log.clear();
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-    snakehead::Int tmp_1 = snakehead::py_index(tags,
+    snakehead::Int tmp_4 = snakehead::py_index(tags,
                                                snakehead::init(snakehead::make<Tag>(), "C", log));
-    snakehead::Int tmp_2 = snakehead::py_count(tags,
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_5 = snakehead::py_count(tags,
                                                snakehead::init(snakehead::make<Tag>(), "A", log));
-    snakehead::print(tmp_1, tmp_2, log);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_4, tmp_5, log);
     log.clear();
     snakehead::py_remove(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
+    if (snakehead::raised())
+        return;
     // L33: print([t.name for t in tags], log)
     snakehead::list<snakehead::str> __snk_comp_33_10;
     for (Tag* __snk_v_t_33_10 : tags) {

@@ -5,34 +5,34 @@ eq: realtime
 ne: realtime
 ge: realtime
 gt: realtime
-add: may fault; realtime
-sub: may fault; realtime
-mul: may fault; realtime
-truediv: may fault; realtime
-floordiv: may fault; realtime
-mod: may fault; realtime
+add: realtime
+sub: realtime
+mul: realtime
+truediv: may raise ZeroDivisionError; realtime
+floordiv: may raise ZeroDivisionError; realtime
+mod: may raise ZeroDivisionError; realtime
 neg: realtime
 and_: realtime
 or_: realtime
 xor: realtime
 invert: realtime
-lshift: may fault; realtime
-rshift: may fault; realtime
+lshift: may raise ValueError; realtime
+rshift: may raise ValueError; realtime
 index: realtime
 pos: realtime
-abs: may fault; realtime
+abs: realtime
 contains: realtime
 countOf: realtime
-indexOf: may fault; realtime
-getitem: may fault; realtime
+indexOf: may raise ValueError; realtime
+getitem: may raise IndexError; realtime
 [../../stdlib/string.py]
-capwords: may fault; not realtime: line 19 allocates a list
+capwords: may raise Exception; not realtime: line 19 allocates a list
 [../../stdlib/functools.py]
-reduce: may fault; not realtime: line 26 calls _take, which allocates a list (line 39)
-_take: may fault; not realtime: line 39 allocates a list
+reduce: may raise TypeError, IndexError; not realtime: line 26 calls _take, which allocates a list (line 39)
+_take: may raise IndexError; not realtime: line 39 allocates a list
 [../../stdlib/itertools.py]
-accumulate: may fault; not realtime: line 82 is a generator, whose call allocates its frame
-_take: may fault; not realtime: line 289 allocates a list
+accumulate: may raise IndexError; not realtime: line 82 is a generator, whose call allocates its frame
+_take: may raise IndexError; not realtime: line 289 allocates a list
 [std_functools_operator.py]
-main: may fault; not realtime: line 11 allocates a list
+main: may raise TypeError, IndexError, ZeroDivisionError, ValueError, Exception; not realtime: line 11 allocates a list
 lambda (line 12): realtime

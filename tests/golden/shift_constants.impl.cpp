@@ -39,8 +39,14 @@ void main()
     snakehead::print(P, Q, 243, (-std::int64_t{9223372036854775807} - 1), -1, 1, 7);
     snakehead::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1, std::int64_t{6917529027641081856});
     snakehead::print(0, 0, (-std::int64_t{9223372036854775807} - 1), -1);
-    snakehead::print(::shift_constants::hash32(305419896, 8), ::shift_constants::hash32(-1, 4),
-                     ::shift_constants::masked(-3),
+    // L33: print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
+    snakehead::Int hash32_1 = ::shift_constants::hash32(305419896, 8);
+    if (snakehead::raised())
+        return;
+    snakehead::Int hash32_2 = ::shift_constants::hash32(-1, 4);
+    if (snakehead::raised())
+        return;
+    snakehead::print(hash32_1, hash32_2, ::shift_constants::masked(-3),
                      ::shift_constants::masked(std::int64_t{1125899906842624}));
     snakehead::Int a = -1;
     snakehead::print(snakehead::lshift(a, snakehead::Int(63)),

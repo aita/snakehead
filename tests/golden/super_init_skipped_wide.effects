@@ -1,9 +1,9 @@
-Wide.__init__: may fault; realtime
-Lazy.__init__: may fault; realtime
+Wide.__init__: realtime
+Lazy.__init__: realtime
 Base.__init__: realtime
 Base.hook: realtime
 Late.__init__: realtime
 Late.hook: realtime
-f100_of: may fault; realtime
-describe: may fault; not realtime: line 253 allocates a str
-main: may fault; not realtime: line 259 allocates a Lazy object (beyond the frame's size budget)
+f100_of: may raise AttributeError; realtime
+describe: may raise AttributeError; not realtime: line 253 allocates a str
+main: may raise AttributeError, IndexError, Exception; not realtime: line 259 allocates a Lazy object (beyond the frame's size budget)

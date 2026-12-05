@@ -21,7 +21,11 @@ void Part::init_(snakehead::Int n)
 {
     snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
     snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded("");
-    snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded(describe());
+    // L9: self.label = self.describe()
+    snakehead::str describe_1 = describe();
+    if (snakehead::raised())
+        return;
+    snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded(describe_1);
 }
 
 // L11: def describe(self) -> str:

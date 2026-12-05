@@ -82,6 +82,8 @@ snakehead::Int Box::count(snakehead::Int n)
         }
     }
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_42_55);
+    if (snakehead::raised())
+        return 0;
     return tmp_1 + tmp_2;
 }
 
@@ -123,7 +125,12 @@ bool gen::next(snakehead::Int& out)
                     __snk_comp_30_17.append(__snk_v_y_30_17);
                 }
             }
-            out = snakehead::list_sum(__snk_comp_30_17);
+            tmp_1 = snakehead::list_sum(__snk_comp_30_17);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            out = tmp_1;
             state = 1;
             return true;
         case 1:;
@@ -167,6 +174,7 @@ void gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x_it_1);
     snakehead::trace(t, this->__snk_v_y_30_17_seq_1);
     snakehead::trace(t, this->__snk_v_y_30_17_it_1);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->__snk_v_y_31_18_seq_1);
     snakehead::trace(t, this->__snk_v_y_31_18_it_1);
 }
@@ -237,16 +245,22 @@ void main()
         __snk_comp_48_13.append(__snk_v_x_48_13 * __snk_v_x_48_13);
     }
     snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_48_13);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> __snk_comp_48_37;
     for (snakehead::Int __snk_v_x_48_37 : xs) {
         __snk_comp_48_37.append(__snk_v_x_48_37 % 5);
     }
     snakehead::Int tmp_4 = snakehead::list_max(__snk_comp_48_37);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> __snk_comp_48_61;
     for (snakehead::Int __snk_v_x_48_61 : xs) {
         __snk_comp_48_61.append(-__snk_v_x_48_61);
     }
     snakehead::Int tmp_5 = snakehead::list_min(__snk_comp_48_61);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_3, tmp_4, tmp_5);
     // L49: print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
     snakehead::list<snakehead::Int> __snk_comp_49_16;
@@ -376,7 +390,10 @@ void main()
                 __snk_comp_59_13.append(1);
             }
         }
-        if (!(snakehead::list_sum(__snk_comp_59_13) > 3))
+        snakehead::Int tmp_9 = snakehead::list_sum(__snk_comp_59_13);
+        if (snakehead::raised())
+            return;
+        if (!(tmp_9 > 3))
             break;
         n += 1;
     }
@@ -403,8 +420,8 @@ void main()
     for (snakehead::Int __snk_v_x_63_29 : snakehead::list<snakehead::Int>{7, 8}) {
         __snk_comp_63_29.append(::comprehensions::noisy(__snk_v_x_63_29));
     }
-    snakehead::Int tmp_9 = snakehead::len(__snk_comp_63_29);
-    snakehead::print(ys, noisy_1 + tmp_9);
+    snakehead::Int tmp_10 = snakehead::len(__snk_comp_63_29);
+    snakehead::print(ys, noisy_1 + tmp_10);
     // L64: s = set(x * x for x in xs)
     snakehead::set<snakehead::Int> __snk_comp_64_8;
     for (snakehead::Int __snk_v_x_64_8 : xs) {
@@ -412,7 +429,7 @@ void main()
     }
     snakehead::set<snakehead::Int> s = __snk_comp_64_8;
     // L65: print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
-    snakehead::list<snakehead::Int> tmp_10 = s.sorted();
+    snakehead::list<snakehead::Int> tmp_11 = s.sorted();
     bool and_1 = xs[0] > 1;
     if (and_1) {
         bool __snk_comp_65_35 = false;
@@ -424,7 +441,7 @@ void main()
         }
         and_1 = __snk_comp_65_35;
     }
-    snakehead::print(tmp_10, and_1);
+    snakehead::print(tmp_11, and_1);
     snakehead::Int total = 0;
     // L67: for row in [[c * r for c in range(3)] for r in range(3)]:
     //          total += sum(v for v in row if v % 2 == 0)
@@ -444,7 +461,10 @@ void main()
                 __snk_comp_68_20.append(__snk_v_v_68_20);
             }
         }
-        total += snakehead::list_sum(__snk_comp_68_20);
+        snakehead::Int tmp_12 = snakehead::list_sum(__snk_comp_68_20);
+        if (snakehead::raised())
+            return;
+        total += tmp_12;
     }
     snakehead::print(total);
     snakehead::list<snakehead::Int> ws{3, 1, 4, 1, 5};
@@ -485,18 +505,22 @@ void main()
         }));
     snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> f = lambda_closure_79_36{ws};
     // L80: print(f(2), [g for g in gen(ws)])
-    snakehead::list<snakehead::Int> tmp_11 = f(snakehead::Int(2));
+    snakehead::list<snakehead::Int> tmp_13 = f(snakehead::Int(2));
     snakehead::list<snakehead::Int> __snk_comp_80_16;
     snakehead::Int __snk_v_g_80_16;
     ::comprehensions::gen* gen_1 = snakehead::make<::comprehensions::gen>(ws);
     while (gen_1->next(__snk_v_g_80_16)) {
         __snk_comp_80_16.append(__snk_v_g_80_16);
     }
-    snakehead::print(tmp_11, __snk_comp_80_16);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_13, __snk_comp_80_16);
     Box* b = snakehead::init(box_obj.make(), ws);
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     snakehead::list<snakehead::Int> big_1 = b->big();
     snakehead::Int count_1 = b->count(2);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> __snk_comp_82_31;
     // L82: [p.x for p in [P(x) for x in ws]])
     snakehead::list<P*> __snk_comp_82_45;
@@ -519,9 +543,16 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_83_56;
     for (snakehead::list<snakehead::Int> __snk_v_r_83_56 : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                             snakehead::list<snakehead::Int>{3}}) {
-        __snk_comp_83_56.append(snakehead::list_sum(__snk_v_r_83_56));
+        // L83: (sum(r) for r in [[1, 2], [3]]))
+        snakehead::Int tmp_14 = snakehead::list_sum(__snk_v_r_83_56);
+        if (snakehead::raised())
+            return;
+        __snk_comp_83_56.append(tmp_14);
     }
-    snakehead::print(__snk_comp_83_10, snakehead::list_sum(__snk_comp_83_56));
+    snakehead::Int tmp_15 = snakehead::list_sum(__snk_comp_83_56);
+    if (snakehead::raised())
+        return;
+    snakehead::print(__snk_comp_83_10, tmp_15);
 }
 
 }  // namespace comprehensions

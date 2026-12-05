@@ -182,7 +182,7 @@ A value struct's or an Enum's descriptor is a constant the compiler generates (N
 
 ## 4. Errors
 
-**[Decided]** (revision 2, replaces the fault model of this section) Errors follow CPython. The compiler and runtime still implement the earlier model, in which lookup, arithmetic and conversion errors were *faults* that compiled code could not catch. COMPILER.md describes what is built; where it and the sources' comments name sections 4.1 to 4.4, they mean this section as it stood before. The four rows that met a later decision of branch `0.2` (6, 19, 20, 21) were settled by the maintainer the same day,, and are written here as decided; the points left to this text are **[Proposed]**.
+**[Decided]** (revision 2, replaces the fault model of this section) Errors follow CPython. The compiler and runtime implemented the earlier model, in which lookup, arithmetic and conversion errors were *faults* that compiled code could not catch, until C1 (part 1), which makes them catchable exceptions of CPython's classes; the rest of this section is being built task by task. COMPILER.md describes what is built; where it and the sources' comments name sections 4.1 to 4.4, they mean this section as it stood before. The four rows that met a later decision of branch `0.2` (6, 19, 20, 21) were settled by the maintainer the same day,, and are written here as decided; the points left to this text are **[Proposed]**.
 
 ### 4.1 The rule for errors
 

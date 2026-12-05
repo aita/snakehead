@@ -87,22 +87,26 @@ file generator_expressions.impl.cpp generator_expressions.py
 669 126 try:
 671 127 g.send(1)
 676 129 print("done")
-678 131 o = outer()
-680 132 print(next(o))
-685 133 print(o.send(3))
-689 134 try:
-691 135 o.send(4)
-696 137 print("outer done")
-698 139 w = with_raise()
-700 140 print(next(w))
-705 141 print(w.send("cm"))
-709 142 try:
-711 143 w.send("loud")
-716 145 print("with done")
-718 147 c = calls(Box())
-720 148 print(next(c))
-725 149 print(c.send(5))
-730 150 print(c.send(6))
-734 151 try:
-736 152 c.send(7)
-741 154 print("calls done")
+678 126 try:
+680 131 o = outer()
+682 132 print(next(o))
+687 133 print(o.send(3))
+691 134 try:
+693 135 o.send(4)
+698 137 print("outer done")
+700 134 try:
+702 139 w = with_raise()
+704 140 print(next(w))
+709 141 print(w.send("cm"))
+713 142 try:
+715 143 w.send("loud")
+720 145 print("with done")
+722 142 try:
+724 147 c = calls(Box())
+726 148 print(next(c))
+731 149 print(c.send(5))
+736 150 print(c.send(6))
+740 151 try:
+742 152 c.send(7)
+747 154 print("calls done")
+749 151 try:

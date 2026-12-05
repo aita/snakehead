@@ -25,12 +25,12 @@ file arcade.rules.impl.cpp arcade/rules.py
 30 20 col += 1
 32 22 row += 1
 34 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-35 24 step += 1
-37 25 return b.score()
+37 24 step += 1
+39 25 return b.score()
 file arcade.__snk_u_main.cppm arcade/__main__.py
 file arcade.__snk_u_main.impl.cpp arcade/__main__.py
 19 9 def main() -> None:
 22 10 b = Board()
-23 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-25 12 print(b.get(0, 1), b.get(2, 2), b.score())
-26 13 print(b.get(4, 0))
+24 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+30 12 print(b.get(0, 1), b.get(2, 2), b.score())
+41 13 print(b.get(4, 0))

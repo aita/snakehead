@@ -91,7 +91,11 @@ void main()
                                                             BIG - 1, LOW + 1}) {
         for (snakehead::Int n : snakehead::list<snakehead::Int>{0, 1, 5, 13, 31, 32, 33, 62, 63, 64,
                                                                 70, 200}) {
-            snakehead::print(x, n, ::masked_shift::masked(x, n));
+            // L49: print(x, n, masked(x, n))
+            snakehead::list<snakehead::Int> masked_1 = ::masked_shift::masked(x, n);
+            if (snakehead::raised())
+                return;
+            snakehead::print(x, n, masked_1);
         }
     }
     snakehead::print(snakehead::lshift_masked(snakehead::Int(BIG), snakehead::Int(13), std::int64_t{4294967295}),
@@ -129,12 +133,23 @@ void main()
     for (snakehead::Int a : snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345, BIG, BIG - 1}) {
         for (snakehead::Int b_item_1 : snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345, BIG}) {
             b = b_item_1;
-            snakehead::print(a, b, ::masked_shift::mods(a, b));
+            // L66: print(a, b, mods(a, b))
+            snakehead::list<snakehead::Int> mods_1 = ::masked_shift::mods(a, b);
+            if (snakehead::raised())
+                return;
+            snakehead::print(a, b, mods_1);
         }
     }
     for (snakehead::Int b_item_2 : snakehead::list<snakehead::Int>{7, -7, BIG, -1, LOW}) {
         b = b_item_2;
-        snakehead::print(b, ::masked_shift::lowest(LOW, b), ::masked_shift::lowest(b, LOW));
+        // L68: print(b, lowest(LOW, b), lowest(b, LOW))
+        snakehead::list<snakehead::Int> lowest_1 = ::masked_shift::lowest(LOW, b);
+        if (snakehead::raised())
+            return;
+        snakehead::list<snakehead::Int> lowest_2 = ::masked_shift::lowest(b, LOW);
+        if (snakehead::raised())
+            return;
+        snakehead::print(b, lowest_1, lowest_2);
     }
 }
 

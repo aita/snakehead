@@ -1,27 +1,27 @@
 loop_lambdas: not realtime: line 9 allocates a list
 loop_over_list: not realtime: line 16 allocates a list
 loop_pairs: not realtime: line 23 makes a function value, which allocates
-seen_while_looping: may fault; not realtime: line 30 allocates a list
+seen_while_looping: not realtime: line 30 allocates a list
 counter: not realtime: line 39 makes a function value, which allocates
-rebound_parameter: may fault; not realtime: line 47 makes a function value, which allocates
+rebound_parameter: not realtime: line 47 makes a function value, which allocates
 unpacked: not realtime: line 54 makes a function value, which allocates
 Box.__init__: realtime
 Box.__enter__: realtime
 Box.__exit__: realtime
 with_targets: not realtime: line 73 makes a function value, which allocates
 Oops.__init__: realtime
-fail: may raise Oops; not realtime: line 87 raises Oops, which allocates the exception
-except_targets: may fault; not realtime: line 91 allocates a list
-counted: may fault; not realtime: line 103 makes a function value, which allocates
-main: may fault; not realtime: line 114 allocates a list
-lambda (line 11): may fault; realtime
+fail: may raise Oops; realtime
+except_targets: not realtime: line 91 allocates a list
+counted: not realtime: line 103 makes a function value, which allocates
+main: not realtime: line 114 allocates a list
+lambda (line 11): realtime
 lambda (line 18): not realtime: line 18 allocates a str
 lambda (line 23): realtime
 lambda (line 25): not realtime: line 25 allocates a str
 peek (line 32): realtime
 bump (line 39): realtime
-lambda (line 47): may fault; realtime
-lambda (line 54): may fault; realtime
+lambda (line 47): realtime
+lambda (line 54): realtime
 lambda (line 73): realtime
 lambda (line 76): realtime
 lambda (line 96): realtime

@@ -148,7 +148,11 @@ snakehead::list<snakehead::Int> squares(std::uint64_t bb)
 {
     snakehead::list<snakehead::Int> out_;
     while (snakehead::cmp_ne(bb, 0)) {
-        out_.append(::fixed_wrap::lsb(bb));
+        // L68: out.append(lsb(bb))
+        snakehead::Int lsb_1 = ::fixed_wrap::lsb(bb);
+        if (snakehead::raised())
+            return {};
+        out_.append(lsb_1);
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
     }
@@ -195,40 +199,58 @@ void kept()
     std::uint64_t m = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
                                                           static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
     std::uint64_t k = std::uint64_t{18446744073709551607ULL};
-    snakehead::print(snakehead::truediv_u64_int(m, 3), snakehead::truediv_u64_int(k, 7),
-                     snakehead::truediv_u64(k, m), snakehead::truediv_int_u64(7, m),
-                     snakehead::truediv_int_u64(-7, k), snakehead::truediv_u64_int(m, -3),
-                     static_cast<double>(m), static_cast<double>(m) * 1.5, snakehead::hash_u64(m),
-                     snakehead::hash_u64(k), snakehead::max_of(m, k),
-                     snakehead::min_of(k, static_cast<std::uint64_t>(0)));
+    // L93: print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
+    double tmp_1 = snakehead::truediv_u64_int(m, 3);
+    if (snakehead::raised())
+        return;
+    double tmp_2 = snakehead::truediv_u64_int(k, 7);
+    if (snakehead::raised())
+        return;
+    double tmp_3 = snakehead::truediv_u64(k, m);
+    if (snakehead::raised())
+        return;
+    double tmp_4 = snakehead::truediv_int_u64(7, m);
+    if (snakehead::raised())
+        return;
+    double tmp_5 = snakehead::truediv_int_u64(-7, k);
+    if (snakehead::raised())
+        return;
+    double tmp_6 = snakehead::truediv_u64_int(m, -3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, static_cast<double>(m),
+                     static_cast<double>(m) * 1.5, snakehead::hash_u64(m), snakehead::hash_u64(k),
+                     snakehead::max_of(m, k), snakehead::min_of(k, static_cast<std::uint64_t>(0)));
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1,
                                                                                                          2}};
     std::uint8_t n = static_cast<std::uint8_t>(1);
     xs.insert(static_cast<std::int64_t>(n), 9);
     // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
-    snakehead::Int tmp_1 = xs.pop(static_cast<std::int64_t>(n));
-    bool tmp_2 = xs.contains(static_cast<std::int64_t>(n));
-    snakehead::Int tmp_3 = xs.index(static_cast<std::int64_t>(n));
-    snakehead::Int tmp_4 = xs.count(static_cast<std::int64_t>(n));
-    snakehead::Int tmp_5 = d.get(static_cast<std::int64_t>(n), 0);
-    snakehead::Int tmp_6 = d[static_cast<std::int64_t>(n)];
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6,
+    snakehead::Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));
+    if (snakehead::raised())
+        return;
+    bool tmp_8 = xs.contains(static_cast<std::int64_t>(n));
+    snakehead::Int tmp_9 = xs.index(static_cast<std::int64_t>(n));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_7, tmp_8, tmp_9, xs.count(static_cast<std::int64_t>(n)),
+                     d.get(static_cast<std::int64_t>(n), 0), d[static_cast<std::int64_t>(n)],
                      d.contains(static_cast<std::int64_t>(n)),
                      snakehead::str("ab").zfill(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(n, static_cast<std::uint8_t>(2)))));
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 5};
     snakehead::discard_u64(s, m);
     // L101: print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
-    bool tmp_7 = snakehead::contains_u64(xs, m);
-    bool tmp_8 = !snakehead::contains_u64(d, m);
-    bool tmp_9 = snakehead::contains_u64(s, m);
-    snakehead::Int tmp_10 = snakehead::get_u64(d, m, -1);
-    snakehead::Int tmp_11 = snakehead::pop_u64(d, m, -2);
-    snakehead::Int tmp_12 = snakehead::count_u64(xs, m);
-    snakehead::Int tmp_13 = snakehead::len(s);
-    bool tmp_14 = snakehead::cmp_ne(m, 0);
-    bool tmp_15 = snakehead::cmp_ne(static_cast<std::uint64_t>(0), 0);
-    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+    bool tmp_10 = snakehead::contains_u64(xs, m);
+    bool tmp_11 = !snakehead::contains_u64(d, m);
+    bool tmp_12 = snakehead::contains_u64(s, m);
+    snakehead::Int tmp_13 = snakehead::get_u64(d, m, -1);
+    snakehead::Int tmp_14 = snakehead::pop_u64(d, m, -2);
+    snakehead::Int tmp_15 = snakehead::count_u64(xs, m);
+    snakehead::Int tmp_16 = snakehead::len(s);
+    bool tmp_17 = snakehead::cmp_ne(m, 0);
+    bool tmp_18 = snakehead::cmp_ne(static_cast<std::uint64_t>(0), 0);
+    snakehead::print(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
     snakehead::dict<snakehead::Int, snakehead::Int> dd = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
                                                                                                          {3, 4}};
     std::uint64_t k3 = static_cast<std::uint64_t>(3);
@@ -236,21 +258,27 @@ void kept()
     snakehead::getitem_u64(dd, k3) *= 2;
     snakehead::print(dd, snakehead::getitem_u64(dd, k3));
     snakehead::delitem_u64(dd, k3);
+    if (snakehead::raised())
+        return;
     snakehead::print(dd);
     snakehead::Int r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
     // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
-    snakehead::str tmp_16 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)), "d"),
+    snakehead::str tmp_19 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)), "d"),
                                               " ",
                                               snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), "x"),
                                               " ",
                                               snakehead::format_int(static_cast<std::int64_t>(-5), "d"));
     std::uint8_t __snk_arg1_110_77 = static_cast<std::uint8_t>(4);
     std::uint8_t __snk_arg2_110_77 = static_cast<std::uint8_t>(7);
-    snakehead::str __snk_formatted_110_77 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(__snk_arg2_110_77), snakehead::format(snakehead::percent_spec("", "d", "d", static_cast<std::int64_t>(__snk_arg1_110_77), false, 0))),
-                                                              "|");
+    // L110: "%*d|" % (u8(4), u8(7)))
+    snakehead::str tmp_20 = snakehead::format_int(static_cast<std::int64_t>(__snk_arg2_110_77),
+                                                  snakehead::format(snakehead::percent_spec("", "d", "d", static_cast<std::int64_t>(__snk_arg1_110_77), false, 0)));
+    if (snakehead::raised())
+        return;
+    snakehead::str __snk_formatted_110_77 = snakehead::format(tmp_20, "|");
     snakehead::print(r + 10,
                      snakehead::Int(snakehead::widen_u64(snakehead::fixed_rshift<std::uint64_t>(m, 2))) + 1,
-                     tmp_16, __snk_formatted_110_77);
+                     tmp_19, __snk_formatted_110_77);
 }
 
 // L113: def main() -> None:
@@ -270,16 +298,40 @@ void main()
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     snakehead::str __str___1 = b->str_();
     snakehead::Int popcount_1 = ::fixed_wrap::popcount(occ);
+    if (snakehead::raised())
+        return;
     snakehead::Int popcount_2 = ::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
                                                                                            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    if (snakehead::raised())
+        return;
     snakehead::Int lsb_1 = ::fixed_wrap::lsb(b->black);
-    snakehead::Int tmp_1 = ::fixed_wrap::squares(RANK_8)[-1];
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> squares_1 = ::fixed_wrap::squares(RANK_8);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_1 = squares_1[-1];
     snakehead::print(__str___1, popcount_1, popcount_2, lsb_1, tmp_1);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-    snakehead::list<snakehead::Int> squares_1 = ::fixed_wrap::squares(::fixed_wrap::king_moves(0));
-    snakehead::list<snakehead::Int> squares_2 = ::fixed_wrap::squares(::fixed_wrap::king_moves(63));
-    snakehead::Int popcount_3 = ::fixed_wrap::popcount(::fixed_wrap::king_moves(27));
-    snakehead::print(squares_1, squares_2, popcount_3);
+    std::uint64_t king_moves_1 = ::fixed_wrap::king_moves(0);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> squares_2 = ::fixed_wrap::squares(king_moves_1);
+    if (snakehead::raised())
+        return;
+    std::uint64_t king_moves_2 = ::fixed_wrap::king_moves(63);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> squares_3 = ::fixed_wrap::squares(king_moves_2);
+    if (snakehead::raised())
+        return;
+    std::uint64_t king_moves_3 = ::fixed_wrap::king_moves(27);
+    if (snakehead::raised())
+        return;
+    snakehead::Int popcount_3 = ::fixed_wrap::popcount(king_moves_3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(squares_2, squares_3, popcount_3);
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
     x = snakehead::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
@@ -324,8 +376,12 @@ void main()
     Drone* d = snakehead::init(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
     snakehead::reflect::set(d, "armour",
                             snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
+    if (snakehead::raised())
+        return;
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
     ::fixed_wrap::kept();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace fixed_wrap

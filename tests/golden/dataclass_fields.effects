@@ -1,5 +1,5 @@
 starter_items: not realtime: line 23 allocates a Item object (it escapes: stored in a literal at line 23)
 Inventory.add: not realtime: line 42 allocates a str
-Account.__post_init__: may fault; realtime
+Account.__post_init__: may raise Exception; realtime
 Size.scaled: realtime
-main: may fault; not realtime: line 29 allocates a list
+main: may raise IndexError, Exception; not realtime: line 29 allocates a list

@@ -1,12 +1,12 @@
 snakehead-interface 1
 module tools (tools.py)
 imports 
-def double(n: int) -> int: may fault; realtime
-def triple(n: int) -> int: may fault; realtime
-def helper(n: int) -> int: may fault; realtime
+def double(n: int) -> int: realtime
+def triple(n: int) -> int: realtime
+def helper(n: int) -> int: realtime
 class Counter: heap
   field n: int
   def __init__(n: int) -> None: realtime; escapes n
-  def bump() -> int: may fault; realtime
-def lookup(key: str) -> int: may fault; not realtime
+  def bump() -> int: realtime
+def lookup(key: str) -> int: may raise KeyError; not realtime
 cpp-interface 38536cfff649fbba334f1f8cfb3508c4

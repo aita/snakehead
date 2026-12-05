@@ -78,7 +78,10 @@ void main()
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();
     snakehead::str names_1 = g->names();
-    double tmp_1 = g->biggest()->w;
+    Rect* biggest_1 = g->biggest();
+    if (snakehead::raised())
+        return;
+    double tmp_1 = biggest_1->w;
     snakehead::print(total_1, names_1, tmp_1);
     Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(),
                                               snakehead::init(snakehead::make<Shape>(), "dot"));
@@ -86,7 +89,10 @@ void main()
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();
     snakehead::str names_2 = shapes->names();
-    snakehead::str tmp_2 = shapes->biggest()->name;
+    Shape* biggest_2 = shapes->biggest();
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_2 = biggest_2->name;
     snakehead::print(total_2, names_2, tmp_2);
     Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
     ints->add(4);

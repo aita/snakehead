@@ -1,19 +1,19 @@
-comp_nested: may fault; not realtime: line 13 allocates a list
-comp_same_block: may fault; not realtime: line 22 allocates a list
-comp_variable: may fault; not realtime: line 31 allocates a list
-unpacked_item: may fault; not realtime: line 40 allocates a list
+comp_nested: may raise IndexError; not realtime: line 13 allocates a list
+comp_same_block: may raise IndexError; not realtime: line 22 allocates a list
+comp_variable: not realtime: line 31 allocates a list
+unpacked_item: not realtime: line 40 allocates a list
 formatted: not realtime: line 52 allocates a list
-reversed_start: may fault; not realtime: line 59 allocates a list
+reversed_start: may raise Exception; not realtime: line 59 allocates a list
 any_all: realtime
-sort_key: may fault; not realtime: line 74 makes a function value, which allocates
-subject_and_parts: may fault; not realtime: line 102 allocates a dict
+sort_key: may raise Exception; not realtime: line 74 makes a function value, which allocates
+subject_and_parts: may raise KeyError, RuntimeError; not realtime: line 102 allocates a dict
 _key_value: not realtime: line 113 allocates a str
-new_spellings: may fault; not realtime: line 118 allocates a list
-two: may fault; not realtime: line 124 is a generator, whose call allocates its frame
-gen_item: may fault; not realtime: line 132 creates a generator, which allocates its frame
+new_spellings: not realtime: line 118 allocates a list
+two: not realtime: line 124 is a generator, whose call allocates its frame
+gen_item: not realtime: line 132 creates a generator, which allocates its frame
 inner: not realtime: line 137 is a generator, whose call allocates its frame
 outer: not realtime: line 142 is a generator, whose call allocates its frame
-suspend_result: may fault; not realtime: line 149 creates a generator, which allocates its frame
-nested_parts: may fault; realtime
-main: may fault; not realtime: line 164 calls comp_nested, which allocates a list (line 13)
+suspend_result: not realtime: line 149 creates a generator, which allocates its frame
+nested_parts: may raise IndexError; realtime
+main: may raise IndexError, Exception, KeyError, RuntimeError; not realtime: line 164 calls comp_nested, which allocates a list (line 13)
 lambda (line 74): realtime

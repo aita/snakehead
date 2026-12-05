@@ -55,7 +55,17 @@ snakehead::Int signature(snakehead::list<double> xs)
 {
     snakehead::Int h = 0;
     for (double x : xs) {
-        snakehead::Int code = x != x ? snakehead::Int(1000003) : snakehead::to_int(x) + 1;
+        // L28: code = 1000003 if x != x else int(x) + 1
+        snakehead::Int value_1;
+        if (x != x) {
+            value_1 = snakehead::Int(1000003);
+        } else {
+            snakehead::Int tmp_1 = snakehead::to_int(x);
+            if (snakehead::raised())
+                return 0;
+            value_1 = tmp_1 + 1;
+        }
+        snakehead::Int code = value_1;
         h = (h * 31 + code) % 1000000007;
     }
     return h;
@@ -77,6 +87,8 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     snakehead::stack<Lcg> lcg_obj;
     Lcg* rng = snakehead::init(lcg_obj.make(), seed);
     double nan = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return {};
     snakehead::list<double> out_;
     for (std::int64_t i = 0; i < n; i++) {
         snakehead::Int r = rng->next();
@@ -101,7 +113,11 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
 
 double lambda_closure_85_28::operator()(snakehead::str s)
 {
-    return keys[names.index(s)];
+    // L85: keys[names.index(s)]))
+    snakehead::Int tmp_1 = names.index(s);
+    if (snakehead::raised())
+        return 0.0;
+    return keys[tmp_1];
 }
 
 void lambda_closure_85_28::trace_fields(snakehead::Tracer& t) const
@@ -112,7 +128,11 @@ void lambda_closure_85_28::trace_fields(snakehead::Tracer& t) const
 
 double lambda_closure_86_28::operator()(snakehead::str s)
 {
-    return keys[names.index(s)];
+    // L86: keys[names.index(s)], reverse=True))
+    snakehead::Int tmp_1 = names.index(s);
+    if (snakehead::raised())
+        return 0.0;
+    return keys[tmp_1];
 }
 
 void lambda_closure_86_28::trace_fields(snakehead::Tracer& t) const
@@ -170,7 +190,11 @@ void lambda_closure_99_71::trace_fields(snakehead::Tracer&) const {}
 void small_cases()
 {
     double nan = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
     double inf = snakehead::parse_float("inf");
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::list<double>> cases{snakehead::list<double>{nan, 3.0, 1.0, 2.0},
                                                    snakehead::list<double>{3.0, 1.0, nan, 2.0, 0.5},
                                                    snakehead::list<double>{3.0, 2.0, 1.0, nan},
@@ -196,23 +220,41 @@ void small_cases()
                      snakehead::sorted(snakehead::list<double>{0.0, -0.0, 0.0}, true));
     snakehead::list<snakehead::str> names{"a", "b", "c", "d", "e", "f"};
     snakehead::list<double> keys{2.0, nan, 1.0, nan, 0.0, 1.0};
-    snakehead::print(snakehead::sorted_by(names, lambda_closure_85_28{keys, names}, false));
-    snakehead::print(snakehead::sorted_by(names, lambda_closure_86_28{keys, names}, true));
+    // L85: print(sorted(names, key=lambda s: keys[names.index(s)]))
+    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(names,
+                                                                 lambda_closure_85_28{keys, names},
+                                                                 false);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1);
+    // L86: print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+    snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(names,
+                                                                 lambda_closure_86_28{keys, names},
+                                                                 true);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_2);
     snakehead::list<snakehead::Int> __snk_comp_87_10;
     for (std::int64_t __snk_v_i_87_10 = 0; __snk_v_i_87_10 < 6; __snk_v_i_87_10++) {
         __snk_comp_87_10.append(__snk_v_i_87_10);
     }
     snakehead::list<snakehead::Int> idx = __snk_comp_87_10;
     idx.sort_by(lambda_closure_88_17{keys}, false);
+    if (snakehead::raised())
+        return;
     snakehead::print(idx);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi", "plum", "date", "lime",
                                           "banana"};
     // L92: print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(words, lambda_closure_92_28{},
+    snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_92_28{},
                                                                  true);
-    snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(words, lambda_closure_92_66{},
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> tmp_4 = snakehead::sorted_by(words, lambda_closure_92_66{},
                                                                  false);
-    snakehead::print(tmp_1, tmp_2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_3, tmp_4);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
                                                                      snakehead::str>{1, "x"},
                                                                      std::pair<snakehead::Int,
@@ -225,7 +267,13 @@ void small_cases()
                                                                      snakehead::str>{2, "v"},
                                                                      std::pair<snakehead::Int,
                                                                      snakehead::str>{1, "u"}};
-    snakehead::print(snakehead::sorted_by(pairs, lambda_closure_94_28{}, true));
+    // L94: print(sorted(pairs, key=lambda p: p[0], reverse=True))
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> tmp_5 = snakehead::sorted_by(pairs,
+                                                                                            lambda_closure_94_28{},
+                                                                                            true);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_5);
     snakehead::print(snakehead::sorted(snakehead::list<bool>{true, false, true, false}, true),
                      snakehead::sorted(snakehead::list<snakehead::Int>{3, 1, 2, 1, 3}, true));
     snakehead::list<snakehead::list<double>> scans{snakehead::list<double>{nan, 1.0, 2.0},
@@ -236,11 +284,19 @@ void small_cases()
     for (snakehead::list<double> xs_item_2 : scans) {
         xs = xs_item_2;
         // L99: print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-        double tmp_3 = snakehead::list_min(xs);
-        double tmp_4 = snakehead::list_max(xs);
-        double tmp_5 = snakehead::list_min_by(xs, lambda_closure_99_44{});
-        double tmp_6 = snakehead::list_max_by(xs, lambda_closure_99_71{});
-        snakehead::print(tmp_3, tmp_4, tmp_5, tmp_6);
+        double tmp_6 = snakehead::list_min(xs);
+        if (snakehead::raised())
+            return;
+        double tmp_7 = snakehead::list_max(xs);
+        if (snakehead::raised())
+            return;
+        double tmp_8 = snakehead::list_min_by(xs, lambda_closure_99_44{});
+        if (snakehead::raised())
+            return;
+        double tmp_9 = snakehead::list_max_by(xs, lambda_closure_99_71{});
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9);
     }
     snakehead::print(snakehead::min_of<double>(nan, 1.0), snakehead::min_of<double>(1.0, nan),
                      snakehead::max_of<double>(nan, 1.0), snakehead::max_of<double>(1.0, nan),
@@ -279,16 +335,34 @@ void big_cases()
                                                                "nan_dups"}) {
         snakehead::list<snakehead::Int> row;
         for (snakehead::Int n : sizes) {
-            xs->value = snakehead::shaded(::sort_listsort::make(kind, n,
-                                                                7 * n + snakehead::len(kind)));
-            row.append(::sort_listsort::signature(snakehead::sorted(xs->value, false)));
-            row.append(::sort_listsort::signature(snakehead::sorted(xs->value, true)));
+            // L109: xs = make(kind, n, 7 * n + len(kind))
+            snakehead::list<double> make_1 = ::sort_listsort::make(kind, n,
+                                                                   7 * n + snakehead::len(kind));
+            if (snakehead::raised())
+                return;
+            xs->value = snakehead::shaded(make_1);
+            if (snakehead::raised())
+                return;
+            // L110: row.append(signature(sorted(xs)))
+            snakehead::Int signature_1 = ::sort_listsort::signature(snakehead::sorted(xs->value,
+                                                                                      false));
+            if (snakehead::raised())
+                return;
+            row.append(signature_1);
+            // L111: row.append(signature(sorted(xs, reverse=True)))
+            snakehead::Int signature_2 = ::sort_listsort::signature(snakehead::sorted(xs->value,
+                                                                                      true));
+            if (snakehead::raised())
+                return;
+            row.append(signature_2);
             snakehead::list<snakehead::Int> __snk_comp_112_18;
             for (std::int64_t __snk_v_i_112_18 = 0; __snk_v_i_112_18 < n; __snk_v_i_112_18++) {
                 __snk_comp_112_18.append(__snk_v_i_112_18);
             }
             snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
             idx.sort_by(lambda_closure_113_25{xs}, false);
+            if (snakehead::raised())
+                return;
             row.append(::sort_listsort::index_signature(idx));
             snakehead::list<snakehead::Int> __snk_comp_115_18;
             for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; __snk_v_i_115_18++) {
@@ -296,10 +370,16 @@ void big_cases()
             }
             idx = __snk_comp_115_18;
             idx.sort_by(lambda_closure_116_25{xs}, true);
+            if (snakehead::raised())
+                return;
             row.append(::sort_listsort::index_signature(idx));
             snakehead::list<double> ys = xs->value.copy();
             ys.sort(false);
-            row.append(::sort_listsort::signature(ys));
+            // L120: row.append(signature(ys))
+            snakehead::Int signature_3 = ::sort_listsort::signature(ys);
+            if (snakehead::raised())
+                return;
+            row.append(signature_3);
         }
         snakehead::print(kind, row);
     }
@@ -310,26 +390,52 @@ void heapq_cases()
 {
     snakehead::stack<Lcg> lcg_obj;
     double nan = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
     snakehead::list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};
     // L127: print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
     snakehead::list<double> nsmallest_1 = ::heapq::nsmallest<double>(1, snakehead::iter_list(xs));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nlargest_1 = ::heapq::nlargest<double>(1, snakehead::iter_list(xs));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nsmallest_2 = ::heapq::nsmallest<double>(6, snakehead::iter_list(xs));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nlargest_2 = ::heapq::nlargest<double>(9, snakehead::iter_list(xs));
+    if (snakehead::raised())
+        return;
     snakehead::print(nsmallest_1, nlargest_1, nsmallest_2, nlargest_2);
     // L128: print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
     snakehead::list<double> nsmallest_3 = ::heapq::nsmallest<double>(1,
                                                                      snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nlargest_3 = ::heapq::nlargest<double>(1,
                                                                    snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nsmallest_4 = ::heapq::nsmallest<double>(0, snakehead::iter_list(xs));
+    if (snakehead::raised())
+        return;
     snakehead::print(nsmallest_3, nlargest_3, nsmallest_4);
-    snakehead::list<double> ys{3.0, snakehead::parse_float("nan"), 1.0, 2.0};
+    // L131: ys = [3.0, float("nan"), 1.0, 2.0]
+    double tmp_1 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
+    snakehead::list<double> ys{3.0, tmp_1, 1.0, 2.0};
     // L132: print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
     snakehead::list<double> nsmallest_5 = ::heapq::nsmallest<double>(2, snakehead::iter_list(ys));
+    if (snakehead::raised())
+        return;
     snakehead::list<double> nlargest_4 = ::heapq::nlargest<double>(2, snakehead::iter_list(ys));
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> nsmallest_6 = ::heapq::nsmallest<snakehead::Int>(3,
                                                                                      snakehead::iter_list(snakehead::list<snakehead::Int>{2, 1, 2, 1}));
+    if (snakehead::raised())
+        return;
     snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     snakehead::Int total = 0;
@@ -339,13 +445,34 @@ void heapq_cases()
         snakehead::list<double> zs;
         for (std::int64_t __i_1 = 0; __i_1 < size; __i_1++) {
             _ = __i_1;
-            zs.append(g->next() % 10 == 0 ? snakehead::parse_float("nan") : snakehead::to_float(g->next() % 7));
+            // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+            double value_1;
+            if (g->next() % 10 == 0) {
+                double tmp_2 = snakehead::parse_float("nan");
+                if (snakehead::raised())
+                    return;
+                value_1 = tmp_2;
+            } else {
+                value_1 = snakehead::to_float(g->next() % 7);
+            }
+            zs.append(value_1);
         }
         snakehead::Int n = 2 + g->next() % size;
-        snakehead::Int small = ::sort_listsort::signature(::heapq::nsmallest<double>(n,
-                                                                                     snakehead::iter_list(zs)));
-        snakehead::Int large = ::sort_listsort::signature(::heapq::nlargest<double>(n,
-                                                                                    snakehead::iter_list(zs)));
+        // L141: small = signature(heapq.nsmallest(n, zs))
+        snakehead::list<double> nsmallest_7 = ::heapq::nsmallest<double>(n,
+                                                                         snakehead::iter_list(zs));
+        if (snakehead::raised())
+            return;
+        snakehead::Int small = ::sort_listsort::signature(nsmallest_7);
+        if (snakehead::raised())
+            return;
+        // L142: large = signature(heapq.nlargest(n, zs))
+        snakehead::list<double> nlargest_5 = ::heapq::nlargest<double>(n, snakehead::iter_list(zs));
+        if (snakehead::raised())
+            return;
+        snakehead::Int large = ::sort_listsort::signature(nlargest_5);
+        if (snakehead::raised())
+            return;
         total = (total * 31 + small * 7 + large) % 1000000007;
     }
     snakehead::print("heap paths", total);
@@ -355,8 +482,14 @@ void heapq_cases()
 void main()
 {
     ::sort_listsort::small_cases();
+    if (snakehead::raised())
+        return;
     ::sort_listsort::heapq_cases();
+    if (snakehead::raised())
+        return;
     ::sort_listsort::big_cases();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace sort_listsort

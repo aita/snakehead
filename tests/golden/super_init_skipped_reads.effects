@@ -1,4 +1,4 @@
 Base.__init__: realtime
 Lazy.__init__: realtime
 Late.__init__: realtime
-main: may fault; not realtime: line 44 allocates a str
+main: may raise AttributeError, TypeError, Exception; not realtime: line 44 allocates a str

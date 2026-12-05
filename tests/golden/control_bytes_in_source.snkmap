@@ -10,4 +10,4 @@ file control_bytes_in_source.impl.cpp control_bytes_in_source.py
 26 11 print(len(s))
 29 12 print("a1b", [x * 2 for x in xs],
 34 13 xs[1])
-35 14 print(len("a1b"), ord(""), ord(""))
+36 14 print(len("a1b"), ord(""), ord(""))

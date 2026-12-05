@@ -1,13 +1,13 @@
-weight: may fault; realtime
+weight: realtime
 greet: not realtime: line 65 allocates a str
 Unit.__init__: realtime
 Unit.hit: realtime
 next_state: realtime
 describe: not realtime: line 105 allocates a str
-main: may fault; not realtime: line 110 allocates a str
-Level_doubled: may fault; realtime
+main: may raise ValueError, KeyError, Exception; not realtime: line 110 allocates a str
+Level_doubled: realtime
 Level_above: realtime
 Color_shout: not realtime: line 41 allocates a str
-Dir_turned: may fault; realtime
-Dir_opposite: may fault; realtime
+Dir_turned: may raise ValueError; realtime
+Dir_opposite: may raise ValueError; realtime
 Dir_label: not realtime: line 57 allocates a str

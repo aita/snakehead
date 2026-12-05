@@ -129,6 +129,8 @@ void main()
     while (again_1->next(v)) {
         snakehead::print("again", v);
     }
+    if (snakehead::raised())
+        return;
     snakehead::Int t;
     ::generator_generic::tagged<snakehead::Int>* tagged_1 = snakehead::make<::generator_generic::tagged<snakehead::Int>>(snakehead::list<snakehead::Int>{7,
                                                                                                                                                          8,
@@ -152,6 +154,8 @@ void main()
         auto [k, v2] = __snk_item73_8;
         snakehead::print(k, v2);
     }
+    if (snakehead::raised())
+        return;
     snakehead::str w;
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
@@ -178,17 +182,23 @@ void main()
     snakehead::Int tmp_2 = snakehead::next_or_stop(it);
     if (snakehead::raised())
         return;
-    snakehead::print("bag next", tmp_1, tmp_2, snakehead::next_or(it, 0));
+    snakehead::Int tmp_3 = snakehead::next_or(it, 0);
+    if (snakehead::raised())
+        return;
+    snakehead::print("bag next", tmp_1, tmp_2, tmp_3);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_generic::each<snakehead::Int>>(snakehead::list<snakehead::Int>{10,
                                                                                                                                         20});
     // L81: print(next(g), next(g), next(g, -1))
-    snakehead::Int tmp_3 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
     snakehead::Int tmp_4 = snakehead::next_or_stop(g);
     if (snakehead::raised())
         return;
-    snakehead::print(tmp_3, tmp_4, snakehead::next_or(g, -1));
+    snakehead::Int tmp_5 = snakehead::next_or_stop(g);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_6 = snakehead::next_or(g, -1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_4, tmp_5, tmp_6);
 }
 
 }  // namespace generator_generic

@@ -104,11 +104,15 @@ void main()
     // L83: print(st.size(), st.pop(), st.size())
     snakehead::Int size_1 = st->size();
     double pop_1 = st->pop();
+    if (snakehead::raised())
+        return;
     snakehead::print(size_1, pop_1, st->size());
     Stack<snakehead::Int>* ints = ::generic_classes::fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
                                                                           snakehead::list<snakehead::Int>{1, 2, 3});
     // L85: print(ints.pop(), ints.items)
     snakehead::Int pop_2 = ints->pop();
+    if (snakehead::raised())
+        return;
     snakehead::print(pop_2, ints->items);
     Pair<snakehead::str, snakehead::Int>* p = snakehead::init(pair_obj.make(), "a", 1, 0);
     Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = snakehead::init(pair_obj_1.make(),
@@ -121,7 +125,11 @@ void main()
     Mark<snakehead::str> mark{3};
     snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
     Stack<snakehead::str>* empty = snakehead::init(stack_obj_1.make());
-    snakehead::print(empty->pop());
+    // L94: print(empty.pop())
+    snakehead::str pop_3 = empty->pop();
+    if (snakehead::raised())
+        return;
+    snakehead::print(pop_3);
 }
 
 }  // namespace generic_classes

@@ -11,6 +11,6 @@ Cat.__init__: realtime
 Cat.sound: realtime
 Lion.__init__: realtime
 describe: not realtime: line 30 allocates a str
-attributes: may fault; not realtime: line 50 allocates a str
-tags: may fault; not realtime: line 59 allocates a Tag object (it escapes: stored in a literal at line 59)
-main: may fault; not realtime: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)
+attributes: may raise TypeError, AttributeError; not realtime: line 50 allocates a str
+tags: may raise TypeError, AttributeError; not realtime: line 59 allocates a Tag object (it escapes: stored in a literal at line 59)
+main: may raise TypeError, AttributeError, IndexError; not realtime: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)

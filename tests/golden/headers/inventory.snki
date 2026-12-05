@@ -10,10 +10,10 @@ class Stock: heap
   field kind: Kind
   field count: int
   def __init__(kind: Kind, count: int) -> None: realtime; escapes kind, count
-  def take(n: int) -> int: may raise inventory.StockError; not realtime; escapes n
+  def take(n: int) -> int: may raise inventory.StockError; realtime; escapes n
 def counts(stocks: list[Stock]) -> Iterator[int]: generator; realtime; escapes stocks
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; realtime; escapes stocks
-def pick[T](xs: list[T], i: int) -> T: may fault; realtime
+def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError; realtime
 def clamp(n: int) -> int: realtime; escapes n
 def Kind_label(self: Kind) -> str: not realtime; escapes self
 cpp-interface 54c73b63c34a3935fae1d8272e6afde7

@@ -1,6 +1,6 @@
 Scope.__init__: realtime
 Scope.__enter__: realtime
 Scope.__exit__: realtime
-inner: may fault; not realtime: line 21 is a generator, whose call allocates its frame
-middle: may fault; not realtime: line 33 is a generator, whose call allocates its frame
-main: may fault; not realtime: line 44 allocates a list
+inner: may raise IndexError; not realtime: line 21 is a generator, whose call allocates its frame
+middle: may raise IndexError; not realtime: line 33 is a generator, whose call allocates its frame
+main: may raise IndexError; not realtime: line 44 allocates a list

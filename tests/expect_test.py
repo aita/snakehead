@@ -12,6 +12,8 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 - `# expect-cpython-line: any`: with expect-cpython, CPython's line is not compared (a
   RecursionError: Snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
   may be passed at another call of the cycle);
+- `# expect-env: NAME=VALUE`: the program runs with that environment variable set
+  (SNAKEHEAD_JOB_THREADS=0, to run its jobs on the caller's thread);
 - `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions); the
   oracle, 3.14, has it.
 
@@ -82,6 +84,12 @@ def main() -> int:
         cpython = header(lines, "expect-cpython")
         any_line = header(lines, "expect-cpython-line") == "any"
         needs = header(lines, "python")
+        run_env = None
+        set_env = header(lines, "expect-env")
+        if set_env is not None:
+            name, _, value = set_env.partition("=")
+            run_env = dict(os.environ)
+            run_env[name.strip()] = value.strip()
         m = re.fullmatch(r">= (\d+)\.(\d+)", needs) if needs is not None else None
         if needs is not None and m is None:
             print(f"FAIL {f.name}: `# python: {needs}` is not `# python: >= X.Y`")
@@ -104,7 +112,7 @@ def main() -> int:
             continue
         exe = b.stdout.strip().splitlines()[-1]
         cmd = ["node", exe] if exe.endswith(".js") else [exe]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, env=run_env)
         if r.returncode == 0 or expected not in r.stderr:
             print(f"FAIL {f.name}: expected a failure with {expected!r}\n  got exit {r.returncode}: {r.stderr.strip()[-400:]}")
             failed += 1

@@ -59,6 +59,8 @@ void Span::enter_()
     // L29: print("enter", self.name, frame())
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
+    if (snakehead::raised())
+        return;
     snakehead::print("enter", tmp_1, frame_1);
 }
 
@@ -68,6 +70,8 @@ bool Span::exit_(snakehead::BaseException* exc)
     // L33: print("exit", self.name, frame(), exc is not None)
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
+    if (snakehead::raised())
+        return false;
     snakehead::print("exit", tmp_1, frame_1, exc != nullptr);
     return false;
 }
@@ -127,7 +131,12 @@ bool nap::next(snakehead::Awaitable*& out)
     switch (__snk_resume) {
     case 0:
         // L48: woke = await sleep(n)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -157,6 +166,7 @@ void nap::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->woke);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -183,7 +193,12 @@ bool load_all::next(snakehead::Awaitable*& out)
             n = *n_it_1;
             ++n_it_1;
             // L55: text = await fetch(n)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, n.view());
+            fetch_1 = snakehead::host_call_allocating(mockcore::fetch, n.view());
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            awaiting_1 = fetch_1;
             if (!awaiting_1->ready()) {
                 out = awaiting_1;
                 state = 1;
@@ -219,6 +234,7 @@ void load_all::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->text);
     snakehead::trace(t, this->n_seq_1);
     snakehead::trace(t, this->n_it_1);
+    snakehead::trace(t, this->fetch_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -238,9 +254,20 @@ bool child::next(snakehead::Awaitable*& out)
     state = -1;
     switch (__snk_resume) {
     case 0:
-        snakehead::print("child", label, "starts", snakehead::host_call(mockcore::frame));
+        // L61: print("child", label, "starts", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("child", label, "starts", frame_1);
         // L62: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -255,7 +282,13 @@ bool child::next(snakehead::Awaitable*& out)
             state = -1;
             return false;
         }
-        snakehead::print("child", label, "ends", snakehead::host_call(mockcore::frame));
+        // L63: print("child", label, "ends", frame())
+        frame_2 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("child", label, "ends", frame_2);
     }
     state = -1;
     return false;
@@ -265,6 +298,9 @@ void child::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->label);
+    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->frame_2);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -286,7 +322,12 @@ bool Counter_tick::next(snakehead::Awaitable*& out)
     case 0:
         for (_ = 0; _ < n; _++) {
             // L42: woke = await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            awaiting_1 = sleep_1;
             if (!awaiting_1->ready()) {
                 out = awaiting_1;
                 state = 1;
@@ -320,6 +361,7 @@ void Counter_tick::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->woke);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -339,7 +381,12 @@ bool walker::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
         // L73: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             tstate_1 = 1;
@@ -367,7 +414,13 @@ bool walker::next(snakehead::Awaitable*& out)
     state = -1;
     switch (__snk_resume) {
     case 0:
-        snakehead::print("walker starts", snakehead::host_call(mockcore::frame));
+        // L67: print("walker starts", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("walker starts", frame_1);
         // L68: w = await nap(2)
         awaited_1 = snakehead::make<::tasks::nap>(2);
     case 1:;
@@ -380,7 +433,13 @@ bool walker::next(snakehead::Awaitable*& out)
             return false;
         }
         w = awaited_1->returned;
-        snakehead::print("walker woke", w, snakehead::host_call(mockcore::frame));
+        // L69: print("walker woke", w, frame())
+        frame_2 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("walker woke", w, frame_2);
         // L70: texts = await load_all(["ab", "c"])
         awaited_2 = snakehead::make<::tasks::load_all>(snakehead::list<snakehead::str>{"ab", "c"});
     case 2:;
@@ -393,10 +452,20 @@ bool walker::next(snakehead::Awaitable*& out)
             return false;
         }
         texts = awaited_2->returned;
-        snakehead::print("walker loaded", texts, snakehead::host_call(mockcore::frame));
+        // L71: print("walker loaded", texts, frame())
+        frame_3 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("walker loaded", texts, frame_3);
         // L72: with Span("walk"):
         with_1 = snakehead::init(snakehead::make<Span>(), "walk");
         with_1->enter_();
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     case 3:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                         [&] { with_1->exit_(nullptr); })) {
@@ -422,7 +491,17 @@ bool walker::next(snakehead::Awaitable*& out)
         n = awaited_3->returned;
         snakehead::print("walker ticked", n, c->ticks);
         snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::child>("late"));
-        snakehead::print("walker ends", snakehead::host_call(mockcore::frame));
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        // L78: print("walker ends", frame())
+        frame_4 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("walker ends", frame_4);
     }
     state = -1;
     return false;
@@ -435,6 +514,11 @@ void walker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->texts);
     snakehead::trace(t, this->c);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->frame_2);
+    snakehead::trace(t, this->frame_3);
+    snakehead::trace(t, this->frame_4);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaited_1);
     snakehead::trace(t, this->awaited_2);
     snakehead::trace(t, this->with_1);
@@ -460,7 +544,12 @@ bool failing::next(snakehead::Awaitable*& out)
     switch (__snk_resume) {
     case 0:
         // L82: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -488,6 +577,7 @@ void failing::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->code);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -505,7 +595,12 @@ bool faulting::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
         // L88: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             tstate_1 = 1;
@@ -529,7 +624,11 @@ bool faulting::body_1(snakehead::Awaitable*& out)
 // L87: finally: (when a fault unwinds the try)
 void faulting::finally_1()
 {
-    snakehead::print("faulting cleanup", snakehead::host_call(mockcore::frame));
+    // L91: print("faulting cleanup", frame())
+    std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
+    if (snakehead::raised())
+        return;
+    snakehead::print("faulting cleanup", frame_1);
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -561,6 +660,7 @@ void faulting::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->held_1);
@@ -595,7 +695,13 @@ bool waiter::body_1(snakehead::Awaitable*& out)
             tstate_1 = 0;
             return false;
         }
-        snakehead::print(name, "saw done", snakehead::host_call(mockcore::frame));
+        // L97: print(name, "saw done", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        snakehead::print(name, "saw done", frame_1);
     }
     tstate_1 = 0;
     return false;
@@ -620,16 +726,32 @@ bool waiter::next(snakehead::Awaitable*& out)
             e = snakehead::take_raised<Oops>();
             // L99: print(name, "saw Oops", e.code, frame())
             tmp_1 = e->code;
-            frame_1 = snakehead::host_call(mockcore::frame);
-            snakehead::print(name, "saw Oops", tmp_1, frame_1);
+            frame_2 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print(name, "saw Oops", tmp_1, frame_2);
         } else if (snakehead::raised_is<snakehead::TaskFailed>()) {
             // L100: except TaskFailed:
             snakehead::take_raised();
-            snakehead::print(name, "saw TaskFailed", snakehead::host_call(mockcore::frame));
+            // L101: print(name, "saw TaskFailed", frame())
+            frame_3 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print(name, "saw TaskFailed", frame_3);
         } else if (snakehead::raised_is<snakehead::TaskCancelled>()) {
             // L102: except TaskCancelled:
             snakehead::take_raised();
-            snakehead::print(name, "saw TaskCancelled", snakehead::host_call(mockcore::frame));
+            // L103: print(name, "saw TaskCancelled", frame())
+            frame_4 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print(name, "saw TaskCancelled", frame_4);
         } else if (snakehead::raised()) {
             state = -1;
             return false;
@@ -645,7 +767,10 @@ void waiter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->name);
     snakehead::trace(t, this->t);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->frame_4);
+    snakehead::trace(t, this->frame_3);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->frame_2);
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
@@ -666,7 +791,12 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
     case 0:
         while (true) {
             // L109: await sleep(1)
-            awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            awaiting_1 = sleep_1;
             if (!awaiting_1->ready()) {
                 out = awaiting_1;
                 tstate_1 = 1;
@@ -681,7 +811,13 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::print("sleeper tick", snakehead::host_call(mockcore::frame));
+            // L110: print("sleeper tick", frame())
+            frame_1 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            snakehead::print("sleeper tick", frame_1);
         }
     }
     tstate_1 = 0;
@@ -691,7 +827,11 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
 // L107: finally: (when a fault unwinds the try)
 void sleeper::finally_1()
 {
-    snakehead::print("sleeper cleanup", snakehead::host_call(mockcore::frame));
+    // L112: print("sleeper cleanup", frame())
+    std::int64_t frame_2 = snakehead::host_call(mockcore::frame);
+    if (snakehead::raised())
+        return;
+    snakehead::print("sleeper cleanup", frame_2);
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -722,6 +862,8 @@ bool sleeper::next(snakehead::Awaitable*& out)
 void sleeper::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->held_1);
@@ -744,7 +886,12 @@ bool canceller::next(snakehead::Awaitable*& out)
     switch (__snk_resume) {
     case 0:
         // L116: await sleep(after)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -762,13 +909,33 @@ bool canceller::next(snakehead::Awaitable*& out)
         // L117: print("cancelling", t.number(), frame())
         number_1 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
                                         t);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         snakehead::print("cancelling", number_1, frame_1);
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L119: print("cancel asked", t.number(), frame())
         number_2 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
                                         t);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         frame_2 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         snakehead::print("cancel asked", number_2, frame_2);
     }
     state = -1;
@@ -780,6 +947,7 @@ void canceller::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->t);
     snakehead::trace(t, this->after);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->number_1);
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->number_2);
@@ -801,7 +969,12 @@ bool stubborn::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
         // L124: await sleep(5)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 5);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 5);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             tstate_1 = 1;
@@ -838,13 +1011,24 @@ bool stubborn::next(snakehead::Awaitable*& out)
         if (snakehead::raised_is<snakehead::TaskCancelled>()) {
             // L125: except TaskCancelled:
             snakehead::take_raised();
-            snakehead::print("stubborn ignores the cancel", snakehead::host_call(mockcore::frame));
+            // L126: print("stubborn ignores the cancel", frame())
+            frame_1 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("stubborn ignores the cancel", frame_1);
         } else if (snakehead::raised()) {
             state = -1;
             return false;
         }
         // L127: await sleep(1)
-        awaiting_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_2 = sleep_2;
         if (!awaiting_2->ready()) {
             out = awaiting_2;
             state = 2;
@@ -859,7 +1043,13 @@ bool stubborn::next(snakehead::Awaitable*& out)
             state = -1;
             return false;
         }
-        snakehead::print("stubborn ends", snakehead::host_call(mockcore::frame));
+        // L128: print("stubborn ends", frame())
+        frame_2 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("stubborn ends", frame_2);
     }
     state = -1;
     return false;
@@ -868,6 +1058,10 @@ bool stubborn::next(snakehead::Awaitable*& out)
 void stubborn::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->sleep_2);
+    snakehead::trace(t, this->frame_2);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->awaiting_2);
@@ -887,7 +1081,12 @@ bool bad_fetch::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
         // L133: text = await fetch("")
-        awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, "");
+        fetch_1 = snakehead::host_call_allocating(mockcore::fetch, "");
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        awaiting_1 = fetch_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             tstate_1 = 1;
@@ -926,7 +1125,13 @@ bool bad_fetch::next(snakehead::Awaitable*& out)
         if (snakehead::raised_is<snakehead::TaskFailed>()) {
             // L135: except TaskFailed:
             snakehead::take_raised();
-            snakehead::print("fetch failed", snakehead::host_call(mockcore::frame));
+            // L136: print("fetch failed", frame())
+            frame_1 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("fetch failed", frame_1);
         } else if (snakehead::raised()) {
             state = -1;
             return false;
@@ -940,6 +1145,8 @@ void bad_fetch::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->text);
+    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->fetch_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -960,7 +1167,13 @@ bool quick::next(snakehead::Awaitable*& out)
     state = -1;
     switch (__snk_resume) {
     case 0:
-        snakehead::print("quick", label, "runs", snakehead::host_call(mockcore::frame));
+        // L140: print("quick", label, "runs", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("quick", label, "runs", frame_1);
     }
     state = -1;
     return false;
@@ -970,6 +1183,7 @@ void quick::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->label);
+    snakehead::trace(t, this->frame_1);
 }
 
 const snakehead::GcType quick::gc_type{sizeof(quick), &snakehead::trace_object<quick>, nullptr,
@@ -990,11 +1204,28 @@ bool spawner::next(snakehead::Awaitable*& out)
     case 0:
         t = snakehead::host_call_allocating(mockcore::spawn,
                                             snakehead::make<::tasks::quick>("never"));
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         snakehead::host_call_allocating(mockcore::spawn,
                                         snakehead::make<::tasks::waiter>("w-never", t));
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L148: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -1009,7 +1240,13 @@ bool spawner::next(snakehead::Awaitable*& out)
             state = -1;
             return false;
         }
-        snakehead::print("spawner ends", snakehead::host_call(mockcore::frame));
+        // L149: print("spawner ends", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("spawner ends", frame_1);
     }
     state = -1;
     return false;
@@ -1019,6 +1256,8 @@ void spawner::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->t);
+    snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -1045,8 +1284,12 @@ bool scorer::body_1(snakehead::Awaitable*& out)
             e = snakehead::take_raised<Oops>();
             // L179: print("scorer caught", e.code, frame())
             tmp_3 = e->code;
-            frame_2 = snakehead::host_call(mockcore::frame);
-            snakehead::print("scorer caught", tmp_3, frame_2);
+            frame_6 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            snakehead::print("scorer caught", tmp_3, frame_6);
         } else if (snakehead::raised()) {
             tstate_1 = 0;
             return false;
@@ -1061,7 +1304,10 @@ void scorer::finally_1()
 {
     // L182: w = await sleep(1)
     // (a fault is unwinding: the finally ends here, where it would suspend)
-    static_cast<void>(snakehead::host_call_allocating(mockcore::sleep, 1));
+    mockcore::Sleep* sleep_3 = snakehead::host_call_allocating(mockcore::sleep, 1);
+    if (snakehead::raised())
+        return;
+    static_cast<void>(sleep_3);
     return;
 }
 
@@ -1119,10 +1365,21 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         awaited_2 = awaited_10->returned;
         total = awaited_1 + awaited_2;
-        snakehead::print("scorer total", total, snakehead::host_call(mockcore::frame));
+        // L168: print("scorer total", total, frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("scorer total", total, frame_1);
         operand_1 = sc->log;
         // L169: await fetch('xyz')} at {frame()}")
-        awaiting_1 = snakehead::host_call_allocating(mockcore::fetch, "xyz");
+        fetch_1 = snakehead::host_call_allocating(mockcore::fetch, "xyz");
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = fetch_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 3;
@@ -1138,11 +1395,21 @@ bool scorer::next(snakehead::Awaitable*& out)
             return false;
         }
         awaited_3 = snakehead::str(awaiting_1->result());
-        operand_1.append(snakehead::format("fetched ", awaited_3, " at ",
-                                           snakehead::host_call(mockcore::frame)));
+        // L169: sc.log.append(f"fetched {await fetch('xyz')} at {frame()}")
+        frame_2 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        operand_1.append(snakehead::format("fetched ", awaited_3, " at ", frame_2));
         current_1 = sc->points;
         // L170: await sleep(1)
-        awaiting_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_2 = sleep_1;
         if (!awaiting_2->ready()) {
             out = awaiting_2;
             state = 4;
@@ -1163,8 +1430,12 @@ bool scorer::next(snakehead::Awaitable*& out)
         // L171: print("scorer points", sc.points, sc.log, frame())
         tmp_1 = sc->points;
         tmp_2 = sc->log;
-        frame_1 = snakehead::host_call(mockcore::frame);
-        snakehead::print("scorer points", tmp_1, tmp_2, frame_1);
+        frame_3 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("scorer points", tmp_1, tmp_2, frame_3);
         // L172: await load_all(["q"])) == 1:
         awaited_11 = snakehead::make<::tasks::load_all>(snakehead::list<snakehead::str>{"q"});
     case 5:;
@@ -1178,11 +1449,22 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         awaited_5 = awaited_11->returned;
         if (snakehead::len(awaited_5) == 1) {
-            snakehead::print("scorer loaded one", snakehead::host_call(mockcore::frame));
+            // L173: print("scorer loaded one", frame())
+            frame_4 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("scorer loaded one", frame_4);
         }
         while (true) {
             // L174: await sleep(1) < 12:
-            awaiting_3 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            sleep_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            awaiting_3 = sleep_2;
             if (!awaiting_3->ready()) {
                 out = awaiting_3;
                 state = 6;
@@ -1202,7 +1484,13 @@ bool scorer::next(snakehead::Awaitable*& out)
             } else {
                 break;
             }
-            snakehead::print("scorer waits", snakehead::host_call(mockcore::frame));
+            // L175: print("scorer waits", frame())
+            frame_5 = snakehead::host_call(mockcore::frame);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("scorer waits", frame_5);
         }
         // L176: try:
     case 7:;
@@ -1213,7 +1501,12 @@ bool scorer::next(snakehead::Awaitable*& out)
         held_1 = snakehead::take_raised();
         // finally:
         // L182: w = await sleep(1)
-        awaiting_4 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_4 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_4 = sleep_4;
         if (!awaiting_4->ready()) {
             out = awaiting_4;
             state = 8;
@@ -1229,7 +1522,13 @@ bool scorer::next(snakehead::Awaitable*& out)
             return false;
         }
         w = awaiting_4->result();
-        snakehead::print("scorer finally", w, snakehead::host_call(mockcore::frame));
+        // L183: print("scorer finally", w, frame())
+        frame_8 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("scorer finally", w, frame_8);
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return false;
@@ -1258,8 +1557,13 @@ bool scorer::next(snakehead::Awaitable*& out)
             return false;
         }
         awaited_8 = awaited_14->returned;
-        snakehead::print("scorer twice", awaited_7, awaited_8,
-                         snakehead::host_call(mockcore::frame));
+        // L184: print("scorer twice", await twice("ab"), await twice(3), frame())
+        frame_9 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("scorer twice", awaited_7, awaited_8, frame_9);
     }
     state = -1;
     return false;
@@ -1282,11 +1586,21 @@ void scorer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->w);
     snakehead::trace(t, this->awaited_7);
     snakehead::trace(t, this->awaited_8);
+    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->fetch_1);
+    snakehead::trace(t, this->frame_2);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->frame_1);
+    snakehead::trace(t, this->frame_3);
+    snakehead::trace(t, this->frame_4);
+    snakehead::trace(t, this->sleep_2);
+    snakehead::trace(t, this->frame_5);
+    snakehead::trace(t, this->sleep_4);
+    snakehead::trace(t, this->frame_8);
+    snakehead::trace(t, this->frame_9);
     snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->frame_2);
+    snakehead::trace(t, this->frame_6);
     snakehead::trace(t, this->awaited_9);
     snakehead::trace(t, this->awaited_10);
     snakehead::trace(t, this->awaiting_1);
@@ -1319,7 +1633,12 @@ bool meddler::next(snakehead::Awaitable*& out)
     switch (__snk_resume) {
     case 0:
         // L188: await sleep(3)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 3);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 3);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -1335,7 +1654,13 @@ bool meddler::next(snakehead::Awaitable*& out)
             return false;
         }
         sc->points = 100;
-        snakehead::print("meddler set points", snakehead::host_call(mockcore::frame));
+        // L190: print("meddler set points", frame())
+        frame_1 = snakehead::host_call(mockcore::frame);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::print("meddler set points", frame_1);
     }
     state = -1;
     return false;
@@ -1345,6 +1670,8 @@ void meddler::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->sc);
+    snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -1370,31 +1697,65 @@ snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 void setup()
 {
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::walker>());
+    if (snakehead::raised())
+        return;
     mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::failing>(7));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::waiter>("w-fail", f));
+    if (snakehead::raised())
+        return;
     mockcore::Task* g = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::faulting>(snakehead::list<snakehead::Int>{1, 2}));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-fault", g));
+    if (snakehead::raised())
+        return;
     mockcore::Task* s = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::sleeper>());
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-cancel", s));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(s, 2));
+    if (snakehead::raised())
+        return;
     mockcore::Task* st = snakehead::host_call_allocating(mockcore::spawn,
                                                          snakehead::make<::tasks::stubborn>());
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(st, 1));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::bad_fetch>());
+    if (snakehead::raised())
+        return;
     mockcore::Task* q = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::quick>("first"));
+    if (snakehead::raised())
+        return;
     snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-quick", q));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::spawner>());
+    if (snakehead::raised())
+        return;
     Score* sc = snakehead::init(snakehead::make<Score>());
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::scorer>(sc));
+    if (snakehead::raised())
+        return;
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::meddler>(sc));
+    if (snakehead::raised())
+        return;
 }
 
 // L214: def churn(r: int) -> int:

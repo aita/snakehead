@@ -47,7 +47,11 @@ void Base::init_(snakehead::Int n)
 {
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe());
+    // L22: self.label = self.describe()
+    snakehead::str describe_1 = describe();
+    if (snakehead::raised())
+        return;
+    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe_1);
 }
 
 // L24: def describe(self) -> str:
@@ -107,6 +111,8 @@ void Matched::init_(snakehead::str kind)
     this->kind = snakehead::shaded(kind);
     if (kind == "one") {
         Base::init_(1);
+        if (snakehead::raised())
+            return;
     } else {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = -1;
     }
@@ -139,11 +145,15 @@ void Tried::init_(snakehead::Int n)
                 return;
             }
             Base::init_(n);
+            if (snakehead::raised())
+                return;
             ok = true;
         },
         snakehead::except<Bad>([&](Bad* e) {
             snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = e->code;
         }));
+    if (snakehead::raised())
+        return;
 }
 
 void Tried::trace_fields(snakehead::Tracer& t) const
@@ -187,7 +197,11 @@ void Within::init_(snakehead::Int n)
     extra = n;
     snakehead::with_(snakehead::make<Quiet>(), [&](Quiet*) {
         Base::init_(n * 2);
+        if (snakehead::raised())
+            return;
     });
+    if (snakehead::raised())
+        return;
 }
 
 void Within::trace_fields(snakehead::Tracer& t) const
@@ -399,6 +413,8 @@ void churn(snakehead::Int count)
             snakehead::except<Bad>([&](Bad* e) {
                 bad += e->code % 7;
             }));
+        if (snakehead::raised())
+            return;
     }
     snakehead::Int t = 0;
     for (Checked* p_item_1 : kept) {
@@ -441,39 +457,82 @@ void main()
     Half* h = snakehead::init(half_obj.make(), true);
     snakehead::print(snakehead::get_field(h, &Base::n, &Base::fields_set_, 0, "n"), h->on);
     snakehead::set_field(h, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("late");
-    snakehead::print(::super_init_branches::show(h),
+    // L165: print(show(h), Half(False).label)
+    snakehead::str show_1 = ::super_init_branches::show(h);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_1,
                      snakehead::get_field(snakehead::init(half_obj_1.make(), false), &Base::label, &Base::fields_set_, 1, "label"));
     // L166: print(show(Matched("one")), Matched("two").n)
-    snakehead::str show_1 = ::super_init_branches::show(snakehead::init(matched_obj.make(), "one"));
-    snakehead::Int tmp_1 = snakehead::get_field(snakehead::init(matched_obj_1.make(), "two"),
-                                                &Base::n, &Base::fields_set_, 0, "n");
-    snakehead::print(show_1, tmp_1);
+    Matched* matched_1 = snakehead::init(matched_obj.make(), "one");
+    if (snakehead::raised())
+        return;
+    snakehead::str show_2 = ::super_init_branches::show(matched_1);
+    if (snakehead::raised())
+        return;
+    Matched* matched_2 = snakehead::init(matched_obj_1.make(), "two");
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_2, snakehead::get_field(matched_2, &Base::n, &Base::fields_set_, 0, "n"));
     // L167: print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-    snakehead::str show_2 = ::super_init_branches::show(snakehead::init(tried_obj.make(), 4));
-    bool tmp_2 = snakehead::init(tried_obj_1.make(), 4)->ok;
-    snakehead::Int tmp_3 = snakehead::get_field(snakehead::init(tried_obj_2.make(), -3), &Base::n,
-                                                &Base::fields_set_, 0, "n");
-    bool tmp_4 = snakehead::init(tried_obj_3.make(), -3)->ok;
-    snakehead::print(show_2, tmp_2, tmp_3, tmp_4);
+    Tried* tried_1 = snakehead::init(tried_obj.make(), 4);
+    if (snakehead::raised())
+        return;
+    snakehead::str show_3 = ::super_init_branches::show(tried_1);
+    if (snakehead::raised())
+        return;
+    Tried* tried_2 = snakehead::init(tried_obj_1.make(), 4);
+    if (snakehead::raised())
+        return;
+    bool tmp_1 = tried_2->ok;
+    Tried* tried_3 = snakehead::init(tried_obj_2.make(), -3);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_2 = snakehead::get_field(tried_3, &Base::n, &Base::fields_set_, 0, "n");
+    Tried* tried_4 = snakehead::init(tried_obj_3.make(), -3);
+    if (snakehead::raised())
+        return;
+    bool tmp_3 = tried_4->ok;
+    snakehead::print(show_3, tmp_1, tmp_2, tmp_3);
     // L168: print(show(Within(3)), Within(3).extra)
-    snakehead::str show_3 = ::super_init_branches::show(snakehead::init(within_obj.make(), 3));
-    snakehead::Int tmp_5 = snakehead::init(within_obj_1.make(), 3)->extra;
-    snakehead::print(show_3, tmp_5);
+    Within* within_1 = snakehead::init(within_obj.make(), 3);
+    if (snakehead::raised())
+        return;
+    snakehead::str show_4 = ::super_init_branches::show(within_1);
+    if (snakehead::raised())
+        return;
+    Within* within_2 = snakehead::init(within_obj_1.make(), 3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_4, within_2->extra);
     // L169: print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-    snakehead::Int tmp_6 = snakehead::get_field(snakehead::init(holder_obj.make(), "a", true),
-                                                &Base::n, &Base::fields_set_, 0, "n");
-    snakehead::Int tmp_7 = snakehead::len(snakehead::init(holder_obj_1.make(), 1, false)->items);
-    snakehead::str tmp_8 = snakehead::get_field(snakehead::init(holder_obj_2.make(), 2, true),
-                                                &Base::label, &Base::fields_set_, 1, "label");
-    snakehead::print(tmp_6, tmp_7, tmp_8);
+    Holder<snakehead::str>* holder_1 = snakehead::init(holder_obj.make(), "a", true);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_4 = snakehead::get_field(holder_1, &Base::n, &Base::fields_set_, 0, "n");
+    Holder<snakehead::Int>* holder_2 = snakehead::init(holder_obj_1.make(), 1, false);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_5 = snakehead::len(holder_2->items);
+    Holder<snakehead::Int>* holder_3 = snakehead::init(holder_obj_2.make(), 2, true);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_6 = snakehead::get_field(holder_3, &Base::label, &Base::fields_set_, 1,
+                                                "label");
+    snakehead::print(tmp_4, tmp_5, tmp_6);
     // L170: print(C(True).a, C(False).a, D().d, B().a)
-    snakehead::Int tmp_9 = snakehead::get_field(snakehead::init(c_obj.make(), true), &A::a,
+    snakehead::Int tmp_7 = snakehead::get_field(snakehead::init(c_obj.make(), true), &A::a,
                                                 &A::fields_set_, 0, "a");
-    snakehead::Int tmp_10 = snakehead::get_field(snakehead::init(c_obj_1.make(), false), &A::a,
-                                                 &A::fields_set_, 0, "a");
-    snakehead::print(tmp_9, tmp_10, snakehead::init(d_obj.make())->d,
+    snakehead::Int tmp_8 = snakehead::get_field(snakehead::init(c_obj_1.make(), false), &A::a,
+                                                &A::fields_set_, 0, "a");
+    D* d_1 = snakehead::init(d_obj.make());
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_7, tmp_8, d_1->d,
                      snakehead::get_field(snakehead::init(b_obj.make()), &A::a, &A::fields_set_, 0, "a"));
     ::super_init_branches::churn(30000);
+    if (snakehead::raised())
+        return;
     snakehead::print(snakehead::get_field(snakehead::init(half_obj_2.make(), true), &Base::label,
                                           &Base::fields_set_, 1, "label"));
 }

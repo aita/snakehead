@@ -1,4 +1,4 @@
 Node.__init__: realtime
 Node.__eq__: realtime
-root_of: may fault; realtime
-main: may fault; not realtime: line 27 allocates a Node object (it escapes: stored in a field at line 30)
+root_of: may raise AttributeError; realtime
+main: may raise AttributeError, IndexError; not realtime: line 27 allocates a Node object (it escapes: stored in a field at line 30)

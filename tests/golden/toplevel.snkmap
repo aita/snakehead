@@ -64,11 +64,12 @@ file toplevel.impl.cpp toplevel.py
 73 24 MODE = "big"
 75 26 MODE = "small"
 77 27 try:
-79 28 VAL = int("12")
-82 30 print("finally")
-84 31 COUNTS.append(TOTAL)
-85 32 C.append(1)
-86 33 assert TOTAL == 6
-89 44 print("guard")
-90 45 main()
-94 4 import counts
+80 28 VAL = int("12")
+88 30 print("finally")
+90 27 try:
+92 31 COUNTS.append(TOTAL)
+93 32 C.append(1)
+94 33 assert TOTAL == 6
+99 44 print("guard")
+100 45 main()
+104 4 import counts

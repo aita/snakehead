@@ -1,2 +1,2 @@
 fragile: may raise Oops; not realtime: line 12 is a generator, whose call allocates its frame
-main: may raise Oops; may fault; not realtime: line 22 calls fragile, which raises Oops, which allocates the exception (line 18)
+main: may raise Oops; realtime

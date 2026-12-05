@@ -197,7 +197,10 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     if (std::isinf(rounded_1) && !std::isinf(value_1)) {
         snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "f32", 215));
     }
-    y = cb(snakehead::to_int(static_cast<double>(rounded_1)));
+    snakehead::Int tmp_1 = snakehead::to_int(static_cast<double>(rounded_1));
+    if (snakehead::raised())
+        return;
+    y = cb(tmp_1);
     z = this->cb(snakehead::Int(3));
 }
 
@@ -459,6 +462,8 @@ void main()
     ::regressions::nested_same_counter();
     snakehead::print(::regressions::chain_order());
     ::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
+    if (snakehead::raised())
+        return;
     snakehead::print(::regressions::range_bounds());
     snakehead::Int g;
     ::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::regressions::generator_with_check>(3);
@@ -470,6 +475,8 @@ void main()
     ::regressions::checked_once();
     snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
     Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
+    if (snakehead::raised())
+        return;
     snakehead::print(relay->y, relay->z);
 }
 

@@ -22,7 +22,9 @@ struct Box : snakehead::Object {
     template <class U> U pick(U x, snakehead::Int limit)
     {
         if (a > limit) {
-            snakehead::raise_fault<snakehead::FaultKind::ValueError>("too big");
+            // L11: raise ValueError("too big")
+            snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big"))));
+            return {};
         }
         return x;
     }

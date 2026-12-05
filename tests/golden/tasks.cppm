@@ -91,6 +91,7 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     snakehead::Int woke;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit nap(snakehead::Int n);
@@ -113,6 +114,7 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     snakehead::str text;
     snakehead::list<snakehead::str> n_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> n_it_1;
+    mockcore::Fetch* fetch_1 = nullptr;
     mockcore::Fetch* awaiting_1 = nullptr;
 
     explicit load_all(snakehead::list<snakehead::str> names);
@@ -130,6 +132,9 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
+    std::int64_t frame_1;
+    mockcore::Sleep* sleep_1 = nullptr;
+    std::int64_t frame_2;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit child(snakehead::str label);
@@ -150,6 +155,7 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     snakehead::Int n;
     std::int64_t _ = 0;
     snakehead::Int woke;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     Counter_tick(Counter* self, snakehead::Int n);
@@ -170,6 +176,11 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     snakehead::list<snakehead::str> texts;
     Counter* c = nullptr;
     snakehead::Int n;
+    std::int64_t frame_1;
+    std::int64_t frame_2;
+    std::int64_t frame_3;
+    std::int64_t frame_4;
+    mockcore::Sleep* sleep_1 = nullptr;
     ::tasks::nap* awaited_1 = nullptr;
     ::tasks::load_all* awaited_2 = nullptr;
     Span* with_1 = nullptr;
@@ -195,6 +206,7 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit failing(snakehead::Int code);
@@ -212,6 +224,7 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
@@ -239,7 +252,10 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     snakehead::str name;
     mockcore::Task* t = nullptr;
     Oops* e = nullptr;
+    std::int64_t frame_4;
+    std::int64_t frame_3;
     snakehead::Int tmp_1;
+    std::int64_t frame_2;
     std::int64_t frame_1;
     mockcore::Task* awaiting_1 = nullptr;
     int tstate_1 = 0;
@@ -261,6 +277,8 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    mockcore::Sleep* sleep_1 = nullptr;
+    std::int64_t frame_1;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
@@ -287,6 +305,7 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     static const snakehead::Descriptor descriptor;
     mockcore::Task* t = nullptr;
     snakehead::Int after;
+    mockcore::Sleep* sleep_1 = nullptr;
     snakehead::Int number_1;
     std::int64_t frame_1;
     snakehead::Int number_2;
@@ -307,6 +326,10 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    std::int64_t frame_1;
+    mockcore::Sleep* sleep_2 = nullptr;
+    std::int64_t frame_2;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
     mockcore::Sleep* awaiting_2 = nullptr;
@@ -329,6 +352,8 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str text;
+    std::int64_t frame_1;
+    mockcore::Fetch* fetch_1 = nullptr;
     mockcore::Fetch* awaiting_1 = nullptr;
     int tstate_1 = 0;
 
@@ -350,6 +375,7 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label;
+    std::int64_t frame_1;
 
     explicit quick(snakehead::str label);
 
@@ -366,6 +392,8 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     mockcore::Task* t = nullptr;
+    mockcore::Sleep* sleep_1 = nullptr;
+    std::int64_t frame_1;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     spawner();
@@ -387,6 +415,7 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::returned;
     T x;
+    mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit twice(T x);
@@ -409,7 +438,12 @@ template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
     switch (__snk_resume) {
     case 0:
         // L160: await sleep(1)
-        awaiting_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             out = awaiting_1;
             state = 1;
@@ -437,6 +471,7 @@ template <class T> void twice<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::trace_fields(t);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -468,11 +503,21 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     snakehead::Int w;
     snakehead::list<snakehead::str> awaited_7;
     snakehead::list<snakehead::Int> awaited_8;
+    std::int64_t frame_1;
+    mockcore::Fetch* fetch_1 = nullptr;
+    std::int64_t frame_2;
+    mockcore::Sleep* sleep_1 = nullptr;
     snakehead::Int tmp_1;
     snakehead::list<snakehead::str> tmp_2;
-    std::int64_t frame_1;
+    std::int64_t frame_3;
+    std::int64_t frame_4;
+    mockcore::Sleep* sleep_2 = nullptr;
+    std::int64_t frame_5;
+    mockcore::Sleep* sleep_4 = nullptr;
+    std::int64_t frame_8;
+    std::int64_t frame_9;
     snakehead::Int tmp_3;
-    std::int64_t frame_2;
+    std::int64_t frame_6;
     ::tasks::nap* awaited_9 = nullptr;
     ::tasks::nap* awaited_10 = nullptr;
     mockcore::Fetch* awaiting_1 = nullptr;
@@ -511,6 +556,8 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     Score* sc = nullptr;
+    mockcore::Sleep* sleep_1 = nullptr;
+    std::int64_t frame_1;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit meddler(Score* sc);

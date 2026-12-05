@@ -1,0 +1,97 @@
+snakehead-sourcemap 1
+file catch_fault_model.cppm catch_fault_model.py
+31 9 class E(Exception):
+49 13 class A:
+80 21 class B(A):
+file catch_fault_model.impl.cpp catch_fault_model.py
+35 14 def __init__(self) -> None:
+37 15 self.n = 1
+41 17 def val(self) -> int:
+43 18 return 1
+60 22 def val(self) -> int:
+62 23 if self.n > 0:
+64 24 raise E()
+67 25 return 2
+85 28 def first(xs: list[int]) -> int:
+88 29 try:
+90 30 return xs[0]
+93 32 return 0
+95 29 try:
+99 35 def double(d: dict[int, int]) -> None:
+101 37 try:
+103 38 for k in d:
+104 39 if k < 10:
+105 40 d[k * 10] = 0
+110 42 print("caught")
+115 45 def third(xs: list[int]) -> int:
+118 46 try:
+120 47 return xs[3]
+123 49 return 0
+125 46 try:
+129 52 def ratio(a: float, b: float) -> float:
+132 53 try:
+134 54 return a / b
+137 56 return 0.0
+139 53 try:
+143 59 def check(n: int) -> int:
+145 60 if n < 0:
+147 61 raise ValueError("negative")
+150 62 return n
+154 65 def guarded(n: int) -> int:
+157 66 try:
+160 67 return check(n)
+166 69 return 0
+168 66 try:
+172 72 def sign(n: int) -> int:
+176 73 try:
+178 74 if n < 0:
+180 75 raise ValueError("negative")
+185 77 return 0
+188 73 try:
+190 78 return n
+194 81 def typed() -> int:
+197 82 try:
+200 83 raise TypeError("no")
+203 85 return 0
+205 82 try:
+209 88 def lookup_error() -> str:
+212 89 try:
+215 90 raise LookupError("bad")
+218 92 return "lookup"
+220 89 try:
+224 95 def not_str(n: int) -> str:
+227 96 try:
+230 97 raise ValueError(n)
+233 99 return "int argument"
+235 96 try:
+239 102 def two_args(n: int) -> str:
+242 103 try:
+245 104 raise ValueError("bad", n)
+249 106 return "two arguments"
+251 103 try:
+255 109 def call_val(a: A) -> int:
+258 110 try:
+261 111 return a.val()
+267 113 return -1
+269 110 try:
+273 116 def attribute(a: A, name: str) -> None:
+276 117 try:
+278 118 v: Any = getattr(a, name)
+283 120 v = None
+285 117 try:
+287 121 print(v is None)
+291 124 def main() -> None:
+295 125 empty = [4]
+296 126 empty.clear()
+298 127 print(first(empty), first([4]))
+301 128 double({1: 1})
+303 129 print(third([1, 2]), third([1, 2, 3, 4]))
+308 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
+312 131 print(guarded(-1), guarded(5))
+316 132 print(sign(-3), sign(3))
+319 133 print(typed())
+320 134 print(lookup_error())
+322 135 print(not_str(3), two_args(4))
+326 136 print(call_val(A()), call_val(B()))
+329 137 attribute(A(), "n")
+332 138 attribute(A(), "m")

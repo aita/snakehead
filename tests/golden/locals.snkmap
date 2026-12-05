@@ -48,5 +48,5 @@ file locals.impl.cpp locals.py
 122 70 def main() -> None:
 124 71 print(sign(-3), sign(0), sign(8))
 125 72 lo, hi = bounds([4, -2, 9, 0])
-126 73 print(lo, hi, last_even([1, 3, 4, 5]))
-128 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
+128 73 print(lo, hi, last_even([1, 3, 4, 5]))
+130 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))

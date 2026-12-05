@@ -36,20 +36,48 @@ void lambda_closure_13_101::trace_fields(snakehead::Tracer&) const {}
 // L6: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::repr(::textwrap::dedent("    a\n      b\n    c\n")));
+    // L7: print(repr(textwrap.dedent("    a\n      b\n    c\n")))
+    snakehead::str dedent_1 = ::textwrap::dedent("    a\n      b\n    c\n");
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::repr(dedent_1));
     // L8: print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
-    snakehead::str tmp_1 = snakehead::repr(::textwrap::dedent("  x\n\n  y"));
-    snakehead::str tmp_2 = snakehead::repr(::textwrap::dedent("\ta\n\tb"));
-    snakehead::str tmp_3 = snakehead::repr(::textwrap::dedent("  a\n\tb"));
+    snakehead::str dedent_2 = ::textwrap::dedent("  x\n\n  y");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_1 = snakehead::repr(dedent_2);
+    snakehead::str dedent_3 = ::textwrap::dedent("\ta\n\tb");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_2 = snakehead::repr(dedent_3);
+    snakehead::str dedent_4 = ::textwrap::dedent("  a\n\tb");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_3 = snakehead::repr(dedent_4);
     snakehead::print(tmp_1, tmp_2, tmp_3);
     // L9: print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
-    snakehead::str tmp_4 = snakehead::repr(::textwrap::dedent("   \n  a\n    \n  b  "));
-    snakehead::str tmp_5 = snakehead::repr(::textwrap::dedent(""));
-    snakehead::str tmp_6 = snakehead::repr(::textwrap::dedent("no indent\n  here"));
+    snakehead::str dedent_5 = ::textwrap::dedent("   \n  a\n    \n  b  ");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_4 = snakehead::repr(dedent_5);
+    snakehead::str dedent_6 = ::textwrap::dedent("");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_5 = snakehead::repr(dedent_6);
+    snakehead::str dedent_7 = ::textwrap::dedent("no indent\n  here");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_6 = snakehead::repr(dedent_7);
     snakehead::print(tmp_4, tmp_5, tmp_6);
     // L10: print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
-    snakehead::str tmp_7 = snakehead::repr(::textwrap::dedent("\t  a\n\t    b\n\t c"));
-    snakehead::str tmp_8 = snakehead::repr(::textwrap::dedent("  same\n  same"));
+    snakehead::str dedent_8 = ::textwrap::dedent("\t  a\n\t    b\n\t c");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_7 = snakehead::repr(dedent_8);
+    snakehead::str dedent_9 = ::textwrap::dedent("  same\n  same");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_8 = snakehead::repr(dedent_9);
     snakehead::print(tmp_7, tmp_8);
     // L11: print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
     snakehead::str tmp_9 = snakehead::repr(::textwrap::indent("a\nb\n\n  \nc", "> ", nullptr));

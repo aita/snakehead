@@ -1,8 +1,10 @@
-(* Effects (specification 7.2, 7.3, 7.4): which user exceptions a function may
-   raise, whether it may fault, and whether it is realtime, as fixed points over
-   the call graph. The raise set decides where the error lowering checks after a
-   call; the fault flag rejects `except Exception` around code that can fault
-   (4.1); realtime checks the @realtime claims. *)
+(* Effects (specification 4.1, 4.2, 7.2, 7.3, 7.4): which exceptions a function may raise, by
+   class (those of its raise statements and those of the runtime's operations it performs: an
+   IndexError of xs[i], a KeyError of d[k], ...), and whether it is realtime, as fixed points
+   over the call graph. The raise set decides where the error lowering checks after a call and
+   after a guard; realtime checks the @realtime claims. The fault flag (a runtime operation's
+   error, which still jumps, step 2 of COMPILER.md "Exceptions" question 1) is kept for the
+   lowering's evaluation order and lines; its classes are in the raise set. *)
 
 open Hir
 
@@ -25,6 +27,36 @@ let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key
 let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
+
+(* The classes whose objects a value of type [t] may hold, itself or inside: those of its
+   items and its type arguments, and of a dataclass's fields (which its generated __repr__,
+   __eq__ and __hash__ reach). *)
+let classes_in (t : ty) =
+  let seen = ref [] in
+  let rec go = function
+    | TClass c ->
+      List.iter go c.targs;
+      let g = generic_of c in
+      if not (List.memq g !seen) then begin
+        seen := g :: !seen;
+        if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
+      end
+    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TDict (k, v) -> go k; go v
+    | TTuple xs | TUnion xs -> List.iter go xs
+    | _ -> () in
+  go t;
+  List.rev !seen
+
+(* What the runtime runs for the method [name] of an object of class [c] (str(), print and
+   f-strings call __str__, __repr__ and __format__; ==, dict keys and set elements __eq__ and
+   __hash__): the method [c] has, its own or inherited, as a virtual call; where it has none,
+   its subclasses'. *)
+let rec runtime_dunder (c : cls) name =
+  match find_method c name with
+  | Some m -> [ Callgraph.V m ]
+  | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
+
 
 (* What super().__init__(...) runs of [m]: the __init__ a dataclass generates (Hir.is_dinit)
    has no body, and runs its __post_init__. *)
@@ -53,16 +85,36 @@ let fn_raises : (ty * cls list) list ref = ref []
 
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
-let rec callee_raises = function
+(* What a built-in's own error raises (its facts' bfaults): CPython's class where it is one, and
+   Exception, which only `except Exception` (or BaseException, or a bare except) is taken to
+   catch, for the runtime's functions whose classes the facts do not list yet. A generator's
+   operations, jobs and the calls of function values raise what the code they run raises
+   (callee_raises, value_raises). *)
+let rec builtin_raises (b : builtin) =
+  if not b.info.bfaults then []
+  else
+    let open Exceptions in
+    match b.bk with
+    | AssertFail -> [ assertion_error ]
+    | EnumOf _ -> [ value_error ]
+    | EnumNamed _ -> [ key_error ]
+    | StoreFixed _ -> [ overflow ]
+    | GenOp _ | JobOp _ | JobSubmit -> []
+    | _ -> [ exc ]
+
+and callee_raises = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
+  | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> [ Exceptions.exc ]   (* what the host reported *)
   | Func f | Generic (f, _) -> f.raises
-  | Method m -> List.fold_left (fun acc o -> union acc (callee_raises (Method o))) m.mraises m.moverrides
+  | Method m ->
+    let own = if m.mhost <> None then union m.mraises [ Exceptions.exc ] else m.mraises in   (* what the host reported *)
+    List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides
   | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   | Builtin { bk = GenOp ("next" | "send" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
   | Builtin { bk = GenOp _; _ } -> !any_generator_raises
   | Builtin { bk = JobOp "result"; _ } -> !job_raises
-  | Builtin _ -> []
+  | Builtin b -> builtin_raises b
 
 (* The objects whose text the runtime makes (snakehead::str_text, behind a union or a `T | None`
    printed, passed to str() or formatted): it calls their str_() itself, where no check follows
@@ -113,8 +165,102 @@ let rec may_write_dict body =
       || (match s.s with With _ -> true | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
+(* A field read through a check: it may be read before it is set (Unset). *)
+let checked (o : expr) (f : field) = checked_read o f.fname
+
+(* What the arithmetic [op] on operands of type [t] raises of itself (x op y, x op= y): a zero
+   divisor, a negative shift count, a float power out of range. An int's overflow is not among
+   them: CPython's int does not overflow, so the fault stays one, which no except clause catches,
+   until arbitrary precision (C9). [b]: the right operand, where a constant tells. *)
+let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
+  let open Exceptions in
+  let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
+  let count = match Option.bind b Types.const_value with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ] in
+  match (op, t) with
+  | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
+  | (Syntax.Ast.LShift | RShift), TInt -> count
+  | Syntax.Ast.Pow, (TInt | TVar _) -> [ zero_division; value_error ]
+  | Syntax.Ast.Pow, TFloat -> [ overflow; zero_division; value_error ]
+  | (Syntax.Ast.Div | FloorDiv | Mod), _ -> divisor
+  | (Syntax.Ast.LShift | RShift), TFixed _ -> count
+  | _ -> []
+
+(* What an expression's own operation raises (not its operands'): the classes of the runtime's
+   errors (SPEC.md 4.3), which jump to the innermost guard until the conversion (COMPILER.md
+   "Exceptions", question 1, step 3) and are caught there by class. *)
+let op_raises (e : expr) =
+  let open Exceptions in
+  match e.e with
+  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> []   (* -1, 2 * 3: folded, proven to fit *)
+  | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
+    (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
+    let _, n, _ = Option.get (Types.masked_shift e a b) in
+    (match Types.const_value n with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ])
+  | Arith (op, a, b) -> arith_raises op a.ty (Some b)
+  | Index (a, _) -> (
+    match a.ty with
+    | TDict _ -> [ key_error ]
+    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
+    | _ -> [ index_error; key_error ])
+  | UnionGet ({ e = Field _; _ }, _) -> [ type_error ]   (* a field holding another member again *)
+  | Widen { ty = TFixed U64; _ } -> [ overflow ]   (* above 2**63 - 1 *)
+  | NotNone _ -> [ attribute_error ]   (* None again *)
+  | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
+  | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
+  | _ -> []
+
+(* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
+   __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
+   (the same methods Callgraph's edges name, calls_of). *)
+let dunders_raises names (x : expr) =
+  List.fold_left (fun acc c ->
+      List.fold_left (fun acc n ->
+          List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc m.mraises | _ -> acc) acc (runtime_dunder c n))
+        acc names) [] (classes_in x.ty)
+
+let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
+let key_dunders = [ "__eq__"; "__hash__" ]
+
+(* What the runtime runs of the program's code inside the operation [e] itself raises: those
+   methods, and the function values a built-in is given (a key=, map()'s function). *)
+let runtime_calls_raises (e : expr) =
+  match e.e with
+  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) ->
+    List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
+  | Call (Builtin _, xs, _) ->
+    List.fold_left (fun acc (x : expr) ->
+        union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
+  | Format ps ->
+    List.fold_left (fun acc p -> match p with FValue y | FFixed (y, _) -> union acc (dunders_raises text_dunders y) | FLit _ -> acc) [] ps
+  | Compare (_, a, _) -> dunders_raises [ "__eq__" ] a
+  | Chain (xs, _) -> List.fold_left (fun acc x -> union acc (dunders_raises [ "__eq__" ] x)) [] xs
+  | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
+  | _ -> []
+
+(* What a statement's own operation raises (not its expressions'): x op= y, a store into a list,
+   an unpacking of a list, a loop over a dict its body may change. *)
+let stmt_op_raises (s : stmt) =
+  let open Exceptions in
+  match s.s with
+  | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
+  | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
+  | AugIndex (l, k, op, x) ->
+    let elt, read = match l.ty with TDict (_, v) -> (v, [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
+  | SetIndex (l, k, _) -> (
+    match l.ty with
+    | TDict _ -> dunders_raises key_dunders k
+    | TList _ -> [ index_error ]
+    | TByteArray -> [ index_error; value_error ]
+    | _ -> [ index_error; key_error ])
+  | Unpack (_, { ty = TList _; _ }) -> [ value_error ]   (* not as many items as names *)
+  | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
+  | _ -> []
+
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
+  union (union (op_raises e) (runtime_calls_raises e)) @@
   match e.e with
   | Call ((Builtin { bk = GenOp "throw"; _ } as t), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
     union (sub xs) (union (callee_raises t) [ c ])
@@ -127,7 +273,7 @@ let rec expr_raises (e : expr) =
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
 and stmt_raises (s : stmt) =
-  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) [] (stmt_exprs s) in
+  let own = List.fold_left (fun acc x -> union acc (expr_raises x)) (stmt_op_raises s) (stmt_exprs s) in
   match s.s with
   | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
   | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
@@ -140,14 +286,11 @@ and stmt_raises (s : stmt) =
        TaskFailed, or TaskCancelled *)
     | _ -> union own (union !any_generator_raises [ Exceptions.task_failed; Exceptions.task_cancelled ]))
   | Try (b, hs, o, f) ->
-    let escaping = List.filter (fun c -> not (List.exists (fun h -> subclass c h.htype) hs)) (block_raises b) in
+    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
-
-(* A field read through a check: it may be read before it is set (Unset). *)
-let checked (o : expr) (f : field) = checked_read o f.fname
 
 (* Whether [e] reads a field through a check (a comprehension's too): two such reads in one
    expression are evaluated in Python's order (item 6), so the
@@ -203,19 +346,6 @@ and stmt_faults (s : stmt) =
   | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfaults | None -> false)
   | AugField (o, _, f, _, _) when checked o f -> true
   | _ -> List.exists block_faults (stmt_blocks s)
-
-(* `except Exception` (or BaseException) around a body that can fault: rejected. *)
-let rec reject_broad_handlers body =
-  List.iter (fun (s : stmt) ->
-      (match s.s with
-       | Try (b, hs, _, _) ->
-         List.iter (fun h ->
-             if h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "Exception" ] && block_faults b then
-               Syntax.Diag.error h.hloc
-                 "except %s around code that can fault: faults cannot be caught, so name the user exception instead"
-                 h.htype.cname) hs
-       | _ -> ());
-      List.iter reject_broad_handlers (stmt_blocks s)) body
 
 (* -- realtime (specification 4.3, 5, 7.2) ------------------------------------------- *)
 
@@ -315,9 +445,19 @@ and block_unsafe body = first_of stmt_unsafe body
 
 and stmt_unsafe (s : stmt) =
   match s.s with
-  | Raise (Some x, _) ->
-    let name = match x.ty with TClass c -> c.cname | _ -> "an exception" in
-    Some (site s.sloc (Printf.sprintf "raises %s, which allocates the exception" name))
+  | Raise (x, _) ->
+    (* the path that raises: what it allocates (the exception, its arguments) does not count, as
+       for an operation that raises (SPEC.md 4.5, @noalloc); what is not an allocation still does:
+       a host function that can re-enter script code, a function value's call *)
+    let not_allocation (u : unsafe) =
+      let has part =
+        let n = String.length part and m = String.length u.root in
+        let rec at i = i + n <= m && (String.sub u.root i n = part || at (i + 1)) in
+        at 0
+      in
+      has "re-enter" || has "may do anything"
+    in
+    Option.bind x (fun x -> first_of (fun y -> Option.bind (expr_unsafe y) (fun u -> if not_allocation u then Some u else None)) (children x))
   | _ ->
     first (first_of expr_unsafe (stmt_exprs s)) (lazy (
       match s.s with
@@ -394,35 +534,6 @@ let resumed_by_loop = 1
 let host_reentry = 2
 let first_value = 3
 
-(* The classes whose objects a value of type [t] may hold, itself or inside: those of its
-   items and its type arguments, and of a dataclass's fields (which its generated __repr__,
-   __eq__ and __hash__ reach). *)
-let classes_in (t : ty) =
-  let seen = ref [] in
-  let rec go = function
-    | TClass c ->
-      List.iter go c.targs;
-      let g = generic_of c in
-      if not (List.memq g !seen) then begin
-        seen := g :: !seen;
-        if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
-      end
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
-    | TDict (k, v) -> go k; go v
-    | TTuple xs | TUnion xs -> List.iter go xs
-    | _ -> () in
-  go t;
-  List.rev !seen
-
-(* What the runtime runs for the method [name] of an object of class [c] (str(), print and
-   f-strings call __str__, __repr__ and __format__; ==, dict keys and set elements __eq__ and
-   __hash__): the method [c] has, its own or inherited, as a virtual call; where it has none,
-   its subclasses'. *)
-let rec runtime_dunder (c : cls) name =
-  match find_method c name with
-  | Some m -> [ Callgraph.V m ]
-  | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
-
 (* A generator made by this very call: what resuming it runs is the call's callee. *)
 let direct_generator (g : expr) =
   match g.e with Call ((Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _)), _, _) -> true | _ -> false
@@ -485,6 +596,9 @@ let calls_of ~(value : ty -> Callgraph.node) body =
 let reads_of body =
   let acc = ref [] and shared = ref false in
   let meth m = acc := Callgraph.V m :: !acc in
+  (* the methods the runtime calls on the objects (runtime_calls_raises) *)
+  let dunders names (x : expr) =
+    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
@@ -492,6 +606,14 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
+     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin _, xs, _) ->
+       List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
+     | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
+     | Compare (_, a, _) -> dunders [ "__eq__" ] a
+     | Chain (xs, _) -> List.iter (dunders [ "__eq__" ]) xs
+     | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
+     | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a
      | _ -> ());
     List.iter e (children x)
   in
@@ -500,6 +622,7 @@ let reads_of body =
      | ForIter _ | YieldFrom _ | Await _ -> shared := true
      | With (_, _, enter, exit, _) -> meth enter; meth exit
      | BaseInit (m, _, _) -> meth m; Option.iter meth (base_init_runs m)
+     | SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _) -> dunders key_dunders k
      | _ -> ());
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
@@ -507,8 +630,8 @@ let reads_of body =
   List.iter st body;
   (!acc, !shared)
 
-(* What the program's functions and methods may raise and whether they may fault, which are
-   recursive, and which classes are made in two phases. Before the escape analysis, which reads
+(* What the program's functions and methods may raise (the errors of their operations among
+   them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_faults (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
@@ -654,10 +777,12 @@ let raises_and_faults (p : program) =
     | F f ->
       enter_mod f.fmod;
       let r = block_raises f.body and fl = block_faults f.body || rec_.(i) in
+      let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
       let r = block_raises me.mbody and fl = block_faults me.mbody || rec_.(i) in
+      let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed i)
     | V _ | S _ -> () in
   fn_raises := [];
@@ -665,8 +790,12 @@ let raises_and_faults (p : program) =
   job_raises := [];
   Callgraph.Worklist.run w ~round ~eval
 
+(* The program's own exception classes among [cs] (not the built-in ones, whose instances the
+   runtime's errors are). *)
+let user_classes (cs : cls list) = List.filter (fun (c : cls) -> not c.cbuiltin) cs
+
 (* Which functions and methods are realtime, and the rules on effects: the @realtime claims,
-   what overrides and generators may raise, `except Exception` around faults. After the escape
+   what the methods the runtime and the host call and generators may raise. After the escape
    analysis: an object in its function's frame is not an allocation. *)
 let realtime_and_rules (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
@@ -699,21 +828,15 @@ let realtime_and_rules (p : program) =
   List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   check_realtime funcs meths;
-  (* an override may not raise what the method it overrides does not (4.2) *)
-  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      (* a Protocol's method raises what its implementations raise: a call through it is
-         checked for all of them *)
-      if me.mcls.ckind <> CKProtocol then
-      List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
-          List.iter (fun c ->
-              if not (List.exists (fun d -> subclass c d) me.mraises) then
-                Syntax.Diag.error o.mloc "%s.%s may raise %s, which %s.%s does not" o.mcls.cname o.mname c.cname me.mcls.cname me.mname)
-            o.mraises) me.moverrides) meths;
-  (* the objects whose text the runtime makes: their __str__ may not raise, and a __format__ of
-     their own (or a subclass's) is not called there *)
+  (* (an override may raise what the method it overrides does not, 4.2: a call of the method
+     tests for what any override raises, callee_raises) *)
+  (* the objects whose text the runtime makes: their __str__ may not raise an exception of the
+     program's classes, and a __format__ of their own (or a subclass's) is not called there. The
+     runtime's own errors in them (a built-in class) still jump past the runtime's frames, until
+     the runtime's text calls test (E3, Q1) *)
   List.iter (fun ((c : cls), formatted, loc, md) -> enter_mod md;
       (match str_method c with
-       | Some m when callee_raises (Method m) <> [] ->
+       | Some m when user_classes (callee_raises (Method m)) <> [] ->
          Syntax.Diag.error loc "a union or a `T | None` holding a %s is printed by the runtime, which cannot see the exception %s.__str__ may raise: not supported yet (narrow it first)"
            c.cname c.cname
        | _ -> ());
@@ -722,8 +845,10 @@ let realtime_and_rules (p : program) =
         | Some m when (not (is_default_text m)) || m.moverrides <> [] ->
           Syntax.Diag.error loc "a union or a `T | None` holding a %s is formatted by the runtime, which does not call __format__: not supported yet (narrow it first)" c.cname
         | _ -> ()) (List.rev !runtime_text);
-  (* nor may an override of a host class's virtual function: the host calls it from C++ and
-     cannot see a user exception *)
+  (* nor may an override of a host class's virtual function raise one of the program's classes:
+     the host calls it from C++ and cannot see a user exception (decided; H1
+     lets it, unless the stub says noraise). A runtime error in it still jumps to the host's own
+     entry, as before *)
   List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
       match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
       | Some bm when bm.mcls.chost <> None && o.mname <> "__init__" ->
@@ -732,29 +857,27 @@ let realtime_and_rules (p : program) =
               Syntax.Diag.error o.mloc
                 "%s.%s may raise %s, which the host's %s.%s does not: the host calls it from C++ and cannot see the exception (catch it in the override)"
                 o.mcls.cname o.mname c.cname bm.mcls.cname bm.mname)
-          o.mraises
+          (user_classes o.mraises)
       | _ -> ()) meths;
-  List.iter (fun (f : func) -> enter_mod f.fmod; reject_broad_handlers f.body) funcs;
   (* PEP 479: a StopIteration leaving a generator becomes a RuntimeError in CPython *)
   List.iter (fun (f : func) -> enter_mod f.fmod;
       if f.generator <> None && List.exists (fun (c : cls) -> c.cname = "StopIteration" && c.cbuiltin) f.raises then
         Syntax.Diag.error f.floc_
           "%s may let StopIteration out (from next() or send()), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
           f.name) funcs;
-  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; reject_broad_handlers me.mbody) meths;
-  (* the methods C++ operators and runtime templates call may not raise (4.2): the operators of
-     a value struct (+ - * /), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a
-     container); __lt__ too, which nothing calls yet (the checker rejects it in an Enum) *)
+  (* the methods C++ operators and runtime templates call may not raise an exception of the
+     program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
+     __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls
+     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
+      if user_classes me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method. *)
 let report (m : module_) =
-  let line name raises faults unsafe =
+  let line name raises _faults unsafe =
     let parts =
       (if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map (fun c -> c.cname) raises) ])
-      @ (if faults then [ "may fault" ] else [])
       @ [ (match unsafe with
           | None -> "realtime"
           | Some u -> Printf.sprintf "not realtime: line %d %s" u.at.line (describe u)) ]

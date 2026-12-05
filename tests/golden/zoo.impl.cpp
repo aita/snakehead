@@ -173,9 +173,16 @@ void main()
     snakehead::print(Kind_label_1, static_cast<::inventory::Kind>(member_1),
                      enum_value_(::inventory::Priority::HIGH) + 1,
                      enum_value_(::inventory::Priority::LOW) < enum_value_(::inventory::Priority::HIGH));
-    snakehead::print(::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30}, 4),
-                     ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"}, 3),
-                     ::inventory::LIMIT, ::inventory::LIMIT);
+    // L56: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+    snakehead::Int pick_1 = ::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
+                                                              4);
+    if (snakehead::raised())
+        return;
+    snakehead::str pick_2 = ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
+                                                              3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(pick_1, pick_2, ::inventory::LIMIT, ::inventory::LIMIT);
     snakehead::print(::zoo::capped(9), ::zoo::capped(2));
     snakehead::Int c;
     ::inventory::guarded* guarded_1 = snakehead::make<::inventory::guarded>(stocks);
@@ -202,7 +209,11 @@ void main()
             snakehead::close_generator(guarded_2);
         }));
     snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
-    snakehead::print(snakehead::list_sum(seen));
+    // L62: print(sum(seen))
+    snakehead::Int tmp_1 = snakehead::list_sum(seen);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1);
     ::zoo::guarded* guarded_3 = snakehead::make<::zoo::guarded>(stocks);
     snakehead::try_(
         [&] {

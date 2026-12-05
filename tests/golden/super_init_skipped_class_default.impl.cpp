@@ -189,7 +189,12 @@ const snakehead::Descriptor Late::descriptor{"Late", &Point::descriptor, &Late::
 snakehead::list<snakehead::str> names(Pair* p)
 {
     snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(p).items()) {
+    // L28: for k, v in vars(p).items():
+    //          out.append(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
+    if (snakehead::raised())
+        return {};
+    for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
     return out_;
@@ -215,7 +220,12 @@ snakehead::str what(Pair* p)
 snakehead::list<snakehead::str> pnames(Point* p)
 {
     snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(p).items()) {
+    // L72: for k, v in vars(p).items():
+    //          out.append(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
+    if (snakehead::raised())
+        return {};
+    for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
     return out_;
@@ -232,57 +242,97 @@ void main()
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
     bool tmp_1 = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
+    if (snakehead::raised())
+        return;
     snakehead::str tmp_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_1 = ::super_init_skipped_class_default::names(c);
+    if (snakehead::raised())
+        return;
     snakehead::str what_1 = ::super_init_skipped_class_default::what(c);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_1, tmp_2, tmp_3, names_1, what_1);
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     snakehead::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L83: print(repr(c), c == d, names(c), what(c))
     snakehead::str tmp_4 = snakehead::str(repr_text(c));
     snakehead::list<snakehead::str> names_2 = ::super_init_skipped_class_default::names(c);
+    if (snakehead::raised())
+        return;
     snakehead::str what_2 = ::super_init_skipped_class_default::what(c);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_4, c->eq_(d), names_2, what_2);
     snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
                            1) += "e";
     // L85: print(c.y, names(c), what(c), c == d)
     snakehead::str tmp_5 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_3 = ::super_init_skipped_class_default::names(c);
+    if (snakehead::raised())
+        return;
     snakehead::str what_3 = ::super_init_skipped_class_default::what(c);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_5, names_3, what_3, c->eq_(d));
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
     snakehead::str tmp_6 = snakehead::str(repr_text(snakehead::init(maybe_obj_1.make(), true)));
     snakehead::str what_4 = ::super_init_skipped_class_default::what(snakehead::init(maybe_obj_2.make(),
                                                                                      true));
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> names_4 = ::super_init_skipped_class_default::names(snakehead::init(snakehead::make<Maybe>(),
                                                                                                         true));
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_6, what_4, names_4);
     Point* a = snakehead::init(snakehead::make<Some>(), true, 7);
+    if (snakehead::raised())
+        return;
     Point* b = snakehead::init(snakehead::make<Some>(), true, 3);
+    if (snakehead::raised())
+        return;
     Point* e = snakehead::init(snakehead::make<Some>(), false, 0);
+    if (snakehead::raised())
+        return;
     // L90: print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
     snakehead::list<snakehead::str> pnames_1 = ::super_init_skipped_class_default::pnames(a);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> pnames_2 = ::super_init_skipped_class_default::pnames(b);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> pnames_3 = ::super_init_skipped_class_default::pnames(e);
+    if (snakehead::raised())
+        return;
     snakehead::Int tmp_7 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::Int tmp_8 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
     snakehead::Int tmp_9 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_10 = snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y");
-    snakehead::print(pnames_1, pnames_2, pnames_3, tmp_7, tmp_8, tmp_9, tmp_10);
+    snakehead::print(pnames_1, pnames_2, pnames_3, tmp_7, tmp_8, tmp_9,
+                     snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y"));
     snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
     snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}[0],
                                 snakehead::box(snakehead::Int(1)));
+    if (snakehead::raised())
+        return;
     // L93: print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
     snakehead::list<snakehead::str> pnames_4 = ::super_init_skipped_class_default::pnames(b);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> pnames_5 = ::super_init_skipped_class_default::pnames(e);
-    snakehead::Int tmp_11 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::print(pnames_4, pnames_5, tmp_11,
+    if (snakehead::raised())
+        return;
+    snakehead::print(pnames_4, pnames_5,
+                     snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w"),
                      snakehead::field_is_readable(e, &Point::fields_set_, 2, 1));
     Point* late = snakehead::init(snakehead::make<Late>());
+    if (snakehead::raised())
+        return;
     // L95: print(pnames(late), late.w)
     snakehead::list<snakehead::str> pnames_6 = ::super_init_skipped_class_default::pnames(late);
-    snakehead::Int tmp_12 = snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::print(pnames_6, tmp_12);
+    if (snakehead::raised())
+        return;
+    snakehead::print(pnames_6,
+                     snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w"));
 }
 
 }  // namespace super_init_skipped_class_default

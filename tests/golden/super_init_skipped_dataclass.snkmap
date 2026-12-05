@@ -12,21 +12,21 @@ g 50
 78 23 super().__init__(1, "a")
 97 26 def names(p: Pair) -> list[str]:
 99 27 out: list[str] = []
-100 28 for k, v in vars(p).items():
-101 29 out.append(k)
-103 30 return out
-107 33 def main() -> None:
-111 34 p = Pair(3, "c")
-113 35 print(p, p == Pair(3, "c"), names(p))
-117 36 a: Pair = Maybe(True)
-118 37 b: Pair = Maybe(True)
-120 38 print(a, a == b, names(a))
-123 39 c: Pair = Maybe(False)
-125 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-129 41 c.y = "b"
-131 42 c.x = 1
-133 43 print(c, c == a, names(c))
-136 44 d: Pair = Maybe(False)
-137 45 d.y = "z"
-139 46 print(names(d))
-140 47 print(repr(d))
+102 28 for k, v in vars(p).items():
+106 29 out.append(k)
+108 30 return out
+112 33 def main() -> None:
+116 34 p = Pair(3, "c")
+118 35 print(p, p == Pair(3, "c"), names(p))
+124 36 a: Pair = Maybe(True)
+125 37 b: Pair = Maybe(True)
+127 38 print(a, a == b, names(a))
+132 39 c: Pair = Maybe(False)
+134 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+140 41 c.y = "b"
+142 42 c.x = 1
+144 43 print(c, c == a, names(c))
+149 44 d: Pair = Maybe(False)
+150 45 d.y = "z"
+153 46 print(names(d))
+157 47 print(repr(d))

@@ -24,15 +24,25 @@ void main()
     xs.append(9);
     // L10: print(xs.pop(), xs.pop(0), xs)
     snakehead::Int tmp_1 = xs.pop();
+    if (snakehead::raised())
+        return;
     snakehead::Int tmp_2 = xs.pop(0);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_1, tmp_2, xs);
     xs.insert(1, 7);
     xs.insert(-100, 0);
     xs.insert(100, 4);
-    snakehead::print(xs, xs.index(8), xs.count(3));
+    // L14: print(xs, xs.index(8), xs.count(3))
+    snakehead::Int tmp_3 = xs.index(8);
+    if (snakehead::raised())
+        return;
+    snakehead::print(xs, tmp_3, xs.count(3));
     xs.extend(snakehead::list<snakehead::Int>{2, 2});
     xs.extend(xs);
     xs.remove(2);
+    if (snakehead::raised())
+        return;
     snakehead::print(xs, snakehead::len(xs));
     snakehead::list<snakehead::Int> ys = xs.copy();
     ys.sort(false);
@@ -43,20 +53,46 @@ void main()
     ys.reverse();
     snakehead::print(ys, snakehead::sorted(xs, false), snakehead::sorted(xs, true));
     ys.erase(0);
+    if (snakehead::raised())
+        return;
     ys.erase(-1);
+    if (snakehead::raised())
+        return;
     snakehead::print(ys);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "fig"};
     words.sort(false);
-    snakehead::print(words, snakehead::list_min(words), snakehead::list_max(words),
-                     words.index("fig"));
+    // L29: print(words, min(words), max(words), words.index("fig"))
+    snakehead::str tmp_4 = snakehead::list_min(words);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_5 = snakehead::list_max(words);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_6 = words.index("fig");
+    if (snakehead::raised())
+        return;
+    snakehead::print(words, tmp_4, tmp_5, tmp_6);
     snakehead::list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};
     fs.sort(true);
-    snakehead::print(fs, snakehead::list_min(fs), snakehead::list_max(fs),
+    // L32: print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+    double tmp_7 = snakehead::list_min(fs);
+    if (snakehead::raised())
+        return;
+    double tmp_8 = snakehead::list_max(fs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(fs, tmp_7, tmp_8,
                      snakehead::min_of<snakehead::Int>(snakehead::min_of<snakehead::Int>(3, 1), 2),
                      snakehead::max_of<double>(1.5, 2.5),
                      snakehead::min_of<snakehead::str>("b", "a"));
-    snakehead::print(snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     snakehead::list_sum(xs),
+    // L33: print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+    snakehead::Int tmp_9 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3});
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_10 = snakehead::list_sum(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_9, tmp_10,
                      snakehead::list<snakehead::Int>{1, 2} + snakehead::list<snakehead::Int>{3},
                      snakehead::list<snakehead::Int>{0} * 3,
                      2 * snakehead::list<snakehead::str>{"ab"},
@@ -74,7 +110,11 @@ void main()
     snakehead::list<snakehead::Int> zs;
     zs.clear();
     if (snakehead::len(snakehead::sys::argv) > 0) {
-        snakehead::print(zs.pop());
+        // L47: print(zs.pop())
+        snakehead::Int tmp_11 = zs.pop();
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_11);
     }
 }
 

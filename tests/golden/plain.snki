@@ -1,7 +1,7 @@
 snakehead-interface 1
 module plain (plain.py)
 imports shapes_a
-def main() -> None: may fault; not realtime
+def main() -> None: not realtime
 def $init() -> None: not realtime
-def $start() -> None: may fault; not realtime
+def $start() -> None: not realtime
 cpp-interface 55bf3881f34958b6a8ddba82bcf72b0c

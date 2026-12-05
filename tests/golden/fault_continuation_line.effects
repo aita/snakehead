@@ -1,2 +1,2 @@
-pick: may fault; realtime
-main: may fault; not realtime: line 13 allocates a list
+pick: may raise IndexError; realtime
+main: may raise IndexError, ZeroDivisionError; not realtime: line 13 allocates a list

@@ -1,48 +1,48 @@
 [../../stdlib/math.py]
-sqrt: may fault; realtime
-cbrt: may fault; realtime
-exp: may fault; realtime
-exp2: may fault; realtime
-expm1: may fault; realtime
-_log: may fault; realtime
-log: may fault; realtime
-log2: may fault; realtime
-log10: may fault; realtime
-log1p: may fault; realtime
-pow: may fault; realtime
-sin: may fault; realtime
-cos: may fault; realtime
-tan: may fault; realtime
-asin: may fault; realtime
-acos: may fault; realtime
-atan: may fault; realtime
+sqrt: may raise Exception; realtime
+cbrt: may raise Exception; realtime
+exp: may raise Exception; realtime
+exp2: may raise Exception; realtime
+expm1: may raise Exception; realtime
+_log: may raise Exception; realtime
+log: may raise Exception, ZeroDivisionError; realtime
+log2: may raise Exception; realtime
+log10: may raise Exception; realtime
+log1p: may raise Exception; realtime
+pow: may raise Exception; realtime
+sin: may raise Exception; realtime
+cos: may raise Exception; realtime
+tan: may raise Exception; realtime
+asin: may raise Exception; realtime
+acos: may raise Exception; realtime
+atan: may raise Exception; realtime
 atan2: realtime
-sinh: may fault; realtime
-cosh: may fault; realtime
-tanh: may fault; realtime
-asinh: may fault; realtime
-acosh: may fault; realtime
-atanh: may fault; realtime
+sinh: may raise Exception; realtime
+cosh: may raise Exception; realtime
+tanh: may raise Exception; realtime
+asinh: may raise Exception; realtime
+acosh: may raise Exception; realtime
+atanh: may raise Exception; realtime
 degrees: realtime
 radians: realtime
 hypot: not realtime: line 218 allocates a list
-dist: may fault; not realtime: line 232 allocates a list
+dist: may raise Exception, ValueError, IndexError; not realtime: line 232 allocates a list
 _vector_norm: realtime
 erf: realtime
 erfc: realtime
-gamma: may fault; realtime
-lgamma: may fault; realtime
-_floor: may fault; realtime
-_ceil: may fault; realtime
-_trunc: may fault; realtime
-floor: may fault; realtime
-ceil: may fault; realtime
-trunc: may fault; realtime
+gamma: may raise Exception; realtime
+lgamma: may raise Exception; realtime
+_floor: may raise Exception; realtime
+_ceil: may raise Exception; realtime
+_trunc: may raise Exception; realtime
+floor: may raise Exception; realtime
+ceil: may raise Exception; realtime
+trunc: may raise Exception; realtime
 fabs: realtime
 copysign: realtime
-fmod: may fault; realtime
-remainder: may fault; realtime
-ldexp: may fault; realtime
+fmod: may raise Exception; realtime
+remainder: may raise Exception; realtime
+ldexp: may raise Exception; realtime
 _frexp_mantissa: realtime
 _frexp_exponent: realtime
 frexp: realtime
@@ -50,32 +50,32 @@ _modf_fraction: realtime
 _modf_integer: realtime
 modf: realtime
 _nextafter: realtime
-_nextafter_steps: may fault; realtime
-nextafter: may fault; realtime
+_nextafter_steps: may raise Exception; realtime
+nextafter: may raise Exception; realtime
 ulp: realtime
 isnan: realtime
 isinf: realtime
 isfinite: realtime
-isclose: may fault; realtime
-fsum: may fault; not realtime: line 446 allocates a list
-factorial: may fault; realtime
-gcd: may fault; realtime
-lcm: may fault; not realtime: line 543 allocates the tuple of *args
+isclose: may raise ValueError; realtime
+fsum: may raise IndexError, OverflowError, Exception, ValueError; not realtime: line 446 allocates a list
+factorial: may raise ValueError; realtime
+gcd: may raise ZeroDivisionError, Exception; realtime
+lcm: may raise ZeroDivisionError, Exception; not realtime: line 543 allocates the tuple of *args
 _bit_length: realtime
-isqrt: may fault; realtime
-comb: may fault; not realtime: line 585 allocates the tuple of *args
-perm: may fault; realtime
-$init: may fault; realtime
+isqrt: may raise ValueError, Exception, ZeroDivisionError; realtime
+comb: may raise ValueError, ZeroDivisionError, Exception; not realtime: line 585 allocates the tuple of *args
+perm: may raise ValueError; realtime
+$init: may raise Exception; realtime
 [std_math.py]
 show: not realtime: line 10 allocates a str
-powers: may fault; not realtime: line 14 calls show, which allocates a str (line 10)
-trigonometry: may fault; not realtime: line 24 calls show, which allocates a str (line 10)
-special: may fault; not realtime: line 35 calls show, which allocates a str (line 10)
-parts: may fault; realtime
-sums: may fault; not realtime: line 58 allocates a list
-integers: may fault; not realtime: line 67 allocates the tuple of *args
-arguments: may fault; not realtime: line 76 allocates a list
-values: may fault; not realtime: line 93 makes a function value, which allocates
-main: may fault; not realtime: line 98 calls powers, which calls show, which allocates a str (line 10)
-$init: may fault; realtime
-$start: may fault; not realtime: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)
+powers: may raise Exception, ZeroDivisionError; not realtime: line 14 calls show, which allocates a str (line 10)
+trigonometry: may raise Exception, ValueError, IndexError; not realtime: line 24 calls show, which allocates a str (line 10)
+special: may raise Exception; not realtime: line 35 calls show, which allocates a str (line 10)
+parts: may raise Exception, ValueError; realtime
+sums: may raise IndexError, OverflowError, Exception, ValueError, ZeroDivisionError; not realtime: line 58 allocates a list
+integers: may raise ValueError, ZeroDivisionError, Exception; not realtime: line 67 allocates the tuple of *args
+arguments: may raise ValueError, IndexError, OverflowError, Exception, ZeroDivisionError; not realtime: line 76 allocates a list
+values: may raise Exception; not realtime: line 93 makes a function value, which allocates
+main: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime: line 98 calls powers, which calls show, which allocates a str (line 10)
+$init: may raise Exception; realtime
+$start: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)

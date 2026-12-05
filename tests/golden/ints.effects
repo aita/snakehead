@@ -1,7 +1,7 @@
 triangle: realtime
-mixed: may fault; realtime
-floors: may fault; not realtime: line 31 allocates a list
-weighted: may fault; realtime
-last_index: may fault; realtime
-countdown: may fault; realtime
-main: may fault; not realtime: line 58 allocates a list
+mixed: may raise ZeroDivisionError; realtime
+floors: not realtime: line 31 allocates a list
+weighted: may raise IndexError; realtime
+last_index: may raise IndexError; realtime
+countdown: realtime
+main: may raise ZeroDivisionError, IndexError, Exception; not realtime: line 58 allocates a list

@@ -189,6 +189,10 @@ bool middle::body_1(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(inner_1);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
     tstate_1 = 0;
     return false;
@@ -219,6 +223,10 @@ bool middle::body_2(snakehead::Int& out)
                 tstate_2 = 0;
                 return false;
             }
+        }
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
         }
     }
     tstate_2 = 0;
@@ -305,10 +313,14 @@ void main()
                 snakehead::finally([&] {
                     snakehead::close_generator(middle_1);
                 }));
+            if (snakehead::raised())
+                return;
         },
         snakehead::finally([&] {
             snakehead::print("main finally");
         }));
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace generator_fault_inside

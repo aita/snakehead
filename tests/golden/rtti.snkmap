@@ -83,21 +83,21 @@ g 220
 348 137 for s in shapes:
 349 138 print(describe(s), "|", exact(s), "|", either(s))
 350 139 attributes(s)
-351 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
-356 141 print(f"{type(s)} {s.area()}")
-360 142 print(either(None))
-361 143 t = type(shapes[1])
-362 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
-365 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
-369 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
-370 147 p = Point(1, 2)
-371 148 c = Color.GREEN
-372 149 n = 3
-373 150 f = 2.5
-374 151 b = True
-375 152 text = "x"
-376 153 xs = [1, 2]
-377 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
-381 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
-389 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
-390 157 structural()
+353 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
+358 141 print(f"{type(s)} {s.area()}")
+362 142 print(either(None))
+363 143 t = type(shapes[1])
+364 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
+368 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
+384 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
+385 147 p = Point(1, 2)
+386 148 c = Color.GREEN
+387 149 n = 3
+388 150 f = 2.5
+389 151 b = True
+390 152 text = "x"
+391 153 xs = [1, 2]
+392 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
+396 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
+404 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
+405 157 structural()

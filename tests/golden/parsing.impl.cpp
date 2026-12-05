@@ -63,13 +63,23 @@ void main()
                                                                    "-9223372036854775808",
                                                                    "\t5\n"}) {
         s = s_item_1;
-        snakehead::print(snakehead::repr(s), snakehead::parse_int(s));
+        // L28: print(repr(s), int(s))
+        snakehead::str tmp_1 = snakehead::repr(s);
+        snakehead::Int tmp_2 = snakehead::parse_int(s);
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_1, tmp_2);
     }
     for (snakehead::str s_item_2 : snakehead::list<snakehead::str>{"1.5", " -2e3 ", "1_0.2_5",
                                                                    "inf", "-Infinity", ".5",
                                                                    "5."}) {
         s = s_item_2;
-        snakehead::print(snakehead::repr(s), snakehead::parse_float(s));
+        // L30: print(repr(s), float(s))
+        snakehead::str tmp_3 = snakehead::repr(s);
+        double tmp_4 = snakehead::parse_float(s);
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_3, tmp_4);
     }
     Box* b = ::parsing::biggest(snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
                                                       snakehead::init(snakehead::make<Box>(), 9),
@@ -77,8 +87,17 @@ void main()
     snakehead::print(::parsing::describe(b), ::parsing::describe(nullptr),
                      ::parsing::describe(snakehead::init(box_obj.make(), -1)));
     snakehead::list<snakehead::str> words{"12", "x", "34"};
-    snakehead::print(snakehead::parse_int(words[0]) + snakehead::parse_int(words[2]),
-                     snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]));
+    // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+    snakehead::Int tmp_5 = snakehead::parse_int(words[0]);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_6 = snakehead::parse_int(words[2]);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_7 = snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_5 + tmp_6, tmp_7);
 }
 
 }  // namespace parsing

@@ -308,7 +308,7 @@ let gen_closes (f : func) =
   and region (s : stmt) =
     match s.s with
     | Try (b, hs, o, fin) ->
-      (fin <> [] || List.exists (fun h -> h.htype.cbuiltin && List.mem h.htype.cname [ "BaseException"; "GeneratorExit" ]) hs)
+      (fin <> [] || List.exists (fun h -> List.exists (fun (c : cls) -> c.cbuiltin && List.mem c.cname [ "BaseException"; "GeneratorExit" ]) h.hclasses) hs)
       && List.exists has_yield (b :: o :: fin :: List.map (fun h -> h.hbody) hs)
     | With (_, _, _, _, b) -> has_yield b
     | ForIter (_, g, b) -> has_yield b && (match direct_gen g with Some (f, _) -> closes f | None -> true)

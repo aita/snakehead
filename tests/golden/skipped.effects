@@ -1,9 +1,9 @@
 [parts.py]
-Part.__init__: may fault; not realtime: line 9 calls Part.describe, which allocates a str (line 12)
-Part.describe: may fault; not realtime: line 12 allocates a str
-show: may fault; not realtime: line 16 allocates a str
+Part.__init__: may raise AttributeError; not realtime: line 9 calls Part.describe, which allocates a str (line 12)
+Part.describe: may raise AttributeError; not realtime: line 12 allocates a str
+show: may raise AttributeError; not realtime: line 16 allocates a str
 [skipped.py]
-Maybe.__init__: may fault; not realtime: line 13 calls Part.__init__, which calls Part.describe, which allocates a str (line 12)
-Maybe.describe: may fault; not realtime: line 16 allocates a str
+Maybe.__init__: may raise AttributeError; not realtime: line 13 calls Part.__init__, which calls Part.describe, which allocates a str (line 12)
+Maybe.describe: may raise AttributeError; not realtime: line 16 allocates a str
 Own.__init__: realtime
-main: may fault; not realtime: line 25 calls Maybe.__init__, which calls Part.__init__, which calls Part.describe, which allocates a str (line 12)
+main: may raise AttributeError; not realtime: line 25 calls Maybe.__init__, which calls Part.__init__, which calls Part.describe, which allocates a str (line 12)

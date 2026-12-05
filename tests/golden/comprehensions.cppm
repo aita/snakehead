@@ -71,6 +71,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     snakehead::list<snakehead::Int> __snk_v_y_30_17_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_y_30_17_it_1;
+    snakehead::Int tmp_1;
     snakehead::list<snakehead::Int> __snk_v_y_31_18_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_y_31_18_it_1;
 

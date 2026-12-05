@@ -2,18 +2,18 @@ Stop.__init__: realtime
 Scope.__init__: realtime
 Scope.__enter__: realtime
 Scope.__exit__: realtime
-squares: may fault; not realtime: line 28 is a generator, whose call allocates its frame
-collatz: may fault; not realtime: line 33 is a generator, whose call allocates its frame
-framed: may fault; not realtime: line 43 is a generator, whose call allocates its frame
+squares: not realtime: line 28 is a generator, whose call allocates its frame
+collatz: not realtime: line 33 is a generator, whose call allocates its frame
+framed: not realtime: line 43 is a generator, whose call allocates its frame
 loud: not realtime: line 52 is a generator, whose call allocates its frame
-values: may fault; not realtime: line 62 is a generator, whose call allocates its frame
-shifted: may fault; not realtime: line 69 is a generator, whose call allocates its frame
-check: may raise Stop; may fault; not realtime: line 76 raises Stop, which allocates the exception
-positives: may fault; not realtime: line 80 is a generator, whose call allocates its frame
+values: not realtime: line 62 is a generator, whose call allocates its frame
+shifted: not realtime: line 69 is a generator, whose call allocates its frame
+check: may raise Stop; realtime
+positives: not realtime: line 80 is a generator, whose call allocates its frame
 until_zero: not realtime: line 92 is a generator, whose call allocates its frame
-guarded: may fault; not realtime: line 105 is a generator, whose call allocates its frame
-caught: may fault; not realtime: line 118 is a generator, whose call allocates its frame
-scoped: may fault; not realtime: line 129 is a generator, whose call allocates its frame
-indexed: may fault; not realtime: line 137 is a generator, whose call allocates its frame
-leaky: may raise Stop; may fault; not realtime: line 149 is a generator, whose call allocates its frame
-main: may fault; not realtime: line 156 creates a generator, which allocates its frame
+guarded: not realtime: line 105 is a generator, whose call allocates its frame
+caught: not realtime: line 118 is a generator, whose call allocates its frame
+scoped: not realtime: line 129 is a generator, whose call allocates its frame
+indexed: may raise IndexError; not realtime: line 137 is a generator, whose call allocates its frame
+leaky: may raise Stop; not realtime: line 149 is a generator, whose call allocates its frame
+main: may raise IndexError; not realtime: line 156 creates a generator, which allocates its frame

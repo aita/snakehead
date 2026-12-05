@@ -88,8 +88,17 @@ void Scope::enter_()
 // L36: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
 bool Scope::exit_(snakehead::BaseException*)
 {
-    snakehead::print("exit", payload->name, payload->total());
-    return payload->total() < 0;
+    // L38: print("exit", self.payload.name, self.payload.total())
+    snakehead::str tmp_1 = payload->name;
+    snakehead::Int total_1 = payload->total();
+    if (snakehead::raised())
+        return false;
+    snakehead::print("exit", tmp_1, total_1);
+    // L39: return self.payload.total() < 0   # never swallows
+    snakehead::Int total_2 = payload->total();
+    if (snakehead::raised())
+        return false;
+    return total_2 < 0;
 }
 
 void Scope::trace_fields(snakehead::Tracer& t) const
@@ -187,7 +196,14 @@ bool held::next(snakehead::Int& out)
         if (snakehead::raised_is<Boom>()) {
             // L51: except Boom as e:
             e = snakehead::take_raised<Boom>();
-            snakehead::print("caught", e->payload->name, e->payload->total());
+            // L52: print("caught", e.payload.name, e.payload.total())
+            tmp_1 = e->payload->name;
+            total_1 = e->payload->total();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("caught", tmp_1, total_1);
         } else if (snakehead::raised()) {
             state = -1;
             return false;
@@ -211,6 +227,8 @@ void held::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->total_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->tstate_2);
     snakehead::trace(t, this->held_2);
@@ -326,7 +344,12 @@ bool inner::body_1(snakehead::Int& out)
 // L66: finally: (when a fault unwinds the try)
 void inner::finally_1()
 {
-    snakehead::print("inner finally", p->name, p->total());
+    // L70: print("inner finally", p.name, p.total())
+    snakehead::str tmp_1 = p->name;
+    snakehead::Int total_1 = p->total();
+    if (snakehead::raised())
+        return;
+    snakehead::print("inner finally", tmp_1, total_1);
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -389,6 +412,10 @@ bool outer::body_1(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(inner_1);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
     tstate_1 = 0;
     return false;
@@ -418,6 +445,10 @@ bool outer::body_2(snakehead::Int& out)
                 tstate_2 = 0;
                 return false;
             }
+        }
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
         }
     }
     tstate_2 = 0;

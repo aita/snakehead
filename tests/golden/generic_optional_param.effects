@@ -3,4 +3,4 @@ Node.__init__: realtime
 Node.total: realtime
 Holder.__init__: realtime
 get: realtime
-main: may fault; not realtime: line 37 allocates a Node object (it escapes: passed to Node(), which keeps it at line 37)
+main: may raise AttributeError; not realtime: line 37 allocates a Node object (it escapes: passed to Node(), which keeps it at line 37)

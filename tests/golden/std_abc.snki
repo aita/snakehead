@@ -2,9 +2,9 @@ snakehead-interface 1
 module std_abc (std_abc.py)
 imports abc
 class Shape(abc.ABC): heap
-  def area() -> float: virtual; may fault; realtime; overridden in std_abc.Square, std_abc.Circle
-  def name() -> str: virtual; may fault; realtime; overridden in std_abc.Square, std_abc.Circle
-  def describe() -> str: may fault; not realtime
+  def area() -> float: virtual; may raise NotImplementedError; realtime; overridden in std_abc.Square, std_abc.Circle
+  def name() -> str: virtual; may raise NotImplementedError; realtime; overridden in std_abc.Square, std_abc.Circle
+  def describe() -> str: may raise NotImplementedError; not realtime
 class Square(Shape): heap
   field side: float
   def __init__(side: float) -> None: realtime; escapes side
@@ -16,8 +16,8 @@ class Circle(Shape): heap dataclass
   def area() -> float: realtime
   def name() -> str: realtime
 class Named(abc.ABC): heap
-  def label() -> str: virtual; may fault; realtime; overridden in std_abc.Tag
+  def label() -> str: virtual; may raise NotImplementedError; realtime; overridden in std_abc.Tag
 class Tag(Named): heap
   def label() -> str: realtime
-def main() -> None: may fault; not realtime
+def main() -> None: may raise NotImplementedError; not realtime
 cpp-interface 773a92524f76980579fd04b40e113793

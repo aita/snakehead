@@ -129,9 +129,22 @@ void main()
     snakehead::print(n->base.index() == 1, m->base.index() == 1, m->base.index() != 1);
     snakehead::print(m);
     snakehead::print(n);
-    snakehead::print(::value_optional_fields::describe(m), ::value_optional_fields::describe(n),
-                     ::value_optional_fields::describe(n->with_base(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}})),
-                     ::value_optional_fields::describe(m->with_base(std::variant<Reg, std::monostate>{std::in_place_index<1>})));
+    // L42: print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
+    snakehead::str describe_1 = ::value_optional_fields::describe(m);
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_2 = ::value_optional_fields::describe(n);
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_3 = ::value_optional_fields::describe(n->with_base(std::variant<Reg,
+                                                                               std::monostate>{std::in_place_index<0>, Reg{5}}));
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_4 = ::value_optional_fields::describe(m->with_base(std::variant<Reg,
+                                                                               std::monostate>{std::in_place_index<1>}));
+    if (snakehead::raised())
+        return;
+    snakehead::print(describe_1, describe_2, describe_3, describe_4);
     snakehead::print(m->eq_(snakehead::init(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{3}}, 8)),
                      m->eq_(n));
     Slot* s = snakehead::init(snakehead::make<Slot>(), std::variant<Reg,

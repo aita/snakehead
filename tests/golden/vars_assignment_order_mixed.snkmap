@@ -28,20 +28,20 @@ g 119
 146 60 super().__init__(1, 2)
 164 44 def names(o: Root) -> list[str]:
 166 45 out: list[str] = []
-167 46 for k, v in vars(o).items():
-168 47 out.append(k)
-170 48 return out
-174 63 def main() -> None:
-179 64 a = Leaf(True)
-180 65 b = Leaf(False)
-182 66 print(names(a), names(b), names(Root()))
-186 67 retag(b, "p")
-188 68 print(names(b), b.tag)
-191 69 retag(a, "q")
-193 70 print(names(a), a.tag)
-196 71 s: Slot = Skips(True)
-197 72 t: Slot = Skips(False)
-199 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-202 74 t.b = 2
-203 75 t.a = 1
-204 76 print(repr(t), s == t)
+169 46 for k, v in vars(o).items():
+173 47 out.append(k)
+175 48 return out
+179 63 def main() -> None:
+184 64 a = Leaf(True)
+185 65 b = Leaf(False)
+187 66 print(names(a), names(b), names(Root()))
+197 67 retag(b, "p")
+199 68 print(names(b), b.tag)
+203 69 retag(a, "q")
+205 70 print(names(a), a.tag)
+209 71 s: Slot = Skips(True)
+210 72 t: Slot = Skips(False)
+212 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+215 74 t.b = 2
+216 75 t.a = 1
+217 76 print(repr(t), s == t)

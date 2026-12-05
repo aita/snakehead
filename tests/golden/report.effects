@@ -1,5 +1,5 @@
 [totals.py]
 Tally.__init__: realtime
-Tally.add_all: may fault; realtime
+Tally.add_all: may raise Exception; realtime
 [report.py]
-main: may fault; not realtime: line 8 allocates a list
+main: may raise Exception; not realtime: line 8 allocates a list

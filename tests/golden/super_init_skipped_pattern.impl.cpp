@@ -119,6 +119,8 @@ void Shown::init_()
 {
     ready = true;
     show();
+    if (snakehead::raised())
+        return;
 }
 
 // L87: def show(self) -> None:
@@ -143,6 +145,8 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 void Later::init_()
 {
     Shown::init_();
+    if (snakehead::raised())
+        return;
     snakehead::set_field(this, &Later::late, &Later::fields_set_, 0) = 3;
 }
 
@@ -221,6 +225,8 @@ snakehead::str of_any(snakehead::Any v)
     bool __snk_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
         Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v);
+        if (snakehead::raised())
+            return {};
         if (snakehead::field_is_set(__snk_part_object_64_13, &Say::fields_set_, 0)) {
             snakehead::Int m = snakehead::get_field(__snk_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
@@ -249,19 +255,31 @@ void main()
                                                            std::variant<Say*,
                                                            snakehead::Int>{std::in_place_index<1>, 7}};
     for (std::variant<Say*, snakehead::Int> v : vs) {
-        snakehead::print(::super_init_skipped_pattern::first(v));
+        // L109: print(first(v))
+        snakehead::str first_1 = ::super_init_skipped_pattern::first(v);
+        if (snakehead::raised())
+            return;
+        snakehead::print(first_1);
     }
     snakehead::list<Say*> ws{snakehead::init(snakehead::make<Say>(), 0),
                              snakehead::init(snakehead::make<Quiet>(), 3),
                              snakehead::init(snakehead::make<Quiet>(), 0), nullptr};
     for (Say* w : ws) {
-        snakehead::print(::super_init_skipped_pattern::last(w));
+        // L112: print(last(w))
+        snakehead::str last_1 = ::super_init_skipped_pattern::last(w);
+        if (snakehead::raised())
+            return;
+        snakehead::print(last_1);
     }
     for (Say* x : snakehead::list<Say*>{snakehead::init(snakehead::make<Say>(), 0),
                                         snakehead::init(snakehead::make<Say>(), 5),
                                         snakehead::init(snakehead::make<Quiet>(), 1),
                                         snakehead::init(snakehead::make<Quiet>(), 0)}) {
-        snakehead::print(::super_init_skipped_pattern::again(x));
+        // L114: print(again(x))
+        snakehead::str again_1 = ::super_init_skipped_pattern::again(x);
+        if (snakehead::raised())
+            return;
+        snakehead::print(again_1);
     }
     Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
     bool __snk_matched_115_4 = false;
@@ -292,12 +310,20 @@ void main()
         }
     }
     Later* o = snakehead::init(later_obj.make());
+    if (snakehead::raised())
+        return;
     o->show();
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Any> anys{snakehead::box(snakehead::init(snakehead::make<Say>(), 1)),
                                          snakehead::box(snakehead::init(snakehead::make<Quiet>(), 0)),
                                          snakehead::box(snakehead::Int(3))};
     for (snakehead::Any y : anys) {
-        snakehead::print(::super_init_skipped_pattern::of_any(y));
+        // L133: print(of_any(y))
+        snakehead::str of_any_1 = ::super_init_skipped_pattern::of_any(y);
+        if (snakehead::raised())
+            return;
+        snakehead::print(of_any_1);
     }
 }
 

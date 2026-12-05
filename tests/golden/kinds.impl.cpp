@@ -193,12 +193,16 @@ void main()
                          snakehead::type_of(a) == &Cat::descriptor,
                          snakehead::is<::creatures::Dog>(a));
         ::kinds::attributes(a);
+        if (snakehead::raised())
+            return;
         snakehead::print(a->name);
     }
     ::creatures::Animal* leo = zoo[3];
     snakehead::print(snakehead::attr_as<Lion, ::creatures::Animal>(leo, "mane")->mane);
     snakehead::print("creatures", "__main__", "Lion");
     ::kinds::tags();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace kinds

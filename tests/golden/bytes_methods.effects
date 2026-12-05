@@ -1,2 +1,2 @@
 describe: not realtime: line 5 allocates a str
-main: may fault; not realtime: line 9 allocates a bytes
+main: may raise Exception, IndexError; not realtime: line 9 allocates a bytes

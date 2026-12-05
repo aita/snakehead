@@ -24,27 +24,27 @@ file frames.impl.cpp frames.py
 116 47 v = Vec(float(n), 1.0)
 117 48 if n == 0:
 118 49 return int(v.x)
-120 50 return depth(n - 1) + int(v.y)
-124 53 def main() -> None:
-131 54 acc = 0.0
-132 55 for i in range(5):
-133 56 v = Vec(float(i), 2.0)
-134 57 scale(v, 0.5)
-135 58 acc += v.length2()
-137 59 print(acc)
-138 60 a = Vec(1.0, 1.0)
-139 61 b = a
-140 62 scale(b, 3.0)
-141 63 print(a.x, b.y)
-142 64 shapes = 0.0
-143 65 for k in range(3):
-144 66 s: Shape = Shape(float(k))
-145 67 if k % 2 == 0:
-146 68 s = Circle(float(k))
-148 69 shapes += total_area(s)
-149 70 print(k, s.area())
-151 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-152 72 xs = [1, 2, 3]
-153 73 w = Vec(7.0, 8.0)
-154 74 print(w.x, w.length2())
-155 75 print(xs[int(w.y)])
+121 50 return depth(n - 1) + int(v.y)
+131 53 def main() -> None:
+138 54 acc = 0.0
+139 55 for i in range(5):
+140 56 v = Vec(float(i), 2.0)
+141 57 scale(v, 0.5)
+142 58 acc += v.length2()
+144 59 print(acc)
+145 60 a = Vec(1.0, 1.0)
+146 61 b = a
+147 62 scale(b, 3.0)
+148 63 print(a.x, b.y)
+149 64 shapes = 0.0
+150 65 for k in range(3):
+151 66 s: Shape = Shape(float(k))
+152 67 if k % 2 == 0:
+153 68 s = Circle(float(k))
+155 69 shapes += total_area(s)
+156 70 print(k, s.area())
+159 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+164 72 xs = [1, 2, 3]
+165 73 w = Vec(7.0, 8.0)
+166 74 print(w.x, w.length2())
+168 75 print(xs[int(w.y)])

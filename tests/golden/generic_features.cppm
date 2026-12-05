@@ -160,7 +160,11 @@ template <class T> T first(snakehead::list<T> xs)
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:
 template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 {
-    return f(x);
+    // L75: return f(x)
+    U result_1 = f(x);
+    if (snakehead::raised())
+        return {};
+    return result_1;
 }
 
 // L79: def count(y: T) -> int:
@@ -200,7 +204,11 @@ struct lambda_closure_87_33 {
 
 template <class T> T lambda_closure_87_33<T>::operator()(T v)
 {
-    return f(v);
+    // L87: f(v)
+    T result_1 = f(v);
+    if (snakehead::raised())
+        return {};
+    return result_1;
 }
 
 template <class T> void lambda_closure_87_33<T>::trace_fields(snakehead::Tracer& t) const
@@ -217,7 +225,11 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         snakehead::fn<T(T)> step = lambda_closure_87_33<T>{f};
         T y = x;
         for (std::int64_t _ = 0; _ < times; _++) {
-            y = step(y);
+            // L90: y = step(y)
+            T result_1 = step(y);
+            if (snakehead::raised())
+                return {};
+            y = result_1;
         }
         out_.append(y);
     }

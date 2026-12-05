@@ -1,2 +1,2 @@
-table: may fault; not realtime: line 6 allocates a dict
-main: may fault; not realtime: line 10 calls table, which allocates a dict (line 6)
+table: may raise Exception; not realtime: line 6 allocates a dict
+main: may raise Exception; not realtime: line 10 calls table, which allocates a dict (line 6)

@@ -1,11 +1,11 @@
-inc: may fault; realtime
+inc: realtime
 shout: not realtime: line 12 allocates a str
-apply_int: may fault; not realtime: line 16 calls a function value, which may do anything
-apply_str: may fault; not realtime: line 20 calls a function value, which may do anything
-callback: may fault; not realtime: line 25 makes a function value, which allocates
+apply_int: not realtime: line 16 calls a function value, which may do anything
+apply_str: not realtime: line 20 calls a function value, which may do anything
+callback: not realtime: line 25 makes a function value, which allocates
 Shape.area: realtime
 Square.__init__: realtime
-Square.area: may fault; not realtime: line 38 makes a function value, which allocates
-Circle.area: may fault; not realtime: line 43 makes a function value, which allocates
-total: may fault; not realtime: line 49 calls Square.area, which makes a function value, which allocates (line 38)
-main: may fault; not realtime: line 54 makes a function value, which allocates
+Square.area: not realtime: line 38 makes a function value, which allocates
+Circle.area: not realtime: line 43 makes a function value, which allocates
+total: not realtime: line 49 calls Square.area, which makes a function value, which allocates (line 38)
+main: not realtime: line 54 makes a function value, which allocates

@@ -70,11 +70,24 @@ void main()
                      snakehead::str("--x--").strip("-"), snakehead::str(" a ").lstrip(),
                      snakehead::str(" a ").rstrip());
     snakehead::list<snakehead::str> parts = snakehead::str("a,b,,c").split(",");
+    if (snakehead::raised())
+        return;
     snakehead::print(parts, snakehead::str("a b  c").split(), snakehead::str("-").join(parts),
                      snakehead::len(parts));
-    snakehead::print(snakehead::to_str(snakehead::Int(42)), snakehead::to_str(2.5),
-                     snakehead::to_str(true), snakehead::parse_float("1.25") * 2.0,
-                     snakehead::ord("A"), snakehead::chr(66), snakehead::repr("it's"));
+    // L20: print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+    snakehead::str tmp_1 = snakehead::to_str(snakehead::Int(42));
+    snakehead::str tmp_2 = snakehead::to_str(2.5);
+    snakehead::str tmp_3 = snakehead::to_str(true);
+    double tmp_4 = snakehead::parse_float("1.25");
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_5 = snakehead::ord("A");
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_6 = snakehead::chr(66);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4 * 2.0, tmp_5, tmp_6, snakehead::repr("it's"));
     snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
                                        snakehead::init(named_obj.make(), "box", 3)->format_("")));
     snakehead::str t = "";
@@ -95,7 +108,11 @@ void main()
                      snakehead::str(repr_text(snakehead::list<snakehead::str>{"a"})),
                      snakehead::str(repr_text(snakehead::dict<snakehead::str, snakehead::list<double>>{{"k", snakehead::list<double>{1.5}}})),
                      snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"})));
-    snakehead::print(snakehead::str("x").split(""));
+    // L33: print("x".split(""))
+    snakehead::list<snakehead::str> tmp_7 = snakehead::str("x").split("");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_7);
 }
 
 }  // namespace strings

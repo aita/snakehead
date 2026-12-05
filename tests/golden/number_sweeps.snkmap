@@ -15,19 +15,19 @@ file number_sweeps.impl.cpp number_sweeps.py
 53 36 for a in INTS:
 55 37 for b in DIVISORS:
 56 38 quotient(a, b)
-60 39 for x in FLOATS:
-62 40 for y in FLOATS:
-63 41 float_quotient(x, y)
-66 42 for a in INTS:
-68 43 f = float(a)
-69 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
-77 46 compare(a, x)
-83 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-86 7 BOTTOM = -TOP - 1
-87 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
-104 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
-112 12 INF = float("inf")
-113 13 NAN = float("nan")
-114 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
-123 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-142 35 def main() -> None:
+62 39 for x in FLOATS:
+64 40 for y in FLOATS:
+65 41 float_quotient(x, y)
+70 42 for a in INTS:
+72 43 f = float(a)
+73 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
+81 46 compare(a, x)
+87 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+90 7 BOTTOM = -TOP - 1
+91 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
+108 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
+117 12 INF = float("inf")
+124 13 NAN = float("nan")
+130 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
+139 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+158 35 def main() -> None:

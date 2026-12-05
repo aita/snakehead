@@ -142,6 +142,10 @@ bool walk_group::body_1(snakehead::str& out)
                 return true;
             }
             snakehead::close_generator(walk_item_1);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
         }
     }
     tstate_1 = 0;
@@ -169,6 +173,10 @@ bool walk_group::body_2(snakehead::str& out)
                 tstate_2 = 0;
                 return false;
             }
+        }
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
         }
     }
     tstate_2 = 0;
@@ -323,6 +331,8 @@ void main()
     while (ping_1->next(x)) {
         snakehead::print(x);
     }
+    if (snakehead::raised())
+        return;
     Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
                                   snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
     Group* root = snakehead::init(snakehead::make<Group>(), "root",
@@ -339,6 +349,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_1);
         }));
+    if (snakehead::raised())
+        return;
     ::generators_mutual::walk_group* walk_group_2 = snakehead::make<::generators_mutual::walk_group>(root,
                                                                                                      0);
     snakehead::try_(
@@ -351,6 +363,8 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_2);
         }));
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace generators_mutual

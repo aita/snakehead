@@ -1,0 +1,17 @@
+Manager.__init__: realtime
+Manager.__enter__: realtime
+Manager.__exit__: realtime
+lookup: realtime
+element: may raise IndexError; realtime
+nested: realtime
+divide: realtime
+either: not realtime: line 58 allocates a str
+anything: realtime
+broad: realtime
+check: may raise ValueError, Codes; realtime
+checked: not realtime: line 87 allocates a str
+cleanup: realtime
+managed: not realtime: line 106 allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 106)
+outer_catches: realtime
+asserts: realtime
+main: not realtime: line 133 allocates a dict

@@ -7,5 +7,5 @@ def monotonic() -> float: realtime
 def monotonic_ns() -> int: realtime
 def time() -> float: realtime
 def time_ns() -> int: realtime
-def sleep(secs: float | int) -> None: may fault; realtime
+def sleep(secs: float | int) -> None: may raise Exception; realtime
 cpp-interface 33fb4a191aec1a047975eeb27195e2b5

@@ -3,7 +3,7 @@ Vec.scaled: realtime
 Body.__init__: realtime
 Body.step: realtime
 clamp: realtime
-total: may fault; realtime
-fib: may fault; realtime
-count_in: may fault; realtime
-main: may fault; not realtime: line 73 allocates a dict
+total: may raise IndexError; realtime
+fib: may raise RecursionError; realtime
+count_in: may raise KeyError; realtime
+main: may raise RecursionError, KeyError, IndexError; not realtime: line 73 allocates a dict

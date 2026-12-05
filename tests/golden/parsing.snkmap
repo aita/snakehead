@@ -16,10 +16,10 @@ file parsing.impl.cpp parsing.py
 52 23 return "box " + str(b.v)
 56 26 def main() -> None:
 60 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-66 28 print(repr(s), int(s))
-68 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-72 30 print(repr(s), float(s))
-74 31 b = biggest([Box(3), Box(9), Box(4)])
-77 32 print(describe(b), describe(None), describe(Box(-1)))
-79 33 words = ["12", "x", "34"]
-80 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+67 28 print(repr(s), int(s))
+73 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+78 30 print(repr(s), float(s))
+84 31 b = biggest([Box(3), Box(9), Box(4)])
+87 32 print(describe(b), describe(None), describe(Box(-1)))
+89 33 words = ["12", "x", "34"]
+91 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))

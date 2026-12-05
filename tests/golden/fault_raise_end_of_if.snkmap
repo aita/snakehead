@@ -7,19 +7,19 @@ file fault_raise_end_of_if.cppm fault_raise_end_of_if.py
 48 18 self.n = n
 52 20 def first(self, limit: int) -> T:
 54 21 if self.n > limit:
-55 22 raise IndexError("too far")
-57 23 return self.a
+56 22 raise IndexError("too far")
+59 23 return self.a
 file fault_raise_end_of_if.impl.cpp fault_raise_end_of_if.py
 13 6 def __init__(self, a: int) -> None:
 15 7 self.a = a
 19 9 def get(self, limit: int) -> int:
 21 10 if self.a > limit:
-22 11 raise ValueError("too big")
-24 12 return self.a
-40 26 def main() -> None:
-44 27 b = Box(5)
-45 28 print(b.get(10))
-46 29 p = Pair("x", 3)
-47 30 print(p.first(5))
-48 31 print(b.get(5))
-49 32 print(p.first(1))
+23 11 raise ValueError("too big")
+26 12 return self.a
+42 26 def main() -> None:
+46 27 b = Box(5)
+48 28 print(b.get(10))
+52 29 p = Pair("x", 3)
+54 30 print(p.first(5))
+59 31 print(b.get(5))
+64 32 print(p.first(1))

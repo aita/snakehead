@@ -430,6 +430,8 @@ void outer(snakehead::list<snakehead::str> names)
     snakehead::str prefix = ">";
     snakehead::fn<void()> middle = middle_closure_47_4{names, prefix};
     middle();
+    if (snakehead::raised())
+        return;
 }
 
 snakehead::Generator<double, double, snakehead::NoneType>* avg_closure_61_4::operator()()
@@ -468,8 +470,15 @@ void averages()
 // L75: def main() -> None:
 void main()
 {
-    snakehead::print(::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3}, 2));
+    // L76: print(scaled([1, 2, 3], 2))
+    snakehead::list<snakehead::Int> scaled_1 = ::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3},
+                                                                          2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(scaled_1);
     ::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
+    if (snakehead::raised())
+        return;
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::generator_nested::make_counter(10);
     snakehead::Int v;
     // L79: for v in c(3):
@@ -487,6 +496,8 @@ void main()
     if (snakehead::raised())
         return;
     ::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
+    if (snakehead::raised())
+        return;
     ::generator_nested::averages();
     if (snakehead::raised())
         return;

@@ -1,8 +1,8 @@
-score: may fault; realtime
+score: realtime
 by_len: realtime
-main: may fault; not realtime: line 26 allocates a list
+main: may raise Exception, IndexError, OverflowError, ZeroDivisionError, ValueError; not realtime: line 26 allocates a list
 lambda (line 48): realtime
-lambda (line 50): may fault; not realtime: line 50 allocates a str
+lambda (line 50): may raise IndexError; not realtime: line 50 allocates a str
 lambda (line 52): realtime
 lambda (line 54): realtime
 lambda (line 55): realtime
@@ -12,6 +12,6 @@ lambda (line 57): realtime
 lambda (line 60): realtime
 lambda (line 62): realtime
 lambda (line 62): realtime
-lambda (line 63): may fault; realtime
+lambda (line 63): realtime
 lambda (line 63): realtime
 lambda (line 74): realtime

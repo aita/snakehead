@@ -35,16 +35,16 @@ file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 133 54 print("shown, name set:", hasattr(self, "name"))
 151 73 def main() -> None:
 161 74 print(show(Lazy(True)), show(Plain()), show(Later()))
-166 75 a: Named = Lazy(True)
-167 76 print(a.name)
-168 77 p: Named = Plain()
-169 78 print(p.name)
-170 79 late = Lazy(False)
-171 80 rename(late, "set later")
-172 81 print(late.name, show(late))
-175 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-180 83 for h in held:
-181 84 print(both(h), keep(h).name, show(h))
-185 85 b: Named = Lazy(False)
-186 86 b.name = "via the protocol"
-187 87 print(b.name, hasattr(late, "size"))
+172 75 a: Named = Lazy(True)
+173 76 print(a.name)
+174 77 p: Named = Plain()
+175 78 print(p.name)
+176 79 late = Lazy(False)
+177 80 rename(late, "set later")
+179 81 print(late.name, show(late))
+185 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+190 83 for h in held:
+192 84 print(both(h), keep(h).name, show(h))
+202 85 b: Named = Lazy(False)
+203 86 b.name = "via the protocol"
+204 87 print(b.name, hasattr(late, "size"))

@@ -83,6 +83,8 @@ void main()
                                                                                                        4,
                                                                                                        6});
     snakehead::list<snakehead::Int> flags_1 = ::operators::flags(177);
+    if (snakehead::raised())
+        return;
     snakehead::print(squares_1, evens_of_1, flags_1);
     snakehead::list<snakehead::str> words{"apple", "fig", "banana"};
     snakehead::list<snakehead::Int> __snk_comp_39_14;
@@ -151,13 +153,19 @@ void main()
     if (!(snakehead::len(words) == 3)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("three words"), 51));
+        if (snakehead::raised())
+            return;
     }
     if (!(x > 0)) {
         snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(52));
+        if (snakehead::raised())
+            return;
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"), 53));
+        if (snakehead::raised())
+            return;
     }
 }
 

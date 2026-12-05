@@ -76,14 +76,22 @@ void main()
     snakehead::print(::registry::EVENTS);
     ::registry::items.append(3);
     ::registry::bump();
+    if (snakehead::raised())
+        return;
     snakehead::print(::registry::items, snakehead::len(::registry::items), ::registry::LEVELS);
     // L52: print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
     snakehead::str where_1 = snakehead::init(walker_obj.make())->where();
+    if (snakehead::raised())
+        return;
     snakehead::str tmp_1 = ::registry::HERO->name;
     snakehead::str tmp_2 = snakehead::init(snakehead::make<::registry::Player>(), "z")->name;
     snakehead::print(where_1, tmp_1, tmp_2, snakehead::len(::registry::REGISTRY));
     ::tables::NAMES.append("c");
-    snakehead::print(::tables::NAMES, ::tables::LOOKUP, ::tables::area(), ::tables::START);
+    // L54: print(NAMES, LOOKUP, area(), START)
+    snakehead::Int area_1 = ::tables::area();
+    if (snakehead::raised())
+        return;
+    snakehead::print(::tables::NAMES, ::tables::LOOKUP, area_1, ::tables::START);
     snakehead::print(::rules::RULES, ::rules::rule_count());
     // L56: print(counted(), counted())
     snakehead::Int counted_1 = ::tables::counted();
@@ -134,6 +142,8 @@ void __snk_start()
 {
     ::tables::__snk_init();
     ::tables::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace tables

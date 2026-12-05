@@ -1,27 +1,27 @@
 total: realtime
 describe: not realtime: line 19 allocates a str
-show: may fault; not realtime: line 23 allocates a str
+show: may raise IndexError; not realtime: line 23 allocates a str
 clamp: realtime
-window: may fault; realtime
-stats: may fault; realtime
+window: realtime
+stats: may raise Exception; realtime
 rest: not realtime: line 43 allocates a list
-every_other: may fault; not realtime: line 47 allocates a list
-forward: may fault; not realtime: line 52 allocates the tuple of *args
-counts: may fault; not realtime: line 56 allocates a list
-pick: may fault; realtime
+every_other: may raise Exception; not realtime: line 47 allocates a list
+forward: not realtime: line 52 allocates the tuple of *args
+counts: may raise Exception; not realtime: line 56 allocates a list
+pick: may raise IndexError; realtime
 Part.__init__: realtime
 Logger.__init__: realtime
 Logger.log: not realtime: line 74 allocates a list
 Logger.numbers: not realtime: line 76 creates a generator, which allocates its frame
-squares: may fault; not realtime: line 81 is a generator, whose call allocates its frame
+squares: not realtime: line 81 is a generator, whose call allocates its frame
 biggest: realtime
 count_all: realtime
 point: not realtime: line 99 allocates a str
 head_tail: not realtime: line 103 allocates a str
 Base.area: realtime
-Child.area: may fault; realtime
+Child.area: realtime
 order: realtime
-nested: may fault; not realtime: line 124 makes a function value, which allocates
-main: may fault; not realtime: line 131 allocates the tuple of *args
+nested: may raise Exception; not realtime: line 124 makes a function value, which allocates
+main: may raise IndexError, Exception; not realtime: line 131 allocates the tuple of *args
 Logger_numbers: not realtime: line 76 is a generator, whose call allocates its frame
-add (line 124): may fault; realtime
+add (line 124): may raise Exception; realtime

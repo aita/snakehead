@@ -157,7 +157,11 @@ void main()
     ::int_comparisons::constants(n);
     ::int_comparisons::constants(n + 1);
     ::int_comparisons::floats(n, n + 1);
+    if (snakehead::raised())
+        return;
     ::int_comparisons::fixed(top);
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace int_comparisons

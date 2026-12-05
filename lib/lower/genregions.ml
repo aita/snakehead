@@ -110,12 +110,14 @@ let lgen_except fx sx (s : stmt) (b : stmt list) hs o ~comment =
   let k = next_region fx in
   let resume = region_resume fx sx s k ~what:"try (except):" (fun fx' sx' -> lblock fx' sx' b) in
   let handler (h : handler) =
-    let t = match h.htype with c when c.cbuiltin -> "snakehead::" ^ c.cname | c -> cls_cpp c in
+    let name c = if c.cbuiltin then "snakehead::" ^ c.cname else cls_cpp c in
+    let t = name h.htype in
     let take = match h.hvar with
       | Some v -> C.ExprS (C.Bin ("=", C.Id v.cname_, C.Call (C.Id ("snakehead::take_raised<" ^ t ^ ">"), [])))
       | None -> C.ExprS (C.Call (C.Id "snakehead::take_raised", [])) in
     let head = Printf.sprintf "L%d: %s" h.hloc.line (String.trim (src_line fx.src h.hloc.line)) in
-    (C.Call (C.Id ("snakehead::raised_is<" ^ t ^ ">"), []),
+    let test c = C.Call (C.Id ("snakehead::raised_is<" ^ name c ^ ">"), []) in
+    (List.fold_left (fun acc c -> C.Bin ("||", acc, test c)) (test (List.hd h.hclasses)) (List.tl h.hclasses),
      C.s (C.Comment [ head ]) :: { C.st = take; src = Some s.id } :: cancel_jumps fx sx b @ lblock fx sx h.hbody)
   in
   let handlers = List.map handler hs in

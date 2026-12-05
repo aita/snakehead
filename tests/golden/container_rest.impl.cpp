@@ -188,9 +188,16 @@ void no_key()
 {
     snakehead::list<snakehead::Int> xs{3, 1, 2};
     xs.sort(false);
-    snakehead::print(xs, snakehead::sorted(snakehead::list<snakehead::Int>{5, 4}, true),
-                     snakehead::list_min(xs),
-                     snakehead::list_max(snakehead::list<snakehead::Int>{1, 9}));
+    // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
+    snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted(snakehead::list<snakehead::Int>{5, 4},
+                                                              true);
+    snakehead::Int tmp_2 = snakehead::list_min(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_3 = snakehead::list_max(snakehead::list<snakehead::Int>{1, 9});
+    if (snakehead::raised())
+        return;
+    snakehead::print(xs, tmp_1, tmp_2, tmp_3);
 }
 
 // L106: def empty() -> None:
@@ -304,9 +311,19 @@ void chains()
     }
     snakehead::list<snakehead::str> words{"a", "bb"};
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+    bool chain_8 = false;
     snakehead::str tmp_13 = words[0] + "b";
-    snakehead::print("a" < tmp_13 && tmp_13 <= "ab" && "ab" < snakehead::list_max_by(words,
-                                                                                     lambda_closure_121_56{}));
+    chain_8 = "a" < tmp_13;
+    if (chain_8) {
+        chain_8 = tmp_13 <= "ab";
+        if (chain_8) {
+            snakehead::str tmp_14 = snakehead::list_max_by(words, lambda_closure_121_56{});
+            if (snakehead::raised())
+                return;
+            chain_8 = "ab" < tmp_14;
+        }
+    }
+    snakehead::print(chain_8);
 }
 
 // L124: def flags() -> None:
@@ -351,11 +368,21 @@ void main()
 {
     ::container_rest::equality();
     ::container_rest::keys();
+    if (snakehead::raised())
+        return;
     ::container_rest::fixed();
+    if (snakehead::raised())
+        return;
     ::container_rest::no_key();
+    if (snakehead::raised())
+        return;
     ::container_rest::empty();
     ::container_rest::chains();
+    if (snakehead::raised())
+        return;
     ::container_rest::flags();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace container_rest

@@ -1,14 +1,14 @@
-step: may raise Oops; not realtime: line 17 raises Oops, which allocates the exception
+step: may raise Oops; realtime
 Box.__init__: realtime
 Box.reset: realtime
-Box.fill: may fault; not realtime: line 33 allocates a list
-Box.pick: may fault; not realtime: line 44 allocates a str
-Box.refill: may fault; not realtime: line 50 allocates a Leaf object (it escapes: stored in a field at line 50)
-Box.guarded: may fault; not realtime: line 56 allocates a Leaf object (it escapes: stored in a field at line 56)
-link: may fault; not realtime: line 65 allocates a Leaf object (it escapes: stored in a field at line 65)
-tested_again: may fault; not realtime: line 73 allocates a Leaf object (it escapes: stored in a field at line 73)
-assigned_fields: may fault; not realtime: line 83 allocates a Box object (its field kids is a list[int] | None)
-sorted_without_key: may fault; not realtime: line 93 allocates a list
+Box.fill: may raise TypeError; not realtime: line 33 allocates a list
+Box.pick: may raise TypeError; not realtime: line 44 allocates a str
+Box.refill: may raise AttributeError; not realtime: line 50 allocates a Leaf object (it escapes: stored in a field at line 50)
+Box.guarded: may raise AttributeError; not realtime: line 56 allocates a Leaf object (it escapes: stored in a field at line 56)
+link: may raise AttributeError; not realtime: line 65 allocates a Leaf object (it escapes: stored in a field at line 65)
+tested_again: not realtime: line 73 allocates a Leaf object (it escapes: stored in a field at line 73)
+assigned_fields: may raise TypeError, AttributeError; not realtime: line 83 allocates a Box object (its field kids is a list[int] | None)
+sorted_without_key: may raise Exception; not realtime: line 93 allocates a list
 Named.__init__: realtime
 Named.__repr__: not realtime: line 128 allocates a str
 optional_fields_printed: not realtime: line 138 allocates a Tree object (it escapes: passed to Tree(), which keeps it at line 139)
@@ -16,5 +16,5 @@ pick: not realtime: line 154 allocates a list
 table: not realtime: line 158 allocates a dict
 nothing: not realtime: line 162 allocates a list
 empty_branches: not realtime: line 167 calls pick, which allocates a list (line 154)
-main: may fault; not realtime: line 182 calls assigned_fields, which allocates a Box object (its field kids is a list[int] | None) (line 83)
+main: may raise TypeError, AttributeError, Exception; not realtime: line 182 calls assigned_fields, which allocates a Box object (its field kids is a list[int] | None) (line 83)
 lambda (line 104): realtime

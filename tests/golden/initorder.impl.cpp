@@ -199,8 +199,14 @@ void __snk_top()
     ::initorder::TRIPLE = ::sizes::SIZE * 3;
     ::initorder::NOTHING = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
                                              std::monostate>{std::in_place_index<1>});
-    ::initorder::KINDS = snakehead::shaded(snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
-                                                                                                   "b"}));
+    // L25: KINDS: frozenset[str] = frozenset(["a", "b"])
+    snakehead::frozenset<snakehead::str> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
+                                                                                                         "b"});
+    if (snakehead::raised())
+        return;
+    ::initorder::KINDS = snakehead::shaded(tmp_1);
+    if (snakehead::raised())
+        return;
     ::initorder::HANDLERS = snakehead::shaded(snakehead::dict<snakehead::str,
                                               snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_54_47{}}});
     ::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{::initorder::helper});
@@ -208,10 +214,15 @@ void __snk_top()
     ::initorder::BY_NAME = snakehead::shaded(snakehead::dict<snakehead::str,
                                              Point*>{{"one", ::initorder::ONE}});
     // L58: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-    snakehead::list<Point*> tmp_1 = snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 2),
+    snakehead::list<Point*> tmp_2 = snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 2),
                                                             ::initorder::ONE};
-    snakehead::fn<snakehead::Int(Point*)> tmp_2 = lambda_closure_58_37{};
-    ::initorder::SORTED = snakehead::shaded(snakehead::sorted_by(tmp_1, tmp_2, false));
+    snakehead::fn<snakehead::Int(Point*)> tmp_3 = lambda_closure_58_37{};
+    snakehead::list<Point*> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
+    if (snakehead::raised())
+        return;
+    ::initorder::SORTED = snakehead::shaded(tmp_4);
+    if (snakehead::raised())
+        return;
     ::initorder::STATE = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
     ::initorder::LATE = snakehead::shaded(snakehead::list<snakehead::Int>{3, 4, 5});
     ::initorder::ORIGIN = snakehead::shaded(snakehead::list<snakehead::Int>{0});

@@ -4,7 +4,7 @@ imports
 def add(n: int) -> None: not realtime; escapes n
 def rename(s: str) -> None: realtime; escapes s
 def ticker(n: int) -> Iterator[int]: generator; realtime; escapes n
-def counter() -> int: may fault; not realtime
+def counter() -> int: not realtime
 class Board: heap
   def reset() -> None: not realtime
 def $init() -> None: not realtime

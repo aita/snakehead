@@ -4,7 +4,7 @@ imports arcade
 class Board: heap
   field cells: list[int]
   def __init__() -> None: not realtime
-  def put(row: int, col: int, value: int) -> None: may fault; realtime; escapes value
-  def get(row: int, col: int) -> int: may fault; realtime
-  def score() -> int: may fault; realtime
+  def put(row: int, col: int, value: int) -> None: may raise IndexError; realtime; escapes value
+  def get(row: int, col: int) -> int: may raise IndexError; realtime
+  def score() -> int: may raise Exception; realtime
 cpp-interface 16796e0eb7ebaf5a9c1a4b7e691d076f

@@ -4,21 +4,21 @@ Square.__init__: realtime
 Square.area: realtime
 Circle.__init__: realtime
 Circle.area: realtime
-largest: may fault; realtime
+largest: may raise IndexError; realtime
 describe: not realtime: line 43 allocates a str
 total: realtime
-twice: may fault; realtime
+twice: realtime
 biggest: realtime
 pad: not realtime: line 62 allocates a list
-first: may fault; realtime
-apply: may fault; not realtime: line 75 calls a function value, which may do anything
+first: may raise IndexError; realtime
+apply: may raise RecursionError, IndexError; not realtime: line 75 calls a function value, which may do anything
 counter_of: not realtime: line 79 makes a function value, which allocates
-map_with: may fault; not realtime: line 85 allocates a list
+map_with: may raise RecursionError, IndexError; not realtime: line 85 allocates a list
 Labeler.__init__: realtime
 Labeler.tag: not realtime: line 102 allocates a str
-Labeler.pick: may fault; not realtime: line 105 calls Labeler.tag, which allocates a str (line 102)
-main: may fault; not realtime: line 110 allocates a Square object (it escapes: stored in a literal at line 110)
-count (line 79): may fault; not realtime: line 80 calls pad, which allocates a list (line 62)
-lambda (line 87): may fault; not realtime: line 87 calls a function value, which may do anything
-lambda (line 125): may fault; realtime
+Labeler.pick: may raise IndexError; not realtime: line 105 calls Labeler.tag, which allocates a str (line 102)
+main: may raise IndexError, RecursionError; not realtime: line 110 allocates a Square object (it escapes: stored in a literal at line 110)
+count (line 79): not realtime: line 80 calls pad, which allocates a list (line 62)
+lambda (line 87): may raise RecursionError, IndexError; not realtime: line 87 calls a function value, which may do anything
+lambda (line 125): realtime
 lambda (line 125): not realtime: line 125 allocates a str

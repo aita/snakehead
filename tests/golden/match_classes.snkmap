@@ -41,35 +41,35 @@ file match_classes.impl.cpp match_classes.py
 189 63 match x:
 190 64 case None:
 191 65 return "nothing"
-192 66 case True:
-193 67 return "yes"
-194 68 case bool(b):
-196 69 return f"bool {b}"
-199 70 case int(n) if n < 0:
-203 71 return f"negative {n}"
-206 70 case int(n) if n < 0:
-207 72 case int(n):
-209 73 return f"int {n + 1}"
-210 74 case float(v):
-212 75 return f"float {v * 2}"
-213 76 case str(t):
-215 77 return f"str {t.upper()}"
-216 78 case list(xs):
-218 79 return f"list of {len(xs)}"
-219 80 case dict(d):
-221 81 return f"dict of {len(d)}"
-222 82 case Circle(r=r):
-224 83 return f"circle {r}"
-225 84 case Shape(name=nm):
-227 85 return f"shape {nm}"
-229 87 return "something else"
-233 63 match x:
-237 90 def main() -> None:
-240 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-246 92 for s in shapes:
-247 93 print(s.name, area(s))
-250 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-266 95 for v in values:
-267 96 print(describe(v))
-269 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-272 98 print(pair_text(p))
+194 66 case True:
+202 67 return "yes"
+203 68 case bool(b):
+207 69 return f"bool {b}"
+210 70 case int(n) if n < 0:
+216 71 return f"negative {n}"
+219 70 case int(n) if n < 0:
+220 72 case int(n):
+224 73 return f"int {n + 1}"
+225 74 case float(v):
+229 75 return f"float {v * 2}"
+230 76 case str(t):
+234 77 return f"str {t.upper()}"
+235 78 case list(xs):
+239 79 return f"list of {len(xs)}"
+240 80 case dict(d):
+244 81 return f"dict of {len(d)}"
+245 82 case Circle(r=r):
+251 83 return f"circle {r}"
+252 84 case Shape(name=nm):
+258 85 return f"shape {nm}"
+260 87 return "something else"
+265 63 match x:
+269 90 def main() -> None:
+272 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
+278 92 for s in shapes:
+279 93 print(s.name, area(s))
+282 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+298 95 for v in values:
+300 96 print(describe(v))
+305 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+308 98 print(pair_text(p))

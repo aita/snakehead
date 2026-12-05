@@ -1,5 +1,5 @@
 _Helper.__init__: realtime
-_Helper.apply: may fault; realtime
-_shifted: may fault; realtime
-compute: may fault; realtime
-main: may fault; realtime
+_Helper.apply: realtime
+_shifted: realtime
+compute: realtime
+main: realtime

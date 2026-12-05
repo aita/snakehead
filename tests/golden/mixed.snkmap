@@ -50,27 +50,27 @@ g 36
 179 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
 184 78 print(length(chain(5)), length(None))
 186 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-187 80 print("minmax", lo, hi)
-188 81 for x in [-7, -1, 0, 1, 7]:
-189 82 print(x // 2, x % 3, -x // 3, x % -4)
-193 83 for v in evens(7):
-195 84 print("even", v)
-197 85 y = 2.0
-198 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-200 87 random.seed(7)
-201 88 first = random.random()
-202 89 second = random.random()
-203 90 print(first < 1.0, second < 1.0, first != second)
-204 91 items: list[Item] = []
-205 92 for i in range(LIMIT):
-206 93 if i % 4 == 1:
-207 94 continue
-209 95 items.append(Item(i, float(i) * SCALE))
-211 96 if len(items) > 6:
-212 97 break
-215 98 s = 0.0
-216 99 for it in items:
-217 100 s += it.weight
-219 101 print("items", len(items), s, items[-1])
-220 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-221 103 print("flag", flag, not flag)
+189 80 print("minmax", lo, hi)
+190 81 for x in [-7, -1, 0, 1, 7]:
+191 82 print(x // 2, x % 3, -x // 3, x % -4)
+195 83 for v in evens(7):
+197 84 print("even", v)
+199 85 y = 2.0
+200 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+202 87 random.seed(7)
+203 88 first = random.random()
+204 89 second = random.random()
+205 90 print(first < 1.0, second < 1.0, first != second)
+206 91 items: list[Item] = []
+207 92 for i in range(LIMIT):
+208 93 if i % 4 == 1:
+209 94 continue
+211 95 items.append(Item(i, float(i) * SCALE))
+213 96 if len(items) > 6:
+214 97 break
+217 98 s = 0.0
+218 99 for it in items:
+219 100 s += it.weight
+221 101 print("items", len(items), s, items[-1])
+222 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+223 103 print("flag", flag, not flag)

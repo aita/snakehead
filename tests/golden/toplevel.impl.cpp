@@ -76,15 +76,25 @@ void __snk_top()
     }
     snakehead::try_(
         [&] {
-            ::toplevel::VAL = snakehead::parse_int("12");
+            // L28: VAL = int("12")
+            snakehead::Int tmp_1 = snakehead::parse_int("12");
+            if (snakehead::raised())
+                return;
+            ::toplevel::VAL = tmp_1;
+            if (snakehead::raised())
+                return;
         },
         snakehead::finally([&] {
             snakehead::print("finally");
         }));
+    if (snakehead::raised())
+        return;
     ::counts::COUNTS.append(::toplevel::TOTAL);
     ::toplevel::C.append(1);
     if (!(::toplevel::TOTAL == 6)) {
         snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(33));
+        if (snakehead::raised())
+            return;
     }
     snakehead::print("guard");
     ::toplevel::main();
@@ -113,6 +123,8 @@ void __snk_init()
 void __snk_start()
 {
     ::toplevel::__snk_init();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace toplevel

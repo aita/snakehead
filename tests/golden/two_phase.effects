@@ -1,10 +1,10 @@
 BadSize.__init__: realtime
-Grid.__init__: may raise BadSize; may fault; not realtime: line 17 raises BadSize, which allocates the exception
-Grid.area: may fault; realtime
-LabelledGrid.__init__: may raise BadSize; may fault; not realtime: line 28 allocates a str
+Grid.__init__: may raise BadSize; not realtime: line 20 allocates a list
+Grid.area: realtime
+LabelledGrid.__init__: may raise BadSize; not realtime: line 28 allocates a str
 Shape.__init__: realtime
 Square.__init__: not realtime: line 42 allocates a str
-Polygon.__init__: may fault; realtime
-Range.__post_init__: may raise BadSize; may fault; not realtime: line 58 raises BadSize, which allocates the exception
-make_grid: may raise BadSize; may fault; not realtime: line 62 calls Grid.__init__, which raises BadSize, which allocates the exception (line 17)
-main: may raise BadSize; may fault; not realtime: line 67 calls Grid.__init__, which raises BadSize, which allocates the exception (line 17)
+Polygon.__init__: realtime
+Range.__post_init__: may raise BadSize; realtime
+make_grid: may raise BadSize; not realtime: line 62 calls Grid.__init__, which allocates a list (line 20)
+main: may raise BadSize, IndexError; not realtime: line 67 calls Grid.__init__, which allocates a list (line 20)

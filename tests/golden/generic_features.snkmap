@@ -37,23 +37,23 @@ file generic_features.cppm generic_features.py
 155 70 def first[T](xs: list[T]) -> T:
 157 71 return xs[0]
 161 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
-163 75 return f(x)
-167 79 def count(y: T) -> int:
-177 80 return len(pad(xs, y, len(xs) + 2))
-186 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
-188 79 def count(y: T) -> int:
-189 81 return count
-193 87 step: Callable[[T], T] = lambda v: f(v)
-212 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-215 85 out: list[T] = []
-216 86 for x in xs:
-217 87 step: Callable[[T], T] = lambda v: f(v)
-218 88 y = x
-219 89 for _ in range(times):
-220 90 y = step(y)
-222 91 out.append(y)
-224 92 return out
-228 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+164 75 return f(x)
+171 79 def count(y: T) -> int:
+181 80 return len(pad(xs, y, len(xs) + 2))
+190 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
+192 79 def count(y: T) -> int:
+193 81 return count
+197 87 step: Callable[[T], T] = lambda v: f(v)
+220 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
+223 85 out: list[T] = []
+224 86 for x in xs:
+225 87 step: Callable[[T], T] = lambda v: f(v)
+226 88 y = x
+227 89 for _ in range(times):
+229 90 y = step(y)
+234 91 out.append(y)
+236 92 return out
+240 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 23 9 def __init__(self, name: str) -> None:
 25 10 self.name = name
@@ -76,21 +76,21 @@ file generic_features.impl.cpp generic_features.py
 135 109 def main() -> None:
 139 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
 142 111 big = largest(sq)
-143 112 print(big.side, big.area())
-144 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
-147 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-152 115 print(total([1, 2, 3, 4]))
-155 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
-161 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-170 118 pick: Callable[[list[str]], str] = first
-171 119 print(pick(["p", "q"]))
-172 120 get_int: Callable[[list[int]], int] = first
-173 121 print(apply(get_int, [4, 5]))
-175 122 words = ["a", "b", "a"]
-176 123 c = counter_of(words)
-178 124 print(c(words[0]), c(words[1]))
-182 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-192 126 lab = Labeler("#")
-194 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-199 128 empty: list[int] = []
-200 129 print(first(empty))
+145 112 print(big.side, big.area())
+146 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
+149 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
+157 115 print(total([1, 2, 3, 4]))
+160 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
+166 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
+175 118 pick: Callable[[list[str]], str] = first
+177 119 print(pick(["p", "q"]))
+181 120 get_int: Callable[[list[int]], int] = first
+183 121 print(apply(get_int, [4, 5]))
+188 122 words = ["a", "b", "a"]
+189 123 c = counter_of(words)
+191 124 print(c(words[0]), c(words[1]))
+199 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+213 126 lab = Labeler("#")
+215 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
+224 128 empty: list[int] = []
+226 129 print(first(empty))

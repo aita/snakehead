@@ -3,7 +3,7 @@ Point.__init__: realtime
 Point3.__init__: realtime
 Secret.__init__: realtime
 Secret.pin: realtime
-inspect_rows: may fault; not realtime: line 66 reflects on an object by name, which may allocate
-load: may fault; not realtime: line 86 reflects on an object by name, which may allocate
-names: may fault; not realtime: line 93 reflects on an object by name, which may allocate
-main: may fault; not realtime: line 29 allocates a list
+inspect_rows: may raise Exception; not realtime: line 66 reflects on an object by name, which may allocate
+load: may raise Exception; not realtime: line 86 reflects on an object by name, which may allocate
+names: may raise Exception; not realtime: line 93 reflects on an object by name, which may allocate
+main: may raise Exception, IndexError; not realtime: line 29 allocates a list

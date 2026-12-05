@@ -14,15 +14,15 @@ root_text: not realtime: line 68 allocates a str
 show_root: not realtime: line 73 allocates a list
 Money.__init__: realtime
 Money.__repr__: not realtime: line 82 allocates a str
-Euros.__format__: may fault; not realtime: line 88 calls Euros.__str__, which allocates a str (line 92)
+Euros.__format__: may raise Exception; not realtime: line 88 calls Euros.__str__, which allocates a str (line 92)
 Euros.__str__: not realtime: line 92 allocates a str
-money_text: may fault; not realtime: line 96 calls Euros.__format__, which allocates a str (line 89)
-euros_text: may fault; not realtime: line 100 calls Euros.__format__, which allocates a str (line 89)
+money_text: may raise Exception; not realtime: line 96 calls Euros.__format__, which allocates a str (line 89)
+euros_text: may raise Exception; not realtime: line 100 calls Euros.__format__, which allocates a str (line 89)
 Pixel.__str__: not realtime: line 112 allocates a str
 point_text: not realtime: line 116 calls Pixel.__str__, which allocates a str (line 112)
 maybe: not realtime: line 137 allocates a str
 maybe_named: not realtime: line 142 allocates a str
 either: not realtime: line 147 allocates a str
-main: may fault; not realtime: line 155 allocates a str
+main: may raise Exception; not realtime: line 155 allocates a str
 Color_repr_: not realtime: line 125 allocates a str
 Shade_str_: realtime

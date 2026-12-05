@@ -70,6 +70,11 @@ thread_local std::string context_text;
 
 namespace {
 
+// The next fault is an int's overflow (fault_overflow), and the fault being unwound is one:
+// fault_to_pending leaves it a fault, which no except clause catches (until C9).
+thread_local bool next_fault_uncatchable = false;
+thread_local bool uncatchable_fault = false;
+
 struct OuterState {
     FaultInfo fault;
     std::string message;   // the fault's message, copied (it may be in fault_text)
@@ -81,6 +86,7 @@ struct OuterState {
     bool host_fault;
     FaultKind host_fault_kind;
     bool for_job;
+    bool uncatchable;
 #if defined(__EMSCRIPTEN__)
     std::string file, offset, context_file, context_offset;
 #endif
@@ -106,6 +112,7 @@ std::uint32_t detail::save_outer(bool for_job)
     o.host_fault = c.host_fault;
     o.host_fault_kind = c.host_fault_kind;
     o.for_job = for_job;
+    o.uncatchable = uncatchable_fault;
 #if defined(__EMSCRIPTEN__)
     o.file = wasm_file;
     o.offset = wasm_offset;
@@ -120,7 +127,8 @@ std::uint32_t detail::save_outer(bool for_job)
         c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
         c.depth = 0;
     }
-    return static_cast<std::uint32_t>(outer_states.size());
+    c.outer_level = static_cast<std::uint32_t>(outer_states.size());
+    return c.outer_level;
 }
 
 void detail::restore_outer(std::uint32_t level)
@@ -142,6 +150,7 @@ void detail::restore_outer(std::uint32_t level)
         c.depth = o.depth;
     c.host_fault = o.host_fault;
     c.host_fault_kind = o.host_fault_kind;
+    uncatchable_fault = o.uncatchable;
 #if defined(__EMSCRIPTEN__)
     wasm_file = o.file;
     wasm_offset = o.offset;
@@ -149,6 +158,7 @@ void detail::restore_outer(std::uint32_t level)
     context_wasm_offset = o.context_offset;
 #endif
     outer_states.pop_back();
+    c.outer_level = static_cast<std::uint32_t>(outer_states.size());
 }
 
 // -- fatal errors ------------------------------------------------------------------------------
@@ -177,7 +187,7 @@ void report_fatal(Fatal kind, const char* text, const char* more)
 {
     Context& c = ctx();
     Recovery* r = c.recovery;
-    while (r != nullptr && r->role == RecoveryRole::cleanup)
+    while (r != nullptr && passes_fatal(r->role))
         r = r->outer;
     // Stand-alone (run_main's record, or no entry at all), or a host function's frames between
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
@@ -521,6 +531,21 @@ void host_allocated()
 
 }  // namespace detail
 
+namespace {
+// Where a fault's object was raised, for the report (fault_to_pending located it): the fault's
+// place, or with `context` the context's.
+void located_at(const BaseException* e, void*& address, [[maybe_unused]] bool context)
+{
+#if defined(__EMSCRIPTEN__)
+    address = nullptr;
+    (context ? context_wasm_file : wasm_file) = e->raised_in;
+    (context ? context_wasm_offset : wasm_offset) = e->raised_offset;
+#else
+    address = e->raised_at;
+#endif
+}
+}  // namespace
+
 bool entry_uncaught()
 {
     Context& c = ctx();
@@ -529,6 +554,25 @@ bool entry_uncaught()
         return false;
     c.raised = nullptr;
     c.fault_object = e;
+    uncatchable_fault = false;   // (a pending exception: never an int's overflow)
+    if (e->fault_text_ != nullptr) {
+        // a fault's exception that a try_, a finally or a with passed on: reported as the fault
+        // it was (its kind, message and place), with the fault it replaced or that was being
+        // handled when it happened as the context
+        c.fault.kind = e->fault_kind_;
+        fault_text = static_cast<const StrObject*>(e->fault_text_)->data();
+        c.fault.message = fault_text.c_str();
+        located_at(e, c.fault.address, false);
+        const BaseException* x = e->context;
+        c.fault.has_context = x != nullptr && x->fault_text_ != nullptr;
+        if (c.fault.has_context) {
+            c.fault.context_kind = x->fault_kind_;
+            context_text = static_cast<const StrObject*>(x->fault_text_)->data();
+            located_at(x, c.fault.context_address, true);
+        }
+        return true;
+    }
+    c.fault.has_context = false;   // (E3 reports a script exception's __context__)
     c.fault.kind = FaultKind::Uncaught;
     c.fault.message = descriptor_of(e)->name;
 #if defined(__EMSCRIPTEN__)
@@ -565,6 +609,10 @@ namespace {
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;
+    if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
+        outer_states.resize(r->outer_level);
+        c.outer_level = r->outer_level;
+    }
     snakehead::gc::set_unrooted_frames(r->script_depth);
     c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
     std::longjmp(r->jump, 1);
@@ -591,7 +639,35 @@ void set_context(BaseException* e, BaseException* handled)
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
 // __context__ the fault it replaces in a cleanup (pending) or the exception being handled. None
 // while the heap is out of memory, or in a finalizer (which may not allocate).
-BaseException* make_fault_object(FaultKind kind, const char* message, Object* args, bool replaces)
+// The place a fault's object was raised: the fault's (fault_to_pending, or a fault replacing it
+// on its way out), unless it was located already.
+void locate(BaseException* e, [[maybe_unused]] void* address)
+{
+#if defined(__EMSCRIPTEN__)
+    if (e->raised_at == nullptr) {
+        e->raised_at = e;   // marked as located
+        std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
+        std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+    }
+#else
+    if (e->raised_at == nullptr)
+        e->raised_at = address;
+#endif
+}
+
+// The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
+// may fault (out of memory): that fault then has no object and replaces this one.
+void record_fault(BaseException* e, FaultKind kind, const char* message)
+{
+    if (making_fault_object || snakehead::gc::in_finalizer())
+        return;
+    making_fault_object = true;
+    e->fault_kind_ = kind;
+    e->fault_text_ = shaded(static_cast<Object*>(str(std::string_view(message)).object()));
+    making_fault_object = false;
+}
+
+BaseException* make_fault_object(FaultKind kind, const char* message, Object* args, BaseException* context)
 {
     if (fault_without_object || making_fault_object || snakehead::gc::in_finalizer()) {
         // (a fault while making one, such as running out of memory, jumps on from here: the
@@ -608,8 +684,7 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
         e->args_ = shaded(args);
     else
         set_text_args(e, message, std::strlen(message));
-    Context& c = ctx();
-    set_context(e, replaces ? c.fault_object : c.handling);
+    set_context(e, context);
     making_fault_object = false;
     return e;
 }
@@ -625,9 +700,13 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
         finalizer_misuse("faults");
 #endif
     snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (before the object is made)
-    const bool replaces = c.fault.pending;
-    if (replaces) {
-        // a fault in a cleanup on the way out of another: that one becomes the context
+    uncatchable_fault = next_fault_uncatchable;
+    next_fault_uncatchable = false;
+    // the report's context: the fault this one replaces (in a cleanup on the way out of it), or
+    // the fault's exception being handled (in the except clause, finally or __exit__ that runs
+    // with it, after fault_to_pending)
+    const BaseException* handled = c.handling;
+    if (c.fault.pending) {
         c.fault.has_context = true;
         c.fault.context_kind = c.fault.kind;
         c.fault.context_address = c.fault.address;
@@ -636,6 +715,11 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
         context_wasm_file = wasm_file;
         context_wasm_offset = wasm_offset;
 #endif
+    } else if (handled != nullptr && handled->fault_text_ != nullptr) {
+        c.fault.has_context = true;
+        c.fault.context_kind = handled->fault_kind_;
+        context_text = static_cast<const StrObject*>(handled->fault_text_)->data();
+        located_at(handled, c.fault.context_address, true);
     } else {
         c.fault.has_context = false;
     }
@@ -645,11 +729,18 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
     }
     // the object, before the fault is recorded: making it may fault (out of memory), which then
     // replaces this one
+    // __context__: the fault this one replaces, which is pending while cleanups run on its way
+    // out, or the exception being handled
+    BaseException* context = c.fault.pending ? c.fault_object : c.handling;
+    if (c.fault.pending && context != nullptr)
+        locate(context, c.fault.address);
     BaseException* object = given;
     if (object != nullptr)
-        set_context(object, replaces ? c.fault_object : c.handling);
+        set_context(object, context);
     else
-        object = make_fault_object(kind, message, args, replaces);
+        object = make_fault_object(kind, message, args, context);
+    if (object != nullptr)
+        record_fault(object, kind, message);
     c.fault_object = object;
     c.fault.pending = true;
     c.fault.kind = kind;
@@ -671,7 +762,7 @@ void raise(BaseException* e)
     // host_call innermost (COMPILER.md "Exceptions", question 5)
     {
         const Recovery* r = c.recovery;
-        while (r != nullptr && r->role == RecoveryRole::cleanup)
+        while (r != nullptr && passes_fatal(r->role))
             r = r->outer;
         if (r == nullptr || r->host_calls != c.host_calls) {
             char text[200];
@@ -727,9 +818,10 @@ void fault_staged_args(FaultKind kind, Object* args)
     fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
-void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e)
+void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
 {
     staged_text.assign(text, size);
+    next_fault_uncatchable = uncatchable;
     fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, nullptr, e);
 }
 
@@ -833,6 +925,7 @@ void fault_slice_size(std::int64_t given, std::int64_t positions)
 
 void fault_overflow()
 {
+    next_fault_uncatchable = true;   // (an int's 64 bits: CPython's int does not overflow; C9)
     fault_at(FaultKind::OverflowError, "integer overflow", SNAKEHEAD_RETURN_ADDRESS());
 }
 
@@ -854,6 +947,57 @@ void fault_recursion()
 void refault()
 {
     unwind();
+}
+
+bool detail::fault_uncatchable() { return uncatchable_fault; }
+
+void detail::fault_replaced()
+{
+    Context& c = ctx();
+    c.fault.pending = false;
+    c.fault_object = nullptr;
+    uncatchable_fault = false;
+}
+
+bool detail::fault_to_pending()
+{
+    Context& c = ctx();
+    BaseException* e = c.fault_object;
+    if (e == nullptr || uncatchable_fault)
+        return false;   // on outward, to the host entry (after the cleanup, if any)
+    c.fault.pending = false;
+    c.fault_object = nullptr;
+    c.raised = e;   // its __context__ was set when it was made
+    locate(e, c.fault.address);
+    return true;
+}
+
+std::string detail::uncaught_message(const BaseException* e)
+{
+    std::string text = descriptor_of(e)->name;
+    if (e->args_ == nullptr)
+        return text;
+    const auto* args = static_cast<const ListObject<Any>*>(e->args_);
+    if (args->items.size() != 1)
+        return text;   // (str() of a tuple of Any: E3)
+    const Any& a = detail::ListSlot<Any>::get(args->items[0]);
+    const bool key = is_instance(e, &KeyError::descriptor);
+    std::string arg;
+    if (any_is_str(a))
+        arg = key ? std::string(repr(unbox_str(a)).view()) : std::string(unbox_str(a).view());
+    else if (any_is_bool(a))
+        arg = unbox_bool(a) ? "True" : "False";
+    else if (any_is_int(a))
+        arg = std::to_string(unbox_int(a).value());
+    else if (any_is_float(a))
+        arg = to_text(unbox_float(a));
+    else if (a.is_none())
+        arg = "None";
+    else
+        return text;
+    if (arg.empty())
+        return text;   // CPython: the type alone when str(e) is empty
+    return text + ": " + arg;
 }
 
 }  // namespace snakehead

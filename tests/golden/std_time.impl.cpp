@@ -26,7 +26,11 @@ void main()
     double m = snakehead::time::perf_counter();
     snakehead::Int n = snakehead::time::perf_counter_ns();
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.02});
+    if (snakehead::raised())
+        return;
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+    if (snakehead::raised())
+        return;
     // L15: print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
     bool tmp_1 = snakehead::time::perf_counter() - a >= 0.015;
     bool tmp_2 = snakehead::time::perf_counter_ns() - b >= 15000000;

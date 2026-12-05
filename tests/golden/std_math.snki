@@ -2,15 +2,15 @@ snakehead-interface 1
 module std_math (std_math.py)
 imports math
 def show(x: float) -> str: not realtime; escapes x
-def powers() -> None: may fault; not realtime
-def trigonometry() -> None: may fault; not realtime
-def special() -> None: may fault; not realtime
-def parts() -> None: may fault; realtime
-def sums() -> None: may fault; not realtime
-def integers() -> None: may fault; not realtime
-def arguments() -> None: may fault; not realtime
-def values() -> None: may fault; not realtime
-def main() -> None: may fault; not realtime
-def $init() -> None: may fault; realtime
-def $start() -> None: may fault; not realtime
+def powers() -> None: may raise Exception, ZeroDivisionError; not realtime
+def trigonometry() -> None: may raise Exception, ValueError, IndexError; not realtime
+def special() -> None: may raise Exception; not realtime
+def parts() -> None: may raise Exception, ValueError; realtime
+def sums() -> None: may raise IndexError, OverflowError, Exception, ValueError, ZeroDivisionError; not realtime
+def integers() -> None: may raise ValueError, ZeroDivisionError, Exception; not realtime
+def arguments() -> None: may raise ValueError, IndexError, OverflowError, Exception, ZeroDivisionError; not realtime
+def values() -> None: may raise Exception; not realtime
+def main() -> None: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime
+def $init() -> None: may raise Exception; realtime
+def $start() -> None: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime
 cpp-interface bab57fa9431241cda0e682153adacc52

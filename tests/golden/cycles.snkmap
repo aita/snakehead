@@ -38,35 +38,36 @@ file cycles.impl.cpp cycles.py
 84 47 self.calls += 1
 85 48 if n == 0:
 86 49 return 0
-88 50 return self.down(n - 1) + 1
-104 54 def __init__(self, n: int) -> None:
-107 55 self.n = n
-108 56 self.next: Chain | None = None
-109 57 if n > 0:
-110 58 self.next = Chain(n - 1)
-115 60 def length(self) -> int:
-118 61 nxt = self.next
-119 62 return 1 if nxt is None else 1 + nxt.length()
-136 24 def ping(n: int) -> int:
-139 25 if n == 1:
-141 26 raise Other()
-144 27 if n <= 0:
-145 28 return 0
-147 29 return pong(n - 1)
-151 32 def pong(n: int) -> int:
-154 33 if n == 7:
-156 34 raise Bad()
-160 35 return ping(n - 1) + countdown(n)
-170 38 def caller(n: int) -> int:
-173 39 return ping(n) + twice(n)
-180 65 def main() -> None:
-188 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-193 67 print(caller(4))
-197 68 for n in [1, 8, -1]:
-198 69 try:
-201 70 print(ping(n), countdown(n))
-210 72 print("other", n)
-213 74 print("bad", n)
-216 75 c = Counter()
-218 76 print(c.down(5), c.calls)
-220 77 print(Chain(4).length())
+89 50 return self.down(n - 1) + 1
+108 54 def __init__(self, n: int) -> None:
+111 55 self.n = n
+112 56 self.next: Chain | None = None
+113 57 if n > 0:
+115 58 self.next = Chain(n - 1)
+123 60 def length(self) -> int:
+126 61 nxt = self.next
+128 62 return 1 if nxt is None else 1 + nxt.length()
+154 24 def ping(n: int) -> int:
+157 25 if n == 1:
+159 26 raise Other()
+162 27 if n <= 0:
+163 28 return 0
+165 29 return pong(n - 1)
+169 32 def pong(n: int) -> int:
+172 33 if n == 7:
+174 34 raise Bad()
+178 35 return ping(n - 1) + countdown(n)
+188 38 def caller(n: int) -> int:
+191 39 return ping(n) + twice(n)
+198 65 def main() -> None:
+206 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
+217 67 print(caller(4))
+221 68 for n in [1, 8, -1]:
+222 69 try:
+225 70 print(ping(n), countdown(n))
+234 72 print("other", n)
+237 74 print("bad", n)
+239 69 try:
+242 75 c = Counter()
+244 76 print(c.down(5), c.calls)
+249 77 print(Chain(4).length())

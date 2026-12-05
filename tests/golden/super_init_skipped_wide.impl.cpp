@@ -674,6 +674,8 @@ void main()
     snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}[0],
                                 snakehead::box(snakehead::Int(8)));
+    if (snakehead::raised())
+        return;
     // L265: print(
     //           hasattr(b, "f063"),
     //           hasattr(b, "f064"),
@@ -685,32 +687,56 @@ void main()
     bool tmp_6 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
     bool tmp_7 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
     bool tmp_8 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
-    bool tmp_9 =
-            snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
+    bool tmp_9 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
+    if (snakehead::raised())
+        return;
     snakehead::Int tmp_10 =
             snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::Int tmp_11 =
-            snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128");
-    snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);
-    snakehead::print(::super_init_skipped_wide::f100_of<Lazy*>(a),
-                     ::super_init_skipped_wide::describe(a), ::super_init_skipped_wide::describe(b),
-                     ::super_init_skipped_wide::describe(snakehead::init(snakehead::make<Wide>(), 0)));
+    snakehead::print(tmp_6, tmp_7, tmp_8,
+            tmp_9, tmp_10,
+            snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128"));
+    // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+    snakehead::Int f100_of_1 = ::super_init_skipped_wide::f100_of<Lazy*>(a);
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_1 = ::super_init_skipped_wide::describe(a);
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_2 = ::super_init_skipped_wide::describe(b);
+    if (snakehead::raised())
+        return;
+    snakehead::str describe_3 = ::super_init_skipped_wide::describe(snakehead::init(snakehead::make<Wide>(),
+                                                                                    0));
+    if (snakehead::raised())
+        return;
+    snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
-    snakehead::print(::super_init_skipped_wide::describe(b));
+    // L275: print(describe(b))
+    snakehead::str describe_4 = ::super_init_skipped_wide::describe(b);
+    if (snakehead::raised())
+        return;
+    snakehead::print(describe_4);
     Late* c = snakehead::init(snakehead::make<Late>());
     // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-    snakehead::Int tmp_12 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
-    snakehead::Int tmp_13 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
-    snakehead::Int tmp_14 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
-    snakehead::Int tmp_15 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
-    bool tmp_16 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"g69"}[0]);
-    snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
+    snakehead::Int tmp_11 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
+    snakehead::Int tmp_12 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
+    snakehead::Int tmp_13 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
+    snakehead::Int tmp_14 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
+    bool tmp_15 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"g69"}[0]);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-    bool tmp_17 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f100"}[0]);
-    snakehead::Int tmp_18 = snakehead::field_is_set(b, &Wide::fields_set_,
-                                                    100) ? snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100") : snakehead::Int(-1);
-    snakehead::print(tmp_17, tmp_18);
-    snakehead::print(::super_init_skipped_wide::f100_of<Lazy*>(b));
+    bool tmp_16 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f100"}[0]);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_16,
+                     snakehead::field_is_set(b, &Wide::fields_set_, 100) ? snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100") : snakehead::Int(-1));
+    // L279: print(f100_of(b))
+    snakehead::Int f100_of_2 = ::super_init_skipped_wide::f100_of<Lazy*>(b);
+    if (snakehead::raised())
+        return;
+    snakehead::print(f100_of_2);
 }
 
 }  // namespace super_init_skipped_wide

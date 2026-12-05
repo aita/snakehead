@@ -8,7 +8,7 @@ file varargs_builtins.impl.cpp varargs_builtins.py
 45 7 it = iter(xs)
 47 8 print(next(it), next(it))
 55 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-79 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-84 13 def main() -> None:
-86 14 describe(3, -1, 2, 3)
-89 15 describe(5, 4)
+82 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+96 13 def main() -> None:
+98 14 describe(3, -1, 2, 3)
+101 15 describe(5, 4)

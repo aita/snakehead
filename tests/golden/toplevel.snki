@@ -2,6 +2,6 @@ snakehead-interface 1
 module toplevel (toplevel.py)
 imports counts guarded stage stage.lights
 def main() -> None: realtime
-def $init() -> None: may fault; not realtime
-def $start() -> None: may fault; not realtime
+def $init() -> None: may raise Exception, AssertionError; not realtime
+def $start() -> None: may raise Exception, AssertionError; not realtime
 cpp-interface 35578ad792a46ca154d38c50ed5e0290

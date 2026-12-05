@@ -1,14 +1,14 @@
 [../../stdlib/abc.py]
 abstractmethod: realtime
 [std_abc.py]
-Shape.area: may fault; realtime
-Shape.name: may fault; realtime
-Shape.describe: may fault; not realtime: line 18 allocates a str
+Shape.area: may raise NotImplementedError; realtime
+Shape.name: may raise NotImplementedError; realtime
+Shape.describe: may raise NotImplementedError; not realtime: line 18 allocates a str
 Square.__init__: realtime
 Square.area: realtime
 Square.name: realtime
 Circle.area: realtime
 Circle.name: realtime
-Named.label: may fault; realtime
+Named.label: may raise NotImplementedError; realtime
 Tag.label: realtime
-main: may fault; not realtime: line 54 allocates a Square object (it escapes: stored in a literal at line 54)
+main: may raise NotImplementedError; not realtime: line 54 allocates a Square object (it escapes: stored in a literal at line 54)

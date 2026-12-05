@@ -47,8 +47,11 @@ void main()
     snakehead::list<snakehead::Int> xs{3, 4, 5};
     snakehead::Int n = 7;
     Counter* c = snakehead::init(counter_obj.make(), 9);
-    snakehead::print(::zero_products::total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0,
-                     0 * c->n);
+    // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+    snakehead::Int total_1 = ::zero_products::total(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(total_1, xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
     snakehead::print(snakehead::str("ab") * 0 == "",
                      snakehead::len(snakehead::list<snakehead::Int>{1} * 0));
 }

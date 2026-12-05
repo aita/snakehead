@@ -19,49 +19,49 @@ g 90
 g 121
 176 49 def classify(v: Any) -> str:
 178 51 if isinstance(v, Square):
-179 52 return f"Square({v.sides})"
-181 53 if isinstance(v, Polygon):
-182 54 return f"Polygon({v.name}, {v.sides})"
-185 55 if isinstance(v, Shape):
-186 56 return f"Shape({v.name})"
-188 57 if isinstance(v, Release):
-189 58 return f"Release({v.title}, {v.major}.{v.minor})"
-193 59 if isinstance(v, Version):
-194 60 return f"Version({v.major}.{v.minor})"
-197 61 if isinstance(v, Span):
-198 62 return f"Span({v.label}, {len(v.parts)})"
-201 63 if isinstance(v, Oops):
-202 64 return "Oops"
-204 65 if isinstance(v, str):
-205 66 return "str " + v
-207 67 return "other"
-211 70 def shape_name(v: Any) -> str:
-213 71 if isinstance(v, Shape):
-214 72 return type(v).__name__ + " " + v.name
-218 73 return "-"
-222 80 def parse(text: str, as_int: bool) -> Any:
-224 81 if as_int:
-225 82 return int(text)
-227 83 return text
-231 86 def mode_of(m: Mode) -> Any:
-233 87 return m
-237 90 def main() -> None:
-241 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
-250 93 for t in things:
-251 94 print(classify(t))
-253 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-256 97 keep: Any = None
-257 98 first = things[0]
-258 99 if isinstance(first, Polygon):
-259 100 print("a polygon of", first.sides)
-260 101 keep = first   # a narrowed Any stored as Any again: still a Square
-262 102 print(classify(keep))
-263 104 v: Any = Release(3, 1)
-265 105 if isinstance(v, Version):
-266 106 print(v.major, v.tags, v == Release(3, 1))
-270 108 m = mode_of("w")
-271 109 if isinstance(m, str):
-272 110 print("mode", m)
-274 112 n = parse("41", True)
-275 113 s = parse("41", False)
-276 114 print(n + 1, s + "!")
+180 52 return f"Square({v.sides})"
+185 53 if isinstance(v, Polygon):
+187 54 return f"Polygon({v.name}, {v.sides})"
+196 55 if isinstance(v, Shape):
+198 56 return f"Shape({v.name})"
+203 57 if isinstance(v, Release):
+205 58 return f"Release({v.title}, {v.major}.{v.minor})"
+218 59 if isinstance(v, Version):
+220 60 return f"Version({v.major}.{v.minor})"
+229 61 if isinstance(v, Span):
+231 62 return f"Span({v.label}, {len(v.parts)})"
+240 63 if isinstance(v, Oops):
+241 64 return "Oops"
+243 65 if isinstance(v, str):
+245 66 return "str " + v
+250 67 return "other"
+254 70 def shape_name(v: Any) -> str:
+256 71 if isinstance(v, Shape):
+258 72 return type(v).__name__ + " " + v.name
+267 73 return "-"
+271 80 def parse(text: str, as_int: bool) -> Any:
+273 81 if as_int:
+275 82 return int(text)
+280 83 return text
+284 86 def mode_of(m: Mode) -> Any:
+286 87 return m
+290 90 def main() -> None:
+294 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+303 93 for t in things:
+305 94 print(classify(t))
+311 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+321 97 keep: Any = None
+322 98 first = things[0]
+323 99 if isinstance(first, Polygon):
+325 100 print("a polygon of", first.sides)
+329 101 keep = first   # a narrowed Any stored as Any again: still a Square
+332 102 print(classify(keep))
+336 104 v: Any = Release(3, 1)
+338 105 if isinstance(v, Version):
+340 106 print(v.major, v.tags, v == Release(3, 1))
+354 108 m = mode_of("w")
+355 109 if isinstance(m, str):
+357 110 print("mode", m)
+363 112 n = parse("41", True)
+370 113 s = parse("41", False)
+376 114 print(n + 1, s + "!")

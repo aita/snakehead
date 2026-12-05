@@ -69,7 +69,13 @@ void main()
                                  static_cast<std::uint64_t>(0));
     ::fixed_u64::bump(c, 10);
     c->misses = static_cast<std::uint64_t>(1099511627776);
-    snakehead::print(c->hits, c->misses, ::fixed_u64::total(c), c->str_());
+    // L27: print(c.hits, c.misses, total(c), c)
+    std::uint64_t tmp_1 = c->hits;
+    std::uint64_t tmp_2 = c->misses;
+    snakehead::Int total_1 = ::fixed_u64::total(c);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, total_1, c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
     std::uint64_t w = static_cast<std::uint64_t>(12345);

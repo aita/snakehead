@@ -54,6 +54,8 @@ void main()
         a = a_item_1;
         for (snakehead::Int b : ::number_sweeps::DIVISORS) {
             ::number_sweeps::quotient(a, b);
+            if (snakehead::raised())
+                return;
         }
     }
     double x;
@@ -61,6 +63,8 @@ void main()
         x = x_item_1;
         for (double y : ::number_sweeps::FLOATS) {
             ::number_sweeps::float_quotient(x, y);
+            if (snakehead::raised())
+                return;
         }
     }
     for (snakehead::Int a_item_2 : ::number_sweeps::INTS) {
@@ -109,8 +113,20 @@ void __snk_top()
                                                                                   std::int64_t{100000000000000003},
                                                                                   6700417,
                                                                                   -123456789});
-    ::number_sweeps::INF = snakehead::parse_float("inf");
-    ::number_sweeps::NAN_ = snakehead::parse_float("nan");
+    // L12: INF = float("inf")
+    double tmp_1 = snakehead::parse_float("inf");
+    if (snakehead::raised())
+        return;
+    ::number_sweeps::INF = tmp_1;
+    if (snakehead::raised())
+        return;
+    // L13: NAN = float("nan")
+    double tmp_2 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
+    ::number_sweeps::NAN_ = tmp_2;
+    if (snakehead::raised())
+        return;
     ::number_sweeps::FLOATS = snakehead::shaded(snakehead::list<double>{0.0, -0.0, 1.5, -2.5, 1e300,
                                                                         -1e-300,
                                                                         ::number_sweeps::INF,
@@ -142,7 +158,11 @@ void __snk_init()
 void __snk_start()
 {
     ::number_sweeps::__snk_init();
+    if (snakehead::raised())
+        return;
     ::number_sweeps::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace number_sweeps

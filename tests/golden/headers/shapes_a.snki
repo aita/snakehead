@@ -4,7 +4,7 @@ imports shapes_b
 class Shape: heap
   def area() -> int: virtual; realtime; overridden in shapes_b.Square
 def make_square(n: int) -> Square: not realtime; escapes n
-def describe(s: Shape) -> str: may fault; not realtime
-def total_area() -> int: may fault; realtime
+def describe(s: Shape) -> str: not realtime
+def total_area() -> int: realtime
 def $init() -> None: not realtime
 cpp-interface 8273bc21e6c04c9550374d83de44a5f4

@@ -1,8 +1,8 @@
 Node.__init__: realtime
 sign: realtime
-bounds: may fault; realtime
-last_even: may fault; realtime
+bounds: may raise IndexError; realtime
+last_even: realtime
 chain: not realtime: line 47 allocates a Node object (it escapes: returned at line 53)
 total: realtime
 first_value: realtime
-main: may fault; not realtime: line 72 allocates a list
+main: may raise IndexError; not realtime: line 72 allocates a list

@@ -72,9 +72,16 @@ void main()
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), "x");
     leaf->parent = a;
     snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b), a->eq_(b));
-    snakehead::print(snakehead::same_object(a, a),
-                     snakehead::same_object(::identity::root_of(leaf), a),
-                     snakehead::same_object(::identity::root_of(a), a));
+    // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
+    bool tmp_1 = snakehead::same_object(a, a);
+    Node* root_of_1 = ::identity::root_of(leaf);
+    if (snakehead::raised())
+        return;
+    bool tmp_2 = snakehead::same_object(root_of_1, a);
+    Node* root_of_2 = ::identity::root_of(a);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, snakehead::same_object(root_of_2, a));
     Node* base = leaf;
     snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),
                      !snakehead::same_object(leaf, a));

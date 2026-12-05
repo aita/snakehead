@@ -1,4 +1,4 @@
-describe_all: may fault; not realtime: line 7 allocates a list
-main: may fault; not realtime: line 19 allocates a list
+describe_all: not realtime: line 7 allocates a list
+main: not realtime: line 19 allocates a list
 lambda (line 11): not realtime: line 11 allocates a str
 lambda (line 13): not realtime: line 13 allocates a str

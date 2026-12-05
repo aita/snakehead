@@ -39,6 +39,8 @@ void main()
                                                                                                                        "c",
                                                                                                                        "a",
                                                                                                                        "b"});
+    if (snakehead::raised())
+        return;
     snakehead::Int n;
     for (std::pair<snakehead::str, snakehead::Int> __snk_item17_8 : counts.items()) {
         // L17: for word, n in counts.items():
@@ -60,8 +62,12 @@ void main()
     }
     snakehead::print("total", total);
     snakehead::Int removed = counts.pop("a");
+    if (snakehead::raised())
+        return;
     counts.setdefault("d", 9);
     counts.erase("c");
+    if (snakehead::raised())
+        return;
     snakehead::print(removed, counts, counts.pop("q", -1));
     snakehead::set<snakehead::Int> seen;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{5, 3, 5, 1, 3, 8}) {
@@ -69,6 +75,8 @@ void main()
     }
     seen.discard(8);
     seen.remove(1);
+    if (snakehead::raised())
+        return;
     snakehead::set<snakehead::Int> odd = snakehead::set<snakehead::Int>{1, 3, 5, 7};
     snakehead::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(),
                      (odd - seen).sorted(), seen.contains(3), snakehead::len(seen));

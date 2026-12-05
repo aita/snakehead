@@ -273,9 +273,17 @@ void main()
                                      snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
     snakehead::print(seg->eq_(other), !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0)),
                      seg->str_(), snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
-    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, snakehead::parse_float("nan"));
+    // L77: nan_seg = Segment(p, q, float("nan"))
+    double tmp_1 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
+    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_1);
+    // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+    double tmp_2 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
     snakehead::print(nan_seg->eq_(nan_seg),
-                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, snakehead::parse_float("nan"))));
+                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_2)));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};

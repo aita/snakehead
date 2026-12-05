@@ -1,6 +1,6 @@
 Node.__init__: realtime
 Node.take: realtime
-Node.data_or: may fault; realtime
+Node.data_or: may raise Exception; realtime
 kind_of: realtime
 values: not realtime: line 51 is a generator, whose call allocates its frame
 keep: realtime
@@ -8,6 +8,6 @@ Holder.__init__: realtime
 Holder.get: realtime
 tag: realtime
 maybe: realtime
-main: may fault; not realtime: line 94 allocates a Node object (it escapes: passed to Node.take, which keeps it at line 94)
+main: may raise Exception, KeyError; not realtime: line 94 allocates a Node object (it escapes: passed to Node.take, which keeps it at line 94)
 lambda (line 104): realtime
 note (line 109): not realtime: line 110 appends to a list, which can allocate

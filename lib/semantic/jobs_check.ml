@@ -145,7 +145,7 @@ let check_job (site : loc) (root : func) =
     List.iter (expr path) (stmt_exprs s);
     (* (the types after the expressions: a host class's object made is reported as made) *)
     List.iter (fun (v : var) -> ty path s.sloc v.vty) assigned;
-    (match s.s with Try (_, hs, _, _) -> List.iter (fun h -> cls path h.hloc h.htype) hs | _ -> ());
+    (match s.s with Try (_, hs, _, _) -> List.iter (fun h -> List.iter (cls path h.hloc) h.hclasses) hs | _ -> ());
     List.iter (block path) (sub_blocks s)
   and block path b = List.iter (stmt path) b in
   func [] root

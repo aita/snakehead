@@ -804,7 +804,12 @@ const snakehead::Descriptor SkipOverSlotsAgain::descriptor{"SkipOverSlotsAgain",
 snakehead::list<snakehead::str> names_b(B* o)
 {
     snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(o).items()) {
+    // L170: for k, v in vars(o).items():
+    //           out.append(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
+    if (snakehead::raised())
+        return {};
+    for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
     return out_;
@@ -829,18 +834,42 @@ void show(snakehead::str name, B* o)
     snakehead::Any by_name = snakehead::reflect::getattr_or(o,
                                                             snakehead::list<snakehead::str>{"y"}[0],
                                                             snakehead::box(snakehead::str("?")));
+    if (snakehead::raised())
+        return;
     // L190: print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
     bool tmp_1 = snakehead::field_is_readable(o, &B::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(o, snakehead::list<snakehead::str>{"y"}[0]);
+    if (snakehead::raised())
+        return;
     snakehead::str tmp_3 = snakehead::field_is_readable(o, &B::fields_set_, 1,
                                                         1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "?";
     snakehead::str shape_1 = ::super_init_skipped_class_default_mro::shape(o);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> names_b_1 = ::super_init_skipped_class_default_mro::names_b(o);
+    if (snakehead::raised())
+        return;
     snakehead::print(name, tmp_1, tmp_2, y, tmp_3, shape_1, names_b_1);
-    snakehead::print("  by name",
-                     snakehead::any_is_str(by_name) ? snakehead::unbox_str(by_name) : "",
-                     "protocol",
-                     snakehead::field_is_readable(o, &B::fields_set_, 1, 1) ? ::super_init_skipped_class_default_mro::y_of<B*>(o) : "-");
+    // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
+    snakehead::str value_1;
+    if (snakehead::any_is_str(by_name)) {
+        snakehead::str tmp_4 = snakehead::unbox_str(by_name);
+        if (snakehead::raised())
+            return;
+        value_1 = tmp_4;
+    } else {
+        value_1 = "";
+    }
+    snakehead::str value_2;
+    if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
+        snakehead::str y_of_1 = ::super_init_skipped_class_default_mro::y_of<B*>(o);
+        if (snakehead::raised())
+            return;
+        value_2 = y_of_1;
+    } else {
+        value_2 = "-";
+    }
+    snakehead::print("  by name", value_1, "protocol", value_2);
 }
 
 // L194: def main() -> None:
@@ -852,6 +881,8 @@ void main()
     snakehead::stack<SkipOverSlotsAgain> skipoverslotsagain_obj;
     ::super_init_skipped_class_default_mro::show("override",
                                                  snakehead::init(snakehead::make<SkipOverride>()));
+    if (snakehead::raised())
+        return;
     OverrideT* t = snakehead::init(skipoverride_obj.make());
     snakehead::print("override as T", snakehead::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
     NoDefault* a = snakehead::init(skipadd_obj.make());
@@ -859,30 +890,50 @@ void main()
                      snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1) ? snakehead::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x") : snakehead::Int(-1));
     ::super_init_skipped_class_default_mro::show("redeclare",
                                                  snakehead::init(snakehead::make<SkipRedeclare>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("factory",
                                                  snakehead::init(snakehead::make<SkipFactory>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("init=False",
                                                  snakehead::init(snakehead::make<SkipInitFalse>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("level2",
                                                  snakehead::init(snakehead::make<SkipLevel2>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("level3",
                                                  snakehead::init(snakehead::make<SkipLevel3>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("plain",
                                                  snakehead::init(snakehead::make<SkipPlain>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_class_default_mro::show("over plain",
                                                  snakehead::init(snakehead::make<SkipOverPlain>()));
+    if (snakehead::raised())
+        return;
     B* sb = snakehead::init(snakehead::make<SkipSlotsOverB>());
     // L208: print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
     bool tmp_1 = snakehead::field_is_readable(sb, &B::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(sb, snakehead::list<snakehead::str>{"y"}[0]);
+    if (snakehead::raised())
+        return;
     snakehead::str tmp_3 = snakehead::field_is_readable(sb, &B::fields_set_, 1,
                                                         1) ? snakehead::get_field_d(sb, &B::y, &B::fields_set_, 1, 1, "y") : "?";
     snakehead::str shape_1 = ::super_init_skipped_class_default_mro::shape(sb);
+    if (snakehead::raised())
+        return;
     snakehead::print("slots over B", tmp_1, tmp_2, tmp_3, shape_1);
     Slots* s = snakehead::init(snakehead::make<SkipSlots>());
     // L210: print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
     bool tmp_4 = snakehead::field_is_readable(s, &Slots::fields_set_, 1, 1);
     bool tmp_5 = snakehead::reflect::hasattr(s, snakehead::list<snakehead::str>{"y"}[0]);
+    if (snakehead::raised())
+        return;
     snakehead::print("slots", tmp_4, tmp_5);
     Slots* o = snakehead::init(skipoverslots_obj.make());
     snakehead::print("over slots", snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1),
@@ -896,11 +947,15 @@ void main()
     // L217: print(repr(r), names_b(r))
     snakehead::str tmp_6 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_1 = ::super_init_skipped_class_default_mro::names_b(r);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_6, names_b_1);
     snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) += "!";
     // L219: print(repr(r), names_b(r))
     snakehead::str tmp_7 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_2 = ::super_init_skipped_class_default_mro::names_b(r);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_7, names_b_2);
 }
 

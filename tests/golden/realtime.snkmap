@@ -28,21 +28,21 @@ file realtime.impl.cpp realtime.py
 97 51 def fib(n: int) -> int:
 100 52 if n < 2:
 101 53 return n
-103 54 return fib(n - 1) + fib(n - 2)
-108 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
-111 59 found = 0
-112 60 for k in keys:
-113 61 if k in d:
-114 62 found += d[k]
-117 63 return found
-121 66 def main() -> None:
-124 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-125 68 for _ in range(4):
-126 69 b.step(0.25)
-128 70 print(b.pos.x, b.pos.y, b.steps)
-129 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-131 72 print(fib(20))
-132 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-135 74 xs = [1, 2, 3]
-136 75 print(total(xs, 3))
-137 76 print(total(xs, 4))
+104 54 return fib(n - 1) + fib(n - 2)
+115 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
+118 59 found = 0
+119 60 for k in keys:
+120 61 if k in d:
+121 62 found += d[k]
+124 63 return found
+128 66 def main() -> None:
+131 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+132 68 for _ in range(4):
+133 69 b.step(0.25)
+135 70 print(b.pos.x, b.pos.y, b.steps)
+136 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+139 72 print(fib(20))
+144 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+150 74 xs = [1, 2, 3]
+152 75 print(total(xs, 3))
+157 76 print(total(xs, 4))

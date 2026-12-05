@@ -85,7 +85,11 @@ snakehead::Int Counter::down(snakehead::Int n)
     if (n == 0) {
         return 0;
     }
-    return down(n - 1) + 1;
+    // L50: return self.down(n - 1) + 1
+    snakehead::Int down_1 = down(n - 1);
+    if (snakehead::raised())
+        return 0;
+    return down_1 + 1;
 }
 
 void Counter::trace_fields(snakehead::Tracer& t) const
@@ -107,7 +111,11 @@ void Chain::init_(snakehead::Int n)
     this->n = n;
     next = nullptr;
     if (n > 0) {
-        next = snakehead::init(snakehead::make<Chain>(), n - 1);
+        // L58: self.next = Chain(n - 1)
+        Chain* chain_1 = snakehead::init(snakehead::make<Chain>(), n - 1);
+        if (snakehead::raised())
+            return;
+        next = chain_1;
     }
 }
 
@@ -116,7 +124,17 @@ snakehead::Int Chain::length()
 {
     snakehead::recursion_guard depth;
     Chain* nxt = next;
-    return nxt == nullptr ? snakehead::Int(1) : 1 + nxt->length();
+    // L62: return 1 if nxt is None else 1 + nxt.length()
+    snakehead::Int value_1;
+    if (nxt == nullptr) {
+        value_1 = snakehead::Int(1);
+    } else {
+        snakehead::Int length_1 = nxt->length();
+        if (snakehead::raised())
+            return 0;
+        value_1 = 1 + length_1;
+    }
+    return value_1;
 }
 
 void Chain::trace_fields(snakehead::Tracer& t) const
@@ -186,8 +204,14 @@ void main()
     snakehead::stack<Chain> chain_obj;
     // L66: print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
     snakehead::Int walk_1 = ::walker::walk(snakehead::init(deep_obj.make(), 1), 0);
+    if (snakehead::raised())
+        return;
     snakehead::Int walk_2 = ::walker::walk(snakehead::init(shallow_obj.make(), 2), 0);
+    if (snakehead::raised())
+        return;
     snakehead::Int walk_3 = ::walker::walk(snakehead::init(node_obj.make(), 3), 0);
+    if (snakehead::raised())
+        return;
     snakehead::print(walk_1, walk_2, walk_3);
     // L67: print(caller(4))
     snakehead::Int caller_1 = ::cycles::caller(4);
@@ -212,12 +236,23 @@ void main()
             snakehead::except<::walker::Bad>([&](::walker::Bad*) {
                 snakehead::print("bad", n);
             }));
+        if (snakehead::raised())
+            return;
     }
     Counter* c = snakehead::init(counter_obj.make());
     // L76: print(c.down(5), c.calls)
     snakehead::Int down_1 = c->down(5);
+    if (snakehead::raised())
+        return;
     snakehead::print(down_1, c->calls);
-    snakehead::print(snakehead::init(chain_obj.make(), 4)->length());
+    // L77: print(Chain(4).length())
+    Chain* chain_1 = snakehead::init(chain_obj.make(), 4);
+    if (snakehead::raised())
+        return;
+    snakehead::Int length_1 = chain_1->length();
+    if (snakehead::raised())
+        return;
+    snakehead::print(length_1);
 }
 
 }  // namespace cycles

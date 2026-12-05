@@ -58,20 +58,20 @@ file generator_nested.impl.cpp generator_nested.py
 430 45 prefix = ">"
 431 47 def middle() -> None:
 432 55 middle()
-435 61 def avg() -> Generator[float, float, None]:
-446 58 def averages() -> None:
-448 59 scale = 2.0
-449 61 def avg() -> Generator[float, float, None]:
-450 69 g = avg()
-452 70 print(next(g))
-457 71 print(g.send(1.0))
-462 72 print(g.send(3.0))
-469 75 def main() -> None:
-471 76 print(scaled([1, 2, 3], 2))
-472 77 first_two(["a", "b", "c"])
-473 78 c = make_counter(10)
-477 79 for v in c(3):
-481 80 print("count", v)
-487 79 for v in c(3):
-489 81 outer(["x", "y"])
-490 82 averages()
+437 61 def avg() -> Generator[float, float, None]:
+448 58 def averages() -> None:
+450 59 scale = 2.0
+451 61 def avg() -> Generator[float, float, None]:
+452 69 g = avg()
+454 70 print(next(g))
+459 71 print(g.send(1.0))
+464 72 print(g.send(3.0))
+471 75 def main() -> None:
+474 76 print(scaled([1, 2, 3], 2))
+479 77 first_two(["a", "b", "c"])
+482 78 c = make_counter(10)
+486 79 for v in c(3):
+490 80 print("count", v)
+496 79 for v in c(3):
+498 81 outer(["x", "y"])
+501 82 averages()

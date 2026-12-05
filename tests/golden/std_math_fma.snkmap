@@ -4,13 +4,13 @@ file math.impl.cpp ../../stdlib/math.py
 38 356 def fma(x: float, y: float, z: float, /) -> float:
 45 415 def isnan(x: float, /) -> bool:
 51 44 inf: Final = float("inf")
-54 45 nan: Final = float("nan")
-58 44 inf: Final = float("inf")
+61 45 nan: Final = float("nan")
+70 44 inf: Final = float("inf")
 file std_math_fma.cppm std_math_fma.py
 file std_math_fma.impl.cpp std_math_fma.py
 17 8 def main() -> None:
-19 9 print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
-21 10 print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
-24 11 print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
-29 5 import math
-49 8 def main() -> None:
+20 9 print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
+34 10 print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
+45 11 print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
+56 5 import math
+78 8 def main() -> None:

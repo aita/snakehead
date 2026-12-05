@@ -1,8 +1,8 @@
 [../../stdlib/textwrap.py]
-dedent: may fault; not realtime: line 25 allocates a list
-indent: may fault; not realtime: line 42 allocates a list
+dedent: may raise Exception, IndexError; not realtime: line 25 allocates a list
+indent: not realtime: line 42 allocates a list
 [std_textwrap.py]
-main: may fault; not realtime: line 7 calls dedent, which allocates a list (line 25)
+main: may raise Exception, IndexError; not realtime: line 7 calls dedent, which allocates a list (line 25)
 lambda (line 12): realtime
 lambda (line 13): realtime
 lambda (line 13): realtime

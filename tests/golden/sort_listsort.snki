@@ -4,12 +4,12 @@ imports heapq
 class Lcg: heap
   field state: int
   def __init__(seed: int) -> None: realtime; escapes seed
-  def next() -> int: may fault; realtime
-def signature(xs: list[float]) -> int: may fault; realtime
-def index_signature(idx: list[int]) -> int: may fault; realtime
-def make(kind: str, n: int, seed: int) -> list[float]: may fault; not realtime; escapes seed
-def small_cases() -> None: may fault; not realtime
-def big_cases() -> None: may fault; not realtime
-def heapq_cases() -> None: may fault; not realtime
-def main() -> None: may fault; not realtime
+  def next() -> int: realtime
+def signature(xs: list[float]) -> int: may raise Exception; realtime
+def index_signature(idx: list[int]) -> int: realtime
+def make(kind: str, n: int, seed: int) -> list[float]: may raise Exception; not realtime; escapes seed
+def small_cases() -> None: may raise Exception, IndexError; not realtime
+def big_cases() -> None: may raise Exception, IndexError; not realtime
+def heapq_cases() -> None: may raise Exception, IndexError, ZeroDivisionError; not realtime
+def main() -> None: may raise Exception, IndexError, ZeroDivisionError; not realtime
 cpp-interface 1cec8dae4a1bb6dc7389d854bb49ba86

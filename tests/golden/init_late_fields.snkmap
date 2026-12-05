@@ -46,25 +46,27 @@ file init_late_fields.impl.cpp init_late_fields.py
 190 72 try:
 192 73 Child(seen, True)
 197 75 print("refused")
-199 76 p = seen[1]
-200 77 print(p.name)
-201 78 if isinstance(p, Child):
-202 79 print(p.early, p.late)   # set by describe() before the raise
-204 80 p.grow(7)
-206 81 print(p.late, p.items)
-210 82 p.late += 1
-212 83 print(p.late)
-215 84 try:
-217 85 Child(seen, True)
-222 87 print("refused again")
-224 88 q = seen[2]
-225 89 if isinstance(q, Child):
-226 90 setattr(q, "items", [4, 2])
-228 91 print(q.items)
-231 92 o = Shortened(seen, False)
-234 93 print(o.extra)
-236 94 s = Shortened(seen, True)
-239 95 s.extra = 9
-240 96 print(s.extra)
-242 97 g = Grand(seen)
-246 98 print(g.early, g.late, g.depth, len(seen))
+199 72 try:
+201 76 p = seen[1]
+202 77 print(p.name)
+203 78 if isinstance(p, Child):
+204 79 print(p.early, p.late)   # set by describe() before the raise
+206 80 p.grow(7)
+208 81 print(p.late, p.items)
+212 82 p.late += 1
+214 83 print(p.late)
+217 84 try:
+219 85 Child(seen, True)
+224 87 print("refused again")
+226 84 try:
+228 88 q = seen[2]
+229 89 if isinstance(q, Child):
+230 90 setattr(q, "items", [4, 2])
+232 91 print(q.items)
+235 92 o = Shortened(seen, False)
+238 93 print(o.extra)
+240 94 s = Shortened(seen, True)
+243 95 s.extra = 9
+244 96 print(s.extra)
+246 97 g = Grand(seen)
+250 98 print(g.early, g.late, g.depth, len(seen))

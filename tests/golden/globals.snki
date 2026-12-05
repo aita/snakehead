@@ -1,8 +1,8 @@
 snakehead-interface 1
 module globals (globals.py)
 imports score
-def double() -> None: may fault; realtime
-def main() -> None: may fault; not realtime
+def double() -> None: realtime
+def main() -> None: not realtime
 def $init() -> None: not realtime
-def $start() -> None: may fault; not realtime
+def $start() -> None: not realtime
 cpp-interface 4e32c3e656186d05062480e77116b309

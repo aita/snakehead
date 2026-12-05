@@ -30,4 +30,4 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 106 38 for c in reversed(cs):
 108 43 for b in bs:
 110 44 print(sum(b.result()))
-116 45 print(a.result())
+119 45 print(a.result())

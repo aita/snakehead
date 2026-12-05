@@ -1,10 +1,10 @@
 P.__add__: realtime
 P.norm1: realtime
 Box.__init__: not realtime: line 36 allocates a list
-Shelf.__init__: may fault; not realtime: line 42 allocates a list
+Shelf.__init__: not realtime: line 42 allocates a list
 Base.__init__: realtime
-Base.describe: may fault; realtime
-Derived.twice: may fault; realtime
+Base.describe: realtime
+Derived.twice: realtime
 Cursor.__init__: realtime
 Cursor.move: realtime
-main: may fault; not realtime: line 73 calls Box.__init__, which allocates a list (line 36)
+main: may raise IndexError; not realtime: line 73 calls Box.__init__, which allocates a list (line 36)

@@ -1,5 +1,5 @@
 Box.__init__: realtime
-Box.get: may fault; realtime
+Box.get: may raise ValueError; realtime
 Pair.__init__: realtime
-Pair.first: may fault; realtime
-main: may fault; realtime
+Pair.first: may raise IndexError; realtime
+main: may raise ValueError, IndexError; realtime

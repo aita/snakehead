@@ -1,11 +1,11 @@
 Holder.__init__: realtime
-Holder.apply: may fault; not realtime: line 37 makes a function value, which allocates
+Holder.apply: not realtime: line 37 makes a function value, which allocates
 Holder.maker: not realtime: line 42 makes a function value, which allocates
-Holder.counted: may fault; not realtime: line 45 makes a function value, which allocates
+Holder.counted: not realtime: line 45 makes a function value, which allocates
 Box.__init__: realtime
 Box.getter: not realtime: line 56 makes a function value, which allocates
 Box.pair_with: not realtime: line 59 makes a function value, which allocates
-main: may fault; not realtime: line 67 allocates a list
+main: not realtime: line 67 allocates a list
 same (line 37): realtime
 lambda (line 42): not realtime: line 42 allocates a list
 bump (line 45): realtime

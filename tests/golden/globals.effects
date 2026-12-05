@@ -2,12 +2,12 @@
 add: not realtime: line 13 appends to a list, which can allocate
 rename: realtime
 ticker: not realtime: line 21 is a generator, whose call allocates its frame
-counter: may fault; not realtime: line 29 makes a function value, which allocates
+counter: not realtime: line 29 makes a function value, which allocates
 Board.reset: not realtime: line 41 allocates a list
 $init: not realtime: line 5 allocates a list
 bump (line 29): realtime
 [globals.py]
-double: may fault; realtime
-main: may fault; not realtime: line 15 calls add, which appends to a list, which can allocate (line 13)
+double: realtime
+main: not realtime: line 15 calls add, which appends to a list, which can allocate (line 13)
 $init: not realtime: line 3 calls $init, which allocates a list (line 5)
-$start: may fault; not realtime: line 14 calls $init, which calls $init, which allocates a list (line 5)
+$start: not realtime: line 14 calls $init, which calls $init, which allocates a list (line 5)

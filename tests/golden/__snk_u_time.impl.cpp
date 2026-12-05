@@ -68,6 +68,8 @@ snakehead::Int time_ns()
 void sleep(std::variant<double, snakehead::Int> secs)
 {
     snakehead::time::sleep(secs);
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace __snk_u_time

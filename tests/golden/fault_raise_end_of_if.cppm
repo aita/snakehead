@@ -52,7 +52,9 @@ template <class T> void Pair<T>::init_(T a, snakehead::Int n)
 template <class T> T Pair<T>::first(snakehead::Int limit)
 {
     if (n > limit) {
-        snakehead::raise_fault<snakehead::FaultKind::IndexError>("too far");
+        // L22: raise IndexError("too far")
+        snakehead::raise(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("too far"))));
+        return {};
     }
     return a;
 }

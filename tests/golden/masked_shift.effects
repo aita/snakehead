@@ -1,7 +1,7 @@
 Rng.__init__: realtime
 Rng.next: realtime
-masked: may fault; not realtime: line 29 allocates a list
+masked: may raise ValueError; not realtime: line 29 allocates a list
 calls: not realtime: line 33 appends to a list, which can allocate
-mods: may fault; not realtime: line 38 allocates a list
-lowest: may fault; not realtime: line 43 allocates a list
-main: may fault; not realtime: line 47 allocates a list
+mods: may raise ZeroDivisionError; not realtime: line 38 allocates a list
+lowest: may raise ZeroDivisionError; not realtime: line 43 allocates a list
+main: may raise ValueError, ZeroDivisionError; not realtime: line 47 allocates a list

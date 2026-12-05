@@ -30,6 +30,8 @@ namespace textwrap {
 snakehead::str dedent(snakehead::str text)
 {
     snakehead::list<snakehead::str> lines = text.split("\n");
+    if (snakehead::raised())
+        return {};
     snakehead::list<snakehead::str> __snk_comp_28_22;
     for (snakehead::str __snk_v_ln_28_22 : lines) {
         if (snakehead::len(__snk_v_ln_28_22) != 0 && !__snk_v_ln_28_22.isspace_()) {
@@ -37,8 +39,28 @@ snakehead::str dedent(snakehead::str text)
         }
     }
     snakehead::list<snakehead::str> non_blank_lines = __snk_comp_28_22;
-    snakehead::str l1 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_min(non_blank_lines) : "";
-    snakehead::str l2 = snakehead::len(non_blank_lines) != 0 ? snakehead::list_max(non_blank_lines) : "";
+    // L29: l1 = min(non_blank_lines) if non_blank_lines else ""
+    snakehead::str value_1;
+    if (snakehead::len(non_blank_lines) != 0) {
+        snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
+        if (snakehead::raised())
+            return {};
+        value_1 = tmp_1;
+    } else {
+        value_1 = "";
+    }
+    snakehead::str l1 = value_1;
+    // L30: l2 = max(non_blank_lines) if non_blank_lines else ""
+    snakehead::str value_2;
+    if (snakehead::len(non_blank_lines) != 0) {
+        snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
+        if (snakehead::raised())
+            return {};
+        value_2 = tmp_2;
+    } else {
+        value_2 = "";
+    }
+    snakehead::str l2 = value_2;
     snakehead::Int margin = 0;
     while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
         margin += 1;

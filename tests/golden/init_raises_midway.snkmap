@@ -49,4 +49,4 @@ file init_raises_midway.impl.cpp init_raises_midway.py
 176 67 refused += 1
 178 68 if i % 100 != 0:
 179 69 seen.pop()
-183 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+185 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))

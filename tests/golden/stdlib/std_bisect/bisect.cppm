@@ -33,7 +33,9 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
                                                std::monostate>{std::in_place_index<1>})
 {
     if (lo < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>("lo must be non-negative");
+        // L22: raise ValueError("lo must be non-negative")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))));
+        return 0;
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -56,7 +58,9 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
                                               std::monostate>{std::in_place_index<1>})
 {
     if (lo < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>("lo must be non-negative");
+        // L36: raise ValueError("lo must be non-negative")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))));
+        return 0;
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -78,7 +82,11 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
                                      std::monostate> hi = std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>})
 {
-    a.insert(::bisect::bisect_right<T>(a, x, lo, hi), x);
+    // L49: a.insert(bisect_right(a, x, lo, hi), x)
+    snakehead::Int bisect_right_1 = ::bisect::bisect_right<T>(a, x, lo, hi);
+    if (snakehead::raised())
+        return;
+    a.insert(bisect_right_1, x);
 }
 
 // L52: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -88,7 +96,11 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
                                     std::monostate> hi = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>})
 {
-    a.insert(::bisect::bisect_left<T>(a, x, lo, hi), x);
+    // L54: a.insert(bisect_left(a, x, lo, hi), x)
+    snakehead::Int bisect_left_1 = ::bisect::bisect_left<T>(a, x, lo, hi);
+    if (snakehead::raised())
+        return;
+    a.insert(bisect_left_1, x);
 }
 
 // L57: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -109,6 +121,8 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::monostate>{std::in_place_index<1>})
 {
     ::bisect::insort_right<T>(a, x, lo, hi);
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace bisect

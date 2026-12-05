@@ -198,4 +198,18 @@ Object* key_args(const K& key)
     }
 }
 
+// E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
+// `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
+template <class E, class... A>
+E* exception_with(const A&... a)
+{
+    E* e = make<E>();
+    if constexpr (sizeof...(A) > 0) {
+        tuple_of<Any> args;
+        (args.append(box(a)), ...);
+        e->args_ = shaded(static_cast<Object*>(args.object()));
+    }
+    return e;
+}
+
 }  // namespace snakehead

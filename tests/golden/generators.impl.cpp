@@ -1029,6 +1029,8 @@ void main()
     while (indexed_1->next(k)) {
         snakehead::print("indexed", k);
     }
+    if (snakehead::raised())
+        return;
     snakehead::try_(
         [&] {
             ::generators::leaky* leaky_1 = snakehead::make<::generators::leaky>(snakehead::list<snakehead::Int>{1,

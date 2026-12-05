@@ -40,11 +40,6 @@ let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_d
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
 let in_std_module () = is_std_module !Hir.cur_mod
 
-(* The built-in exceptions that `raise` gives as faults, in any module (Hir's runtime FaultKind). *)
-let fault_kinds =
-  [ "IndexError"; "KeyError"; "ZeroDivisionError"; "OverflowError"; "ValueError"; "RuntimeError"; "TypeError";
-    "NotImplementedError" ]
-
 (* -- functions of the runtime's --------------------------------------------------------- *)
 
 (* A standard module's function whose body is C++ of the runtime's (math through libm,

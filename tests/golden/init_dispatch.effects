@@ -2,7 +2,7 @@ Base.__init__: realtime
 Base.describe: realtime
 Derived.describe: realtime
 label_of: not realtime: line 25 allocates a str
-Widget.__init__: may fault; not realtime: line 33 calls label_of, which allocates a str (line 25)
+Widget.__init__: not realtime: line 33 calls label_of, which allocates a str (line 25)
 Widget.kind: realtime
 Widget.scale: realtime
 BigWidget.kind: realtime
@@ -20,9 +20,9 @@ Middle.__init__: not realtime: line 106 calls Root.__init__, which calls Middle.
 Middle.kind: not realtime: line 109 allocates a str
 Leaf.kind: not realtime: line 114 allocates a str
 grow_list: not realtime: line 118 appends to a list, which can allocate
-Box.__init__: may fault; not realtime: line 124 calls grow_list, which appends to a list, which can allocate (line 118)
+Box.__init__: may raise IndexError; not realtime: line 124 calls grow_list, which appends to a list, which can allocate (line 118)
 Counted.__init__: realtime
-FromOrder.__init__: may fault; not realtime: line 134 calls grow_list, which appends to a list, which can allocate (line 118)
+FromOrder.__init__: may raise IndexError; not realtime: line 134 calls grow_list, which appends to a list, which can allocate (line 118)
 FromComprehension.__init__: not realtime: line 139 allocates a list
-main: may fault; not realtime: line 144 allocates a BigWidget object (its __init__ keeps self)
-grow (line 35): may fault; realtime
+main: may raise IndexError; not realtime: line 144 allocates a BigWidget object (its __init__ keeps self)
+grow (line 35): realtime

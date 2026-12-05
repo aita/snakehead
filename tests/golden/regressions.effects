@@ -1,15 +1,15 @@
 A.name: realtime
 B.name: realtime
-uses_later: may fault; realtime
+uses_later: realtime
 Later.__init__: realtime
-Later.twice: may fault; realtime
+Later.twice: realtime
 trace: realtime
-comment_ends_in_backslash: may raise Stop; not realtime: line 42 raises Stop, which allocates the exception
+comment_ends_in_backslash: may raise Stop; realtime
 else_after_jumps: realtime
-literal_ints: may fault; realtime
+literal_ints: realtime
 nested_same_counter: realtime
 chain_order: realtime
-aug_target_once: may fault; realtime
+aug_target_once: may raise IndexError; realtime
 range_bounds: realtime
 generator_with_check: not realtime: line 87 is a generator, whose call allocates its frame
 shift: realtime
@@ -20,20 +20,20 @@ Plain.__exit__: realtime
 narrowed_branch: realtime
 Link.__init__: realtime
 field_or_local: realtime
-with_plain: may fault; realtime
-main: may fault; not realtime: line 147 allocates a Link object (it escapes: passed to Link(), which keeps it at line 147)
-apply_int: may fault; not realtime: line 170 calls a function value, which may do anything
+with_plain: realtime
+main: may raise IndexError, OverflowError, Exception; not realtime: line 147 allocates a Link object (it escapes: passed to Link(), which keeps it at line 147)
+apply_int: not realtime: line 170 calls a function value, which may do anything
 Bag.__init__: realtime
-Bag.items: may fault; not realtime: line 178 allocates a list
-checked_once: may fault; not realtime: line 185 makes a function value, which allocates
-Grabber.grab: may fault; not realtime: line 202 makes a function value, which allocates
+Bag.items: not realtime: line 178 allocates a list
+checked_once: not realtime: line 185 makes a function value, which allocates
+Grabber.grab: not realtime: line 202 makes a function value, which allocates
 Runner.run: realtime
-Relay.__init__: may fault; not realtime: line 215 calls a function value, which may do anything
-lambda (line 165): may fault; realtime
-lambda (line 185): may fault; realtime
-lambda (line 186): may fault; realtime
-lambda (line 187): may fault; realtime
-lambda (line 187): may fault; realtime
-lambda (line 188): may fault; realtime
+Relay.__init__: may raise OverflowError, Exception; not realtime: line 215 calls a function value, which may do anything
+lambda (line 165): realtime
+lambda (line 185): realtime
+lambda (line 186): realtime
+lambda (line 187): realtime
+lambda (line 187): realtime
+lambda (line 188): realtime
 lambda (line 190): realtime
-lambda (line 192): may fault; realtime
+lambda (line 192): realtime

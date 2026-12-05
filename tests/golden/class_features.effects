@@ -1,9 +1,9 @@
 Item.__post_init__: not realtime: line 15 allocates a str
 Key.__init__: realtime
 Key.__eq__: realtime
-Key.__hash__: may fault; realtime
-Point.__eq__: may fault; realtime
-Point.__hash__: may fault; realtime
-Money.__str__: may fault; not realtime: line 60 allocates a str
+Key.__hash__: realtime
+Point.__eq__: realtime
+Point.__hash__: realtime
+Money.__str__: not realtime: line 60 allocates a str
 Money.__repr__: not realtime: line 63 allocates a str
-main: may fault; not realtime: line 67 allocates a list
+main: may raise Exception, KeyError; not realtime: line 67 allocates a list

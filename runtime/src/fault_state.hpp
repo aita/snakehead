@@ -17,6 +17,12 @@ bool program_line(const std::string& file, unsigned long line);
 extern thread_local void* past_generated_at;
 std::string location_lines(void* address);
 std::string fault_report_text();
+namespace detail {
+// The report's last line for an exception that reached a host entry uncaught: "KeyError: 'k'",
+// "ValueError: bad", or the type alone (no args, an empty str); E3 writes CPython's whole
+// str(e).
+std::string uncaught_message(const BaseException* e);
+}  // namespace detail
 #if defined(__EMSCRIPTEN__)
 // the fault's location, taken at the fault from the JavaScript stack (report.cpp)
 extern std::string wasm_file;

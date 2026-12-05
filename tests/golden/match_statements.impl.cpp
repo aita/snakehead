@@ -598,32 +598,69 @@ void main()
                                                               snakehead::list<snakehead::str>{"a", "b"},
                                                               snakehead::list<snakehead::str>{"drop"}};
     for (snakehead::list<snakehead::str> ws : commands) {
-        snakehead::print(::match_statements::command(ws));
+        // L243: print(command(ws))
+        snakehead::str command_1 = ::match_statements::command(ws);
+        if (snakehead::raised())
+            return;
+        snakehead::print(command_1);
     }
     for (std::pair<snakehead::Int, snakehead::Int> t : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 3}, std::pair<snakehead::Int, snakehead::Int>{5, 0}, std::pair<snakehead::Int, snakehead::Int>{-5, 0}, std::pair<snakehead::Int, snakehead::Int>{2, 3}}) {
         snakehead::print(::match_statements::pair(t));
     }
-    snakehead::print(::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
-                                                                        snakehead::init(snakehead::make<Point>(), 1, 1),
-                                                                        snakehead::init(snakehead::make<Point>(), 2, 2)}));
-    snakehead::print(::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 3, 1),
-                                                                        snakehead::init(snakehead::make<Point>(), 3, 7)}));
-    snakehead::print(::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(),
-                                                                                        3, 1)}));
-    snakehead::print(::match_statements::nested(snakehead::list<Point*>()));
+    // L246: print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
+    snakehead::str nested_1 = ::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
+                                                                                 snakehead::init(snakehead::make<Point>(), 1, 1),
+                                                                                 snakehead::init(snakehead::make<Point>(), 2, 2)});
+    if (snakehead::raised())
+        return;
+    snakehead::print(nested_1);
+    // L247: print(nested([Point(3, 1), Point(3, 7)]))
+    snakehead::str nested_2 = ::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 3, 1),
+                                                                                 snakehead::init(snakehead::make<Point>(), 3, 7)});
+    if (snakehead::raised())
+        return;
+    snakehead::print(nested_2);
+    // L248: print(nested([Point(3, 1)]))
+    snakehead::str nested_3 = ::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(),
+                                                                                                 3,
+                                                                                                 1)});
+    if (snakehead::raised())
+        return;
+    snakehead::print(nested_3);
+    // L249: print(nested([]))
+    snakehead::str nested_4 = ::match_statements::nested(snakehead::list<Point*>());
+    if (snakehead::raised())
+        return;
+    snakehead::print(nested_4);
     for (auto [x, y] : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 2}, std::pair<snakehead::Int, snakehead::Int>{2, 0}, std::pair<snakehead::Int, snakehead::Int>{3, 3}, std::pair<snakehead::Int, snakehead::Int>{1, 2}}) {
         snakehead::print(::match_statements::grid(x, y));
     }
-    snakehead::print(::match_statements::settings(snakehead::dict<snakehead::str,
-                                                  snakehead::Int>{{"width", 3}, {"height", 4}, {"depth", 5}}));
-    snakehead::print(::match_statements::settings(snakehead::dict<snakehead::str,
-                                                  snakehead::Int>{{"width", 0}}));
-    snakehead::print(::match_statements::settings(snakehead::dict<snakehead::str,
-                                                  snakehead::Int>{{"width", 7}}));
-    snakehead::print(::match_statements::settings(snakehead::dict<snakehead::str,
-                                                  snakehead::Int>{{"depth", 1}, {"color", 2}}));
+    // L252: print(settings({"width": 3, "height": 4, "depth": 5}))
+    snakehead::str settings_1 = ::match_statements::settings(snakehead::dict<snakehead::str,
+                                                             snakehead::Int>{{"width", 3}, {"height", 4}, {"depth", 5}});
+    if (snakehead::raised())
+        return;
+    snakehead::print(settings_1);
+    // L253: print(settings({"width": 0}))
+    snakehead::str settings_2 = ::match_statements::settings(snakehead::dict<snakehead::str,
+                                                             snakehead::Int>{{"width", 0}});
+    if (snakehead::raised())
+        return;
+    snakehead::print(settings_2);
+    // L254: print(settings({"width": 7}))
+    snakehead::str settings_3 = ::match_statements::settings(snakehead::dict<snakehead::str,
+                                                             snakehead::Int>{{"width", 7}});
+    if (snakehead::raised())
+        return;
+    snakehead::print(settings_3);
+    // L255: print(settings({"depth": 1, "color": 2}))
+    snakehead::str settings_4 = ::match_statements::settings(snakehead::dict<snakehead::str,
+                                                             snakehead::Int>{{"depth", 1}, {"color", 2}});
+    if (snakehead::raised())
+        return;
+    snakehead::print(settings_4);
     snakehead::print(::match_statements::maybe(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      ::match_statements::maybe(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 21}));
     snakehead::print(::match_statements::rows(snakehead::list<std::pair<snakehead::str,

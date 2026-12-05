@@ -120,6 +120,8 @@ snakehead::Int Box::guarded(bool fail)
         snakehead::except<Oops>([&](Oops*) {
             n = -1;
         }));
+    if (snakehead::raised())
+        return 0;
     return n;
 }
 
@@ -307,20 +309,38 @@ void assigned_fields()
     Box* b = snakehead::init(snakehead::make<Box>());
     // L84: print(b.fill(3), b.fill(2), b.kids)
     snakehead::Int fill_1 = b->fill(3);
+    if (snakehead::raised())
+        return;
     snakehead::Int fill_2 = b->fill(2);
+    if (snakehead::raised())
+        return;
     snakehead::print(fill_1, fill_2, union_text_(b->kids));
     // L85: print(b.pick(True), b.pick(False), b.val)
     snakehead::str pick_1 = b->pick(true);
+    if (snakehead::raised())
+        return;
     snakehead::str pick_2 = b->pick(false);
+    if (snakehead::raised())
+        return;
     snakehead::print(pick_1, pick_2, union_text_(b->val));
     // L86: print(b.refill(), b.guarded(False), b.guarded(True))
     snakehead::Int refill_1 = b->refill();
+    if (snakehead::raised())
+        return;
     snakehead::Int guarded_1 = b->guarded(false);
+    if (snakehead::raised())
+        return;
     snakehead::Int guarded_2 = b->guarded(true);
+    if (snakehead::raised())
+        return;
     snakehead::print(refill_1, guarded_1, guarded_2);
     // L87: print(link(b, Box()), link(b, b))
     snakehead::Int link_1 = ::decided::link(b, snakehead::init(snakehead::make<Box>()));
+    if (snakehead::raised())
+        return;
     snakehead::Int link_2 = ::decided::link(b, b);
+    if (snakehead::raised())
+        return;
     snakehead::print(link_1, link_2);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
     snakehead::str tested_again_1 = ::decided::tested_again(b, std::variant<snakehead::Int,
@@ -361,7 +381,14 @@ void sorted_without_key()
                                                                   snakehead::str>{-4, "é"}};
     snakehead::print(snakehead::sorted(xs, false));
     snakehead::print(snakehead::sorted(xs, true));
-    snakehead::print(snakehead::list_min(xs), snakehead::list_max(xs));
+    // L96: print(min(xs), max(xs))
+    std::pair<snakehead::Int, snakehead::str> tmp_1 = snakehead::list_min(xs);
+    if (snakehead::raised())
+        return;
+    std::pair<snakehead::Int, snakehead::str> tmp_2 = snakehead::list_max(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2);
     xs.sort(false);
     snakehead::print(xs);
     xs.sort(true);
@@ -385,19 +412,24 @@ void sorted_without_key()
         __snk_comp_104_17.append(std::pair<snakehead::Int,
                                  snakehead::Int>{snakehead::Int(__snk_v_n_104_17) % 3, __snk_v_n_104_17});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_1 = snakehead::sorted_by(__snk_comp_104_17,
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(__snk_comp_104_17,
                                                                                             lambda_closure_104_53{},
                                                                                             false);
+    if (snakehead::raised())
+        return;
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snk_comp_104_74;
     for (std::int64_t __snk_v_n_104_74 = 0; __snk_v_n_104_74 < 7; __snk_v_n_104_74++) {
         __snk_comp_104_74.append(std::pair<snakehead::Int,
                                  snakehead::Int>{snakehead::Int(__snk_v_n_104_74) % 3, __snk_v_n_104_74});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_2 = snakehead::sorted(__snk_comp_104_74,
-                                                                                         false);
-    snakehead::print(tmp_1, tmp_2);
-    snakehead::print(snakehead::sorted(snakehead::list<bool>{true, false, true}, false),
-                     snakehead::list_min(snakehead::list<bool>{true, false}));
+    snakehead::print(tmp_3, snakehead::sorted(__snk_comp_104_74, false));
+    // L105: print(sorted([True, False, True]), min([True, False]))
+    snakehead::list<bool> tmp_4 = snakehead::sorted(snakehead::list<bool>{true, false, true},
+                                                    false);
+    bool tmp_5 = snakehead::list_min(snakehead::list<bool>{true, false});
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_4, tmp_5);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> empty;
     snakehead::print(snakehead::sorted(empty, false),
                      snakehead::list_max_or(empty, std::pair<snakehead::Int, snakehead::str>{0, "none"}));
@@ -471,7 +503,11 @@ void empty_branches()
 void main()
 {
     ::decided::assigned_fields();
+    if (snakehead::raised())
+        return;
     ::decided::sorted_without_key();
+    if (snakehead::raised())
+        return;
     ::decided::optional_fields_printed();
     ::decided::empty_branches();
 }

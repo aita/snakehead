@@ -5,8 +5,8 @@ Shown.__init__: realtime
 Shown.show: realtime
 Later.__init__: realtime
 Later.show: realtime
-show: may fault; realtime
+show: may raise AttributeError; realtime
 rename: realtime
-both: may fault; not realtime: line 66 allocates a str
+both: may raise AttributeError; not realtime: line 66 allocates a str
 keep: not realtime: line 70 allocates a Named_of object (its field obj is a Labelled)
-main: may fault; not realtime: line 75 allocates a Lazy object (it escapes: passed to Named_of(), which keeps it at line 75)
+main: may raise AttributeError; not realtime: line 75 allocates a Lazy object (it escapes: passed to Named_of(), which keeps it at line 75)

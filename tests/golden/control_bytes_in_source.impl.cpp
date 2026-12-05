@@ -32,7 +32,15 @@ void main()
     }
     snakehead::print("a\0011\002b", __snk_comp_12_19,
             xs[1]);
-    snakehead::print(snakehead::len("a\0011\002b"), snakehead::ord("\001"), snakehead::ord("\002"));
+    // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))
+    snakehead::Int tmp_2 = snakehead::len("a\0011\002b");
+    snakehead::Int tmp_3 = snakehead::ord("\001");
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_4 = snakehead::ord("\002");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_2, tmp_3, tmp_4);
 }
 
 }  // namespace control_bytes_in_source

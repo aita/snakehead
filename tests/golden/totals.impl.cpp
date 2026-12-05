@@ -27,6 +27,8 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
 {
     for (snakehead::Int x : xs) {
         snakehead::host_call(counter::add, x.value());
+        if (snakehead::raised())
+            return 0;
         added += x;
     }
     return snakehead::host_call(counter::total);

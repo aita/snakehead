@@ -110,13 +110,16 @@ void main()
         snakehead::list<snakehead::Int> tmp_2 = b->result();
         if (snakehead::raised())
             return;
-        snakehead::print(snakehead::list_sum(tmp_2));
+        snakehead::Int tmp_3 = snakehead::list_sum(tmp_2);
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_3);
     }
     // L45: print(a.result())
-    snakehead::list<snakehead::Int> tmp_3 = a->result();
+    snakehead::list<snakehead::Int> tmp_4 = a->result();
     if (snakehead::raised())
         return;
-    snakehead::print(tmp_3);
+    snakehead::print(tmp_4);
 }
 
 }  // namespace jobs_ordered

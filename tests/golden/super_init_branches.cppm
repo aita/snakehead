@@ -135,6 +135,8 @@ template <class T> void Holder<T>::init_(T item, bool ready)
     items = snakehead::shaded(snakehead::list<T>{item});
     if (ready) {
         Base::init_(snakehead::len(items));
+        if (snakehead::raised())
+            return;
     }
 }
 

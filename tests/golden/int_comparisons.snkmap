@@ -61,4 +61,4 @@ file int_comparisons.impl.cpp int_comparisons.py
 157 90 constants(n)
 158 91 constants(n + 1)
 159 92 floats(n, n + 1)
-160 93 fixed(top)
+162 93 fixed(top)

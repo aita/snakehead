@@ -164,7 +164,12 @@ const snakehead::Descriptor Skips::descriptor{"Skips", &Slot::descriptor, &Skips
 snakehead::list<snakehead::str> names(Root* o)
 {
     snakehead::list<snakehead::str> out_;
-    for (auto [k, v] : snakehead::reflect::vars(o).items()) {
+    // L46: for k, v in vars(o).items():
+    //          out.append(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
+    if (snakehead::raised())
+        return {};
+    for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
     return out_;
@@ -180,25 +185,33 @@ void main()
     Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
     // L66: print(names(a), names(b), names(Root()))
     snakehead::list<snakehead::str> names_1 = ::vars_assignment_order_mixed::names(a);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> names_2 = ::vars_assignment_order_mixed::names(b);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(snakehead::init(snakehead::make<Root>()));
+    if (snakehead::raised())
+        return;
     snakehead::print(names_1, names_2, names_3);
     ::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
     // L68: print(names(b), b.tag)
     snakehead::list<snakehead::str> names_4 = ::vars_assignment_order_mixed::names(b);
-    snakehead::str tmp_1 = snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag");
-    snakehead::print(names_4, tmp_1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     ::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     // L70: print(names(a), a.tag)
     snakehead::list<snakehead::str> names_5 = ::vars_assignment_order_mixed::names(a);
-    snakehead::str tmp_2 = snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag");
-    snakehead::print(names_5, tmp_2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
     Slot* t = snakehead::init(skips_obj_1.make(), false);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    snakehead::str tmp_3 = snakehead::str(repr_text(s));
-    bool tmp_4 = s->eq_(snakehead::init(skips_obj_2.make(), true));
-    snakehead::print(tmp_3, tmp_4, snakehead::field_is_set(t, &Slot::fields_set_, 0));
+    snakehead::str tmp_1 = snakehead::str(repr_text(s));
+    bool tmp_2 = s->eq_(snakehead::init(skips_obj_2.make(), true));
+    snakehead::print(tmp_1, tmp_2, snakehead::field_is_set(t, &Slot::fields_set_, 0));
     snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
     snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
     snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));

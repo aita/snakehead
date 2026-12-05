@@ -50,8 +50,20 @@ bool isnan(double x)
 // ../../stdlib/math.py's top, which the initialisation runs.
 void __snk_top()
 {
-    ::math::inf = snakehead::parse_float("inf");
-    ::math::nan = snakehead::parse_float("nan");
+    // L44: inf: Final = float("inf")
+    double tmp_1 = snakehead::parse_float("inf");
+    if (snakehead::raised())
+        return;
+    ::math::inf = tmp_1;
+    if (snakehead::raised())
+        return;
+    // L45: nan: Final = float("nan")
+    double tmp_2 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
+    ::math::nan = tmp_2;
+    if (snakehead::raised())
+        return;
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -9,14 +9,14 @@ class Box: heap
 class Point: heap
   field v: int
   def __init__(v: int) -> None: realtime; escapes v
-  def __eq__(other: Point) -> bool: may fault; realtime
+  def __eq__(other: Point) -> bool: realtime
   def __hash__() -> int: realtime
 def helper() -> int: realtime
 def no_later() -> int: realtime
 class Later: heap
 def load() -> int: may raise state.Flaky; not realtime
 def log(what: str) -> int: realtime
-def main() -> None: may raise state.Flaky; may fault; not realtime
-def $init() -> None: may raise state.Flaky; may fault; not realtime
-def $start() -> None: may raise state.Flaky; may fault; not realtime
+def main() -> None: may raise KeyError, state.Flaky; not realtime
+def $init() -> None: may raise Exception, KeyError, IndexError, state.Flaky; not realtime
+def $start() -> None: may raise Exception, KeyError, IndexError, state.Flaky; not realtime
 cpp-interface 223de307b05b6314a0a3eb5e57e00cda

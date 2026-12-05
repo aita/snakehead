@@ -4,7 +4,7 @@ imports
 class Part: heap
   field n: int
   field label: str
-  def __init__(n: int) -> None: may fault; not realtime; escapes n
-  def describe() -> str: virtual; may fault; not realtime; overridden in skipped.Maybe
-def show(p: Part) -> str: may fault; not realtime
+  def __init__(n: int) -> None: may raise AttributeError; not realtime; escapes n
+  def describe() -> str: virtual; may raise AttributeError; not realtime; overridden in skipped.Maybe
+def show(p: Part) -> str: may raise AttributeError; not realtime
 cpp-interface a8bddc39601a873fbee472a0fb33adb5

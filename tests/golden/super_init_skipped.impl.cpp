@@ -24,7 +24,11 @@ void Base::init_(snakehead::Int n)
 {
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe());
+    // L12: self.label = self.describe()
+    snakehead::str describe_1 = describe();
+    if (snakehead::raised())
+        return;
+    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe_1);
 }
 
 // L14: def describe(self) -> str:
@@ -53,6 +57,8 @@ void Maybe::init_(snakehead::Int n, bool ready)
     this->ready = ready;
     if (ready) {
         Base::init_(n);
+        if (snakehead::raised())
+            return;
     }
 }
 
@@ -83,6 +89,8 @@ void Retry::init_(snakehead::Int tries)
     this->tries = tries;
     for (std::int64_t i = 0; i < tries; i++) {
         Base::init_(snakehead::Int(i) * 10);
+        if (snakehead::raised())
+            return;
     }
 }
 
@@ -165,15 +173,42 @@ void main()
     snakehead::stack<Bare> bare_obj;
     snakehead::stack<Never> never_obj;
     Maybe* m = snakehead::init(maybe_obj.make(), 3, true);
-    snakehead::print(::super_init_skipped::show(m), m->ready);
-    snakehead::print(snakehead::init(maybe_obj_1.make(), 4, false)->ready);
+    if (snakehead::raised())
+        return;
+    // L54: print(show(m), m.ready)
+    snakehead::str show_1 = ::super_init_skipped::show(m);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_1, m->ready);
+    // L55: print(Maybe(4, False).ready)
+    Maybe* maybe_1 = snakehead::init(maybe_obj_1.make(), 4, false);
+    if (snakehead::raised())
+        return;
+    snakehead::print(maybe_1->ready);
     Retry* r = snakehead::init(retry_obj.make(), 3);
-    snakehead::print(::super_init_skipped::show(r), r->tries);
-    snakehead::print(::super_init_skipped::show(snakehead::init(base_obj.make(), 5)));
+    if (snakehead::raised())
+        return;
+    // L57: print(show(r), r.tries)
+    snakehead::str show_2 = ::super_init_skipped::show(r);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_2, r->tries);
+    // L58: print(show(Base(5)))
+    Base* base_1 = snakehead::init(base_obj.make(), 5);
+    if (snakehead::raised())
+        return;
+    snakehead::str show_3 = ::super_init_skipped::show(base_1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_3);
     Bare* b = snakehead::init(bare_obj.make());
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
-    snakehead::print(::super_init_skipped::show(b));
+    // L62: print(show(b))
+    snakehead::str show_4 = ::super_init_skipped::show(b);
+    if (snakehead::raised())
+        return;
+    snakehead::print(show_4);
     Never* nv = snakehead::init(never_obj.make());
     snakehead::print(nv->extra);
     snakehead::print(snakehead::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));

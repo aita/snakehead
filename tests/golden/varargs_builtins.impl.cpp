@@ -64,6 +64,8 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     if (snakehead::raised())
         return;
     snakehead::Int tmp_6 = snakehead::list_sum(__snk_comp_9_14);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> __snk_comp_9_34;
     snakehead::Int __snk_elt_9_34;
     // L9: filter(lambda v: v > 0, xs)))
@@ -76,8 +78,18 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     if (snakehead::raised())
         return;
     snakehead::print(tmp_6, __snk_comp_9_34);
-    snakehead::print(snakehead::frozenset_of(xs) == snakehead::frozenset_of(snakehead::sorted(xs, false)),
-                     snakehead::frozenset_of(xs).sorted());
+    // L10: print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+    snakehead::frozenset<snakehead::Int> tmp_8 = snakehead::frozenset_of(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::frozenset<snakehead::Int> tmp_9 = snakehead::frozenset_of(snakehead::sorted(xs,
+                                                                                           false));
+    if (snakehead::raised())
+        return;
+    snakehead::frozenset<snakehead::Int> tmp_10 = snakehead::frozenset_of(xs);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_8 == tmp_9, tmp_10.sorted());
 }
 
 // L13: def main() -> None:

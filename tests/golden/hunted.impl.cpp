@@ -337,6 +337,8 @@ void narrowed_updates()
 snakehead::Int drop(snakehead::list<Item*> xs, Item* x)
 {
     snakehead::py_remove(xs, x);
+    if (snakehead::raised())
+        return 0;
     return snakehead::len(xs);
 }
 
@@ -350,12 +352,20 @@ void removed_between_reads()
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
     snakehead::Int drop_1 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_1, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     snakehead::Int tmp_2 = xs[-1]->v;
-    snakehead::Int tmp_3 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4)) * 100;
-    snakehead::Int t = tmp_2 + tmp_3 + xs[-1]->v * 10000;
-    snakehead::print(t, snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3)),
+    snakehead::Int drop_2 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
+    if (snakehead::raised())
+        return;
+    snakehead::Int t = tmp_2 + drop_2 * 100 + xs[-1]->v * 10000;
+    // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
+    snakehead::Int tmp_3 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
+    if (snakehead::raised())
+        return;
+    snakehead::print(t, tmp_3,
                      snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
 }
 
@@ -385,10 +395,17 @@ void zero_padding()
                                        snakehead::format_float(x, "<07"), "] [",
                                        snakehead::format_float(x, ">010,.2f"), "]"));
     for (snakehead::str w : snakehead::list<snakehead::str>{"0", "05", ">05", "x<05"}) {
-        snakehead::print(snakehead::format("[", snakehead::format_str(s, snakehead::format(w)),
-                                           "] [", snakehead::format_int(n, snakehead::format(w)),
-                                           "] [", snakehead::format_float(x, snakehead::format(w)),
-                                           "]"));
+        // L87: print(f"[{s:{w}}] [{n:{w}}] [{x:{w}}]")
+        snakehead::str tmp_1 = snakehead::format_str(s, snakehead::format(w));
+        if (snakehead::raised())
+            return;
+        snakehead::str tmp_2 = snakehead::format_int(n, snakehead::format(w));
+        if (snakehead::raised())
+            return;
+        snakehead::str tmp_3 = snakehead::format_float(x, snakehead::format(w));
+        if (snakehead::raised())
+            return;
+        snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [", tmp_3, "]"));
     }
 }
 
@@ -424,7 +441,10 @@ void flag_updates()
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
     }
-    g = g | static_cast<Bits>(member_1);
+    Bits tmp_1 = static_cast<Bits>(member_1);
+    if (snakehead::raised())
+        return;
+    g = g | tmp_1;
     snakehead::print(x, o->p, o->all, g, enum_value_(g));
 }
 
@@ -493,10 +513,15 @@ void empty_strs()
 {
     snakehead::str s = "héllo";
     snakehead::list<snakehead::str> parts;
-    snakehead::print(snakehead::repr(s.slice(10, snakehead::len(s))),
-                     snakehead::repr(s.slice(3, 1)),
-                     snakehead::repr(snakehead::str("").join(parts)),
-                     snakehead::repr(s.slice(nullptr, nullptr, -1).slice(5, std::int64_t{9223372036854775807})),
+    // L184: print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
+    snakehead::str tmp_1 = snakehead::repr(s.slice(10, snakehead::len(s)));
+    snakehead::str tmp_2 = snakehead::repr(s.slice(3, 1));
+    snakehead::str tmp_3 = snakehead::repr(snakehead::str("").join(parts));
+    snakehead::str tmp_4 = s.slice(nullptr, nullptr, -1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, tmp_3,
+                     snakehead::repr(tmp_4.slice(5, std::int64_t{9223372036854775807})),
                      snakehead::len(s.slice(2, 2) + ""));
 }
 
@@ -519,9 +544,24 @@ void unicode_decimals()
     for (snakehead::str s : snakehead::list<snakehead::str>{"٣٤", " -۱۲ ", "１２３",
                                                             "𝟘𝟙𝟚", "1٢3", "٣_٤",
                                                             " ٧　"}) {
-        snakehead::print(snakehead::repr(s), snakehead::parse_int(s), snakehead::parse_float(s));
+        // L212: print(repr(s), int(s), float(s))
+        snakehead::str tmp_1 = snakehead::repr(s);
+        snakehead::Int tmp_2 = snakehead::parse_int(s);
+        if (snakehead::raised())
+            return;
+        double tmp_3 = snakehead::parse_float(s);
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_1, tmp_2, tmp_3);
     }
-    snakehead::print(snakehead::parse_float("٣.٥"), snakehead::parse_float("-١e٢"));
+    // L213: print(float("٣.٥"), float("-١e٢"))
+    double tmp_4 = snakehead::parse_float("٣.٥");
+    if (snakehead::raised())
+        return;
+    double tmp_5 = snakehead::parse_float("-١e٢");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_4, tmp_5);
 }
 
 // L216: def converted_with_spec() -> None:
@@ -531,14 +571,17 @@ void converted_with_spec()
     snakehead::Int n = 5;
     double x = 2.5;
     snakehead::Int w = 6;
-    snakehead::print(snakehead::format("[", snakehead::format_str(snakehead::to_str(t), ">5"),
-                                       "] [", snakehead::format_str(snakehead::to_str(t), "^7"),
-                                       "] [", snakehead::format_str(snakehead::to_str(n), "3"),
-                                       "] [", snakehead::format_str(snakehead::to_str(n), ">4"),
-                                       "] [", snakehead::format_str(snakehead::to_str(x), "<6"),
-                                       "] [",
-                                       snakehead::format_str(snakehead::to_str(x), snakehead::format(">", w)),
-                                       "] [",
+    // L223: print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
+    snakehead::str tmp_1 = snakehead::format_str(snakehead::to_str(t), ">5");
+    snakehead::str tmp_2 = snakehead::format_str(snakehead::to_str(t), "^7");
+    snakehead::str tmp_3 = snakehead::format_str(snakehead::to_str(n), "3");
+    snakehead::str tmp_4 = snakehead::format_str(snakehead::to_str(n), ">4");
+    snakehead::str tmp_5 = snakehead::format_str(snakehead::to_str(x), "<6");
+    snakehead::str tmp_6 = snakehead::format_str(snakehead::to_str(x), snakehead::format(">", w));
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [", tmp_3, "] [", tmp_4, "] [",
+                                       tmp_5, "] [", tmp_6, "] [",
                                        snakehead::format_str(snakehead::str(to_text(Perm::W)), ">8"),
                                        "] [", snakehead::format_str(snakehead::repr("é"), ">5"),
                                        "]"));
@@ -618,9 +661,18 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
 void negative_literal_index()
 {
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-    snakehead::list<snakehead::Int> tmp_1 = ::hunted::triangle(6)[-1];
-    snakehead::Int tmp_2 = ::hunted::triangle(60)[-1][30];
-    snakehead::Int tmp_3 = ::hunted::triangle(3)[-2][-1];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(6);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> tmp_1 = triangle_1[-1];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(60);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_2 = triangle_2[-1][30];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(3);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_3 = triangle_3[-2][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
 
@@ -628,9 +680,18 @@ void negative_literal_index()
 void constant_indexes()
 {
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-    snakehead::list<snakehead::Int> tmp_1 = ::hunted::triangle(5)[1 + 1];
-    snakehead::Int tmp_2 = ::hunted::triangle(5)[0 - 1][2 * 2 - 5];
-    snakehead::Int tmp_3 = ::hunted::triangle(4)[3][-1];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(5);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::Int> tmp_1 = triangle_1[1 + 1];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(5);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_2 = triangle_2[0 - 1][2 * 2 - 5];
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(4);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_3 = triangle_3[3][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
 
@@ -639,23 +700,45 @@ void main()
 {
     ::hunted::narrowed_updates();
     ::hunted::removed_between_reads();
+    if (snakehead::raised())
+        return;
     ::hunted::repeated_text();
     ::hunted::zero_padding();
+    if (snakehead::raised())
+        return;
     ::hunted::smallest_int();
     ::hunted::flag_updates();
+    if (snakehead::raised())
+        return;
     ::hunted::narrowed_in_values();
+    if (snakehead::raised())
+        return;
     ::hunted::subclass_branches();
     ::hunted::literal_chains();
     ::hunted::empty_strs();
+    if (snakehead::raised())
+        return;
     ::hunted::empty_into_unions();
+    if (snakehead::raised())
+        return;
     ::hunted::unicode_decimals();
+    if (snakehead::raised())
+        return;
     ::hunted::converted_with_spec();
+    if (snakehead::raised())
+        return;
     ::hunted::self_holding_dataclass();
+    if (snakehead::raised())
+        return;
     ::hunted::none_sent();
     if (snakehead::raised())
         return;
     ::hunted::negative_literal_index();
+    if (snakehead::raised())
+        return;
     ::hunted::constant_indexes();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace hunted

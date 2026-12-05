@@ -97,7 +97,14 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
 // L57: def ends[T](xs: list[T]) -> list[T]:
 template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
 {
-    return snakehead::list<T>{::generics::first<T>(xs), ::generics::last<T>(xs)};
+    // L58: return [first(xs), last(xs)]
+    T first_1 = ::generics::first<T>(xs);
+    if (snakehead::raised())
+        return {};
+    T last_1 = ::generics::last<T>(xs);
+    if (snakehead::raised())
+        return {};
+    return snakehead::list<T>{first_1, last_1};
 }
 
 // L61: def reversed_copy[T](xs: list[T]) -> list[T]:

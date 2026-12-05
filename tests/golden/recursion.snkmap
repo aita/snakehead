@@ -10,31 +10,31 @@ file recursion.impl.cpp recursion.py
 27 12 n = 1
 28 13 left = self.left
 29 14 if left is not None:
-30 15 n += left.size()
-32 16 right = self.right
-33 17 if right is not None:
-34 18 n += right.size()
-36 19 return n
-54 22 def build(depth: int) -> Tree:
-57 23 t = Tree(depth)
-58 24 if depth > 0:
-59 25 t.left = build(depth - 1)
-60 26 t.right = build(depth - 1)
-62 27 return t
-66 30 def fib(n: int) -> int:
-69 31 if n < 2:
-70 32 return n
-72 33 return fib(n - 1) + fib(n - 2)
-76 36 def is_even(n: int) -> bool:
-79 37 if n == 0:
-80 38 return True
-82 39 return is_odd(n - 1)
-86 42 def is_odd(n: int) -> bool:
-89 43 if n == 0:
-90 44 return False
-92 45 return is_even(n - 1)
-96 48 def square(n: int) -> int:
-98 49 return n * n
-102 52 def main() -> None:
-104 53 print(fib(20), is_even(10), is_odd(7), square(9))
-106 54 print(build(6).size())
+31 15 n += left.size()
+36 16 right = self.right
+37 17 if right is not None:
+39 18 n += right.size()
+44 19 return n
+62 22 def build(depth: int) -> Tree:
+65 23 t = Tree(depth)
+66 24 if depth > 0:
+68 25 t.left = build(depth - 1)
+73 26 t.right = build(depth - 1)
+78 27 return t
+82 30 def fib(n: int) -> int:
+85 31 if n < 2:
+86 32 return n
+89 33 return fib(n - 1) + fib(n - 2)
+99 36 def is_even(n: int) -> bool:
+102 37 if n == 0:
+103 38 return True
+105 39 return is_odd(n - 1)
+109 42 def is_odd(n: int) -> bool:
+112 43 if n == 0:
+113 44 return False
+115 45 return is_even(n - 1)
+119 48 def square(n: int) -> int:
+121 49 return n * n
+125 52 def main() -> None:
+128 53 print(fib(20), is_even(10), is_odd(7), square(9))
+139 54 print(build(6).size())

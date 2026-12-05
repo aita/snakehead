@@ -1,6 +1,6 @@
 describe: not realtime: line 64 allocates a str
-main: may fault; not realtime: line 72 allocates a str
-Color_parse: may fault; not realtime: line 30 allocates a str
+main: may raise ValueError, KeyError; not realtime: line 72 allocates a str
+Color_parse: may raise KeyError; not realtime: line 30 allocates a str
 Color_first: realtime
 Color_count: realtime
 Color_warm: realtime

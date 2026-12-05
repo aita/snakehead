@@ -192,7 +192,9 @@ template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
         }
         i += 1;
     }
-    snakehead::raise_fault<snakehead::FaultKind::ValueError>("sequence.index(x): x not in sequence");
+    // L152: raise ValueError("sequence.index(x): x not in sequence")
+    snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("sequence.index(x): x not in sequence"))));
+    return 0;
 }
 
 // L155: def getitem[T](a: list[T], b: int, /) -> T:

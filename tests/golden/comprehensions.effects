@@ -1,8 +1,8 @@
 noisy: realtime
-check: may raise Bad; not realtime: line 24 raises Bad, which allocates the exception
-gen: may fault; not realtime: line 28 is a generator, whose call allocates its frame
+check: may raise Bad; realtime
+gen: may raise Exception; not realtime: line 28 is a generator, whose call allocates its frame
 Box.__init__: realtime
 Box.big: not realtime: line 39 allocates a list
-Box.count: may fault; not realtime: line 42 allocates a list
-main: may fault; not realtime: line 46 allocates a list
+Box.count: may raise Exception; not realtime: line 42 allocates a list
+main: may raise Exception, RuntimeError, IndexError; not realtime: line 46 allocates a list
 lambda (line 79): not realtime: line 79 allocates a list

@@ -1,8 +1,8 @@
 Shape.__init__: realtime
 Polygon.__init__: realtime
 Square.__init__: realtime
-classify: may fault; not realtime: line 52 allocates a str
-shape_name: may fault; not realtime: line 72 allocates a str
-parse: may fault; realtime
+classify: may raise Exception; not realtime: line 52 allocates a str
+shape_name: may raise Exception; not realtime: line 72 allocates a str
+parse: may raise Exception; realtime
 mode_of: realtime
-main: may fault; not realtime: line 91 allocates a Square object (it escapes: stored in a literal at line 91)
+main: may raise Exception, IndexError; not realtime: line 91 allocates a Square object (it escapes: stored in a literal at line 91)

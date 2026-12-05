@@ -115,6 +115,7 @@ struct JobState {
     bool faulted = false;                 // a fault left the job: its kind, message and object
     FaultKind fault_kind = FaultKind::RuntimeError;
     std::string fault_message;
+    bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
     BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
 
     JobState() = default;
@@ -200,7 +201,8 @@ struct Job final : Object {
             taken = true;
         }
         if (state->faulted) [[unlikely]]   // the same object again (a KeyError keeps its key)
-            fault_again(state->fault_kind, state->fault_message.data(), state->fault_message.size(), fault_error);
+            fault_again(state->fault_kind, state->fault_message.data(), state->fault_message.size(), fault_error,
+                        state->fault_uncatchable);
         if (error != nullptr) [[unlikely]]
             raise(error);   // (what the job's function returned with it pending, as generated code does)
         return *value;

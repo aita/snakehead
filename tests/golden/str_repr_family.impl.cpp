@@ -244,8 +244,12 @@ snakehead::str Euros::format_(snakehead::str spec)
     if (spec == "") {
         return str_();
     }
-    return snakehead::format("EUR ",
-                             snakehead::format_float(snakehead::truediv(cents, 100), snakehead::format(spec)));
+    // L89: return f"EUR {self.cents / 100:{spec}}"
+    snakehead::str tmp_1 = snakehead::format_float(snakehead::truediv(cents, 100),
+                                                   snakehead::format(spec));
+    if (snakehead::raised())
+        return {};
+    return snakehead::format("EUR ", tmp_1);
 }
 
 // L91: def __str__(self) -> str:
@@ -377,9 +381,18 @@ void show_root(Root* x)
 snakehead::str money_text(Money* x)
 {
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-    snakehead::str tmp_1 = snakehead::format(x->format_(""), "|");
-    snakehead::str tmp_2 = snakehead::format(x->format_(""));
-    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(x->format_("")) + "|";
+    snakehead::str __format___1 = x->format_("");
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_1 = snakehead::format(__format___1, "|");
+    snakehead::str __format___2 = x->format_("");
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_2 = snakehead::format(__format___2);
+    snakehead::str __format___3 = x->format_("");
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(__format___3) + "|";
     snakehead::str __str___1 = x->str_();
     return tmp_3 + __str___1;
 }
@@ -387,8 +400,29 @@ snakehead::str money_text(Money* x)
 // L99: def euros_text(x: Euros, spec: str) -> str:
 snakehead::str euros_text(Euros* x, snakehead::str spec)
 {
-    return snakehead::format(x->format_(".2f"), "|", x->format_(">10.1f"),
-                             "|") + snakehead::format(x->format_(".3f")) + "|" + snakehead::format(x->format_(snakehead::format(spec))) + snakehead::format("|", x->format_(snakehead::format(spec)), "|", x->format_(""));
+    // L100: return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
+    snakehead::str __format___1 = x->format_(".2f");
+    if (snakehead::raised())
+        return {};
+    snakehead::str __format___2 = x->format_(">10.1f");
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_1 = snakehead::format(__format___1, "|", __format___2, "|");
+    snakehead::str __format___3 = x->format_(".3f");
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_2 = tmp_1 + snakehead::format(__format___3) + "|";
+    snakehead::str __format___4 = x->format_(snakehead::format(spec));
+    if (snakehead::raised())
+        return {};
+    snakehead::str tmp_3 = tmp_2 + snakehead::format(__format___4);
+    snakehead::str __format___5 = x->format_(snakehead::format(spec));
+    if (snakehead::raised())
+        return {};
+    snakehead::str __format___6 = x->format_("");
+    if (snakehead::raised())
+        return {};
+    return tmp_3 + snakehead::format("|", __format___5, "|", __format___6);
 }
 
 // L115: def point_text(p: Point) -> str:
@@ -477,9 +511,21 @@ void main()
                                             snakehead::make<Leaf>()});
     Money* m = snakehead::init(money_obj.make(), 250);
     Euros* e = snakehead::init(snakehead::make<Euros>(), 1999);
-    snakehead::print(::str_repr_family::money_text(m));
-    snakehead::print(::str_repr_family::money_text(e));
-    snakehead::print(::str_repr_family::euros_text(e, "8.1f"));
+    // L169: print(money_text(m))
+    snakehead::str money_text_1 = ::str_repr_family::money_text(m);
+    if (snakehead::raised())
+        return;
+    snakehead::print(money_text_1);
+    // L170: print(money_text(e))
+    snakehead::str money_text_2 = ::str_repr_family::money_text(e);
+    if (snakehead::raised())
+        return;
+    snakehead::print(money_text_2);
+    // L171: print(euros_text(e, "8.1f"))
+    snakehead::str euros_text_1 = ::str_repr_family::euros_text(e, "8.1f");
+    if (snakehead::raised())
+        return;
+    snakehead::print(euros_text_1);
     snakehead::print(e->str_(), snakehead::list<Euros*>{e});
     Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);
     Pixel* q = snakehead::init(snakehead::make<Pixel>(), 3, 4);

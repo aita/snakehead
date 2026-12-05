@@ -1518,14 +1518,15 @@ A local that escapes takes every value assigned to it along.
 
 ## Effects and `@realtime`
 
-`snakehead check --effects FILE` prints, for each function and method, the user exceptions it may
-raise, whether it may fault, and whether it is realtime. The golden tests keep this report for
+`snakehead check --effects FILE` prints, for each function and method, the exception classes it may
+raise (the errors of its operations among them, since C1), and whether it is realtime. The golden tests keep this report for
 every case (`tests/golden/*.effects`).
 
-Realtime code does not allocate, so it never triggers collector work (SPEC.md 5). It also
-raises no user exception, since that allocates the exception, and calls no host function marked
-`@reenters`. Faulting is allowed, because a fault does not unwind (4.3). These count as
-allocating:
+Realtime code does not allocate, so it never triggers collector work (SPEC.md 5), and calls no
+host function marked `@reenters`. What a path that raises allocates does not count, as SPEC.md
+4.5 decides for `@noalloc`: neither an operation that can raise nor a `raise` (its exception and
+arguments) breaks the claim (since C1; before it, a `raise` of a user exception did). These
+count as allocating:
 
 - list, dict and set literals and comprehensions; f-strings, `%` formatting and
   `str.format()`; `str()`, `repr()`, `chr()`; str concatenation, repetition, indexing and
@@ -4027,6 +4028,40 @@ entered from a cleanup while a fault unwinds) has the caller's fault, its object
 exception and, for a job, the depth kept aside and put back (`save_outer`); `Job::result()`
 raises the job's fault with its own object (a `KeyError` keeps its key); `host.h` gains `snakehead_stopped()` and `snakehead_restart()`, and
 `snakehead_host_raise` is left for H1.
+
+**What is built (C1, part 1: errors of operations are catchable; step 2 of question 1).**
+`try_` holds a recovery record of its own (`detail::catching_faults`) and `try_finally` and
+`with_entered` hold theirs as before: a fault that lands on one makes its object the pending
+exception there (`detail::fault_to_pending`), so the except clauses, the finally and `__exit__`
+see it as any other. The object keeps the fault's kind and message (`fault_kind_`,
+`fault_text_`): an uncaught one is reported as the fault (its kind, message and place), and a
+fault while it is handled has it as the report's context ("During handling"). The compiler knows CPython 3.14's whole built-in hierarchy (no groups): an except
+names any class, a tuple of classes or nothing (bare: `BaseException`); `except ()` and a
+clause that names no class are rejected at compile time; a built-in class is raised and
+constructed with any positional arguments, boxed as `Any` (`snakehead::exception_with`;
+keyword arguments are rejected at compile time, as CPython raises `TypeError`). The fault
+model's rules are gone (no broad-except rule, no override contract: a call already tests what
+an override raises). `effects.ml`'s raise sets hold the faults by class: the operation's own
+(`ZeroDivisionError`, a float power's `OverflowError`, `IndexError`, `KeyError`, `AssertionError`,
+`ValueError` of an enum, `RecursionError` for a function on a call cycle), the methods the
+runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values given to
+built-ins, and `Exception` for a runtime built-in whose classes are not listed yet and for host
+functions; `--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
+Left for part 2: each built-in's precise classes, and "fault" renamed out of the compiler; part 3:
+the `SNK_` macros, `SNK_ENTER` in every function in place of `recursion_guard`, and README.md's
+and SPEC.md 4.7's examples. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
+catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
+run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
+would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
+sets; a generator's region drops a raise in its cleanup on a fault's way out (C3); `raise SystemExit(...)` and `raise
+KeyboardInterrupt` (or a subclass) are rejected at compile time until C2 gives them CPython's
+exit; the operator, `__str__` and host-virtual rules check
+user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
+generator's regions still go on outward (C3); a `MemoryError` fault has no object and goes on
+outward everywhere; a user class without `__init__` takes no arguments, and `str(e)`,
+printing an exception and `e.args` wait for C2; the uncaught report gives `Type: arg` for one
+`str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
+the classes' nearest common base as its type.
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

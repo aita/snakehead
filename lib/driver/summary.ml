@@ -4,7 +4,7 @@
 
    A summary has two parts:
    - the module's facts as the checker and the whole-program analyses left them: signatures,
-     effects (may raise, may fault, realtime), escape summaries of parameters, class layouts
+     effects (may raise, by class; realtime), escape summaries of parameters, class layouts
      (base, fields, value or heap, which methods are virtual and what overrides them);
    - the C++ interface: what an importer's compilation reads from the module's BMI, the module
      interface unit (Cppgen.Split.split_module: declarations, templates and inline functions,
@@ -21,10 +21,9 @@ open Hir
 
 let realtime unsafe = match unsafe with None -> "realtime" | Some _ -> "not realtime"
 
-let effects raises faults unsafe =
+let effects raises _faults unsafe =
   String.concat "; "
     ((if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map exc_type_name raises) ])
-     @ (if faults then [ "may fault" ] else [])
      @ [ realtime unsafe ])
 
 let params ps = String.concat ", " (List.map (fun p -> p.pname ^ ": " ^ ty_name p.pty) ps)

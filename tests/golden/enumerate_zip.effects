@@ -1,9 +1,9 @@
 countdown: not realtime: line 8 is a generator, whose call allocates its frame
 Grid.__init__: not realtime: line 17 allocates a list
-Grid.total: may fault; realtime
+Grid.total: realtime
 guarded: not realtime: line 27 is a generator, whose call allocates its frame
-plus: may fault; realtime
-closing: may fault; not realtime: line 41 creates a generator, which allocates its frame
-start_cell: may fault; not realtime: line 54 makes a function value, which allocates
-main: may raise StopIteration; may fault; not realtime: line 65 allocates a list
+plus: realtime
+closing: not realtime: line 41 creates a generator, which allocates its frame
+start_cell: not realtime: line 54 makes a function value, which allocates
+main: may raise Exception, StopIteration; not realtime: line 65 allocates a list
 bump (line 54): not realtime: line 57 allocates a list

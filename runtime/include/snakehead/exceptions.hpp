@@ -57,10 +57,17 @@ struct BaseException : Object {
     char raised_in[96] = {};
     char raised_offset[24] = {};
 #endif
+    // A fault's object (fault() and its family made it, or raised it): the fault's kind and its
+    // message (a StrObject) as the report prints them, for the report when it reaches a host entry
+    // uncaught or is the context of a later fault (step 2; E3 reports from the object).
+    // fault_text_ is null for an exception that was not a fault.
+    Object* fault_text_ = nullptr;
+    FaultKind fault_kind_ = FaultKind::Uncaught;
 
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const
     {
+        t.mark(fault_text_);
         t.mark(args_);
         t.mark(cause);
         t.mark(context);

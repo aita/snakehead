@@ -81,18 +81,18 @@ file enumerate_zip.impl.cpp enumerate_zip.py
 467 97 print(dict(enumerate(names)))
 477 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
 489 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-501 100 it = zip(names, scores)
-504 101 print(next(it), next(it))
-514 102 for rest in it:
-516 103 print("rest", rest)
-518 102 for rest in it:
-520 104 e = enumerate(names)
-523 105 print(next(e))
-528 106 print(list(e))
-539 107 print(list(zip(names)))
-549 108 print(Grid().total())
-550 109 pairs = [(1, "a"), (2, "b")]
-555 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-566 111 print(list(zip(nums, letters, nums)))
-578 112 closing()
-579 113 start_cell()
+504 100 it = zip(names, scores)
+507 101 print(next(it), next(it))
+517 102 for rest in it:
+519 103 print("rest", rest)
+521 102 for rest in it:
+523 104 e = enumerate(names)
+526 105 print(next(e))
+531 106 print(list(e))
+542 107 print(list(zip(names)))
+552 108 print(Grid().total())
+553 109 pairs = [(1, "a"), (2, "b")]
+558 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+569 111 print(list(zip(nums, letters, nums)))
+581 112 closing()
+582 113 start_cell()

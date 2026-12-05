@@ -461,6 +461,8 @@ void main()
                      r1->le_(r1));
     Stamp s1{1, 0.5};
     double nan = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
     snakehead::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
                      Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
     Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);

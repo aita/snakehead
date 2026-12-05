@@ -55,13 +55,7 @@ let python_builtin_functions =
     "compile"; "complex"; "delattr"; "dir"; "globals"; "hasattr"; "help"; "id"; "input"; "locals";
     "memoryview"; "object"; "open"; "property"; "slice"; "staticmethod"; "vars" ]
 
-let python_builtin_exceptions =
-  [ "ArithmeticError"; "AssertionError"; "AttributeError"; "BaseExceptionGroup"; "BufferError";
-    "EOFError"; "ExceptionGroup"; "FloatingPointError"; "ImportError"; "IndexError"; "KeyError";
-    "LookupError"; "MemoryError"; "NameError"; "NotImplementedError"; "OSError"; "OverflowError";
-    "RecursionError"; "ReferenceError"; "RuntimeError"; "StopAsyncIteration"; "SystemError";
-    "TimeoutError"; "TypeError"; "UnboundLocalError"; "UnicodeError"; "ValueError";
-    "ZeroDivisionError" ]
+let python_builtin_exceptions = [ "BaseExceptionGroup"; "ExceptionGroup" ]
 
 (* `x in flags`, found inside check_compare's `in` case *)
 exception Flag_in of expr
@@ -2594,6 +2588,12 @@ and call_global fs ?expected loc n args kws =
     td_make fs loc c (List.map (fun (k : A.keyword) ->
         match k.arg with Some n -> (n, k.kloc, k.value) | None -> error k.kloc "** arguments are not supported") kws)
   | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
+  | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
+    (* a built-in exception, ValueError("bad"): its args are the arguments, as Any (SPEC.md 4.2) *)
+    if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
+    let xs = List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args in
+    call_rt (runtime ~allocates:(Printf.sprintf "allocates a %s" c.cname) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
+               (CFunc (Printf.sprintf "snakehead::exception_with<snakehead::%s>" c.cname))) (TClass c) loc xs
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
@@ -4384,7 +4384,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Pass -> one Pass
   | A.Break | A.Continue ->
     if fs.loops = 0 then error loc "break/continue outside a loop";
-    if fs.in_finally then error loc "break/continue inside finally is not allowed (it would swallow a fault)";
+    if fs.in_finally then error loc "break/continue inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
     one (if st.s = A.Break then Break else Continue)
   | A.Raise (None, None) -> (
     match fs.handler with
@@ -4931,7 +4931,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
 (* return, of what the function gives (a generator's return type, an async def's result) *)
 and check_return fs loc (v : A.expr option) =
   let one s = [ mk_stmt s loc ] in
-  if fs.in_finally then error loc "return inside finally is not allowed (it would swallow a fault)";
+  if fs.in_finally then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
   (* what return gives: in a generator its return type, in an async def its result *)
   let target = match fs.ret with
     | _ when fs.gen_elt = None -> fs.ret
@@ -4958,19 +4958,6 @@ and check_return fs loc (v : A.expr option) =
 (* raise E or raise E(...) *)
 and check_raise fs loc (e : A.expr) =
   let one s = [ mk_stmt s loc ] in
-  match e.desc with
-  | (A.Name n | A.Call ({ desc = A.Name n; _ }, _, _)) when List.mem n Stdmods.fault_kinds && builtin_name fs n ->
-    (* a built-in exception that is a fault (`raise ValueError("bad")`, in any module): it stops
-       the program with CPython's type and message, and cannot be caught (check_try, and
-       Effects.reject_broad_handlers: the call below faults) *)
-    let m = match e.desc with
-      | A.Name _ | A.Call (_, [], []) -> mk (Str "") TStr loc   (* CPython prints the type alone *)
-      | A.Call (_, [ m ], []) ->
-        let m = expect_ty m.loc ~target:TStr (check_expr fs ~expected:TStr m) in
-        if n = "KeyError" then repr_of loc m else m   (* CPython prints a KeyError's argument's repr *)
-      | _ -> error e.loc "raise %s(...) takes one str message (or none)" n in
-    one (ExprStmt (call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc ("snakehead::raise_fault<snakehead::FaultKind::" ^ n ^ ">"))) TNone loc [ m ]))
-  | _ ->
   let x =
     match e.desc with
     | A.Name n -> (
@@ -4980,10 +4967,18 @@ and check_raise fs loc (e : A.expr) =
     | _ -> check_expr fs e
   in
   match x.ty with
-  | TClass c when subclass c (base_exception fs.menv) -> one (Raise (Some x, None))
+  | TClass c when subclass c (base_exception fs.menv) ->
+    (* SystemExit and KeyboardInterrupt end the program as CPython's do only with C2 (a
+       silent exit with the code; the interrupt's exit status): until then, not raised *)
+    List.iter (fun (name, what) ->
+        if subclass c (Exceptions.find name) then
+          error e.loc "raising %s is not supported yet (CPython would %s)" name what)
+      [ ("SystemExit", "end the program with its code, without a traceback");
+        ("KeyboardInterrupt", "end the program as interrupted") ];
+    one (Raise (Some x, None))
   | _ -> error e.loc "raise needs an exception"
 
-(* try, its handlers (of user exception classes: faults cannot be caught), else and finally *)
+(* try, its handlers (of any exception classes, a tuple of them, or a bare except), else and finally *)
 and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : A.stmt list) (final : A.stmt list) =
   let one s = [ mk_stmt s loc ] in
   let start = fs.narrowed in
@@ -5002,20 +4997,23 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
   let handler_ends = ref [] in
   let hs =
     List.map (fun (h : A.handler) ->
-        let cls =
+        (* an exception class by name: a built-in one (any of CPython's hierarchy) or the program's *)
+        let one (x : A.expr) =
+          match x.desc with
+          | A.Name n -> (
+            match global_of fs n with
+            | Some (GClass c) when subclass c (base_exception fs.menv) -> c
+            | None when lookup_local fs n = None && Hashtbl.mem fs.local_names n ->
+              error x.loc "local variable %s is used before it is assigned" n   (* CPython: UnboundLocalError *)
+            | _ -> error x.loc "except needs an exception class (a class derived from BaseException)")
+          | _ -> error x.loc "except needs an exception class, or a tuple of them, by name" in
+        let classes =
           match h.htype with
-          | None -> error h.hloc "a bare except is not supported: name the exception class"
-          | Some { desc = A.Name n; loc } -> (
-            match List.assoc_opt n fault_types with
-            | Some hint -> error loc "except %s: this is a fault, which cannot be caught; %s" n hint
-            | None -> (
-              match global_of fs n with
-              | Some (GClass c) when subclass c (base_exception fs.menv) -> c
-              | None when lookup_local fs n = None && Hashtbl.mem fs.local_names n ->
-                error loc "local variable %s is used before it is assigned" n   (* CPython: UnboundLocalError *)
-              | _ -> error loc "except needs an exception class (a user subclass of Exception)"))
-          | Some { loc; _ } -> error loc "except with several classes is not supported yet"
-        in
+          | None -> [ base_exception fs.menv ]   (* a bare except: every exception *)
+          | Some { desc = A.Tuple []; loc } -> error loc "except () catches nothing: name the exception classes"
+          | Some { desc = A.Tuple xs; _ } -> List.map one xs
+          | Some x -> [ one x ] in
+        let cls = List.fold_left common_base (List.hd classes) (List.tl classes) in
         let var, saved = (match h.hname with
           | Some n ->
             if Hashtbl.mem fs.local_names n then error h.hloc "%s is also an ordinary local variable" n;
@@ -5034,7 +5032,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         end;
         fs.handler <- List.tl fs.handler;
         fs.scoped <- saved;
-        { htype = cls; hvar = var; hbody = body; hloc = h.hloc }) handlers
+        { htype = cls; hclasses = classes; hvar = var; hbody = body; hloc = h.hloc }) handlers
   in
   fs.narrowed <- body_end;
   code_ran := body_ran;
@@ -6244,8 +6242,11 @@ and check_method menv (c : cls) (m : meth) : stmt list =
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
         let loc = m.mloc in
-        [ mk_stmt (ExprStmt (call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc "snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>"))
-                               TNone loc [ mk (Str msg) TStr loc ])) loc ]
+        let c = Exceptions.not_implemented in
+        let args = if msg = "" then [] else [ to_any loc (mk (Str msg) TStr loc) ] in
+        let x = call_rt (runtime ~allocates:"allocates a NotImplementedError" ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
+                           (CFunc "snakehead::exception_with<snakehead::NotImplementedError>")) (TClass c) loc args in
+        [ mk_stmt (Raise (Some x, None)) loc ]
       | _ -> with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)))
 
 (* A generic function whose type parameters are all constrained, checked once per combination
@@ -6387,10 +6388,7 @@ let resolve_tags menv classes =
 let module_env mod_name bindings =
   let globals = Hashtbl.create 32 in
   Hashtbl.replace pctx.module_globals mod_name globals;
-  Hashtbl.replace globals "BaseException" (GClass base_exc);
-  Hashtbl.replace globals "Exception" (GClass exc);
-  Hashtbl.replace globals "GeneratorExit" (GClass generator_exit);
-  Hashtbl.replace globals "StopIteration" (GClass stop_iteration);
+  List.iter (fun (n, c) -> Hashtbl.replace globals n (GClass c)) Exceptions.classes;
   List.iter (fun (n, g) -> Hashtbl.replace globals n g) bindings;
   { globals }
 
@@ -6605,8 +6603,7 @@ let check_type_ids () =
       error Syntax.Ast.no_loc "the types %s and %s.%s have the same type id (0x%Lx): rename one" q md n id
     | _ -> Hashtbl.replace seen id (md ^ "." ^ n) in
   List.iter (note "builtins")
-    [ "int"; "float"; "bool"; "str"; "NoneType"; "list"; "dict"; "set"; "tuple"; "BaseException"; "Exception";
-      "GeneratorExit"; "StopIteration" ];
+    ([ "int"; "float"; "bool"; "str"; "NoneType"; "list"; "dict"; "set"; "tuple" ] @ List.map fst Exceptions.classes);
   List.iter (note "engine") [ "TaskFailed"; "TaskCancelled" ];
   List.iter (fun (c : cls) -> note (py_module_of c) c.cname) !all_classes
 

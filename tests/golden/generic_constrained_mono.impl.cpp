@@ -21,14 +21,28 @@ void main()
                      ::generic_constrained_mono::halve<double>(7.0));
     snakehead::print(::generic_constrained_mono::shout<snakehead::str>("hi"),
                      ::generic_constrained_mono::shout<snakehead::Int>(3));
-    snakehead::print(::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3}),
-                     ::generic_constrained_mono::total<double>(snakehead::list<double>{0.5, 0.25}));
+    // L44: print(total([1, 2, 3]), total([0.5, 0.25]))
+    snakehead::Int total_1 = ::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
+                                                                                                               2,
+                                                                                                               3});
+    if (snakehead::raised())
+        return;
+    double total_2 = ::generic_constrained_mono::total<double>(snakehead::list<double>{0.5, 0.25});
+    if (snakehead::raised())
+        return;
+    snakehead::print(total_1, total_2);
     snakehead::print(::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3),
                      ::generic_constrained_mono::scaled<double, snakehead::Int>(2.5, 2),
                      ::generic_constrained_mono::scaled<snakehead::Int, double>(1, 0.5),
                      ::generic_constrained_mono::scaled<double, double>(0.5, 0.5));
-    snakehead::print(::generic_constrained_mono::countdown<snakehead::Int>(3),
-                     ::generic_constrained_mono::countdown<double>(2.5));
+    // L46: print(countdown(3), countdown(2.5))
+    snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<snakehead::Int>(3);
+    if (snakehead::raised())
+        return;
+    snakehead::Int countdown_2 = ::generic_constrained_mono::countdown<double>(2.5);
+    if (snakehead::raised())
+        return;
+    snakehead::print(countdown_1, countdown_2);
     snakehead::print(::generic_constrained_mono::rem3<snakehead::Int>(10),
                      ::generic_constrained_mono::rem3<double>(-7.5));
     snakehead::fn<snakehead::Int(snakehead::Int)> g = ::generic_constrained_mono::double_<snakehead::Int>;

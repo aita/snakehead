@@ -85,7 +85,7 @@ let stmt_count = 25
    blocks it holds *)
 let stmt_samples =
   let l = leaf and v = var and b = block in
-  let h n = { htype = cls; hvar = None; hbody = b n; hloc = loc } in
+  let h n = { htype = cls; hclasses = [ cls ]; hvar = None; hbody = b n; hloc = loc } in
   [ (Assign (v 1, l 1), [ 1 ], []); (SetField (l 1, cls, field, l 2), [ 1; 2 ], []); (SetIndex (l 1, l 2, l 3), [ 1; 2; 3 ], []);
     (AugLocal (v 1, Syntax.Ast.Add, l 1), [ 1 ], []); (AugField (l 1, cls, field, Syntax.Ast.Add, l 2), [ 1; 2 ], []);
     (AugIndex (l 1, l 2, Syntax.Ast.Add, l 3), [ 1; 2; 3 ], []); (Unpack ([ v 1; v 2 ], l 1), [ 1 ], []);

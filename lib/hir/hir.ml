@@ -497,7 +497,9 @@ and sdesc =
       (** super().__init__(args) of a user base class: a call of the base's init_ on self, where it
           is (two-phase construction) *)
 
-and handler = { htype : cls; hvar : var option; hbody : stmt list; hloc : loc }
+(* an except clause: the classes it matches (one, a tuple's, or BaseException for a bare except)
+   and the class of its `as` name (the one class, or the nearest base of a tuple's) *)
+and handler = { htype : cls; hclasses : cls list; hvar : var option; hbody : stmt list; hloc : loc }
 
 (* -- the module ------------------------------------------------------------------- *)
 
@@ -659,6 +661,12 @@ let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.l
 let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
+
+(* Whether an except clause takes an exception of class [c]. *)
+let handles (h : handler) c = List.exists (fun d -> subclass c d) h.hclasses
+
+(* The nearest class both [c] and [d] derive from (a tuple clause's `as` name). *)
+let rec common_base c d = if subclass d c then c else match c.base with Some b -> common_base b d | None -> c
 
 (* Whether class [k] declares attribute [a] itself: a field, a method or a ClassVar. *)
 let own_attribute (k : cls) a =

@@ -31,8 +31,10 @@ const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::de
 double checked_sqrt(double x)
 {
     if (x < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>(snakehead::format("math domain error: ",
-                                                                                   x));
+        // L15: raise ValueError(f"math domain error: {x}")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("math domain error: ",
+                                                                                                           x))));
+        return 0.0;
     }
     return snakehead::math::sqrt(x);
 }
@@ -49,7 +51,9 @@ snakehead::str kind(snakehead::Int n)
     if (n < 0) {
         return "negative";
     }
-    snakehead::raise_fault<snakehead::FaultKind::RuntimeError>("unreachable");
+    // L26: raise RuntimeError("unreachable")
+    snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("unreachable"))));
+    return {};
 }
 
 // L29: def first(xs: list[int]) -> int:
@@ -61,7 +65,9 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
         return 0;
     }
     if (xs[0] < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::IndexError>("negative head");
+        // L33: raise IndexError("negative head")
+        snakehead::raise(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("negative head"))));
+        return 0;
     }
     return xs[0];
 }
@@ -72,16 +78,36 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
     if (d.contains(k)) {
         return d[k];
     }
-    snakehead::raise_fault<snakehead::FaultKind::KeyError>(snakehead::repr(k));
+    // L40: raise KeyError(k)
+    snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(k)));
+    return 0;
 }
 
 // L43: def main() -> None:
 void main()
 {
-    snakehead::print(::raise_fault::checked_sqrt(16.0));
-    snakehead::print(::raise_fault::kind(3), ::raise_fault::kind(0), ::raise_fault::kind(-2));
-    snakehead::print(::raise_fault::pick(snakehead::dict<snakehead::str,
-                                         snakehead::Int>{{"a", 1}, {"b", 2}}, "b"));
+    // L44: print(checked_sqrt(16.0))
+    double checked_sqrt_1 = ::raise_fault::checked_sqrt(16.0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(checked_sqrt_1);
+    // L45: print(kind(3), kind(0), kind(-2))
+    snakehead::str kind_1 = ::raise_fault::kind(3);
+    if (snakehead::raised())
+        return;
+    snakehead::str kind_2 = ::raise_fault::kind(0);
+    if (snakehead::raised())
+        return;
+    snakehead::str kind_3 = ::raise_fault::kind(-2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(kind_1, kind_2, kind_3);
+    // L46: print(pick({"a": 1, "b": 2}, "b"))
+    snakehead::Int pick_1 = ::raise_fault::pick(snakehead::dict<snakehead::str,
+                                                snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
+    if (snakehead::raised())
+        return;
+    snakehead::print(pick_1);
     for (snakehead::list<snakehead::Int> xs : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
                                                                                                snakehead::list<snakehead::Int>()}) {
         snakehead::try_(
@@ -98,6 +124,8 @@ void main()
             snakehead::finally([&] {
                 snakehead::print("checked", snakehead::len(xs));
             }));
+        if (snakehead::raised())
+            return;
     }
 }
 
@@ -105,6 +133,8 @@ void main()
 void __snk_top()
 {
     ::math::__snk_init();
+    if (snakehead::raised())
+        return;
 }
 
 // The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -125,7 +155,11 @@ void __snk_init()
 void __snk_start()
 {
     ::raise_fault::__snk_init();
+    if (snakehead::raised())
+        return;
     ::raise_fault::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace raise_fault

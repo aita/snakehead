@@ -24,13 +24,23 @@ void main()
     ::totals::Tally* t = snakehead::init(tally_obj.make(), "report");
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});
+    if (snakehead::raised())
+        return;
     snakehead::Int add_all_2 = t->add_all(snakehead::list<snakehead::Int>{10});
+    if (snakehead::raised())
+        return;
     snakehead::Int tmp_1 = t->added;
     std::int64_t total_1 = snakehead::host_call(counter::total);
+    if (snakehead::raised())
+        return;
     snakehead::print(add_all_1, add_all_2, tmp_1, total_1);
     // L9: print(label(t.name), share(4))
     snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, t->name.view()));
+    if (snakehead::raised())
+        return;
     std::int64_t share_1 = snakehead::host_call(counter::share, 4);
+    if (snakehead::raised())
+        return;
     snakehead::print(label_1, share_1);
 }
 

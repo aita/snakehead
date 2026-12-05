@@ -1,8 +1,8 @@
-double: may fault; realtime
+double: realtime
 halve: realtime
 shout: not realtime: line 16 allocates a str
-total: may fault; realtime
-scaled: may fault; realtime
-rem3: may fault; realtime
-countdown: may fault; realtime
-main: may fault; not realtime: line 43 calls shout, which allocates a str (line 16)
+total: may raise IndexError; realtime
+scaled: realtime
+rem3: realtime
+countdown: may raise RecursionError; realtime
+main: may raise IndexError, RecursionError; not realtime: line 43 calls shout, which allocates a str (line 16)

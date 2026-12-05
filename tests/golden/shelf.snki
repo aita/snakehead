@@ -1,13 +1,13 @@
 snakehead-interface 1
 module shelf (shelf.py)
 imports math measures tools colors
-def count_items(tools: list[int]) -> int: may fault; realtime
+def count_items(tools: list[int]) -> int: realtime
 def shadowed() -> int: not realtime
 def lazy_area(w: float, h: float) -> float: realtime
-def lazy_root(x: float) -> float: may fault; realtime
-def lazy_module(n: int) -> int: may fault; realtime
-def nested(n: int) -> int: may fault; not realtime; escapes n
-def main() -> None: may fault; not realtime
-def $init() -> None: may fault; realtime
-def $start() -> None: may fault; not realtime
+def lazy_root(x: float) -> float: may raise Exception; realtime
+def lazy_module(n: int) -> int: realtime
+def nested(n: int) -> int: not realtime; escapes n
+def main() -> None: may raise Exception, KeyError; not realtime
+def $init() -> None: may raise Exception; realtime
+def $start() -> None: may raise Exception, KeyError; not realtime
 cpp-interface 3e413ba523c52176ae9f292859fb6e55

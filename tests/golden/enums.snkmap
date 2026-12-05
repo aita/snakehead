@@ -54,20 +54,20 @@ g 37
 183 132 print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
 186 133 print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
 189 134 d = Dir.WEST
-190 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
-193 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
-195 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-208 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
-212 139 print(State(len(sys.argv) + 2))
-221 29 def doubled(self) -> int:
-223 30 return self * 2
-227 32 def above(self, other: "Level") -> bool:
-229 33 return self > other
-233 40 def shout(self) -> str:
-235 41 return self.upper() + "!"
-239 50 def turned(self) -> "Dir":
-242 51 return Dir((self.value + 1) % 4)
-251 53 def opposite(self) -> "Dir":
-253 54 return self.turned().turned()
-257 56 def label(self, prefix: str = "to") -> str:
-259 57 return f"{prefix} {self.name.lower()}"
+191 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
+204 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
+206 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
+220 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+228 139 print(State(len(sys.argv) + 2))
+237 29 def doubled(self) -> int:
+239 30 return self * 2
+243 32 def above(self, other: "Level") -> bool:
+245 33 return self > other
+249 40 def shout(self) -> str:
+251 41 return self.upper() + "!"
+255 50 def turned(self) -> "Dir":
+258 51 return Dir((self.value + 1) % 4)
+267 53 def opposite(self) -> "Dir":
+270 54 return self.turned().turned()
+277 56 def label(self, prefix: str = "to") -> str:
+279 57 return f"{prefix} {self.name.lower()}"

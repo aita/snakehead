@@ -231,7 +231,7 @@ let private_names (m : module_) =
   in
   let stmt_ (s : stmt) =
     match s.s with
-    | Try (_, hs, _, _) -> List.iter (fun h -> cls_ h.htype) hs
+    | Try (_, hs, _, _) -> List.iter (fun h -> List.iter cls_ h.hclasses) hs
     | With (_, _, enter, _, _) -> ty enter.msig.ret
     | BaseInit (bm, _, _) -> cls_ bm.mcls
     | _ -> ()

@@ -19,12 +19,14 @@ file generator_fault_inside.impl.cpp generator_fault_inside.py
 129 28 print("inner step", i)
 142 22 try:
 184 35 for v in inner(xs):
-200 39 print("middle finally")
-210 36 with Scope("middle"):
-234 37 yield v * 10
-257 34 try:
-292 42 def main() -> None:
-294 43 try:
-297 44 for m in middle([1, 2]):
-302 45 print("got", m)
-310 47 print("main finally")
+204 39 print("middle finally")
+214 36 with Scope("middle"):
+242 37 yield v * 10
+265 34 try:
+300 42 def main() -> None:
+302 43 try:
+305 44 for m in middle([1, 2]):
+310 45 print("got", m)
+316 44 for m in middle([1, 2]):
+320 47 print("main finally")
+322 43 try:

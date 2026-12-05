@@ -87,15 +87,35 @@ snakehead::Int countdown(snakehead::Int n)
 // L57: def main() -> None:
 void main()
 {
-    snakehead::print(::ints::triangle(LIMIT), ::ints::mixed(5),
-                     ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5}));
+    // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+    snakehead::Int triangle_1 = ::ints::triangle(LIMIT);
+    double mixed_1 = ::ints::mixed(5);
+    if (snakehead::raised())
+        return;
+    snakehead::Int weighted_1 = ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
+    if (snakehead::raised())
+        return;
+    snakehead::print(triangle_1, mixed_1, weighted_1);
     ::ints::floors();
-    snakehead::print(::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9}, 2),
-                     ::ints::countdown(10), LIMIT * 2);
+    // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+    snakehead::Int last_index_1 = ::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
+                                                     2);
+    if (snakehead::raised())
+        return;
+    snakehead::print(last_index_1, ::ints::countdown(10), LIMIT * 2);
     snakehead::Int k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),
-                         snakehead::abs_int(-LIMIT));
+        // L63: print(abs(i), abs(k * i), abs(-LIMIT))
+        snakehead::Int tmp_1 = snakehead::abs_int(i);
+        if (snakehead::raised())
+            return;
+        snakehead::Int tmp_2 = snakehead::abs_int(k * snakehead::Int(i));
+        if (snakehead::raised())
+            return;
+        snakehead::Int tmp_3 = snakehead::abs_int(-LIMIT);
+        if (snakehead::raised())
+            return;
+        snakehead::print(tmp_1, tmp_2, tmp_3);
     }
 }
 

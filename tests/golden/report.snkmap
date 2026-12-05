@@ -8,11 +8,11 @@ file totals.impl.cpp totals.py
 26 10 def add_all(self, xs: list[int]) -> int:
 28 11 for x in xs:
 29 12 add(x)
-30 13 self.added += x
-32 14 return total()
+32 13 self.added += x
+34 14 return total()
 file report.cppm report.py
 file report.impl.cpp report.py
 21 6 def main() -> None:
 24 7 t = totals.Tally("report")
 26 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-32 9 print(label(t.name), share(4))
+38 9 print(label(t.name), share(4))

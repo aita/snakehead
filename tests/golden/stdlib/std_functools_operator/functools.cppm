@@ -44,8 +44,12 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     T value;
     if (initial.index() == 1) {
         snakehead::list<T> first = ::functools::_take<T>(it);
+        if (snakehead::raised())
+            return {};
         if (snakehead::len(first) == 0) {
-            snakehead::raise_fault<snakehead::FaultKind::TypeError>("reduce() of empty iterable with no initial value");
+            // L28: raise TypeError("reduce() of empty iterable with no initial value")
+            snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))));
+            return {};
         }
         value = first[0];
     } else {

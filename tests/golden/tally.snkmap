@@ -6,9 +6,9 @@ file tally.impl.cpp tally.py
 30 11 def main() -> None:
 32 12 for i in range(10):
 33 13 add(_square(i))
-36 14 print("total", total(), total() * total())
-40 15 print(label("tally"))
-41 16 half = scale(f32(0.5))
-42 17 print(half, scale(f32(0.1)), half * 2.0)
-45 18 print(share(5))
-46 19 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+38 14 print("total", total(), total() * total())
+49 15 print(label("tally"))
+53 16 half = scale(f32(0.5))
+57 17 print(half, scale(f32(0.1)), half * 2.0)
+63 18 print(share(5))
+68 19 print(share(0))   # the host reports a ZeroDivisionError, raised at this line

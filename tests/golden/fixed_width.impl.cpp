@@ -137,6 +137,8 @@ void main()
     snakehead::stack<Unit> unit_obj;
     snakehead::stack<Pixel> pixel_obj;
     Unit* u = snakehead::init(unit_obj.make(), 10);
+    if (snakehead::raised())
+        return;
     u->hit(3);
     snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
@@ -155,8 +157,11 @@ void main()
     xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
     xs.store(0) = snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100));
     snakehead::print(xs, ::fixed_width::total(xs), snakehead::len(xs));
-    snakehead::print(static_cast<std::int64_t>(::fixed_width::halve(static_cast<std::uint16_t>(65535))),
-                     ::fixed_width::big(3),
+    // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
+    std::uint16_t halve_1 = ::fixed_width::halve(static_cast<std::uint16_t>(65535));
+    if (snakehead::raised())
+        return;
+    snakehead::print(static_cast<std::int64_t>(halve_1), ::fixed_width::big(3),
                      static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
     snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),

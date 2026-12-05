@@ -114,7 +114,12 @@ const snakehead::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_t
 void show(Base* o)
 {
     snakehead::list<snakehead::str> names;
-    for (auto [k, v] : snakehead::reflect::vars(o).items()) {
+    // L36: for k, v in vars(o).items():
+    //          names.append(k)
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
+    if (snakehead::raised())
+        return;
+    for (auto [k, v] : tmp_1.items()) {
         names.append(k);
     }
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(o)), names);
@@ -126,17 +131,33 @@ void main()
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     ::super_init_skipped_vars::show(a);
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_vars::show(b);
+    if (snakehead::raised())
+        return;
     snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     ::super_init_skipped_vars::show(b);
+    if (snakehead::raised())
+        return;
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
     ::super_init_skipped_vars::show(c);
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Top>()));
+    if (snakehead::raised())
+        return;
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace super_init_skipped_vars

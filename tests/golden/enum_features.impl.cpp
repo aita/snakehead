@@ -113,11 +113,19 @@ void main()
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));
     }
     snakehead::print(crimson, tmp_12, tmp_13, static_cast<Color>(member_5), Color::RED, 3, colors);
-    snakehead::print(::enum_features::Color_parse("blue"), ::enum_features::Color_first(),
-                     ::enum_features::Color_count(), ::enum_features::Color_warm(Color::RED),
+    // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+    Color Color_parse_1 = ::enum_features::Color_parse("blue");
+    if (snakehead::raised())
+        return;
+    snakehead::print(Color_parse_1, ::enum_features::Color_first(), ::enum_features::Color_count(),
+                     ::enum_features::Color_warm(Color::RED),
                      ::enum_features::Color_warm(Color::BLUE));
-    snakehead::print(::enum_features::Color_mix(Color::RED, Color::GREEN),
-                     ::enum_features::Color_parse("red"));
+    // L92: print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+    snakehead::str Color_mix_1 = ::enum_features::Color_mix(Color::RED, Color::GREEN);
+    Color Color_parse_2 = ::enum_features::Color_parse("red");
+    if (snakehead::raised())
+        return;
+    snakehead::print(Color_mix_1, Color_parse_2);
     snakehead::print(::enum_features::Suit_str_(Suit::HEARTS),
                      snakehead::str(repr_text(Suit::SPADES)),
                      snakehead::list<Suit>{Suit::HEARTS, Suit::SPADES},

@@ -1,14 +1,14 @@
 Stop.__init__: realtime
-check_positive: may raise Stop; may fault; not realtime: line 20 raises Stop, which allocates the exception
-apply: may raise Stop; may fault; not realtime: line 25 calls a function value, which may do anything
-apply_all: may fault; not realtime: line 29 allocates a list
-run: may fault; not realtime: line 41 calls a function value, which may do anything
-first_of: may raise Stop; may fault; not realtime: line 49 calls a function value, which may do anything
+check_positive: may raise Stop; realtime
+apply: may raise Stop; not realtime: line 25 calls a function value, which may do anything
+apply_all: not realtime: line 29 allocates a list
+run: not realtime: line 41 calls a function value, which may do anything
+first_of: may raise Stop; not realtime: line 49 calls a function value, which may do anything
 Gate.__init__: realtime
-Gate.pass_: may raise Stop; not realtime: line 60 raises Stop, which allocates the exception
-main: may raise Stop; may fault; not realtime: line 65 makes a function value, which allocates
-capped (line 72): may raise Stop; not realtime: line 74 raises Stop, which allocates the exception
-lambda (line 76): may fault; realtime
-flaky (line 80): may raise Retry; not realtime: line 84 raises Retry, which allocates the exception
+Gate.pass_: may raise Stop; realtime
+main: may raise Stop; not realtime: line 65 makes a function value, which allocates
+capped (line 72): may raise Stop; realtime
+lambda (line 76): realtime
+flaky (line 80): may raise Retry; realtime
 lambda (line 93): realtime
 lambda (line 94): realtime

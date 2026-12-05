@@ -3,8 +3,8 @@ file math.cppm ../../../stdlib/math.py
 file math.impl.cpp ../../../stdlib/math.py
 38 52 def sqrt(x: float, /) -> float:
 44 44 inf: Final = float("inf")
-47 45 nan: Final = float("nan")
-51 44 inf: Final = float("inf")
+54 45 nan: Final = float("nan")
+63 44 inf: Final = float("inf")
 file measures.cppm ../shared/measures.py
 19 14 class Box:
 file measures.impl.cpp ../shared/measures.py
@@ -49,20 +49,20 @@ file shelf.impl.cpp shelf.py
 48 31 return area(w, h)
 52 34 def lazy_root(x: float) -> float:
 54 35 import math
-55 37 return math.sqrt(x) + m.sqrt(x + 9.0)
-59 40 def lazy_module(n: int) -> int:
-61 43 return t.double(n) + tools.triple(n)
-64 49 def inner(k: int) -> int:
-66 50 return colors.mix(k, n)
-75 46 def nested(n: int) -> int:
-77 49 def inner(k: int) -> int:
-78 52 return inner(1)
-82 55 def main() -> None:
-85 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-88 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-94 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-102 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-111 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-112 61 tools.lookup("missing")
-116 5 import math as m
-136 55 def main() -> None:
+58 37 return math.sqrt(x) + m.sqrt(x + 9.0)
+68 40 def lazy_module(n: int) -> int:
+70 43 return t.double(n) + tools.triple(n)
+73 49 def inner(k: int) -> int:
+75 50 return colors.mix(k, n)
+84 46 def nested(n: int) -> int:
+86 49 def inner(k: int) -> int:
+87 52 return inner(1)
+91 55 def main() -> None:
+94 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+97 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+103 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+113 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+122 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+123 61 tools.lookup("missing")
+129 5 import math as m
+151 55 def main() -> None:

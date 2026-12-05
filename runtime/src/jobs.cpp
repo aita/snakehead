@@ -81,6 +81,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             if (faulted && end.stop == Fatal::none) {
                 s->faulted = true;
                 s->fault_kind = ctx().fault.kind;
+                s->fault_uncatchable = detail::fault_uncatchable();
                 s->fault_message = ctx().fault.message != nullptr ? ctx().fault.message : "";
                 s->fault_object = ctx().fault_object;   // (of the job's heap: adopted with it)
             }

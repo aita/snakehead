@@ -228,11 +228,17 @@ void main()
     snakehead::print(snakehead::py_contains(items, b),
                      snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)),
                      !snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)));
-    snakehead::print(snakehead::py_index(items, snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1)),
-                     snakehead::py_count(items, b),
+    // L78: print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
+    snakehead::Int tmp_1 = snakehead::py_index(items,
+                                               snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, snakehead::py_count(items, b),
                      snakehead::py_count(items, snakehead::init(snakehead::make<Item>(), "x", snakehead::list<snakehead::str>(), 1)));
     snakehead::py_remove(items,
                          snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1));
+    if (snakehead::raised())
+        return;
     snakehead::print(items);
     Key* k1 = snakehead::init(snakehead::make<Key>(), 1, "a");
     snakehead::print(k1->eq_(snakehead::init(key_obj.make(), 1, "a")),
@@ -255,6 +261,8 @@ void main()
                      snakehead::format(m.str_()), snakehead::list<Money>{m, Money{5}});
     snakehead::py_remove(items,
                          snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1));
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace class_features

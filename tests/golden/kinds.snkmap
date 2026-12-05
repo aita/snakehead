@@ -82,8 +82,8 @@ g 85
 187 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
 191 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
 195 76 attributes(a)
-196 77 print(a.name)
-198 78 leo = zoo[3]
-199 79 print(getattr(leo, "mane"))
-200 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-201 81 tags()
+198 77 print(a.name)
+200 78 leo = zoo[3]
+201 79 print(getattr(leo, "mane"))
+202 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+203 81 tags()

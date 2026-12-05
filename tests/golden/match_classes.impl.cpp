@@ -189,44 +189,76 @@ snakehead::str describe(snakehead::Any x)
     bool __snk_matched_63_4 = false;
     if (x.is_none()) {
         return "nothing";
-    } else if (snakehead::any_is_bool(x) && snakehead::unbox_bool(x)) {
-        return "yes";
-    } else if (snakehead::any_is_bool(x)) {
-        bool b = snakehead::unbox_bool(x);
-        return snakehead::format("bool ", b);
     } else {
-        snakehead::Int n;
-        if (snakehead::any_is_int(x)) {
-            n = snakehead::unbox_int(x);
-            if (n < 0) {
-                __snk_matched_63_4 = true;
-                return snakehead::format("negative ", n);
-            }
+        // L66: True:
+        bool and_1 = snakehead::any_is_bool(x);
+        if (and_1) {
+            bool tmp_1 = snakehead::unbox_bool(x);
+            if (snakehead::raised())
+                return {};
+            and_1 = tmp_1;
         }
-        if (!__snk_matched_63_4) {
+        if (and_1) {
+            return "yes";
+        } else if (snakehead::any_is_bool(x)) {
+            bool b = snakehead::unbox_bool(x);
+            if (snakehead::raised())
+                return {};
+            return snakehead::format("bool ", b);
+        } else {
+            snakehead::Int n;
             if (snakehead::any_is_int(x)) {
                 n = snakehead::unbox_int(x);
-                return snakehead::format("int ", n + 1);
-            } else if (snakehead::any_is_float(x)) {
-                double v = snakehead::unbox_float(x);
-                return snakehead::format("float ", v * 2.0);
-            } else if (snakehead::any_is_str(x)) {
-                snakehead::str t = snakehead::unbox_str(x);
-                return snakehead::format("str ", t.upper());
-            } else if (snakehead::any_is_list(x)) {
-                snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x);
-                return snakehead::format("list of ", snakehead::len(xs));
-            } else if (snakehead::any_is_dict(x)) {
-                snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x);
-                return snakehead::format("dict of ", snakehead::len(d));
-            } else if (snakehead::any_is_object<Circle>(x)) {
-                double r = snakehead::unbox_object<Circle>(x)->r;
-                return snakehead::format("circle ", r);
-            } else if (snakehead::any_is_object<Shape>(x)) {
-                snakehead::str nm = snakehead::unbox_object<Shape>(x)->name;
-                return snakehead::format("shape ", nm);
-            } else {
-                return "something else";
+                if (snakehead::raised())
+                    return {};
+                if (n < 0) {
+                    __snk_matched_63_4 = true;
+                    return snakehead::format("negative ", n);
+                }
+            }
+            if (!__snk_matched_63_4) {
+                if (snakehead::any_is_int(x)) {
+                    n = snakehead::unbox_int(x);
+                    if (snakehead::raised())
+                        return {};
+                    return snakehead::format("int ", n + 1);
+                } else if (snakehead::any_is_float(x)) {
+                    double v = snakehead::unbox_float(x);
+                    if (snakehead::raised())
+                        return {};
+                    return snakehead::format("float ", v * 2.0);
+                } else if (snakehead::any_is_str(x)) {
+                    snakehead::str t = snakehead::unbox_str(x);
+                    if (snakehead::raised())
+                        return {};
+                    return snakehead::format("str ", t.upper());
+                } else if (snakehead::any_is_list(x)) {
+                    snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x);
+                    if (snakehead::raised())
+                        return {};
+                    return snakehead::format("list of ", snakehead::len(xs));
+                } else if (snakehead::any_is_dict(x)) {
+                    snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x);
+                    if (snakehead::raised())
+                        return {};
+                    return snakehead::format("dict of ", snakehead::len(d));
+                } else if (snakehead::any_is_object<Circle>(x)) {
+                    // L82: r):
+                    Circle* tmp_2 = snakehead::unbox_object<Circle>(x);
+                    if (snakehead::raised())
+                        return {};
+                    double r = tmp_2->r;
+                    return snakehead::format("circle ", r);
+                } else if (snakehead::any_is_object<Shape>(x)) {
+                    // L84: nm):
+                    Shape* tmp_3 = snakehead::unbox_object<Shape>(x);
+                    if (snakehead::raised())
+                        return {};
+                    snakehead::str nm = tmp_3->name;
+                    return snakehead::format("shape ", nm);
+                } else {
+                    return "something else";
+                }
             }
         }
     }
@@ -264,7 +296,11 @@ void main()
                                            tmp_9, tmp_10, tmp_11,
                                            snakehead::box(snakehead::init(snakehead::make<Shape>(), "x"))};
     for (snakehead::Any v : values) {
-        snakehead::print(::match_classes::describe(v));
+        // L96: print(describe(v))
+        snakehead::str describe_1 = ::match_classes::describe(v);
+        if (snakehead::raised())
+            return;
+        snakehead::print(describe_1);
     }
     for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),
                                           snakehead::init(snakehead::make<Pair>(), 9, "x"),

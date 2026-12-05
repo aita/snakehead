@@ -12,6 +12,7 @@
 // runs that CPython rejects (ValueError).
 module;
 
+#include <tuple>
 #include <utility>
 
 module formatting;
@@ -65,10 +66,15 @@ void main()
                                        snakehead::format_float(-0.0, "z%"), "] [",
                                        snakehead::format_float(-0.0001, "z.2%"), "] [",
                                        snakehead::format_float(-0.0, "+z.1f"), "]"));
-    snakehead::print(snakehead::format("[", snakehead::format_float(-0.0, "zg"), "] [",
-                                       snakehead::format_float(-1e-20, "z.3g"), "] [",
-                                       snakehead::format_float(snakehead::parse_float("nan"), "z"),
-                                       "] [", snakehead::format_float(-0.0, "z,.1f"), "] [",
+    // L24: print(f"[{-0.0:zg}] [{-1e-20:z.3g}] [{float('nan'):z}] [{-0.0:z,.1f}] [{-0.0:z08.1f}] [{-0.0:z.0E}]")
+    snakehead::str tmp_1 = snakehead::format_float(-0.0, "zg");
+    snakehead::str tmp_2 = snakehead::format_float(-1e-20, "z.3g");
+    double tmp_3 = snakehead::parse_float("nan");
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [",
+                                       snakehead::format_float(tmp_3, "z"), "] [",
+                                       snakehead::format_float(-0.0, "z,.1f"), "] [",
                                        snakehead::format_float(-0.0, "z08.1f"), "] [",
                                        snakehead::format_float(-0.0, "z.0E"), "]"));
     snakehead::print(snakehead::format("[", snakehead::format_float(1.0, "#"), "] [",
@@ -80,13 +86,18 @@ void main()
                                        snakehead::format_float(3.0, "#.0e"), "] [",
                                        snakehead::format_float(3.0, "#.0%"), "] [",
                                        snakehead::format_float(0.0, "#g"), "]"));
-    snakehead::print(snakehead::format("[", snakehead::format_float(123456789.0, "#g"), "] [",
-                                       snakehead::format_float(1.0, "#.3"), "] [",
-                                       snakehead::format_float(1e16, "#.3"), "] [",
-                                       snakehead::format_float(12.0, "#.2"), "] [",
-                                       snakehead::format_float(1.5, "#.0"), "] [",
-                                       snakehead::format_float(snakehead::parse_float("inf"), "#g"),
-                                       "] [", snakehead::format_float(2.5, "#G"), "] [",
+    // L26: print(f"[{123456789.0:#g}] [{1.0:#.3}] [{1e16:#.3}] [{12.0:#.2}] [{1.5:#.0}] [{float('inf'):#g}] [{2.5:#G}] [{1e-5:#.2G}]")
+    snakehead::str tmp_4 = snakehead::format_float(123456789.0, "#g");
+    snakehead::str tmp_5 = snakehead::format_float(1.0, "#.3");
+    snakehead::str tmp_6 = snakehead::format_float(1e16, "#.3");
+    snakehead::str tmp_7 = snakehead::format_float(12.0, "#.2");
+    snakehead::str tmp_8 = snakehead::format_float(1.5, "#.0");
+    double tmp_9 = snakehead::parse_float("inf");
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("[", tmp_4, "] [", tmp_5, "] [", tmp_6, "] [", tmp_7, "] [",
+                                       tmp_8, "] [", snakehead::format_float(tmp_9, "#g"), "] [",
+                                       snakehead::format_float(2.5, "#G"), "] [",
                                        snakehead::format_float(1e-5, "#.2G"), "]"));
     snakehead::print(snakehead::format("[", snakehead::format_float(1.0, "#n"), "] [",
                                        snakehead::format_float(1234.5, "#,.0f"), "] [",
@@ -96,26 +107,51 @@ void main()
                                        snakehead::format_float(0.5, ".0"), "] [",
                                        snakehead::format_float(9.99, ".2"), "] [",
                                        snakehead::format_int(n, "#.2f"), "]"));
-    snakehead::print(snakehead::format("[", snakehead::format_int(n, snakehead::format(w)), "] [",
-                                       snakehead::format_float(f, snakehead::format(w, ".", p, "f")),
-                                       "] [",
-                                       snakehead::format_str("ab", snakehead::format(">", w)),
-                                       "] [",
-                                       snakehead::format_str("ab", snakehead::format("^", w)),
-                                       "] [", snakehead::format_int(n, snakehead::format(w, ",")),
-                                       "] [", snakehead::format_float(f, snakehead::format("")),
-                                       "] [", snakehead::format_bool(true, snakehead::format(w)),
-                                       "] [", snakehead::format_bool(true, snakehead::format("")),
-                                       "] [", snakehead::format_int(n, snakehead::format("x")),
-                                       "]"));
-    snakehead::print(snakehead::format("[",
-                                       snakehead::format_float(f, snakehead::format(w - 4, ".", p + 1, "e")),
-                                       "] [",
-                                       snakehead::format_float(-0.0, snakehead::format("z", ".", p, "f")),
-                                       "] [",
-                                       snakehead::format_str(snakehead::to_str(n), snakehead::format(">", w)),
-                                       "] [",
-                                       snakehead::format_str(snakehead::repr("q"), snakehead::format(w)),
+    // L28: print(f"[{n:{w}}] [{f:{w}.{p}f}] [{'ab':>{w}}] [{'ab':{'^'}{w}}] [{n:{w},}] [{f:{''}}] [{True:{w}}] [{True:{''}}] [{n:{'x'}}]")
+    snakehead::str tmp_10 = snakehead::format_int(n, snakehead::format(w));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_11 = snakehead::format_float(f, snakehead::format(w, ".", p, "f"));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_12 = snakehead::format_str("ab", snakehead::format(">", w));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_13 = snakehead::format_str("ab", snakehead::format("^", w));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_14 = snakehead::format_int(n, snakehead::format(w, ","));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_15 = snakehead::format_float(f, snakehead::format(""));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_16 = snakehead::format_bool(true, snakehead::format(w));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_17 = snakehead::format_bool(true, snakehead::format(""));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_18 = snakehead::format_int(n, snakehead::format("x"));
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("[", tmp_10, "] [", tmp_11, "] [", tmp_12, "] [", tmp_13,
+                                       "] [", tmp_14, "] [", tmp_15, "] [", tmp_16, "] [", tmp_17,
+                                       "] [", tmp_18, "]"));
+    // L29: print(f"[{f:{w - 4}.{p + 1}e}] [{-0.0:{'z'}.{p}f}] [{n!r:>{w}}] [{'q'!r:{w}}]")
+    snakehead::str tmp_19 = snakehead::format_float(f, snakehead::format(w - 4, ".", p + 1, "e"));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_20 = snakehead::format_float(-0.0, snakehead::format("z", ".", p, "f"));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_21 = snakehead::format_str(snakehead::to_str(n), snakehead::format(">", w));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_22 = snakehead::format_str(snakehead::repr("q"), snakehead::format(w));
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("[", tmp_19, "] [", tmp_20, "] [", tmp_21, "] [", tmp_22,
                                        "]"));
     snakehead::print(snakehead::format(snakehead::format_int(42, "d"), "|",
                                        snakehead::format_int(-42, "5d"), "|",
@@ -135,22 +171,39 @@ void main()
                                        snakehead::format_float(12345.678, "e"), "|",
                                        snakehead::format_float(1e-5, "g"), "|",
                                        snakehead::format_float(1e20, "G")));
-    snakehead::print(snakehead::format("hi", "|", snakehead::format_str("hi", ">10"), "|",
-                                       snakehead::format_str("hi", "<10"), "|",
-                                       snakehead::format_str("hi", ".1"), "|",
-                                       snakehead::repr("hi"), "|",
-                                       snakehead::format_str(snakehead::repr("a"), ">5"), "|",
-                                       snakehead::chr(65), "|%|", snakehead::format_int(50, "d"),
-                                       "%"));
-    snakehead::print(snakehead::format(snakehead::to_str(1.5), "|", snakehead::to_str(true), "|",
-                                       snakehead::format_bool(true, "d"), "|",
-                                       snakehead::format_int(snakehead::to_int(3.99), "d"), "|",
-                                       snakehead::format_int(snakehead::to_int(-3.99), "d"), "|",
-                                       snakehead::format_int(7, "d"), "|",
-                                       snakehead::format_int(7, "d"), "|",
-                                       snakehead::format_float(snakehead::parse_float("inf"), "05f"),
-                                       "|", snakehead::format_str("ab", ">5"), "|", "ab", "|",
-                                       "a"));
+    // L32: print("%s|%10s|%-10s|%.1s|%r|%5r|%c|%%|%d%%" % ("hi", "hi", "hi", "hi", "hi", "a", 65, 50))
+    snakehead::str tmp_23 = snakehead::format_str("hi", ">10");
+    snakehead::str tmp_24 = snakehead::format_str("hi", "<10");
+    snakehead::str tmp_25 = snakehead::format_str("hi", ".1");
+    snakehead::str tmp_26 = snakehead::repr("hi");
+    snakehead::str tmp_27 = snakehead::format_str(snakehead::repr("a"), ">5");
+    snakehead::str tmp_28 = snakehead::chr(65);
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format("hi", "|", tmp_23, "|", tmp_24, "|", tmp_25, "|", tmp_26,
+                                       "|", tmp_27, "|", tmp_28, "|%|",
+                                       snakehead::format_int(50, "d"), "%"));
+    // L33: print("%s|%s|%d|%d|%d|%i|%u|%05f|%05s|%+s|%#s" % (1.5, True, True, 3.99, -3.99, 7, 7, float("inf"), "ab", "ab", "a"))
+    snakehead::str tmp_29 = snakehead::to_str(1.5);
+    snakehead::str tmp_30 = snakehead::to_str(true);
+    snakehead::str tmp_31 = snakehead::format_bool(true, "d");
+    snakehead::Int tmp_32 = snakehead::to_int(3.99);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_33 = snakehead::format_int(tmp_32, "d");
+    snakehead::Int tmp_34 = snakehead::to_int(-3.99);
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_35 = snakehead::format_int(tmp_34, "d");
+    snakehead::str tmp_36 = snakehead::format_int(7, "d");
+    snakehead::str tmp_37 = snakehead::format_int(7, "d");
+    double tmp_38 = snakehead::parse_float("inf");
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format(tmp_29, "|", tmp_30, "|", tmp_31, "|", tmp_33, "|", tmp_35,
+                                       "|", tmp_36, "|", tmp_37, "|",
+                                       snakehead::format_float(tmp_38, "05f"), "|",
+                                       snakehead::format_str("ab", ">5"), "|", "ab", "|", "a"));
     snakehead::print(snakehead::format(snakehead::fixed(0.5, 0), "|", snakehead::fixed(1.5, 0), "|",
                                        snakehead::format_float(1.0, "#.0f"), "|",
                                        snakehead::format_float(3.0, "f"), "|",
@@ -169,8 +222,18 @@ void main()
     snakehead::str s = "héllo wörld, héllo";
     snakehead::print(s.find("llo", 3), s.find("llo", 3, 8), s.find("llo", -5),
                      s.rfind("héllo", 0, 10), s.find("", 18), s.find("", 19));
-    snakehead::print(s.count("l", 3), s.count("l", 3, 5), s.count("", 2, 5), s.count("", 20),
-                     s.index("wör", 2), s.rindex("l", 0, -3));
+    // L38: print(s.count("l", 3), s.count("l", 3, 5), s.count("", 2, 5), s.count("", 20), s.index("wör", 2), s.rindex("l", 0, -3))
+    snakehead::Int tmp_39 = s.count("l", 3);
+    snakehead::Int tmp_40 = s.count("l", 3, 5);
+    snakehead::Int tmp_41 = s.count("", 2, 5);
+    snakehead::Int tmp_42 = s.count("", 20);
+    snakehead::Int tmp_43 = s.index("wör", 2);
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_44 = s.rindex("l", 0, -3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44);
     snakehead::print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9),
                      s.startswith("", 18), s.startswith("", 19));
     snakehead::print(s.startswith_any(std::pair<snakehead::str, snakehead::str>{"x", "hé"}),
@@ -183,21 +246,49 @@ void main()
     snakehead::print(snakehead::str("prefix-body").removeprefix("prefix-"),
                      snakehead::str("body.py").removesuffix(".py"),
                      snakehead::str("x").removesuffix(""), snakehead::str("x").removeprefix("y"));
-    snakehead::print(s.partition(", "), s.partition("#"), s.rpartition("héllo"),
-                     s.rpartition("#"));
+    // L43: print(s.partition(", "), s.partition("#"), s.rpartition("héllo"), s.rpartition("#"))
+    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_45 = s.partition(", ");
+    if (snakehead::raised())
+        return;
+    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_46 = s.partition("#");
+    if (snakehead::raised())
+        return;
+    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_47 = s.rpartition("héllo");
+    if (snakehead::raised())
+        return;
+    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_48 = s.rpartition("#");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_45, tmp_46, tmp_47, tmp_48);
     snakehead::print(snakehead::str("a-b-c-d").replace("-", "+", 2),
                      snakehead::str("ab").replace("", "-", 2),
                      snakehead::str("ab").replace("", "-", 5),
                      snakehead::str("aaa").replace("a", "b", 0),
                      snakehead::str("ab").replace("", "-", -1));
-    snakehead::print(snakehead::str("a,b,c,d").split(",", 2),
-                     snakehead::str("a,b,c,d").rsplit(",", 2), snakehead::str("a,,b").rsplit(","),
+    // L45: print("a,b,c,d".split(",", 2), "a,b,c,d".rsplit(",", 2), "a,,b".rsplit(","), "  a b  c  ".split(None, 1), "  a b  c  ".rsplit(None, 1))
+    snakehead::list<snakehead::str> tmp_49 = snakehead::str("a,b,c,d").split(",", 2);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> tmp_50 = snakehead::str("a,b,c,d").rsplit(",", 2);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> tmp_51 = snakehead::str("a,,b").rsplit(",");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_49, tmp_50, tmp_51,
                      snakehead::str("  a b  c  ").split_whitespace(1, false),
                      snakehead::str("  a b  c  ").split_whitespace(1, true));
-    snakehead::print(snakehead::str("  a b  c  ").rsplit(),
-                     snakehead::str("a b c").split_whitespace(1, false),
-                     snakehead::str("a b c").split_whitespace(0, true),
-                     snakehead::str("x--y--z").split("--", 1), snakehead::str("").rsplit(","));
+    // L46: print("  a b  c  ".rsplit(), "a b c".split(maxsplit=1), "a b c".rsplit(maxsplit=0), "x--y--z".split(sep="--", maxsplit=1), "".rsplit(","))
+    snakehead::list<snakehead::str> tmp_52 = snakehead::str("  a b  c  ").rsplit();
+    snakehead::list<snakehead::str> tmp_53 = snakehead::str("a b c").split_whitespace(1, false);
+    snakehead::list<snakehead::str> tmp_54 = snakehead::str("a b c").split_whitespace(0, true);
+    snakehead::list<snakehead::str> tmp_55 = snakehead::str("x--y--z").split("--", 1);
+    if (snakehead::raised())
+        return;
+    snakehead::list<snakehead::str> tmp_56 = snakehead::str("").rsplit(",");
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_52, tmp_53, tmp_54, tmp_55, tmp_56);
     snakehead::print(snakehead::str("one\ntwo\r\nthree\rfour\013fivesix seven\n").splitlines(),
                      snakehead::str("a\n\nb\r\n").splitlines(true), snakehead::str("").splitlines(),
                      snakehead::str("x").splitlines(true));
@@ -205,16 +296,29 @@ void main()
                      snakehead::len(s) > 100 ? snakehead::str("a b").replace("a", "c", 1) : "skip");
     snakehead::print(snakehead::format(n, " and ", "x"), snakehead::format("b", "a", "b"),
                      snakehead::format(1, "-", 2.5), snakehead::format("{literal} ", n));
-    snakehead::print(snakehead::format(snakehead::format_str("r", ">8"), "|", snakehead::format_float(3.14159, "<6.2f"), "|", snakehead::format_str("mid", "^7"), "|", snakehead::repr("q"), "|", snakehead::format_int(1234567, ",")),
-                     snakehead::format(snakehead::format_int(n, snakehead::format(6)), "|", snakehead::format_int(n, snakehead::format(">", 6))));
+    // L50: print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567), "{0:{1}}|{0:>{1}}".format(n, 6))
+    snakehead::str tmp_57 = snakehead::format(snakehead::format_str("r", ">8"), "|",
+                                              snakehead::format_float(3.14159, "<6.2f"), "|",
+                                              snakehead::format_str("mid", "^7"), "|",
+                                              snakehead::repr("q"), "|",
+                                              snakehead::format_int(1234567, ","));
+    snakehead::str tmp_58 = snakehead::format_int(n, snakehead::format(6));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_59 = snakehead::format_int(n, snakehead::format(">", 6));
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_57, snakehead::format(tmp_58, "|", tmp_59));
     // L51: print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1, 2]))
-    snakehead::str tmp_1 = snakehead::format(snakehead::format_float(2.71828,
-                                                                     snakehead::format(8, ".", 3, "f")));
-    snakehead::str tmp_2 = snakehead::format(snakehead::format_int(255, "#x"), " ",
-                                             snakehead::format_int(255, "08b"));
+    snakehead::str tmp_60 = snakehead::format_float(2.71828, snakehead::format(8, ".", 3, "f"));
+    if (snakehead::raised())
+        return;
+    snakehead::str tmp_61 = snakehead::format(tmp_60);
+    snakehead::str tmp_62 = snakehead::format(snakehead::format_int(255, "#x"), " ",
+                                              snakehead::format_int(255, "08b"));
     snakehead::list<snakehead::Int> __snk_arg0_51_77{1, 2};
     snakehead::str __snk_formatted_51_77 = snakehead::format(__snk_arg0_51_77);
-    snakehead::print(tmp_1, tmp_2, __snk_formatted_51_77);
+    snakehead::print(tmp_61, tmp_62, __snk_formatted_51_77);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
     snakehead::Int __snk_arg0_52_10 = ::formatting::noisy(1);
     snakehead::Int __snk_arg1_52_10 = ::formatting::noisy(2);
@@ -231,12 +335,16 @@ void main()
     snakehead::str __snk_formatted_52_97 = snakehead::format(__snk_arg1_52_97, __snk_arg0_52_97);
     snakehead::print(__snk_formatted_52_10, __snk_formatted_52_59, __snk_formatted_52_97);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
-    snakehead::str tmp_3 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
+    snakehead::str tmp_63 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
     snakehead::Int __snk_arg0_53_30 = ::formatting::noisy(8);
     snakehead::str __snk_formatted_53_30 = snakehead::format(__snk_arg0_53_30, __snk_arg0_53_30);
-    snakehead::print(tmp_3, __snk_formatted_53_30);
+    snakehead::print(tmp_63, __snk_formatted_53_30);
     snakehead::str code = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("q") : snakehead::str("d");
-    snakehead::print(snakehead::format(snakehead::format_int(n, snakehead::format(code))));
+    // L55: print(f"{n:{code}}")
+    snakehead::str tmp_64 = snakehead::format_int(n, snakehead::format(code));
+    if (snakehead::raised())
+        return;
+    snakehead::print(snakehead::format(tmp_64));
 }
 
 }  // namespace formatting

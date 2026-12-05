@@ -77,8 +77,6 @@ and stmt (st : state) (s : stmt) : state =
     | Assign (v, { e = Bool b; _ }) when is_flag v -> set_flag v b st
     | Assign (v, x) -> e x; add v st
     | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> List.iter e xs; []   (* assert_never(): unreachable *)
-    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc f; _ }; _ }, xs, _); _ } when String.starts_with ~prefix:"snakehead::raise_fault<" f ->
-      List.iter e xs; []   (* a standard module's raise of a built-in exception (Check.check_raise) *)
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> List.iter e (stmt_exprs s); st
     | AugLocal (v, _, x) -> e (mk (Local v) v.vty s.sloc); e x; st
     | Unpack (vs, x) -> e x; List.fold_left (fun acc v -> add v acc) st vs

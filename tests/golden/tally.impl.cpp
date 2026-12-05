@@ -31,19 +31,44 @@ void main()
 {
     for (std::int64_t i = 0; i < 10; i++) {
         snakehead::host_call(counter::add, ::tally::_square(i).value());
+        if (snakehead::raised())
+            return;
     }
     // L14: print("total", total(), total() * total())
     std::int64_t total_1 = snakehead::host_call(counter::total);
+    if (snakehead::raised())
+        return;
     std::int64_t total_2 = snakehead::host_call(counter::total);
+    if (snakehead::raised())
+        return;
     std::int64_t total_3 = snakehead::host_call(counter::total);
+    if (snakehead::raised())
+        return;
     snakehead::print("total", total_1, snakehead::Int(total_2) * snakehead::Int(total_3));
-    snakehead::print(snakehead::str(snakehead::host_call(counter::label, "tally")));
+    // L15: print(label("tally"))
+    snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, "tally"));
+    if (snakehead::raised())
+        return;
+    snakehead::print(label_1);
     float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
-    snakehead::print(static_cast<double>(half),
-                     static_cast<double>(snakehead::host_call(counter::scale, static_cast<float>(0.1))),
+    if (snakehead::raised())
+        return;
+    // L17: print(half, scale(f32(0.1)), half * 2.0)
+    float scale_1 = snakehead::host_call(counter::scale, static_cast<float>(0.1));
+    if (snakehead::raised())
+        return;
+    snakehead::print(static_cast<double>(half), static_cast<double>(scale_1),
                      static_cast<double>(half) * 2.0);
-    snakehead::print(snakehead::host_call(counter::share, 5));
-    snakehead::print(snakehead::host_call(counter::share, 0));
+    // L18: print(share(5))
+    std::int64_t share_1 = snakehead::host_call(counter::share, 5);
+    if (snakehead::raised())
+        return;
+    snakehead::print(share_1);
+    // L19: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+    std::int64_t share_2 = snakehead::host_call(counter::share, 0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(share_2);
 }
 
 }  // namespace tally

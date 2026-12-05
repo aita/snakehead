@@ -84,7 +84,14 @@ bool Point::ge_(const Point& __snk_other) const
 // L14: def norm1(self) -> int:
 snakehead::Int Point::norm1() const
 {
-    return snakehead::abs_int(x) + snakehead::abs_int(y);
+    // L15: return abs(self.x) + abs(self.y)
+    snakehead::Int tmp_1 = snakehead::abs_int(x);
+    if (snakehead::raised())
+        return 0;
+    snakehead::Int tmp_2 = snakehead::abs_int(y);
+    if (snakehead::raised())
+        return 0;
+    return tmp_1 + tmp_2;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -269,7 +276,11 @@ void main()
     snakehead::stack<Person> person_obj_2;
     Point p{3, -4};
     Point q{1, 0};
-    snakehead::print(p, q, p.norm1(), q.y);
+    // L42: print(p, q, p.norm1(), q.y)
+    snakehead::Int norm1_1 = p.norm1();
+    if (snakehead::raised())
+        return;
+    snakehead::print(p, q, norm1_1, q.y);
     snakehead::print(p.x, p.y, p.y, 2);
     auto [x, y] = as_tuple_(p);
     snakehead::print(x + y);

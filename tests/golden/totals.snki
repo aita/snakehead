@@ -5,5 +5,5 @@ class Tally: heap
   field name: str
   field added: int
   def __init__(name: str) -> None: realtime; escapes name
-  def add_all(xs: list[int]) -> int: may fault; realtime
+  def add_all(xs: list[int]) -> int: may raise Exception; realtime
 cpp-interface f68fa0d5c140077b3faaefbd4e489a90

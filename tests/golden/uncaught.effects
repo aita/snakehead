@@ -1,6 +1,6 @@
 Shape.__init__: realtime
 Square.__init__: realtime
 Boom.__init__: realtime
-inner: may raise Boom; not realtime: line 27 raises Boom, which allocates the exception
-middle: may raise Boom; not realtime: line 33 calls inner, which raises Boom, which allocates the exception (line 27)
-main: may raise Boom; not realtime: line 43 calls middle, which calls inner, which raises Boom, which allocates the exception (line 27)
+inner: may raise Boom; realtime
+middle: may raise Boom; realtime
+main: may raise Boom; realtime

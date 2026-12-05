@@ -1,31 +1,31 @@
-double: may fault; realtime
-apply_all: may fault; not realtime: line 21 allocates a list
+double: realtime
+apply_all: may raise IndexError, RecursionError; not realtime: line 21 allocates a list
 make_adder: not realtime: line 28 makes a function value, which allocates
 make_scaler: not realtime: line 34 makes a function value, which allocates
 compose: not realtime: line 38 makes a function value, which allocates
-count_if: may fault; not realtime: line 44 calls a function value, which may do anything
+count_if: not realtime: line 44 calls a function value, which may do anything
 make_counter_text: not realtime: line 52 makes a function value, which allocates
 Button.__init__: realtime
-Button.click: may fault; not realtime: line 66 calls a function value, which may do anything
+Button.click: not realtime: line 66 calls a function value, which may do anything
 Counter.__init__: realtime
 Counter.adder: not realtime: line 76 makes a function value, which allocates
-Counter.bump_all: may fault; not realtime: line 79 makes a function value, which allocates
+Counter.bump_all: not realtime: line 79 makes a function value, which allocates
 Counter.label: not realtime: line 87 makes a function value, which allocates
 say_hello: realtime
 pick: not realtime: line 98 makes a function value, which allocates
-main: may fault; not realtime: line 102 calls make_adder, which makes a function value, which allocates (line 28)
-add (line 28): may fault; realtime
+main: may raise IndexError, RecursionError; not realtime: line 102 calls make_adder, which makes a function value, which allocates (line 28)
+add (line 28): realtime
 lambda (line 34): realtime
-lambda (line 38): may fault; not realtime: line 38 calls a function value, which may do anything
+lambda (line 38): may raise IndexError, RecursionError; not realtime: line 38 calls a function value, which may do anything
 inner (line 53): not realtime: line 54 allocates a str
-text (line 52): may fault; not realtime: line 53 makes a function value, which allocates
-lambda (line 98): may fault; realtime
-lambda (line 104): may fault; realtime
+text (line 52): may raise RecursionError; not realtime: line 53 makes a function value, which allocates
+lambda (line 98): may raise IndexError; realtime
+lambda (line 104): realtime
 lambda (line 111): realtime
 lambda (line 111): realtime
 lambda (line 117): realtime
-lambda (line 119): may fault; realtime
-lambda (line 76): may fault; realtime
-bump (line 79): may fault; realtime
+lambda (line 119): realtime
+lambda (line 76): realtime
+bump (line 79): realtime
 lambda (line 88): not realtime: line 88 allocates a str
-show (line 87): may fault; not realtime: line 88 makes a function value, which allocates
+show (line 87): not realtime: line 88 makes a function value, which allocates

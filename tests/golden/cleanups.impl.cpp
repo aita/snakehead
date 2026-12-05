@@ -19,10 +19,14 @@ void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
     snakehead::try_(
         [&] {
             ::cleanups::inner(xs);
+            if (snakehead::raised())
+                return;
         },
         snakehead::finally([&] {
             snakehead::print("outer cleanup", snakehead::floordiv(snakehead::Int(10), zero));
         }));
+    if (snakehead::raised())
+        return;
 }
 
 // L13: def inner(xs: list[int]) -> None:
@@ -35,6 +39,8 @@ void inner(snakehead::list<snakehead::Int> xs)
         snakehead::finally([&] {
             snakehead::print("inner cleanup", snakehead::len(xs));
         }));
+    if (snakehead::raised())
+        return;
 }
 
 // L20: def main() -> None:
@@ -48,6 +54,8 @@ void main()
             snakehead::print("calm cleanup");
         }));
     ::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace cleanups

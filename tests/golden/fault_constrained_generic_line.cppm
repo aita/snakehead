@@ -14,7 +14,9 @@ template <class T> T scaled(T x, snakehead::Int limit);
 template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snakehead::Int limit)
 {
     if (limit < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>("negative");
+        // L7: raise ValueError("negative")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))));
+        return 0;
     }
     return x * limit;
 }
@@ -22,7 +24,9 @@ template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snake
 template <> inline double scaled<double>(double x, snakehead::Int limit)
 {
     if (limit < 0) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>("negative");
+        // L7: raise ValueError("negative")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))));
+        return 0.0;
     }
     return x * snakehead::to_float(limit);
 }

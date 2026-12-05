@@ -1,2 +1,2 @@
-scaled: may fault; realtime
-main: may fault; realtime
+scaled: may raise ValueError; realtime
+main: may raise ValueError; realtime

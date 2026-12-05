@@ -186,18 +186,18 @@ file match_statements.impl.cpp match_statements.py
 589 239 print(value(v))
 591 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
 600 242 for ws in commands:
-601 243 print(command(ws))
-603 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
-605 245 print(pair(t))
-607 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-610 247 print(nested([Point(3, 1), Point(3, 7)]))
-612 248 print(nested([Point(3, 1)]))
-614 249 print(nested([]))
-615 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
-617 251 print(grid(x, y))
-619 252 print(settings({"width": 3, "height": 4, "depth": 5}))
-621 253 print(settings({"width": 0}))
-623 254 print(settings({"width": 7}))
-625 255 print(settings({"depth": 1, "color": 2}))
-627 256 print(maybe(None), maybe(21))
-629 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+602 243 print(command(ws))
+607 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
+609 245 print(pair(t))
+612 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
+619 247 print(nested([Point(3, 1), Point(3, 7)]))
+625 248 print(nested([Point(3, 1)]))
+632 249 print(nested([]))
+636 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
+638 251 print(grid(x, y))
+641 252 print(settings({"width": 3, "height": 4, "depth": 5}))
+647 253 print(settings({"width": 0}))
+653 254 print(settings({"width": 7}))
+659 255 print(settings({"depth": 1, "color": 2}))
+664 256 print(maybe(None), maybe(21))
+666 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))

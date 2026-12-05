@@ -1,22 +1,22 @@
 [../../stdlib/heapq.py]
-heappush: may fault; not realtime: line 30 appends to a list, which can allocate
-heappop: may fault; realtime
-heapreplace: may fault; realtime
-heappushpop: may fault; realtime
-heapify: may fault; realtime
-nsmallest: may fault; not realtime: line 76 allocates a list
-nlargest: may fault; not realtime: line 105 allocates a list
-_sorted_entries: may fault; not realtime: line 134 allocates a list
-merge: may fault; not realtime: line 143 is a generator, whose call allocates its frame
-_siftdown: may fault; realtime
-_siftup: may fault; realtime
-_merge_before: may fault; realtime
-_merge_siftdown: may fault; realtime
-_merge_siftup: may fault; realtime
-_take: may fault; not realtime: line 334 allocates a list
-lambda (line 134): may fault; realtime
-lambda (line 139): may fault; realtime
+heappush: may raise IndexError; not realtime: line 30 appends to a list, which can allocate
+heappop: may raise Exception, IndexError; realtime
+heapreplace: may raise IndexError; realtime
+heappushpop: may raise IndexError; realtime
+heapify: may raise Exception, IndexError; realtime
+nsmallest: may raise Exception, IndexError; not realtime: line 76 allocates a list
+nlargest: may raise Exception, IndexError; not realtime: line 105 allocates a list
+_sorted_entries: may raise IndexError, Exception; not realtime: line 134 allocates a list
+merge: may raise IndexError, Exception; not realtime: line 143 is a generator, whose call allocates its frame
+_siftdown: may raise IndexError; realtime
+_siftup: may raise IndexError; realtime
+_merge_before: may raise IndexError; realtime
+_merge_siftdown: may raise IndexError; realtime
+_merge_siftup: may raise IndexError; realtime
+_take: may raise IndexError, Exception; not realtime: line 334 allocates a list
+lambda (line 134): may raise IndexError; realtime
+lambda (line 139): may raise IndexError; realtime
 [std_heapq.py]
-drain: may fault; not realtime: line 9 allocates a list
-main: may fault; not realtime: line 16 allocates a list
-sevens: may fault; not realtime: line 56 is a generator, whose call allocates its frame
+drain: may raise Exception, IndexError; not realtime: line 9 allocates a list
+main: may raise Exception, IndexError; not realtime: line 16 allocates a list
+sevens: not realtime: line 56 is a generator, whose call allocates its frame

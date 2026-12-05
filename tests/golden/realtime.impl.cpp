@@ -100,7 +100,14 @@ snakehead::Int fib(snakehead::Int n)
     if (n < 2) {
         return n;
     }
-    return ::realtime::fib(n - 1) + ::realtime::fib(n - 2);
+    // L54: return fib(n - 1) + fib(n - 2)
+    snakehead::Int fib_1 = ::realtime::fib(n - 1);
+    if (snakehead::raised())
+        return 0;
+    snakehead::Int fib_2 = ::realtime::fib(n - 2);
+    if (snakehead::raised())
+        return 0;
+    return fib_1 + fib_2;
 }
 
 // L57: @realtime
@@ -128,13 +135,29 @@ void main()
     snakehead::print(b->pos.x, b->pos.y, b->steps);
     snakehead::print(::realtime::clamp(3.5, 0.0, 1.0), ::realtime::clamp(-2.0, 0.0, 1.0),
                      ::realtime::clamp(0.25, 0.0, 1.0));
-    snakehead::print(::realtime::fib(20));
-    snakehead::print(::realtime::count_in(snakehead::dict<snakehead::str,
-                                          snakehead::Int>{{"a", 1}, {"b", 2}},
-                                          snakehead::list<snakehead::str>{"a", "c", "b", "b"}));
+    // L72: print(fib(20))
+    snakehead::Int fib_1 = ::realtime::fib(20);
+    if (snakehead::raised())
+        return;
+    snakehead::print(fib_1);
+    // L73: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+    snakehead::Int count_in_1 = ::realtime::count_in(snakehead::dict<snakehead::str,
+                                                     snakehead::Int>{{"a", 1}, {"b", 2}},
+                                                     snakehead::list<snakehead::str>{"a", "c", "b", "b"});
+    if (snakehead::raised())
+        return;
+    snakehead::print(count_in_1);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::print(::realtime::total(xs, 3));
-    snakehead::print(::realtime::total(xs, 4));
+    // L75: print(total(xs, 3))
+    snakehead::Int total_1 = ::realtime::total(xs, 3);
+    if (snakehead::raised())
+        return;
+    snakehead::print(total_1);
+    // L76: print(total(xs, 4))
+    snakehead::Int total_2 = ::realtime::total(xs, 4);
+    if (snakehead::raised())
+        return;
+    snakehead::print(total_2);
 }
 
 }  // namespace realtime

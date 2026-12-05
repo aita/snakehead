@@ -19,7 +19,9 @@ void Box::init_(snakehead::Int a)
 snakehead::Int Box::get(snakehead::Int limit)
 {
     if (a > limit) {
-        snakehead::raise_fault<snakehead::FaultKind::ValueError>("too big");
+        // L11: raise ValueError("too big")
+        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big"))));
+        return 0;
     }
     return a;
 }
@@ -42,11 +44,27 @@ void main()
     snakehead::stack<Box> box_obj;
     snakehead::stack<Pair<snakehead::str>> pair_obj;
     Box* b = snakehead::init(box_obj.make(), 5);
-    snakehead::print(b->get(10));
+    // L28: print(b.get(10))
+    snakehead::Int get_1 = b->get(10);
+    if (snakehead::raised())
+        return;
+    snakehead::print(get_1);
     Pair<snakehead::str>* p = snakehead::init(pair_obj.make(), "x", 3);
-    snakehead::print(p->first(5));
-    snakehead::print(b->get(5));
-    snakehead::print(p->first(1));
+    // L30: print(p.first(5))
+    snakehead::str first_1 = p->first(5);
+    if (snakehead::raised())
+        return;
+    snakehead::print(first_1);
+    // L31: print(b.get(5))
+    snakehead::Int get_2 = b->get(5);
+    if (snakehead::raised())
+        return;
+    snakehead::print(get_2);
+    // L32: print(p.first(1))
+    snakehead::str first_2 = p->first(1);
+    if (snakehead::raised())
+        return;
+    snakehead::print(first_2);
 }
 
 }  // namespace fault_raise_end_of_if

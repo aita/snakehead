@@ -177,6 +177,8 @@ void main()
             }));
         if (snakehead::Int(i) % 100 != 0) {
             seen.pop();
+            if (snakehead::raised())
+                return;
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
@@ -186,11 +188,15 @@ void main()
         __snk_comp_70_33.append(__snk_v_p_70_33->size);
     }
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_70_33);
+    if (snakehead::raised())
+        return;
     snakehead::list<snakehead::Int> __snk_comp_70_60;
     for (Part* __snk_v_p_70_60 : seen) {
         __snk_comp_70_60.append(snakehead::len(__snk_v_p_70_60->parts));
     }
     snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_70_60);
+    if (snakehead::raised())
+        return;
     snakehead::print(tmp_1, refused, tmp_2, tmp_3);
 }
 

@@ -57,34 +57,34 @@ g 53
 187 100 def no_key() -> None:
 189 101 xs = [3, 1, 2]
 190 102 xs.sort(key=None)
-191 103 print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
-197 106 def empty() -> None:
-199 107 print(any([]), all([]), len([]), len({}), len(()), sum([]), any(set()), all(dict()))
-202 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-210 110 def chains() -> None:
-212 111 n = 2
-214 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
-235 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-253 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
-278 115 for k in [2, -1, 5]:
-279 116 try:
-282 117 print(1 < middle(k) < 3, 9 < k < middle(k))
-302 119 print("oops", k)
-305 120 words = ["a", "bb"]
-307 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-313 124 def flags() -> None:
-315 125 v = Color.BLUE | Color.RED
-317 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-324 127 for c in v:
-325 128 print(c)
-328 129 print([c for c in Color.PURPLE | Color.GREEN])
-334 130 p = Perm.R | Perm.X | 8
-341 131 print(len(p), [m for m in p])
-350 134 def main() -> None:
-352 135 equality()
-353 136 keys()
-354 137 fixed()
-355 138 no_key()
-356 139 empty()
-357 140 chains()
-358 141 flags()
+192 103 print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
+204 106 def empty() -> None:
+206 107 print(any([]), all([]), len([]), len({}), len(()), sum([]), any(set()), all(dict()))
+209 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+217 110 def chains() -> None:
+219 111 n = 2
+221 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
+242 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
+260 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
+285 115 for k in [2, -1, 5]:
+286 116 try:
+289 117 print(1 < middle(k) < 3, 9 < k < middle(k))
+309 119 print("oops", k)
+312 120 words = ["a", "bb"]
+314 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+330 124 def flags() -> None:
+332 125 v = Color.BLUE | Color.RED
+334 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+341 127 for c in v:
+342 128 print(c)
+345 129 print([c for c in Color.PURPLE | Color.GREEN])
+351 130 p = Perm.R | Perm.X | 8
+358 131 print(len(p), [m for m in p])
+367 134 def main() -> None:
+369 135 equality()
+370 136 keys()
+373 137 fixed()
+376 138 no_key()
+379 139 empty()
+380 140 chains()
+383 141 flags()

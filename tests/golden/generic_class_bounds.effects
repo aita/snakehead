@@ -6,8 +6,8 @@ Gallery.__init__: not realtime: line 25 allocates a list
 Gallery.add: not realtime: line 28 appends to a list, which can allocate
 Gallery.total: realtime
 Gallery.names: not realtime: line 37 allocates a list
-Gallery.biggest: may fault; realtime
+Gallery.biggest: may raise IndexError; realtime
 Tally.__init__: realtime
-Tally.add: may fault; realtime
+Tally.add: realtime
 Tally.over: realtime
-main: may fault; not realtime: line 59 allocates a Rect object (it escapes: passed to Gallery(), which keeps it at line 59)
+main: may raise IndexError; not realtime: line 59 allocates a Rect object (it escapes: passed to Gallery(), which keeps it at line 59)

@@ -16,19 +16,48 @@ namespace std_math_fma {
 // L8: def main() -> None:
 void main()
 {
-    snakehead::print(snakehead::math::fma(2.0, 3.0, 4.0), snakehead::math::fma(0.1, 10.0, -1.0),
-                     snakehead::math::fma(-0.0, 1.0, 0.0), snakehead::math::fma(1.0, 1.0, -1.0));
-    snakehead::print(snakehead::math::fma(1e308, 10.0, -::math::inf),
-                     snakehead::math::fma(::math::inf, 2.0, 1.0),
-                     snakehead::math::isnan(snakehead::math::fma(::math::nan, 0.0, 1.0)));
-    snakehead::print(snakehead::math::fma(2.0, 3.0, 4.0),
-                     snakehead::math::fma(1.0 + snakehead::fpow(2.0, static_cast<double>(-52)), 1.0 - snakehead::fpow(2.0, static_cast<double>(-52)), -1.0));
+    // L9: print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
+    double tmp_1 = snakehead::math::fma(2.0, 3.0, 4.0);
+    if (snakehead::raised())
+        return;
+    double tmp_2 = snakehead::math::fma(0.1, 10.0, -1.0);
+    if (snakehead::raised())
+        return;
+    double tmp_3 = snakehead::math::fma(-0.0, 1.0, 0.0);
+    if (snakehead::raised())
+        return;
+    double tmp_4 = snakehead::math::fma(1.0, 1.0, -1.0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
+    // L10: print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
+    double tmp_5 = snakehead::math::fma(1e308, 10.0, -::math::inf);
+    if (snakehead::raised())
+        return;
+    double tmp_6 = snakehead::math::fma(::math::inf, 2.0, 1.0);
+    if (snakehead::raised())
+        return;
+    double tmp_7 = snakehead::math::fma(::math::nan, 0.0, 1.0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_5, tmp_6, snakehead::math::isnan(tmp_7));
+    // L11: print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
+    double tmp_8 = snakehead::math::fma(2.0, 3.0, 4.0);
+    if (snakehead::raised())
+        return;
+    double tmp_9 = snakehead::math::fma(1.0 + snakehead::fpow(2.0, static_cast<double>(-52)),
+                                        1.0 - snakehead::fpow(2.0, static_cast<double>(-52)), -1.0);
+    if (snakehead::raised())
+        return;
+    snakehead::print(tmp_8, tmp_9);
 }
 
 // std_math_fma.py's top, which the initialisation runs.
 void __snk_top()
 {
     ::math::__snk_init();
+    if (snakehead::raised())
+        return;
 }
 
 // The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -49,7 +78,11 @@ void __snk_init()
 void __snk_start()
 {
     ::std_math_fma::__snk_init();
+    if (snakehead::raised())
+        return;
     ::std_math_fma::main();
+    if (snakehead::raised())
+        return;
 }
 
 }  // namespace std_math_fma

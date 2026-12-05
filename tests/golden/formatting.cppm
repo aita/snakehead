@@ -12,6 +12,7 @@
 // runs that CPython rejects (ValueError).
 module;
 
+#include <tuple>
 #include <utility>
 
 export module formatting;

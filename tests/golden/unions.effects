@@ -1,9 +1,9 @@
 Circle.__init__: realtime
 Circle.area: realtime
-describe: may fault; not realtime: line 33 allocates a str
-size: may fault; realtime
-parse: may fault; not realtime: line 45 allocates a str
-first_word: may fault; realtime
+describe: not realtime: line 33 allocates a str
+size: realtime
+parse: may raise IndexError, Exception; not realtime: line 45 allocates a str
+first_word: may raise IndexError; realtime
 Slot.__init__: realtime
 Slot.put: realtime
-main: may fault; not realtime: line 65 calls describe, which allocates a str (line 33)
+main: may raise IndexError, Exception, KeyError; not realtime: line 65 calls describe, which allocates a str (line 33)

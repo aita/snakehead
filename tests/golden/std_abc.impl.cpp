@@ -15,14 +15,20 @@ namespace std_abc {
 // L10: def area(self) -> float:
 double Shape::area()
 {
-    snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
+    // L10: def area(self) -> float: ...
+    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
+    return 0.0;
 }
 
 // L13: def name(self) -> str:
 // The shape's name.
 snakehead::str Shape::name()
 {
-    snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
+    // L13: def name(self) -> str:
+    //          """The shape's name."""
+    //          raise NotImplementedError
+    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
+    return {};
 }
 
 // L17: def describe(self) -> str:
@@ -30,7 +36,11 @@ snakehead::str Shape::describe()
 {
     // L18: return f"{self.name()} of area {self.area():.2f}"
     snakehead::str name_1 = name();
+    if (snakehead::raised())
+        return {};
     double area_1 = area();
+    if (snakehead::raised())
+        return {};
     return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
 }
 
@@ -114,7 +124,9 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L45: def label(self) -> str:
 snakehead::str Named::label()
 {
-    snakehead::raise_fault<snakehead::FaultKind::NotImplementedError>("");
+    // L45: def label(self) -> str: ...
+    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
+    return {};
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -156,7 +168,11 @@ void main()
     snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
                                    snakehead::init(snakehead::make<Circle>(), 1.0)};
     for (Shape* s : shapes) {
-        snakehead::print(s->describe());
+        // L56: print(s.describe())
+        snakehead::str describe_1 = s->describe();
+        if (snakehead::raised())
+            return;
+        snakehead::print(describe_1);
     }
     snakehead::print(tag_obj.make()->label());
     snakehead::print(true);

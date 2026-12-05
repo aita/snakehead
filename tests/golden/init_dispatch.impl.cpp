@@ -474,10 +474,15 @@ void main()
     snakehead::str tmp_10 = snakehead::init(root_obj.make())->tag;
     snakehead::print(tmp_8, tmp_9, tmp_10);
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-    snakehead::Int tmp_11 = snakehead::init(box_obj.make(),
-                                            snakehead::list<snakehead::Int>{1, 2})->n;
-    snakehead::Int tmp_12 = snakehead::init(fromorder_obj.make(),
-                                            snakehead::list<snakehead::Int>{1, 2})->n;
+    Box* box_1 = snakehead::init(box_obj.make(), snakehead::list<snakehead::Int>{1, 2});
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_11 = box_1->n;
+    FromOrder* fromorder_1 = snakehead::init(fromorder_obj.make(),
+                                             snakehead::list<snakehead::Int>{1, 2});
+    if (snakehead::raised())
+        return;
+    snakehead::Int tmp_12 = fromorder_1->n;
     snakehead::Int tmp_13 = snakehead::init(fromcomprehension_obj.make(),
                                             snakehead::list<snakehead::Int>{1, 2})->n;
     snakehead::print(tmp_11, tmp_12, tmp_13);

@@ -1,4 +1,4 @@
-parse: may raise Skip; not realtime: line 13 raises Skip, which allocates the exception
+parse: may raise Skip; realtime
 report: not realtime: line 33 allocates a str
 main: not realtime: line 37 calls report, which allocates a str (line 33)
 $init: not realtime: line 21 allocates a list

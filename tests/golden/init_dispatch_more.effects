@@ -1,4 +1,4 @@
-Lam.__init__: may fault; not realtime: line 13 makes a function value, which allocates
+Lam.__init__: not realtime: line 13 makes a function value, which allocates
 Lam.step: realtime
 BigLam.step: realtime
 Shown.__init__: not realtime: line 30 allocates a str
@@ -14,5 +14,5 @@ Root.__init__: realtime
 Root.kind: realtime
 Mid.kind: realtime
 Tip.__init__: realtime
-main: may fault; not realtime: line 92 allocates a BigLam object (its __init__ keeps self)
-lambda (line 13): may fault; realtime
+main: not realtime: line 92 allocates a BigLam object (its __init__ keeps self)
+lambda (line 13): realtime

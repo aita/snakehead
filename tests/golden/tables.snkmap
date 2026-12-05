@@ -51,21 +51,21 @@ file tables.impl.cpp tables.py
 76 48 print(registry.EVENTS)
 77 49 registry.items.append(3)
 78 50 bump()
-79 51 print(registry.items, len(registry.items), LEVELS)
-81 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-85 53 NAMES.append("c")
-86 54 print(NAMES, LOOKUP, area(), START)
-87 55 print(RULES, rule_count())
-89 56 print(counted(), counted())
-92 57 print(registry.EVENTS)
-96 9 import registry
-99 11 from rules import RULES, rule_count
-100 20 ORIGIN = Vec(1, 2)
-101 21 NAMES: list[str] = ["a", "b"]
-102 22 SIZES: Final = (3, 4)
-103 23 SCALE = 2.5
-104 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-109 25 _hidden = [10]
-110 26 START = log("tables")
-114 9 import registry
-133 47 def main() -> None:
+81 51 print(registry.items, len(registry.items), LEVELS)
+83 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+89 53 NAMES.append("c")
+91 54 print(NAMES, LOOKUP, area(), START)
+95 55 print(RULES, rule_count())
+97 56 print(counted(), counted())
+100 57 print(registry.EVENTS)
+104 9 import registry
+107 11 from rules import RULES, rule_count
+108 20 ORIGIN = Vec(1, 2)
+109 21 NAMES: list[str] = ["a", "b"]
+110 22 SIZES: Final = (3, 4)
+111 23 SCALE = 2.5
+112 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+117 25 _hidden = [10]
+118 26 START = log("tables")
+122 9 import registry
+141 47 def main() -> None:
