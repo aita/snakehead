@@ -105,7 +105,9 @@ let preds g =
 
 (* [readers g] is a function calling [f] on each of the given nodes (the roots) with an edge
    to node [i], directly or through nodes that were not given (the virtual calls): the
-   functions to evaluate again when [i]'s result changes. *)
+   functions to evaluate again when [i]'s result changes. The returned function is not
+   re-entrant: its visit stamps are shared by all its calls, so [f] must not call it again
+   (the worklists' [dirty] does not). *)
 let readers g =
   let preds = preds g in
   let stamp = Array.make (size g) 0 and visit = ref 0 in

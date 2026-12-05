@@ -7,7 +7,8 @@
    before it have been printed; --explain's line of a job is printed with it. When a job fails,
    no job listed after it starts, the ones listed before it still run (as a serial build would
    have run them), and the build fails with the first failure in the list's order, printed
-   last. *)
+   last. A job's [on_success] that raises is that job's failure: no later job starts, the jobs
+   running are waited for, and the exception is raised when they are done. *)
 
 type t = {
   provides : string list;  (** the names other jobs wait for *)
@@ -56,6 +57,8 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
   let m = Mutex.create () and c = Condition.create () in
   let finished = Queue.create () in
   let running = ref 0 and first_failed = ref n and printed = ref 0 in
+  (* the exception an [on_success] raised, and the job it was of *)
+  let raised : (int * exn * Printexc.raw_backtrace) option ref = ref None in
   (* the jobs waiting for each job, and how many of its waits each job still has *)
   let dependents = Array.make n [] in
   Array.iteri (fun i ds -> List.iter (fun d -> dependents.(d) <- i :: dependents.(d)) ds) waits;
@@ -118,7 +121,11 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
           state.(i) <- Done (code, read_and_remove log);
           if code = 0 then begin
             List.iter (fun d -> remaining.(d) <- remaining.(d) - 1) dependents.(i);
-            js.(i).on_success ()
+            (try js.(i).on_success ()
+             with e ->
+               let bt = Printexc.get_raw_backtrace () in
+               if Option.is_none !raised then raised := Some (i, e, bt);
+               first_failed := min !first_failed i)
           end
           else first_failed := min !first_failed i) items;
       print_done ();
@@ -126,6 +133,9 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
     end in
   loop ();
   print_done ();
+  (match !raised with
+   | Some (i, e, bt) when i = !first_failed -> Printexc.raise_with_backtrace e bt
+   | Some _ | None -> ());
   if !first_failed < n then
     match state.(!first_failed) with
     | Done (code, _) -> failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename js.(!first_failed).step.prog) code)

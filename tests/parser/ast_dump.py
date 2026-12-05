@@ -86,8 +86,12 @@ def dump(path: str) -> str:
 
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "--batch":
-        with open(sys.argv[2], encoding="utf-8", errors="surrogateescape") as f:
-            paths = f.read().splitlines()
+        # (the paths are separated by "\n" alone: str.splitlines() would also split a path at
+        # U+2028, U+0085 or a form feed, and text mode would turn a "\r" into "\n")
+        with open(sys.argv[2], encoding="utf-8", errors="surrogateescape", newline="\n") as f:
+            paths = f.read().split("\n")
+        if paths and paths[-1] == "":
+            paths.pop()
         for path in paths:
             try:
                 line = dump(path)

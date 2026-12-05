@@ -1,14 +1,25 @@
-"""The header form's includes nest two deep, not as deep as the chain of imports (COMPILER.md
-"The header form"): a chain of 250 modules, each importing the one before it, is generated with
+"""The header form's includes do not nest with the chain of imports (COMPILER.md "The header
+form"): a chain of 250 modules, each importing the one before it, is generated with
 `snakehead cpp --no-modules`, and each source's includes are followed as the preprocessor follows
-them (`#pragma once`) to their deepest nesting. clang stops at 200 nested includes, so a header
-that included the header of each module it imports, and nothing more, made this chain fail to
-build (`#include nested too deeply`).
+them (`#pragma once`) to their deepest nesting, which is 1: the generated headers are opened one
+level below the source. clang stops at 200 nested includes, so a header that included the header
+of each module it imports, and nothing more, made this chain fail to build (`#include nested too
+deeply`).
 
 With --cc the chain is also built (`snakehead build --no-modules --cc CC`) and run: slow, a
-compile for each module.
+compile for each module. Since each source includes the headers of its import closure first, it
+would not notice a header that lacks an include of its own, so with --cc clang or gcc every
+header of a short chain (the chain's own headers would nest as deep as it is long) is also
+compiled alone, first in an otherwise empty source (`-fsyntax-only`).
+
+--layout CC checks which functions the generated header holds (the header form's layout, COMPILER.md
+"The header form"): a class's member functions are defined out of line, in the module's source,
+in a dev build and in a release build with link-time optimisation, and stay inside the class, in
+the header, in a release build without it. GCC's release builds have no link-time optimisation, so
+`--layout gcc` checks both; it is skipped where the compiler is not found.
 
     python tests/header_depth_test.py [--snakehead PATH] [-n MODULES] [--cc clang|gcc|msvc]
+    python tests/header_depth_test.py [--snakehead PATH] --layout gcc
 """
 from __future__ import annotations
 
@@ -58,14 +69,85 @@ def deepest(files: dict[str, str], name: str) -> int:
     return visit(name, 0)
 
 
+def compilers(cc: str) -> str | None:
+    """The C++ driver of toolchain [cc] ("clang", "gcc", with or without `=PATH`) when it is one
+    this test can call directly, found on PATH, else None."""
+    name = cc.split("=")[0]
+    driver = {"clang": "clang++", "gcc": "g++"}.get(name)
+    return shutil.which(driver) if driver else None
+
+
+def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[str]:
+    """The problems of the headers of a short chain compiled alone (`-fsyntax-only`, first in an
+    otherwise empty source): a source includes its whole import closure first, so a header that
+    lacks an include of its own would not be noticed there. The chain is short because a header
+    alone nests as deep as the chain."""
+    driver = compilers(cc)
+    if driver is None:
+        return [f"{cc}: no C++ driver of it on PATH"]
+    main_py = generate(work / "src", modules)
+    out = work / "cpp"
+    r = subprocess.run([str(snakehead), "cpp", str(main_py), "--no-modules", "-o", str(out)],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if r.returncode != 0:
+        return [f"snakehead cpp --no-modules:\n{r.stdout}{r.stderr}"]
+    includes = [f"-I{out}"] + [f"-I{ROOT / d / 'include'}" for d in ("runtime", "gc", "class")]
+    problems = []
+    headers = sorted(out.glob("*.hpp"))
+    for h in headers:
+        src = work / f"alone_{h.stem}.cpp"
+        src.write_text(f'#include "{h.name}"\n', encoding="utf-8")
+        r = subprocess.run([driver, "-std=c++20", "-fsyntax-only", "-DSNAKEHEAD_NO_MODULES", *includes, str(src)],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            problems.append(f"{h.name} does not compile alone:\n{(r.stdout + r.stderr)[-1500:]}")
+    print(f"{'FAIL' if problems else 'ok'}: {len(headers)} generated headers each compiled alone with {cc}")
+    return problems
+
+
+def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
+    """Where the member functions of a class are defined in the header form with [cc]: out of
+    line (declared in the header, defined in the source) in a dev build, and inside the class, in
+    the header, in a release build without link-time optimisation (Toolchain.lto: GCC's)."""
+    if compilers(cc) is None:
+        print(f"skip: no C++ driver of {cc} on PATH")
+        return []
+    main_py = generate(work / "src", 2)
+    problems = []
+    for profile, inside in (("--dev", False), ("--release", True)):
+        out = work / f"build{profile}"
+        r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, "-o", str(out)],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            problems.append(f"snakehead build {profile} --cc {cc}:\n{(r.stdout + r.stderr)[-1500:]}")
+            continue
+        hpp = next(out.rglob("mod_1.hpp")).read_text(encoding="utf-8")
+        cpp = next(out.rglob("mod_1.cpp")).read_text(encoding="utf-8")
+        body_in_header = re.search(r"depth\(\)[^;{]*\{\s*return 1;", hpp) is not None
+        defined_in_source = re.search(r"Link1::depth\(\)", cpp) is not None
+        what = (f"{profile} --cc {cc}: Link1::depth is " + ("in the header" if body_in_header else "not in the header")
+                + (" and defined in the source" if defined_in_source else " and not defined in the source"))
+        good = body_in_header == inside and defined_in_source != inside
+        print(f"{'ok' if good else 'FAIL'}: {what}")
+        if not good:
+            problems.append(what + f"; expected it {'inside the class, in the header' if inside else 'out of line, in the source'}")
+    return problems
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     ap.add_argument("-n", type=int, default=250, help="modules in the chain (default 250)")
-    ap.add_argument("--cc", help="also build the chain with this toolchain and run it")
+    ap.add_argument("--cc", help="also build the chain with this toolchain and run it, and compile each header alone")
+    ap.add_argument("--layout", metavar="CC", help="only check the header form's layout of member functions with this toolchain")
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="snakehead_depth_"))
     try:
+        if args.layout:
+            problems = layout(args.snakehead, args.layout, work)
+            for p in problems:
+                print(f"FAIL {p}")
+            return 1 if problems else 0
         main_py = generate(work / "src", args.n)
         out = work / "cpp"
         r = subprocess.run([str(args.snakehead), "cpp", str(main_py), "--no-modules", "-o", str(out)],
@@ -78,7 +160,7 @@ def main() -> int:
         sources = sorted(depths)
         worst = max(sources, key=lambda s: depths[s])
         depth = depths[worst]
-        ok = depth <= 2
+        ok = depth <= 1
         print(f"{'ok' if ok else 'FAIL'}: {len(sources)} sources, the deepest nesting of generated headers {depth} ({worst})")
         if args.cc:
             r = subprocess.run([str(args.snakehead), "run", str(main_py), "--no-modules", "--cc", args.cc,
@@ -87,6 +169,11 @@ def main() -> int:
             print(f"{'ok' if built else 'FAIL'}: snakehead run --no-modules --cc {args.cc}"
                   + ("" if built else f"\n{r.stdout[-2000:]}{r.stderr[-2000:]}"))
             ok = ok and built
+            if compilers(args.cc) is not None:
+                problems = standalone(args.snakehead, args.cc, work / "alone")
+                for p in problems:
+                    print(f"FAIL {p}")
+                ok = ok and not problems
         return 0 if ok else 1
     finally:
         shutil.rmtree(work, ignore_errors=True)

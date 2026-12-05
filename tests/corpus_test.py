@@ -116,6 +116,8 @@ PROGRAMS += [
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
     ("timeclash", "tests/modules/timeclash/timeclash.py", "tests/modules/timeclash/timeclash.py", []),
+    # a module named snakehead_impl, which the runtime's implementation unit is built as
+    ("implclash", "tests/modules/implclash/implclash.py", "tests/modules/implclash/implclash.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # super().__init__ of another module's base class skipped (item 6)

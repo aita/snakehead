@@ -435,7 +435,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   namespace is at global scope, where the C library declares the function. That is the form
   `Names.cpp` gives a name it escapes, which no Python module's name becomes, so the standard
   module `time` and a module of the program named `time_.py` are two C++ modules (the same for
-  `main.py`, `__snk_u_main`).
+  `main.py`, `__snk_u_main`; and `snakehead_impl.py`, `__snk_u_snakehead_impl`: the runtime's
+  implementation unit is built to `snakehead_impl.o`, and the module's object was the same file
+  before).
 - **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
   the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a
@@ -790,13 +792,23 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   implicitly inline, as before B4b: there no link inlines a method into another module, and
   release must not get slower at run time. Such a build compiles a module's includers
   again for a method edit, which matters in dev, not in release.
-- **The includes nest two deep.** A header includes the headers of the modules it imports, so
-  a chain of modules nested its includes as deep as the chain, and clang stops at 200 (`#include
-  nested too deeply`, with no flag to raise it): the 400-module chain of `tools/buildbench.py`
-  did not build. Each source includes the headers of its import closure first, in dependency
-  order, so when a header's own includes come, `#pragma once` finds them included already
-  (`tests/header_depth_test.py`, a chain of 250, checks the nesting; with `--cc` it builds the
-  chain).
+- **The includes do not nest with the chain of imports.** A header includes the headers of the
+  modules it imports, so a chain of modules nested its includes as deep as the chain, and clang
+  stops at 200 (`#include nested too deeply`, with no flag to raise it): the 400-module chain of
+  `tools/buildbench.py` did not build. Each source includes the headers of its import closure
+  first, in dependency order, so when a header's own includes come, `#pragma once` finds them
+  included already: the generated headers are opened one level below the source, whatever the
+  length of the chain (`tests/header_depth_test.py`, a chain of 250, measures it and asserts
+  that depth; with `--cc` it builds the chain). The same test checks, with `--cc`, that each
+  generated header compiles on its own (`-fsyntax-only`, first in an otherwise empty source),
+  since a source includes the whole closure first and would not notice a header that lacks one
+  of its own includes. `--layout gcc` checks the layout above (members in the header in a
+  release build without link-time optimisation, out of line otherwise).
+- **Hand-written code is not flattened.** A hand-written main or host source that includes the
+  root module's header (`tests/hosts/regions/regions_run.cpp`) gets the nesting of the chain
+  again: clang's include depth of 200 applies to it. Such a source includes the headers of the
+  closure first, in dependency order, as a generated one does, if its program has a chain that
+  long.
 - **The order** inside a header is the module's own (`module_order`): a function's definition
   is replaced by its declaration where it stood, so what an inline function or a class sees is
   unchanged. Headers include each other without a cycle, since modules that import each other
@@ -1136,6 +1148,13 @@ implemented and tested.
   `-luser32`: clang's driver takes `user32.lib` for a file). A library file is for one toolchain, and Snakehead
   does not build it: a project that builds with several is generated for each, as
   the engine's `project_options/project_options_test.py` does.
+
+  **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
+  host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.build`'s
+  `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
+  checkout's root is not found. Such a host is generated with `snakehead stubgen --project FILE`,
+  or with no file named, from the `snakehead.build` found upward (its `stubgen_files(...)` and
+  `build(include_dirs=...)`).
 
   Linking the engine's C++ core is the use this was made for: configure CMake with
   `-DENGINE_CORE_ONLY=ON` (no SDL3), build the target `engine_core` (`libengine_core.a`, or
@@ -6677,7 +6696,10 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     IFC and the object) and Emscripten keep one job a unit.
   - **`-j N`** (`--jobs N`), default `SNAKEHEAD_JOBS`, else the number of cores
     (`Domain.recommended_domain_count`). A job that others wait for goes first, the longest
-    chain of waiting jobs first, then the list's order.
+    chain of waiting jobs first, then the list's order. On a machine that others share, or in CI,
+    the default is a lot of compiles at once: a clang takes about 230 MB for a small module and
+    more for a large one, and a 16-thread machine runs 16 of them. Set `SNAKEHEAD_JOBS` (or
+    pass `-j`) there; the default is not capped.
   - **The output** of each job (stdout and stderr, in one file) is printed whole when the jobs
     listed before it have been printed, with its `--explain` line; MSVC's only when it fails,
     as before. When a job fails, no job listed after it starts, the ones before it still run,
@@ -6692,7 +6714,14 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     (`<dir>/snakehead.lock`, released when the process ends) from its first look at the cache to
     its link: two builds into one directory, as a build with and one without `--no-debug`
     are, run one after the other (`note: waiting for another build in DIR`), so neither
-    compiles an object the other is writing or keys it (cache_test runs two at once).
+    compiles an object the other is writing or keys it (cache_test runs two at once). Where the
+    file system has no locks (`lockf` fails with ENOLCK, EINVAL, EOPNOTSUPP or ENOSYS) the build
+    goes on without one and prints `note: DIR cannot be locked`: two builds into one directory
+    are then not serialised, and a debug object can be paired with a no-debug key as before B3.
+    On NFS a hung lock daemon can make the wait for the lock last as long as it hangs. `snakehead
+    stubgen` holds the lock too, to the end, since clang reads the runtime's module (`snakehead.pcm`)
+    in it. A job's `on_success` that raises (a file it reads is gone) fails that job: no later
+    job starts, the running ones are waited for, and the exception is raised after them.
   - **Measured** in WSL2 (16 threads, with other work on the machine: a load of about 3),
     clang 21.1.8 with ld.lld 21, `tools/buildbench.py --no-rust` in the dev profile, one run
     each, seconds. "before" is `0.2` at 22760322, "-j 1" and "-j 3" this build (3 jobs, as the

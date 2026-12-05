@@ -55,8 +55,10 @@ let c_globals =
 let escaped s = "__snk_u_" ^ s
 
 (* A top-level module's C++ name: its namespace is at global scope, where `main` is the entry
-   point's (main.py is the C++ module __snk_u_main) and the C library's names are (c_globals). *)
-let top_level s = if s = "main" || List.mem s c_globals then escaped s else s
+   point's (main.py is the C++ module __snk_u_main), the object of the runtime's implementation
+   unit is (snakehead_impl.py would be built to the same snakehead_impl.o:) and the C
+   library's names are (c_globals). *)
+let top_level s = if s = "main" || s = "snakehead_impl" || List.mem s c_globals then escaped s else s
 
 (* A dotted Python module name as a C++ module name: each part an identifier, without the
    double underscores C++ reserves (a package's __main__ is __snk_u_main). *)

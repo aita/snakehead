@@ -671,8 +671,9 @@ let raises_and_faults (p : program) =
 let realtime_and_rules (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
   (* realtime: a fixed point too (a site only ever appears), evaluating again only the
-     functions that read one that changed, as rounds over every function would *)
-  Hashtbl.reset overrides_cache;
+     functions that read one that changed, as rounds over every function would
+     (reads_of looks at no method's overrides: with_overrides, and its cache, are for
+     raises_and_faults) *)
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   let deps = Callgraph.dispatch roots (fun _ n -> fst (reads_of (body_of n))) in
   let readers = Callgraph.readers deps in

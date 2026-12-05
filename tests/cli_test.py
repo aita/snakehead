@@ -48,6 +48,26 @@ def quiet_build(snakehead: Path) -> int:
     return 0
 
 
+def ast_compare_paths(snakehead: Path) -> int:
+    """`snakehead check` compares each file's tree with CPython's in one process, which reads the
+    files' paths one to a line: a path with U+2028, U+0085 or a form feed (which str.splitlines()
+    splits at) is compared like any other."""
+    failed = 0
+    for name in ("a\u2028b.py", "a\u0085b.py", "a\x0cb.py"):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / name
+            try:
+                src.write_text("def main() -> None:\n    print(1)\n\n\nif __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
+            except OSError:
+                continue   # (the file system does not take the name)
+            r = subprocess.run([str(snakehead), "check", str(src)], capture_output=True, text=True, cwd=ROOT,
+                               stdin=subprocess.DEVNULL)
+        if r.returncode != 0 or "not compared with CPython" in r.stderr:
+            print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
+            failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
@@ -61,6 +81,7 @@ def main() -> int:
             failed += 1
     print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
     failed += quiet_build(args.snakehead)
+    failed += ast_compare_paths(args.snakehead)
     return 1 if failed else 0
 
 

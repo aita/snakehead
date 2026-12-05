@@ -1,0 +1,4 @@
+; dune test: Jobs.run waits for the jobs running when a job's on_success raises
+(test
+ (name jobs_test)
+ (libraries driver unix))

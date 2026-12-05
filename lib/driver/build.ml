@@ -394,7 +394,10 @@ let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (s
   let runtime = find_runtime ?runtime () in
   let dir = Filename.concat build_dir (Toolchain.dir_name t) in
   Toolchain.mkdir_p dir;
-  Toolchain.with_lock dir (fun () -> let _, _, jobs = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs);
+  (* the lock is held to the end: clang reads the runtime's module (snakehead.pcm) below, which a
+     build with the other profile's flags may be writing again *)
+  Toolchain.with_lock dir @@ fun () ->
+  (let _, _, jobs = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs);
   let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime; "-I" ^ class_root runtime ]
               @ List.map (fun d -> "-I" ^ d) include_dirs in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)

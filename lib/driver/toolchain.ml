@@ -131,7 +131,8 @@ let write_file_atomic path text =
 (* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
    (say, with and without --no-debug, which share it) run one after the other, so that neither
    compiles an object the other is writing or keys it. The lock goes with the process. A file
-   system without locks builds unlocked. *)
+   system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
+   into one directory are then not serialised. *)
 let with_lock dir f =
   let fd = Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 in
   Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
@@ -139,7 +140,8 @@ let with_lock dir f =
        | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES | Unix.EWOULDBLOCK), _, _) ->
          prerr_endline ("note: waiting for another build in " ^ dir);
          Unix.lockf fd Unix.F_LOCK 0
-       | Unix.Unix_error ((Unix.ENOLCK | Unix.EINVAL | Unix.EOPNOTSUPP | Unix.ENOSYS), _, _) -> ());
+       | Unix.Unix_error ((Unix.ENOLCK | Unix.EINVAL | Unix.EOPNOTSUPP | Unix.ENOSYS), _, _) ->
+         prerr_endline ("note: " ^ dir ^ " cannot be locked (its file system has no locks): builds into it at the same time are not serialised"));
       f ())
 
 let rec mkdir_p d =

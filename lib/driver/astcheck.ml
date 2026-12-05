@@ -17,7 +17,10 @@ let cpython_dumps ~root files =
     let out = Fun.protect ~finally:(fun () -> try Sys.remove list with Sys_error _ -> ()) (fun () ->
         Toolchain.write_file list (String.concat "" (List.map (fun f -> f ^ "\n") files));
         Toolchain.capture py [ "-I"; script; "--batch"; list ]) in
-    let lines = Array.of_list (String.split_on_char '\n' out) in
+    (* a line is whole when its newline was written: the piece after the last newline is empty when
+       the output ended whole, and what CPython wrote before it died when not (it must not be
+       read as a dump that differs) *)
+    let lines = match List.rev (String.split_on_char '\n' out) with _ :: whole -> Array.of_list (List.rev whole) | [] -> [||] in
     Ok (List.mapi (fun i _ -> if i < Array.length lines then String.trim lines.(i) else "") files)
 
 (* [file]'s tree against CPython's dump of it. *)
