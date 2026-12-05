@@ -81,7 +81,8 @@ PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type i
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
 INT_FOR_FLOAT = "an int where the hint says float (numeric promotion: a default, argument or return of an int): inference writes int, or cannot join it with a float"
-TYPE_ALIASES = "a hint written as a type alias (Vec = tuple[float, float], TypeAlias): inference writes the type the alias names, not the alias"
+ALIAS_OF_NAMED_TYPE = "a hint written as an alias of a type named by one word (Score: TypeAlias = int, Target = Ship): inference writes the word, so that the alias does not rename every hint of that type"
+ALIAS_UNREACHED = "a hint written as an alias the stripped program no longer uses (MaybeShip, Path): only the aliases the program reaches are declared, so inference writes the type, or another alias of it"
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 UNION_RESULTS = "returns of different types (int, str) where a union is written: inference does not join them into the union"
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
@@ -89,8 +90,7 @@ SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
-    "tests/cases/alias_beside_module_var.py::grow": TYPE_ALIASES,
-    "tests/cases/alias_beside_module_var.py::count": TYPE_ALIASES,
+    "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::Node.take": STORED_AS_ANY,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
@@ -351,11 +351,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/two_phase.py::Range.__post_init__": POST_INIT,
     "tests/cases/type_aliases.py::Ship.__init__": PLACEHOLDER_USE,
     "tests/cases/type_aliases.py::Box.__init__": GENERIC_CLASSES,
-    "tests/cases/value_optional_alias.py::describe": TYPE_ALIASES,
-    "tests/cases/type_aliases.py::add": TYPE_ALIASES,
-    "tests/cases/type_aliases.py::length": TYPE_ALIASES,
-    "tests/cases/type_aliases.py::first": TYPE_ALIASES,
-    "tests/cases/type_aliases.py::describe": TYPE_ALIASES,
+    "tests/cases/type_aliases.py::length": ALIAS_UNREACHED,
+    "tests/cases/type_aliases.py::first": ALIAS_OF_NAMED_TYPE,
+    "tests/cases/type_aliases.py::describe": ALIAS_UNREACHED,
     "tests/cases/type_aliases.py::show": NARROWED_UNIONS,
     "tests/cases/type_aliases.py::mode_name": BY_DESIGN_LITERAL,
     "tests/cases/type_aliases.py::main:o": PARTIAL_TYPES,

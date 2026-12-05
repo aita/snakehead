@@ -374,8 +374,44 @@ let apply (r : result) (u : unit_in) : A.module_ =
 
 exception Unwritable of string
 
-(* The hint text for [t] in module [u]: a class by the name the module knows it by. *)
+(* The names of the type aliases of the last module body aliases_in read (type_alias reads the
+   whole body, and hint is called many times per module). *)
+let alias_names : (A.stmt list * string list) option ref = ref None
+
+(* The type aliases of [u] the checker declared (the ones the program reaches), in source order
+   (`Vec = tuple[float, float]`, `Score: TypeAlias = int`), with the types they stand for. *)
+let aliases_in (u : unit_in) : (string * ty) list =
+  match Hashtbl.find_opt Context.pctx.module_globals u.cname with
+  | None -> []
+  | Some g ->
+    let names = match !alias_names with
+      | Some (b, ns) when b == u.ast.body -> ns
+      | _ ->
+        let ns = List.filter_map (fun (s : A.stmt) -> Option.map fst (W.type_alias u.ast.body s)) u.ast.body in
+        alias_names := Some (u.ast.body, ns);
+        ns in
+    List.filter_map (fun n -> match Hashtbl.find_opt g n with Some (Context.GAlias t) -> Some (n, t) | _ -> None) names
+
+(* Whether [t] is spelled with brackets or `|` (list[...], tuple[...], A | None, Box[int]): the
+   types a hint writes as an alias of the module that stands for exactly it. A type
+   named by one word (int, str, a class, an Enum) is written as that word even where an alias
+   stands for it (`Score: TypeAlias = int`, `Target = Ship`): such an alias would otherwise
+   rename every hint of that type in the module, those that mean the type itself too. *)
+let spelled_compound (t : ty) =
+  match t with
+  | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TFunc _ -> true
+  | TClass { origin = Some _; _ } -> true
+  | _ -> false
+
+(* The hint text for [t] in module [u]: a class by the name the module knows it by, and a
+   type with brackets by the name of the module's first alias that stands for exactly it
+   (spelled_compound, aliases_in), at every level (`list[Vec]`). *)
 let rec hint (u : unit_in) (t : ty) : string =
+  match (if spelled_compound t then List.find_opt (fun (_, a) -> !Implicit.equal_hook a t) (aliases_in u) else None) with
+  | Some (n, _) -> n
+  | None -> hint_spelled u t
+
+and hint_spelled (u : unit_in) (t : ty) : string =
   let h = hint u in
   let cls_name (c : cls) =
     let c = generic_of c in

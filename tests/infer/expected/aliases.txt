@@ -1,0 +1,6 @@
+tests/infer/aliases.py:14: def grow(v: Vec, k: float) -> Vec
+tests/infer/aliases.py:20: def count(xs: list[Vec]) -> int
+tests/infer/aliases.py:24: def by_name(table: dict[str, Vec], key: str) -> Vec
+tests/infer/aliases.py:28: def label(n: int, s: str) -> Pair
+tests/infer/aliases.py:32: def maybe_first(xs: list[Vec]) -> Vec | None
+tests/infer/aliases.py:38: def main() -> None

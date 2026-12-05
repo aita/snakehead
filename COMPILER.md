@@ -1970,6 +1970,14 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   (`isinstance`); constraints, which the checker checks once per constraint (Generics). A
   function parameter's `Callable` is written in the others' type parameters. Positions share a
   type parameter only where the body links them (`Infer.linked`).
+- **Aliases in hints** . A type with brackets or `|` (`tuple[float, float]`,
+  `list[...]`, `Ship | None`, `Box[int]`) that one of the module's type aliases stands for
+  exactly is written as the alias, at every level (`list[Vec]`), the first such alias in
+  source order (`Infer.aliases_in`, `Infer.spelled_compound`). Only the aliases the program
+  reaches are declared, so an alias that only a stripped hint used is not written. A type
+  named by one word (`int`, a class, an Enum) is written as that word even where an alias
+  stands for it (`Score: TypeAlias = int`, `Target = Ship`): that alias would otherwise rename
+  every hint of that type in the module.
 - **Before the run**, hints that need no inference are filled: `__eq__(self, other: object) -> bool`,
   `__str__ -> str`, `__init__ -> None`, and an override's parameters and result from the written
   (or host stub) method it overrides.
