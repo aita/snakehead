@@ -122,11 +122,25 @@ let wrap ~indent text =
     let rec find start =
       if start >= n then None
       else
-        let a = String.index_from_opt text start '(' and b = String.index_from_opt text start '{' in
-        match (a, b) with
-        | None, None -> None
-        | _ ->
-          let o = match (a, b) with Some x, Some y -> min x y | Some x, None | None, Some x -> x | _ -> assert false in
+        (* the next opening bracket outside a string or character literal: one inside a literal
+           is not a place to break the line *)
+        let rec next_open i quote =
+          if i >= n then None
+          else
+            let c = text.[i] in
+            if quote then
+              if c = '\\' then next_open (i + 2) true else next_open (i + 1) (c <> '"')
+            else
+              match c with
+              | '"' -> next_open (i + 1) true
+              | '\'' when i + 2 < n && text.[i + 1] <> '\\' && text.[i + 2] = '\'' -> next_open (i + 3) false
+              | '\'' when i + 3 < n && text.[i + 1] = '\\' && text.[i + 3] = '\'' -> next_open (i + 4) false
+              | '(' | '{' -> Some i
+              | _ -> next_open (i + 1) false
+        in
+        match next_open start false with
+        | None -> None
+        | Some o ->
           let depth = ref 0 and commas = ref [] and close = ref (-1) and quote = ref false in
           let i = ref (o + 1) in
           while !close < 0 && !i < n do

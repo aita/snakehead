@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file long_line_string_brackets.cppm long_line_string_brackets.py
+file long_line_string_brackets.impl.cpp long_line_string_brackets.py
+16 5 def show(a: str, b: str) -> None:
+18 6 print(a + b)
+22 9 def main() -> None:
+24 10 print("a message long enough to pass the C++ line width of one hundred columns (here, say)")
+25 11 print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok")
+26 12 print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok")
+27 13 show("a message long enough to pass the C++ line width of one hundred (here, say, so)", "(x, y)")
+29 14 show("a message long enough to pass the C++ line width of one hundred columns ((here, say)", ")")
