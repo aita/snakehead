@@ -281,23 +281,33 @@ const char* base_name(const std::string& path)
     return path.c_str() + (slash == std::string::npos ? 0 : slash + 1);
 }
 
+// The record of C++ line [line] of the generated file [name]: the nearest at or before it, in
+// every section naming that file (an import cycle's unit holds the code of several Python
+// files, each with a section of its own); [in], when given, gets the section it is in.
+const MapRecord* nearest_record(const char* name, unsigned long line, const MapFile** in)
+{
+    const MapRecord* best = nullptr;
+    for (const MapFile& m : source_map()) {
+        if (m.cpp_name != name)
+            continue;
+        for (const MapRecord& r : m.records)
+            if (r.cpp_line <= line && (best == nullptr || r.cpp_line >= best->cpp_line)) {
+                best = &r;
+                if (in != nullptr)
+                    *in = &m;
+            }
+    }
+    return best;
+}
+
 }  // namespace
 
 // Whether a C++ line is the program's own: in a generated file the source map covers, and not in
 // a method CPython generates (a `g` record: a dataclass's __repr__ or __eq__, object's __str__).
 bool program_line(const std::string& file, unsigned long line)
 {
-    const char* name = base_name(file);
-    for (const MapFile& m : source_map()) {
-        if (m.cpp_name != name)
-            continue;
-        const MapRecord* best = nullptr;
-        for (const MapRecord& r : m.records)
-            if (r.cpp_line <= line)
-                best = &r;
-        return best != nullptr && !best->generated;
-    }
-    return false;
+    const MapRecord* best = nearest_record(base_name(file), line, nullptr);
+    return best != nullptr && !best->generated;
 }
 
 // The address unset_fault_in_caller reports at: its frames' lines are read past the methods
@@ -318,18 +328,11 @@ std::string location_lines(void* address)
         return out;
     }
     const char* name = base_name(file);
-    for (const MapFile& m : source_map()) {
-        if (m.cpp_name != name)
-            continue;
-        const MapRecord* best = nullptr;
-        for (const MapRecord& r : m.records)
-            if (r.cpp_line <= line)
-                best = &r;
-        if (best != nullptr) {
-            std::snprintf(out, sizeof out, "  File \"%s\", line %lu\n    %s\n  (generated C++: %s, line %lu)\n",
-                          m.py_name.c_str(), best->py_line, best->text.c_str(), name, line);
-            return out;
-        }
+    const MapFile* in = nullptr;
+    if (const MapRecord* best = nearest_record(name, line, &in)) {
+        std::snprintf(out, sizeof out, "  File \"%s\", line %lu\n    %s\n  (generated C++: %s, line %lu)\n",
+                      in->py_name.c_str(), best->py_line, best->text.c_str(), name, line);
+        return out;
     }
     std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
     return out;

@@ -281,7 +281,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - The order check counts what the functions a statement of the top calls assign through `global`: a variable such a call assigns is assigned from that statement on, on some paths, so a later read from a function is checked at run time (its flag, which the function sets too; `tests/cases/global_set_by_call.py`). A read in the top itself before the top's own assignment is rejected, saying that such a call is not followed (`tests/rejects/global_set_early.py`; CPython reads the function's value there).
     - A method that reads or assigns a module variable is defined out of line (`Module_order`).
   - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/modules/toplevel` covers the statements: loops, tuple and augmented assignments, `if`, `try`/`finally`, `with` and `except` in another module, a main guard with more than a call, and a package's `__init__.py` run before its submodule. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_statement.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
-- **Import cycles: checked, not compiled yet** (PR 4a; the maintainer decided
+- **Import cycles** (PR 4a checks them, 4b compiles them; the maintainer decided
   that they are accepted in CPython's order, SPEC.md 3.4). The loader accepts an import of a
   module still being loaded (CPython finds it partly initialised in `sys.modules`). A name
   of such a module that does not resolve yet (a re-export its top binds after the import that
@@ -300,10 +300,50 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   unannotated variable typed by a member checked later, in the order of initialisation) asks
   for an annotation (`Context.cycle_not_ready`; D9 of the plan, provisional). Every member of
   a cycle gets an initialisation function, even an empty one, which the others' imports run.
-  `snakehead check` accepts cycles; `cpp` and `build` reject them (`Build.check_no_cycles`)
-  until 4b gives a cycle one C++ unit. `tests/cycles` (cycles_test.py) and
-  `tests/rejects/modules/reexport_loop.py`, `cycle_var_type.py`, `cycle_a.py` and
-  `self_import.py` cover them. A package whose `__init__.py` defines a name that is also one
+  `snakehead check` accepts cycles.
+  - **One C++ unit per cycle** (4b, `Cycle_unit`, `Build.generate`). A cycle's members share
+    one interface unit, `<first member>.cycle_` (`.cppm`, or `.hpp` in the header form; D4 of
+    the plan, provisional; a module of that name is rejected as a collision). Each member keeps
+    its own implementation unit (`module <first>.cycle_;`, or its `.cpp` including the merged
+    header), and gets a forwarding module (`export module m; export import <first>.cycle_;`)
+    or header, so importers still write `import m;`. The merged interface interleaves the
+    members' declarations atom by atom (a class, a function, a constant...): every class is
+    declared first, then an atom comes after the atoms of the cycle's other namespaces its
+    text names (a pointer to a class needs only the declaration). When no order exists (two
+    values that need each other's full type), the cycle is rejected, suggesting to move one
+    into a module outside it (`Cycle_unit.Order`). The unit stands in the program's order at
+    its last member, so modules imported by any member come first.
+  - **Reads that need run-time checks are rejected** (`Front.cycle_reads`,
+    `Build.check_cycle_reads`; 4c adds the checks). The analysis follows the tops in CPython's
+    order (a module started by an import runs until its own import of a running module), and
+    rejects a read of another member's name the reader cannot know is bound: in the top, a
+    `from m import x`, through a function the top calls (followed through calls, methods of
+    the cycle's classes, constructors), at a `def`/`class` statement (defaults, decorators,
+    bases), a star import, a module variable copied by `from m import x` (D6, left to 4c), and
+    a function-level import of a member not yet started. The code a statement runs is followed
+    into every module, also those outside the cycle, through every class's methods and those
+    of its subclasses wherever they are defined, and a call of a value (a callback) may run any
+    function used as a value whose type may match the call's (by arity and the shapes of the
+    types), any bound method's class and any class used as a value; while another member is
+    running, the running module's own names must be bound in that code too (CPython's NameError;
+    `tests/cycles/callback`, `virtual`), and while none is, they are the checker's, as without
+    a cycle (`tests/cycles/ownlate`, `applyok`). Each function's and class's reads are summarised
+    once (`scan`, over the components of the graph of what runs what), keeping for each module
+    only the read its top binds last (a state that allows it allows the others), so a statement
+    costs one read per module it can reach, not a walk of the code. A function used as a value counts as run where
+    it is used, and a class's methods wherever one of its values is handled. It is conservative: it may reject a
+    program CPython runs, never accept one that needs a check. `snakehead check` still accepts
+    these programs; `cpp` and `build` name PR 4c.
+  - Initialisation follows CPython: each member's `__snk_init` sets its flag and then runs
+    its top, and an import inside it runs the imported member's, as between modules outside
+    a cycle.
+
+  `tests/cycles` (cycles_test.py: check, cpp or the expected rejection, CPython's output),
+  the cycle programs of corpus_test (two and three modules, a package and its `__init__.py`,
+  classes, a function-level import, re-exports, a self-import, inference, run-time error
+  locations in both members), goldens for `plain` and `cyclepkg` (both forms for `plain`),
+  cache_test's cycle steps and `tests/rejects/modules/reexport_loop.py`, `cycle_var_type.py`,
+  `cycle_a.py` and `self_import.py` cover them. A package whose `__init__.py` defines a name that is also one
   of its submodules is rejected (one C++ namespace would hold both).
 - **What is compiled.** The loader rewrites `m.x` into a name the checker sees bound to `x` of
   module `m`, then follows the names the roots use across modules: only what the program
@@ -664,6 +704,15 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 | none, then back to dev | nothing (each profile keeps its cache) |
 | a function's body, built in dev and then in release | `util.impl.cpp` in each |
 
+An import cycle (4b) is one interface unit with an implementation unit per member, so its
+keys are per unit: the cycle unit's key holds its text and the closure of its imports, and each
+member's implementation unit keys on the cycle unit. A body edit in one member
+compiles that member's `.impl.cpp`; an edit of any member's interface compiles the cycle unit,
+every member's implementation unit and the importers (the price of one unit per cycle). A build
+removes the files a previous build of the program wrote and this one does not (a cycle unit
+once the cycle is broken), from the list in `<program>.generated`. cache_test checks these on
+`tests/cache/cycle`.
+
 The header form compiles the same modules, each as its one source (`util.cpp` for `util.cppm`
 and `util.impl.cpp`; "The header form").
 
@@ -774,7 +823,9 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
 - **The source map** has a `file` section for each `.hpp` and each `.cpp`: a fault in an inline
   function or a template is reported at its line in the header (`(generated C++:
   arcade.board.hpp, line 38)`), one in a function body or a member function at its line in the
-  source.
+  source. An import cycle's merged header (or interface unit) holds several modules' code, so
+  it has one section per member, each with that member's lines; the runtime looks for the
+  nearest record in every section of the file (`report.cpp`, `nearest_record`).
 - **Continuation lines in the source map:** a statement's records give its first line; an
   operation that can fault in its own frame on a later line of the statement (a subscript, a
   field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is
@@ -3856,7 +3907,7 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:
   - Waiting on later steps:
-    - compiling import cycles (4b: one C++ unit per cycle) and reads of a partly initialised module at run time (4c); `snakehead check` accepts cycles (4a);
+    - reads of a partly initialised module during an import cycle, at run time (4c): `cpp` and `build` reject them, naming 4c (`Front.cycle_reads`); cycles without such reads compile (4b, one C++ unit per cycle) and `snakehead check` accepts all (4a);
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;

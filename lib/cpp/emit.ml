@@ -376,6 +376,12 @@ let rec decl o ind = function
     line o 0 "";
     line o ind ("}  // namespace " ^ n)
 
+(* [d]'s C++ text alone (Cycle_unit reads what a declaration names). *)
+let decl_text d =
+  let o = { buf = Buffer.create 1024; line = 1; records = [] } in
+  decl o 0 d;
+  Buffer.contents o.buf
+
 (* [implementation]: the file is a module implementation unit (`module m;`, Split.split_module),
    not the module's interface unit (`export module m;`). *)
 let file ?(implementation = false) (f : file) =

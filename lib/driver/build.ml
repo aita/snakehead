@@ -4,14 +4,25 @@
 type generated = {
   program : string;  (** the executable's, the entry point's and the source map's name *)
   modules : bool;  (** C++20 modules (the default), or the header form (Cppgen.Split) *)
-  cppms : (string * string) list;  (** each module's C++ name and module interface unit, each after the ones it imports (modules) *)
+  cppms : (string * string) list;
+      (** each interface unit's C++ module name and text, each after the ones it imports: a
+          module's, an import cycle's (Cppgen.Cycle_unit), and a member's forwarding module
+          after its cycle's (modules) *)
   impls : (string * string) list;  (** each module's C++ name and module implementation unit (modules: Cppgen.Split.split_module) *)
-  headers : (string * string * string) list;  (** each module's C++ name, header and source (the header form) *)
+  owners : (string * string) list;
+      (** each module of an import cycle and its cycle's unit, which its implementation unit (or
+          source) belongs to and reads *)
+  headers : (string * string * string option) list;
+      (** each unit's C++ name, header and source, each after the ones it includes (the header
+          form): a module's; an import cycle's header, without a source; a member's forwarding
+          header, with the member's source *)
   main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
-  imports : (string * string list) list;  (** each module's imports among the program's modules *)
+  imports : (string * string list) list;
+      (** each unit's imports among the program's units: a module's (by the modules' names), an
+          import cycle's (those of its members outside it), a member's (its cycle's unit) *)
   root_name : string;  (** the first module's C++ name *)
   functions : (string * (string * string) list) list;
       (** with --timings, each module's functions and their digests (Cppgen.Emit.function_digests); else none *)
@@ -29,36 +40,42 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
         m.host_imports) p.modules;
   List.iter (fun src -> if is_module_interface src then fail ("the host source " ^ src)) project.sources
 
-(* The import cycles: `snakehead check` accepts them, but their C++ (one unit per cycle)
-   comes with a later step, so cpp and build reject a program that has one, at the import that
-   closed the cycle (Front.closing). *)
-let check_no_cycles (p : Hir.program) =
+(* The import cycles of [p]: the strongly connected components of the modules' imports
+   that hold more than one module, each a list of its modules in the program's order (a module
+   importing itself needs no unit of its own). *)
+let cycles_of (p : Hir.program) =
   let mods = Array.of_list p.modules in
   let index = Hashtbl.create 16 in
   Array.iteri (fun i (m : Hir.module_) -> Hashtbl.replace index m.mod_name i) mods;
   let succ = Array.map (fun (m : Hir.module_) -> Array.of_list (List.filter_map (Hashtbl.find_opt index) m.imports)) mods in
-  List.iter (fun comp ->
+  List.filter_map (fun comp ->
       match List.sort compare comp with
-      | [ i ] when not (Array.mem i succ.(i)) -> ()
-      | first :: _ as comp ->
-        let files = List.map (fun i -> mods.(i).file) comp in
-        Hir.enter_mod mods.(first).mod_name;
-        (* at the import that closed it, where the loader met one *)
-        let pys = List.map (fun i -> let m = mods.(i).mod_name in Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m) comp in
-        let loc = match List.find_opt (fun (a, b, _, _) -> List.mem a pys && List.mem b pys) !Semantic.Front.closing with
-          | Some (_, _, display, loc) -> Syntax.Diag.file := display; loc
-          | None -> Syntax.Ast.no_loc in
-        Syntax.Diag.error loc
-          "an import cycle (%s): snakehead check accepts it, but its C++ (one unit for the modules of a cycle) comes with a later step (4b); cpp and build cannot compile it yet"
-          (String.concat ", " files)
-      | [] -> ()) (Semantic.Callgraph.sccs_of succ)
+      | _ :: _ :: _ as comp -> Some (List.map (fun i -> mods.(i)) comp)
+      | _ -> None) (Semantic.Callgraph.sccs_of succ)
+
+(* An error on an import cycle: at the import that closed it, where the loader met one
+   (Front.closing). *)
+let cycle_error (members : Hir.module_ list) msg =
+  Hir.enter_mod (List.hd members).mod_name;
+  let pys = List.map (fun (m : Hir.module_) -> Option.value (Hashtbl.find_opt Hir.mod_pynames m.mod_name) ~default:m.mod_name) members in
+  let loc = match List.find_opt (fun (a, b, _, _) -> List.mem a pys && List.mem b pys) !Semantic.Front.closing with
+    | Some (_, _, display, loc) -> Syntax.Diag.file := display; loc
+    | None -> Syntax.Ast.no_loc in
+  Syntax.Diag.error loc "%s" msg
+
+(* A cycle whose modules read each other's names before those may be bound needs the run-time
+   checks PR 4c: cpp and build reject it (Front.cycle_reads). *)
+let check_cycle_reads () =
+  match !Semantic.Front.needs_checks with
+  | Some (file, loc, msg) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
+  | None -> ()
 
 (* The file of module [name]'s implementation unit (the module form). Its name cannot be another
    generated file's: a module's interface is `<module>.cppm`, the entry point `<program>_main.cpp`. *)
 let impl_file name = name ^ ".impl.cpp"
 
-(* The headers of module [name]'s import closure in the header form, each after the ones it
-   includes ([order]: the program's modules, each after the ones it imports). *)
+(* The headers of unit [name]'s import closure in the header form, each after the ones it
+   includes ([order]: the program's units, each after the ones it imports). *)
 let closure_headers ~order ~imports name =
   let rec go acc n =
     List.fold_left (fun acc d -> if List.mem d acc then acc else go (d :: acc) d) acc
@@ -69,93 +86,187 @@ let closure_headers ~order ~imports name =
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
    link-time optimisation keeps them inside, so that they are inlined into other modules
-   (COMPILER.md "Build speed", S2, B4b). *)
+   (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
+   another member's class a method uses may be defined after its own. *)
 let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
-  check_no_cycles p;
+  check_cycle_reads ();
   if not modules then check_no_module_hosts project p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
                               without C++ modules: rename it" p.name p.name);
+  (* the import cycles, each with its unit's name (D4: forwarding modules keep the members') *)
+  let cycles = List.map (fun (ms : Hir.module_ list) ->
+      let uname = Cppgen.Cycle_unit.unit_name (List.hd ms).mod_name in
+      if List.mem uname names then
+        cycle_error ms (Printf.sprintf "the module %s would have the C++ name of the unit of the import cycle (%s): rename it"
+                          uname (String.concat ", " (List.map (fun (m : Hir.module_) -> m.file) ms)));
+      (uname, ms)) (cycles_of p) in
+  let owner name = List.find_map (fun (u, ms) -> if List.exists (fun (m : Hir.module_) -> m.mod_name = name) ms then Some u else None) cycles in
+  let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
             ~hand_written_main:((not root) || project.main <> None) m) in
+      (* (a module importing itself: no import of its own) *)
+      let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
-  let all_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
-  let closure name = closure_headers ~order:names ~imports:all_imports name in
+  let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
+  (* the units: each module's, each cycle's after its members' imports from outside it (where
+     its last module is, in the program's order) and its members' forwarding units after it *)
+  let order = List.concat_map (fun n ->
+      match owner n with
+      | None -> [ n ]
+      | Some u -> let ms = members_of u in if n = List.nth ms (List.length ms - 1) then u :: ms else []) names in
+  let unit_imports = List.map (fun n ->
+      if List.mem_assoc n cycles then
+        let ms = members_of n in
+        (n, List.sort_uniq compare (List.concat_map (fun m -> List.filter (fun i -> not (List.mem i ms)) (List.assoc m module_imports)) ms))
+      else match owner n with
+        | Some u -> (n, [ u ])
+        | None -> (n, List.assoc n module_imports)) order in
+  let closure name = closure_headers ~order ~imports:unit_imports name in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
       let text, records = Cppgen.Emit.file out.cppm in
-      let files =
-        if modules then
+      let files, interface =
+        match owner m.mod_name with
+        | None when modules ->
           (* the interface unit (the declarations) and the implementation unit (the bodies): an
              edit of a body changes the implementation unit alone, which no importer reads *)
           let i, c = Cppgen.Split.split_module ~templates:split_members out.cppm in
           let it, ir = Cppgen.Emit.file i and ct, cr = Cppgen.Emit.file ~implementation:true c in
-          [ (m.mod_name ^ ".cppm", it, ir); (impl_file m.mod_name, ct, cr) ]
-        else
+          ([ (m.mod_name ^ ".cppm", it, ir); (impl_file m.mod_name, ct, cr) ], None)
+        | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
-          [ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ] in
-      (m, text, files, imports, out)) lowered in
+          ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
+        | Some u when modules ->
+          (* a module of an import cycle: its declarations go to the cycle's unit, its
+             implementation unit belongs to that unit *)
+          let ms = members_of u in
+          let i, c = Cppgen.Split.split_module ~templates:true out.cppm in
+          let c = { c with module_name = Some u; imports = List.filter (fun x -> not (List.mem x ms) && x <> u) c.imports } in
+          let ct, cr = Cppgen.Emit.file ~implementation:true c in
+          ([ (impl_file m.mod_name, ct, cr) ], Some i)
+        | Some u ->
+          let ms = members_of u in
+          let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
+              ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
+          let ct, cr = Cppgen.Emit.file c in
+          ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in
+      (m, text, files, imports, out, interface)) lowered in
+  (* each cycle's unit: its members' interfaces (or headers) merged (Cppgen.Cycle_unit) *)
+  let cycle_units = List.map (fun (u, (ms : Hir.module_ list)) ->
+      let mnames = List.map (fun (m : Hir.module_) -> m.mod_name) ms in
+      let parts = List.map (fun (m : Hir.module_) ->
+          let _, _, _, _, _, i = List.find (fun ((m' : Hir.module_), _, _, _, _, _) -> m' == m) outs in
+          (m.mod_name, Hir.namespace_of m.mod_name, Option.get i)) ms in
+      let files = String.concat ", " (List.map (fun (m : Hir.module_) -> m.file) ms) in
+      let header = [ "Snakehead source: " ^ files; "";
+                     "Generated by Snakehead: the C++ of the import cycle of the modules " ^ String.concat ", " mnames ^ ",";
+                     "one unit for them all (each in its own namespace), since C++ cannot import in a cycle. Each module";
+                     "keeps its name through a forwarding " ^ (if modules then "module" else "header") ^ ", and its bodies in its own "
+                     ^ (if modules then "implementation unit." else "source.") ] in
+      let drop = u :: (u ^ ".hpp") :: mnames @ List.map (fun n -> n ^ ".hpp") mnames in
+      let f = try Cppgen.Cycle_unit.merge ~unit:u ~header ~names:files ~drop parts
+        with Cppgen.Cycle_unit.Order msg -> cycle_error ms msg in
+      let text, records = Cppgen.Emit.file f in
+      (u, ms, text, records)) cycles in
   (* snakehead build --timings: each function's digest, per module *)
   let functions = if not !Syntax.Timing.enabled then []
     else Syntax.Timing.phase "digests" (fun () ->
         List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) -> (m.mod_name, Cppgen.Emit.function_digests out.cppm)) lowered) in
   (* the whole program's part: main, the source map, the interface summaries *)
   Syntax.Timing.phase "program" @@ fun () ->
-  let main_text = List.find_map (fun (_, _, _, _, (o : Lowering.Decls.output)) ->
+  let main_text = List.find_map (fun (_, _, _, _, (o : Lowering.Decls.output), _) ->
       Option.map (fun f ->
           let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
           fst (Cppgen.Emit.file f)) o.main_cpp) outs in
-  (* one source map: a `file` section per generated file *)
-  let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _) ->
-      List.map (fun (cpp_name, _, records) -> Lowering.Decls.source_map m ~cpp_name records) files) outs in
+  (* one source map: a `file` section per generated file; a cycle's unit, of several modules,
+     has a section per module *)
+  let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _, _) ->
+      List.map (fun (cpp_name, _, records) -> Lowering.Decls.source_map m ~cpp_name records) files) outs
+    @ List.concat_map (fun (u, ms, text, records) ->
+        let ns = Cppgen.Cycle_unit.line_namespaces text in
+        let in_ns (m : Hir.module_) (line, _) = line < Array.length ns && ns.(line) = Hir.namespace_of m.mod_name in
+        List.map (fun m -> Lowering.Decls.source_map m ~cpp_name:(u ^ if modules then ".cppm" else ".hpp") (List.filter (in_ns m) records)) ms)
+        cycle_units in
   let smap = String.concat "" (List.mapi (fun i s ->
       if i = 0 then s else (match String.index_opt s '\n' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) sections) in
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname h) | Hir.HostModule _ -> None) m.host_imports) p.modules in
   let text_of files suffix = List.find_map (fun (n, t, _) -> if Filename.check_suffix n suffix then Some t else None) files in
+  let out_of n = List.find (fun ((m : Hir.module_), _, _, _, _, _) -> m.mod_name = n) outs in
+  let files_of n = let _, _, files, _, _, _ = out_of n in files in
+  let cycle_text u = let _, _, t, _ = List.find (fun (u', _, _, _) -> u' = u) cycle_units in t in
+  let file_of n = match List.find_opt (fun (m : Hir.module_) -> m.mod_name = n) p.modules with Some m -> m.file | None -> n in
+  (* a module's interface: its own, or its cycle's *)
+  let interface n = match owner n with
+    | Some u -> cycle_text u
+    | None -> Option.get (text_of (files_of n) (if modules then ".cppm" else ".hpp")) in
   { program = p.name; modules;
-    cppms = (if modules then List.map (fun ((m : Hir.module_), _, files, _, _) -> (m.mod_name, Option.get (text_of files ".cppm"))) outs else []);
-    impls = (if modules then List.map (fun ((m : Hir.module_), _, files, _, _) -> (m.mod_name, Option.get (text_of files ".impl.cpp"))) outs else []);
+    cppms = (if not modules then []
+             else List.map (fun n ->
+                 if List.mem_assoc n cycles then (n, cycle_text n)
+                 else match owner n with
+                   | Some u -> (n, Cppgen.Cycle_unit.forwarding_module ~member:n ~unit:u ~file:(file_of n))
+                   | None -> (n, interface n)) order);
+    impls = (if modules then List.map (fun n -> (n, Option.get (text_of (files_of n) ".impl.cpp"))) names else []);
+    owners = List.concat_map (fun (u, ms) -> List.map (fun (m : Hir.module_) -> (m.mod_name, u)) ms) cycles;
     headers = (if modules then []
-               else List.map (fun ((m : Hir.module_), _, files, _, _) ->
-                   (m.mod_name, Option.get (text_of files ".hpp"), Option.get (text_of files ".cpp"))) outs);
+               else List.map (fun n ->
+                   if List.mem_assoc n cycles then (n, cycle_text n, None)
+                   else match owner n with
+                     | Some u -> (n, Cppgen.Cycle_unit.forwarding_header ~member:n ~unit:u ~file:(file_of n), text_of (files_of n) ".cpp")
+                     | None -> (n, interface n, text_of (files_of n) ".cpp")) order);
     main_cpp = main_text; smap;
     header_dirs = List.sort_uniq compare header_dirs;
-    summaries = List.map (fun ((m : Hir.module_), _, files, _, _) ->
-        (m.mod_name, Summary.make ~interface:(Option.get (text_of files (if modules then ".cppm" else ".hpp"))) m)) outs;
-    imports = List.map (fun ((m : Hir.module_), _, _, imports, _) -> (m.mod_name, imports)) outs;
+    summaries = List.map (fun ((m : Hir.module_), _, _, _, _, _) -> (m.mod_name, Summary.make ~interface:(interface m.mod_name) m)) outs;
+    imports = unit_imports;
     root_name = p.root.mod_name; functions }
 
 (* Write [text] to [path] unless it holds it already (its time then stays). *)
 let write_if_changed path text =
   if not (Sys.file_exists path && Syntax.Parse.read_file path = text) then Toolchain.write_file path text
 
-(* The files: each module's .cppm (or .hpp and .cpp), <program>_main.cpp, <program>.snkmap, and
-   for a program of several modules each module's interface summary (<module>.snki). The module
-   files come as (module, file) pairs, each module's in order. *)
-let write_generated ?(summaries = false) dir (g : generated) =
+(* The files: each unit's .cppm (and each module's .impl.cpp after it), or each unit's .hpp
+   and .cpp, <program>_main.cpp, <program>.snkmap, and for a program of several modules each
+   module's interface summary (<module>.snki). The module files come as (unit, file) pairs, each
+   unit's in order. With [prune] (a build's directory), the C++ files the last build of the
+   program wrote (<program>.generated) that this one does not are removed: an import cycle's
+   unit once the cycle is broken, so that it is never compiled or imported again. *)
+let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
   Toolchain.mkdir_p dir;
   let p name = Filename.concat dir name in
   let put name text = let f = p name in write_if_changed f text; f in
   let module_files =
-    List.concat_map (fun (name, text) -> [ (name, put (name ^ ".cppm") text); (name, put (impl_file name) (List.assoc name g.impls)) ]) g.cppms
-    @ List.concat_map (fun (name, h, c) -> [ (name, put (name ^ ".hpp") h); (name, put (name ^ ".cpp") c) ]) g.headers in
+    List.concat_map (fun (name, text) ->
+        (name, put (name ^ ".cppm") text)
+        :: (match List.assoc_opt name g.impls with Some t -> [ (name, put (impl_file name) t) ] | None -> [])) g.cppms
+    @ List.concat_map (fun (name, h, c) ->
+        (name, put (name ^ ".hpp") h) :: (match c with Some c -> [ (name, put (name ^ ".cpp") c) ] | None -> [])) g.headers in
   let main_cpp = Option.map (fun text -> put (g.program ^ "_main.cpp") text) g.main_cpp in
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
     if summaries || List.length g.summaries > 1 then
       List.map (fun (name, text) -> put (name ^ ".snki") text) g.summaries
     else [] in
+  if prune then begin
+    let record = p (g.program ^ ".generated") in
+    let now = List.map (fun (_, f) -> Filename.basename f) module_files in
+    if Sys.file_exists record then
+      List.iter (fun f ->
+          if f <> "" && not (List.mem f now) && Sys.file_exists (p f) then Sys.remove (p f))
+        (String.split_on_char '\n' (Syntax.Parse.read_file record));
+    write_if_changed record (String.concat "\n" now ^ "\n")
+  end;
   (module_files, main_cpp, p (g.program ^ ".snkmap"), spis)
 
 (* The runtime directory: --runtime, or found upward from the executable or the
@@ -481,7 +592,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        a member defined in its class and writes no inline-frame record for it, so a fault in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
-    let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true dir g) in
+    let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules t ~runtime ~dir in
@@ -556,13 +667,16 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
               compile ~key:(key (Summary.digest (List.assoc name g.cppms) :: deps_of imported)) ~interface:true ~bmi_name:(module_bmi name)
                 ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi imported) file (o name)
             else
-              compile ~key:(key (Summary.digest (List.assoc name g.impls) :: deps_of (name :: imported)))
-                ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi (name :: imported)) file (o (name ^ "-impl"))) module_files
+              (* the implementation unit of its module, or of its import cycle's unit *)
+              let owner = Option.value (List.assoc_opt name g.owners) ~default:name in
+              let imported = if owner = name then imported else closure [] owner in
+              compile ~key:(key (Summary.digest (List.assoc name g.impls) :: deps_of (owner :: imported)))
+                ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi (owner :: imported)) file (o (name ^ "-impl"))) module_files
       else
         List.filter_map (fun (name, file) ->
             if not (Filename.check_suffix file ".cpp") then None
             else
-              let _, h, c = List.find (fun (n, _, _) -> n = name) g.headers in
+              let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) c else None) g.headers |> Option.get in
               Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure [] name))) ~waits:[] file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports

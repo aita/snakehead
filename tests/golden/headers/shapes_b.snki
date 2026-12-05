@@ -1,0 +1,10 @@
+snakehead-interface 1
+module shapes_b (shapes_b.py)
+imports shapes_a
+class Square(shapes_a.Shape): heap
+  field side: int
+  def __init__(side: int) -> None: realtime; escapes side
+  def area() -> int: may fault; realtime
+def label(s: Shape) -> str: not realtime
+def $init() -> None: not realtime
+cpp-interface 8273bc21e6c04c9550374d83de44a5f4

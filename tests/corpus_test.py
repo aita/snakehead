@@ -144,6 +144,18 @@ PROGRAMS += [
     ("names", "tests/modules/names/names", "tests/modules/names/names", []),
 ]
 
+# import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
+# two modules at their tops, classes and constants across a cycle, a package's modules, a cycle
+# closed inside a function, a re-export, a module importing itself, inference, three modules,
+# a package's __init__.py in a cycle, and code reading later names the reads analysis must accept
+PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", [])
+             for d, p in [("plain", "plain.py"), ("classes", "classes.py"), ("cyclepkg", "cyclepkg"), ("fncycle", "fncycle.py"),
+                          ("rex", "rex.py"), ("selfimp", "selfimp.py"), ("infer", "infer.py"), ("three", "three.py"),
+                          ("initpkg", "initpkg.py"), ("ownlate", "ownlate.py"), ("applyok", "applyok.py")]]
+# an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
+# the traceback's line comes from that module's section of the unit's source map
+PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
+
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
 MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"

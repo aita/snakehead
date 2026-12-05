@@ -1,0 +1,1 @@
+this line imports variable count of module counter_a, whose top (still running: an import cycle) assigns it again later

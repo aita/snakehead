@@ -28,11 +28,11 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
                "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py",
-               "tests/modules/mainpkg/launch"])
+               "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg"])
 
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables
-HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py"]
+HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py"]
 
 
 def golden_path(golden_dir: Path, program: str, name: str) -> Path:

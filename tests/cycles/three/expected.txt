@@ -1,0 +1,8 @@
+ring_a: start
+ring_c: start
+ring_c: end
+ring_b: start
+ring_b: end
+ring_a: end
+21
+weight 12

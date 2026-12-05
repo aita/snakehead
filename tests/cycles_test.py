@@ -1,15 +1,18 @@
-"""Import cycles (PR 4a): the programs of tests/cycles, each a directory whose modules
-import each other, at their tops, inside a function, in a package, through a re-export, a
-module importing itself, and inference across a cycle.
+"""Import cycles (PR 4a, 4b): the programs of tests/cycles, each a directory whose modules
+import each other, at their tops, inside a function, in a package (among its modules, or with its
+__init__.py), through a re-export, three in one cycle, a module importing itself, and inference
+across a cycle.
 
 For each program P (tests/cycles/D/D.py, or the package tests/cycles/D/D run as `python -m D`):
 
 - `snakehead check P` accepts it (with `--show-inferred`, compared with D/inferred.txt when
   there is one);
-- `snakehead cpp P` rejects it, with the import cycle named: the C++ of a cycle comes with
-  4b;
-- CPython prints D/expected.txt (CPython's order of initialisation: what a compiled program
-  will print once 4b builds it), when this Python is 3.14 or later.
+- `snakehead cpp P` writes its C++ (one unit per cycle, PR 4b), or, when D/rejected.txt is
+  there, rejects it with that text and PR 4c named: a module of the cycle reads a name of
+  another before it may be bound, which needs the run-time checks of 4c;
+- CPython prints D/expected.txt (CPython's order of initialisation, which corpus_test compares
+  the compiled program with), when this Python is 3.14 or later, the program is not rejected
+  and has one (faults raises: corpus_test compares where).
 
     python tests/cycles_test.py [--snakehead PATH]
 """
@@ -55,19 +58,27 @@ def main() -> int:
                 print(f"FAIL {d.name} (--show-inferred): expected\n{inferred.read_text(encoding='utf-8')}got\n{got}")
                 failed += 1
                 continue
-            r = subprocess.run([str(args.snakehead.resolve()), "cpp", rel, "-o", tmp], capture_output=True, text=True, cwd=ROOT)
-            if r.returncode == 0 or "error: an import cycle (" not in r.stderr or "4b" not in r.stderr:
-                print(f"FAIL {d.name} (snakehead cpp): expected the import cycle rejected\n  got: {r.stderr.strip()}")
+            out = Path(tmp) / d.name
+            r = subprocess.run([str(args.snakehead.resolve()), "cpp", rel, "-o", str(out)], capture_output=True, text=True, cwd=ROOT)
+            rejected = d / "rejected.txt"
+            if rejected.exists():
+                want = rejected.read_text(encoding="utf-8").strip()
+                if r.returncode == 0 or want not in r.stderr or "PR 4c" not in r.stderr:
+                    print(f"FAIL {d.name} (snakehead cpp): expected the rejection\n  {want}\n  got: {r.stderr.strip()}")
+                    failed += 1
+                continue
+            if r.returncode != 0:
+                print(f"FAIL {d.name} (snakehead cpp): {r.stderr.strip()}")
                 failed += 1
                 continue
-            if cpython:
+            if cpython and (d / "expected.txt").exists():
                 r = subprocess.run([sys.executable, *argv], capture_output=True, text=True, cwd=cwd)
                 expected = (d / "expected.txt").read_text(encoding="utf-8")
                 if r.returncode != 0 or r.stdout.replace("\r\n", "\n") != expected:
                     print(f"FAIL {d.name} (CPython): expected\n{expected}got\n{r.stdout}{r.stderr}")
                     failed += 1
                     continue
-    print(f"{len(dirs) - failed} of {len(dirs)} import cycles checked, rejected by cpp"
+    print(f"{len(dirs) - failed} of {len(dirs)} import cycles checked and written as C++ (or rejected as expected)"
           + (", and run by CPython as expected" if cpython else " (CPython older than 3.14: not run)"))
     return 1 if failed else 0
 

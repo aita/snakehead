@@ -1,6 +1,7 @@
 """The build cache (specification 7.2, 7.6): a copy of tests/cache/farm is built, edited and
 built again, and each build must compile exactly the files the edit concerns (`snakehead build
---explain` prints them) and give CPython's output.
+--explain` prints them) and give CPython's output; so is a copy of tests/cache/cycle, whose
+modules import each other (an import cycle: one unit for them, PR 4b).
 
     python tests/cache_test.py [--cc clang|msvc|gcc] [--snakehead PATH] [--keep DIR] [--no-modules]
 
@@ -320,6 +321,48 @@ def main() -> int:
     if problems:
         failed += 1
         print("FAIL --timings, a moved line changed: " + "; ".join(problems))
+    # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
+    # the cycle's first module in the program's order), each keeps its implementation unit and a
+    # forwarding module (or its source and a forwarding header). A body in one module of the
+    # cycle recompiles its implementation unit alone; what the unit declares recompiles the unit,
+    # every module of the cycle and every importer; breaking the cycle leaves no stale unit.
+    shutil.copytree(ROOT / "tests" / "cache" / "cycle", work / "cycle")
+    ring = work / "cycle" / "ring.py"
+    members = {"right.cppm", "right.impl.cpp", "left.cppm", "left.impl.cpp"}
+    importers = {"ring.cppm", "ring.impl.cpp", "ring_main.cpp"}
+    cycle_steps: list[tuple[str, list[tuple[str, str, str]], set[str]]] = [
+        ("an import cycle: the first build", [], {"right.cycle_.cppm"} | members | importers),
+        ("an import cycle: no change", [], set()),
+        ("a body in one module of the cycle (left.greet)", [("left.py", '"hello, "', '"hi, "')], {"left.impl.cpp"}),
+        ("a signature in one module of the cycle (right.decorate)",
+         [("right.py", "def decorate(s: str) -> str:", 'def decorate(s: str, mark: str = "!") -> str:'),
+          ("right.py", '+ ">"', '+ ">" + mark')], {"right.cycle_.cppm"} | members | importers),
+        ("the cycle broken (right no longer imports left)",
+         [("right.py", "import left\n", ""), ("right.py", "left.shout(s)", "s.upper()")], members | importers),
+    ]
+    for what, edits, expected in cycle_steps:
+        for name, old, new in edits:
+            f = work / "cycle" / name
+            text = f.read_text(encoding="utf-8")
+            if old not in text:
+                raise SystemExit(f"{what}: {old!r} not in {name}")
+            f.write_text(text.replace(old, new, 1), encoding="utf-8")
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, ring, out, env, form)
+        py = subprocess.run([sys.executable, "-B", str(ring)], capture_output=True, text=True, env=py_env).stdout
+        got = run_exe(exe)
+        problems = []
+        if compiled != named(expected):
+            problems.append(f"compiled {sorted(compiled)}, expected {sorted(named(expected) or set())}")
+        if got != py:
+            problems.append(f"output {got!r}, CPython {py!r}")
+        if problems:
+            failed += 1
+            print(f"FAIL {what}: " + "; ".join(problems))
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    stale = [f for f in ("right.cycle_.cppm", "right.cycle_.hpp") if (Path(exe).parent / f).exists()]
+    if stale:
+        failed += 1
+        print(f"FAIL the cycle broken: {', '.join(stale)} left in the build directory")
     # the parallel build (-j) prints as the serial one does
     serial = explain_lines(args.snakehead, args.cc, src, work / "build-j1", sp_env, form + ["-j", "1"])
     parallel = explain_lines(args.snakehead, args.cc, src, work / "build-j3", sp_env, form + ["-j", "3"])

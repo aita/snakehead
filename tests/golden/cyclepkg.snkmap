@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file cyclepkg.cppm cyclepkg/__init__.py
+file cyclepkg.impl.cpp cyclepkg/__init__.py
+file cyclepkg.units.impl.cpp cyclepkg/units.py
+17 7 def __init__(self, name: str) -> None:
+19 8 self.name = name
+23 10 def place(self, w: world.World) -> None:
+25 11 w.add(self)
+42 3 from . import world
+file cyclepkg.world.impl.cpp cyclepkg/world.py
+16 7 def __init__(self) -> None:
+18 8 self.units: list[Unit] = []
+22 10 def add(self, u: Unit) -> None:
+24 11 self.units.append(u)
+28 13 def spawn(self, name: str) -> Unit:
+30 14 u = units.Unit(name)
+31 15 u.place(self)
+32 16 return u
+36 18 def names(self) -> str:
+39 19 return ", ".join(u.name for u in self.units)
+60 2 from . import units
+file cyclepkg.__snk_u_main.cppm cyclepkg/__main__.py
+file cyclepkg.__snk_u_main.impl.cpp cyclepkg/__main__.py
+17 5 def main() -> None:
+20 6 w = World()
+21 7 w.spawn("ant")
+22 8 w.spawn("bee")
+23 9 print(w.names())
+27 1 """Makes a world of units: world imports units, which imports world back."""
+29 2 from cyclepkg.world import World
+33 1 """Makes a world of units: world imports units, which imports world back."""
+47 5 def main() -> None:
+file cyclepkg.units.cycle_.cppm cyclepkg/units.py
+26 6 class Unit:
+file cyclepkg.units.cycle_.cppm cyclepkg/world.py
+51 6 class World:
