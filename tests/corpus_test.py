@@ -16,6 +16,9 @@ CPython runs as `python -m package` from its parent.
 CPython 3.14 is the oracle (oracle.py): the test stops, saying so, under any other version.
 A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap
 functions); the oracle has it.
+A program whose first line is `# env: NAME=VALUE ...` is run, by CPython and built, with those
+environment variables (`# env: SNAKEHEAD_JOB_THREADS=0`: jobs run at their submit, so what they
+print comes in the same order each run).
 
 With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
 header and a source per module instead of a C++20 module). The programs against a host given as
@@ -191,6 +194,16 @@ def needs_python(py_file: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def program_env(py_file: str) -> dict[str, str]:
+    """The environment variables a program's first line sets (`# env: NAME=VALUE ...`)."""
+    path = ROOT / py_file
+    if path.is_dir():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        m = re.match(r"# env: (.+)$", f.readline().rstrip("\n"))
+    return dict(item.split("=", 1) for item in m.group(1).split()) if m else {}
+
+
 # CPython finds the support package (`from snakehead import realtime`) in python/
 # PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
 # default is random per process)
@@ -270,6 +283,9 @@ def main() -> int:
             continue
         py_cmd, py_cwd, program_dir = python_command(py_file)
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
+        extra_env = program_env(py_file)
+        py_env.update(extra_env)
+        run_env = {**os.environ, **extra_env} if extra_env else None
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         for cc in toolchains:
             label = cc if "=" not in cc else (
@@ -297,12 +313,12 @@ def main() -> int:
                 sys.stderr.write(b.stderr)
                 continue
             if exe.endswith(".js"):   # WebAssembly: node runs it
-                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
+                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
                     # a fault: `snakehead run` turns its wasm offset into the Python line
-                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env=build_env)
+                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(build_env or os.environ), **extra_env})
             else:
-                r = run([exe, *pargs])
+                r = run([exe, *pargs], env=run_env)
             # the fault's line: only where both run the same file (and it has a traceback)
             py_line = fault_line(py.stderr, program_dir) if py_file == snakehead_file else None
             line = fault_line(r.stderr, program_dir) if py_line is not None else None

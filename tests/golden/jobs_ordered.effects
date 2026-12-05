@@ -1,0 +1,4 @@
+Odd.__init__: realtime
+count: may fault; not realtime: line 17 allocates a list
+check: may raise Odd; may fault; not realtime: line 27 raises Odd, which allocates the exception
+main: may raise Odd; may fault; not realtime: line 33 submits a job, which allocates

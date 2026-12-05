@@ -13,6 +13,7 @@ module;
 #include <chrono>
 #include <cmath>
 #include <csetjmp>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

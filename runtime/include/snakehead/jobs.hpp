@@ -14,8 +14,12 @@
 //   adopted with the rest of the heap), or a fault (the same kind and message).
 // - A Job dropped before its result is taken lets the job run to its end; its heap is then
 //   destroyed. A program waits for its jobs before it exits, as CPython waits for its threads.
-// - Without threads (WebAssembly) submit() runs the job at once, on the caller's thread, still on
-//   its own heap.
+// - Jobs run on a pool of worker threads (jobs.cpp), started on the first submit and grown up to
+//   job_threads() workers, which take queued jobs oldest first. result() of a job no worker has
+//   taken yet runs it on the caller's thread instead of waiting.
+// - With job_threads() == 0 (set_job_threads(0), SNAKEHEAD_JOB_THREADS=0, and always on
+//   WebAssembly) submit() runs the job at once, on the caller's thread, still on its own heap: jobs
+//   run one after another in the order they were submitted, so a run's output is the same each time.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -81,6 +85,21 @@ tuple_of<T> send(const tuple_of<T>& xs)
     return out;
 }
 
+// -- the pool's size --------------------------------------------------------------------------
+
+// The number of worker threads jobs may run on. 0 is the deterministic mode: each job runs at its
+// submit, on the caller's thread. Unless set_job_threads chose it: SNAKEHEAD_JOB_THREADS (a number
+// >= 0) where the environment has it, or else the machine's cores minus one (at least 1). Always 0
+// on WebAssembly.
+std::int32_t job_threads();
+// The host chooses the number (n < 0: back to the default above). It applies to the jobs submitted
+// after it: with 0 they run at their submit, and jobs already queued still run on the pool; with
+// more threads the pool grows on later submits; workers already started stay until exit.
+void set_job_threads(std::int32_t n);
+// Whether the calling thread is one of the pool's workers (an exit from one does not wait for the
+// pool: that worker's own job cannot end).
+bool on_job_worker();
+
 namespace detail {
 
 // What a job's thread and its Job object share (made with new; the last of the two to let go of
@@ -89,6 +108,9 @@ struct JobState {
     snakehead::gc::Heap heap;
     std::atomic<std::uint32_t> finished{0};
     std::atomic<std::uint32_t> refs{2};   // the Job object and the job's thread
+    JobState* prev = nullptr;             // the pool's queue (jobs.cpp), under its lock
+    JobState* next = nullptr;
+    bool queued = false;
     BaseException* raised = nullptr;      // in the job's heap: the user exception that left the job
     bool faulted = false;                 // a fault left the job: its kind and message
     FaultKind fault_kind = FaultKind::RuntimeError;
@@ -124,9 +146,9 @@ struct JobCall final : JobOutcome<R> {
     }
 };
 
-// The job's thread started (without threads: the job run at once).
+// The job queued for the pool (with no threads: the job run at once).
 void start_job(JobState* s);
-// Waits until the job ended.
+// Waits until the job ended (a job still queued is run here, on the caller's thread).
 void wait_job(JobState* s);
 // The job's heap adopted into the current heap (the job ended).
 void adopt_job(JobState* s);
