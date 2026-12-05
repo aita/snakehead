@@ -8,6 +8,7 @@ module;
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cfloat>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -22,6 +23,7 @@ module;
 #include <mutex>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <unordered_set>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -58,6 +60,7 @@ module snakehead;
 #include "../src/builtins.cpp"
 #include "../src/core.cpp"
 #include "../src/errors.cpp"
+#include "../src/math.cpp"
 #include "../src/ffi.cpp"
 #include "../src/jobs.cpp"
 #include "../src/modules.cpp"

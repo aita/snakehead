@@ -51,8 +51,10 @@ T = TypeVar("T")
 
 # -- decorators -------------------------------------------------------------------------
 
-def cpp(name: str) -> Callable[[T], T]:
-    """@cpp("host::emit"): the C++ name of a host function or class (in stubs)."""
+def cpp(name: str, *, faults: bool = True, pure: bool = False) -> Callable[[T], T]:
+    """@cpp("host::emit"): the C++ name of a host function or class (in stubs). In a standard
+    module (snakehead/stdlib), a function whose body is the runtime's C++: `faults` says whether
+    it may fault, `pure` that its result depends on its arguments alone."""
 
     def mark(obj: T) -> T:
         return obj

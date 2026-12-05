@@ -1,3 +1,6 @@
+[../../../stdlib/math.py]
+sqrt: may fault; realtime
+$init: may fault; realtime
 [../shared/measures.py]
 area: realtime
 Box.volume: realtime
@@ -18,4 +21,6 @@ lazy_root: may fault; realtime
 lazy_module: may fault; realtime
 nested: may fault; not realtime: line 49 makes a function value, which allocates
 main: may fault; not realtime: line 58 allocates a list
+$init: may fault; realtime
+$start: may fault; not realtime: line 55 calls main, which allocates a list (line 58)
 inner (line 49): may fault; realtime

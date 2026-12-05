@@ -89,20 +89,13 @@ let call_builtin_ = Builtin_facts.call_
 
 let call_builtin = Builtin_facts.call
 
-let math_fn = function
-  | "sqrt" -> Some MathSqrt
-  | "sin" -> Some MathSin
-  | "cos" -> Some MathCos
-  | "fabs" -> Some MathFabs
-  | _ -> None
-
 let operator_methods =
   [ (A.Add, "__add__", "+"); (A.Sub, "__sub__", "-"); (A.Mult, "__mul__", "*"); (A.Div, "__truediv__", "/") ]
 
 let enum_value_ty (en : enum_) = match en.members with (_, EStr _) :: _ -> TStr | _ -> TInt
 
 let builtin_const k ty loc v =
-  let name = match k with MathPi -> "math.pi" | SysArgv -> "sys.argv" | HostValue q -> q in
+  let name = match k with SysArgv -> "sys.argv" | HostValue q -> q in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
 (* What a key function may give: values compared with < as CPython compares them. A tuple

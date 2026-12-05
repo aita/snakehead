@@ -1,5 +1,11 @@
+[../../stdlib/math.py]
+sqrt: may fault; realtime
+$init: may fault; realtime
+[raise_fault.py]
 checked_sqrt: may fault; not realtime: line 15 allocates a str
 kind: may fault; realtime
 first: may raise Empty; may fault; not realtime: line 31 raises Empty, which allocates the exception
 pick: may fault; not realtime: line 40 allocates a str
 main: may fault; not realtime: line 44 calls checked_sqrt, which allocates a str (line 15)
+$init: may fault; realtime
+$start: may fault; not realtime: line 43 calls main, which calls checked_sqrt, which allocates a str (line 15)

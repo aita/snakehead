@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file __snk_u_time.cppm ../../stdlib/time.py
+file __snk_u_time.impl.cpp ../../stdlib/time.py
+26 17 def perf_counter() -> float:
+33 23 def perf_counter_ns() -> int:
+40 29 def monotonic() -> float:
+47 35 def monotonic_ns() -> int:
+54 41 def time() -> float:
+61 47 def time_ns() -> int:
+68 53 def sleep(secs: int | float, /) -> None:
+file std_time.cppm std_time.py
+file std_time.impl.cpp std_time.py
+22 8 def main() -> None:
+24 9 a = perf_counter()
+25 10 b = time.perf_counter_ns()
+26 11 m = monotonic()
+27 12 n = time.monotonic_ns()
+28 13 sleep(0.02)
+29 14 time.sleep(0)
+31 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
+35 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
+39 17 t = time.time()
+40 18 ns = time.time_ns()
+41 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
+43 20 clock = time.perf_counter
+44 21 print(clock() >= a)

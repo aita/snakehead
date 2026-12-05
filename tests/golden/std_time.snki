@@ -1,0 +1,5 @@
+snakehead-interface 1
+module std_time (std_time.py)
+imports __snk_u_time
+def main() -> None: may fault; not realtime
+cpp-interface 5fcf9ee6478097876493ef0472221057

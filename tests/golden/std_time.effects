@@ -1,0 +1,10 @@
+[../../stdlib/time.py]
+perf_counter: realtime
+perf_counter_ns: realtime
+monotonic: realtime
+monotonic_ns: realtime
+time: realtime
+time_ns: realtime
+sleep: may fault; realtime
+[std_time.py]
+main: may fault; not realtime: line 20 makes a function value, which allocates

@@ -620,7 +620,6 @@ and check_attribute fs loc (base : A.expr) attr =
   match base.desc with
   | A.Name m -> (
     match global_of fs m with
-    | Some (GModule MMath) when attr = "pi" -> builtin_const MathPi TFloat loc (mk (Float (Float.pi, "")) TFloat loc)
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
@@ -1120,8 +1119,23 @@ and order_check loc (c : cls) =
    arguments past the parameters taken by position go to *args (a Pack, empty when there are
    none); `*xs` spreads a list or a tuple there, or fills parameters by position from a tuple
    local, whose length is known. *)
-and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
+and bind_args ?(floats = false) fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
   let args = spread_literals args in
+  (* a standard module's float parameter takes an int ([floats]: std_float) *)
+  let conv target (x : expr) = if floats then std_float target x else x in
+  (* what an argument is checked against: for an Iterable[T] parameter of a standard module a
+     list[T], so that a literal ([], [1.0, 2.0]) or an inferred local is typed by it *)
+  let guide ty = match ty with TIter t when floats -> TList t | ty -> ty in
+  (* an argument of a standard module's function: a list literal for an Iterable[int] or
+     Iterable[float] parameter has each item converted as an argument is ([1, 2.5], [True, 2]),
+     where checked as a list[float] its ints would be warned about, its bools errors *)
+  let std_arg ty (a : A.expr) =
+    match (floats, ty, a.desc) with
+    | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
+      when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
+      let items = List.map (fun (x : A.expr) -> expect_ty x.loc ~target:t (std_float t (check_expr fs ~expected:t x))) elts in
+      fst (iter_source (mk (ListLit items) (TList t) a.loc))
+    | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
   let npos = List.length positional in
@@ -1185,13 +1199,13 @@ and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword
         if !next < npos then begin
           let i = !next in
           let p = List.nth params i in
-          bind_positional i (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a));
+          bind_positional i (expect_ty a.loc ~target:p.pty (std_arg p.pty a));
           incr next
         end else (
           match vararg with
           | Some vi -> (
             match (List.nth params vi).pty with
-            | TTupleOf t -> to_pack a (expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) false
+            | TTupleOf t -> to_pack a (expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a))) false
             | _ -> assert false)
           | None -> too_many ())) args;
   (match vararg with
@@ -1211,7 +1225,7 @@ and bind_args fs loc (params : param list) (args : A.expr list) (kws : A.keyword
         let p = List.nth params i in
         if p.pkind = PosOnly then error k.kloc "%s is a positional-only parameter: pass it by position" name;
         if slots.(i) <> None then error k.kloc "argument %s given twice" name;
-        let x = expect_ty k.value.loc ~target:p.pty (check_expr fs ~expected:p.pty k.value) in
+        let x = expect_ty k.value.loc ~target:p.pty (std_arg p.pty k.value) in
         slots.(i) <- Some x;
         order := i :: !order)) kws;
   let exprs =
@@ -2478,6 +2492,44 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
   else if plain_read x then mk (Bool false) TBool loc   (* unrelated classes: single inheritance, no object is both *)
   else error t.A.loc "isinstance() of a %s with %s, which does not derive from it: always false" (ty_name x.ty) d.cname
 
+(* An argument of a standard module's (non-generic) function: an int (or a bool) for a float
+   parameter, or a bool for an int one, is converted, as CPython's C code converts it
+   (math.sqrt(2)), and without the cpython-diff warning a user function's argument gets (CPython
+   converts there too, nothing differs; Types.expect_ty warns for a user function's float
+   parameter, which takes an int since but keeps it an int in CPython); a list, a tuple or a
+   str for an Iterable[T] parameter is its iterator, as for a generic one (infer_generic), a list
+   of ints or bools for an Iterable[float] one a copy of its items as floats. *)
+and std_float target (x : expr) =
+  match (target, x.ty) with
+  | TFloat, TInt -> to_float x
+  (* a bool where an int or a float is taken (math.floor(True)): 1 or 0, as CPython's C code
+     reads it *)
+  | TInt, TBool -> mk (IfExp (x, mk (Int 1L) TInt x.loc, mk (Int 0L) TInt x.loc)) TInt x.loc
+  | TFloat, TBool -> mk (IfExp (x, mk (Float (1.0, "1.0")) TFloat x.loc, mk (Float (0.0, "0.0")) TFloat x.loc)) TFloat x.loc
+  (* a union taking an int or a float (math.nextafter's steps: int | None): the bool or the int as it *)
+  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TInt ts -> std_float TInt x
+  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TFloat ts -> std_float TFloat x
+  | TUnion ts, TInt when not (List.mem TInt ts) && List.mem TFloat ts -> std_float TFloat x
+  | TIter TFloat, TList (TInt | TBool) when (match x.e with ListLit _ -> false | _ -> true) ->
+    (* a list of ints (math.fsum(ints)): CPython converts each element as it reads it; a copy of
+       them as floats, as a literal's items are converted one by one (std_arg) *)
+    fst (iter_source (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
+  | TIter t, TList _ -> fst (iter_source (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
+  | TIter _, (TTupleOf _ | TStr) -> fst (iter_source x)
+  | TIter t, TTuple ts -> (
+    (* a fixed tuple (math.dist((0.0, 1.0), (5.0, 1.0))): its items as a list, each converted
+       and checked as an item of Iterable[T]; a literal's items, or a local's read one by one *)
+    let items = match x.e with
+      | TupleLit xs -> Some xs
+      | Local _ -> Some (List.mapi (fun k t -> call_rt (runtime (CFunc (Printf.sprintf "std::get<%d>" k))) t x.loc [ x ]) ts)
+      | _ -> None in
+    match items with
+    | Some xs ->
+      let xs = List.map (fun (e : expr) -> expect_ty e.loc ~target:t (std_float t e)) xs in
+      fst (iter_source (mk (ListLit xs) (TList t) x.loc))
+    | None -> x)
+  | _ -> x
+
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
   match global_of fs n with
@@ -2488,9 +2540,11 @@ and call_global fs ?expected loc n args kws =
   | Some (GFunc fn) when implicit_func fn -> implicit_call fs loc fn args kws
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
   | Some (GFunc fn) when Hashtbl.mem overloads (func_key fn) -> overload_call fs loc fn args kws
-  | Some (GFunc fn) ->
-    let xs, order = bind_args fs loc fn.fsig.params args kws in
-    mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+  | Some (GFunc fn) -> (
+    let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
+    match Stdmods.extern_of fn with
+    | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
+    | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
     match expected with
@@ -2558,19 +2612,14 @@ and translate_value = function
   | TUnion ts -> List.for_all (function TInt | TStr | TNone -> true | _ -> false) ts
   | _ -> false
 
-(* A call of module [m]'s function [attr] (math, random, time). *)
+(* A call of module [m]'s function [attr] (random). *)
 and call_module_fn fs loc m attr args kws =
   match (Hashtbl.find fs.menv.globals m, attr) with
-  | GModule MMath, _ when math_fn attr <> None ->
-    let xs = List.map to_float (simple_args fs loc attr args kws 1) in
-    List.iter (fun (x : expr) -> if x.ty <> TFloat then error loc "math.%s takes a number" attr) xs;
-    call_builtin (Option.get (math_fn attr)) TFloat loc xs
   | GModule MRandom, "random" -> call_builtin RandomRandom TFloat loc (simple_args fs loc attr args kws 0)
   | GModule MRandom, "seed" -> (
     match simple_args fs loc attr args kws 1 with
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
-  | GModule MTime, "perf_counter" -> call_builtin PerfCounter TFloat loc (simple_args fs loc attr args kws 0)
   | GModule (MCffi (cm, true)), _ -> (
     match Hashtbl.find_opt cffi_funcs (cm, attr) with
     | Some fn ->
@@ -2923,7 +2972,9 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       let names = List.map (fun ((p : param), _) -> p.pname) given in
       if List.length (List.sort_uniq compare names) <> List.length names then raise Not_found;
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
-      Some (List.map (fun ((p : param), (x : expr)) -> (p.pname, expect_ty x.loc ~target:p.pty x)) given)
+      let floats = Stdmods.is_std_module fn.fmod in
+      Some (List.map (fun ((p : param), (x : expr)) ->
+          (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float p.pty x else x))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
@@ -6119,6 +6170,13 @@ let rec monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list 
       @ g.body) instances
 
 and check_function menv (f : func) : stmt list =
+  match Stdmods.extern_of f with
+  | Some info ->
+    (* a function of the runtime's (Stdmods.externs): as a value, a function that calls it *)
+    let loc = f.floc_ in
+    let call = call_rt info f.fsig.ret loc (List.map (fun p -> mk (Local p.pvar) p.pty loc) f.fsig.params) in
+    [ mk_stmt (if f.fsig.ret = TNone then ExprStmt call else Return (Some call)) loc ]
+  | None ->
   let template () =
     let fs = make_scope menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
         f.fsig.params f.fast.body in
@@ -6139,8 +6197,11 @@ and check_function menv (f : func) : stmt list =
 (* A constant expression (folded from literals and other constants). *)
 let rec const_expr menv (e : A.expr) : expr =
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
-  if not (Decl.const_shape e) then error e.loc "a module constant must be a constant expression";
-  check_expr fs e
+  match W.float_special e with
+  | Some f -> mk (Float (f, "")) TFloat e.loc
+  | None ->
+    if not (Decl.const_shape e) then error e.loc "a module constant must be a constant expression";
+    check_expr fs e
 
 (* The Annotated extras and the metadata of the classes' dataclass fields as constants (
    N5): a literal, an Enum member, or (an extra only) a value struct of constants; a metadata
@@ -6219,11 +6280,11 @@ let module_env mod_name bindings =
   List.iter (fun (n, g) -> Hashtbl.replace globals n g) bindings;
   { globals }
 
-(* `import m`: a module of Snakehead's own (math, random, sys, time). *)
+(* `import m`: a module of Snakehead's own (random, sys). *)
 let import_module menv ~stub_for (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let r = match a.aname with
-        | "random" -> MRandom | "math" -> MMath | "sys" -> MSys | "time" -> MTime
+        | "random" -> MRandom | "sys" -> MSys
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
@@ -6284,6 +6345,7 @@ let import_names menv modname (names : A.alias list) =
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("realtime" | "reflect" | "jobs") when lang -> true
+        | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
         | "snakehead", "third_party_notices" -> true
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
@@ -6297,7 +6359,7 @@ let import_names menv modname (names : A.alias list) =
       if modname = "enum" && not ok then
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
       if not ok || a.asname <> None then begin
-        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ] in
+        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ] in
         if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;

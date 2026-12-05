@@ -33,15 +33,32 @@ let identifier base =
 
 let module_name file = identifier (Filename.remove_extension (Filename.basename file))
 
+(* Names the C library declares at global scope through the headers generated code includes
+   (<ctime>, <cstdlib>, <cstdio>, <cmath>, <cstring>, <csignal>, POSIX's <unistd.h>): a
+   namespace of the same name would clash with them (the standard module time is the C++ module
+   __snk_u_time). *)
+let c_globals =
+  [ "time"; "clock"; "difftime"; "mktime"; "exit"; "abort"; "abs"; "labs"; "div"; "rand"; "srand"; "random"; "srandom";
+    "malloc"; "free"; "calloc"; "realloc"; "atexit"; "system"; "getenv"; "qsort"; "bsearch"; "remove"; "rename"; "printf";
+    "puts"; "signal"; "raise"; "sqrt"; "sin"; "cos"; "tan"; "exp"; "log"; "pow"; "floor"; "ceil"; "fabs"; "round";
+    "trunc"; "strlen"; "strcpy"; "memcpy"; "memset"; "select"; "sleep"; "read"; "write"; "open"; "close"; "stat";
+    "index"; "link"; "unlink"; "wait"; "kill"; "pipe"; "fork"; "dup" ]
+
+(* The C++ name of a module whose own name the C++ side cannot use: "__snk_u_" and the name, the
+   form Names.cpp gives a Python name it must escape and which no Python module's name becomes
+   (a module time_.py is time_, not this: the standard module time and a module of the program
+   named time_ would be one namespace). *)
+let escaped s = "__snk_u_" ^ s
+
 (* A top-level module's C++ name: its namespace is at global scope, where `main` is the entry
-   point's (main.py is the C++ module main_). *)
-let top_level s = if s = "main" then "main_" else s
+   point's (main.py is the C++ module __snk_u_main) and the C library's names are (c_globals). *)
+let top_level s = if s = "main" || List.mem s c_globals then escaped s else s
 
 (* A dotted Python module name as a C++ module name: each part an identifier, without the
-   double underscores C++ reserves (a package's __main__ is main_). *)
+   double underscores C++ reserves (a package's __main__ is __snk_u_main). *)
 let cpp_module_name pyname =
   let part p =
-    if p = "__main__" then "main_"
+    if p = "__main__" then escaped "main"
     else
       let s = identifier p in
       let b = Buffer.create (String.length s) in
@@ -83,7 +100,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "math"; "random"; "sys"; "time"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
+let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -651,7 +668,7 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
     List.concat_map (fun (a : A.alias) ->
         if is_stub st a.aname then error a.alias_loc "import %s inside a function: import a host API at the top of the module" a.aname
         else if is_builtin st a.aname then begin
-          if String.contains a.aname '.' || not (List.mem a.aname [ "math"; "random"; "sys"; "time" ]) then
+          if String.contains a.aname '.' || not (List.mem a.aname [ "random"; "sys" ]) then
             error a.alias_loc "import %s inside a function is not supported: import it at the top of the module" a.aname;
           let local = Option.value a.asname ~default:a.aname in
           let key = Printf.sprintf "%s@%s" local fname in

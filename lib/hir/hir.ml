@@ -352,7 +352,6 @@ and const = {
 }
 
 and runtime_const =
-  | MathPi
   | SysArgv
   | HostValue of string  (** a module variable of a host API (a stub's `name: Annotated[T, cpp("ns::name")]`): its C++ name *)
 
@@ -375,13 +374,8 @@ and bkind =
   | ParseInt
   | FloatToInt
   | Abs
-  | MathSqrt
-  | MathSin
-  | MathCos
-  | MathFabs
   | RandomRandom
   | RandomSeed
-  | PerfCounter
   | ThirdPartyNotices  (** snakehead.third_party_notices() *)
   | Append  (** list.append: the list is the first argument *)
   | DictView of string  (** d.keys(), d.values(), d.items() *)

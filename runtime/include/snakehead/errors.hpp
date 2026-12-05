@@ -58,7 +58,6 @@ template <class Build>
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
 [[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
-[[noreturn]] SNAKEHEAD_COLD void fault_math_domain();
 [[noreturn]] void refault();   // go on outward after a cleanup
 const char* fault_name();      // "IndexError", or the type of an uncaught user exception
 // After script code under a host entry returned: true when it left a user exception

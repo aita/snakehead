@@ -1,4 +1,4 @@
-// Snakehead runtime, modules: random (CPython's MT19937), time.perf_counter, sys.argv, int().
+// Snakehead runtime, modules: random (CPython's MT19937), time's clocks, sys.argv, int().
 //
 // random's generator (struct MT below: init_genrand, init_by_array, the generator step) and
 // random() (the original genrand_res53, CPython's random_random) are Makoto Matsumoto and
@@ -55,6 +55,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <thread>
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -177,6 +178,30 @@ double perf_counter()
 {
     using clock = std::chrono::steady_clock;
     return std::chrono::duration<double>(clock::now().time_since_epoch()).count();
+}
+
+Int perf_counter_ns()
+{
+    using clock = std::chrono::steady_clock;
+    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+}
+
+double time()
+{
+    using clock = std::chrono::system_clock;
+    return std::chrono::duration<double>(clock::now().time_since_epoch()).count();
+}
+
+Int time_ns()
+{
+    using clock = std::chrono::system_clock;
+    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+}
+
+void sleep_seconds(double seconds)
+{
+    // a length already checked (sleep): its nanoseconds fit a 64-bit int
+    std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
 }
 
 }  // namespace snakehead::time

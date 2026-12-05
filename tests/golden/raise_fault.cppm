@@ -11,6 +11,7 @@
 export module raise_fault;
 
 import snakehead;
+import math;
 
 export namespace raise_fault {
 
@@ -36,5 +37,14 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 
 // L43: def main() -> None:
 void main();
+
+// raise_fault.py's top, which the initialisation runs.
+void __snk_top();
+
+// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+void __snk_init();
+
+// L43: def main() -> None:
+void __snk_start();
 
 }  // namespace raise_fault

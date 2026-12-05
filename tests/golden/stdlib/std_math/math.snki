@@ -1,0 +1,76 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const pi: float
+const e: float
+const tau: float
+def sqrt(x: float) -> float: may fault; realtime
+def cbrt(x: float) -> float: may fault; realtime
+def exp(x: float) -> float: may fault; realtime
+def exp2(x: float) -> float: may fault; realtime
+def expm1(x: float) -> float: may fault; realtime
+def _log(x: float) -> float: may fault; realtime
+def log(x: float, base: float | None) -> float: may fault; realtime
+def log2(x: float) -> float: may fault; realtime
+def log10(x: float) -> float: may fault; realtime
+def log1p(x: float) -> float: may fault; realtime
+def pow(x: float, y: float) -> float: may fault; realtime
+def sin(x: float) -> float: may fault; realtime
+def cos(x: float) -> float: may fault; realtime
+def tan(x: float) -> float: may fault; realtime
+def asin(x: float) -> float: may fault; realtime
+def acos(x: float) -> float: may fault; realtime
+def atan(x: float) -> float: may fault; realtime
+def atan2(y: float, x: float) -> float: realtime
+def sinh(x: float) -> float: may fault; realtime
+def cosh(x: float) -> float: may fault; realtime
+def tanh(x: float) -> float: may fault; realtime
+def asinh(x: float) -> float: may fault; realtime
+def acosh(x: float) -> float: may fault; realtime
+def atanh(x: float) -> float: may fault; realtime
+const _DEG_TO_RAD: float
+const _RAD_TO_DEG: float
+def degrees(x: float) -> float: realtime
+def radians(x: float) -> float: realtime
+def hypot(coordinates: tuple[float, ...]) -> float: not realtime
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may fault; not realtime
+def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: realtime
+def erf(x: float) -> float: realtime
+def erfc(x: float) -> float: realtime
+def gamma(x: float) -> float: may fault; realtime
+def lgamma(x: float) -> float: may fault; realtime
+def _floor(x: float) -> int: may fault; realtime
+def _ceil(x: float) -> int: may fault; realtime
+def _trunc(x: float) -> int: may fault; realtime
+def floor(x: float | int) -> int: may fault; realtime; escapes x
+def ceil(x: float | int) -> int: may fault; realtime; escapes x
+def trunc(x: float | int) -> int: may fault; realtime; escapes x
+def fabs(x: float) -> float: realtime
+def copysign(x: float, y: float) -> float: realtime
+def fmod(x: float, y: float) -> float: may fault; realtime
+def remainder(x: float, y: float) -> float: may fault; realtime
+def ldexp(x: float, i: int) -> float: may fault; realtime
+def _frexp_mantissa(x: float) -> float: realtime
+def _frexp_exponent(x: float) -> int: realtime
+def frexp(x: float) -> tuple[float, int]: realtime
+def _modf_fraction(x: float) -> float: realtime
+def _modf_integer(x: float) -> float: realtime
+def modf(x: float) -> tuple[float, float]: realtime
+def _nextafter(x: float, y: float) -> float: realtime
+def _nextafter_steps(x: float, y: float, steps: int) -> float: may fault; realtime
+def nextafter(x: float, y: float, steps: int | None) -> float: may fault; realtime
+def ulp(x: float) -> float: realtime
+def isnan(x: float) -> bool: realtime
+def isinf(x: float) -> bool: realtime
+def isfinite(x: float) -> bool: realtime
+def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may fault; realtime
+def fsum(seq: Iterator[float]) -> float: may fault; not realtime
+def factorial(n: int) -> int: may fault; realtime
+def gcd(integers: tuple[int, ...]) -> int: may fault; realtime
+def lcm(integers: tuple[int, ...]) -> int: may fault; not realtime
+def _bit_length(n: int) -> int: realtime
+def isqrt(n: int) -> int: may fault; realtime
+def comb(n: int, k: int) -> int: may fault; not realtime; escapes k
+def perm(n: int, k: int | None) -> int: may fault; realtime
+def $init() -> None: may fault; realtime
+cpp-interface 92fd5e9470b8d13dcf25fc938d7e5ed7

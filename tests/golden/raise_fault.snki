@@ -1,0 +1,12 @@
+snakehead-interface 1
+module raise_fault (raise_fault.py)
+imports math
+class Empty(Exception): heap
+def checked_sqrt(x: float) -> float: may fault; not realtime
+def kind(n: int) -> str: may fault; realtime
+def first(xs: list[int]) -> int: may raise Empty; may fault; not realtime
+def pick(d: dict[str, int], k: str) -> int: may fault; not realtime
+def main() -> None: may fault; not realtime
+def $init() -> None: may fault; realtime
+def $start() -> None: may fault; not realtime
+cpp-interface f25c822e83425b29b617381b6cbb1f48

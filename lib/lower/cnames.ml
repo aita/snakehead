@@ -60,7 +60,7 @@ let qualify md name =
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
 
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
-let runtime_const_cpp = function MathPi -> "snakehead::math::pi" | SysArgv -> "snakehead::sys::argv" | HostValue q -> q
+let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
@@ -239,7 +239,10 @@ let int_literal n =
 
 let float_literal f text =
   let text = String.concat "" (String.split_on_char '_' text) in
-  if text <> "" then text
+  if Float.is_nan f then (need "limits"; (if Float.sign_bit f then "-" else "") ^ "std::numeric_limits<double>::quiet_NaN()")
+  else if Float.abs f = Float.infinity then
+    (need "limits"; (if f < 0.0 then "-" else "") ^ "std::numeric_limits<double>::infinity()")
+  else if text <> "" then text
   else
     let rec find p = let s = Printf.sprintf "%.*g" p f in if p >= 17 || float_of_string s = f then s else find (p + 1) in
     let s = find 1 in

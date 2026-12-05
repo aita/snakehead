@@ -541,6 +541,22 @@ T list_max(const list<T>& xs)
     return best;
 }
 
+// A list of ints or bools as a list of floats: what a standard module's function taking an
+// Iterable[float] (math.fsum) is given a list[int] as; CPython's C code converts each element as
+// it reads it.
+template <class T>
+list<double> list_as_floats(const list<T>& xs)
+{
+    list<double> out;
+    for (std::int64_t i = 0; i < xs.size().value(); ++i) {
+        if constexpr (std::is_same_v<T, bool>)
+            out.append(xs.unchecked(i) ? 1.0 : 0.0);
+        else
+            out.append(static_cast<double>(xs.unchecked(i).value()));
+    }
+    return out;
+}
+
 // min(xs, key=f) and max(xs, key=f): the key of each element once, in order; a later element
 // replaces the best only when its key compares less (greater). With default=, an empty list
 // gives it; without, ValueError.

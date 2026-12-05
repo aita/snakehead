@@ -1,0 +1,8 @@
+[../../stdlib/math.py]
+fma: may fault; realtime
+isnan: realtime
+$init: may fault; realtime
+[std_math_fma.py]
+main: may fault; realtime
+$init: may fault; realtime
+$start: may fault; realtime

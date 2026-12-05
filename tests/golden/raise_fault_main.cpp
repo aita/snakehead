@@ -5,5 +5,5 @@ import raise_fault;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(raise_fault::main, argc, argv);
+    return snakehead::run_main(raise_fault::__snk_start, argc, argv);
 }

@@ -166,9 +166,10 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - **Imports inside a function** bind their names in that function only, from the import on: a
   use before it is rejected (CPython's UnboundLocalError), and so is the import inside an `if`,
   loop, `try` or `with` (whether it ran would decide what the name is) or in a class body. The
-  module is loaded and compiled as any other (it has no import-time effects to delay). An import
-  of math, random, sys or time inside a function becomes one at the module's top under a name of
-  the function's own; `import math as m` works at the top too.
+  module is loaded and compiled as any other (it has no import-time effects to delay), the
+  standard modules (math, time, ...) too. An import of random or sys, the checker's own modules,
+  inside a function becomes one at the module's top under a name of the function's own; `import
+  random as r` works at the top too.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import
@@ -200,7 +201,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   which holds the bodies ("The build cache"). A module imports the C++ modules of the Python modules it imports and of any
   other module whose names its C++ writes, and names them fully qualified
   (`::geometry::vec::Vec`), since a local or a namespace may share the name. Parts are made
-  identifiers without C++'s reserved double underscores: a package's `__main__` is `main_`.
+  identifiers without C++'s reserved double underscores: a package's `__main__` is `__snk_u_main`.
   `snakehead build` compiles each module's interface after the ones it imports, its
   implementation unit after its own interface, then `<program>_main.cpp`, and
   links them; `snakehead cpp` writes them all and one source map with a `file` section each. The
@@ -328,6 +329,51 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   built-in fault, below). A standard module may write one thing user code may not yet
   (`Stdmods.in_std_module`): `Iterable[T]` parameters, which are iterators: a call passes a
   list's, a tuple's or a str's iterator, as CPython's C code calls `iter()` on what it is given.
+  A call of a standard module's function also passes an int (or a bool) where it takes a
+  float, and a bool where it takes an int, converted (`math.sqrt(2)`, `math.floor(True)`,
+  `math.nextafter(1, 2, steps=True)`), as CPython's C code converts it, and without a warning:
+  CPython converts there too, so nothing differs. A user function's float parameter takes an
+  int too since (mypy's promotion), but with a cpython-diff warning (CPython keeps the int,
+  which prints as `2`, not `2.0`; `tests/warnings/std_float.py`). A list literal for an
+  `Iterable[T]` parameter of ints or floats has each item converted as above
+  (`math.fsum([1, 2.5])`, `math.fsum([True, 2])`, `math.dist([1, 2], [4, 6])`), a list of ints
+  or bools (`math.fsum(ints)`) is passed as a copy of its items as floats, and a fixed tuple (a
+  literal or a local: `math.dist((0.0, 1.0), p)`) as a list of its items, each converted. Still
+  compile-time errors, where CPython iterates: a set or a frozenset for an `Iterable` parameter
+  (`math.fsum({1.0, 2.0})`: a set's order is CPython's hash order, which compiled code does not
+  reproduce), a dict, and a generator expression. Known gap: a standard function
+  called through a value (`f = math.sqrt; f(2)`) converts its int with the warning a user
+  function's gets, as the value no longer says where the function is from.
+  **Overloads are tried in order** (as mypy does) and an int is accepted where a float is, so
+  an overloaded standard function (`floor`, `ceil`, `trunc`, `log`) declares its
+  int overload before the float one (`stdlib/math.py` says so where the first is): the other
+  way round every int would take the float one.
+- **Functions of the runtime's** (`Stdmods.externs`). A standard module declares a function
+  whose body is C++ of the runtime's with `@cpp` (`from snakehead import cpp`, the decorator of
+  host stubs) and a body of `...` (mypy's `empty-body` is disabled in such a module):
+
+  ```python
+  @cpp("snakehead::math::erf", faults=False, pure=True)
+  def erf(x: float, /) -> float: ...
+  ```
+
+  Its signature is checked as any function's; a call of it is the C++ function's call itself,
+  with the arguments in parameter order (a `Builtin Runtime` with the facts the decorator gives:
+  `faults`, default True; `pure`, default False, otherwise its calls keep their order among
+  themselves, as the clocks' do), and the function as a value is a function whose body is that
+  call. It is neither generic, a generator nor async, and takes no `*args`. A runtime function
+  that can fault is inline (`SNAKEHEAD_INLINE`, in `runtime/include/snakehead/modules.hpp`), so
+  the fault is reported at the caller's line as for a built-in; the others are in
+  `runtime/src/math.cpp` and `modules.cpp`. Only a standard module may write `@cpp` on a
+  function; user code meets C++ through host APIs.
+- **Module constants** may be `float("inf")`, `float("-inf")`, `float("nan")` (`math.inf`,
+  `math.nan`), in any module (`INF: Final = float("inf")`).
+- **A module named like a C library function** (`time`, `random`, `exit`, `signal`...:
+  `Front.c_globals`) is the C++ module of that name behind `__snk_u_` (`__snk_u_time`), since its
+  namespace is at global scope, where the C library declares the function. That is the form
+  `Names.cpp` gives a name it escapes, which no Python module's name becomes, so the standard
+  module `time` and a module of the program named `time_.py` are two C++ modules (the same for
+  `main.py`, `__snk_u_main`).
 - **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
   the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a
@@ -343,8 +389,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   Unicode tables, which `tools/unicode_tables.py` writes with the notice); code CPython itself
   carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
-  `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools and
-  textwrap.
+  `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools,
+  math and textwrap, and in the runtime math's C++ (`src/math.cpp`, `modules.hpp`).
 - **THIRD-PARTY-NOTICES.txt** . A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
@@ -359,6 +405,37 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   a program keeps the file with it (the licences ask for the notices in binary
   distributions).
 - **The modules** (`tests/cases/std_*.py` against CPython):
+  - `math`: all of CPython 3.14's `math` but `prod` and `sumprod`. The float functions are
+    libm's through the runtime (`snakehead::math`; : libm differences are accepted
+    environment differences; `gamma` and `lgamma` differ from CPython by an ulp on every
+    platform, since CPython computes them itself: SPEC.md 8.1 item 11), with mathmodule.c's errors and 3.14's messages: a ValueError for
+    a domain error (`expected a nonnegative input, got -1.0`, `math domain error`), an
+    OverflowError for a result too large (`math range error`); the special values as CPython
+    handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at
+    their poles). `floor`, `ceil` and `trunc` of an int give the int itself (overloads), of a
+    float an int (CPython's errors for an infinity and a nan; past 64 bits an OverflowError, as
+    any int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
+    partials and its round-half-even correction), `isclose`, `degrees` and `radians` CPython's
+    formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
+    with CPython's argument checks, their results past 64 bits an OverflowError fault (64-bit
+    ints, Integers below). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
+    Narrower: `dist` and `fsum` take lists, tuples (fixed or `tuple[float, ...]`) or iterators
+    of floats; `floor`, `ceil`, `trunc` and `log` (overloaded: `log(x)` and `log(x, base)`)
+    cannot be used as values yet (a compile-time error, as for any overloaded function). A fault
+    of a function written in the module (`fsum`, `factorial`, `floor` of a float) is reported at
+    its line in `stdlib/`, as for heapq; so is a fault of an `@cpp` function used as a value
+    (`f = math.sqrt; f(-1.0)`), at its `def` line in `stdlib/math.py`, where called directly
+    it is reported at the caller's line. `log`, `log2` and `log10` of a number not above zero
+    name it as of a float (`expected a positive input, got 0.0`), also for an int, where
+    CPython's text of an int has no value (`math.log(0)`: the int is converted at the call).
+  - `time`: `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns` (one monotonic
+    clock, C++'s steady_clock, as CPython's on Linux), `time`, `time_ns` (the system clock) and
+    `sleep` (blocking, with CPython's errors: a ValueError for a nan or negative length, an
+    OverflowError for one whose nanoseconds pass 64 bits, about 292 years, infinities included;
+    CPython's texts, the same on Linux and Windows: `timestamp out of range for platform time_t`
+    for a float, `timestamp too large to convert to C PyTime_t` for an int, which is checked as
+    one, not through a float: `sleep` is one `@cpp` function taking `int | float`, so a fault
+    is reported at the caller's line).
   - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
     `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of
     `[value, order, ...]` entries, so equal values keep their iterables' order), and 3.14's
@@ -464,10 +541,10 @@ so the exceptions are compared by `tests/expect/stdlib`.
 | Module | Works | Narrower | Missing: compiler (what for) | Missing: stdlib |
 |---|---|---|---|---|
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
-| `math` | `sqrt`, `sin`, `cos`, `fabs`, `pi` | | everything else: `math` is the checker's own module (`call_module_fn`), not a `stdlib/` one: `floor`, `ceil`, `trunc`, `exp`, `log*`, `pow`, the trigonometric and hyperbolic functions, `atan2`, `hypot`, `dist`, `copysign`, `fmod`, `remainder`, `modf`, `frexp`, `ldexp`, `fma`, `fsum`, `prod`, `sumprod`, `isclose`, `isfinite`, `isinf`, `isnan`, `nextafter`, `ulp`, `erf`, `erfc`, `gamma`, `lgamma`, `degrees`, `radians`, `cbrt`, `exp2`, `factorial`, `gcd`, `lcm`, `isqrt`, `comb`, `perm`, `e`, `tau`, `inf`, `nan` (a way for a `stdlib/` module to call libm, and the loader taking `math` from `stdlib/`) | |
-| `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (as `math`: the checker's module; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
-| `time` | `perf_counter` | | `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` (as `math`) | |
-| `sys` | `argv`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | | `exit`, `maxsize`, `float_info` (as `math`) | |
+| `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
+| `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
+| `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
+| `sys` | `argv`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | | `exit`, `maxsize`, `float_info` (the checker's module still; `exit` raises SystemExit) | |
 | `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
@@ -3476,7 +3553,7 @@ parameters), checks that formatting the output again changes nothing, and checks
 | `lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
-| `lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`math.pi`, `sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
+| `lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
 | `lib/lower/` | HIR to the C++ tree, one module per concern (below) |
 | `lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
 | `lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |

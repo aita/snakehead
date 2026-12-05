@@ -11,6 +11,7 @@
 module raise_fault;
 
 import snakehead;
+import math;
 
 namespace raise_fault {
 
@@ -98,6 +99,33 @@ void main()
                 snakehead::print("checked", snakehead::len(xs));
             }));
     }
+}
+
+// raise_fault.py's top, which the initialisation runs.
+void __snk_top()
+{
+    ::math::__snk_init();
+}
+
+// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+void __snk_init()
+{
+    static bool __snk_done = false;
+    if (__snk_done) {
+        return;
+    }
+    __snk_done = true;
+    __snk_top();
+    if (snakehead::raised()) {
+        __snk_done = false;
+    }
+}
+
+// L43: def main() -> None:
+void __snk_start()
+{
+    ::raise_fault::__snk_init();
+    ::raise_fault::main();
 }
 
 }  // namespace raise_fault

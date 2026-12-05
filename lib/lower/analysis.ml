@@ -94,8 +94,14 @@ let first_length_change (body : stmt list) : string option =
       then found x.loc.line "takes the len() of an object";
       List.iter e xs
     | Call (Builtin { bk = Print _; _ }, xs, _) -> plain_args x.loc.line "prints" xs; List.iter e xs
-    | Call (Builtin { bk = ParseInt | FloatToInt | Abs | MathSqrt | MathSin | MathCos | MathFabs
-                         | RandomRandom | RandomSeed | PerfCounter | RangeLast; _ }, xs, _) ->
+    | Call (Builtin { bk = ParseInt | FloatToInt | Abs | RandomRandom | RandomSeed | RangeLast; _ }, xs, _) ->
+      plain_args x.loc.line "passes" xs;
+      List.iter e xs
+    (* a call of the runtime's of Pure or Ordered level that allocates nothing, writes nothing
+       and keeps its arguments only to print them: a standard module's function of the
+       runtime's (Stdmods.externs: math's, the clocks) and the checker's own small runtime calls
+       (std::get of a tuple item); it runs nothing of the program's but what its arguments may *)
+    | Call (Builtin { bk = Runtime; info = { level = Pure | Ordered; balloc = None; writes_receiver = false; args_escape = ArgsPrinted; _ } }, xs, _) ->
       plain_args x.loc.line "passes" xs;
       List.iter e xs
     | Call ((Ctor (c, _) as k), xs, _) when c.value && callee_level k = Pure -> List.iter e xs

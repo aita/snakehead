@@ -6,8 +6,10 @@ every user error does: `WHERE: error: MESSAGE`, WHERE "snakehead" when no file i
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +34,20 @@ CASES = [
 ]
 
 
+def quiet_build(snakehead: Path) -> int:
+    """A build that imports time (the C++ module __snk_u_time, a name clang reserves) prints no
+    compiler warning (-Wno-reserved-module-identifier)."""
+    if not shutil.which("clang++"):
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run([str(snakehead), "build", "tests/modules/timeclash/timeclash.py", "--cc", "clang", "-o", tmp],
+                           capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    if r.returncode != 0 or "warning" in r.stderr:
+        print(f"FAIL a build importing time: exit {r.returncode}, stderr: {r.stderr}")
+        return 1
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
@@ -44,6 +60,7 @@ def main() -> int:
             print(f"FAIL snakehead {' '.join(argv)}: expected {expected!r}\n  got: {r.stderr.strip()!r}")
             failed += 1
     print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
+    failed += quiet_build(args.snakehead)
     return 1 if failed else 0
 
 

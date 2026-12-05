@@ -16,6 +16,7 @@ module shelf;
 
 import snakehead;
 import colors;
+import math;
 import measures;
 import tools;
 
@@ -50,6 +51,7 @@ double lazy_area(double w, double h)
 // L34: def lazy_root(x: float) -> float:
 double lazy_root(double x)
 {
+    ::math::__snk_init();
     return snakehead::math::sqrt(x) + snakehead::math::sqrt(x + 9.0);
 }
 
@@ -108,6 +110,33 @@ void main()
     snakehead::print(__snk_comp_59_10, __snk_comp_59_45);
     snakehead::print(::measures::UNIT, ::measures::area(1.0, 2.0), ::measures::Box{2.0}.volume());
     ::tools::lookup("missing");
+}
+
+// shelf.py's top, which the initialisation runs.
+void __snk_top()
+{
+    ::math::__snk_init();
+}
+
+// The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
+void __snk_init()
+{
+    static bool __snk_done = false;
+    if (__snk_done) {
+        return;
+    }
+    __snk_done = true;
+    __snk_top();
+    if (snakehead::raised()) {
+        __snk_done = false;
+    }
+}
+
+// L55: def main() -> None:
+void __snk_start()
+{
+    ::shelf::__snk_init();
+    ::shelf::main();
 }
 
 }  // namespace shelf

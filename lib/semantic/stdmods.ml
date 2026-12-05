@@ -45,6 +45,55 @@ let fault_kinds =
   [ "IndexError"; "KeyError"; "ZeroDivisionError"; "OverflowError"; "ValueError"; "RuntimeError"; "TypeError";
     "NotImplementedError" ]
 
+(* -- functions of the runtime's --------------------------------------------------------- *)
+
+(* A standard module's function whose body is C++ of the runtime's (math through libm,
+   the clocks; random's Mersenne Twister later):
+
+     @cpp("snakehead::math::erf", pure=True)
+     def erf(x: float, /) -> float: ...
+
+   Its signature is checked as any function's; a call of it is a call of the C++ function with
+   the arguments in parameter order (Builtin Runtime), and the function as a value is a function
+   whose body is that call. `faults` (default True): whether it may fault; `pure` (default
+   False): its result depends on its arguments alone, so calls need no order among themselves
+   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does).
+   Only a standard module may declare one; user code meets C++ through host APIs (stubs). *)
+
+(* The functions declared so, by Hir.func_key: their facts. *)
+let externs : (string, Hir.builtin_info) Hashtbl.t = Hashtbl.create 64
+
+let extern_of (f : Hir.func) = Hashtbl.find_opt externs (Hir.func_key f)
+
+(* Whether [d] is a decorator `cpp(...)`. *)
+let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp"; _ }, _, _) -> true | _ -> false
+
+(* The facts a `@cpp(...)` decorator of a standard module's function gives. *)
+let cpp_info (d : A.expr) : Hir.builtin_info =
+  match d.desc with
+  | A.Call ({ desc = A.Name "cpp"; _ }, [ { desc = A.Constant (A.Str name); _ } ], kws) ->
+    let flag k default =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some k) kws with
+      | None -> default
+      | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    List.iter (fun (kw : A.keyword) ->
+        match kw.arg with
+        | Some ("faults" | "pure") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes faults= and pure= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfaults = flag "faults" true; balloc = None;
+      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = Hir.ArgsPrinted }
+  | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
+
+(* A function's decorators in a standard module: its @cpp, if any, apart from the others. *)
+let split_cpp (ds : A.expr list) =
+  if not (in_std_module ()) then (None, ds)
+  else
+    match List.partition is_cpp_decorator ds with
+    | [], rest -> (None, rest)
+    | [ d ], rest -> (Some d, rest)
+    | _ :: d :: _, _ -> Syntax.Diag.error d.loc "a function takes one @cpp"
+
 (* -- abc ------------------------------------------------------------------------------ *)
 
 (* The methods declared @abstractmethod (abc's), by their class's module, class and name. *)

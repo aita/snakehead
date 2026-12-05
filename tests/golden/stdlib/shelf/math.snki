@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../../stdlib/math.py)
+imports 
+def sqrt(x: float) -> float: may fault; realtime
+def $init() -> None: may fault; realtime
+cpp-interface b03cbc492a100f6821f41b14e89163ee

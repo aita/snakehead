@@ -6,14 +6,14 @@
 //
 // The package's entry point. The last line reads past the board's end: an IndexError
 // fault in board.py.
-module arcade.main_;
+module arcade.__snk_u_main;
 
 import snakehead;
 import arcade;
 import arcade.board;
 import arcade.rules;
 
-namespace arcade::main_ {
+namespace arcade::__snk_u_main {
 
 // L9: def main() -> None:
 void main()
@@ -26,4 +26,4 @@ void main()
     snakehead::print(b->get(4, 0));
 }
 
-}  // namespace arcade::main_
+}  // namespace arcade::__snk_u_main

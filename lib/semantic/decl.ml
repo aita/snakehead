@@ -331,7 +331,8 @@ let module_shape (body : A.stmt list) =
         (* an overload's signature: its defaults are `...` *)
         List.iter (fun (d : A.expr) -> if not (is_overload_dec d) then error d.loc "an overload takes only the @overload decorator") f.decorators
       | A.FunctionDef f ->
-        List.iter (fun d -> if not (is_realtime d) then error d.A.loc "function decorators are not supported yet") f.decorators;
+        List.iter (fun d -> if not (is_realtime d) then error d.A.loc "function decorators are not supported yet")
+          (snd (Stdmods.split_cpp f.decorators));
         defaults f
       | A.ClassDef c ->
         List.iter known_decorator c.cdecorators;
@@ -372,7 +373,7 @@ let module_shape (body : A.stmt list) =
       | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) ->
         error s.sloc "module variable %s has no value: give it one (%s: T = ...)" n n
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
-        if not (pure v) then error v.loc "a module-level value must be a constant expression"
+        if not (pure v || W.float_special v <> None) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
       (* a statement of the module's top: the initialisation runs it (Check.module_init) *)
       | _ when W.is_module_statement ~first:(i = 0) s -> ()
@@ -1163,16 +1164,28 @@ let protocol_params menv (f : A.funcdef) =
     if !extra = [] then f else { f with fargs = { a with args }; type_params = f.type_params @ !extra }
   end
 
+(* A standard module's function declared @cpp (Stdmods.externs): plain parameters, no generics,
+   and a body that only says so (a docstring, `...`). Gives its facts. *)
+let extern_shape loc (f : A.funcdef) (fn : func) d =
+  if f.type_params <> [] || fn.generator <> None || f.is_async then error loc "a @cpp function is neither generic, a generator nor async";
+  if List.exists (fun p -> p.pkind = VarArgs) fn.fsig.params || f.fargs.kwarg <> None then
+    error loc "a @cpp function takes no *args or **kwargs";
+  if not (List.for_all (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } -> true | _ -> false) f.body) then
+    error loc "a @cpp function's body is `...` (its C++ is the runtime's)";
+  Stdmods.cpp_info d
+
 (* The module's functions, declared (their signatures). *)
 let declare_functions menv ~const mod_name (ordered : A.stmt list) =
   List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
         let f = protocol_params menv f in
-        let realtime = realtime_claim menv "function" f.decorators in
+        let cpp, decorators = Stdmods.split_cpp f.decorators in
+        let realtime = realtime_claim menv "function" decorators in
         let fsig = signature ~const ~loc:s.sloc menv f ~is_method:false in
         let fsig, generator = generator_of s.sloc f fsig in
         let fn = make_func ?fdoc:(W.docstring f.body) ?generator ?realtime ~fmod:mod_name ~name:f.fname ~fsig ~floc:s.sloc f in
+        Option.iter (fun d -> Hashtbl.replace Stdmods.externs (func_key fn) (extern_shape s.sloc f fn d)) cpp;
         Hashtbl.replace menv.globals f.fname (GFunc fn);
         Some fn
       | _ -> None) ordered

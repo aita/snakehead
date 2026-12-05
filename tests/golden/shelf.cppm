@@ -16,6 +16,7 @@ export module shelf;
 
 import snakehead;
 import colors;
+import math;
 import measures;
 import tools;
 
@@ -51,5 +52,14 @@ snakehead::Int nested(snakehead::Int n);
 
 // L55: def main() -> None:
 void main();
+
+// shelf.py's top, which the initialisation runs.
+void __snk_top();
+
+// The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
+void __snk_init();
+
+// L55: def main() -> None:
+void __snk_start();
 
 }  // namespace shelf

@@ -106,8 +106,10 @@ PROGRAMS += [
     # star imports, imports inside functions, locals named like modules, and a module on
     # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
-    # a first module named main.py (its C++ module is main_)
+    # a first module named main.py (its C++ module is __snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
+    # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
+    ("timeclash", "tests/modules/timeclash/timeclash.py", "tests/modules/timeclash/timeclash.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # super().__init__ of another module's base class skipped (item 6)

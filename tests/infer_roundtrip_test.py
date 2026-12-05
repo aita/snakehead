@@ -76,6 +76,7 @@ MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet know
 NARROWED_UNIONS = "a union, Optional or object hint the body narrows (isinstance, `is None`, match): inference writes the type the calls give, not the union"
 PARTIAL_TYPES = "a partial local or field (None, an empty container) that no later use settles as the hint did"
 PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bound or constraints (heapq, bisect, functools.reduce): the bound is checked while the element type is still partial"
+STD_ITERABLE_PARTIAL = "an empty list first passed to a standard module's non-generic Iterable[float] parameter (math.fsum): its element type is still partial where the list becomes an iterator"
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
@@ -334,6 +335,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
+    "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_functools_operator.py::main:empty": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,

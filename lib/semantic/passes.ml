@@ -121,7 +121,8 @@ let cpython_diffs (p : program) =
         "hash() of a str is not CPython's value"
     | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
       may x.loc ~hint:"test math.isnan(x) first" "hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7)"
-    | Call (Builtin { bk = MathSin | MathCos; _ }, _, _) ->
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->
+      (* math.sin, math.cos: @cpp functions of stdlib/math.py *)
       (* 8.1 item 11: once per module *)
       may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
         "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"

@@ -5,5 +5,5 @@ import shelf;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(shelf::main, argc, argv);
+    return snakehead::run_main(shelf::__snk_start, argc, argv);
 }

@@ -340,6 +340,19 @@ let is_super_init s = super_init s <> None
 (* What CPython runs when it imports the module, of every definition (reachable or not):
    module-level statements, class bodies, decorators, defaults. Only definitions, constants
    and pure values are allowed there: these ([cast n]: n(x) is a checked cast, as i32(3)). *)
+(* float("inf"), float("-inf"), float("nan") (any case, "infinity" too): the value, which a module
+   constant may be (math.inf, math.nan; a program's own INF: Final = float("inf")). *)
+let float_special (e : A.expr) =
+  match e.desc with
+  | A.Call ({ desc = A.Name "float"; _ }, [ { desc = A.Constant (A.Str s); _ } ], []) -> (
+    match String.lowercase_ascii (String.trim s) with
+    | "inf" | "+inf" | "infinity" | "+infinity" -> Some Float.infinity
+    | "-inf" | "-infinity" -> Some Float.neg_infinity
+    | "nan" | "+nan" -> Some Float.nan
+    | "-nan" -> Some (-.Float.nan)
+    | _ -> None)
+  | _ -> None
+
 let rec pure_expr ~cast (e : A.expr) =
   let pure_expr = pure_expr ~cast in
   match e.desc with

@@ -387,11 +387,6 @@ void fault_recursion()
     fault_at(FaultKind::RecursionError, "maximum recursion depth exceeded", SNAKEHEAD_RETURN_ADDRESS());
 }
 
-void fault_math_domain()
-{
-    fault_at(FaultKind::ValueError, "math domain error", SNAKEHEAD_RETURN_ADDRESS());
-}
-
 void refault()
 {
     unwind();
