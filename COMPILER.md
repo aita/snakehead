@@ -535,8 +535,12 @@ What the modules needed of the language, generally available now:
   the C++ template's parameter is `std::variant<T, std::monostate>`, so the call passes the
   argument nested (`snakehead::nest_union`) and takes a `T | None` result back flat
   (`snakehead::flat_union`). This is done for a parameter or result that is `T | None` itself,
-  of a generic function (not a method); one nested in another type (`tuple[T | None, int]`)
-  with T bound to a union is not supported yet.
+  of a generic function (not a method). Elsewhere, with T bound to a union, an optional or an
+  object, `T | None` is a compile-time error at the call (`Check.none_of_flat_unions`;
+  CPython runs it): nested in another type (`tuple[T | None, int]`, `list[T | None]`,
+  `Callable[[T | None], int]`), and anywhere in a generic method's parameters or result
+  (`tests/rejects/generic_none_union_nested.py`, `generic_method_none_union.py`,
+  `generic_method_none_object.py`).
 - A lambda whose parameter types are still open, and a generic function given as a value, are
   checked after a generic call's other arguments, which may fix them
   (`takewhile(lambda x: x < 5, xs)`, `reduce(operator.add, xs)`); evaluation order is

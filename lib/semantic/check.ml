@@ -2813,7 +2813,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     let mret = member_ty c m.msig.ret in
     if m.mast.type_params <> [] then begin
       (* a generic method: its type arguments inferred as a generic function's *)
-      let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod loc attr m.mast.type_params params mret args kws in
+      let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod ~method_:true loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
     let xs, order = bind_args fs loc params args kws in
@@ -3054,11 +3054,50 @@ and generic_call fs loc (fn : func) (args : A.expr list) kws =
   let tys, xs, order, ret = infer_generic fs ~home:fn.fmod loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
   mk (Call (Generic (fn, tys), xs, order)) ret loc
 
+(* A call that binds a type parameter T to a union, an optional or an object ([names] bound to
+   [tys]) makes `T | None` one flat union, as Python's is, while the C++ template's `T | None`
+   is std::variant<T, std::monostate>. The call converts a generic function's parameter or
+   result that is `T | None` itself (snakehead::nest_union, snakehead::flat_union);
+   elsewhere it would not, and the C++ would not compile (a variant of a variant, or a pointer
+   where a variant is expected). So a `T | None` nested in another type (`tuple[T | None, int]`,
+   `list[T | None]`, `Callable[[T | None], int]`), and any of a generic method's, is rejected
+   there for such a T: a compile-time error where CPython runs the program. *)
+and none_of_flat_unions loc ~method_ name names tys (params : param list) fret =
+  let binds = List.combine names tys in
+  let flat v = match List.assoc_opt v binds with
+    | Some (TUnion _ | TOptional _) -> true
+    | Some b -> Types.is_reference b
+    | None -> false in
+  let none_union = function
+    | TUnion [ TVar v; TNone ] | TUnion [ TNone; TVar v ] | TOptional (TVar v) when flat v -> Some v
+    | _ -> None in
+  let children = function
+    | TClass { origin = Some _; targs; _ } -> targs
+    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> [ t ]
+    | TGen (y, s, r) -> [ y; s; r ]
+    | TDict (a, b) -> [ a; b ]
+    | TTuple ts | TUnion ts -> ts
+    | TFunc (ps, r) -> ps @ [ r ]
+    | _ -> [] in
+  let rec inside t = List.find_map (fun c -> match none_union c with Some v -> Some v | None -> inside c) (children t) in
+  let found t =
+    match t with
+    | TUnion [ TVar _; TNone ] when not method_ -> inside t   (* converted at the call *)
+    | _ -> ( match none_union t with Some v -> Some v | None -> inside t) in
+  let positions = List.map (fun p -> ("parameter " ^ p.pname, p.pty)) params @ [ ("result", fret) ] in
+  List.iter (fun (what, t) ->
+      match found t with
+      | None -> ()
+      | Some v ->
+        error loc "this call of %s binds %s to %s, which its %s (%s) cannot take yet: with %s bound to a union, an optional or an object, `%s | None` works only as a generic function's%s own parameter or result, not nested in another type (a compile-time difference: CPython runs it)"
+          name v (ty_name (List.assoc v binds)) what (ty_name t) v v
+          (if method_ then " (not a method's)" else "")) positions
+
 (* The type arguments of a call of a generic function or method ([tps], its parameters and
    result): inferred from the arguments in source order, so that a lambda argument knows its
    parameter types from earlier arguments; then the arguments in parameter order (defaults
    filled in), their evaluation order and the result's type. *)
-and infer_generic fs ?home loc name (tps : A.type_param list) (params : param list) (fret : ty) (args : A.expr list) kws =
+and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list) (params : param list) (fret : ty) (args : A.expr list) kws =
   let args = spread_literals args in
   let n = List.length params in
   let npos = List.length (List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params) in
@@ -3191,6 +3230,7 @@ and infer_generic fs ?home loc name (tps : A.type_param list) (params : param li
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
            | TOrdered -> "bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)")
       | _ -> ()) fresh tys;
+  none_of_flat_unions loc ~method_ name names tys params fret;
   let slots = Array.make n None in
   let pack = ref [] in
   List.iter (fun (i, ((a : A.expr), (x : expr), how)) ->
