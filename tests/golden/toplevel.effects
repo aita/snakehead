@@ -12,5 +12,5 @@ $init: not realtime: line 3 allocates a list
 $init: not realtime: line 1 calls $init, which allocates a list (line 3)
 [toplevel.py]
 main: realtime
-$init: may raise Exception, AssertionError; not realtime: line 4 calls $init, which allocates a list (line 1)
-$start: may raise Exception, AssertionError; not realtime: line 4 calls $init, which calls $init, which allocates a list (line 1)
+$init: may raise ValueError, AssertionError; not realtime: line 4 calls $init, which allocates a list (line 1)
+$start: may raise ValueError, AssertionError; not realtime: line 4 calls $init, which calls $init, which allocates a list (line 1)

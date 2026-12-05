@@ -3,11 +3,11 @@ describe: not realtime: line 19 allocates a str
 show: may raise IndexError; not realtime: line 23 allocates a str
 clamp: realtime
 window: realtime
-stats: may raise Exception; realtime
+stats: may raise ValueError; realtime
 rest: not realtime: line 43 allocates a list
-every_other: may raise Exception; not realtime: line 47 allocates a list
+every_other: may raise ValueError; not realtime: line 47 allocates a list
 forward: not realtime: line 52 allocates the tuple of *args
-counts: may raise Exception; not realtime: line 56 allocates a list
+counts: may raise ValueError; not realtime: line 56 allocates a list
 pick: may raise IndexError; realtime
 Part.__init__: realtime
 Logger.__init__: realtime
@@ -21,7 +21,7 @@ head_tail: not realtime: line 103 allocates a str
 Base.area: realtime
 Child.area: realtime
 order: realtime
-nested: may raise Exception; not realtime: line 124 makes a function value, which allocates
-main: may raise IndexError, Exception; not realtime: line 131 allocates the tuple of *args
+nested: not realtime: line 124 makes a function value, which allocates
+main: may raise IndexError, ValueError; not realtime: line 131 allocates the tuple of *args
 Logger_numbers: not realtime: line 76 is a generator, whose call allocates its frame
-add (line 124): may raise Exception; realtime
+add (line 124): realtime

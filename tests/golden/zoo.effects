@@ -26,5 +26,5 @@ Circle.__init__: realtime
 Circle.area: realtime
 capped: realtime
 take_all: realtime
-main: may raise ValueError, IndexError, ZeroDivisionError, Exception, StockError; not realtime: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
+main: may raise ValueError, IndexError, ZeroDivisionError, StockError; not realtime: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
 guarded: not realtime: line 69 is a generator, whose call allocates its frame

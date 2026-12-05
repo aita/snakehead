@@ -154,6 +154,7 @@ void main()
         snakehead::except<::state_::Flaky>([&](::state_::Flaky*) {
             snakehead::print("the first import failed");
         }));
+    snakehead::onward_if_raised();
     // L99: print(load(), load())
     snakehead::Int load_1 = ::initorder::load();
     if (snakehead::raised())

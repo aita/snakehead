@@ -568,6 +568,7 @@ snakehead::Int plain()
                 returning = false;
                 snakehead::print("plain caught", i);
             }));
+        snakehead::onward_if_raised();
         if (returning)
             return result;
     }
@@ -604,6 +605,7 @@ snakehead::Int loop_break()
                 breaking = false;
                 snakehead::print("break caught", i);
             }));
+        snakehead::onward_if_raised();
         if (breaking)
             break;
     }
@@ -697,6 +699,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(gen_1);
         }));
+    snakehead::onward_if_raised();
     ::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::jump_cancelled::gen_continue>();
     snakehead::try_(
         [&] {
@@ -707,6 +710,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(gen_continue_1);
         }));
+    snakehead::onward_if_raised();
     snakehead::print("plain", ::jump_cancelled::plain());
     snakehead::print("loop_break", ::jump_cancelled::loop_break());
     // L138: print("with_return", with_return())

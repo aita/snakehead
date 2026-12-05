@@ -395,12 +395,17 @@ SNAKEHEAD_INLINE Int parse_int(const str& s)
     return value;
 }
 
-// int(f) for a float: toward zero; a fault where Python raises (NaN, infinities,
-// values beyond 64 bits).
+// int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
+// CPython raises them; a value beyond 64 bits is an int's overflow (a fault until C9).
 SNAKEHEAD_INLINE Int to_int(double f)
 {
-    if (!(f >= -9223372036854775808.0 && f < 9223372036854775808.0)) [[unlikely]]
+    if (!(f >= -9223372036854775808.0 && f < 9223372036854775808.0)) [[unlikely]] {
+        if (std::isnan(f))
+            fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+        if (std::isinf(f))
+            fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
         fault_overflow();
+    }
     return static_cast<std::int64_t>(f);
 }
 

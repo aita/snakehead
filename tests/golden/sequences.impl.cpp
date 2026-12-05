@@ -338,65 +338,34 @@ void main()
         return;
     snakehead::print(tmp_34, tmp_35);
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
-    // L65: print(sum(fs), sum([1e100, 1.0, -1e100]), sum([0.1, 0.2, 0.3]), sum(fs, 0.0), sum(fs, 1), sum([-0.0]), sum([-0.0], -0.0))
-    double tmp_36 = snakehead::list_fsum(fs);
-    if (snakehead::raised())
-        return;
-    double tmp_37 = snakehead::list_fsum(snakehead::list<double>{1e100, 1.0, -1e100});
-    if (snakehead::raised())
-        return;
-    double tmp_38 = snakehead::list_fsum(snakehead::list<double>{0.1, 0.2, 0.3});
-    if (snakehead::raised())
-        return;
-    double tmp_39 = snakehead::list_fsum(fs, 0.0);
-    double tmp_40 = snakehead::list_fsum_from(fs, 1);
-    if (snakehead::raised())
-        return;
-    double tmp_41 = snakehead::list_fsum(snakehead::list<double>{-0.0});
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41,
+    snakehead::print(snakehead::list_fsum(fs, 0.0),
+                     snakehead::list_fsum(snakehead::list<double>{1e100, 1.0, -1e100}, 0.0),
+                     snakehead::list_fsum(snakehead::list<double>{0.1, 0.2, 0.3}, 0.0),
+                     snakehead::list_fsum(fs, 1.0),
+                     snakehead::list_fsum(snakehead::list<double>{-0.0}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{-0.0}, -0.0));
-    // L66: print(sum([1.5, float("inf"), 2.0]), sum([float("inf"), float("-inf")]), sum(x / 3 for x in range(10)), sum([1, 2], 10))
-    double tmp_42 = snakehead::parse_float("inf");
+    // L66: print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
+    double tmp_36 = snakehead::parse_float("inf");
     if (snakehead::raised())
         return;
-    double tmp_43 = snakehead::list_fsum(snakehead::list<double>{1.5, tmp_42, 2.0});
+    double tmp_37 = snakehead::list_fsum(snakehead::list<double>{1.5, tmp_36, 2.0}, 0.0);
+    double tmp_38 = snakehead::parse_float("inf");
     if (snakehead::raised())
         return;
-    double tmp_44 = snakehead::parse_float("inf");
+    double tmp_39 = snakehead::parse_float("-inf");
     if (snakehead::raised())
         return;
-    double tmp_45 = snakehead::parse_float("-inf");
-    if (snakehead::raised())
-        return;
-    double tmp_46 = snakehead::list_fsum(snakehead::list<double>{tmp_44, tmp_45});
-    if (snakehead::raised())
-        return;
-    snakehead::list<double> __snk_comp_66_80;
-    for (std::int64_t __snk_v_x_66_80 = 0; __snk_v_x_66_80 < 10; __snk_v_x_66_80++) {
-        __snk_comp_66_80.append(snakehead::truediv(__snk_v_x_66_80, 3));
+    double tmp_40 = snakehead::list_fsum(snakehead::list<double>{tmp_38, tmp_39}, 0.0);
+    snakehead::list<double> __snk_comp_66_91;
+    for (std::int64_t __snk_v_x_66_91 = 0; __snk_v_x_66_91 < 10; __snk_v_x_66_91++) {
+        __snk_comp_66_91.append(snakehead::truediv(__snk_v_x_66_91, 3));
     }
-    double tmp_47 = snakehead::list_fsum(__snk_comp_66_80);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_48 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_43, tmp_46, tmp_47, tmp_48);
-    // L67: print(sum([1e308, 1e308, -1e308]), sum([2.0 ** 53, 1.0, 1.0]), sum([1.0, 2.0 ** 53, 1.0]))
-    double tmp_49 = snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308});
-    if (snakehead::raised())
-        return;
-    double tmp_50 = snakehead::list_fsum(snakehead::list<double>{snakehead::fpow(2.0, 53.0), 1.0,
-                                                                 1.0});
-    if (snakehead::raised())
-        return;
-    double tmp_51 = snakehead::list_fsum(snakehead::list<double>{1.0, snakehead::fpow(2.0, 53.0),
-                                                                 1.0});
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_49, tmp_50, tmp_51);
+    double tmp_41 = snakehead::list_fsum(__snk_comp_66_91, 0.0);
+    snakehead::Int tmp_42 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10);
+    snakehead::print(tmp_37, tmp_40, tmp_41, tmp_42);
+    snakehead::print(snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0),
+                     snakehead::list_fsum(snakehead::list<double>{snakehead::fpow(2.0, 53.0), 1.0, 1.0}, 0.0),
+                     snakehead::list_fsum(snakehead::list<double>{1.0, snakehead::fpow(2.0, 53.0), 1.0}, 0.0));
     snakehead::Int k = 3;
     snakehead::print(snakehead::ipow(snakehead::Int(2), k), snakehead::ipow(snakehead::Int(-3), k),
                      snakehead::ipow(snakehead::Int(0), k),

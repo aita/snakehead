@@ -1,3 +1,3 @@
-Point.norm1: may raise Exception; realtime
+Point.norm1: realtime
 shift: realtime
-main: may raise Exception; not realtime: line 48 allocates a list
+main: not realtime: line 48 allocates a list

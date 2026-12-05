@@ -2,8 +2,8 @@ scaled: may raise ZeroDivisionError; not realtime: line 11 makes a function valu
 first_two: may raise ZeroDivisionError; not realtime: line 21 makes a function value, which allocates
 make_counter: not realtime: line 37 makes a function value, which allocates
 outer: may raise ZeroDivisionError; not realtime: line 47 makes a function value, which allocates
-averages: may raise ZeroDivisionError, StopIteration; not realtime: line 61 makes a function value, which allocates
-main: may raise ZeroDivisionError, StopIteration; not realtime: line 76 allocates a list
+averages: may raise ZeroDivisionError, StopIteration, TypeError; not realtime: line 61 makes a function value, which allocates
+main: may raise ZeroDivisionError, StopIteration, TypeError; not realtime: line 76 allocates a list
 each_gen: not realtime: line 11 is a generator, whose call allocates its frame
 walk_gen: not realtime: line 21 is a generator, whose call allocates its frame
 count_gen: not realtime: line 37 is a generator, whose call allocates its frame

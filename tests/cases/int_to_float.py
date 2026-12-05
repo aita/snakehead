@@ -46,7 +46,7 @@ def main() -> None:
     xs: list[float] = [1, 2.5, 3]
     xs.append(4)
     xs[0] = 7
-    print(sum(xs), [v * 1.0 for v in xs])
+    print(sum(xs, 0.0), [v * 1.0 for v in xs])
     d: dict[str, float] = {"a": 1}
     d["b"] = 2
     print(d["a"] + d["b"] + 0.0)

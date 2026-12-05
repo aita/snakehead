@@ -15,4 +15,5 @@ file cleanups.impl.cpp cleanups.py
 49 21 try:
 51 22 print("calm", 7 // 1)
 54 24 print("calm cleanup")
-56 25 outer([1, 2], 0)
+56 21 try:
+57 25 outer([1, 2], 0)

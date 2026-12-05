@@ -21,13 +21,13 @@ file generator_fault_outside.impl.cpp generator_fault_outside.py
 143 31 try:
 155 39 print("stack finally")
 164 32 for v in leaf():
-184 33 with Scope("stack"):
-208 34 yield v
-231 30 try:
-267 42 def main() -> None:
-269 43 xs = [10]
-270 44 k = 0
-272 45 for s in stack():
-276 46 print("got", s, xs[k])
-277 47 k += 1
-283 45 for s in stack():
+185 33 with Scope("stack"):
+210 34 yield v
+233 30 try:
+269 42 def main() -> None:
+271 43 xs = [10]
+272 44 k = 0
+274 45 for s in stack():
+278 46 print("got", s, xs[k])
+279 47 k += 1
+285 45 for s in stack():

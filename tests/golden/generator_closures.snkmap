@@ -22,9 +22,11 @@ file generator_closures.impl.cpp generator_closures.py
 137 28 def main() -> None:
 140 29 for t in counter(4):
 142 30 print("total", t)
-144 31 peeks: list[Callable[[], int]] = []
-146 32 for p in watcher():
-148 33 print("peek now", p())
-149 34 peeks.append(p)
-151 35 for p in peeks:
-153 36 print("peek after", p())
+144 29 for t in counter(4):
+145 31 peeks: list[Callable[[], int]] = []
+147 32 for p in watcher():
+149 33 print("peek now", p())
+150 34 peeks.append(p)
+152 32 for p in watcher():
+153 35 for p in peeks:
+155 36 print("peek after", p())

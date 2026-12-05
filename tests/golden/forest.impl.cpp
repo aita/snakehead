@@ -62,11 +62,7 @@ void Item::init_(snakehead::str name, snakehead::Int seed)
 // L30: def weight(self) -> float:
 double Item::weight()
 {
-    // L31: return float(sum(self.payload.values))
-    snakehead::Int tmp_1 = snakehead::list_sum(payload->values);
-    if (snakehead::raised())
-        return 0.0;
-    return snakehead::to_float(tmp_1);
+    return snakehead::to_float(snakehead::list_sum(payload->values));
 }
 
 // L33: def show(self) -> None:

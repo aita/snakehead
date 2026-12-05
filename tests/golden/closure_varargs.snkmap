@@ -3,14 +3,14 @@ file closure_varargs.cppm closure_varargs.py
 16 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 file closure_varargs.impl.cpp closure_varargs.py
 15 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-19 9 return f"{a} {sum(rest)} {k} {m}"
-28 5 def outer(base: int) -> None:
-30 6 scale = base * 2
-31 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-35 11 print(f(1))
-41 12 print(f(1, 2, 3, k=5))
-47 13 print(f(1, m="y"))
-52 14 xs = [4, 5]
-54 15 print(f(0, *xs))
-63 18 def main() -> None:
-65 19 outer(10)
+18 9 return f"{a} {sum(rest)} {k} {m}"
+24 5 def outer(base: int) -> None:
+26 6 scale = base * 2
+27 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
+30 11 print(f(1))
+31 12 print(f(1, 2, 3, k=5))
+33 13 print(f(1, m="y"))
+34 14 xs = [4, 5]
+35 15 print(f(0, *xs))
+41 18 def main() -> None:
+43 19 outer(10)

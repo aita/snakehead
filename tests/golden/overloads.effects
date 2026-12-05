@@ -1,5 +1,5 @@
 double: not realtime: line 22 allocates a str
 find: not realtime: line 32 allocates a str
 scale: realtime
-parse: may raise Exception; realtime
-main: may raise Exception; not realtime: line 58 calls double, which allocates a str (line 22)
+parse: may raise ValueError; realtime
+main: may raise TypeError, ValueError; not realtime: line 58 calls double, which allocates a str (line 22)

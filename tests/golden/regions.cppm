@@ -77,8 +77,6 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Boom* e = nullptr;
-    snakehead::str tmp_1;
-    snakehead::Int total_1;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;

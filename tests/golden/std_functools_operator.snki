@@ -1,5 +1,5 @@
 snakehead-interface 1
 module std_functools_operator (std_functools_operator.py)
 imports operator_ string functools itertools
-def main() -> None: may raise TypeError, IndexError, ZeroDivisionError, ValueError, Exception; not realtime
+def main() -> None: may raise TypeError, IndexError, ZeroDivisionError, ValueError; not realtime
 cpp-interface 0efafa8becbfb4aa7a6af525b5ce0e8e

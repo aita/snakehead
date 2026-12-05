@@ -36,4 +36,4 @@ file ints.impl.cpp ints.py
 101 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
 106 61 k = -7
 107 62 for i in range(-2, 3):
-109 63 print(abs(i), abs(k * i), abs(-LIMIT))
+108 63 print(abs(i), abs(k * i), abs(-LIMIT))

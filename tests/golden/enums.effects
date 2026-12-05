@@ -4,7 +4,7 @@ Unit.__init__: realtime
 Unit.hit: realtime
 next_state: realtime
 describe: not realtime: line 105 allocates a str
-main: may raise ValueError, KeyError, Exception; not realtime: line 110 allocates a str
+main: may raise ValueError, KeyError; not realtime: line 110 allocates a str
 Level_doubled: realtime
 Level_above: realtime
 Color_shout: not realtime: line 41 allocates a str

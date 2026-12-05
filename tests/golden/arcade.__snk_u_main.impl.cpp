@@ -33,10 +33,7 @@ void main()
     snakehead::Int get_2 = b->get(2, 2);
     if (snakehead::raised())
         return;
-    snakehead::Int score_1 = b->score();
-    if (snakehead::raised())
-        return;
-    snakehead::print(get_1, get_2, score_1);
+    snakehead::print(get_1, get_2, b->score());
     // L13: print(b.get(4, 0))
     snakehead::Int get_3 = b->get(4, 0);
     if (snakehead::raised())

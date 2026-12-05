@@ -758,8 +758,6 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         if (snakehead::raised())
             return 0;
         r = snakehead::abs_int(snakehead::floordiv(r, gcd_1) * a);
-        if (snakehead::raised())
-            return 0;
     }
     return r;
 }

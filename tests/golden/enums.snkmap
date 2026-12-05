@@ -57,17 +57,17 @@ g 37
 191 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
 204 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
 206 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-220 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
-228 139 print(State(len(sys.argv) + 2))
-237 29 def doubled(self) -> int:
-239 30 return self * 2
-243 32 def above(self, other: "Level") -> bool:
-245 33 return self > other
-249 40 def shout(self) -> str:
-251 41 return self.upper() + "!"
-255 50 def turned(self) -> "Dir":
-258 51 return Dir((self.value + 1) % 4)
-267 53 def opposite(self) -> "Dir":
-270 54 return self.turned().turned()
-277 56 def label(self, prefix: str = "to") -> str:
-279 57 return f"{prefix} {self.name.lower()}"
+219 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+223 139 print(State(len(sys.argv) + 2))
+232 29 def doubled(self) -> int:
+234 30 return self * 2
+238 32 def above(self, other: "Level") -> bool:
+240 33 return self > other
+244 40 def shout(self) -> str:
+246 41 return self.upper() + "!"
+250 50 def turned(self) -> "Dir":
+253 51 return Dir((self.value + 1) % 4)
+262 53 def opposite(self) -> "Dir":
+265 54 return self.turned().turned()
+272 56 def label(self, prefix: str = "to") -> str:
+274 57 return f"{prefix} {self.name.lower()}"

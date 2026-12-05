@@ -2,7 +2,7 @@ pairs: may raise IndexError; realtime
 steps: may raise IndexError; realtime
 from_one: may raise IndexError; realtime
 backwards: may raise IndexError; realtime
-reversed_ranges: may raise Exception, IndexError; realtime
+reversed_ranges: may raise OverflowError, IndexError; realtime
 doubled_then_summed: may raise IndexError; not realtime: line 66 allocates a list
 prefix_pairs: may raise IndexError; realtime
 smooth: may raise IndexError; realtime
@@ -13,4 +13,4 @@ append_in_loop: may raise IndexError; not realtime: line 124 appends to a list, 
 alias_reassigned: may raise IndexError; realtime
 wide_step: may raise IndexError; realtime
 first: may raise IndexError; realtime
-main: may raise IndexError, Exception; not realtime: line 151 allocates a list
+main: may raise IndexError, OverflowError; not realtime: line 151 allocates a list

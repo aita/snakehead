@@ -3,11 +3,11 @@ last: may raise IndexError; realtime
 map_list: not realtime: line 25 allocates a list
 keep: not realtime: line 32 allocates a list
 swap: realtime
-get_or: may raise KeyError; realtime
+get_or: may raise ValueError, KeyError; realtime
 repeat: not realtime: line 51 allocates a list
 ends: may raise IndexError; not realtime: line 58 allocates a list
 reversed_copy: may raise IndexError; not realtime: line 62 allocates a list
-main: may raise IndexError, KeyError; not realtime: line 71 allocates a list
+main: may raise IndexError, ValueError, KeyError; not realtime: line 71 allocates a list
 lambda (line 73): realtime
 lambda (line 73): not realtime: line 73 allocates a str
 lambda (line 74): realtime

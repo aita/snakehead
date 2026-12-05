@@ -320,6 +320,7 @@ void else_after_jumps()
                     return;
                 snakehead::print("else", i);
             }));
+        snakehead::onward_if_raised();
         if (breaking)
             break;
         if (continuing)
@@ -420,6 +421,7 @@ snakehead::Int with_plain()
     snakehead::with_(p, [&](void) {
         inside = p->depth;
     });
+    snakehead::onward_if_raised();
     return inside * 10 + p->depth;
 }
 
@@ -457,6 +459,7 @@ void main()
         snakehead::except<Stop>([&](Stop*) {
             snakehead::print("caught");
         }));
+    snakehead::onward_if_raised();
     ::regressions::else_after_jumps();
     ::regressions::literal_ints(true);
     ::regressions::nested_same_counter();
@@ -470,6 +473,7 @@ void main()
     while (generator_with_check_1->next(g)) {
         snakehead::print("yield", g);
     }
+    snakehead::onward_if_raised();
     snakehead::print(::regressions::shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
     snakehead::print(::regressions::literal_choice(true), ::regressions::literal_choice(false));
     ::regressions::checked_once();

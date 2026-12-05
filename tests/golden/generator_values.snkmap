@@ -157,27 +157,28 @@ file generator_values.impl.cpp generator_values.py
 1273 200 oc.close()
 1277 202 for v in chain([5, 6], [7]):
 1280 203 print("chain", v)
-1283 204 for c in countdown(3):
-1285 205 print("countdown", c)
-1287 204 for c in countdown(3):
-1290 206 for leaf in leaves(2):
-1292 207 print("leaves", leaf)
-1294 206 for leaf in leaves(2):
-1296 209 t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
-1298 210 for v in t.walk():
-1300 211 print("walk", v)
-1302 210 for v in t.walk():
-1305 212 for line in t.lines(0):
-1308 213 print(line)
-1310 212 for line in t.lines(0):
-1312 214 shapes: list[Shape] = [Shape(), Square()]
-1313 215 for sh in shapes:
-1316 216 for c in sh.corners():
-1320 217 print("corner", c)
-1326 216 for c in sh.corners():
-1329 218 fb = fib()
-1331 219 print([next(fb) for _ in range(10)])
-1340 220 it: Iterator[int] = squares()
-1343 221 for v in it:
-1345 222 print("squares", v)
-1347 221 for v in it:
+1282 202 for v in chain([5, 6], [7]):
+1284 204 for c in countdown(3):
+1286 205 print("countdown", c)
+1288 204 for c in countdown(3):
+1291 206 for leaf in leaves(2):
+1293 207 print("leaves", leaf)
+1295 206 for leaf in leaves(2):
+1297 209 t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
+1299 210 for v in t.walk():
+1301 211 print("walk", v)
+1303 210 for v in t.walk():
+1306 212 for line in t.lines(0):
+1309 213 print(line)
+1311 212 for line in t.lines(0):
+1313 214 shapes: list[Shape] = [Shape(), Square()]
+1314 215 for sh in shapes:
+1317 216 for c in sh.corners():
+1321 217 print("corner", c)
+1327 216 for c in sh.corners():
+1330 218 fb = fib()
+1332 219 print([next(fb) for _ in range(10)])
+1341 220 it: Iterator[int] = squares()
+1344 221 for v in it:
+1346 222 print("squares", v)
+1348 221 for v in it:

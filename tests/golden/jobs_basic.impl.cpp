@@ -80,12 +80,8 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
         __snk_comp_31_12.append(snakehead::Int(__snk_v_i_31_12) * step);
     }
     snakehead::list<snakehead::Int> parts = __snk_comp_31_12;
-    // L32: return Tally(name.upper(), sum(parts), parts)
-    snakehead::str name_1 = name.upper();
-    snakehead::Int tmp_1 = snakehead::list_sum(parts);
-    if (snakehead::raised())
-        return nullptr;
-    return snakehead::init(snakehead::make<Tally>(), name_1, tmp_1, parts);
+    return snakehead::init(snakehead::make<Tally>(), name.upper(), snakehead::list_sum(parts),
+                           parts);
 }
 
 // L35: def collatz(start: int, limit: int) -> int:
@@ -116,18 +112,14 @@ snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scal
 snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,
                      snakehead::Int>> words)
 {
-    // L51: total = sum(xs) + sum(n for _, n in words)
-    double tmp_1 = snakehead::list_fsum(xs);
-    if (snakehead::raised())
-        return {};
-    snakehead::list<snakehead::Int> __snk_comp_51_25;
-    for (auto [__snk_v___51_25, __snk_v_n_51_25] : words) {
-        __snk_comp_51_25.append(__snk_v_n_51_25);
+    // L51: total = sum(xs, 0.0) + sum(n for _, n in words)
+    double tmp_1 = snakehead::list_fsum(xs, 0.0);
+    snakehead::list<snakehead::Int> __snk_comp_51_30;
+    for (auto [__snk_v___51_30, __snk_v_n_51_30] : words) {
+        __snk_comp_51_30.append(__snk_v_n_51_30);
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_51_25);
-    if (snakehead::raised())
-        return {};
-    double total = tmp_1 + snakehead::to_float(tmp_2);
+    double tmp_2 = snakehead::to_float(snakehead::list_sum(__snk_comp_51_30));
+    double total = tmp_1 + tmp_2;
     return snakehead::format(snakehead::len(xs), " ", snakehead::len(words), " ",
                              snakehead::fixed(total, 1), " ", std::get<0>(words[-1]), " ", LIMIT);
 }

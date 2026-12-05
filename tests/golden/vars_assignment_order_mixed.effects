@@ -4,6 +4,6 @@ Mid.__init__: realtime
 Leaf.__init__: realtime
 Leaf.ping: realtime
 retag: realtime
-names: may raise Exception; not realtime: line 45 allocates a list
+names: may raise AttributeError, TypeError; not realtime: line 45 allocates a list
 Skips.__init__: realtime
-main: may raise Exception, AttributeError; not realtime: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)
+main: may raise AttributeError, TypeError; not realtime: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)

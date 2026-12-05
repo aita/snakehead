@@ -9,51 +9,51 @@ file jobs_basic.impl.cpp jobs_basic.py
 68 27 return [i * i for i in range(n)]
 76 30 def tally(name: str, n: int, step: int) -> Tally:
 78 31 parts = [i * step for i in range(n)]
-84 32 return Tally(name.upper(), sum(parts), parts)
-92 35 def collatz(start: int, limit: int) -> int:
-94 36 steps = 0
-95 37 n = start
-96 38 while n != 1:
-97 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
-98 40 steps += 1
-99 41 if steps > limit:
-101 42 raise Overflow(limit)
-105 43 return steps
-109 46 def label(pair: tuple[str, int], scale: float) -> str:
-111 47 return f"{pair[0]}={pair[1] * scale:.1f}"
-116 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-120 51 total = sum(xs) + sum(n for _, n in words)
-131 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
-136 55 def nothing(n: int) -> None:
-138 56 xs = [str(i) for i in range(n)]
-143 57 xs.clear()
-147 60 def main() -> None:
-149 61 a = jobs.submit(squares, 10)
-151 62 b = jobs.submit(tally, "sum", 5, 3)
-153 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
-159 64 d = jobs.submit(label, ("x", 4), 2.5)
-162 65 e = jobs.submit(nothing, 100)
-165 66 print(a.result())
-169 67 t = b.result()
-172 68 print(t.name, t.total, t.parts)
-173 69 t.parts.append(99)
-175 70 print(len(t.parts), b.result().parts[-1])
-181 71 for c in cs:
-182 72 try:
-185 73 print("steps", c.result())
-191 75 print("overflow", err.limit)
-193 72 try:
-197 76 print(d.result())
-201 77 xs: tuple[float, ...] = (1.5, 2.5)
-202 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
-208 79 w = jobs.submit(weigh, xs, words)
-211 80 print(w.result())
-215 81 e.result()
-218 82 print("nothing", e.done())
-220 83 print(a.done(), b.done())
-223 84 f = jobs.submit(collatz, 27, 10)
-225 85 for _ in range(2):
-226 86 try:
-228 87 f.result()
-233 89 print("again", err.limit)
-235 86 try:
+83 32 return Tally(name.upper(), sum(parts), parts)
+88 35 def collatz(start: int, limit: int) -> int:
+90 36 steps = 0
+91 37 n = start
+92 38 while n != 1:
+93 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
+94 40 steps += 1
+95 41 if steps > limit:
+97 42 raise Overflow(limit)
+101 43 return steps
+105 46 def label(pair: tuple[str, int], scale: float) -> str:
+107 47 return f"{pair[0]}={pair[1] * scale:.1f}"
+112 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+116 51 total = sum(xs, 0.0) + sum(n for _, n in words)
+123 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+128 55 def nothing(n: int) -> None:
+130 56 xs = [str(i) for i in range(n)]
+135 57 xs.clear()
+139 60 def main() -> None:
+141 61 a = jobs.submit(squares, 10)
+143 62 b = jobs.submit(tally, "sum", 5, 3)
+145 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
+151 64 d = jobs.submit(label, ("x", 4), 2.5)
+154 65 e = jobs.submit(nothing, 100)
+157 66 print(a.result())
+161 67 t = b.result()
+164 68 print(t.name, t.total, t.parts)
+165 69 t.parts.append(99)
+167 70 print(len(t.parts), b.result().parts[-1])
+173 71 for c in cs:
+174 72 try:
+177 73 print("steps", c.result())
+183 75 print("overflow", err.limit)
+185 72 try:
+189 76 print(d.result())
+193 77 xs: tuple[float, ...] = (1.5, 2.5)
+194 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
+200 79 w = jobs.submit(weigh, xs, words)
+203 80 print(w.result())
+207 81 e.result()
+210 82 print("nothing", e.done())
+212 83 print(a.done(), b.done())
+215 84 f = jobs.submit(collatz, 27, 10)
+217 85 for _ in range(2):
+218 86 try:
+220 87 f.result()
+225 89 print("again", err.limit)
+227 86 try:

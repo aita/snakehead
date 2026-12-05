@@ -141,6 +141,7 @@ void main()
     while (counter_1->next(t)) {
         snakehead::print("total", t);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
     snakehead::fn<snakehead::Int()> p;
     ::generator_closures::watcher* watcher_1 = snakehead::make<::generator_closures::watcher>();
@@ -148,6 +149,7 @@ void main()
         snakehead::print("peek now", p());
         peeks.append(p);
     }
+    snakehead::onward_if_raised();
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
         p = p_item_1;
         snakehead::print("peek after", p());

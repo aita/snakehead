@@ -326,6 +326,7 @@ void main()
     while (counter_1->next(__snk_elt_58_15)) {
         __snk_comp_58_15.append(__snk_elt_58_15);
     }
+    snakehead::onward_if_raised();
     snakehead::print(__snk_comp_58_15);
 }
 

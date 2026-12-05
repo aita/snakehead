@@ -1,3 +1,3 @@
-find: may raise IndexError, Exception; realtime
+find: may raise IndexError, ValueError; realtime
 first_square_above: realtime
-main: may raise IndexError, Exception; not realtime: line 29 allocates a list
+main: may raise IndexError, ValueError; not realtime: line 29 allocates a list

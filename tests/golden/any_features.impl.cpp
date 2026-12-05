@@ -261,6 +261,7 @@ void main()
     while (values_1->next(v)) {
         note(v);
     }
+    snakehead::onward_if_raised();
     snakehead::print(seen);
     snakehead::Any k = ::any_features::keep<snakehead::Any>(e->payload);
     if (snakehead::any_is_int(k)) {

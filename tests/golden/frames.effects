@@ -5,5 +5,5 @@ Circle.area: realtime
 scale: realtime
 total_area: realtime
 dist2: realtime
-depth: may raise Exception, RecursionError; realtime
-main: may raise Exception, RecursionError, IndexError; not realtime: line 72 allocates a list
+depth: may raise ValueError, OverflowError, RecursionError; realtime
+main: may raise ValueError, OverflowError, RecursionError, IndexError; not realtime: line 72 allocates a list

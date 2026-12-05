@@ -17,8 +17,8 @@ no_later: realtime
 load: may raise Flaky; not realtime: line 79 calls $init, which calls $init, which allocates a list (line 8)
 log: realtime
 main: may raise KeyError, Flaky; not realtime: line 91 calls Box.show, which allocates a str (line 33)
-$init: may raise Exception, KeyError, IndexError, Flaky; not realtime: line 15 calls $init, which allocates a list (line 8)
-$start: may raise Exception, KeyError, IndexError, Flaky; not realtime: line 89 calls $init, which calls $init, which allocates a list (line 8)
+$init: may raise ValueError, KeyError, IndexError, Flaky; not realtime: line 15 calls $init, which allocates a list (line 8)
+$start: may raise ValueError, KeyError, IndexError, Flaky; not realtime: line 89 calls $init, which calls $init, which allocates a list (line 8)
 lambda (line 21): realtime
 lambda (line 54): realtime
 lambda (line 58): realtime

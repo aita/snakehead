@@ -1,1 +1,1 @@
-main: may raise KeyError, Exception; not realtime: line 12 allocates a dict
+main: may raise ValueError, KeyError, IndexError; not realtime: line 12 allocates a dict

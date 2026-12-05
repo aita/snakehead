@@ -196,6 +196,7 @@ void main()
     while (evens_1->next(v)) {
         snakehead::print("even", v);
     }
+    snakehead::onward_if_raised();
     double y = 2.0;
     snakehead::print(1 < y && y < 3, 0 < y && y < 1,
                      snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);

@@ -134,6 +134,7 @@ snakehead::Int total(snakehead::Int limit)
             snakehead::finally([&] {
                 s += 1;
             }));
+        snakehead::onward_if_raised();
         if (breaking)
             break;
         if (continuing)
@@ -156,6 +157,7 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
             }
         }
     });
+    snakehead::onward_if_raised();
     if (returning)
         return result;
     return -1;
@@ -204,6 +206,7 @@ snakehead::Int outer(snakehead::Int n)
         snakehead::except<Oops>([&](Oops*) {
             result = -1;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -223,6 +226,7 @@ snakehead::Int count_down(snakehead::Int n)
             snakehead::except<Oops>([&](Oops*) {
                 n -= 1;
             }));
+        snakehead::onward_if_raised();
         steps += 1;
     }
     return steps;
@@ -253,6 +257,7 @@ void main()
         snakehead::except<Oops>([&](Oops* e) {
             snakehead::print("after with", e->code);
         }));
+    snakehead::onward_if_raised();
     snakehead::print("done");
 }
 

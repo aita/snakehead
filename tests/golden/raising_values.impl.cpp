@@ -116,6 +116,7 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
                 snakehead::print("stopped:", e->why);
                 out_.append(-1);
             }));
+        snakehead::onward_if_raised();
     }
     return out_;
 }
@@ -134,6 +135,7 @@ snakehead::str run(snakehead::fn<void()> action)
         snakehead::except<Retry>([&](Retry*) {
             result = "retry";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -208,6 +210,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("caught", e->why);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int limit = 10;
     snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_72_4{limit};
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
@@ -242,6 +245,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("gate:", e->why);
         }));
+    snakehead::onward_if_raised();
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
     snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};

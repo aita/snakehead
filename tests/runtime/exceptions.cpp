@@ -175,6 +175,35 @@ void guards()
     expect(static_cast<bool>(o), "the guards' entry ended normally");
 }
 
+// The safety net after a guard the compiler found lets nothing out (onward_if_raised): a fault's
+// exception that no clause caught goes on as the fault it was, to an outer try_ that catches it
+// or to the entry, which reports the fault.
+void onward()
+{
+    int caught = 0;
+    Outcome o = enter([&] {
+        try_(
+            [&] {
+                try_([] { fault(FaultKind::ValueError, "missed"); }, except<KeyError>([&](KeyError*) { caught = 1; }));
+                onward_if_raised();
+                caught = 2;   // (not reached)
+            },
+            except<ValueError>([&](ValueError* e) {
+                caught = arg_text(e, 0) == "missed" ? 3 : 4;
+            }));
+        expect(!raised(), "the outer clause took it");
+        onward_if_raised();   // nothing pending: no jump
+    });
+    expect(static_cast<bool>(o) && caught == 3, "an escaped fault's exception is caught by an outer clause");
+    o = enter([] {
+        try_finally([] { fault(FaultKind::OverflowError, "far"); }, [] {});
+        onward_if_raised();
+    });
+    expect(!o && o.raised != nullptr && descriptor_of(o.raised) == &OverflowError::descriptor &&
+               std::string(fault_name()) == "OverflowError",
+           "with nothing to catch it, the entry reports the fault");
+}
+
 struct ThreeArgs : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -441,6 +470,7 @@ int main()
     hierarchy();
     fault_objects();
     guards();
+    onward();
     with_statements();
     depth_and_traceback();
     collected();

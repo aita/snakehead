@@ -231,7 +231,7 @@ let lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     let sx'' = { sx' with loop = Some lp; crossed = false } in
     let body = loop_flags lp (lblock fx' sx'' b) in
     C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), body))
-    :: (if fn.raises <> [] then [ check_stmt fx' sx' ] else [])
+    :: after_raising fx' sx' fn.raises
   in
   let src = Some s.id in
   let resume = region_resume fx sx s k ~what:"for:" ~on_fault:("snakehead::close_generator(" ^ gv ^ ")") lower_body in
@@ -240,7 +240,7 @@ let lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id gv, cg))) ])
   @ resume
   @ mark ([ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ]
-          @ (if Semantic.Effects.stmt_raises s <> [] then [ check_stmt fx sx ] else []))
+          @ after_guard fx sx s)
   @ after_jumps fx sx [ s ]
 
 (* for over a generator known only by its type (a generator value, or an overridden generator

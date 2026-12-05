@@ -472,13 +472,11 @@ void parts()
 void sums()
 {
     snakehead::list<double> empty;
-    // L59: print(fsum([0.1] * 10), sum([0.1] * 10), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+    // L59: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
     double fsum_1 = ::math::fsum(snakehead::iter_list(snakehead::list<double>{0.1} * 10));
     if (snakehead::raised())
         return;
-    double tmp_1 = snakehead::list_fsum(snakehead::list<double>{0.1} * 10);
-    if (snakehead::raised())
-        return;
+    double tmp_1 = snakehead::list_fsum(snakehead::list<double>{0.1} * 10, 0.0);
     double fsum_2 = ::math::fsum(snakehead::iter_list(snakehead::list<double>{1e100, 1.0, -1e100,
                                                                               1e-100, 1e50, -1.0,
                                                                               -1e50}));

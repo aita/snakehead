@@ -71,6 +71,7 @@ snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehe
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             result = -1;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -95,6 +96,7 @@ snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -2;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -110,6 +112,7 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
             snakehead::print("arithmetic");
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -126,6 +129,7 @@ snakehead::Int either(snakehead::dict<snakehead::str, snakehead::Int> d,
             snakehead::print("lookup failed", snakehead::type_attr_name(snakehead::type_of(e)));
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -142,6 +146,7 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
             result = "bare";
             returning = true;
         }));
+    snakehead::onward_if_raised();
     if (returning)
         return result;
     return "none";
@@ -162,6 +167,7 @@ snakehead::Int broad(snakehead::str s)
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = -3;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -200,6 +206,7 @@ snakehead::str checked(snakehead::Int n)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "value";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -226,6 +233,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -4;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -254,6 +262,7 @@ snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
             result = -5;
             returning = true;
         }));
+    snakehead::onward_if_raised();
     if (returning)
         return result;
     return -6;
@@ -284,6 +293,7 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             result = -8;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -304,6 +314,7 @@ snakehead::str asserts(snakehead::Int n)
         snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
             result = "assert";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -356,6 +367,7 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             snakehead::print("raised KeyError caught");
         }));
+    snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
             // L152: raise RuntimeError
@@ -364,6 +376,7 @@ void main()
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("raised RuntimeError caught");
         }));
+    snakehead::onward_if_raised();
 }
 
 }  // namespace catch_builtin

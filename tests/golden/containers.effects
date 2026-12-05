@@ -1,2 +1,2 @@
 word_counts: may raise KeyError; not realtime: line 6 allocates a dict
-main: may raise KeyError, Exception; not realtime: line 16 allocates a list
+main: may raise KeyError, IndexError, ValueError; not realtime: line 16 allocates a list

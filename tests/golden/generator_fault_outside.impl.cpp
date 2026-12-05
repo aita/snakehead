@@ -169,6 +169,7 @@ bool stack::body_2(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(leaf_1);
+        snakehead::onward_unless_closing();
     }
     tstate_2 = 0;
     return false;
@@ -194,6 +195,7 @@ bool stack::body_3(snakehead::Int& out)
                 return false;
             }
         }
+        snakehead::onward_unless_closing();
     }
     tstate_3 = 0;
     return false;

@@ -112,6 +112,18 @@ let when_ c (stmts : C.stmt list) : C.stmt =
 
 let check_stmt fx sx : C.stmt = when_ raised (exit_stmt fx sx)
 
+(* After a try, a with or a generator loop: the check when Effects finds an exception may escape
+   the statement; otherwise the runtime's safety net, which sends on as a fault one that escaped
+   all the same (a class missing from Effects' tables), as no code after it checks. In a
+   generator's body the net leaves pending the GeneratorExit that close() delivers at a yield,
+   which Effects does not count (onward_unless_closing). *)
+let safety_net fx : C.stmt =
+  C.s (C.ExprS (C.Call (C.Id (if fx.gen <> None then "snakehead::onward_unless_closing" else "snakehead::onward_if_raised"), [])))
+
+let after_raising fx sx (raises : _ list) : C.stmt list = if raises <> [] then [ check_stmt fx sx ] else [ safety_net fx ]
+
+let after_guard fx sx (s : stmt) : C.stmt list = after_raising fx sx (Semantic.Effects.stmt_raises s)
+
 (* Does a statement list contain a return, or a break/continue leaving it? *)
 let rec escapes (body : stmt list) ~in_loop =
   List.fold_left (fun (r, b, c) (s : stmt) ->

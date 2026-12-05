@@ -7,6 +7,6 @@ class Circle(geometry.shapes.Shape): heap
   def area() -> float: realtime
 def capped(n: int) -> int: realtime; escapes n
 def take_all(stocks: list[Stock], n: int) -> int: realtime; escapes n
-def main() -> None: may raise ValueError, IndexError, ZeroDivisionError, Exception, inventory.StockError; not realtime
+def main() -> None: may raise ValueError, IndexError, ZeroDivisionError, inventory.StockError; not realtime
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; not realtime; escapes stocks
 cpp-interface 8f920f0790c2c4aebb9833f72b42d478

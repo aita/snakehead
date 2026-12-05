@@ -198,6 +198,7 @@ void main()
     while (repeat_1->next(__snk_v_x_26_10)) {
         __snk_comp_26_10.append(__snk_v_x_26_10);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> __snk_comp_26_49;
     snakehead::Int __snk_v_x_26_49;
     ::itertools::repeat<snakehead::Int>* repeat_2 = snakehead::make<::itertools::repeat<snakehead::Int>>(1,
@@ -206,6 +207,7 @@ void main()
     while (repeat_2->next(__snk_v_x_26_49)) {
         __snk_comp_26_49.append(__snk_v_x_26_49);
     }
+    snakehead::onward_if_raised();
     snakehead::print(__snk_comp_26_10, __snk_comp_26_49);
     // L27: print([x for x in chain([1, 2], [3], [4, 5])])
     snakehead::list<snakehead::Int> __snk_comp_27_10;

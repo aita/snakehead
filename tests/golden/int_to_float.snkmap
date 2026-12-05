@@ -31,15 +31,15 @@ file int_to_float.impl.cpp int_to_float.py
 107 46 xs: list[float] = [1, 2.5, 3]
 108 47 xs.append(4)
 109 48 xs[0] = 7
-111 49 print(sum(xs), [v * 1.0 for v in xs])
-119 50 d: dict[str, float] = {"a": 1}
-120 51 d["b"] = 2
-121 52 print(d["a"] + d["b"] + 0.0)
-122 53 b = Body(5)
-124 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
-127 55 print(maybe(-1), maybe(4) is None)
-128 56 t: tuple[float, float] = (1, 2)
-129 57 print(t[0] + t[1] + 0.0)
-130 58 n = 7
-131 59 y: float = n
-132 60 print(y * 1.0)
+111 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
+117 50 d: dict[str, float] = {"a": 1}
+118 51 d["b"] = 2
+119 52 print(d["a"] + d["b"] + 0.0)
+120 53 b = Body(5)
+122 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
+125 55 print(maybe(-1), maybe(4) is None)
+126 56 t: tuple[float, float] = (1, 2)
+127 57 print(t[0] + t[1] + 0.0)
+128 58 n = 7
+129 59 y: float = n
+130 60 print(y * 1.0)

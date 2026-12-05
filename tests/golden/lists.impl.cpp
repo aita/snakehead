@@ -85,14 +85,8 @@ void main()
                      snakehead::min_of<snakehead::Int>(snakehead::min_of<snakehead::Int>(3, 1), 2),
                      snakehead::max_of<double>(1.5, 2.5),
                      snakehead::min_of<snakehead::str>("b", "a"));
-    // L33: print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
-    snakehead::Int tmp_9 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3});
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_10 = snakehead::list_sum(xs);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_9, tmp_10,
+    snakehead::print(snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3}),
+                     snakehead::list_sum(xs),
                      snakehead::list<snakehead::Int>{1, 2} + snakehead::list<snakehead::Int>{3},
                      snakehead::list<snakehead::Int>{0} * 3,
                      2 * snakehead::list<snakehead::str>{"ab"},
@@ -111,10 +105,10 @@ void main()
     zs.clear();
     if (snakehead::len(snakehead::sys::argv) > 0) {
         // L47: print(zs.pop())
-        snakehead::Int tmp_11 = zs.pop();
+        snakehead::Int tmp_9 = zs.pop();
         if (snakehead::raised())
             return;
-        snakehead::print(tmp_11);
+        snakehead::print(tmp_9);
     }
 }
 

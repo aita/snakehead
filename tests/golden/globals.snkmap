@@ -38,11 +38,11 @@ file globals.impl.cpp globals.py
 31 19 score.Board().reset()
 32 20 print(score.SCORE, score.HISTORY, HISTORY)
 34 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-43 22 double()
-44 23 double()
-45 24 print(LOCAL)
-49 3 import score
-52 4 from score import HISTORY, NAME, SCORE, add, ticker
-55 6 LOCAL = 1
-59 3 import score
-78 14 def main() -> None:
+44 22 double()
+45 23 double()
+46 24 print(LOCAL)
+50 3 import score
+53 4 from score import HISTORY, NAME, SCORE, add, ticker
+56 6 LOCAL = 1
+60 3 import score
+79 14 def main() -> None:

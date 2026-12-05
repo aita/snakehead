@@ -56,15 +56,18 @@ file generator_kinds.impl.cpp generator_kinds.py
 575 87 print(next(w, 0), next(w, 0))
 583 88 for an in animals():
 586 89 print(an.name, an.sound())
-591 90 for m in mixed():
-593 91 print("mixed", m)
-596 92 for v in maybe():
-598 93 print("maybe", v)
-600 94 dg = dog_greeter()
-602 95 print(next(dg))
-607 96 print(dg.send(Dog("rex")))
-612 97 print(dg.send(Dog("max")))
-616 98 wr = wrapper()
-618 99 print(next(wr).name)
-622 100 wr.close()
-623 101 print("closed")
+590 88 for an in animals():
+592 90 for m in mixed():
+594 91 print("mixed", m)
+596 90 for m in mixed():
+598 92 for v in maybe():
+600 93 print("maybe", v)
+602 92 for v in maybe():
+603 94 dg = dog_greeter()
+605 95 print(next(dg))
+610 96 print(dg.send(Dog("rex")))
+615 97 print(dg.send(Dog("max")))
+619 98 wr = wrapper()
+621 99 print(next(wr).name)
+625 100 wr.close()
+628 101 print("closed")

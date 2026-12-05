@@ -387,6 +387,7 @@ void main()
         __snk_count86_16 += 1;
         snakehead::print("got", i, n);
     }
+    snakehead::onward_if_raised();
     std::pair<snakehead::Int, snakehead::str> __snk_item90_8;
     // L90: for n, name in zip(countdown(5), names):
     //          print(n, name)
@@ -497,20 +498,17 @@ void main()
     }
     if (snakehead::raised())
         return;
-    snakehead::Int tmp_1 = snakehead::list_sum(__snk_comp_99_13);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_1);
+    snakehead::print(snakehead::list_sum(__snk_comp_99_13));
     snakehead::Iterator<std::pair<snakehead::str, double>>* it = snakehead::zip_iter(snakehead::iter_list(names),
                                                                                      snakehead::iter_list(scores));
     // L101: print(next(it), next(it))
+    std::pair<snakehead::str, double> tmp_1 = snakehead::next_or_stop(it);
+    if (snakehead::raised())
+        return;
     std::pair<snakehead::str, double> tmp_2 = snakehead::next_or_stop(it);
     if (snakehead::raised())
         return;
-    std::pair<snakehead::str, double> tmp_3 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_2, tmp_3);
+    snakehead::print(tmp_1, tmp_2);
     std::pair<snakehead::str, double> rest;
     // L102: for rest in it:
     //           print("rest", rest)
@@ -523,10 +521,10 @@ void main()
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>* e = snakehead::enumerate_iter(snakehead::iter_list(names),
                                                                                                   0);
     // L105: print(next(e))
-    std::pair<snakehead::Int, snakehead::str> tmp_4 = snakehead::next_or_stop(e);
+    std::pair<snakehead::Int, snakehead::str> tmp_3 = snakehead::next_or_stop(e);
     if (snakehead::raised())
         return;
-    snakehead::print(tmp_4);
+    snakehead::print(tmp_3);
     // L106: print(list(e))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snk_comp_106_15;
     std::pair<snakehead::Int, snakehead::str> __snk_elt_106_15;

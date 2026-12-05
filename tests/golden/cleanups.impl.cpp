@@ -53,6 +53,7 @@ void main()
         snakehead::finally([&] {
             snakehead::print("calm cleanup");
         }));
+    snakehead::onward_if_raised();
     ::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
     if (snakehead::raised())
         return;

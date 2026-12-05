@@ -93,6 +93,7 @@ file match_flow.impl.cpp match_flow.py
 325 147 out: list[str] = []
 327 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
 334 149 out.append(t)
-336 150 print(out)
-338 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-359 152 print(level(Level.LOW), level(Level.HIGH))
+336 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
+337 150 print(out)
+339 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
+360 152 print(level(Level.LOW), level(Level.HIGH))

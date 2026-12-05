@@ -296,7 +296,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id (var_id v) ]), loop_flags lp (lblock fx sx'' b))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
-      let after = if fn.raises <> [] then [ check_stmt fx sx ] else [] in
+      let after = after_raising fx sx fn.raises in
       split pre ([ decl; w ] @ after)
     end else begin
       (* CPython closes a generator when the loop lets go of it (break, return,
@@ -307,7 +307,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let w = loop inner in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =
-        (if Semantic.Effects.stmt_raises s <> [] then [ check_stmt fx sx ] else [])
+        after_guard fx sx s
         @ (if has_return then (fx.need_returning <- true; [ when_ (C.Id fx.returning_name) (return_exit fx sx) ]) else [])
       in
       split pre
@@ -614,9 +614,7 @@ and lguard fx sx (s : stmt) =
       (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed)), pre)
     | _ -> assert false
   in
-  let escaping = Semantic.Effects.stmt_raises s <> [] in
-  let after = ref [] in
-  if escaping then after := !after @ [ check_stmt fx sx ];
+  let after = ref (after_guard fx sx s) in
   if has_return && not (is_tail && not sx.in_lambda) then begin
     fx.need_returning <- true;
     after := !after @ [ when_ (C.Id fx.returning_name) (return_exit fx sx) ]

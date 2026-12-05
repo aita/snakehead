@@ -15,11 +15,7 @@ namespace closure_varargs {
 snakehead::str f_closure_8_4::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
                                          snakehead::Int k, snakehead::str m)
 {
-    // L9: return f"{a} {sum(rest)} {k} {m}"
-    snakehead::Int tmp_1 = snakehead::list_sum(rest);
-    if (snakehead::raised())
-        return {};
-    return snakehead::format(a, " ", tmp_1, " ", k, " ", m);
+    return snakehead::format(a, " ", snakehead::list_sum(rest), " ", k, " ", m);
 }
 
 void f_closure_8_4::trace_fields(snakehead::Tracer&) const {}
@@ -31,40 +27,20 @@ void outer(snakehead::Int base)
     snakehead::Int f_k_default = scale;
     snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int, snakehead::str)> f = f_closure_8_4{};
-    // L11: print(f(1))
-    snakehead::str result_1 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
-                                f_k_default, "x");
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_1);
-    // L12: print(f(1, 2, 3, k=5))
-    snakehead::str result_2 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
-                                snakehead::Int(5), "x");
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_2);
-    // L13: print(f(1, m="y"))
-    snakehead::str result_3 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
-                                f_k_default, "y");
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_3);
+    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "x"));
+    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
+                       snakehead::Int(5), "x"));
+    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "y"));
     snakehead::list<snakehead::Int> xs{4, 5};
-    // L15: print(f(0, *xs))
-    snakehead::str result_4 = f(snakehead::Int(0),
-                                snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)),
-                                f_k_default, "x");
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_4);
+    snakehead::print(f(snakehead::Int(0),
+                       snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)), f_k_default,
+                       "x"));
 }
 
 // L18: def main() -> None:
 void main()
 {
     ::closure_varargs::outer(10);
-    if (snakehead::raised())
-        return;
 }
 
 }  // namespace closure_varargs

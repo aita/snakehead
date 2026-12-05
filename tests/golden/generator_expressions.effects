@@ -9,4 +9,4 @@ inner: not realtime: line 73 is a generator, whose call allocates its frame
 outer: not realtime: line 78 is a generator, whose call allocates its frame
 with_raise: not realtime: line 86 is a generator, whose call allocates its frame
 calls: not realtime: line 95 is a generator, whose call allocates its frame
-main: may raise StopIteration, IndexError; not realtime: line 103 allocates a Box object (it escapes: passed to summer, which keeps it at line 105)
+main: may raise StopIteration, TypeError, IndexError; not realtime: line 103 allocates a Box object (it escapes: passed to summer, which keeps it at line 105)

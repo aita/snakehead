@@ -96,6 +96,7 @@ snakehead::Int generator_case()
     while (Foo_gen_1->next(x)) {
         total += x;
     }
+    snakehead::onward_if_raised();
     return total;
 }
 

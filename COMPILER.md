@@ -2478,9 +2478,9 @@ strs and bools sorts in CPython's order. `remove`, `index` and `count` on datacl
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
   later add them: the start plus the first element, then Neumaier's compensated sum, its
-  compensation added at the end when it is finite. An empty list of floats with an int start
-  (`sum(xs)`) is a ValueError fault: CPython gives back the int start, which a float expression
-  cannot hold; `sum(xs, 0.0)` has no fault.
+  compensation added at the end when it is finite. `sum()` of floats needs a float start
+  (`sum(xs, 0.0)`): without one it is a compile error (SPEC.md 4.3 row 6, option (b)), since of
+  an empty list CPython gives back the int start, which a float result cannot hold.
 
 A list of bools keeps its elements in a struct of one bool: `std::vector<bool>` packs them into
 bits that no `bool&` can refer to.
@@ -4077,10 +4077,28 @@ an override raises). `effects.ml`'s raise sets hold the faults by class: the ope
 (`ZeroDivisionError`, a float power's `OverflowError`, `IndexError`, `KeyError`, `AssertionError`,
 `ValueError` of an enum, `RecursionError` for a function on a call cycle), the methods the
 runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values given to
-built-ins, and `Exception` for a runtime built-in whose classes are not listed yet and for host
-functions; `--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
-Left for part 2: each built-in's precise classes, and "fault" renamed out of the compiler; part 3:
-the `SNK_` macros, `SNK_ENTER` in every function in place of `recursion_guard`, and README.md's
+built-ins, and `Exception` for host functions and methods (what the host reports);
+`--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
+**Part 2:** each built-in's classes, CPython's (`Effects.builtin_raises`, and `runtime_raises` by
+the runtime function's C++ name; an int's overflow is none of them); the methods a dataclass
+generates (`__eq__`, `__repr__`, `__hash__`, which have no HIR body) are nodes of the recursion
+test, whose callees are what they run on the fields, and count their depth on a cycle (item
+1: a dataclass nested through its fields raises RecursionError instead of overflowing the stack);
+`x in s` hashes `x` on an empty set or dict as CPython does (item 5). The tables are a
+claim the compiler trusts: after a `try`, a `with` or a generator loop, the test of the pending
+exception is emitted only when Effects finds one may escape. So a class missing from a table
+would leave a fault's exception pending where nothing tests it; the safety net is
+`snakehead::onward_if_raised()`, emitted in place of that test, which sends such an exception on
+outward as the fault it was (`raise_onward`: one cold branch). A missing class then changes only
+the `--effects` report and what `@noraise` accepts. In a generator's body the net is
+`onward_unless_closing()`, which leaves pending the `GeneratorExit` that `close()` delivers at a
+yield (Effects does not count it); the net also follows a loop over a generator. Snakehead's own errors, not CPython's: a nan
+hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) raises ValueError,
+and so does a tuple holding a nan compared by `sorted`, `list.sort`, `min` or `max` (CPython
+tells a nan by its object, which compiled code cannot). `sum()` of floats without a float start is a
+compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case raises nothing. Left for part 3, with
+the runtime's fault machinery it names: "fault" renamed out of the compiler (`faults`, `bfaults`,
+`@cpp(faults=...)`), the `SNK_` macros, `SNK_ENTER` in every function in place of `recursion_guard`, and README.md's
 and SPEC.md 4.7's examples. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
 catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's

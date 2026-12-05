@@ -387,6 +387,7 @@ void Group::init_(snakehead::set<snakehead::str> members, std::variant<snakehead
 // (the __eq__ @dataclass generates)
 bool Group::eq_(const Group* __snk_other) const
 {
+    snakehead::recursion_guard recursion_depth_;
     return this == __snk_other || snakehead::py_eq(members,
                                                    __snk_other->members) && snakehead::py_eq(owner, __snk_other->owner) && snakehead::py_eq(parent, __snk_other->parent);
 }

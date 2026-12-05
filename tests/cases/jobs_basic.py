@@ -48,7 +48,7 @@ def label(pair: tuple[str, int], scale: float) -> str:
 
 
 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-    total = sum(xs) + sum(n for _, n in words)
+    total = sum(xs, 0.0) + sum(n for _, n in words)
     return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
 
 

@@ -1,11 +1,11 @@
 Payload.__init__: not realtime: line 16 allocates a list
-Payload.total: may raise Exception; realtime
+Payload.total: realtime
 Boom.__init__: realtime
 Scope.__init__: realtime
 Scope.__enter__: realtime
-Scope.__exit__: may raise Exception; realtime
-held: may raise Exception; not realtime: line 42 is a generator, whose call allocates its frame
-scoped: may raise Exception; not realtime: line 56 is a generator, whose call allocates its frame
-inner: may raise Exception; not realtime: line 64 is a generator, whose call allocates its frame
-outer: may raise Exception; not realtime: line 73 is a generator, whose call allocates its frame
+Scope.__exit__: realtime
+held: not realtime: line 42 is a generator, whose call allocates its frame
+scoped: not realtime: line 56 is a generator, whose call allocates its frame
+inner: not realtime: line 64 is a generator, whose call allocates its frame
+outer: not realtime: line 73 is a generator, whose call allocates its frame
 churn: not realtime: line 88 allocates a list

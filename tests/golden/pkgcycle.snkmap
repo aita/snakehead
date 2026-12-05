@@ -16,8 +16,9 @@ file pc.b.impl.cpp pc/b.py
 70 20 try:
 73 21 print(read())
 79 23 print("b: AttributeError caught")
-81 24 print("b: end")
-85 2 from pc import a
+81 20 try:
+82 24 print("b: end")
+86 2 from pc import a
 file pc.a.impl.cpp pc/a.py
 20 2 from pc import b
 26 4 LIMIT: int = 7

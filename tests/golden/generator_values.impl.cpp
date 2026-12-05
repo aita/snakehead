@@ -1279,6 +1279,7 @@ void main()
     while (chain_1->next(v)) {
         snakehead::print("chain", v);
     }
+    snakehead::onward_if_raised();
     snakehead::Int c;
     ::generator_values::countdown* countdown_1 = snakehead::make<::generator_values::countdown>(3);
     while (countdown_1->next(c)) {

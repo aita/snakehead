@@ -254,6 +254,7 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
         snakehead::except<TooBig>([&](TooBig*) {
             result = -1.0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 

@@ -21,14 +21,14 @@ narrowed_branch: realtime
 Link.__init__: realtime
 field_or_local: realtime
 with_plain: realtime
-main: may raise IndexError, OverflowError, Exception; not realtime: line 147 allocates a Link object (it escapes: passed to Link(), which keeps it at line 147)
+main: may raise IndexError, OverflowError, ValueError; not realtime: line 147 allocates a Link object (it escapes: passed to Link(), which keeps it at line 147)
 apply_int: not realtime: line 170 calls a function value, which may do anything
 Bag.__init__: realtime
 Bag.items: not realtime: line 178 allocates a list
 checked_once: not realtime: line 185 makes a function value, which allocates
 Grabber.grab: not realtime: line 202 makes a function value, which allocates
 Runner.run: realtime
-Relay.__init__: may raise OverflowError, Exception; not realtime: line 215 calls a function value, which may do anything
+Relay.__init__: may raise OverflowError, ValueError; not realtime: line 215 calls a function value, which may do anything
 lambda (line 165): realtime
 lambda (line 185): realtime
 lambda (line 186): realtime

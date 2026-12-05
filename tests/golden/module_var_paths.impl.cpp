@@ -78,6 +78,7 @@ void __snk_top()
         snakehead::except<Skip>([&](Skip*) {
             ::module_var_paths::VALUE = -1;
         }));
+    snakehead::onward_if_raised();
     ::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
     if (snakehead::len(snakehead::sys::argv) >= 0) {
         ::module_var_paths::WHOLE.append(1);

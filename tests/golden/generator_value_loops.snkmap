@@ -33,11 +33,14 @@ file generator_value_loops.impl.cpp generator_value_loops.py
 394 46 src = count(4)
 396 47 for v in doubled(src):
 400 48 print("doubled", v)
-407 49 print("left", next(src))
-411 50 shapes: list[Shape] = [Shape(), Square()]
-413 51 for c in all_corners(shapes):
-417 52 print("all", c)
-423 53 for c in all_corners(shapes):
-427 54 print("first", c)
-428 55 break
-434 56 print("end")
+406 47 for v in doubled(src):
+408 49 print("left", next(src))
+412 50 shapes: list[Shape] = [Shape(), Square()]
+414 51 for c in all_corners(shapes):
+418 52 print("all", c)
+424 51 for c in all_corners(shapes):
+425 53 for c in all_corners(shapes):
+429 54 print("first", c)
+430 55 break
+436 53 for c in all_corners(shapes):
+437 56 print("end")

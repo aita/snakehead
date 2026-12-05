@@ -1,10 +1,10 @@
 [../../stdlib/heapq.py]
 heappush_max: may raise IndexError; not realtime: line 188 appends to a list, which can allocate
-heappop_max: may raise Exception, IndexError; realtime
+heappop_max: may raise IndexError, KeyError, ValueError; realtime
 heapreplace_max: may raise IndexError; realtime
 heappushpop_max: may raise IndexError; realtime
-heapify_max: may raise Exception, IndexError; realtime
+heapify_max: may raise OverflowError, IndexError; realtime
 _siftdown_max: may raise IndexError; realtime
 _siftup_max: may raise IndexError; realtime
 [std_heapq_max.py]
-main: may raise Exception, IndexError; not realtime: line 9 allocates a list
+main: may raise OverflowError, IndexError, KeyError, ValueError; not realtime: line 9 allocates a list

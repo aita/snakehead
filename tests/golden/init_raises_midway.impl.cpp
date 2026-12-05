@@ -144,6 +144,7 @@ void main()
             snakehead::except<Refused>([&](Refused* e) {
                 snakehead::print("refused", e->why);
             }));
+        snakehead::onward_if_raised();
     }
     for (Part* p_item_1 : seen) {
         p = p_item_1;
@@ -175,6 +176,7 @@ void main()
             snakehead::except<Refused>([&](Refused*) {
                 refused += 1;
             }));
+        snakehead::onward_if_raised();
         if (snakehead::Int(i) % 100 != 0) {
             seen.pop();
             if (snakehead::raised())
@@ -188,15 +190,11 @@ void main()
         __snk_comp_70_33.append(__snk_v_p_70_33->size);
     }
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_70_33);
-    if (snakehead::raised())
-        return;
     snakehead::list<snakehead::Int> __snk_comp_70_60;
     for (Part* __snk_v_p_70_60 : seen) {
         __snk_comp_70_60.append(snakehead::len(__snk_v_p_70_60->parts));
     }
     snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_70_60);
-    if (snakehead::raised())
-        return;
     snakehead::print(tmp_1, refused, tmp_2, tmp_3);
 }
 

@@ -53,5 +53,6 @@ g 22
 272 74 print(str(p), f"{p}")
 276 75 for part in p.parts():
 280 76 print(part)
-286 77 m: Entity = Mover("bob", 2.0)
-288 78 print(m.update(0.25), m.log)
+286 75 for part in p.parts():
+287 77 m: Entity = Mover("bob", 2.0)
+289 78 print(m.update(0.25), m.log)

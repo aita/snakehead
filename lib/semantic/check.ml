@@ -1959,13 +1959,12 @@ and builtin_sum fs loc args (kws : A.keyword list) =
   match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> as_list_arg fs a :: rest | [] -> []) with
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
-  | [ ({ ty = TList TFloat; _ } as x) ] ->
-    (* an empty list gives the int 0 in CPython: a fault (sum(xs, 0.0) has none) *)
-    call_rt (runtime ~faults:true (CFunc "snakehead::list_fsum")) TFloat loc [ x ]
-  | [ ({ ty = TList TFloat; _ } as x); ({ ty = TInt; _ } as s) ] ->
-    call_rt (runtime ~faults:true (CFunc "snakehead::list_fsum_from")) TFloat loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
     call_rt (runtime (CFunc "snakehead::list_fsum")) TFloat loc [ x; s ]
+  | [ { ty = TList TFloat; _ } ] | [ { ty = TList TFloat; _ }; _ ] ->
+    (* SPEC.md 4.3 row 6 (b): CPython's answer for an empty list is the int start (0), which
+       a float result cannot hold *)
+    error loc "sum() of floats needs a float start: write sum(xs, 0.0) (of an empty list CPython gives back the int start, which a float cannot hold)"
   | [ x ] | [ x; _ ] -> error loc "sum() of a %s is not supported yet (of a list of ints or floats it is)" (ty_name x.ty)
   | _ -> error loc "sum() takes one or two arguments"
 

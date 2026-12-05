@@ -5,11 +5,11 @@ class Lcg: heap
   field state: int
   def __init__(seed: int) -> None: realtime; escapes seed
   def next() -> int: realtime
-def signature(xs: list[float]) -> int: may raise Exception; realtime
+def signature(xs: list[float]) -> int: may raise ValueError, OverflowError; realtime
 def index_signature(idx: list[int]) -> int: realtime
-def make(kind: str, n: int, seed: int) -> list[float]: may raise Exception; not realtime; escapes seed
-def small_cases() -> None: may raise Exception, IndexError; not realtime
-def big_cases() -> None: may raise Exception, IndexError; not realtime
-def heapq_cases() -> None: may raise Exception, IndexError, ZeroDivisionError; not realtime
-def main() -> None: may raise Exception, IndexError, ZeroDivisionError; not realtime
+def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError; not realtime; escapes seed
+def small_cases() -> None: may raise ValueError, IndexError; not realtime
+def big_cases() -> None: may raise ValueError, OverflowError, IndexError; not realtime
+def heapq_cases() -> None: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime
+def main() -> None: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime
 cpp-interface 1cec8dae4a1bb6dc7389d854bb49ba86

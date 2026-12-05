@@ -216,14 +216,9 @@ void main()
         snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
     }
     snakehead::print(tmp_3, tmp_4, tmp_5, static_cast<Color>(member_4));
-    // L138: print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
-    snakehead::Int tmp_6 = -enum_value_(Level::HIGH);
-    snakehead::Int tmp_7 = enum_value_(Level::MID);
-    snakehead::Int tmp_8 = enum_value_(Level::LOW) ^ -1;
-    snakehead::Int tmp_9 = snakehead::abs_int(enum_value_(Level::LOW));
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, -enum_value_(Level::MID) * 2);
+    snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
+                     enum_value_(Level::LOW) ^ -1, snakehead::abs_int(enum_value_(Level::LOW)),
+                     -enum_value_(Level::MID) * 2);
     // L139: print(State(len(sys.argv) + 2))
     snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
     int member_5 = enum_index_(State{}, value_2);

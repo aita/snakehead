@@ -283,6 +283,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(Mover_parts_1);
         }));
+    snakehead::onward_if_raised();
     Entity* m = snakehead::init(mover_obj.make(), "bob", 2.0);
     // L78: print(m.update(0.25), m.log)
     double update_1 = m->update(0.25);

@@ -6,11 +6,11 @@ Box.pair_with: realtime
 Box.copy: not realtime: line 28 allocates a Box object (its field item is a T)
 Stack.__init__: not realtime: line 33 allocates a list
 Stack.push: not realtime: line 36 appends to a list, which can allocate
-Stack.pop: may raise Exception; realtime
+Stack.pop: may raise IndexError, KeyError, ValueError; realtime
 Stack.size: realtime
 unbox: realtime
 fill: not realtime: line 63 calls Stack.push, which appends to a list, which can allocate (line 36)
-main: may raise Exception; not realtime: line 68 calls Box.__init__, which allocates a list (line 12)
+main: may raise IndexError, KeyError, ValueError; not realtime: line 68 calls Box.__init__, which allocates a list (line 12)
 Tagged.__init__: not realtime: line 101 allocates a Tag object (it escapes: stored in a field at line 101)
 Tag.__init__: realtime
 Mark.same: realtime

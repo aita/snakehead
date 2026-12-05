@@ -2,18 +2,18 @@ snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
 def heappush[T](heap: list[T], item: T) -> None: may raise IndexError; not realtime; escapes item
-def heappop[T](heap: list[T]) -> T: may raise Exception, IndexError; realtime
+def heappop[T](heap: list[T]) -> T: may raise IndexError, KeyError, ValueError; realtime
 def heapreplace[T](heap: list[T], item: T) -> T: may raise IndexError; realtime; escapes item
 def heappushpop[T](heap: list[T], item: T) -> T: may raise IndexError; realtime; escapes item
-def heapify[T](heap: list[T]) -> None: may raise Exception, IndexError; realtime
-def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise Exception, IndexError; not realtime; escapes n
-def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise Exception, IndexError; not realtime; escapes n
-def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, Exception; not realtime; escapes values, orders, reverse
-def merge[T](iterables: tuple[Iterator[T], ...], reverse: bool) -> Iterator[T]: generator; may raise IndexError, Exception; not realtime; escapes iterables, reverse
+def heapify[T](heap: list[T]) -> None: may raise OverflowError, IndexError; realtime
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise IndexError, OverflowError, KeyError, ValueError; not realtime; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise IndexError, OverflowError, KeyError, ValueError; not realtime; escapes n
+def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError; not realtime; escapes values, orders, reverse
+def merge[T](iterables: tuple[Iterator[T], ...], reverse: bool) -> Iterator[T]: generator; may raise IndexError, OverflowError, KeyError, ValueError; not realtime; escapes iterables, reverse
 def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; realtime
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError; realtime
 def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; realtime
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
-def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, Exception; not realtime
+def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, OverflowError, KeyError, ValueError; not realtime
 cpp-interface dd69d1c5cda642869caa6042fd0bdfec

@@ -266,6 +266,7 @@ snakehead::fn<snakehead::str()> with_targets()
             b->value = snakehead::shaded(b_value);
             get = lambda_closure_76_18{b};
         });
+        snakehead::onward_if_raised();
     }
     return get;
 }
@@ -304,6 +305,7 @@ snakehead::list<snakehead::Int> except_targets()
                 snakehead::fn<snakehead::Int()> read = lambda_closure_96_38{e};
                 got.append(read());
             }));
+        snakehead::onward_if_raised();
     }
     return got;
 }

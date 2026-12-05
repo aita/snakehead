@@ -92,6 +92,7 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -109,6 +110,7 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             snakehead::print("caught");
         }));
+    snakehead::onward_if_raised();
 }
 
 // L45: def third(xs: list[int]) -> int:
@@ -122,6 +124,7 @@ snakehead::Int third(snakehead::list<snakehead::Int> xs)
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -136,6 +139,7 @@ double ratio(double a, double b)
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0.0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -165,6 +169,7 @@ snakehead::Int guarded(snakehead::Int n)
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -185,6 +190,7 @@ snakehead::Int sign(snakehead::Int n)
             result = 0;
             returning = true;
         }));
+    snakehead::onward_if_raised();
     if (returning)
         return result;
     return n;
@@ -202,6 +208,7 @@ snakehead::Int typed()
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             result = 0;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -217,6 +224,7 @@ snakehead::str lookup_error()
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             result = "lookup";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -232,6 +240,7 @@ snakehead::str not_str(snakehead::Int n)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "int argument";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -248,6 +257,7 @@ snakehead::str two_args(snakehead::Int n)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "two arguments";
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 
@@ -266,6 +276,7 @@ snakehead::Int call_val(A* a)
         snakehead::except<E>([&](E*) {
             result = -1;
         }));
+    snakehead::onward_if_raised();
     return result;
 }
 

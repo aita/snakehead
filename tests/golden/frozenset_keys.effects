@@ -1,1 +1,1 @@
-main: may raise Exception, KeyError; not realtime: line 7 allocates a list
+main: may raise ValueError, KeyError; not realtime: line 7 allocates a list

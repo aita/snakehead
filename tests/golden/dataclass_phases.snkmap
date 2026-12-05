@@ -32,17 +32,19 @@ g 205
 226 63 g = Gauge(name, value)
 229 64 print(g, g.history)
 232 66 print("error:", e.what)
-237 69 def main() -> None:
-242 70 make("v", 1.5)
-243 71 make("w", -1.0)
-244 72 d = Dial("d", -5.0, 3)
-245 73 print(d, d.history)
-246 74 try:
-248 75 p = Panel("p", 2.0)
-251 76 print(p, p.label, p.history)
-252 77 Panel("q", -2.0)
-257 79 print("error:", e.what)
-259 80 b = Box(2, h=3)
-260 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-261 82 s = Spot(1, 2)
-262 83 print(s, s.z, s == Spot(1, 2))
+234 62 try:
+238 69 def main() -> None:
+243 70 make("v", 1.5)
+244 71 make("w", -1.0)
+245 72 d = Dial("d", -5.0, 3)
+246 73 print(d, d.history)
+247 74 try:
+249 75 p = Panel("p", 2.0)
+252 76 print(p, p.label, p.history)
+253 77 Panel("q", -2.0)
+258 79 print("error:", e.what)
+260 74 try:
+261 80 b = Box(2, h=3)
+262 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+263 82 s = Spot(1, 2)
+264 83 print(s, s.z, s == Spot(1, 2))

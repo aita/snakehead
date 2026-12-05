@@ -1,6 +1,6 @@
 [../../../stdlib/math.py]
-sqrt: may raise Exception; realtime
-$init: may raise Exception; realtime
+sqrt: may raise ValueError, OverflowError; realtime
+$init: may raise ValueError; realtime
 [../shared/measures.py]
 area: realtime
 Box.volume: realtime
@@ -17,10 +17,10 @@ mix: realtime
 count_items: realtime
 shadowed: not realtime: line 23 allocates a list
 lazy_area: realtime
-lazy_root: may raise Exception; realtime
+lazy_root: may raise ValueError, OverflowError; realtime
 lazy_module: realtime
 nested: not realtime: line 49 makes a function value, which allocates
-main: may raise Exception, KeyError; not realtime: line 58 allocates a list
-$init: may raise Exception; realtime
-$start: may raise Exception, KeyError; not realtime: line 55 calls main, which allocates a list (line 58)
+main: may raise ValueError, OverflowError, KeyError; not realtime: line 58 allocates a list
+$init: may raise ValueError; realtime
+$start: may raise ValueError, OverflowError, KeyError; not realtime: line 55 calls main, which allocates a list (line 58)
 inner (line 49): realtime

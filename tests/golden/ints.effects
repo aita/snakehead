@@ -4,4 +4,4 @@ floors: not realtime: line 31 allocates a list
 weighted: may raise IndexError; realtime
 last_index: may raise IndexError; realtime
 countdown: realtime
-main: may raise ZeroDivisionError, IndexError, Exception; not realtime: line 58 allocates a list
+main: may raise ZeroDivisionError, IndexError; not realtime: line 58 allocates a list

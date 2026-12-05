@@ -243,6 +243,7 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad size", e->size);
         }));
+    snakehead::onward_if_raised();
     LabelledGrid* lg = snakehead::init(labelledgrid_obj.make(), "map", 3);
     if (snakehead::raised())
         return;
@@ -256,6 +257,7 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad labelled size", e->size);
         }));
+    snakehead::onward_if_raised();
     Square* sq = snakehead::init(square_obj.make(), 2.5);
     snakehead::print(sq->name, sq->sides, sq->size);
     Polygon* p = snakehead::init(polygon_obj.make(), 6);
@@ -275,6 +277,7 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad range", e->size);
         }));
+    snakehead::onward_if_raised();
     // L88: print(Grid(2, 2).cells[4])
     Grid* grid_2 = snakehead::init(grid_obj_1.make(), 2, 2);
     if (snakehead::raised())

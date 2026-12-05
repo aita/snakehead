@@ -70,29 +70,30 @@ file enumerate_zip.impl.cpp enumerate_zip.py
 375 85 print(i, kv)
 377 86 for i, n in enumerate(countdown(3)):
 388 87 print("got", i, n)
-393 90 for n, name in zip(countdown(5), names):
-403 91 print(n, name)
-409 90 for n, name in zip(countdown(5), names):
-412 92 print([i * s for i, s in enumerate(scores)])
-422 93 print({name: i for i, name in enumerate(names)})
-432 94 print(list(zip(names, scores)))
-444 95 print(list(enumerate(names, 1)))
-454 96 print(dict(zip(names, scores)))
-467 97 print(dict(enumerate(names)))
-477 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
-489 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-504 100 it = zip(names, scores)
-507 101 print(next(it), next(it))
-517 102 for rest in it:
-519 103 print("rest", rest)
-521 102 for rest in it:
-523 104 e = enumerate(names)
-526 105 print(next(e))
-531 106 print(list(e))
-542 107 print(list(zip(names)))
-552 108 print(Grid().total())
-553 109 pairs = [(1, "a"), (2, "b")]
-558 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-569 111 print(list(zip(nums, letters, nums)))
-581 112 closing()
-582 113 start_cell()
+390 86 for i, n in enumerate(countdown(3)):
+394 90 for n, name in zip(countdown(5), names):
+404 91 print(n, name)
+410 90 for n, name in zip(countdown(5), names):
+413 92 print([i * s for i, s in enumerate(scores)])
+423 93 print({name: i for i, name in enumerate(names)})
+433 94 print(list(zip(names, scores)))
+445 95 print(list(enumerate(names, 1)))
+455 96 print(dict(zip(names, scores)))
+468 97 print(dict(enumerate(names)))
+478 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
+490 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
+502 100 it = zip(names, scores)
+505 101 print(next(it), next(it))
+515 102 for rest in it:
+517 103 print("rest", rest)
+519 102 for rest in it:
+521 104 e = enumerate(names)
+524 105 print(next(e))
+529 106 print(list(e))
+540 107 print(list(zip(names)))
+550 108 print(Grid().total())
+551 109 pairs = [(1, "a"), (2, "b")]
+556 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+567 111 print(list(zip(nums, letters, nums)))
+579 112 closing()
+580 113 start_cell()

@@ -6,4 +6,4 @@ Point.__eq__: realtime
 Point.__hash__: realtime
 Money.__str__: not realtime: line 60 allocates a str
 Money.__repr__: not realtime: line 63 allocates a str
-main: may raise Exception, KeyError; not realtime: line 67 allocates a list
+main: may raise ValueError, KeyError; not realtime: line 67 allocates a list

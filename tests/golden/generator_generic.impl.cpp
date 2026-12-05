@@ -111,18 +111,21 @@ void main()
     while (each_1->next(n)) {
         snakehead::print(n);
     }
+    snakehead::onward_if_raised();
     snakehead::str s;
     ::generator_generic::each<snakehead::str>* each_2 = snakehead::make<::generator_generic::each<snakehead::str>>(snakehead::list<snakehead::str>{"a",
                                                                                                                                                    "b"});
     while (each_2->next(s)) {
         snakehead::print(s);
     }
+    snakehead::onward_if_raised();
     Point* p;
     ::generator_generic::each<Point*>* each_3 = snakehead::make<::generator_generic::each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
                                                                                                                            snakehead::init(snakehead::make<Point>(), 2)});
     while (each_3->next(p)) {
         snakehead::print(p->str_(), p->x);
     }
+    snakehead::onward_if_raised();
     snakehead::Int v;
     ::generator_generic::again* again_1 = snakehead::make<::generator_generic::again>(snakehead::list<snakehead::Int>{4,
                                                                                                                       5});
@@ -147,6 +150,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(tagged_1);
         }));
+    snakehead::onward_if_raised();
     std::pair<snakehead::str, double> __snk_item73_8;
     ::generator_generic::pairs<snakehead::str, double>* pairs_1 = snakehead::make<::generator_generic::pairs<snakehead::str, double>>(snakehead::list<snakehead::str>{"x", "y", "z"},
                                                                                                                                       snakehead::list<double>{1.5, 2.5});

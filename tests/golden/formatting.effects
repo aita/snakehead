@@ -1,2 +1,2 @@
 noisy: realtime
-main: may raise Exception; not realtime: line 20 allocates a str
+main: may raise ValueError, OverflowError; not realtime: line 20 allocates a str

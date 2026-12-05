@@ -37,16 +37,18 @@ file init_raises_midway.impl.cpp init_raises_midway.py
 139 53 p = build(name, size, seen)
 142 54 print("made", p.name, p.size, p.parts)
 145 56 print("refused", e.why)
-148 57 for p in seen:
-150 58 print(p.name, p.size, p.parts)
-152 59 strict = [p for p in seen if isinstance(p, Strict)]
-160 60 print([s.limit for s in strict])
-165 61 seen.clear()
-166 62 refused = 0
-167 63 for i in range(20000):
-168 64 try:
-170 65 build("s" + str(i), i % 40, seen)
-176 67 refused += 1
-178 68 if i % 100 != 0:
-179 69 seen.pop()
-185 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+147 52 try:
+149 57 for p in seen:
+151 58 print(p.name, p.size, p.parts)
+153 59 strict = [p for p in seen if isinstance(p, Strict)]
+161 60 print([s.limit for s in strict])
+166 61 seen.clear()
+167 62 refused = 0
+168 63 for i in range(20000):
+169 64 try:
+171 65 build("s" + str(i), i % 40, seen)
+177 67 refused += 1
+179 64 try:
+180 68 if i % 100 != 0:
+181 69 seen.pop()
+187 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))

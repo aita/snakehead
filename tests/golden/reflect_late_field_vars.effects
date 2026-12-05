@@ -1,5 +1,5 @@
-Base.__init__: may raise IndexError, Exception; not realtime: line 13 calls Base.announce, which allocates a list (line 16)
-Base.announce: may raise IndexError, Exception; not realtime: line 16 allocates a list
-Child.__init__: may raise IndexError, Exception; not realtime: line 21 calls Base.__init__, which calls Base.announce, which allocates a list (line 16)
-Child.announce: may raise IndexError, Exception; not realtime: line 25 allocates a list
-main: may raise IndexError, Exception; not realtime: line 31 allocates a Base object (its __init__ keeps self)
+Base.__init__: may raise IndexError, AttributeError, TypeError; not realtime: line 13 calls Base.announce, which allocates a list (line 16)
+Base.announce: may raise IndexError, AttributeError, TypeError; not realtime: line 16 allocates a list
+Child.__init__: may raise IndexError, AttributeError, TypeError; not realtime: line 21 calls Base.__init__, which calls Base.announce, which allocates a list (line 16)
+Child.announce: may raise IndexError, AttributeError, TypeError; not realtime: line 25 allocates a list
+main: may raise IndexError, AttributeError, TypeError; not realtime: line 31 allocates a Base object (its __init__ keeps self)

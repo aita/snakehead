@@ -587,6 +587,28 @@ bool entry_uncaught()
 
 namespace {
 
+[[noreturn]] void unwind();
+
+}  // namespace
+
+// (errors.hpp) The pending exception becomes the fault it was again (entry_uncaught rebuilds the
+// fault from it, as for the report), and the fault goes on to the next recovery record, where a
+// try_ with a matching clause catches it.
+void raise_onward()
+{
+    (void)entry_uncaught();   // (onward_if_raised calls it only when one is pending)
+    ctx().fault.pending = true;
+    unwind();
+}
+
+void onward_unless_closing_()
+{
+    if (!is_instance(ctx().raised, &GeneratorExit::descriptor))
+        raise_onward();
+}
+
+namespace {
+
 // Jump to the innermost recovery record, popping it.
 [[noreturn]] void unwind()
 {

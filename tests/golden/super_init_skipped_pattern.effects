@@ -3,11 +3,11 @@ Quiet.__init__: realtime
 first: may raise AttributeError; not realtime: line 36 allocates a str
 last: may raise AttributeError; not realtime: line 48 allocates a str
 again: may raise AttributeError; not realtime: line 57 allocates a str
-of_any: may raise Exception, AttributeError; not realtime: line 65 allocates a str
+of_any: may raise TypeError, AttributeError; not realtime: line 65 allocates a str
 Base.__init__: realtime
 Child.__init__: realtime
 Shown.__init__: may raise AttributeError; realtime
 Shown.show: realtime
 Later.__init__: may raise AttributeError; realtime
 Later.show: may raise AttributeError; realtime
-main: may raise AttributeError, Exception; not realtime: line 107 allocates a Say object (it escapes: stored in a literal at line 107)
+main: may raise AttributeError, TypeError; not realtime: line 107 allocates a Say object (it escapes: stored in a literal at line 107)

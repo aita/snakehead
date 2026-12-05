@@ -516,6 +516,13 @@ let dc_init_method (c : cls) =
   { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
 
+(* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
+   its fields, item 1): it counts its depth, as a function on a cycle does (depth_guard). *)
+let generated_guard (c : cls) name body =
+  if Semantic.Effects.is_recursive_generated c name
+  then C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit)) :: body
+  else body
+
 (* Whether [c] generates its repr_, and whether a class above it does (its repr_ overrides it).
    A TypedDict's is a dict's (Structural.td_repr). *)
 let gen_repr (c : cls) = c.dataclass && c.drepr && c.printed && find_method c "__repr__" = None && not (is_typeddict c)
@@ -556,7 +563,7 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ];
+            body = generated_guard c "__repr__" (using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
 (* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:
@@ -620,11 +627,11 @@ let eq_method (c : cls) : C.member =
     let cast = Printf.sprintf "const %s* %s = static_cast<const %s*>(%s)" (cls_cpp c) other (cls_cpp c) other_ in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
               params = [ "const " ^ cls_cpp root ^ "* " ^ other_ ]; qual = " const override"; inits = [];
-              body = [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
+              body = generated_guard c "__eq__" [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
   else
     let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
-              params = [ other_param c ]; qual = " const"; inits = []; body = [ C.s (C.Return (Some body)) ]; fsrc = None;
+              params = [ other_param c ]; qual = " const"; inits = []; body = generated_guard c "__eq__" [ C.s (C.Return (Some body)) ]; fsrc = None;
               prefix = (if overridden then "virtual " else "") }
 
 (* < <= > >= of @dataclass(order=True): the fields compared as tuples, the first that differs
@@ -827,7 +834,9 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       let fs = List.filter hash_field (dc_fields c) in
       let args = List.map (fun (f : field) -> call "o" (Semantic.Names.cpp f.fname)) fs in
       [ C.DText "// (the __hash__ @dataclass generates)";
-        C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_fields(%s); }" head t (String.concat ", " args));
+        C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { %sreturn snakehead::hash_fields(%s); }" head t
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   let defs = (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in

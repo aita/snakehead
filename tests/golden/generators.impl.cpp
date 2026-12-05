@@ -366,6 +366,7 @@ bool shifted::next(snakehead::Int& out)
                 return false;
             }
         }
+        snakehead::onward_unless_closing();
     }
     state = -1;
     return false;
@@ -414,6 +415,7 @@ bool positives::next(snakehead::Int& out)
                 snakehead::otherwise([&] {
                     snakehead::print("ok", x);
                 }));
+            snakehead::onward_unless_closing();
             if (continuing)
                 continue;
             // L89: yield y
@@ -479,6 +481,7 @@ bool until_zero::next(snakehead::Int& out)
                 snakehead::finally([&] {
                     snakehead::print("checked", x);
                 }));
+            snakehead::onward_unless_closing();
             if (returning) {
                 state = -1;
                 return false;
@@ -755,6 +758,7 @@ bool scoped::next(snakehead::Int& out)
                 v = snakehead::Int(i) * 3;
                 snakehead::print("in", sc->name, v);
             });
+            snakehead::onward_unless_closing();
             // L134: yield v
             out = v;
             state = 1;
@@ -928,23 +932,27 @@ void main()
     while (squares_1->next(s)) {
         total += s;
     }
+    snakehead::onward_if_raised();
     snakehead::print("squares", total);
     snakehead::Int c;
     ::generators::collatz* collatz_1 = snakehead::make<::generators::collatz>(6);
     while (collatz_1->next(c)) {
         snakehead::print("collatz", c);
     }
+    snakehead::onward_if_raised();
     snakehead::Int f;
     ::generators::framed* framed_1 = snakehead::make<::generators::framed>(5);
     while (framed_1->next(f)) {
         snakehead::print("framed", f);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::str> ws{"a", "", "end", "b"};
     snakehead::str w;
     ::generators::loud* loud_1 = snakehead::make<::generators::loud>(ws);
     while (loud_1->next(w)) {
         snakehead::print("loud", w);
     }
+    snakehead::onward_if_raised();
     snakehead::print(ws);
     snakehead::Int v;
     ::generators::values* values_1 = snakehead::make<::generators::values>(snakehead::dict<snakehead::str,
@@ -952,10 +960,12 @@ void main()
     while (values_1->next(v)) {
         snakehead::print("value", v);
     }
+    snakehead::onward_if_raised();
     ::generators::shifted* shifted_1 = snakehead::make<::generators::shifted>(4);
     while (shifted_1->next(s)) {
         snakehead::print("shifted", s);
     }
+    snakehead::onward_if_raised();
     snakehead::Int p;
     ::generators::positives* positives_1 = snakehead::make<::generators::positives>(snakehead::list<snakehead::Int>{3,
                                                                                                                     -1,
@@ -963,6 +973,7 @@ void main()
     while (positives_1->next(p)) {
         snakehead::print("positive", p);
     }
+    snakehead::onward_if_raised();
     snakehead::Int u;
     ::generators::until_zero* until_zero_1 = snakehead::make<::generators::until_zero>(snakehead::list<snakehead::Int>{5,
                                                                                                                        7,
@@ -971,12 +982,14 @@ void main()
     while (until_zero_1->next(u)) {
         snakehead::print("until", u);
     }
+    snakehead::onward_if_raised();
     ::generators::until_zero* until_zero_2 = snakehead::make<::generators::until_zero>(snakehead::list<snakehead::Int>{1,
                                                                                                                        80,
                                                                                                                        2});
     while (until_zero_2->next(u)) {
         snakehead::print("until", u);
     }
+    snakehead::onward_if_raised();
     snakehead::Int g;
     ::generators::guarded* guarded_1 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{1,
                                                                                                               2});
@@ -989,6 +1002,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_1);
         }));
+    snakehead::onward_if_raised();
     ::generators::guarded* guarded_2 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{1,
                                                                                                               -2,
                                                                                                               3});
@@ -1001,6 +1015,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_2);
         }));
+    snakehead::onward_if_raised();
     ::generators::guarded* guarded_3 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{4,
                                                                                                               5});
     snakehead::try_(
@@ -1013,6 +1028,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_3);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int k;
     ::generators::caught* caught_1 = snakehead::make<::generators::caught>(snakehead::list<snakehead::Int>{7,
                                                                                                            -7,
@@ -1020,10 +1036,12 @@ void main()
     while (caught_1->next(k)) {
         snakehead::print("caught", k);
     }
+    snakehead::onward_if_raised();
     ::generators::scoped* scoped_1 = snakehead::make<::generators::scoped>(2);
     while (scoped_1->next(k)) {
         snakehead::print("scoped", k);
     }
+    snakehead::onward_if_raised();
     ::generators::indexed* indexed_1 = snakehead::make<::generators::indexed>(snakehead::list<snakehead::Int>{5,
                                                                                                               6});
     while (indexed_1->next(k)) {
@@ -1045,6 +1063,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("leaked", e->code);
         }));
+    snakehead::onward_if_raised();
 }
 
 }  // namespace generators

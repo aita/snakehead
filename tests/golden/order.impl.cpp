@@ -120,6 +120,7 @@ void main()
         snakehead::except<Empty>([&](Empty*) {
             snakehead::print("empty");
         }));
+    snakehead::onward_if_raised();
 }
 
 }  // namespace order

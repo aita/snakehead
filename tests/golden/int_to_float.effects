@@ -3,4 +3,4 @@ Mover.step: realtime
 scale: realtime
 half: realtime
 maybe: realtime
-main: may raise IndexError, Exception, KeyError; not realtime: line 46 allocates a list
+main: may raise IndexError, KeyError; not realtime: line 46 allocates a list

@@ -231,6 +231,7 @@ void make(snakehead::str name, double value)
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
         }));
+    snakehead::onward_if_raised();
 }
 
 // L69: def main() -> None:
@@ -256,6 +257,7 @@ void main()
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
         }));
+    snakehead::onward_if_raised();
     Box b{2, 1, 3};
     snakehead::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));
     Spot s{.x = 1, .y = 2};

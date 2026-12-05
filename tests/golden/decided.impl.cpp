@@ -149,6 +149,7 @@ void Tree::init_(snakehead::Int v, Tree* parent)
 // (the __repr__ @dataclass generates)
 snakehead::str Tree::repr_() const
 {
+    snakehead::recursion_guard recursion_depth_;
     return snakehead::format("Tree(v=", v, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
 }
@@ -509,6 +510,8 @@ void main()
     if (snakehead::raised())
         return;
     ::decided::optional_fields_printed();
+    if (snakehead::raised())
+        return;
     ::decided::empty_branches();
 }
 

@@ -4,4 +4,4 @@ Part.check: may raise Refused; realtime
 Strict.__init__: may raise Refused; not realtime: line 34 calls Part.__init__, which allocates a list (line 19)
 Strict.check: may raise Refused; realtime
 build: may raise Refused; not realtime: line 45 allocates a Strict object (its __init__ keeps self)
-main: may raise Exception; not realtime: line 50 allocates a list
+main: may raise IndexError, KeyError, ValueError; not realtime: line 50 allocates a list

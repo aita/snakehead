@@ -55,8 +55,10 @@ struct Table {
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
     {
-        if (index.empty())
+        if (index.empty()) {
+            (void)hash_key(key);   // CPython hashes the key first: a __hash__ runs (and may raise) (item 5)
             return -1;
+        }
         const std::size_t mask = index.size() - 1;
         for (auto slot = static_cast<std::size_t>(hash_key(key)) & mask;; slot = (slot + 1) & mask) {
             const std::int64_t at = index[slot];

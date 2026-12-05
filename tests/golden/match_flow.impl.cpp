@@ -333,6 +333,7 @@ void main()
     while (tokens_1->next(t)) {
         out_.append(t);
     }
+    snakehead::onward_if_raised();
     snakehead::print(out_);
     // L151: print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
     snakehead::str nested_1 = ::match_flow::nested(std::variant<snakehead::Int, snakehead::str,

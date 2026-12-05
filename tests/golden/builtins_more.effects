@@ -3,21 +3,21 @@ double: realtime
 is_even: realtime
 numbers: not realtime: line 43 is a generator, whose call allocates its frame
 Feed.__init__: realtime
-Feed.drain: may raise Exception; not realtime: line 56 allocates a list
-generator_values: may raise StopIteration, Exception; not realtime: line 61 creates a generator, which allocates its frame
-rounding: may raise Exception, OverflowError, ZeroDivisionError, ValueError; realtime
-arithmetic: may raise Exception, OverflowError, ZeroDivisionError, ValueError; realtime
-text: may raise Exception; not realtime: line 92 allocates a str
-hashing: may raise Exception, OverflowError, ZeroDivisionError, ValueError; not realtime: line 104 allocates a list
+Feed.drain: not realtime: line 56 allocates a list
+generator_values: may raise StopIteration, ValueError; not realtime: line 61 creates a generator, which allocates its frame
+rounding: may raise ValueError, OverflowError, ZeroDivisionError; realtime
+arithmetic: may raise ZeroDivisionError, OverflowError, ValueError; realtime
+text: may raise ValueError; not realtime: line 92 allocates a str
+hashing: may raise ValueError, OverflowError, ZeroDivisionError; not realtime: line 104 allocates a list
 classes: realtime
-iterators: may raise Exception, StopIteration; not realtime: line 114 allocates a list
-frozensets: may raise Exception, KeyError; not realtime: line 172 allocates a list
-main: may raise Exception, OverflowError, ZeroDivisionError, ValueError, StopIteration, KeyError; not realtime: line 191 calls text, which allocates a str (line 92)
+iterators: may raise OverflowError, ValueError, StopIteration, IndexError, KeyError; not realtime: line 114 allocates a list
+frozensets: may raise ValueError, KeyError; not realtime: line 172 allocates a list
+main: may raise ValueError, OverflowError, ZeroDivisionError, StopIteration, IndexError, KeyError; not realtime: line 191 calls text, which allocates a str (line 92)
 lambda (line 65): not realtime: line 65 allocates a str
 lambda (line 132): not realtime: line 132 allocates a str
 lambda (line 132): realtime
 lambda (line 133): realtime
-lambda (line 134): may raise Exception; realtime
+lambda (line 134): realtime
 lambda (line 135): not realtime: line 135 allocates a str
 lambda (line 135): not realtime: line 135 allocates a str
 lambda (line 136): realtime

@@ -56,7 +56,7 @@ def parts() -> None:
 
 def sums() -> None:
     empty: list[float] = []
-    print(fsum([0.1] * 10), sum([0.1] * 10), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+    print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
     print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
     print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
     print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))

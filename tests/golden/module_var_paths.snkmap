@@ -17,9 +17,10 @@ file module_var_paths.impl.cpp module_var_paths.py
 68 23 try:
 71 24 VALUE: int = parse("x")
 79 26 VALUE = -1
-81 27 WHOLE: list[int] = []
-82 28 if len(sys.argv) >= 0:
-83 29 WHOLE.append(1)
-85 41 CFG: int = 3
-86 42 main()
-90 17 if len(sys.argv) < 100:
+81 23 try:
+82 27 WHOLE: list[int] = []
+83 28 if len(sys.argv) >= 0:
+84 29 WHOLE.append(1)
+86 41 CFG: int = 3
+87 42 main()
+91 17 if len(sys.argv) < 100:

@@ -755,21 +755,10 @@ private:
     }
 };
 
-// sum(xs) of floats as CPython 3.12 and later add them: an int start (0 unless given) plus
-// the first element, then the rest with Neumaier's compensated sum, the compensation added
-// at the end when it is not zero and finite. An empty list would give the int start back,
-// which a float expression cannot hold: a ValueError fault (sum(xs, 0.0) never faults).
-namespace detail {
-double fsum_after_first(const list<double>& xs, Int start);
-}
-SNAKEHEAD_INLINE double list_fsum_from(const list<double>& xs, Int start)
-{
-    if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "sum() of an empty list of floats (CPython gives back the int start: pass a float start, sum(xs, 0.0))");
-    return detail::fsum_after_first(xs, start);
-}
-SNAKEHEAD_INLINE double list_fsum(const list<double>& xs) { return list_fsum_from(xs, 0); }
-// sum(xs, start) with a float start: the compensated sum from it, over every element
+// sum(xs, start) of floats with a float start, as CPython 3.12 and later add them: Neumaier's
+// compensated sum from the start over every element, the compensation added at the end when it
+// is not zero and finite (the compiler rejects sum() of floats without a float start, SPEC.md 4.3
+// row 6)
 double list_fsum(const list<double>& xs, double start);
 
 // t[i] of a tuple whose items are of one type, i known only when the program runs: negative

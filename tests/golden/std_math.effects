@@ -1,48 +1,48 @@
 [../../stdlib/math.py]
-sqrt: may raise Exception; realtime
-cbrt: may raise Exception; realtime
-exp: may raise Exception; realtime
-exp2: may raise Exception; realtime
-expm1: may raise Exception; realtime
-_log: may raise Exception; realtime
-log: may raise Exception, ZeroDivisionError; realtime
-log2: may raise Exception; realtime
-log10: may raise Exception; realtime
-log1p: may raise Exception; realtime
-pow: may raise Exception; realtime
-sin: may raise Exception; realtime
-cos: may raise Exception; realtime
-tan: may raise Exception; realtime
-asin: may raise Exception; realtime
-acos: may raise Exception; realtime
-atan: may raise Exception; realtime
+sqrt: may raise ValueError, OverflowError; realtime
+cbrt: may raise ValueError, OverflowError; realtime
+exp: may raise ValueError, OverflowError; realtime
+exp2: may raise ValueError, OverflowError; realtime
+expm1: may raise ValueError, OverflowError; realtime
+_log: may raise ValueError, OverflowError; realtime
+log: may raise ValueError, OverflowError, ZeroDivisionError; realtime
+log2: may raise ValueError, OverflowError; realtime
+log10: may raise ValueError, OverflowError; realtime
+log1p: may raise ValueError, OverflowError; realtime
+pow: may raise ValueError, OverflowError; realtime
+sin: may raise ValueError, OverflowError; realtime
+cos: may raise ValueError, OverflowError; realtime
+tan: may raise ValueError, OverflowError; realtime
+asin: may raise ValueError, OverflowError; realtime
+acos: may raise ValueError, OverflowError; realtime
+atan: may raise ValueError, OverflowError; realtime
 atan2: realtime
-sinh: may raise Exception; realtime
-cosh: may raise Exception; realtime
-tanh: may raise Exception; realtime
-asinh: may raise Exception; realtime
-acosh: may raise Exception; realtime
-atanh: may raise Exception; realtime
+sinh: may raise ValueError, OverflowError; realtime
+cosh: may raise ValueError, OverflowError; realtime
+tanh: may raise ValueError, OverflowError; realtime
+asinh: may raise ValueError, OverflowError; realtime
+acosh: may raise ValueError, OverflowError; realtime
+atanh: may raise ValueError, OverflowError; realtime
 degrees: realtime
 radians: realtime
 hypot: not realtime: line 218 allocates a list
-dist: may raise Exception, ValueError, IndexError; not realtime: line 232 allocates a list
+dist: may raise ValueError, OverflowError, IndexError; not realtime: line 232 allocates a list
 _vector_norm: realtime
 erf: realtime
 erfc: realtime
-gamma: may raise Exception; realtime
-lgamma: may raise Exception; realtime
-_floor: may raise Exception; realtime
-_ceil: may raise Exception; realtime
-_trunc: may raise Exception; realtime
-floor: may raise Exception; realtime
-ceil: may raise Exception; realtime
-trunc: may raise Exception; realtime
+gamma: may raise ValueError, OverflowError; realtime
+lgamma: may raise ValueError, OverflowError; realtime
+_floor: may raise ValueError, OverflowError; realtime
+_ceil: may raise ValueError, OverflowError; realtime
+_trunc: may raise ValueError, OverflowError; realtime
+floor: may raise ValueError, OverflowError; realtime
+ceil: may raise ValueError, OverflowError; realtime
+trunc: may raise ValueError, OverflowError; realtime
 fabs: realtime
 copysign: realtime
-fmod: may raise Exception; realtime
-remainder: may raise Exception; realtime
-ldexp: may raise Exception; realtime
+fmod: may raise ValueError, OverflowError; realtime
+remainder: may raise ValueError, OverflowError; realtime
+ldexp: may raise ValueError, OverflowError; realtime
 _frexp_mantissa: realtime
 _frexp_exponent: realtime
 frexp: realtime
@@ -50,32 +50,32 @@ _modf_fraction: realtime
 _modf_integer: realtime
 modf: realtime
 _nextafter: realtime
-_nextafter_steps: may raise Exception; realtime
-nextafter: may raise Exception; realtime
+_nextafter_steps: may raise ValueError, OverflowError; realtime
+nextafter: may raise ValueError, OverflowError; realtime
 ulp: realtime
 isnan: realtime
 isinf: realtime
 isfinite: realtime
 isclose: may raise ValueError; realtime
-fsum: may raise IndexError, OverflowError, Exception, ValueError; not realtime: line 446 allocates a list
+fsum: may raise IndexError, OverflowError, ValueError; not realtime: line 446 allocates a list
 factorial: may raise ValueError; realtime
-gcd: may raise ZeroDivisionError, Exception; realtime
-lcm: may raise ZeroDivisionError, Exception; not realtime: line 543 allocates the tuple of *args
+gcd: may raise ZeroDivisionError; realtime
+lcm: may raise ZeroDivisionError; not realtime: line 543 allocates the tuple of *args
 _bit_length: realtime
-isqrt: may raise ValueError, Exception, ZeroDivisionError; realtime
-comb: may raise ValueError, ZeroDivisionError, Exception; not realtime: line 585 allocates the tuple of *args
+isqrt: may raise ValueError, OverflowError, ZeroDivisionError; realtime
+comb: may raise ValueError, ZeroDivisionError; not realtime: line 585 allocates the tuple of *args
 perm: may raise ValueError; realtime
-$init: may raise Exception; realtime
+$init: may raise ValueError; realtime
 [std_math.py]
 show: not realtime: line 10 allocates a str
-powers: may raise Exception, ZeroDivisionError; not realtime: line 14 calls show, which allocates a str (line 10)
-trigonometry: may raise Exception, ValueError, IndexError; not realtime: line 24 calls show, which allocates a str (line 10)
-special: may raise Exception; not realtime: line 35 calls show, which allocates a str (line 10)
-parts: may raise Exception, ValueError; realtime
-sums: may raise IndexError, OverflowError, Exception, ValueError, ZeroDivisionError; not realtime: line 58 allocates a list
-integers: may raise ValueError, ZeroDivisionError, Exception; not realtime: line 67 allocates the tuple of *args
-arguments: may raise ValueError, IndexError, OverflowError, Exception, ZeroDivisionError; not realtime: line 76 allocates a list
-values: may raise Exception; not realtime: line 93 makes a function value, which allocates
-main: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime: line 98 calls powers, which calls show, which allocates a str (line 10)
-$init: may raise Exception; realtime
-$start: may raise Exception, ZeroDivisionError, ValueError, IndexError, OverflowError; not realtime: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)
+powers: may raise ValueError, OverflowError, ZeroDivisionError; not realtime: line 14 calls show, which allocates a str (line 10)
+trigonometry: may raise ValueError, OverflowError, IndexError; not realtime: line 24 calls show, which allocates a str (line 10)
+special: may raise ValueError, OverflowError; not realtime: line 35 calls show, which allocates a str (line 10)
+parts: may raise ValueError, OverflowError; realtime
+sums: may raise IndexError, OverflowError, ValueError, ZeroDivisionError; not realtime: line 58 allocates a list
+integers: may raise ValueError, ZeroDivisionError, OverflowError; not realtime: line 67 allocates the tuple of *args
+arguments: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 76 allocates a list
+values: may raise ValueError, OverflowError; not realtime: line 93 makes a function value, which allocates
+main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; not realtime: line 98 calls powers, which calls show, which allocates a str (line 10)
+$init: may raise ValueError; realtime
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; not realtime: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)

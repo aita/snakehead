@@ -64,8 +64,6 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     if (snakehead::raised())
         return;
     snakehead::Int tmp_6 = snakehead::list_sum(__snk_comp_9_14);
-    if (snakehead::raised())
-        return;
     snakehead::list<snakehead::Int> __snk_comp_9_34;
     snakehead::Int __snk_elt_9_34;
     // L9: filter(lambda v: v > 0, xs)))

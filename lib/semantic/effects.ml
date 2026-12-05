@@ -57,6 +57,67 @@ let rec runtime_dunder (c : cls) name =
   | Some m -> [ Callgraph.V m ]
   | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
 
+(* The methods a dataclass generates (Hir.cls.deq, dhash, drepr: eq_, hash and repr_ in the C++),
+   which have no HIR body: each a node of the recursion test (Callgraph.S, numbered below 0) whose
+   callees are what it runs on the fields (item 1), and which counts its depth when it is on
+   a cycle (a dataclass nested through its own fields: CPython raises RecursionError). [name]:
+   "__eq__", "__hash__" or "__repr__" (which the default __str__ and __format__ run). *)
+let generated_dunder_name name =
+  match name with "__str__" | "__format__" -> "__repr__" | n -> n
+
+let generates (c : cls) name =
+  let g = generic_of c in
+  g.dataclass && find_method g name = None
+  && (match name with "__eq__" -> g.deq | "__hash__" -> g.dhash | "__repr__" -> g.drepr | _ -> false)
+
+let generated_key (c : cls) name = let g = generic_of c in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
+
+let generated_nodes : (string, int) Hashtbl.t = Hashtbl.create 8
+let generated_of : (int, cls * string) Hashtbl.t = Hashtbl.create 8
+
+let generated_node (c : cls) name =
+  let name = generated_dunder_name name in
+  if not (generates c name) then []
+  else begin
+    let k = generated_key c name in
+    match Hashtbl.find_opt generated_nodes k with
+    | Some n -> [ Callgraph.S n ]
+    | None ->
+      let n = -1 - Hashtbl.length generated_nodes in
+      Hashtbl.replace generated_nodes k n;
+      Hashtbl.replace generated_of n (generic_of c, name);
+      [ Callgraph.S n ]
+  end
+
+(* Whether the generated [name] of [c] is on a cycle (it counts its depth: Lower.Decls). *)
+let is_recursive_generated (c : cls) name = Hashtbl.mem recursive (generated_key c name)
+
+(* What the runtime runs for [name] on an object of [c], for the recursion test: the method
+   (runtime_dunder), or the one the dataclass generates, its own or a subclass's (the object may
+   be of a dataclass derived from [c], whose generated method overrides). *)
+let runtime_runs (c : cls) name =
+  let rec generated (c : cls) = generated_node c name @ List.concat_map generated (generic_of c).subclasses in
+  runtime_dunder c name @ generated c
+
+(* The classes of the keys and elements a value of type [t] hashes when it is compared: a dict's
+   keys, a set's elements (== of two dicts looks each key up in the other). *)
+let rec hashed_in (t : ty) =
+  match t with
+  | TDict (k, v) -> classes_in k @ hashed_in v
+  | TSet x | TFrozenSet x -> classes_in x
+  | TList x | TTupleOf x | TOptional x -> hashed_in x
+  | TTuple xs | TUnion xs -> List.concat_map hashed_in xs
+  | _ -> []
+
+(* What a generated method runs on the fields of its class: the same method of each object the
+   fields may hold, and for __eq__ the __hash__ of the keys it looks up. *)
+let generated_callees n =
+  let c, name = Hashtbl.find generated_of n in
+  let runs (f : field) =
+    List.concat_map (fun k -> runtime_runs k name) (classes_in f.fty)
+    @ (if name = "__eq__" then List.concat_map (fun k -> runtime_runs k "__hash__") (hashed_in f.fty) else []) in
+  List.concat_map runs (generic_of c).dfields
+
 
 (* What super().__init__(...) runs of [m]: the __init__ a dataclass generates (Hir.is_dinit)
    has no body, and runs its __post_init__. *)
@@ -85,11 +146,54 @@ let fn_raises : (ty * cls list) list ref = ref []
 
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
-(* What a built-in's own error raises (its facts' bfaults): CPython's class where it is one, and
-   Exception, which only `except Exception` (or BaseException, or a bare except) is taken to
-   catch, for the runtime's functions whose classes the facts do not list yet. A generator's
-   operations, jobs and the calls of function values raise what the code they run raises
-   (callee_raises, value_raises). *)
+(* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
+   CPython's do (C1 part 2). An int's overflow is none of them: it stays a fault until C9.
+   What runs the program's code (a key function, __eq__) raises what that code does
+   (runtime_calls_raises). *)
+let runtime_raises (call : bcpp) =
+  let open Exceptions in
+  let name = match call with CFunc n -> n | CMethod n -> n | CForm -> "" in
+  let prefix p = String.length name >= String.length p && String.sub name 0 (String.length p) = p in
+  let suffix x = String.length name >= String.length x && String.sub name (String.length name - String.length x) (String.length x) = x in
+  let unicode_decode = find "UnicodeDecodeError" and unicode_encode = find "UnicodeEncodeError" in
+  match name with
+  | "snakehead::parse_int" | "snakehead::parse_float" | "snakehead::chr" | "snakehead::pow_mod"
+  | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
+  | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
+  | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
+  | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
+  | "ljust" | "rjust" | "center" -> [ type_error ]
+  | "find" | "count" -> [ value_error; type_error ]
+  | "snakehead::truediv_u64_int" -> [ zero_division ]
+  | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
+  | "snakehead::round_float_digits" | "snakehead::range_last" -> [ overflow ]
+  | "snakehead::round_int_digits" | "snakehead::abs_int" | "snakehead::list_sum" -> []   (* an int's overflow *)
+  | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
+  | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
+  | "snakehead::tuple_index" -> [ index_error ]
+  | "snakehead::delitem_u64" -> [ key_error ]
+  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
+  | "remove" -> [ value_error; key_error ]
+  | "contains" | "extend" -> [ value_error; type_error ]
+  | "snakehead::list_fsum" -> []
+  | "snakehead::sorted" | "sort" | "snakehead::sorted_by" | "sort_by" | "snakehead::frozenset_of"
+  | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
+  | "snakehead::py_contains" | "snakehead::py_count" -> []
+  | _ when prefix "snakehead::overload_member" -> [ type_error ]
+  | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
+  | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  | _ when prefix "decode_" -> [ unicode_decode ]
+  | _ when prefix "snakehead::encode_" -> [ unicode_encode ]
+  | _ when suffix "::of_count" || suffix "::of_ints" || suffix "::fromhex" -> [ value_error ]
+  | _ when suffix "_u64" -> [ value_error; key_error ]
+  | _ -> [ exc ]
+
+(* What a built-in's own error raises (its facts' bfaults): CPython's class (runtime_raises for
+   the runtime's functions); Exception, which only `except Exception` (or BaseException, or a
+   bare except) is taken to catch, for one not listed. A generator's operations, jobs and the
+   calls of function values raise what the code they run raises (callee_raises, value_raises). *)
 let rec builtin_raises (b : builtin) =
   if not b.info.bfaults then []
   else
@@ -100,7 +204,17 @@ let rec builtin_raises (b : builtin) =
     | EnumNamed _ -> [ key_error ]
     | StoreFixed _ -> [ overflow ]
     | GenOp _ | JobOp _ | JobSubmit -> []
-    | _ -> [ exc ]
+    | ParseInt | ParseFloat | Chr | PowMod -> [ value_error ]
+    | FloatToInt | Round -> [ value_error; overflow ]
+    | RoundDigits TFloat | RangeLast -> [ overflow ]
+    | RoundDigits _ -> []   (* an int's overflow *)
+    | Ord -> [ type_error ]
+    | DivMod _ -> [ zero_division ]
+    | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
+    | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
+    | AnyGet _ -> [ type_error; attribute_error ]
+    | Reflect _ -> [ attribute_error; type_error ]
+    | _ -> runtime_raises b.info.bcall
 
 and callee_raises = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
@@ -111,9 +225,12 @@ and callee_raises = function
     List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides
   | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
-  | Builtin { bk = GenOp ("next" | "send" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
+  | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
+    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error ]
+  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
+  | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error ]   (* GeneratorExit ignored *)
   | Builtin { bk = GenOp _; _ } -> !any_generator_raises
-  | Builtin { bk = JobOp "result"; _ } -> !job_raises
+  | Builtin { bk = JobOp "result"; _ } -> union !job_raises [ Exceptions.runtime_error ]   (* a job a fatal error stopped *)
   | Builtin b -> builtin_raises b
 
 (* The objects whose text the runtime makes (snakehead::str_text, behind a union or a `T | None`
@@ -155,7 +272,7 @@ let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin { bk = DictSet | DelItem; _ }, _, _) -> true
    | Call (Builtin { info = { writes_receiver = true; _ }; _ }, { ty = TDict _; _ } :: _, _) -> true
-   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | Operator _ -> true
+   | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | Operator _ | CallValue _ -> true
    | _ -> false)
   || List.exists writes_dict_expr (children x)
 
@@ -185,6 +302,18 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
 
+(* Whether a dict key or set element of type [t] may be a nan, which the runtime refuses to hash
+   (check_key: ValueError, Snakehead's own); a type variable may be float. *)
+let rec hashes_float (t : ty) =
+  match t with
+  | TFloat | TVar _ -> true
+  | TTuple xs | TUnion xs -> List.exists hashes_float xs
+  | TTupleOf x | TOptional x -> hashes_float x
+  | _ -> false
+
+let keyed_by_float (t : ty) =
+  match t with TDict (k, _) | TSet k | TFrozenSet k -> hashes_float k | _ -> false
+
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
    errors (SPEC.md 4.3), which jump to the innermost guard until the conversion (COMPILER.md
    "Exceptions", question 1, step 3) and are caught there by class. *)
@@ -199,7 +328,7 @@ let op_raises (e : expr) =
   | Arith (op, a, b) -> arith_raises op a.ty (Some b)
   | Index (a, _) -> (
     match a.ty with
-    | TDict _ -> [ key_error ]
+    | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | UnionGet ({ e = Field _; _ }, _) -> [ type_error ]   (* a field holding another member again *)
@@ -207,6 +336,10 @@ let op_raises (e : expr) =
   | NotNone _ -> [ attribute_error ]   (* None again *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
+  (* a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a
+     literal, a constructor (taken of any built-in on such a receiver or making such a result) *)
+  | Call (Builtin _, ({ ty; _ } :: _ :: _), _) when keyed_by_float ty -> [ value_error ]
+  | Call (Builtin _, _ :: _, _) when keyed_by_float e.ty -> [ value_error ]
   | _ -> []
 
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
@@ -215,6 +348,8 @@ let op_raises (e : expr) =
 let dunders_raises names (x : expr) =
   List.fold_left (fun acc c ->
       List.fold_left (fun acc n ->
+          let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
+            then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc m.mraises | _ -> acc) acc (runtime_dunder c n))
         acc names) [] (classes_in x.ty)
 
@@ -246,11 +381,11 @@ let stmt_op_raises (s : stmt) =
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (_, v) -> (v, [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
-    | TDict _ -> dunders_raises key_dunders k
+    | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
     | _ -> [ index_error; key_error ])
@@ -549,7 +684,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_dunder c n)) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_in x.ty) in
   let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] and eq = runtime [ "__eq__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
@@ -636,6 +771,8 @@ let reads_of body =
 let raises_and_faults (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
+  Hashtbl.reset generated_nodes;
+  Hashtbl.reset generated_of;
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   (* the function values the program makes: their types, and what they may raise *)
   let value_sites = ref [] in
@@ -689,6 +826,7 @@ let raises_and_faults (p : program) =
         | Some d when d == m -> runtime_dunder m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
       | F _ | M _ -> calls_of ~value (body_of n)
+      | S k when k < 0 -> generated_callees k
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()
       | S k when k = resumed_by_loop -> iterator_values ()
@@ -712,6 +850,8 @@ let raises_and_faults (p : program) =
   for i = 0 to calls.roots - 1 do
     if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
+  Hashtbl.iter (fun key n -> if List.exists (fun i -> cyc.(i)) (Callgraph.find calls (S n)) then Hashtbl.replace recursive key ())
+    generated_nodes;
   Hashtbl.reset script_recursive;
   let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry -> [||] | _ -> s) rsucc in
   let scyc = Callgraph.on_cycle_of script_succ in

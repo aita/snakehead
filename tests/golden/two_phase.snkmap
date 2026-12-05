@@ -44,18 +44,21 @@ g 177
 235 68 try:
 238 69 print(make_grid(0))
 244 71 print("bad size", e.size)
-246 72 lg = LabelledGrid("map", 3)
-249 73 print(lg.label, lg.title, lg.area(), len(lg.cells))
-250 74 try:
-252 75 LabelledGrid("none", -1)
-257 77 print("bad labelled size", e.size)
-259 78 sq = Square(2.5)
-260 79 print(sq.name, sq.sides, sq.size)
-261 80 p = Polygon(6)
-262 81 print(p.name, p.sides, p.extra)
-263 82 r = Range(1, 5)
-266 83 print(r)
-267 84 try:
-270 85 print(Range(9, 2))
-276 87 print("bad range", e.size)
-279 88 print(Grid(2, 2).cells[4])
+246 68 try:
+247 72 lg = LabelledGrid("map", 3)
+250 73 print(lg.label, lg.title, lg.area(), len(lg.cells))
+251 74 try:
+253 75 LabelledGrid("none", -1)
+258 77 print("bad labelled size", e.size)
+260 74 try:
+261 78 sq = Square(2.5)
+262 79 print(sq.name, sq.sides, sq.size)
+263 80 p = Polygon(6)
+264 81 print(p.name, p.sides, p.extra)
+265 82 r = Range(1, 5)
+268 83 print(r)
+269 84 try:
+272 85 print(Range(9, 2))
+278 87 print("bad range", e.size)
+280 84 try:
+282 88 print(Grid(2, 2).cells[4])

@@ -116,10 +116,7 @@ void main()
     for (Box<snakehead::Int>* __snk_v_b_71_13 : bs) {
         __snk_comp_71_13.append(__snk_v_b_71_13->item);
     }
-    snakehead::Int tmp_1 = snakehead::list_sum(__snk_comp_71_13);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_1);
+    snakehead::print(snakehead::list_sum(__snk_comp_71_13));
     snakehead::dict<snakehead::str, Ship*> names = snakehead::dict<snakehead::str, Ship*>{{"s",
                                                                                            snakehead::init(snakehead::make<Ship>(), "s")}};
     snakehead::print(names["s"]->name, ::type_aliases::mode_name("run"));

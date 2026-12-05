@@ -69,16 +69,16 @@ file sequences.impl.cpp sequences.py
 323 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
 333 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
 340 64 fs = [0.1] * 10
-342 65 print(sum(fs), sum([1e100, 1.0, -1e100]), sum([0.1, 0.2, 0.3]), sum(fs, 0.0), sum(fs, 1), sum([-0.0]), sum([-0.0], -0.0))
-361 66 print(sum([1.5, float("inf"), 2.0]), sum([float("inf"), float("-inf")]), sum(x / 3 for x in range(10)), sum([1, 2], 10))
-388 67 print(sum([1e308, 1e308, -1e308]), sum([2.0 ** 53, 1.0, 1.0]), sum([1.0, 2.0 ** 53, 1.0]))
-400 68 k = 3
-401 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-405 70 for i in range(-1, 2):
-406 71 if i >= 0:
-407 72 print(2 ** i)
-410 73 zs = [5, 3]
-411 74 zs.sort(key=lambda z: len(zs))
-414 75 print(zs)
-415 76 if len(sys.argv) > 0:
-416 77 zs[::2] = [1, 2]
+341 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
+348 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
+366 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+369 68 k = 3
+370 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+374 70 for i in range(-1, 2):
+375 71 if i >= 0:
+376 72 print(2 ** i)
+379 73 zs = [5, 3]
+380 74 zs.sort(key=lambda z: len(zs))
+383 75 print(zs)
+384 76 if len(sys.argv) > 0:
+385 77 zs[::2] = [1, 2]

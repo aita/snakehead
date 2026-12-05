@@ -190,55 +190,55 @@ file math.impl.cpp ../../stdlib/math.py
 753 541 r = 1
 754 542 for a in integers:
 757 543 r = abs(r // gcd(r, a) * a)
-764 544 return r
-773 547 def _bit_length(n: int) -> int:
-775 549 bits = 0
-776 550 while n != 0:
-777 551 n >>= 1
-778 552 bits += 1
-780 553 return bits
-789 556 def isqrt(n: int, /) -> int:
-791 558 if n < 0:
-793 559 raise ValueError("isqrt() argument must be nonnegative")
-796 560 if n == 0:
-797 561 return 0
-799 562 c = (_bit_length(n) - 1) // 2
-800 563 a = 1
-801 564 d = 0
-806 565 for s in reversed(range(_bit_length(c))):
-810 566 prev = d
-811 567 d = c >> s
-812 568 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-815 570 return a - 1 if a > n // a else a
-820 573 def comb(n: int, k: int, /) -> int:
-822 575 if n < 0:
-824 576 raise ValueError("n must be a non-negative integer")
-827 577 if k < 0:
-829 578 raise ValueError("k must be a non-negative integer")
-832 579 if k > n:
-833 580 return 0
-835 581 k = min(k, n - k)
-836 582 r = 1
-837 583 for i in range(1, k + 1):
-838 585 g = gcd(r, i)
-841 586 r = (r // g) * ((n - k + i) // (i // g))
-844 587 return r
-849 590 def perm(n: int, k: int | None = None, /) -> int:
-851 592 if k is None:
-852 593 return factorial(n)
-854 594 if n < 0:
-856 595 raise ValueError("n must be a non-negative integer")
-859 596 if k < 0:
-861 597 raise ValueError("k must be a non-negative integer")
-864 598 if k > n:
-865 599 return 0
-867 601 r = 1
-868 602 for i in range(k):
-869 603 r *= n - i
-871 604 return r
-875 44 inf: Final = float("inf")
-885 45 nan: Final = float("nan")
-894 44 inf: Final = float("inf")
+762 544 return r
+771 547 def _bit_length(n: int) -> int:
+773 549 bits = 0
+774 550 while n != 0:
+775 551 n >>= 1
+776 552 bits += 1
+778 553 return bits
+787 556 def isqrt(n: int, /) -> int:
+789 558 if n < 0:
+791 559 raise ValueError("isqrt() argument must be nonnegative")
+794 560 if n == 0:
+795 561 return 0
+797 562 c = (_bit_length(n) - 1) // 2
+798 563 a = 1
+799 564 d = 0
+804 565 for s in reversed(range(_bit_length(c))):
+808 566 prev = d
+809 567 d = c >> s
+810 568 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+813 570 return a - 1 if a > n // a else a
+818 573 def comb(n: int, k: int, /) -> int:
+820 575 if n < 0:
+822 576 raise ValueError("n must be a non-negative integer")
+825 577 if k < 0:
+827 578 raise ValueError("k must be a non-negative integer")
+830 579 if k > n:
+831 580 return 0
+833 581 k = min(k, n - k)
+834 582 r = 1
+835 583 for i in range(1, k + 1):
+836 585 g = gcd(r, i)
+839 586 r = (r // g) * ((n - k + i) // (i // g))
+842 587 return r
+847 590 def perm(n: int, k: int | None = None, /) -> int:
+849 592 if k is None:
+850 593 return factorial(n)
+852 594 if n < 0:
+854 595 raise ValueError("n must be a non-negative integer")
+857 596 if k < 0:
+859 597 raise ValueError("k must be a non-negative integer")
+862 598 if k > n:
+863 599 return 0
+865 601 r = 1
+866 602 for i in range(k):
+867 603 r *= n - i
+869 604 return r
+873 44 inf: Final = float("inf")
+883 45 nan: Final = float("nan")
+892 44 inf: Final = float("inf")
 file std_math.cppm std_math.py
 file std_math.impl.cpp std_math.py
 24 9 def show(x: float) -> str:
@@ -281,41 +281,41 @@ file std_math.impl.cpp std_math.py
 456 54 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
 472 57 def sums() -> None:
 474 58 empty: list[float] = []
-476 59 print(fsum([0.1] * 10), sum([0.1] * 10), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
-489 60 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
-511 61 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
-528 62 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
-539 65 def integers() -> None:
-542 66 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-556 67 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
-576 68 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
-593 69 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-612 70 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
-632 71 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
-656 74 def arguments() -> None:
-659 76 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
-670 78 ints = [1, 2, 3]
-671 79 flags = [True, False, True]
-673 80 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
-690 81 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
-704 82 p = (3.0, 4.0)
-706 83 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
-716 84 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
-735 86 big = 9223372036854775807
-737 87 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
-753 88 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-772 91 def values() -> None:
-774 92 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-776 93 f = math.sqrt
-778 94 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-799 97 def main() -> None:
-801 98 powers()
-804 99 trigonometry()
-807 100 special()
-810 101 parts()
-813 102 sums()
-816 103 integers()
-819 104 arguments()
-822 105 values()
-828 5 import math
-850 97 def main() -> None:
+476 59 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+487 60 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
+509 61 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
+526 62 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
+537 65 def integers() -> None:
+540 66 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
+554 67 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
+574 68 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
+591 69 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
+610 70 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
+630 71 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
+654 74 def arguments() -> None:
+657 76 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
+668 78 ints = [1, 2, 3]
+669 79 flags = [True, False, True]
+671 80 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
+688 81 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
+702 82 p = (3.0, 4.0)
+704 83 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
+714 84 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
+733 86 big = 9223372036854775807
+735 87 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
+751 88 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+770 91 def values() -> None:
+772 92 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+774 93 f = math.sqrt
+776 94 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+797 97 def main() -> None:
+799 98 powers()
+802 99 trigonometry()
+805 100 special()
+808 101 parts()
+811 102 sums()
+814 103 integers()
+817 104 arguments()
+820 105 values()
+826 5 import math
+848 97 def main() -> None:

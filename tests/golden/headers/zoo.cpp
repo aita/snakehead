@@ -66,6 +66,7 @@ bool guarded::body_1(snakehead::Int& out)
                 return false;
             }
         }
+        snakehead::onward_unless_closing();
     }
     tstate_1 = 0;
     return false;
@@ -88,6 +89,7 @@ bool guarded::next(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(guarded_1);
+        snakehead::onward_unless_closing();
     }
     state = -1;
     return false;
@@ -129,6 +131,7 @@ snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::
             snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
                 failures += 1;
             }));
+        snakehead::onward_if_raised();
     }
     return failures;
 }
@@ -159,6 +162,7 @@ void main()
     while (counts_1->next(__snk_v_c_53_11)) {
         __snk_comp_53_11.append(__snk_v_c_53_11);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> left = __snk_comp_53_11;
     snakehead::print(::zoo::take_all(stocks, 2), left);
     // L55: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
@@ -194,6 +198,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_1);
         }));
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> __snk_comp_61_11;
     snakehead::Int __snk_v_c_61_11;
     ::inventory::guarded* guarded_2 = snakehead::make<::inventory::guarded>(stocks);
@@ -206,12 +211,9 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_2);
         }));
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
-    // L62: print(sum(seen))
-    snakehead::Int tmp_1 = snakehead::list_sum(seen);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_1);
+    snakehead::print(snakehead::list_sum(seen));
     ::zoo::guarded* guarded_3 = snakehead::make<::zoo::guarded>(stocks);
     snakehead::try_(
         [&] {
@@ -223,6 +225,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(guarded_3);
         }));
+    snakehead::onward_if_raised();
     snakehead::init(stock_obj.make(), ::inventory::Kind::TOY, 0)->take(1);
     if (snakehead::raised())
         return;

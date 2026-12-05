@@ -20,11 +20,13 @@ file guarded.impl.cpp guarded.py
 66 23 with Box("b") as OPENED:
 70 24 print("inside", OPENED.tag)
 71 25 TAG = OPENED.tag
-73 26 try:
-76 27 raise Oops("bad")
-79 29 print("caught", err.why)
-81 30 LAST = OPENED.tag + "!"
-85 23 with Box("b") as OPENED:
+73 23 with Box("b") as OPENED:
+74 26 try:
+77 27 raise Oops("bad")
+80 29 print("caught", err.why)
+82 26 try:
+83 30 LAST = OPENED.tag + "!"
+87 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
 15 2 print("stage")

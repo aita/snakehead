@@ -33,4 +33,4 @@ file arcade.__snk_u_main.impl.cpp arcade/__main__.py
 22 10 b = Board()
 24 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
 30 12 print(b.get(0, 1), b.get(2, 2), b.score())
-41 13 print(b.get(4, 0))
+38 13 print(b.get(4, 0))

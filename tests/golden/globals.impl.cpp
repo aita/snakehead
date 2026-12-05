@@ -37,6 +37,7 @@ void main()
     while (ticker_1->next(__snk_elt_21_15)) {
         __snk_comp_21_15.append(__snk_elt_21_15);
     }
+    snakehead::onward_if_raised();
     snakehead::Int tmp_1 = ::score::TICKS;
     snakehead::Int counter_1 = ::score::counter();
     snakehead::print(__snk_comp_21_15, tmp_1, counter_1, ::score::TICKS);

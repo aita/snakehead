@@ -587,16 +587,19 @@ void main()
         snakehead::str sound_1 = an->sound();
         snakehead::print(tmp_3, sound_1);
     }
+    snakehead::onward_if_raised();
     std::variant<snakehead::Int, snakehead::str> m;
     ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
     while (mixed_1->next(m)) {
         snakehead::print("mixed", union_text_(m));
     }
+    snakehead::onward_if_raised();
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
     while (maybe_1->next(v)) {
         snakehead::print("maybe", union_text_(v));
     }
+    snakehead::onward_if_raised();
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
     // L95: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
@@ -620,6 +623,8 @@ void main()
         return;
     snakehead::print(tmp_7->name);
     snakehead::close_by_hand(wr);
+    if (snakehead::raised())
+        return;
     snakehead::print("closed");
 }
 

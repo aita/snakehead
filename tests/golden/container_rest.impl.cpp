@@ -308,6 +308,7 @@ void chains()
             snakehead::except<Oops>([&](Oops*) {
                 snakehead::print("oops", k);
             }));
+        snakehead::onward_if_raised();
     }
     snakehead::list<snakehead::str> words{"a", "bb"};
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
@@ -367,6 +368,8 @@ void flags()
 void main()
 {
     ::container_rest::equality();
+    if (snakehead::raised())
+        return;
     ::container_rest::keys();
     if (snakehead::raised())
         return;

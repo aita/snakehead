@@ -1,6 +1,6 @@
 score: realtime
 by_len: realtime
-main: may raise Exception, IndexError, OverflowError, ZeroDivisionError, ValueError; not realtime: line 26 allocates a list
+main: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 26 allocates a list
 lambda (line 48): realtime
 lambda (line 50): may raise IndexError; not realtime: line 50 allocates a str
 lambda (line 52): realtime

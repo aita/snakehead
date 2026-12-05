@@ -187,6 +187,7 @@ snakehead::str Twig::str_()
 // (the __eq__ @dataclass generates)
 bool Twig::eq_(const Twig* __snk_other) const
 {
+    snakehead::recursion_guard recursion_depth_;
     return this == __snk_other || v == __snk_other->v && snakehead::py_eq(kids, __snk_other->kids);
 }
 

@@ -56,33 +56,34 @@ file initorder.impl.cpp initorder.py
 148 95 try:
 150 96 load()
 155 98 print("the first import failed")
-158 99 print(load(), load())
-167 21 PICK: Callable[[int], int] = lambda n: n * 2
-174 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-181 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-189 13 import sizes
-192 15 from state import Flaky
-193 17 name = "module"
-194 18 count: list[int] = [1, 2, 3]
-195 19 BASE: int = 3
-196 20 NEXT: Final = BASE + 1
-197 21 PICK: Callable[[int], int] = lambda n: n * 2
-198 22 DOUBLE: Final = SIZE * 2
-199 23 TRIPLE: Final = sizes.SIZE * 3
-200 24 NOTHING: list[int] | None = None
-203 25 KINDS: frozenset[str] = frozenset(["a", "b"])
-210 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-212 55 CALLBACKS: list[Callable[[], int]] = [helper]
-213 56 ONE = Point(1)
-214 57 BY_NAME = {"one": ONE}
-217 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-226 59 STATE: list[int] = [1, 2]
-227 60 LATE: list[int] = [3, 4, 5]
-228 61 ORIGIN: list[int] = [0]
-229 62 FROM_HANDLER: int = HANDLERS["a"]()
-230 63 FROM_CALLBACK: int = CALLBACKS[0]()
-231 71 NO_LATER = no_later()
-232 102 if __name__ == "__main__":
-235 104 AFTER = log("after the main guard")
-239 13 import sizes
-258 89 def main() -> None:
+157 95 try:
+159 99 print(load(), load())
+168 21 PICK: Callable[[int], int] = lambda n: n * 2
+175 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+182 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+190 13 import sizes
+193 15 from state import Flaky
+194 17 name = "module"
+195 18 count: list[int] = [1, 2, 3]
+196 19 BASE: int = 3
+197 20 NEXT: Final = BASE + 1
+198 21 PICK: Callable[[int], int] = lambda n: n * 2
+199 22 DOUBLE: Final = SIZE * 2
+200 23 TRIPLE: Final = sizes.SIZE * 3
+201 24 NOTHING: list[int] | None = None
+204 25 KINDS: frozenset[str] = frozenset(["a", "b"])
+211 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+213 55 CALLBACKS: list[Callable[[], int]] = [helper]
+214 56 ONE = Point(1)
+215 57 BY_NAME = {"one": ONE}
+218 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+227 59 STATE: list[int] = [1, 2]
+228 60 LATE: list[int] = [3, 4, 5]
+229 61 ORIGIN: list[int] = [0]
+230 62 FROM_HANDLER: int = HANDLERS["a"]()
+231 63 FROM_CALLBACK: int = CALLBACKS[0]()
+232 71 NO_LATER = no_later()
+233 102 if __name__ == "__main__":
+236 104 AFTER = log("after the main guard")
+240 13 import sizes
+259 89 def main() -> None:

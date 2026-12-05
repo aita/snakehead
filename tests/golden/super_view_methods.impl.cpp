@@ -272,6 +272,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(B_items_1);
         }));
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> tens = __snk_comp_41_11;
     // L42: print(b.total(), tens, b.names(), b.halves())
     snakehead::Int total_1 = b->total();

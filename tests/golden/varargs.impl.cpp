@@ -263,8 +263,6 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tupl
 {
     // L39: return (sum(xs), min(xs), max(xs))
     snakehead::Int tmp_1 = snakehead::list_sum(xs);
-    if (snakehead::raised())
-        return {};
     snakehead::Int tmp_2 = snakehead::list_min(xs);
     if (snakehead::raised())
         return {};
@@ -337,11 +335,7 @@ snakehead::Int order(snakehead::str tag)
 snakehead::Int add_closure_124_4::operator()(snakehead::tuple_of<snakehead::Int> xs,
                                              snakehead::Int extra)
 {
-    // L125: return base + sum(xs) + extra
-    snakehead::Int tmp_1 = snakehead::list_sum(xs);
-    if (snakehead::raised())
-        return 0;
-    return base + tmp_1 + extra;
+    return base + snakehead::list_sum(xs) + extra;
 }
 
 void add_closure_124_4::trace_fields(snakehead::Tracer& t) const
@@ -356,19 +350,11 @@ void nested()
     snakehead::fn<snakehead::Int(snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int)> add = add_closure_124_4{base};
     // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
-    snakehead::Int result_1 = add(snakehead::tuple_of<snakehead::Int>(), snakehead::Int(0));
-    if (snakehead::raised())
-        return;
-    snakehead::Int result_2 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(0));
-    if (snakehead::raised())
-        return;
-    snakehead::Int result_3 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(3));
-    if (snakehead::raised())
-        return;
-    snakehead::Int result_4 = add(snakehead::tuple_of<snakehead::Int>{4, 5}, snakehead::Int(0));
-    if (snakehead::raised())
-        return;
-    snakehead::print(result_1, result_2, result_3, result_4);
+    snakehead::Int tmp_1 = add(snakehead::tuple_of<snakehead::Int>(), snakehead::Int(0));
+    snakehead::Int tmp_2 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(0));
+    snakehead::Int tmp_3 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(3));
+    snakehead::Int tmp_4 = add(snakehead::tuple_of<snakehead::Int>{4, 5}, snakehead::Int(0));
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
 }
 
 // L130: def main() -> None:
@@ -473,18 +459,21 @@ void main()
     while (Logger_numbers_1->next(__snk_v_s_151_30)) {
         __snk_comp_151_30.append(__snk_v_s_151_30);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> __snk_comp_151_61;
     snakehead::Int __snk_v_q_151_61;
     ::varargs::squares* squares_1 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
     while (squares_1->next(__snk_v_q_151_61)) {
         __snk_comp_151_61.append(__snk_v_q_151_61);
     }
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> __snk_comp_151_90;
     snakehead::Int __snk_v_q_151_90;
     ::varargs::squares* squares_2 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>());
     while (squares_2->next(__snk_v_q_151_90)) {
         __snk_comp_151_90.append(__snk_v_q_151_90);
     }
+    snakehead::onward_if_raised();
     snakehead::print(tmp_5, __snk_comp_151_30, __snk_comp_151_61, __snk_comp_151_90);
     snakehead::print(::varargs::biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>()),
                      ::varargs::biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>{9, 4}),
@@ -492,8 +481,6 @@ void main()
     snakehead::print(::varargs::count_all<double>(snakehead::tuple_of<double>{1.5, 2.5}),
                      ::varargs::count_all<snakehead::str>(snakehead::tuple_of<snakehead::str>{"a", "b", "c"}));
     ::varargs::nested();
-    if (snakehead::raised())
-        return;
     std::pair<snakehead::Int, snakehead::Int> xy = std::pair<snakehead::Int, snakehead::Int>{3, 4};
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> xyz = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1,
                                                                                                                                 2,

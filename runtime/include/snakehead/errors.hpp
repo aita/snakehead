@@ -436,6 +436,24 @@ void fault_report(char* out, std::size_t size);
 // see it: a fatal error (COMPILER.md "Exceptions", question 5, "a raise where nothing can test").
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
+// The safety net after a try, with or generator loop that the compiler found lets no exception
+// out (Effects): a fault that the statement turned into the pending exception and that no clause
+// caught, which happens only when Effects' tables miss a class a runtime function faults with, goes
+// on outward as the fault it was, instead of staying pending where no code checks for it.
+[[noreturn]] SNAKEHEAD_COLD void raise_onward();
+SNAKEHEAD_INLINE void onward_if_raised()
+{
+    if (raised()) [[unlikely]]
+        raise_onward();
+}
+// The same in a generator's body, where a GeneratorExit that close() delivered at a yield is
+// pending by design (Effects does not count it): that one stays pending, for close().
+SNAKEHEAD_COLD void onward_unless_closing_();
+SNAKEHEAD_INLINE void onward_unless_closing()
+{
+    if (raised()) [[unlikely]]
+        onward_unless_closing_();
+}
 
 namespace detail {
 // An exception a guard took out of `raised` while a cleanup ran, pending again: no new raise

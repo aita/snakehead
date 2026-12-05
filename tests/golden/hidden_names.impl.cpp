@@ -388,6 +388,7 @@ void gen_item()
         auto [a, b] = __snk_item132_8;
         total += a + b;
     }
+    snakehead::onward_if_raised();
     snakehead::print(total, _item132_8);
 }
 

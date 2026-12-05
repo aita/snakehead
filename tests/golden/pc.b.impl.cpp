@@ -78,6 +78,7 @@ void __snk_top()
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::print("b: AttributeError caught");
         }));
+    snakehead::onward_if_raised();
     snakehead::print("b: end");
 }
 

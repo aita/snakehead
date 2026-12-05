@@ -1192,6 +1192,7 @@ bool outer::body_1(snakehead::Int& out)
                 break;
             }
         }
+        snakehead::onward_unless_closing();
     }
     tstate_1 = 0;
     return false;
@@ -1211,6 +1212,7 @@ bool outer::body_2(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(inner_2);
+        snakehead::onward_unless_closing();
     }
     tstate_2 = 0;
     return false;
@@ -1238,6 +1240,7 @@ bool outer::body_3(snakehead::Int& out)
                 return false;
             }
         }
+        snakehead::onward_unless_closing();
     }
     tstate_3 = 0;
     return false;
@@ -1260,6 +1263,7 @@ bool outer::next(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(inner_1);
+        snakehead::onward_unless_closing();
         // L168: try:
     case 2:;
         if (snakehead::cleanup_on_fault([&] { return body_2(out); }, [&] { finally_2(); })) {
@@ -1320,6 +1324,7 @@ bool drain::next(snakehead::Int& out)
             snakehead::finally([&] {
                 snakehead::close_generator(inner_1);
             }));
+        snakehead::onward_unless_closing();
         // L181: yield total
         out = total;
         state = 1;
@@ -1342,6 +1347,7 @@ bool drain::next(snakehead::Int& out)
             snakehead::finally([&] {
                 snakehead::close_generator(inner_2);
             }));
+        snakehead::onward_unless_closing();
         if (returning) {
             state = -1;
             return false;
@@ -1394,6 +1400,7 @@ bool deep::body_1(snakehead::Int& out)
                 return false;
             }
         }
+        snakehead::onward_unless_closing();
     }
     tstate_1 = 0;
     return false;
@@ -1416,6 +1423,7 @@ bool deep::next(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(outer_1);
+        snakehead::onward_unless_closing();
     }
     state = -1;
     return false;
@@ -1499,6 +1507,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("stopped", e->code);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::nested_except* nested_except_1 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
                                                                                                                                               -2,
                                                                                                                                               3});
@@ -1511,6 +1520,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_1);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::nested_except* nested_except_2 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
                                                                                                                                               -9,
                                                                                                                                               3});
@@ -1523,6 +1533,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_2);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::nested_except* nested_except_3 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
                                                                                                                                               2});
     snakehead::try_(
@@ -1535,6 +1546,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(nested_except_3);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::scoped* scoped_1 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
                                                                                          false);
     snakehead::try_(
@@ -1580,6 +1592,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("scoped stopped", e->code);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::scoped* scoped_4 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
                                                                                          false);
     snakehead::try_(
@@ -1621,6 +1634,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_1);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::in_clauses* in_clauses_2 = snakehead::make<::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
@@ -1631,6 +1645,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_2);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::in_clauses* in_clauses_3 = snakehead::make<::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
@@ -1644,6 +1659,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_3);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::in_clauses* in_clauses_4 = snakehead::make<::generator_regions::in_clauses>(4);
     snakehead::try_(
         [&] {
@@ -1657,6 +1673,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(in_clauses_4);
         }));
+    snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
             snakehead::Int r;
@@ -1676,6 +1693,7 @@ void main()
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("raising_finally stopped", e->code);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int b;
     ::generator_regions::broad* broad_1 = snakehead::make<::generator_regions::broad>();
     snakehead::try_(
@@ -1717,6 +1735,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(jumps_1);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::jumps* jumps_2 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{9,
                                                                                                                       4});
     snakehead::try_(
@@ -1728,6 +1747,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(jumps_2);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::jumps* jumps_3 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
                                                                                                                       2});
     snakehead::try_(
@@ -1742,6 +1762,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(jumps_3);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int c;
     ::generator_regions::clause_jumps* clause_jumps_1 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{1,
                                                                                                                                            -1,
@@ -1751,16 +1772,19 @@ void main()
     while (clause_jumps_1->next(c)) {
         snakehead::print("clause_jumps", c);
     }
+    snakehead::onward_if_raised();
     ::generator_regions::clause_jumps* clause_jumps_2 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{-3,
                                                                                                                                            4});
     while (clause_jumps_2->next(c)) {
         snakehead::print("clause_jumps", c);
     }
+    snakehead::onward_if_raised();
     ::generator_regions::clause_jumps* clause_jumps_3 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{7,
                                                                                                                                            8});
     while (clause_jumps_3->next(c)) {
         snakehead::print("clause_jumps", c);
     }
+    snakehead::onward_if_raised();
     snakehead::Int w;
     ::generator_regions::with_jumps* with_jumps_1 = snakehead::make<::generator_regions::with_jumps>(snakehead::list<snakehead::Int>{1,
                                                                                                                                      2,
@@ -1774,6 +1798,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(with_jumps_1);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int o;
     ::generator_regions::outer* outer_1 = snakehead::make<::generator_regions::outer>();
     snakehead::try_(
@@ -1785,6 +1810,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(outer_1);
         }));
+    snakehead::onward_if_raised();
     ::generator_regions::outer* outer_2 = snakehead::make<::generator_regions::outer>();
     snakehead::try_(
         [&] {
@@ -1798,11 +1824,13 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(outer_2);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int t;
     ::generator_regions::drain* drain_1 = snakehead::make<::generator_regions::drain>();
     while (drain_1->next(t)) {
         snakehead::print("drain", t);
     }
+    snakehead::onward_if_raised();
     snakehead::Int d;
     ::generator_regions::deep* deep_1 = snakehead::make<::generator_regions::deep>();
     snakehead::try_(
@@ -1817,6 +1845,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(deep_1);
         }));
+    snakehead::onward_if_raised();
 }
 
 }  // namespace generator_regions

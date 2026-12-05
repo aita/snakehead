@@ -27,7 +27,8 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 94 39 try:
 97 40 print("half", c.result())
 103 42 print("odd", err.n)
-106 38 for c in reversed(cs):
-108 43 for b in bs:
-110 44 print(sum(b.result()))
-119 45 print(a.result())
+105 39 try:
+108 38 for c in reversed(cs):
+110 43 for b in bs:
+112 44 print(sum(b.result()))
+118 45 print(a.result())

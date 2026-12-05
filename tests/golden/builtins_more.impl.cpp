@@ -228,9 +228,8 @@ void generator_values()
         snakehead::finally([&] {
             snakehead::close_generator(numbers_1);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_65_14);
-    if (snakehead::raised())
-        return;
     snakehead::list<snakehead::Int> __snk_comp_65_31;
     snakehead::Int __snk_elt_65_31;
     ::builtins_more::numbers* numbers_2 = snakehead::make<::builtins_more::numbers>(3);
@@ -243,6 +242,7 @@ void generator_values()
         snakehead::finally([&] {
             snakehead::close_generator(numbers_2);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int tmp_3 = snakehead::list_max(__snk_comp_65_31);
     if (snakehead::raised())
         return;
@@ -258,6 +258,7 @@ void generator_values()
         snakehead::finally([&] {
             snakehead::close_generator(numbers_3);
         }));
+    snakehead::onward_if_raised();
     snakehead::Int tmp_4 = snakehead::list_min(__snk_comp_65_48);
     if (snakehead::raised())
         return;
@@ -273,6 +274,7 @@ void generator_values()
         snakehead::finally([&] {
             snakehead::close_generator(numbers_4);
         }));
+    snakehead::onward_if_raised();
     snakehead::list<snakehead::Int> tmp_5 = __snk_comp_65_68.sorted();
     snakehead::list<snakehead::str> __snk_comp_65_91;
     snakehead::str __snk_elt_65_91;
@@ -296,8 +298,6 @@ void generator_values()
                                  snakehead::make<::builtins_more::numbers>(3));
     // L67: print(feed.drain(), list(feed.items))
     snakehead::list<snakehead::Int> drain_1 = feed->drain();
-    if (snakehead::raised())
-        return;
     snakehead::list<snakehead::Int> __snk_comp_67_29;
     snakehead::Int __snk_elt_67_29;
     // L67: feed.items))
@@ -386,55 +386,35 @@ void rounding()
     if (snakehead::raised())
         return;
     snakehead::print(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
-    // L76: print(round(7), round(7, 2), round(15, -1), round(25, -1), round(-25, -1), round(1234567, -3), round(-1250, -2))
-    snakehead::Int tmp_19 = snakehead::round_int_digits(7, 2);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_20 = snakehead::round_int_digits(15, -1);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_21 = snakehead::round_int_digits(25, -1);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_22 = snakehead::round_int_digits(-25, -1);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_23 = snakehead::round_int_digits(1234567, -3);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_24 = snakehead::round_int_digits(-1250, -2);
-    if (snakehead::raised())
-        return;
-    snakehead::print(7, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
+    snakehead::print(7, snakehead::round_int_digits(7, 2), snakehead::round_int_digits(15, -1),
+                     snakehead::round_int_digits(25, -1), snakehead::round_int_digits(-25, -1),
+                     snakehead::round_int_digits(1234567, -3),
+                     snakehead::round_int_digits(-1250, -2));
     // L77: print(round(9223372036854775807, -18), round(4999999999999999999, -19), round(Level.HIGH), round(2.5, None))
-    snakehead::Int tmp_25 = snakehead::round_int_digits(std::int64_t{9223372036854775807}, -18);
+    snakehead::Int tmp_19 = snakehead::round_int_digits(std::int64_t{9223372036854775807}, -18);
+    snakehead::Int tmp_20 = snakehead::round_int_digits(std::int64_t{4999999999999999999}, -19);
+    snakehead::Int tmp_21 = enum_value_(Level::HIGH);
+    snakehead::Int tmp_22 = snakehead::round_float(2.5);
     if (snakehead::raised())
         return;
-    snakehead::Int tmp_26 = snakehead::round_int_digits(std::int64_t{4999999999999999999}, -19);
-    if (snakehead::raised())
-        return;
-    snakehead::Int tmp_27 = enum_value_(Level::HIGH);
-    snakehead::Int tmp_28 = snakehead::round_float(2.5);
-    if (snakehead::raised())
-        return;
-    snakehead::print(tmp_25, tmp_26, tmp_27, tmp_28);
+    snakehead::print(tmp_19, tmp_20, tmp_21, tmp_22);
     // L78: print(round(0.1 + 0.2, 15), round(1 / 3, 10), round(2.0 ** 60 + 0.5), round(-7.5), round(1e15 + 0.5))
-    double tmp_29 = snakehead::round_float_digits(0.1 + 0.2, 15);
+    double tmp_23 = snakehead::round_float_digits(0.1 + 0.2, 15);
     if (snakehead::raised())
         return;
-    double tmp_30 = snakehead::round_float_digits(snakehead::truediv(1, 3), 10);
+    double tmp_24 = snakehead::round_float_digits(snakehead::truediv(1, 3), 10);
     if (snakehead::raised())
         return;
-    snakehead::Int tmp_31 = snakehead::round_float(snakehead::fpow(2.0, 60.0) + 0.5);
+    snakehead::Int tmp_25 = snakehead::round_float(snakehead::fpow(2.0, 60.0) + 0.5);
     if (snakehead::raised())
         return;
-    snakehead::Int tmp_32 = snakehead::round_float(-7.5);
+    snakehead::Int tmp_26 = snakehead::round_float(-7.5);
     if (snakehead::raised())
         return;
-    snakehead::Int tmp_33 = snakehead::round_float(1e15 + 0.5);
+    snakehead::Int tmp_27 = snakehead::round_float(1e15 + 0.5);
     if (snakehead::raised())
         return;
-    snakehead::print(tmp_29, tmp_30, tmp_31, tmp_32, tmp_33);
+    snakehead::print(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
 }
 
 // L81: def arithmetic() -> None:
@@ -872,8 +852,6 @@ void iterators()
     if (snakehead::raised())
         return;
     snakehead::Int tmp_8 = snakehead::list_sum(__snk_comp_132_57);
-    if (snakehead::raised())
-        return;
     snakehead::list<snakehead::Int> __snk_comp_132_80;
     snakehead::Int __snk_elt_132_80;
     // L132: map(lambda a, b: a * b, xs, [1, 2, 3])))

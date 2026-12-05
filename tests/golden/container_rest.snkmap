@@ -70,21 +70,22 @@ g 53
 286 116 try:
 289 117 print(1 < middle(k) < 3, 9 < k < middle(k))
 309 119 print("oops", k)
-312 120 words = ["a", "bb"]
-314 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-330 124 def flags() -> None:
-332 125 v = Color.BLUE | Color.RED
-334 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-341 127 for c in v:
-342 128 print(c)
-345 129 print([c for c in Color.PURPLE | Color.GREEN])
-351 130 p = Perm.R | Perm.X | 8
-358 131 print(len(p), [m for m in p])
-367 134 def main() -> None:
-369 135 equality()
-370 136 keys()
-373 137 fixed()
-376 138 no_key()
-379 139 empty()
-380 140 chains()
-383 141 flags()
+311 116 try:
+313 120 words = ["a", "bb"]
+315 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+331 124 def flags() -> None:
+333 125 v = Color.BLUE | Color.RED
+335 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+342 127 for c in v:
+343 128 print(c)
+346 129 print([c for c in Color.PURPLE | Color.GREEN])
+352 130 p = Perm.R | Perm.X | 8
+359 131 print(len(p), [m for m in p])
+368 134 def main() -> None:
+370 135 equality()
+373 136 keys()
+376 137 fixed()
+379 138 no_key()
+382 139 empty()
+383 140 chains()
+386 141 flags()

@@ -403,6 +403,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(doubled_1);
         }));
+    snakehead::onward_if_raised();
     // L49: print("left", next(src))
     snakehead::Int tmp_1 = snakehead::next_or_stop(src);
     if (snakehead::raised())
@@ -420,6 +421,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_1);
         }));
+    snakehead::onward_if_raised();
     ::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
@@ -431,6 +433,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_2);
         }));
+    snakehead::onward_if_raised();
     snakehead::print("end");
 }
 

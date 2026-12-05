@@ -14,9 +14,10 @@ file composed_names.impl.cpp composed_names.py
 93 29 total = Foo_gen
 95 30 for x in Foo().gen():
 97 31 total += x
-99 32 return total
-103 35 def main() -> None:
-105 36 print(enum_case())
-106 37 print(generator_case())
-110 12 def __str__(self) -> str:
-112 13 return "suit " + self.name.lower()
+99 30 for x in Foo().gen():
+100 32 return total
+104 35 def main() -> None:
+106 36 print(enum_case())
+107 37 print(generator_case())
+111 12 def __str__(self) -> str:
+113 13 return "suit " + self.name.lower()

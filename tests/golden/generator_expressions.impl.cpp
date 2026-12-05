@@ -474,6 +474,7 @@ bool with_raise::next(snakehead::str& out)
                                          sent_1), [&](snakehead::str m) {
             snakehead::print("in", m);
         });
+        snakehead::onward_unless_closing();
         // L89: try:
     case 2:;
         if (body_1(out)) {

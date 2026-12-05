@@ -55,22 +55,23 @@ g 36
 191 82 print(x // 2, x % 3, -x // 3, x % -4)
 195 83 for v in evens(7):
 197 84 print("even", v)
-199 85 y = 2.0
-200 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-202 87 random.seed(7)
-203 88 first = random.random()
-204 89 second = random.random()
-205 90 print(first < 1.0, second < 1.0, first != second)
-206 91 items: list[Item] = []
-207 92 for i in range(LIMIT):
-208 93 if i % 4 == 1:
-209 94 continue
-211 95 items.append(Item(i, float(i) * SCALE))
-213 96 if len(items) > 6:
-214 97 break
-217 98 s = 0.0
-218 99 for it in items:
-219 100 s += it.weight
-221 101 print("items", len(items), s, items[-1])
-222 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-223 103 print("flag", flag, not flag)
+199 83 for v in evens(7):
+200 85 y = 2.0
+201 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+203 87 random.seed(7)
+204 88 first = random.random()
+205 89 second = random.random()
+206 90 print(first < 1.0, second < 1.0, first != second)
+207 91 items: list[Item] = []
+208 92 for i in range(LIMIT):
+209 93 if i % 4 == 1:
+210 94 continue
+212 95 items.append(Item(i, float(i) * SCALE))
+214 96 if len(items) > 6:
+215 97 break
+218 98 s = 0.0
+219 99 for it in items:
+220 100 s += it.weight
+222 101 print("items", len(items), s, items[-1])
+223 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+224 103 print("flag", flag, not flag)

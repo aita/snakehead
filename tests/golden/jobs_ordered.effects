@@ -1,4 +1,4 @@
 Odd.__init__: realtime
 count: not realtime: line 17 allocates a list
 check: may raise Odd; realtime
-main: may raise Odd, Exception; not realtime: line 33 submits a job, which allocates
+main: may raise Odd, RuntimeError; not realtime: line 33 submits a job, which allocates

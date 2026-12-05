@@ -2,5 +2,5 @@ Circle.__init__: realtime
 Square.__init__: realtime
 pair_text: not realtime: line 38 allocates a str
 area: realtime
-describe: may raise Exception; not realtime: line 69 allocates a str
-main: may raise Exception; not realtime: line 91 allocates a Circle object (it escapes: stored in a literal at line 91)
+describe: may raise TypeError, AttributeError; not realtime: line 69 allocates a str
+main: may raise TypeError, AttributeError; not realtime: line 91 allocates a Circle object (it escapes: stored in a literal at line 91)

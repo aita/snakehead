@@ -1,7 +1,7 @@
 [../../stdlib/heapq.py]
-nsmallest: may raise Exception, IndexError; not realtime: line 76 allocates a list
-nlargest: may raise Exception, IndexError; not realtime: line 105 allocates a list
-_sorted_entries: may raise IndexError, Exception; not realtime: line 134 allocates a list
+nsmallest: may raise ValueError, OverflowError, IndexError; not realtime: line 76 allocates a list
+nlargest: may raise ValueError, OverflowError, IndexError; not realtime: line 105 allocates a list
+_sorted_entries: may raise IndexError, ValueError; not realtime: line 134 allocates a list
 _merge_before: may raise IndexError; realtime
 _merge_siftdown: may raise IndexError; realtime
 _merge_siftup: may raise IndexError; realtime
@@ -10,15 +10,15 @@ lambda (line 139): may raise IndexError; realtime
 [sort_listsort.py]
 Lcg.__init__: realtime
 Lcg.next: realtime
-signature: may raise Exception; realtime
+signature: may raise ValueError, OverflowError; realtime
 index_signature: realtime
-make: may raise Exception; not realtime: line 43 allocates a list
-small_cases: may raise Exception, IndexError; not realtime: line 68 allocates a list
-big_cases: may raise Exception, IndexError; not realtime: line 104 allocates a list
-heapq_cases: may raise Exception, IndexError, ZeroDivisionError; not realtime: line 126 allocates a list
-main: may raise Exception, IndexError, ZeroDivisionError; not realtime: line 148 calls small_cases, which allocates a list (line 68)
-lambda (line 85): may raise IndexError, Exception; realtime
-lambda (line 86): may raise IndexError, Exception; realtime
+make: may raise ValueError; not realtime: line 43 allocates a list
+small_cases: may raise ValueError, IndexError; not realtime: line 68 allocates a list
+big_cases: may raise ValueError, OverflowError, IndexError; not realtime: line 104 allocates a list
+heapq_cases: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime: line 126 allocates a list
+main: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime: line 148 calls small_cases, which allocates a list (line 68)
+lambda (line 85): may raise IndexError, ValueError; realtime
+lambda (line 86): may raise IndexError, ValueError; realtime
 lambda (line 88): may raise IndexError; realtime
 lambda (line 92): realtime
 lambda (line 92): realtime

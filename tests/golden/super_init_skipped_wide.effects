@@ -6,4 +6,4 @@ Late.__init__: realtime
 Late.hook: realtime
 f100_of: may raise AttributeError; realtime
 describe: may raise AttributeError; not realtime: line 253 allocates a str
-main: may raise AttributeError, IndexError, Exception; not realtime: line 259 allocates a Lazy object (beyond the frame's size budget)
+main: may raise AttributeError, IndexError, TypeError; not realtime: line 259 allocates a Lazy object (beyond the frame's size budget)

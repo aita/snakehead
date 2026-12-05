@@ -234,14 +234,6 @@ double neumaier(const list<double>& xs, std::int64_t from, double f)
 }
 }  // namespace
 
-namespace detail {
-double fsum_after_first(const list<double>& xs, Int start)
-{
-    // CPython adds ints exactly until the first float: start + xs[0] is one rounding
-    return neumaier(xs, 1, static_cast<double>(start.value()) + xs.unchecked(0));
-}
-}  // namespace detail
-
 double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, start); }
 
 // -- slices ------------------------------------------------------------------------------

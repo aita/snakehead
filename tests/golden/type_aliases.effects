@@ -6,4 +6,4 @@ first: may raise IndexError; realtime
 describe: realtime
 show: not realtime: line 54 allocates a str
 mode_name: realtime
-main: may raise KeyError, IndexError, Exception; not realtime: line 64 allocates a list
+main: may raise KeyError, IndexError; not realtime: line 64 allocates a list

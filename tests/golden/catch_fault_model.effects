@@ -13,5 +13,5 @@ lookup_error: realtime
 not_str: realtime
 two_args: realtime
 call_val: realtime
-attribute: may raise Exception; not realtime: line 118 reflects on an object by name, which may allocate
-main: may raise Exception; not realtime: line 125 allocates a list
+attribute: may raise TypeError; not realtime: line 118 reflects on an object by name, which may allocate
+main: may raise TypeError; not realtime: line 125 allocates a list

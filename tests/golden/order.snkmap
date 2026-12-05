@@ -29,3 +29,4 @@ file order.impl.cpp order.py
 110 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
 118 50 print("ok", ok)
 121 52 print("empty")
+123 48 try:

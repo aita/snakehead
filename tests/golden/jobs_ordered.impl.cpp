@@ -102,6 +102,8 @@ void main()
             snakehead::except<Odd>([&](Odd* err) {
                 snakehead::print("odd", err->n);
             }));
+        if (snakehead::raised())
+            return;
     }
     if (snakehead::raised())
         return;
@@ -110,16 +112,13 @@ void main()
         snakehead::list<snakehead::Int> tmp_2 = b->result();
         if (snakehead::raised())
             return;
-        snakehead::Int tmp_3 = snakehead::list_sum(tmp_2);
-        if (snakehead::raised())
-            return;
-        snakehead::print(tmp_3);
+        snakehead::print(snakehead::list_sum(tmp_2));
     }
     // L45: print(a.result())
-    snakehead::list<snakehead::Int> tmp_4 = a->result();
+    snakehead::list<snakehead::Int> tmp_3 = a->result();
     if (snakehead::raised())
         return;
-    snakehead::print(tmp_4);
+    snakehead::print(tmp_3);
 }
 
 }  // namespace jobs_ordered

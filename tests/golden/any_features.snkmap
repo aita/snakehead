@@ -79,38 +79,39 @@ file any_features.impl.cpp any_features.py
 258 109 def note(v: Any) -> None:
 260 112 for v in values():
 262 113 note(v)
-264 114 print(seen)
-265 116 k = keep(e.payload)
-266 117 if isinstance(k, int):
-268 118 print("kept", k)
-273 119 h = Holder[Any]("held")
-275 120 held = h.get()
-276 121 if isinstance(held, str):
-278 122 print(held)
-283 124 print(kind_of(tag(5)), kind_of(tag(0)))
-285 125 for i in [1, -1, 0]:
-286 126 print(kind_of(maybe(i)))
-289 128 flags: list[Any] = [True, 1, False, 0]
-291 129 ints = 0
-292 130 bools = 0
-294 131 for x in flags:
-296 132 if isinstance(x, bool):
-297 133 bools += 1
-298 134 elif isinstance(x, int):
-300 135 ints += x + 1
-306 136 print("bools", bools, "ints", ints)
-307 138 m: dict[str, Any] = {}
-308 139 m["n"] = 1
-309 140 m["n"] = m["n"]
-310 141 c = m.setdefault("c", "x")
-311 142 print(kind_of(c), len(m), "n" in m)
-312 143 p = m.pop("n")
-315 144 print(kind_of(p), len(m))
-316 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
-319 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
-330 150 print(small, kind_of())
-331 151 again: list[Any] = []
-332 152 for x in mixed:
-334 153 if isinstance(x, int):
-335 154 again.append(x)
-339 155 print([kind_of(x) for x in again])
+264 112 for v in values():
+265 114 print(seen)
+266 116 k = keep(e.payload)
+267 117 if isinstance(k, int):
+269 118 print("kept", k)
+274 119 h = Holder[Any]("held")
+276 120 held = h.get()
+277 121 if isinstance(held, str):
+279 122 print(held)
+284 124 print(kind_of(tag(5)), kind_of(tag(0)))
+286 125 for i in [1, -1, 0]:
+287 126 print(kind_of(maybe(i)))
+290 128 flags: list[Any] = [True, 1, False, 0]
+292 129 ints = 0
+293 130 bools = 0
+295 131 for x in flags:
+297 132 if isinstance(x, bool):
+298 133 bools += 1
+299 134 elif isinstance(x, int):
+301 135 ints += x + 1
+307 136 print("bools", bools, "ints", ints)
+308 138 m: dict[str, Any] = {}
+309 139 m["n"] = 1
+310 140 m["n"] = m["n"]
+311 141 c = m.setdefault("c", "x")
+312 142 print(kind_of(c), len(m), "n" in m)
+313 143 p = m.pop("n")
+316 144 print(kind_of(p), len(m))
+317 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
+320 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
+331 150 print(small, kind_of())
+332 151 again: list[Any] = []
+333 152 for x in mixed:
+335 153 if isinstance(x, int):
+336 154 again.append(x)
+340 155 print([kind_of(x) for x in again])

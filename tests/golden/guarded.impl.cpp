@@ -70,6 +70,7 @@ void __snk_top()
         snakehead::print("inside", ::guarded::OPENED->tag);
         ::guarded::TAG = snakehead::shaded(::guarded::OPENED->tag);
     });
+    snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
             // L27: raise Oops("bad")
@@ -78,6 +79,7 @@ void __snk_top()
         snakehead::except<Oops>([&](Oops* err) {
             snakehead::print("caught", err->why);
         }));
+    snakehead::onward_if_raised();
     ::guarded::LAST = snakehead::shaded(::guarded::OPENED->tag + "!");
 }
 
