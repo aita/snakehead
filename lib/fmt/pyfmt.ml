@@ -184,7 +184,9 @@ let rec needs_parens ~parent (e : expr) =
     if call_chain_count e >= 2 then Multiline
     else if is_paren v then Never
     else (match needs_parens ~parent v with Best_fit -> Never | p -> p)
-  | UnaryOp (_, o) -> if is_paren o then Never else needs_parens ~parent o
+  | UnaryOp (_, o) ->
+    (* a power operand is written in parentheses (-(x**y), see [inner]), as if the source had them *)
+    if is_paren o || (match o.desc with BinOp (_, Pow, _) -> true | _ -> false) then Never else needs_parens ~parent o
   | BinOp _ | BoolOp _ | Compare _ | IfExp _ -> Multiline
   | Lambda _ -> Never
   | Await v -> if is_paren v then Never else needs_parens ~parent v
