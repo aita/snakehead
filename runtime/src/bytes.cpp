@@ -1,0 +1,692 @@
+// Snakehead runtime, bytes and bytearray: construction, the methods' work over the bytes,
+// the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <string_view>
+#include <vector>
+#endif
+
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/builtins.hpp"
+#include "snakehead/bytes.hpp"
+#endif
+
+namespace snakehead {
+
+const GcType BytesObject::gc_type = heap_type<BytesObject>();
+const Descriptor BytesObject::descriptor{"bytes", nullptr, &BytesObject::gc_type, "builtins", type_id("builtins", "bytes"),
+                                         Kind::Class, 0, object_offset_of<BytesObject>};
+const GcType ByteArrayObject::gc_type = heap_type<ByteArrayObject>();
+const Descriptor ByteArrayObject::descriptor{"bytearray", nullptr, &ByteArrayObject::gc_type, "builtins",
+                                             type_id("builtins", "bytearray"), Kind::Class, 0, object_offset_of<ByteArrayObject>};
+
+namespace {
+
+// A new bytes object: one allocation, the bytes and a NUL after the header.
+BytesObject* new_bytes_object(std::string_view raw)
+{
+    void* p = allocate(sizeof(BytesObject) + raw.size() + 1);
+    Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
+    detail::adopt(p, typed);
+    auto* o = detail::construct_typed<BytesObject>(p);
+    o->size = raw.size();
+    if (!raw.empty())
+        std::memcpy(o->data(), raw.data(), raw.size());
+    return o;
+}
+
+// CPython's Py_ISSPACE: ASCII whitespace
+bool byte_is_space(unsigned char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
+
+// ADJUST_INDICES: an omitted end is the length; negative positions count from the end
+void byte_adjust(Bound start, Bound end, std::int64_t n, std::int64_t& s, std::int64_t& e)
+{
+    s = start.given ? start.value : 0;
+    e = end.given ? end.value : n;
+    if (e > n)
+        e = n;
+    else if (e < 0) {
+        e += n;
+        if (e < 0)
+            e = 0;
+    }
+    if (s < 0) {
+        s += n;
+        if (s < 0)
+            s = 0;
+    }
+}
+
+std::string decode_error(const char* codec, std::string_view s, std::size_t start, std::size_t end, const char* why)
+{
+    char text[200];
+    if (end - start == 1)
+        std::snprintf(text, sizeof text, "'%s' codec can't decode byte 0x%02x in position %zu: %s", codec,
+                      static_cast<unsigned>(static_cast<unsigned char>(s[start])), start, why);
+    else
+        std::snprintf(text, sizeof text, "'%s' codec can't decode bytes in position %zu-%zu: %s", codec, start, end - 1, why);
+    return text;
+}
+
+// The message is made here; the inline caller raises it (detail::raise_deferred)
+template <class Build>
+void defer_built(FaultKind kind, Build build)
+{
+    const auto message = build();
+    detail::defer_fault(kind, message.data(), message.size());
+}
+
+void fault_decode(const char* codec, std::string_view s, std::size_t start, std::size_t end, const char* why)
+{
+    defer_built(FaultKind::UnicodeDecodeError, [&] { return decode_error(codec, s, start, end, why); });
+}
+
+// The code points of a str (UTF-8 here; a lone surrogate from chr() in the three-byte form)
+std::vector<char32_t> points_of(std::string_view t)
+{
+    std::vector<char32_t> out;
+    out.reserve(t.size());
+    for (std::size_t at = 0; at < t.size();) {
+        const auto b = static_cast<unsigned char>(t[at++]);
+        if (b < 0x80) {
+            out.push_back(b);
+            continue;
+        }
+        int extra = b >= 0xF0 ? 3 : (b >= 0xE0 ? 2 : 1);
+        char32_t c = b & (0x3F >> extra);
+        for (; extra > 0 && at < t.size(); --extra)
+            c = (c << 6) | (static_cast<unsigned char>(t[at++]) & 0x3F);
+        out.push_back(c);
+    }
+    return out;
+}
+
+bool is_surrogate(char32_t c) { return c >= 0xD800 && c <= 0xDFFF; }
+
+// CPython's UnicodeEncodeError: the characters from start to end (in code points) that the
+// codec cannot take, a run of them together.
+void fault_encode(const char* codec, const std::vector<char32_t>& points, std::size_t start, std::size_t end, const char* why)
+{
+    defer_built(FaultKind::UnicodeEncodeError, [&] {
+        char text[200];
+        if (end - start == 1) {
+            const char32_t c = points[start];
+            char shown[16];
+            if (c < 0x100)
+                std::snprintf(shown, sizeof shown, "\\x%02x", static_cast<unsigned>(c));
+            else if (c < 0x10000)
+                std::snprintf(shown, sizeof shown, "\\u%04x", static_cast<unsigned>(c));
+            else
+                std::snprintf(shown, sizeof shown, "\\U%08x", static_cast<unsigned>(c));
+            std::snprintf(text, sizeof text, "'%s' codec can't encode character '%s' in position %zu: %s", codec, shown, start, why);
+        } else
+            std::snprintf(text, sizeof text, "'%s' codec can't encode characters in position %zu-%zu: %s", codec, start, end - 1, why);
+        return std::string(text);
+    });
+}
+
+// One byte or a narrow code point: ASCII (limit 128) or Latin-1 (256)
+bytes encode_narrow(const str& s, char32_t limit, const char* codec, const char* why)
+{
+    const std::string_view t = s.view();
+    bool ascii = true;
+    for (const char c : t)
+        ascii = ascii && static_cast<unsigned char>(c) < 0x80;
+    if (ascii)
+        return bytes(t);
+    const std::vector<char32_t> points = points_of(t);
+    std::string out;
+    out.reserve(points.size());
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        if (points[i] >= limit) {
+            std::size_t end = i + 1;
+            while (end < points.size() && points[end] >= limit)
+                ++end;
+            fault_encode(codec, points, i, end, why);
+            return bytes();
+        }
+        out += static_cast<char>(points[i]);
+    }
+    return bytes(out);
+}
+
+}  // namespace
+
+bytes::bytes(std::string_view raw) : o_(raw.empty() ? nullptr : new_bytes_object(raw)) {}
+
+bytes bytes::make_count(Int n)
+{
+    if (n.value() < 0) [[unlikely]] {
+        detail::defer_fault(FaultKind::ValueError, "negative count", 14);
+        return bytes();
+    }
+    if (static_cast<std::uint64_t>(n.value()) > detail::max_bytes) [[unlikely]] {
+        detail::defer_fault(FaultKind::MemoryError, "bytes are too long", 18);
+        return bytes();
+    }
+    return bytes(std::string(static_cast<std::size_t>(n.value()), '\0'));
+}
+
+bytes bytes::make_ints(const list<Int>& xs)
+{
+    std::string out;
+    out.reserve(static_cast<std::size_t>(xs.size().value()));
+    for (const Int& x : xs) {
+        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+            detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
+            return bytes();
+        }
+        out += static_cast<char>(x.value());
+    }
+    return bytes(out);
+}
+
+bytearray bytearray::make_count(Int n)
+{
+    bytearray out;
+    if (n.value() < 0) [[unlikely]] {
+        detail::defer_fault(FaultKind::ValueError, "negative count", 14);
+        return out;
+    }
+    if (static_cast<std::uint64_t>(n.value()) > detail::max_bytes) [[unlikely]] {
+        detail::defer_fault(FaultKind::MemoryError, "bytes are too long", 18);
+        return out;
+    }
+    out.o_->items.assign(static_cast<std::size_t>(n.value()), 0);
+    return out;
+}
+
+bytearray bytearray::make_ints(const list<Int>& xs)
+{
+    bytearray out;
+    out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
+    for (const Int& x : xs) {
+        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+            detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
+            return out;
+        }
+        out.o_->items.push_back(static_cast<std::uint8_t>(x.value()));
+    }
+    return out;
+}
+
+std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t positions)
+{
+    return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
+}
+
+void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
+{
+    const auto n = static_cast<std::int64_t>(o_->items.size());
+    const SliceRange r = slice_range(start, stop, step, n);
+    const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
+    if (r.step == 1) {
+        const std::int64_t lo = r.start, hi = r.start + r.count;
+        std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
+        next.insert(next.end(), v, v + values.size());
+        next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
+        o_->items.assign(next.begin(), next.end());
+        return;
+    }
+    for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+        o_->items[static_cast<std::size_t>(i)] = v[k];
+}
+
+void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
+{
+    const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
+    if (r.count == 0)
+        return;
+    const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
+    const std::int64_t by = r.step > 0 ? r.step : -r.step;
+    std::int64_t k = 0;
+    o_->items.erase_if([&](const std::uint8_t&) {
+        const std::int64_t i = k++;
+        return i >= first && (i - first) % by == 0 && (i - first) / by < r.count;
+    });
+}
+
+namespace detail {
+
+namespace {
+// per thread, as the staged message is (jobs run script code on other threads)
+thread_local bool deferred = false;
+thread_local FaultKind deferred_kind{};
+}  // namespace
+
+void defer_fault(FaultKind kind, const char* text, std::size_t size)
+{
+    fault_stage(text, size);
+    deferred = true;
+    deferred_kind = kind;
+}
+
+bool take_deferred(FaultKind& kind)
+{
+    if (!deferred)
+        return false;
+    deferred = false;
+    kind = deferred_kind;
+    return true;
+}
+
+std::int64_t bytes_find(std::string_view s, std::string_view part, Bound start, Bound end)
+{
+    std::int64_t a, b;
+    byte_adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
+    if (b - a < static_cast<std::int64_t>(part.size()))
+        return -1;
+    const std::size_t at = s.substr(0, static_cast<std::size_t>(b)).find(part, static_cast<std::size_t>(a));
+    return at == std::string_view::npos ? -1 : static_cast<std::int64_t>(at);
+}
+
+std::int64_t bytes_count(std::string_view s, std::string_view part, Bound start, Bound end)
+{
+    std::int64_t a, b;
+    byte_adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
+    if (b - a < 0)
+        return 0;
+    if (part.empty())
+        return b - a + 1;
+    std::int64_t n = 0;
+    const std::string_view within = s.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
+    for (std::size_t at = within.find(part); at != std::string_view::npos; at = within.find(part, at + part.size()))
+        ++n;
+    return n;
+}
+
+// CPython's tailmatch
+bool bytes_startswith(std::string_view s, std::string_view part, Bound start, Bound end)
+{
+    const auto n = static_cast<std::int64_t>(s.size()), m = static_cast<std::int64_t>(part.size());
+    std::int64_t a, b;
+    byte_adjust(start, end, n, a, b);
+    if (a > n - m || b - a < m)
+        return false;
+    return s.substr(static_cast<std::size_t>(a), part.size()) == part;
+}
+
+bool bytes_endswith(std::string_view s, std::string_view part, Bound start, Bound end)
+{
+    const auto n = static_cast<std::int64_t>(s.size()), m = static_cast<std::int64_t>(part.size());
+    std::int64_t a, b;
+    byte_adjust(start, end, n, a, b);
+    if (b - a < m || a > n)
+        return false;
+    if (b - m > a)
+        a = b - m;
+    return s.substr(static_cast<std::size_t>(a), part.size()) == part;
+}
+
+std::string bytes_replace(std::string_view s, std::string_view old, std::string_view replacement, std::int64_t count)
+{
+    std::string out;
+    if (count < 0)
+        count = INT64_MAX;
+    if (old.empty()) {
+        // the replacement before each byte and after the last, at most count times
+        std::int64_t done = 0;
+        for (std::size_t i = 0; i <= s.size(); ++i) {
+            if (done < count) {
+                out += replacement;
+                ++done;
+            }
+            if (i < s.size())
+                out += s[i];
+        }
+        return out;
+    }
+    std::size_t from = 0;
+    std::int64_t done = 0;
+    while (done < count) {
+        const std::size_t at = s.find(old, from);
+        if (at == std::string_view::npos)
+            break;
+        out += s.substr(from, at - from);
+        out += replacement;
+        from = at + old.size();
+        ++done;
+    }
+    out += s.substr(from);
+    return out;
+}
+
+std::string_view bytes_strip(std::string_view s, bool left, bool right)
+{
+    std::size_t a = 0, b = s.size();
+    if (left)
+        while (a < b && byte_is_space(static_cast<unsigned char>(s[a])))
+            ++a;
+    if (right)
+        while (b > a && byte_is_space(static_cast<unsigned char>(s[b - 1])))
+            --b;
+    return s.substr(a, b - a);
+}
+
+std::string_view bytes_strip(std::string_view s, std::string_view chars, bool left, bool right)
+{
+    std::size_t a = 0, b = s.size();
+    if (left)
+        while (a < b && chars.find(s[a]) != std::string_view::npos)
+            ++a;
+    if (right)
+        while (b > a && chars.find(s[b - 1]) != std::string_view::npos)
+            --b;
+    return s.substr(a, b - a);
+}
+
+std::string bytes_upper(std::string_view s)
+{
+    std::string out(s);
+    for (char& c : out)
+        if (c >= 'a' && c <= 'z')
+            c = static_cast<char>(c - 'a' + 'A');
+    return out;
+}
+
+std::string bytes_lower(std::string_view s)
+{
+    std::string out(s);
+    for (char& c : out)
+        if (c >= 'A' && c <= 'Z')
+            c = static_cast<char>(c - 'A' + 'a');
+    return out;
+}
+
+std::string bytes_hex(std::string_view s)
+{
+    static const char digits[] = "0123456789abcdef";
+    std::string out;
+    out.reserve(s.size() * 2);
+    for (const char c : s) {
+        const auto b = static_cast<unsigned char>(c);
+        out += digits[b >> 4];
+        out += digits[b & 15];
+    }
+    return out;
+}
+
+namespace {
+int hex_value(unsigned char c)
+{
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    if (c >= 'a' && c <= 'f')
+        return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F')
+        return c - 'A' + 10;
+    return -1;
+}
+void fault_fromhex(std::int64_t position)
+{
+    if (position < 0) {
+        const std::string_view m = "fromhex() arg must contain an even number of hexadecimal digits";
+        detail::defer_fault(FaultKind::ValueError, m.data(), m.size());
+        return;
+    }
+    defer_built(FaultKind::ValueError, [&] {
+        return "non-hexadecimal number found in fromhex() arg at position " + std::to_string(position);
+    });
+}
+}  // namespace
+
+// CPython's _PyBytes_FromHex: pairs of hex digits, ASCII whitespace between pairs; a position
+// in code points (the first non-ASCII character's, where there is one)
+std::string bytes_fromhex(std::string_view text)
+{
+    for (std::size_t i = 0, points = 0; i < text.size(); ++i) {
+        const auto c = static_cast<unsigned char>(text[i]);
+        if (c >= 0x80) {
+            fault_fromhex(static_cast<std::int64_t>(points));
+            return std::string();
+        }
+        if ((c & 0xC0) != 0x80)
+            ++points;
+    }
+    std::string out;
+    std::size_t at = 0;
+    const std::size_t n = text.size();
+    while (at < n) {
+        if (byte_is_space(static_cast<unsigned char>(text[at]))) {
+            while (at < n && byte_is_space(static_cast<unsigned char>(text[at])))
+                ++at;
+            if (at >= n)
+                break;
+        }
+        const int top = hex_value(static_cast<unsigned char>(text[at]));
+        if (top < 0) {
+            fault_fromhex(static_cast<std::int64_t>(at));
+            return std::string();
+        }
+        ++at;
+        const int bot = at < n ? hex_value(static_cast<unsigned char>(text[at])) : -1;
+        if (bot < 0) {
+            fault_fromhex(at >= n ? -1 : static_cast<std::int64_t>(at));
+            return std::string();
+        }
+        ++at;
+        out += static_cast<char>((top << 4) | bot);
+    }
+    return out;
+}
+
+std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit)
+{
+    std::vector<std::string_view> out;
+    std::size_t i = 0;
+    const std::size_t n = s.size();
+    if (maxsplit < 0)
+        maxsplit = INT64_MAX;
+    while (true) {
+        while (i < n && byte_is_space(static_cast<unsigned char>(s[i])))
+            ++i;
+        if (i >= n)
+            break;
+        if (static_cast<std::int64_t>(out.size()) >= maxsplit) {
+            // the rest, its trailing whitespace stripped
+            std::size_t end = n;
+            while (end > i && byte_is_space(static_cast<unsigned char>(s[end - 1])))
+                --end;
+            out.push_back(s.substr(i, end - i));
+            break;
+        }
+        std::size_t j = i;
+        while (j < n && !byte_is_space(static_cast<unsigned char>(s[j])))
+            ++j;
+        out.push_back(s.substr(i, j - i));
+        i = j;
+    }
+    return out;
+}
+
+std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit)
+{
+    std::vector<std::string_view> out;
+    if (maxsplit < 0)
+        maxsplit = INT64_MAX;
+    std::size_t from = 0;
+    while (static_cast<std::int64_t>(out.size()) < maxsplit) {
+        const std::size_t at = s.find(separator, from);
+        if (at == std::string_view::npos)
+            break;
+        out.push_back(s.substr(from, at - from));
+        from = at + separator.size();
+    }
+    out.push_back(s.substr(from));
+    return out;
+}
+
+std::string bytes_repr(std::string_view s)
+{
+    // single quotes unless the bytes hold one and no double quote, as CPython chooses
+    const char quote = s.find('\'') != std::string_view::npos && s.find('"') == std::string_view::npos ? '"' : '\'';
+    std::string out = "b";
+    out += quote;
+    for (const char ch : s) {
+        const auto c = static_cast<unsigned char>(ch);
+        if (c == static_cast<unsigned char>(quote) || c == '\\') {
+            out += '\\';
+            out += ch;
+        } else if (c == '\t')
+            out += "\\t";
+        else if (c == '\n')
+            out += "\\n";
+        else if (c == '\r')
+            out += "\\r";
+        else if (c < 0x20 || c >= 0x7F) {
+            char hex[5];
+            std::snprintf(hex, sizeof hex, "\\x%02x", static_cast<unsigned>(c));
+            out += hex;
+        } else
+            out += ch;
+    }
+    out += quote;
+    return out;
+}
+
+// CPython's UTF-8 decoder: a sequence it rejects is reported from its first byte: a byte no
+// sequence starts with (invalid start byte), a sequence cut short by a byte that cannot follow
+// (invalid continuation byte, the bytes before that one), or by the end (unexpected end of data)
+str decode_utf8(std::string_view s)
+{
+    const std::size_t n = s.size();
+    const auto at = [&](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    for (std::size_t i = 0; i < n;) {
+        const unsigned char c = at(i);
+        if (c < 0x80) {
+            ++i;
+            continue;
+        }
+        int need;
+        unsigned char lo = 0x80, hi = 0xBF;   // the second byte's range
+        if (c >= 0xC2 && c <= 0xDF)
+            need = 1;
+        else if (c >= 0xE0 && c <= 0xEF) {
+            need = 2;
+            if (c == 0xE0)
+                lo = 0xA0;
+            else if (c == 0xED)
+                hi = 0x9F;   // no surrogates
+        } else if (c >= 0xF0 && c <= 0xF4) {
+            need = 3;
+            if (c == 0xF0)
+                lo = 0x90;
+            else if (c == 0xF4)
+                hi = 0x8F;
+        } else {
+            fault_decode("utf-8", s, i, i + 1, "invalid start byte");
+            return str();
+        }
+        for (int k = 1; k <= need; ++k) {
+            if (i + k >= n) {
+                fault_decode("utf-8", s, i, n, "unexpected end of data");
+                return str();
+            }
+            const unsigned char b = at(i + k);
+            const bool ok = k == 1 ? (b >= lo && b <= hi) : (b >= 0x80 && b <= 0xBF);
+            if (!ok) {
+                fault_decode("utf-8", s, i, i + k, "invalid continuation byte");
+                return str();
+            }
+        }
+        i += static_cast<std::size_t>(need) + 1;
+    }
+    return str(s);
+}
+
+str decode_ascii(std::string_view s)
+{
+    for (std::size_t i = 0; i < s.size(); ++i)
+        if (static_cast<unsigned char>(s[i]) >= 0x80) {
+            fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)");
+            return str();
+        }
+    return str(s);
+}
+
+str decode_latin1(std::string_view s)
+{
+    std::string out;
+    out.reserve(s.size());
+    for (const char ch : s) {
+        const auto c = static_cast<unsigned char>(ch);
+        if (c < 0x80)
+            out += ch;
+        else {
+            out += static_cast<char>(0xC0 | (c >> 6));
+            out += static_cast<char>(0x80 | (c & 0x3F));
+        }
+    }
+    return str(out);
+}
+
+std::int64_t compare_bytes(std::string_view a, std::string_view b)
+{
+    const int c = a.compare(b);   // std::char_traits<char>::compare is memcmp: unsigned bytes
+    return c < 0 ? -1 : (c > 0 ? 1 : 0);
+}
+
+std::string repeat_bytes(std::string_view s, Int times)
+{
+    if (times.value() <= 0 || s.empty())
+        return std::string();
+    if (!detail::repeat_fits(s.size(), times.value())) [[unlikely]]
+    {
+        detail::defer_fault(FaultKind::MemoryError, "repeated bytes are too long", 27);
+        return std::string();
+    }
+    std::string out;
+    out.reserve(s.size() * static_cast<std::size_t>(times.value()));
+    for (std::int64_t k = 0; k < times.value(); ++k)
+        out += s;
+    return out;
+}
+
+bytes encode_utf8(const str& s)
+{
+    const std::string_view t = s.view();
+    // a lone surrogate (chr(0xD800)) is the three-byte form ED A0..BF xx
+    bool surrogate = false;
+    for (std::size_t i = 0; i + 1 < t.size(); ++i)
+        if (static_cast<unsigned char>(t[i]) == 0xED && static_cast<unsigned char>(t[i + 1]) >= 0xA0)
+            surrogate = true;
+    if (!surrogate)
+        return bytes(t);
+    const std::vector<char32_t> points = points_of(t);
+    for (std::size_t i = 0; i < points.size(); ++i)
+        if (is_surrogate(points[i])) {
+            std::size_t end = i + 1;
+            while (end < points.size() && is_surrogate(points[end]))
+                ++end;
+            fault_encode("utf-8", points, i, end, "surrogates not allowed");
+            return bytes();
+        }
+    return bytes(t);
+}
+
+bytes encode_ascii(const str& s) { return encode_narrow(s, 0x80, "ascii", "ordinal not in range(128)"); }
+
+bytes encode_latin1(const str& s) { return encode_narrow(s, 0x100, "latin-1", "ordinal not in range(256)"); }
+
+}  // namespace detail
+
+str repr(const bytes& b) { return str(detail::bytes_repr(b.view())); }
+
+str repr(const bytearray& b) { return str(to_text(b)); }
+
+std::string to_text(const bytes& b) { return detail::bytes_repr(b.view()); }
+
+std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view()) + ")"; }
+
+Int hash_bytes(const bytes& b)
+{
+    const std::string_view v = b.view();
+    return detail::hash_byte_string(reinterpret_cast<const unsigned char*>(v.data()), v.size());
+}
+
+std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(hash_bytes(b).value()); }
+
+}  // namespace snakehead

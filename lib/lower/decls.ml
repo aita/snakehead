@@ -921,7 +921,7 @@ let module_vars (m : module_) =
 let var_decl (v : var) =
   let rec unset (t : ty) =
     match t with
-    | TList _ | TDict _ | TSet _ -> Some (cty t ^ "::of_object(nullptr)")
+    | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->

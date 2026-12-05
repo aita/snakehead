@@ -6,49 +6,24 @@
 //
 // The program's first module (python -m launch): the package's __init__.py has run before
 // its first line, though nothing here imports the package until main() does.
-module launch.main_;
+export module launch.__snk_u_main;
 
 import snakehead;
 import launch;
 import launch.parts;
 
-namespace launch::main_ {
+export namespace launch::__snk_u_main {
 
 // L6: def main() -> None:
-void main()
-{
-    ::launch::__snk_init();
-    ::launch::parts::__snk_init();
-    ::launch::__snk_init();
-    snakehead::print(::launch::parts::describe(2), ::launch::STEPS);
-}
+void main();
 
 // launch/__main__.py's top, which the initialisation runs.
-void __snk_top()
-{
-    ::launch::__snk_init();
-    snakehead::print("launch.__main__: starts");
-}
+void __snk_top();
 
 // The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
-{
-    static bool __snk_done = false;
-    if (__snk_done) {
-        return;
-    }
-    __snk_done = true;
-    __snk_top();
-    if (snakehead::raised()) {
-        __snk_done = false;
-    }
-}
+void __snk_init();
 
 // L6: def main() -> None:
-void __snk_start()
-{
-    ::launch::main_::__snk_init();
-    ::launch::main_::main();
-}
+void __snk_start();
 
-}  // namespace launch::main_
+}  // namespace launch::__snk_u_main

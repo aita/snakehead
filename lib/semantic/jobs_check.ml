@@ -30,7 +30,7 @@ let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n
    number, a str, an Enum, a value struct, a type, and tuples, frozensets and unions of them. *)
 let rec immutable (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ | TLiteral _ | TType _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TNone | TFixed _ | TEnum _ | TLiteral _ | TType _ -> true
   | TTuple ts | TUnion ts -> List.for_all immutable ts
   | TTupleOf t | TFrozenSet t -> immutable t
   | TClass c -> c.value && c.chost = None
@@ -95,7 +95,7 @@ let check_job (site : loc) (root : func) =
     end
   and ty path loc (t : ty) =
     match t with
-    | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TAny -> ()
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TAny -> ()
     | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty path loc t
     | TTuple ts | TUnion ts -> List.iter (ty path loc) ts
     | TGen (a, b, c) -> List.iter (ty path loc) [ a; b; c ]

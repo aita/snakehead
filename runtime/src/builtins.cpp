@@ -301,6 +301,13 @@ std::int64_t detail::hash_double(double v)
     return finish(static_cast<std::int64_t>(h));
 }
 
+Int detail::hash_byte_string(const unsigned char* data, std::size_t size)
+{
+    if (size == 0)
+        return 0;
+    return finish(static_cast<std::int64_t>(siphash13(0, 0, data, size)));
+}
+
 Int hash_str(const str& s)
 {
     // the code points, as CPython keeps the str (PEP 393): one, two or four bytes each by the

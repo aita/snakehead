@@ -1,0 +1,4 @@
+grow: may fault; not realtime: line 12 grows a bytearray, which can allocate
+main: may fault; not realtime: line 18 allocates a bytearray
+$init: may fault; not realtime: line 5 allocates a bytearray
+$start: may fault; not realtime: line 17 calls $init, which allocates a bytearray (line 5)

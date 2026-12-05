@@ -77,7 +77,7 @@ let info_of (bk : bkind) (ret : ty) : info =
       | _ -> false in
     let name = match t with
       | TInt -> "snakehead::hash_int" | TFloat -> "snakehead::hash_float" | TBool -> "snakehead::hash_bool"
-      | TStr -> "snakehead::hash_str" | TFrozenSet _ -> "snakehead::hash_frozenset" | _ -> "snakehead::hash_tuple" in
+      | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | _ -> "snakehead::hash_tuple" in
     fact ~faults:(has_float t) (CFunc name)
   | IterOp "borrow" -> fact (CFunc "snakehead::borrow")
   | IterOp op ->

@@ -22,13 +22,15 @@ let fault_types =
     ("TypeError", "a raise TypeError(...) (or ord() of a str whose length is not 1) is a fault: check the argument first");
     ("RuntimeError", "a raise RuntimeError(...) (or a dict changed during iteration) is a fault");
     ("NotImplementedError", "a raise NotImplementedError (an abstract method's placeholder too) is a fault");
-    ("NameError", "a module variable the module's top left unassigned, read by a function, is a fault: assign it on every path of the top") ]
+    ("NameError", "a module variable the module's top left unassigned, read by a function, is a fault: assign it on every path of the top");
+    ("UnicodeDecodeError", "bytes that do not decode in the codec are a fault: decode only data known to be valid");
+    ("UnicodeEncodeError", "a character the codec cannot encode is a fault: check the text first") ]
 
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
   let rec ok = function
-    | TInt | TFloat | TBool | TStr | TEnum _ -> true
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
     | TFixed _ -> true
     | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
@@ -202,12 +204,13 @@ let str_of loc (x : expr) =
     (* None, or the __str__ of the one it is *)
     printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TBytes | TByteArray -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
 
 let repr_of loc (x : expr) =
   match x.ty with
-  | TStr | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
@@ -221,7 +224,7 @@ let eq_comparable t =
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
      one met again on the way is taken as comparable *)
   let rec ok seen = function
-    | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> true
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok seen b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && c.origin <> None ->
@@ -392,7 +395,7 @@ let bool_of loc (x : expr) =
   | TInt when (match x.e with Widen { ty = TFixed k; _ } -> not (fixed_is_float k) | _ -> false) ->
     (* bool(u64(...)): x != 0, which compares a u64 over its whole range, as a condition does *)
     mk (Compare (A.NotEq, x, mk (Int 0L) TInt loc)) TBool loc
-  | TInt | TFloat | TStr | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =

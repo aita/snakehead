@@ -189,7 +189,7 @@ let union_eq_ok ts =
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
 let rec hashable = function
-  | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
+  | TInt | TFloat | TStr | TBytes | TBool | TEnum _ | TFixed _ -> true
   | TLiteral (b, _) -> hashable b
   | TTuple ts -> List.for_all (function TTuple _ as t -> hashable t | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true | _ -> false) ts
   | TFrozenSet _ -> true   (* its elements are hashable already *)
@@ -257,6 +257,8 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name "float" -> TFloat
   | A.Name "bool" -> TBool
   | A.Name "str" -> TStr
+  | A.Name "bytes" -> TBytes
+  | A.Name "bytearray" -> TByteArray
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n

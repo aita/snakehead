@@ -69,7 +69,7 @@ let first_length_change (body : stmt list) : string option =
      hold *)
   let rec plain (t : ty) =
     match t with
-    | TInt | TFloat | TBool | TStr | TNone | TFixed _ -> true
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ -> true
     | TEnum en -> en.estr = None && en.erepr = None && not (List.mem_assoc "__format__" en.emethods)
     | TLiteral (t, _) | TList t | TSet t | TFrozenSet t | TTupleOf t -> plain t
     | TTuple ts | TUnion ts -> List.for_all plain ts
@@ -77,7 +77,7 @@ let first_length_change (body : stmt list) : string option =
     | _ -> false
   in
   (* a type whose augmented assignment may change a list's length *)
-  let resizable (t : ty) = match t with TList _ | TAny | TVar _ | TUnion _ | TOptional _ | TClass _ -> true | _ -> false in
+  let resizable (t : ty) = match t with TList _ | TByteArray | TAny | TVar _ | TUnion _ | TOptional _ | TClass _ -> true | _ -> false in
   let plain_args line what (xs : expr list) =
     if not (List.for_all (fun (y : expr) -> plain y.ty) xs) then found line "%s a value that may run the program's code" what
   in
@@ -90,7 +90,7 @@ let first_length_change (body : stmt list) : string option =
     | Call (Builtin { bk = Len; _ }, xs, _) ->
       (* len of a container runs nothing of the program's; of an object, its __len__ *)
       if not (List.for_all (fun (y : expr) -> match y.ty with
-          | TList _ | TStr | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) xs)
+          | TList _ | TStr | TBytes | TByteArray | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) xs)
       then found x.loc.line "takes the len() of an object";
       List.iter e xs
     | Call (Builtin { bk = Print _; _ }, xs, _) -> plain_args x.loc.line "prints" xs; List.iter e xs
@@ -126,7 +126,7 @@ let first_length_change (body : stmt list) : string option =
   (* a dict's key is hashed and compared: plain keys only *)
   and key_of line (l : expr) =
     match l.ty with
-    | TList _ | TStr | TTuple _ | TTupleOf _ -> ()
+    | TList _ | TStr | TBytes | TByteArray | TTuple _ | TTupleOf _ -> ()
     | TDict (k, _) when plain k -> ()
     | _ -> found line "indexes a value that may run the program's code"
   in

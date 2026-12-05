@@ -1,0 +1,3 @@
+show: realtime
+total: realtime
+main: may fault; not realtime: line 18 allocates a bytes

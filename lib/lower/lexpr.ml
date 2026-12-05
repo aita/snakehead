@@ -467,6 +467,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* a C string literal would end at the NUL: give the length *)
     ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
+  | Bytes s -> ([], bytes_literal s, KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
@@ -695,7 +696,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, C.Un ("-", x), k)
-  | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
+  | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
   | Not a ->
@@ -896,7 +897,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (pre, (match x.ty with
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
-         | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
+         | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
          | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
   | HasField (x, f, opt) when has_field_static x f ->
     if opt then lexpr_k fx sx { e with e = IsNone (x, false) } else ([], C.Id "true", KNone)

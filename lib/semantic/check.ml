@@ -51,7 +51,7 @@ let rec mypy_reads_as_any (e : A.expr) =
 (* Python's built-in functions and exceptions the subset does not have: named in the message
    of a call of one, rather than "unknown function" *)
 let python_builtin_functions =
-  [ "aiter"; "anext"; "ascii"; "breakpoint"; "bytearray"; "bytes"; "callable"; "classmethod";
+  [ "aiter"; "anext"; "ascii"; "breakpoint"; "callable"; "classmethod";
     "compile"; "complex"; "delattr"; "dir"; "globals"; "hasattr"; "help"; "id"; "input"; "locals";
     "memoryview"; "object"; "open"; "property"; "slice"; "staticmethod"; "vars" ]
 
@@ -191,6 +191,7 @@ and literal loc (c : A.constant) =
     | None -> error loc "integer literal beyond 64 bits")
   | A.Float (f, text) -> mk (Float (f, text)) TFloat loc
   | A.Str s -> mk (Str s) TStr loc
+  | A.Bytes s -> mk (Bytes s) TBytes loc
   | A.Bool b -> mk (Bool b) TBool loc
   | A.None_ -> mk None_ TNone loc
   | _ -> error loc "unsupported literal"
@@ -321,6 +322,19 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
   let v = check_expr fs v in
   no_any v "indexing it";
   match (v.ty, i.desc) with
+  | (TBytes | TByteArray), A.Slice (lo, hi, None) ->
+    let bound d = function
+      | None -> mk (Int d) TInt loc
+      | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
+    Bytes_check.slice loc v (bound 0L lo) (bound Int64.max_int hi)
+  | (TBytes | TByteArray), A.Slice (lo, hi, Some st) ->
+    let st' = check_expr fs st in
+    if st'.ty <> TInt then error st.loc "a slice step must be an int";
+    Bytes_check.slice_step loc v (slice_bound fs lo) (slice_bound fs hi) st'
+  | (TBytes | TByteArray), _ ->
+    let i = check_expr fs i in
+    no_any i "indexing with it";
+    Bytes_check.index loc v i
   | TStr, A.Slice (lo, hi, None) ->
     let bound d = function
       | None -> mk (Int d) TInt loc
@@ -531,7 +545,7 @@ and check_cond fs (e : A.expr) : expr =
     | TInt when fixed_int_of x <> None ->
       (* a fixed-width value: x != 0, which compares a u64 over its whole range *)
       mk (Compare (A.NotEq, x, mk (Int 0L) TInt e.loc)) TBool e.loc
-    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TDict _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
@@ -864,6 +878,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub) -> mk (Arith (op, a, b)) a.ty loc
   | TFrozenSet x, TFrozenSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) ->
     mk (Arith (op, a, b)) a.ty loc
+  | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
 
 and check_compare fs loc (a : A.expr) ops cs =
@@ -921,6 +936,8 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
      let x = expect_ty a.loc ~target:c'.ty x in
      let has = call_rt_ (runtime (CFunc "enum_contains_")) TBool loc [ c'; x ] [ 1; 0 ] in
      raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
+   | TBytes | TByteArray ->
+     raise (Flag_in (Bytes_check.contains loc ~negated:(op = A.NotIn) c' (as_bound (widen x))))
    | _ -> ());
   let elt = match c'.ty with
     | TDict (k, _) -> k
@@ -1082,6 +1099,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       else if List.for_all (fun (x : expr) -> x.ty = TBool) xs
            && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
       else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
+      else if List.for_all (fun (x : expr) -> Bytes_check.is_byte_seq x.ty) xs then xs   (* byte order, bytes and bytearray alike *)
       else if List.for_all (fun (x : expr) -> match x.ty with TFrozenSet _ -> equal_ty x.ty (List.hd xs).ty | _ -> false) xs then xs
         (* frozensets: == and != by their elements, < <= > >= as subsets *)
       else error loc "comparing %s is not supported yet"
@@ -1492,9 +1510,20 @@ and call_builtin_fn fs loc n args kws =
     match (List.hd args).desc with
     | A.GeneratorExp (x, gens) -> no_super_in_genexp (List.hd args); comp_of fs loc `Set [ x ] gens
     | _ -> assert false)
+  | ("bytes" | "bytearray") as n ->
+    let t = if n = "bytes" then TBytes else TByteArray in
+    (* a tuple display or a range() of ints: their list (the runtime takes a list of ints) *)
+    let source (e : A.expr) = match e.desc with
+      | A.Tuple xs -> { e with desc = A.List xs }
+      | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
+        let v = A.mk (A.Name Hidden.elt) e.loc in
+        { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+      | _ -> as_list_arg fs e in
+    Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match as_seq (check_expr fs (List.hd args)) with
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~faults:false) x.ty loc [ x ]
+    | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "range" -> error loc "range() is supported only in a for loop"
   | "super" -> error loc "super() is supported only as super().__init__() in __init__ and super().m(...) in a method"
@@ -1581,7 +1610,7 @@ and builtin_len fs loc args kws =
     mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
   | _ -> (
     match List.map as_seq (simple_args fs loc "len" args kws 1) with
-    | [ ({ ty = TList _ | TStr | TDict _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    | [ ({ ty = TList _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
     | [ ({ ty = TEnum en; _ } as x) ] when is_flag en ->
       (* a Flag value: its bits, as CPython counts them (an IntFlag's bits no member has too) *)
       call_rt (runtime ~escape:ArgsPrinted (CFunc "enum_bit_count_")) TInt loc [ x ]
@@ -1669,6 +1698,8 @@ and builtin_hash fs loc args kws =
     (* its own __hash__, -1 made -2 as CPython makes it *)
     let h = mk (Call (Method (Option.get (find_method c "__hash__")), [ x ], [ 0 ])) TInt loc in
     call_rt (runtime (CFunc "snakehead::hash_result")) TInt loc [ h ]
+  | TBytes -> call_builtin (Hash TBytes) TInt loc [ x ]
+  | TByteArray -> error loc "a bytearray is unhashable (CPython: TypeError: unhashable type: 'bytearray'): hash bytes(b)"
   | t when ok t -> call_builtin (Hash t) TInt loc [ x ]
   | t -> error loc "hash() of a %s is not supported yet" (ty_name t)
 
@@ -1838,7 +1869,7 @@ and builtin_filter fs loc args kws =
 
 (* what filter() can take as true or false *)
 and truth_testable loc = function
-  | TBool | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
+  | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
   | t -> error loc "filter() testing a %s as true or false is not supported yet" (ty_name t)
 
 (* -- frozenset ------------------------------------------------------------------------- *)
@@ -2586,6 +2617,8 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
   | A.Constant (A.Str tmpl) when attr = "format_map" -> str_format_map fs loc tmpl args kws
   | A.Name "str" when attr = "maketrans" && builtin_name fs "str" -> str_maketrans fs loc args kws
+  | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
+    Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
   | A.Name m when is_jobs_module fs.menv m && lookup_local fs m = None -> jobs_fn fs loc attr args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
@@ -2714,6 +2747,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
        | ty -> error a.loc "str.translate() takes a dict[int, ...] of int, str or None values here, not a %s" (ty_name ty));
       call_rt (runtime ~faults:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
     | _ -> error loc "str.translate() takes exactly one argument")
+  | TStr when attr = "encode" -> Bytes_check.str_encode (fun ?expected a -> check_expr fs ?expected a) loc b args kws
+  | (TBytes | TByteArray) as t -> Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | TFrozenSet t -> frozenset_method fs loc b t attr args kws
   | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
@@ -4576,6 +4611,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     let t = check_expr_ fs target in
     match t.e with
     | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
+    | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
     | Index (l, i) -> one (AugIndex (l, i, op, combine t))
     | _ -> error loc "unsupported target")
   | _ -> error loc "unsupported target"
@@ -4816,6 +4852,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
   | TDict (k, _) -> loop k (fun var b -> ForList (var, it, b))   (* a dict iterates its keys *)
+  | TBytes | TByteArray -> loop TInt (fun var b -> ForList (var, it, b))   (* each byte as an int *)
   | TStr ->   (* each code point as a str *)
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
@@ -5501,6 +5538,11 @@ and del_slice fs loc (v : A.expr) lo hi st =
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
     let args = [ l; lo; hi ] @ Option.to_list st in
     one (ExprStmt (call_rt_ (method_fact ~writes:true ~faults:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
+  | TByteArray ->
+    let lo = slice_bound fs lo and hi = slice_bound fs hi in
+    let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
+    let args = [ l; lo; hi ] @ Option.to_list st in
+    one (ExprStmt (call_rt_ (method_fact ~writes:true ~faults:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
   | t -> error loc "del of a slice of a %s is not supported" (ty_name t)
 
 (* del d[k] and del xs[i] *)
@@ -5519,7 +5561,7 @@ and del_item fs loc (t : A.expr) =
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
     (* del d[m]: by its value, a KeyError fault above 2**63 - 1 *)
     one (ExprStmt (call_rt (runtime ~faults:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
-  | Index (d', k') when (match d'.ty with TDict _ | TList _ -> true | _ -> false) ->
+  | Index (d', k') when (match d'.ty with TDict _ | TList _ | TByteArray -> true | _ -> false) ->
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
   | _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
 
@@ -5982,7 +6024,15 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
     let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
     let n = List.length args in
     one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a list, which can allocate" ~writes:true ~faults:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
+  | TByteArray ->
+    let lo = slice_bound fs lo and hi = slice_bound fs hi in
+    let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
+    let x = Bytes_check.byte_like (fun ?expected a -> check_expr fs ?expected a) "assigning to a slice of a bytearray" value in
+    let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
+    let n = List.length args in
+    one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a bytearray, which can allocate" ~writes:true ~faults:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
   | TStr -> error loc "str is immutable"
+  | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
 
 (* d[k] = v, xs[i] = v *)
@@ -6010,6 +6060,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* d[k] = v: v first, then d, then k *)
     one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
   | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
+  | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
   | Index (l, i) ->
     let x = check_expr fs ~expected:t.ty value in

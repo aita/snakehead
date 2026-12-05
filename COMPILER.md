@@ -1135,8 +1135,8 @@ print(lib.tiny_add(1, 2))
   types (comments are dropped). Everything else is an error that says what brings it: pointers,
   structs, unions, enums, arrays, globals, `#define` and the `...` forms (step 2, as cdata and
   from the header), function pointers and `extern "Python"` (callbacks, step 2), variadic
-  functions (open point 7), `char` (a bytes of length 1 in cffi; `bytes` joins the language but
-  is not implemented yet), `wchar_t`, `long double`, `ssize_t` (not standard C: Windows has
+  functions (open point 7), `char` (a bytes of length 1 in cffi; `bytes` is in the language,
+  `char` and `char *` come with step 2), `wchar_t`, `long double`, `ssize_t` (not standard C: Windows has
   none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are reported at
   their line in the build file.
 - **The types** and the Python values they take and give, as cffi converts:
@@ -2399,6 +2399,72 @@ them). The compiler checks a written spec as CPython would and rejects it with C
 the runtime's `format_int`, `format_float`, `format_str` and `format_bool` write it. A spec with
 fields of its own (`f"{x:{w}.{p}f}"`) is made when the program runs, after the value, and
 checked then (`snakehead::check_spec`: CPython's ValueError and message).
+
+## bytes and bytearray
+
+`bytes` and `bytearray` follow CPython 3.14's behaviour and messages. A `bytes` is an
+immutable heap object laid out as a str is (`snakehead::BytesObject`: its length, then its bytes
+and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one is a null
+handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
+`HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
+`runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
+`lib/semantic/bytes_check.ml`.
+
+- **Literals**: `b"..."` with every escape the parser takes.
+- **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a
+  fault), `bytes(xs)` of a `list[int]`, a tuple display or a `range()` (a byte outside
+  `range(256)` is a ValueError fault), `bytes(b)` of a bytes or a bytearray, `bytes(s, encoding)`
+  and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
+  `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
+- **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
+  (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
+  `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
+  left operand's type), `*` by an int on either side, truth, `hash` of a bytes (CPython's
+  SipHash13 of the bytes, so `hash(b"abc")` equals CPython's under `PYTHONHASHSEED=0`; a bytearray
+  is unhashable, an error), `repr`, `str` and `print` (`b'...'`, `bytearray(b'...')`, quotes
+  chosen as CPython chooses them), `!r` and `{}` in f-strings, `list(b)`.
+- **bytearray changes**: item assignment (`store()`: an int outside `range(256)` is the ValueError
+  `byte must be in range(0, 256)`, the index CPython's IndexError), `ba[i] += n` (read as an int,
+  written back through the same check: a byte does not wrap), slice assignment with or without a
+  step (an extended slice of another length is CPython's ValueError), `del ba[i]`, `del ba[a:b:c]`,
+  `append`, `extend` (a bytes, a bytearray or a list of ints), `pop`, `insert` (clamped, as
+  CPython clamps it), `remove`, `clear`, `reverse`, `copy`, `+=` and `*=` in place. On a `bytes`
+  each of these is an error (CPython's TypeError or AttributeError); `b += x` and `b *= n` of a
+  bytes make a new one, as in CPython.
+- **Methods** of both: `decode`, `hex`, `find`, `index`, `count`, `startswith`, `endswith` (each
+  with `start` and `end`, positions adjusted as CPython adjusts them; a part may be an int),
+  `split` (whitespace, or a separator; `maxsplit`), `join` of a `list[bytes]` or
+  `list[bytearray]`, `replace` (a count; an empty `old`), `strip`, `lstrip` and `rstrip` (with
+  bytes to strip or none), `upper` and `lower` (ASCII only, as CPython). `str.encode`.
+- **Sizes**: `bytes(n)`, `b * n` and `ba *= n` beyond 2**40 bytes are a MemoryError fault before
+  any allocation is tried (CPython tries it).
+- **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases (normalised as
+  `encodings.normalize_encoding` does). Decoding errors are CPython's UnicodeDecodeError (`'utf-8'
+  codec can't decode byte 0xff in position 1: invalid start byte`, the range of bytes for a
+  truncated sequence), encoding errors its UnicodeEncodeError (`characters in position a-b` for a
+  run). Both are faults, as the other errors are; `except UnicodeDecodeError` is an error.
+- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
+  hashed and compared by content).
+
+**Decided here** (provisional, options in the PR): the encoding is a str literal, so the codec is
+chosen when compiling, and an unknown one is an error (CPython's LookupError when it runs); only
+`errors="strict"` is taken.
+
+**Left out** (each an error that says so):
+- `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
+  `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
+- `errors=` other than `"strict"`, an encoding that is not a literal, codecs other than the three;
+- `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
+  `isinstance` of them, a job's argument (`jobs.submit`: not sendable yet; a bytes constant may be
+  read by a job, as a str one);
+- `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
+  and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,
+  `isdigit` and the other tests, `translate`, `maketrans`, `title`, `zfill`, ...);
+- a bytes or a bytearray where a `list[int]` is expected (they are taken where an argument is
+  a bytes-like object; `list(b)` converts).
+
+**Later**: snakehead.ffi's `char` and `char *` map to `bytes` (a pointer into the
+object's NUL-terminated data, for an argument) and a bytearray for writable buffers.
 
 ## Tuples
 
@@ -3709,7 +3775,7 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
 - dict and set beyond the supported part: set iteration other than `sorted(s)` and printing a
   set (CPython's set order is its hash order), dataclasses
   hashed by their fields with float or fixed-width fields, or with subclasses, as keys.
-- str: `encode` (no bytes); `str.format()` and `%` of a template that is not a literal.
+- str: `str.format()` and `%` of a template that is not a literal.
 - Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
   `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators

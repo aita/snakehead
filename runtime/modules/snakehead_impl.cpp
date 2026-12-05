@@ -59,6 +59,7 @@ module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
 #include "../src/builtins.cpp"
+#include "../src/bytes.cpp"
 #include "../src/core.cpp"
 #include "../src/errors.cpp"
 #include "../src/math.cpp"

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "builtins.hpp"
+#include "bytes.hpp"
 #include "any.hpp"
 #include "core.hpp"
 #include "dict.hpp"

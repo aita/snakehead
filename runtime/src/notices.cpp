@@ -100,7 +100,8 @@ Footnotes:
 (2) According to Richard Stallman, 1.6.1 is not GPL-compatible,
     because its license has a choice of law clause.  According to
     CNRI, however, Stallman's lawyer has told CNRI's lawyer that 1.6.1
-    is "not incompatible" with the GPL.
+)notice",
+R"notice(    is "not incompatible" with the GPL.
 
 Thanks to the many outside volunteers who have worked under Guido's
 direction to make these releases possible.
@@ -117,8 +118,7 @@ the documentation are dual licensed under the PSF License Version 2
 and the Zero-Clause BSD license.
 
 Some software incorporated into Python is under different licenses.
-)notice",
-R"notice(The licenses are listed with code falling under that license.
+The licenses are listed with code falling under that license.
 
 
 PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
@@ -131,8 +131,7 @@ its associated documentation.
 
 2. Subject to the terms and conditions of this License Agreement, PSF hereby
 grants Licensee a nonexclusive, royalty-free, world-wide license to reproduce,
-)notice",
-R"notice(analyze, test, perform and/or display publicly, prepare derivative works,
+analyze, test, perform and/or display publicly, prepare derivative works,
 distribute, and otherwise use Python alone or in any derivative version,
 provided, however, that PSF's License Agreement and PSF's notice of copyright,
 i.e., "Copyright (c) 2001 Python Software Foundation; All Rights Reserved"
@@ -264,7 +263,8 @@ INFRINGE ANY THIRD PARTY RIGHTS.
 A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON 1.6.1,
 OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
-6. This License Agreement will automatically terminate upon a material
+)notice",
+R"notice(6. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
 
 7. This License Agreement shall be governed by the federal
@@ -275,8 +275,7 @@ Virginia, excluding Virginia's conflict of law provisions.
 Notwithstanding the foregoing, with regard to derivative works based
 on Python 1.6.1 that incorporate non-separable material that was
 previously distributed under the GNU General Public License (GPL), the
-)notice",
-R"notice(law of the Commonwealth of Virginia shall govern this License
+law of the Commonwealth of Virginia shall govern this License
 Agreement only as to issues arising under or with respect to
 Paragraphs 4, 5, and 7 of this License Agreement.  Nothing in this
 License Agreement shall be deemed to create any relationship of
@@ -286,8 +285,7 @@ trade name in a trademark sense to endorse or promote products or
 services of Licensee, or any third party.
 
 8. By clicking on the "ACCEPT" button where indicated, or by copying,
-)notice",
-R"notice(installing or otherwise using Python 1.6.1, Licensee agrees to be
+installing or otherwise using Python 1.6.1, Licensee agrees to be
 bound by the terms and conditions of this License Agreement.
 
         ACCEPT
@@ -428,7 +426,8 @@ https://github.com/python/cpython/blob/v3.14.0/Objects/unicodeobject.c
 ==============================================================================
 
 CPython's Objects/unicodeobject.c carries this notice for the original string type; the str
-helpers adapted from that file keep it:
+)notice",
+R"notice(helpers adapted from that file keep it:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (see CPython above). Changes: see CPython above.
@@ -444,8 +443,7 @@ associated documentation, you agree that you have read, understood,
 and will comply with the following terms and conditions:
 
 Permission to use, copy, modify, and distribute this software and its
-)notice",
-R"notice(associated documentation for any purpose and without fee is hereby
+associated documentation for any purpose and without fee is hereby
 granted, provided that the above copyright notice appears in all
 copies, and that both that copyright notice and this permission notice
 appear in supporting documentation, and that the name of Secret Labs
@@ -455,8 +453,7 @@ permission.
 
 SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
 THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-)notice",
-R"notice(FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
+FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
 ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT

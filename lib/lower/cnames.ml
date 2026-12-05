@@ -94,6 +94,8 @@ and cty ?(q = "") (t : ty) =
   | TFloat -> "double"
   | TBool -> "bool"
   | TStr -> "snakehead::str"
+  | TBytes -> "snakehead::bytes"
+  | TByteArray -> "snakehead::bytearray"
   | TNone -> "void"
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
   | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"
@@ -229,6 +231,22 @@ let c_string s =
 let text_with_nul s =
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
+
+(* A bytes literal: snakehead::bytes of its bytes with their length (a NUL may be among them),
+   each byte outside printable ASCII an octal escape (no source encoding is assumed). *)
+let bytes_literal s =
+  need "string_view";
+  let b = Buffer.create (String.length s + 2) in
+  Buffer.add_char b '"';
+  String.iter (fun c ->
+      match c with
+      | '"' -> Buffer.add_string b "\\\""
+      | '\\' -> Buffer.add_string b "\\\\"
+      | '?' -> Buffer.add_string b "\\?"   (* no trigraph *)
+      | c when Char.code c < 0x20 || Char.code c >= 0x7F -> Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
+      | c -> Buffer.add_char b c) s;
+  Buffer.add_char b '"';
+  C.Call (C.Id "snakehead::bytes", [ C.Call (C.Id "std::string_view", [ C.Id (Buffer.contents b); C.Id (string_of_int (String.length s)) ]) ])
 
 let int_literal n =
   if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n

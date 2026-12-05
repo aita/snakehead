@@ -9,8 +9,8 @@ file launch.parts.impl.cpp launch/parts.py
 15 5 def describe(n: int) -> str:
 17 6 return "part " + str(n)
 21 2 print("launch.parts: loaded")
-file launch.main_.cppm launch/__main__.py
-file launch.main_.impl.cpp launch/__main__.py
+file launch.__snk_u_main.cppm launch/__main__.py
+file launch.__snk_u_main.impl.cpp launch/__main__.py
 18 6 def main() -> None:
 20 7 from launch.parts import describe
 22 8 import launch

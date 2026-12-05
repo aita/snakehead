@@ -54,7 +54,7 @@ and stmt_level ~init (s : stmt) =
   let e = expr_level and b = body_level ~init in
   match s.s with
   (* xs += ys, xs *= n, d |= e change the container itself, which other names may hold *)
-  | AugLocal (v, _, x) when (match v.vty with TList _ | TDict _ | TSet _ -> true | _ -> false) -> max_level Heap (e x)
+  | AugLocal (v, _, x) when (match v.vty with TList _ | TDict _ | TSet _ | TByteArray -> true | _ -> false) -> max_level Heap (e x)
   | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) -> e x
   | YieldFrom _ | Await _ -> Heap   (* the generator delegated to runs *)
   | SetField ({ e = Self; _ }, _, _, x) when init -> e x

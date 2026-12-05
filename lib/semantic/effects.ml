@@ -252,7 +252,7 @@ let meth_unsafe at (m : meth) =
 
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
-  match ty with TStr -> Some (site loc "allocates a str") | TSet _ -> Some (site loc "allocates a set") | TFrozenSet _ -> Some (site loc "allocates a frozenset") | _ -> None
+  match ty with TStr -> Some (site loc "allocates a str") | TBytes -> Some (site loc "allocates a bytes") | TByteArray -> Some (site loc "grows a bytearray, which can allocate") | TSet _ -> Some (site loc "allocates a set") | TFrozenSet _ -> Some (site loc "allocates a frozenset") | _ -> None
 
 (* What the constructor of a dataclass allocates itself: the value of a field outside __init__
    (init=False) made by a default_factory. *)

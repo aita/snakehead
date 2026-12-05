@@ -1,0 +1,657 @@
+// snakehead::bytes and snakehead::bytearray. A bytes is immutable, one heap object laid out as a
+// str is: the header with the length, then the bytes and a NUL (a C API may take them as a
+// `const char*`, as snakehead.ffi's `char *` will). A bytearray is a handle to a growable
+// buffer of bytes on the script heap, laid out as a list's typed array is (a HeapVec of
+// std::uint8_t): copying the handle copies the reference, as assigning one does in Python.
+// Indexing either gives an int; a value stored into a bytearray must be in range(256)
+// (CPython's ValueError otherwise). Their shared methods are ByteMethods', over the bytes of
+// a ByteView, which either converts to.
+#pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <cstdint>
+#include <cstring>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <vector>
+#endif
+
+#include "core.hpp"
+#include "list.hpp"
+#include "str.hpp"
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// One heap object, immutable: the header, then the bytes and a NUL. No destructor and no
+// finalizer.
+struct BytesObject : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    std::size_t size = 0;
+    inline const unsigned char* data() const { return reinterpret_cast<const unsigned char*>(this + 1); }
+    inline unsigned char* data() { return reinterpret_cast<unsigned char*>(this + 1); }
+};
+
+// A bytearray's object: its bytes in a block of the script heap, as a list keeps its elements.
+struct ByteArrayObject : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    detail::HeapVec<std::uint8_t> items;
+    void trace_fields(Tracer& t) const { items.trace_buffer(t); }
+};
+
+// The bytes of a bytes or a bytearray, read for one call (a bytes-like argument).
+struct ByteView {
+    const unsigned char* data = nullptr;
+    std::size_t size = 0;
+    inline std::string_view view() const
+    {
+        return size == 0 ? std::string_view() : std::string_view(reinterpret_cast<const char*>(data), size);
+    }
+};
+
+namespace detail {
+// CPython's ValueError for an int that is no byte (a bytearray's store, append, `in`), raised
+// inline so that it is reported at the program's line; bytes(xs) defers its own message.
+SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
+{
+    if (static_cast<std::uint64_t>(v.value()) > 255) [[unlikely]]
+        fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
+    return static_cast<std::uint8_t>(v.value());
+}
+
+// The longest bytes or bytearray made at once (by bytes(n), b * n, ba *= n): beyond it,
+// MemoryError, before any allocation is tried.
+inline constexpr std::uint64_t max_bytes = std::uint64_t(1) << 40;
+SNAKEHEAD_INLINE bool repeat_fits(std::size_t size, std::int64_t times)
+{
+    return times <= 0 || size == 0 || static_cast<std::uint64_t>(times) <= max_bytes / size;
+}
+
+// A fault found by an out-of-line part (a decoding error, an int in a list that is no byte):
+// the part stages its message and kind (defer_fault) and returns; the inline function that
+// called it raises it (raise_deferred), so that the fault is reported at the program's line,
+// as a check inlined there is.
+void defer_fault(FaultKind kind, const char* text, std::size_t size);
+bool take_deferred(FaultKind& kind);
+SNAKEHEAD_INLINE void raise_deferred()
+{
+    FaultKind kind{};
+    if (take_deferred(kind)) [[unlikely]]
+        fault_staged(kind);
+}
+
+// The methods' work, over the bytes (in bytes.cpp). Positions are adjusted as CPython's
+// ADJUST_INDICES adjusts them; the results that are bytes come back as std::string.
+std::int64_t bytes_find(std::string_view s, std::string_view part, Bound start, Bound end);
+std::int64_t bytes_count(std::string_view s, std::string_view part, Bound start, Bound end);
+bool bytes_startswith(std::string_view s, std::string_view part, Bound start, Bound end);
+bool bytes_endswith(std::string_view s, std::string_view part, Bound start, Bound end);
+std::string bytes_replace(std::string_view s, std::string_view old, std::string_view replacement, std::int64_t count);
+std::string_view bytes_strip(std::string_view s, bool left, bool right);   // ASCII whitespace
+std::string_view bytes_strip(std::string_view s, std::string_view chars, bool left, bool right);
+std::string bytes_upper(std::string_view s);
+std::string bytes_lower(std::string_view s);
+std::string bytes_hex(std::string_view s);
+std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError at a non-hex digit
+std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit);
+std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit);
+std::string bytes_repr(std::string_view s);   // b'...', as CPython writes it
+str decode_utf8(std::string_view s);    // UnicodeDecodeError as CPython raises it
+str decode_ascii(std::string_view s);
+str decode_latin1(std::string_view s);
+std::int64_t compare_bytes(std::string_view a, std::string_view b);
+SNAKEHEAD_INLINE void check_separator(std::string_view separator)
+{
+    if (separator.empty()) [[unlikely]]
+        fault(FaultKind::ValueError, "empty separator");
+}
+}  // namespace detail
+
+// What a bytes and a bytearray share, the result of the same type as the receiver (Self, which
+// gives view() and from(std::string_view)): CPython's methods of both.
+template <class Self>
+class ByteMethods {
+public:
+    // x in b: an int (ValueError if it is no byte) or a sequence of bytes
+    SNAKEHEAD_INLINE bool contains(Int value) const
+    {
+        const std::uint8_t b = detail::byte_of(value);
+        return self().view().find(static_cast<char>(b)) != std::string_view::npos;
+    }
+    bool contains(ByteView part) const { return detail::bytes_find(self().view(), part.view(), nullptr, nullptr) >= 0; }
+
+    Int find(ByteView part, Bound start = nullptr, Bound end = nullptr) const
+    {
+        return detail::bytes_find(self().view(), part.view(), start, end);
+    }
+    SNAKEHEAD_INLINE Int find(Int value, Bound start = nullptr, Bound end = nullptr) const
+    {
+        const char b = static_cast<char>(detail::byte_of(value));
+        return detail::bytes_find(self().view(), std::string_view(&b, 1), start, end);
+    }
+    SNAKEHEAD_INLINE Int index(ByteView part, Bound start = nullptr, Bound end = nullptr) const { return found(find(part, start, end)); }
+    SNAKEHEAD_INLINE Int index(Int value, Bound start = nullptr, Bound end = nullptr) const { return found(find(value, start, end)); }
+    Int count(ByteView part, Bound start = nullptr, Bound end = nullptr) const
+    {
+        return detail::bytes_count(self().view(), part.view(), start, end);
+    }
+    SNAKEHEAD_INLINE Int count(Int value, Bound start = nullptr, Bound end = nullptr) const
+    {
+        const char b = static_cast<char>(detail::byte_of(value));
+        return detail::bytes_count(self().view(), std::string_view(&b, 1), start, end);
+    }
+    bool startswith(ByteView part, Bound start = nullptr, Bound end = nullptr) const
+    {
+        return detail::bytes_startswith(self().view(), part.view(), start, end);
+    }
+    bool endswith(ByteView part, Bound start = nullptr, Bound end = nullptr) const
+    {
+        return detail::bytes_endswith(self().view(), part.view(), start, end);
+    }
+
+    Self replace(ByteView old, ByteView replacement, Int count = -1) const
+    {
+        return Self::from(detail::bytes_replace(self().view(), old.view(), replacement.view(), count.value()));
+    }
+    Self strip() const { return Self::from(detail::bytes_strip(self().view(), true, true)); }
+    Self lstrip() const { return Self::from(detail::bytes_strip(self().view(), true, false)); }
+    Self rstrip() const { return Self::from(detail::bytes_strip(self().view(), false, true)); }
+    Self strip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), true, true)); }
+    Self lstrip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), true, false)); }
+    Self rstrip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), false, true)); }
+    Self upper() const { return Self::from(detail::bytes_upper(self().view())); }
+    Self lower() const { return Self::from(detail::bytes_lower(self().view())); }
+
+    // split() on runs of ASCII whitespace; split(sep), split(sep, maxsplit): an empty separator
+    // is CPython's ValueError
+    list<Self> split() const { return parts(detail::bytes_split_whitespace(self().view(), -1)); }
+    SNAKEHEAD_INLINE list<Self> split(ByteView separator, Int maxsplit = -1) const
+    {
+        detail::check_separator(separator.view());
+        return parts(detail::bytes_split(self().view(), separator.view(), maxsplit.value()));
+    }
+    list<Self> split_whitespace(Int maxsplit) const { return parts(detail::bytes_split_whitespace(self().view(), maxsplit.value())); }
+
+    // sep.join(parts) of bytes or bytearrays
+    template <class P>
+    Self join(const list<P>& items) const
+    {
+        const std::string_view sep = self().view();
+        std::string out;
+        bool first = true;
+        for (const P& x : items) {
+            if (!first)
+                out += sep;
+            out += x.view();
+            first = false;
+        }
+        return Self::from(out);
+    }
+
+    str hex() const { return str(detail::bytes_hex(self().view())); }
+    SNAKEHEAD_INLINE str decode_utf8() const
+    {
+        str r = detail::decode_utf8(self().view());
+        detail::raise_deferred();
+        return r;
+    }
+    SNAKEHEAD_INLINE str decode_ascii() const
+    {
+        str r = detail::decode_ascii(self().view());
+        detail::raise_deferred();
+        return r;
+    }
+    str decode_latin1() const { return detail::decode_latin1(self().view()); }
+
+    // b[start:stop] (bounds clamped as CPython does) and b[start:stop:step]
+    Self slice(Int start, Int stop) const
+    {
+        const std::string_view s = self().view();
+        const auto n = static_cast<std::int64_t>(s.size());
+        const auto clamp = [n](std::int64_t i) {
+            if (i < 0)
+                i += n;
+            return i < 0 ? 0 : (i > n ? n : i);
+        };
+        const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+        return Self::from(a < b ? s.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)) : std::string_view());
+    }
+    SNAKEHEAD_INLINE Self slice(Bound start, Bound stop, Int step) const
+    {
+        check_step(step);
+        return slice_stepped(start, stop, step);
+    }
+    Self slice_stepped(Bound start, Bound stop, Int step) const
+    {
+        const std::string_view s = self().view();
+        const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(s.size()));
+        std::string out;
+        out.reserve(static_cast<std::size_t>(r.count));
+        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+            out += s[static_cast<std::size_t>(i)];
+        return Self::from(out);
+    }
+
+    list<Int> to_list() const   // list(b)
+    {
+        list<Int> out;
+        for (const char c : self().view())
+            out.append(static_cast<unsigned char>(c));
+        return out;
+    }
+
+private:
+    const Self& self() const { return *static_cast<const Self*>(this); }
+    SNAKEHEAD_INLINE static Int found(Int i)
+    {
+        if (i.value() < 0) [[unlikely]]
+            fault(FaultKind::ValueError, "subsection not found");
+        return i;
+    }
+    static list<Self> parts(const std::vector<std::string_view>& pieces)
+    {
+        list<Self> out;
+        for (const std::string_view p : pieces)
+            out.append(Self::from(p));
+        return out;
+    }
+};
+
+class bytes : public ByteMethods<bytes> {
+public:
+    inline bytes() : o_(nullptr) {}
+    explicit bytes(std::string_view raw);   // a literal (with its length: it may hold NULs)
+    explicit bytes(ByteView b) : bytes(b.view()) {}
+    static inline bytes from(std::string_view raw) { return bytes(raw); }
+
+    // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
+    SNAKEHEAD_INLINE static bytes of_count(Int n)
+    {
+        bytes r = make_count(n);
+        detail::raise_deferred();
+        return r;
+    }
+    SNAKEHEAD_INLINE static bytes of_ints(const list<Int>& xs)
+    {
+        bytes r = make_ints(xs);
+        detail::raise_deferred();
+        return r;
+    }
+    static bytes of_view(ByteView b) { return bytes(b); }
+    SNAKEHEAD_INLINE static bytes fromhex(const str& text)
+    {
+        std::string raw = detail::bytes_fromhex(text.view());
+        detail::raise_deferred();
+        return bytes(raw);
+    }
+
+    inline std::string_view view() const
+    {
+        return o_ != nullptr ? std::string_view(reinterpret_cast<const char*>(o_->data()), o_->size) : std::string_view();
+    }
+    inline operator ByteView() const { return o_ != nullptr ? ByteView{o_->data(), o_->size} : ByteView{}; }
+    // the bytes and a NUL, for a C API (snakehead.ffi's `char *`)
+    inline const char* c_str() const { return o_ != nullptr ? reinterpret_cast<const char*>(o_->data()) : ""; }
+
+    inline Int size() const { return o_ != nullptr ? static_cast<std::int64_t>(o_->size) : 0; }
+
+    // b[i]: an int; negative indexes; IndexError past either end
+    SNAKEHEAD_INLINE Int operator[](Int index) const
+    {
+        const std::int64_t n = size().value();
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault(FaultKind::IndexError, "index out of range");
+        return unchecked(i);
+    }
+    inline Int unchecked(std::int64_t i) const { return o_->data()[i]; }
+
+    // for x in b: each byte as an int
+    class iterator {
+    public:
+        iterator() = default;   // a generator's field, set before it is used
+        iterator(BytesObject* o, std::size_t i) : o_(o), i_(i) {}
+        Int operator*() const { return o_->data()[i_]; }
+        iterator& operator++()
+        {
+            ++i_;
+            return *this;
+        }
+        bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
+        void trace_fields(Tracer& t) const { t.mark(o_); }
+
+    private:
+        BytesObject* o_ = nullptr;
+        std::size_t i_ = 0;
+    };
+    iterator begin() const { return {o_, 0}; }
+    iterator end() const { return {o_, 0}; }
+
+    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline BytesObject* object() const { return o_; }
+
+private:
+    // of_count and of_ints's work: a fault is deferred (detail::defer_fault)
+    static bytes make_count(Int n);
+    static bytes make_ints(const list<Int>& xs);
+    BytesObject* o_;
+};
+
+class bytearray;
+
+// ba[i] = v and ba[i] op= v: the slot, which takes an int in range(256)
+class ByteSlot {
+public:
+    explicit ByteSlot(std::uint8_t* p) : p_(p) {}
+    SNAKEHEAD_INLINE ByteSlot& operator=(Int v)
+    {
+        *p_ = detail::byte_of(v);
+        return *this;
+    }
+    inline operator Int() const { return *p_; }
+
+private:
+    std::uint8_t* p_;
+};
+
+class bytearray : public ByteMethods<bytearray> {
+public:
+    bytearray() : o_(make<ByteArrayObject>()) {}
+    // a handle on an object (null: a module variable not assigned yet, as list::of_object)
+    static bytearray of_object(ByteArrayObject* o)
+    {
+        bytearray b(o, 0);
+        return b;
+    }
+    explicit bytearray(std::string_view raw) : o_(make<ByteArrayObject>())
+    {
+        const auto* p = reinterpret_cast<const std::uint8_t*>(raw.data());
+        o_->items.assign(p, p + raw.size());
+    }
+    static inline bytearray from(std::string_view raw) { return bytearray(raw); }
+
+    SNAKEHEAD_INLINE static bytearray of_count(Int n)
+    {
+        bytearray r = make_count(n);
+        detail::raise_deferred();
+        return r;
+    }
+    SNAKEHEAD_INLINE static bytearray of_ints(const list<Int>& xs)
+    {
+        bytearray r = make_ints(xs);
+        detail::raise_deferred();
+        return r;
+    }
+    static bytearray of_view(ByteView b) { return bytearray(b.view()); }
+    SNAKEHEAD_INLINE static bytearray fromhex(const str& text)
+    {
+        std::string raw = detail::bytes_fromhex(text.view());
+        detail::raise_deferred();
+        return bytearray(raw);
+    }
+
+    inline std::string_view view() const
+    {
+        return o_->items.empty() ? std::string_view() : std::string_view(reinterpret_cast<const char*>(o_->items.begin()), o_->items.size());
+    }
+    inline operator ByteView() const { return ByteView{o_->items.begin(), o_->items.size()}; }
+
+    inline Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
+
+    SNAKEHEAD_INLINE Int operator[](Int index) const { return o_->items[position(index, "bytearray index out of range")]; }
+    inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
+    SNAKEHEAD_INLINE ByteSlot store(Int index) const { return ByteSlot(&o_->items[position(index, "bytearray index out of range")]); }
+
+    SNAKEHEAD_INLINE void append(Int value) const { o_->items.push_back(detail::byte_of(value)); }
+    void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one
+    SNAKEHEAD_INLINE void extend(const list<Int>& xs) const { *this += bytearray::of_ints(xs); }
+    SNAKEHEAD_INLINE Int pop() const
+    {
+        if (o_->items.empty()) [[unlikely]]
+            fault(FaultKind::IndexError, "pop from empty bytearray");
+        const Int v = o_->items.back();
+        o_->items.pop_back();
+        return v;
+    }
+    SNAKEHEAD_INLINE Int pop(Int index) const
+    {
+        if (o_->items.empty()) [[unlikely]]
+            fault(FaultKind::IndexError, "pop from empty bytearray");
+        const std::size_t i = position(index, "pop index out of range");
+        const Int v = o_->items[i];
+        o_->items.erase(o_->items.begin() + i);
+        return v;
+    }
+    // ba.insert(i, x): the index clamped, as CPython does
+    SNAKEHEAD_INLINE void insert(Int index, Int value) const
+    {
+        const std::uint8_t b = detail::byte_of(value);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i = i + n < 0 ? 0 : i + n;
+        i = i > n ? n : i;
+        o_->items.insert(o_->items.begin() + i, b);
+    }
+    SNAKEHEAD_INLINE void remove(Int value) const
+    {
+        const std::uint8_t b = detail::byte_of(value);
+        for (std::uint8_t* p = o_->items.begin(); p != o_->items.end(); ++p)
+            if (*p == b) {
+                o_->items.erase(p);
+                return;
+            }
+        fault(FaultKind::ValueError, "value not found in bytearray");
+    }
+    void clear() const { o_->items.clear(); }
+    void reverse() const
+    {
+        std::uint8_t* a = o_->items.begin();
+        std::uint8_t* b = o_->items.end();
+        while (a < b && a < --b) {
+            const std::uint8_t t = *a;
+            *a++ = *b;
+            *b = t;
+        }
+    }
+    bytearray copy() const { return bytearray(view()); }
+
+    // del ba[i], del ba[a:b], del ba[a:b:c]
+    SNAKEHEAD_INLINE void erase(Int index) const
+    {
+        const std::size_t i = position(index, "bytearray index out of range");
+        o_->items.erase(o_->items.begin() + i);
+    }
+    void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
+    {
+        check_step(step);
+        erase_stepped(start, stop, step);
+    }
+    void erase_stepped(Bound start, Bound stop, Int step) const;
+    // ba[a:b] = b2 (any length), ba[a:b:c] = b2 (as many as the positions: ValueError otherwise)
+    void set_slice(Bound start, Bound stop, ByteView values) const { replace_slice(start, stop, 1, std::string(values.view())); }
+    SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
+    {
+        check_step(step);
+        if (step.value() != 1) {
+            const std::int64_t count = slice_range(start, stop, step, size().value()).count;
+            if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
+                fault_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
+        }
+        replace_slice(start, stop, step, std::string(values.view()));
+    }
+
+    // ba += b and ba *= n change the bytearray itself (other names for it see the change)
+    friend const bytearray& operator+=(const bytearray& a, ByteView b)
+    {
+        a.extend(b);
+        return a;
+    }
+    friend SNAKEHEAD_INLINE const bytearray& operator*=(const bytearray& a, Int n)
+    {
+        if (!detail::repeat_fits(a.o_->items.size(), n.value())) [[unlikely]]
+            fault(FaultKind::MemoryError, "repeated bytes are too long");
+        const std::string copy(a.view());
+        a.o_->items.clear();
+        for (std::int64_t k = 0; k < n.value(); ++k)
+            a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
+                               reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
+        return a;
+    }
+
+    // for x in ba: by index, rereading the length each step, as CPython does
+    class iterator {
+    public:
+        iterator() = default;
+        iterator(ByteArrayObject* o, std::size_t i) : o_(o), i_(i) {}
+        Int operator*() const { return o_->items[i_]; }
+        iterator& operator++()
+        {
+            ++i_;
+            return *this;
+        }
+        bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
+        void trace_fields(Tracer& t) const { t.mark(o_); }
+
+    private:
+        ByteArrayObject* o_ = nullptr;
+        std::size_t i_ = 0;
+    };
+    iterator begin() const { return {o_, 0}; }
+    iterator end() const { return {o_, 0}; }
+
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+    ByteArrayObject* object() const { return o_; }
+
+private:
+    bytearray(ByteArrayObject* o, int) : o_(o) {}
+    static bytearray make_count(Int n);
+    static bytearray make_ints(const list<Int>& xs);
+    static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
+    void replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
+    SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
+    {
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault(FaultKind::IndexError, message);
+        return static_cast<std::size_t>(i);
+    }
+    ByteArrayObject* o_;
+};
+
+template <class T>
+inline constexpr bool is_byte_seq = std::is_same_v<T, bytes> || std::is_same_v<T, bytearray>;
+
+// len(b)
+inline Int len(const bytes& b) { return b.size(); }
+inline Int len(const bytearray& b) { return b.size(); }
+
+// Comparison byte by byte, a bytes and a bytearray alike (b"a" == bytearray(b"a"))
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator!=(const A& a, const B& b) { return a.view() != b.view(); }
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator<(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) < 0; }
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator<=(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) <= 0; }
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator>(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) > 0; }
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+inline bool operator>=(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) >= 0; }
+
+// a + b: of the left operand's type; a * n and n * a (n < 0 gives an empty one)
+template <class A, class B>
+    requires(is_byte_seq<A> && is_byte_seq<B>)
+A operator+(const A& a, const B& b)
+{
+    std::string out(a.view());
+    out += b.view();
+    return A::from(out);
+}
+namespace detail {
+std::string repeat_bytes(std::string_view s, Int times);
+}
+template <class A>
+    requires is_byte_seq<A>
+SNAKEHEAD_INLINE A operator*(const A& a, Int times)
+{
+    std::string raw = detail::repeat_bytes(a.view(), times);
+    detail::raise_deferred();
+    return A::from(raw);
+}
+template <class A>
+    requires is_byte_seq<A>
+SNAKEHEAD_INLINE A operator*(Int times, const A& a)
+{
+    return a * times;
+}
+// b += x and b *= n of a bytes: a new bytes in b (a bytes is immutable)
+template <class B>
+    requires is_byte_seq<B>
+bytes& operator+=(bytes& a, const B& b)
+{
+    a = a + b;
+    return a;
+}
+SNAKEHEAD_INLINE bytes& operator*=(bytes& a, Int times)
+{
+    a = a * times;
+    return a;
+}
+
+// s.encode(...), bytes(s, encoding), bytearray(s, encoding): UnicodeEncodeError as CPython
+// raises it (a lone surrogate in UTF-8, a code point beyond the codec's range)
+namespace detail {
+bytes encode_utf8(const str& s);
+bytes encode_ascii(const str& s);
+bytes encode_latin1(const str& s);
+}
+SNAKEHEAD_INLINE bytes encode_utf8(const str& s)
+{
+    bytes r = detail::encode_utf8(s);
+    detail::raise_deferred();
+    return r;
+}
+SNAKEHEAD_INLINE bytes encode_ascii(const str& s)
+{
+    bytes r = detail::encode_ascii(s);
+    detail::raise_deferred();
+    return r;
+}
+SNAKEHEAD_INLINE bytes encode_latin1(const str& s)
+{
+    bytes r = detail::encode_latin1(s);
+    detail::raise_deferred();
+    return r;
+}
+
+// repr(b): b'...' and bytearray(b'...'), as CPython writes them; print shows the same
+str repr(const bytes& b);
+str repr(const bytearray& b);
+std::string to_text(const bytes& b);
+std::string to_text(const bytearray& b);
+inline std::string repr_text(const bytes& b) { return to_text(b); }
+inline std::string repr_text(const bytearray& b) { return to_text(b); }
+
+// hash(b) as CPython's (SipHash-1-3 of the bytes under PYTHONHASHSEED=0), and a bytes as a dict
+// key or set element
+Int hash_bytes(const bytes& b);
+std::uint64_t hash_key(const bytes& b);
+inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
+
+}  // namespace snakehead

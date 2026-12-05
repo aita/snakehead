@@ -12,6 +12,8 @@ type ty =
   | TFloat
   | TBool
   | TStr
+  | TBytes  (** bytes: immutable, a snakehead::bytes (a heap object laid out as a str's) *)
+  | TByteArray  (** bytearray: a growable buffer of bytes held by reference, a snakehead::bytearray *)
   | TNone
   | TList of ty
   | TTuple of ty list
@@ -338,6 +340,7 @@ and edesc =
   | Comp of stmt list * var
       (** a comprehension (or any() / all() of a generator expression) where an expression may
           appear: the statements that build the hidden local, then its value *)
+  | Bytes of string  (** a bytes literal: its bytes *)
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
 
@@ -680,6 +683,8 @@ let rec ty_name = function
   | TFloat -> "float"
   | TBool -> "bool"
   | TStr -> "str"
+  | TBytes -> "bytes"
+  | TByteArray -> "bytearray"
   | TNone -> "None"
   | TList t -> "list[" ^ ty_name t ^ "]"
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
@@ -1057,7 +1062,7 @@ let mk e ty loc = { e; ty; loc }
    constant's value is its definition's. *)
 let children (x : expr) =
   match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _ -> []
+  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _ -> []
 
   | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs

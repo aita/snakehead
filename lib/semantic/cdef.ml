@@ -33,7 +33,7 @@ let standard_names = [
 
 (* The names cffi knows that this step does not take, with why. *)
 let later_names = [
-  ("char", "char is a bytes of length 1 in cffi; bytes joins the language but is not implemented yet");
+  ("char", "char is a bytes of length 1 in cffi; char and char * come with step 2");
   ("wchar_t", "wchar_t, char16_t and char32_t are str of length 1 in cffi, which is not implemented yet");
   ("char16_t", "wchar_t, char16_t and char32_t are str of length 1 in cffi, which is not implemented yet");
   ("char32_t", "wchar_t, char16_t and char32_t are str of length 1 in cffi, which is not implemented yet");

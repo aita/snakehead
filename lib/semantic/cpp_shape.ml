@@ -109,7 +109,7 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
+  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o

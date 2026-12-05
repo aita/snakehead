@@ -120,6 +120,10 @@ SNAKEHEAD_INLINE Int hash_float(double v)
     return detail::hash_double(v);
 }
 Int hash_str(const str& s);
+namespace detail {
+// hash() of a sequence of bytes as CPython's _Py_HashBytes: 0 when empty, SipHash-1-3 otherwise
+Int hash_byte_string(const unsigned char* data, std::size_t size);
+}  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
 // hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
 SNAKEHEAD_INLINE Int hash_result(Int h) { return h.value() == -1 ? Int(-2) : h; }

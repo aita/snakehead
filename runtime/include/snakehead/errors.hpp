@@ -28,6 +28,8 @@ enum class FaultKind : std::uint8_t {
     AttributeError, // a field tested `is not None` that is None again where it is read
     NotImplementedError, // an abstract method's body (raise NotImplementedError, or `...`)
     NameError,      // a module variable read where the module's top left it unassigned
+    UnicodeDecodeError,  // bytes.decode() of bytes the codec rejects
+    UnicodeEncodeError,  // str.encode() of a character the codec cannot take
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
