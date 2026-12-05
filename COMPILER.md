@@ -1394,6 +1394,41 @@ every heap class
   running script code there stops the program (`tests/expect/finalizer`). `tests/hosts/churn`
   counts the releases of its host's `pool::Resource` and of a script subclass.
 
+### Threads and jobs (SPEC.md 5.3)
+
+SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
+with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
+like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
+thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, below). `threading`
+is rejected (`lib/semantic/stdmods.ml`), and nothing below exists yet. What the shared heap will
+ask of the compiler and the runtime, for the design:
+
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed). The compiler may
+  assume a race-free program, so between two synchronisation points no other thread changes an
+  object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
+  known to do none, and under CPython every call into Python) is treated as a call that may
+  re-enter script code is today: `body_keeps_lengths` (Lists, below) already refuses any call
+  but pure builtins in a loop's body, so the counter bounds it proves need nothing new. Any other
+  fact kept across a call (a length alias, a narrowing) is kept no further than a
+  synchronisation point, for objects other threads may reach.
+- **Proofs about objects that have not escaped stand across those calls.** An object made in
+  the frame that escape analysis (SPEC.md 5.1) shows has not escaped is reachable by no other
+  thread, so a range proof about a list the function made and still owns alone survives a
+  synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
+  compute (user classes only): designed with the shared heap.
+- **The collector on the shared heap** is open (SPEC.md 5.3 T5). Under (a), the global idle
+  point, nothing changes in generated code. Under (b) with a shadow stack, every function that
+  holds a heap reference across a safe point pushes it into a per-thread frame record: a
+  codegen decision, with its cost measured against the conservative stack scan, which needs
+  nothing from generated code but cannot work on WebAssembly.
+- **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
+  buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
+  queue with many producers, drained where the collector runs. Both are the collector's
+  (`gc/include/snakehead/gc/gc.hpp` lists them as not built).
+- **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
+  collector) and the bare-metal one, behind a common API where that helps. Which API and
+  how much code they share are open (C2, C3).
+
 ## Objects in their function's frame (escape analysis)
 
 The rules are SPEC.md 5.1. The pass is `lib/semantic/escape.ml`; it runs after the effects pass
@@ -3564,6 +3599,12 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   before it exits, as CPython waits for non-daemon threads. Under WebAssembly a job runs at
   `submit`, on the caller's thread (still on its own heap).
 - **Under CPython** (`python/snakehead/jobs.py`) a job is a `threading.Thread`.
+- **The model** (SPEC.md 5.3): a job behaves like a sub-interpreter (J1);
+  sendable values are copied in and the result adopted (J2), as built. **Not built:** J3, module
+  globals of sendable types copied when the job starts (writes never reaching the caller, module
+  top levels not run again). Until then the check above stands: a job reads no module variable
+  but a constant, and assigns none. Whether a job may assign a global once J3 is built is open
+  (J4).
 - **Tests**: `tests/cases/jobs_basic.py` (corpus and golden), `tests/rejects/job_*.py`,
   `corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
   collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with

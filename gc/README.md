@@ -94,7 +94,9 @@ taken for a pointer.
 
 Other rules a user keeps:
 - A heap is used by one thread at a time, and its collector runs on that thread (`Heap::Scope`
-  sets a thread's current heap).
+  sets a thread's current heap). This is the model of Snakehead's jobs; threads on one shared
+  heap are specified in Snakehead's SPEC.md 5.3 and not built (`gc.hpp`, the comment at
+  the top).
 - An object's `Type` is in its header before its constructor runs (`set_constructing()`).
 - A finalizer may only free what its object owns outside the heap: no allocating, no linking
   roots, no running script code (`in_finalizer()`).
