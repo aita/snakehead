@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file pc.cppm pc/__init__.py
+file pc.impl.cpp pc/__init__.py
+file pc.b.impl.cpp pc/b.py
+16 7 def load() -> int:
+18 8 from pc.a import LIMIT
+34 9 return LIMIT
+38 12 def read() -> int:
+41 13 return a.LIMIT
+51 2 from pc import a
+56 4 print("b: start")
+57 16 try:
+60 17 print(load())
+66 19 print("b: ImportError caught")
+68 16 try:
+70 20 try:
+73 21 print(read())
+79 23 print("b: AttributeError caught")
+81 24 print("b: end")
+85 2 from pc import a
+file pc.a.impl.cpp pc/a.py
+20 2 from pc import b
+26 4 LIMIT: int = 7
+28 5 print("a: end", b.load(), b.read())
+41 2 from pc import b
+file pkgcycle.cppm pkgcycle.py
+file pkgcycle.impl.cpp pkgcycle.py
+21 9 def main() -> None:
+24 10 print("main", pc.a.LIMIT, b.load(), b.read())
+34 5 import pc.a
+39 6 from pc import b
+45 5 import pc.a
+59 9 def main() -> None:
+file pc.b.cycle_.cppm pc/b.py
+file pc.b.cycle_.cppm pc/a.py

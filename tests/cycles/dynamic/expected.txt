@@ -1,0 +1,4 @@
+main: start
+dy_a: end hello a!
+dy_b: a!
+main a hello a! a!

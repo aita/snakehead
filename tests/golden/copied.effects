@@ -1,0 +1,9 @@
+[counter_b.py]
+current: realtime
+$init: realtime
+[counter_a.py]
+$init: realtime
+[copied.py]
+main: realtime
+$init: realtime
+$start: realtime

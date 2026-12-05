@@ -1,0 +1,7 @@
+snakehead-interface 1
+module pkgcycle (pkgcycle.py)
+imports pc pc.a pc.b
+def main() -> None: may raise ImportError, AttributeError; realtime
+def $init() -> None: may raise AttributeError, ImportError; realtime
+def $start() -> None: may raise AttributeError, ImportError; realtime
+cpp-interface 52cac6bc5e7265c51580da4202ecbc25

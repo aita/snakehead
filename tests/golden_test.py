@@ -28,7 +28,10 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
                "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py",
-               "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg"])
+               "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg",
+               # the checks of reads of a module still initialising, and a variable copied by
+               # `from m import x` in a cycle (PR 4c)
+               "tests/cycles/pkgcycle/pkgcycle.py", "tests/cycles/copied/copied.py"])
 
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables

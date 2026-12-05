@@ -15,7 +15,12 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 - `# expect-env: NAME=VALUE`: the program runs with that environment variable set
   (SNAKEHEAD_JOB_THREADS=0, to run its jobs on the caller's thread);
 - `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions); the
-  oracle, 3.14, has it.
+  oracle, 3.14, has it;
+- `# expect-file: NAME`: the stop is reported in the program's module NAME (a .py beside it),
+  for expect-line and CPython's line.
+
+A file whose first line is `# expect-helper` is not a program: a module beside one, which it
+imports (tests/expect/cycles: import cycles).
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
 
@@ -73,11 +78,15 @@ def main() -> int:
     failed = 0
     skipped = 0
     cpython_checks = 0
+    helpers = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "python"), env.get("PYTHONPATH", "")])
     for f in files:
         lines = f.read_text(encoding="utf-8").splitlines()
+        if lines and lines[0] == "# expect-helper":
+            helpers += 1
+            continue
         expected = header(lines, "expect")
         expected_not = header(lines, "expect-not")
         line = header(lines, "expect-line")
@@ -121,7 +130,8 @@ def main() -> int:
             print(f"FAIL {f.name}: its stderr holds {expected_not!r}\n  {r.stderr.strip()[-400:]}")
             failed += 1
             continue
-        at = reported_line(r.stderr, f.name)
+        where = header(lines, "expect-file") or f.name
+        at = reported_line(r.stderr, where)
         if line is not None and at != int(line):
             print(f"FAIL {f.name}: reported at line {at}, expected line {line}\n  {r.stderr.strip()[-400:]}")
             failed += 1
@@ -132,16 +142,17 @@ def main() -> int:
                     continue  # an older CPython has not the API the program uses
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
                 last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
-                c_at = reported_line(c.stderr, f.name)
+                c_at = reported_line(c.stderr, where)
                 if c.returncode == 0 or not re.match(rf"({re.escape(cpython)}|\w+\.{re.escape(cpython)})\b", last) or (c_at != at and not any_line):
-                    where = "" if any_line else f" at line {at}"
-                    print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython}{where}\n"
+                    at_line = "" if any_line else f" at line {at}"
+                    print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython}{at_line}\n"
                           f"  got exit {c.returncode} at line {c_at}: {last[-300:]}")
                     failed += 1
                     break
                 cpython_checks += 1
     note = f" ({skipped} skipped: host APIs that are C++ modules)" if skipped else ""
-    print(f"{len(files) - skipped - failed} of {len(files) - skipped} expected stops{note}; {cpython_checks} CPython stops alike")
+    programs = len(files) - helpers
+    print(f"{programs - skipped - failed} of {programs - skipped} expected stops{note}; {cpython_checks} CPython stops alike")
     return 1 if failed else 0
 
 

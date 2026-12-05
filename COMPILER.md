@@ -313,27 +313,59 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     values that need each other's full type), the cycle is rejected, suggesting to move one
     into a module outside it (`Cycle_unit.Order`). The unit stands in the program's order at
     its last member, so modules imported by any member come first.
-  - **Reads that need run-time checks are rejected** (`Front.cycle_reads`,
-    `Build.check_cycle_reads`; 4c adds the checks). The analysis follows the tops in CPython's
-    order (a module started by an import runs until its own import of a running module), and
-    rejects a read of another member's name the reader cannot know is bound: in the top, a
+  - **Reads of a partly initialised module are checked at run time** (PR 4c,
+    `Front.cycle_guards`, `Guards`). The analysis follows the tops in CPython's order (a
+    module started by an import runs until its own import of a running module), and finds
+    each read of a member's name the reader cannot know is bound: in the top, at a
     `from m import x`, through a function the top calls (followed through calls, methods of
-    the cycle's classes, constructors), at a `def`/`class` statement (defaults, decorators,
-    bases), a star import, a module variable copied by `from m import x` (D6, left to 4c), and
-    a function-level import of a member not yet started. The code a statement runs is followed
-    into every module, also those outside the cycle, through every class's methods and those
-    of its subclasses wherever they are defined, and a call of a value (a callback) may run any
-    function used as a value whose type may match the call's (by arity and the shapes of the
-    types), any bound method's class and any class used as a value; while another member is
-    running, the running module's own names must be bound in that code too (CPython's NameError;
-    `tests/cycles/callback`, `virtual`), and while none is, they are the checker's, as without
-    a cycle (`tests/cycles/ownlate`, `applyok`). Each function's and class's reads are summarised
-    once (`scan`, over the components of the graph of what runs what), keeping for each module
-    only the read its top binds last (a state that allows it allows the others), so a statement
-    costs one read per module it can reach, not a walk of the code. A function used as a value counts as run where
-    it is used, and a class's methods wherever one of its values is handled. It is conservative: it may reject a
-    program CPython runs, never accept one that needs a check. `snakehead check` still accepts
-    these programs; `cpp` and `build` name PR 4c.
+    the cycle's classes, constructors, callbacks whose type may match), at a `def`/`class`
+    statement (defaults, decorators, bases), and through a function-level import. The code
+    a statement runs is followed into every module, also those outside the cycle, by a
+    breadth-first walk over what runs what, so each node is visited once and the phase stays
+    linear (`tests/cycles/*`, `Syntax.Timing` phase "cycle guards"). Each such read gets a
+    guard before it:
+    - Each member whose names are read so gets a progress mark (D5, provisional): a module
+      variable that its top sets to the line of each top-level statement before it runs, and
+      to `INT_MAX` when the top finishes; a raise keeps the value. A name bound by the top
+      statement at line L is bound when the mark is past L. A name bound only inside a compound
+      statement uses its flag (`Check.set_flags ~want`) instead, and so does one some
+      function assigns through `global x`: its flag is set at every store, at the top and in
+      the module's functions (`tests/cycles/globalset`).
+    - A guard raises CPython 3.14's error, catchable (D2 (b), provisional): `NameError` for a
+      bare name of the running module, `AttributeError` for `m.x`, `ImportError` for
+      `from m import x`. The texts are CPython's two forms: the shadowing hint ("consider
+      renaming '<path>' if it has the same name as a library you intended to import") for an
+      undotted module in the program's first directory, and "partially initialized module ...
+      (most likely due to a circular import)" otherwise. The path is the one tracebacks give,
+      relative to the project (D3). A read the order shows always fails
+      still raises at run time (D1 (a), provisional).
+    - A read whose type can be copied is evaluated into a temporary after its guards
+      (`Comp`); otherwise, and for a call or a value struct, the guards stand before the
+      statement holding the read (an approximation of the order of evaluation within that
+      statement). A function-level `from m import x` is guarded after the import's marker
+      (or before the statement when the marker is elided, as for a module already imported).
+    - A cycle where code that runs during initialisation holds a function-level import that
+      may start a member (one some statement running code has seen not started) is dynamic:
+      the order is not known when compiling, so every read of a member's name from that code
+      is guarded (`tests/cycles/dynamic`). An import of a member already started everywhere
+      changes nothing.
+    - While only one member is still initialising, a read of its variable from another
+      module's code (`m.x`, CPython's AttributeError) is guarded too
+      (`tests/cycles/solo`); `Check.check_init_order` leaves it to the guard in a cycle, and
+      keeps rejecting the module's own functions' reads (CPython's NameError) as without a
+      cycle. Whether the reader's own name for the module (`import m`, `from m import x` at
+      its top) is bound yet is not checked: a read before that import statement finishes is
+      CPython's NameError, here the read module's check (SPEC.md 3.4, "Modules").
+      Which records a read, by the states of the other members where a statement runs code
+      (running, finished, not started), is tabled at `check_stmt`.
+    - Still rejected when compiling (`Build.check_cycle_reads`): `from m import *` of a member
+      that is still initialising (`tests/cycles/star`).
+  - **`from m import x` inside a cycle copies** a module variable (D6):
+    when `m` is still loading where the import is, the importer gets its own variable,
+    assigned `m.x` at the import (`Front.cycle_variable`, copy path); a later
+    rebinding in `m` is not seen, as in CPython (`tests/cycles/copied`). A def, class or
+    constant stays an alias. Inside a function, the import copies too, into a local assigned
+    after the import's marker (`Front.fn_copies`, `tests/cycles/fncopy`).
   - Initialisation follows CPython: each member's `__snk_init` sets its flag and then runs
     its top, and an import inside it runs the imported member's, as between modules outside
     a cycle.
@@ -3927,7 +3959,7 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:
   - Waiting on later steps:
-    - reads of a partly initialised module during an import cycle, at run time (4c): `cpp` and `build` reject them, naming 4c (`Front.cycle_reads`); cycles without such reads compile (4b, one C++ unit per cycle) and `snakehead check` accepts all (4a);
+    - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time (PR 4c), cycles compile as one C++ unit (4b), and `snakehead check` accepts them (4a);
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;

@@ -1,0 +1,1 @@
+from st_a import * while module st_a is still initialising (an import cycle)

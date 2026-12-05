@@ -63,10 +63,10 @@ let cycle_error (members : Hir.module_ list) msg =
     | None -> Syntax.Ast.no_loc in
   Syntax.Diag.error loc "%s" msg
 
-(* A cycle whose modules read each other's names before those may be bound needs the run-time
-   checks PR 4c: cpp and build reject it (Front.cycle_reads). *)
+(* What cpp and build reject of an import cycle (Front.cycle_guards): `from m import *` of a
+   module still initialising. *)
 let check_cycle_reads () =
-  match !Semantic.Front.needs_checks with
+  match !Semantic.Front.cycle_rejected with
   | Some (file, loc, msg) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
   | None -> ()
 

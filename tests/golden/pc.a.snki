@@ -1,0 +1,5 @@
+snakehead-interface 1
+module pc.a (pc/a.py)
+imports pc pc.b
+def $init() -> None: may raise AttributeError, ImportError; realtime
+cpp-interface 53f7f730293b5da38f1e87df05e2a2a8

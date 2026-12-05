@@ -1,0 +1,3 @@
+so_a: AttributeError caught
+so_b.f 1
+main 1

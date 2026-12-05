@@ -6742,8 +6742,11 @@ let cmp_dunders (o : A.cmpop) =
      isinstance(), an Enum's member, `m.x`, `from m import x`) used before the statement that
      binds it ([defs_at]: the line of each top-level def and class);
    - a variable of another module before the import that runs that module's top (directly, or
-     through the imports of a module imported above; inside a function, its own import). *)
-let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+     through the imports of a module imported above; inside a function, its own import).
+   [cyclic]: the module is in an import cycle, where a read of this module's variable from
+   another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
+   Front.cycle_guards). *)
+let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
   let top_of (l : loc) = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
@@ -6774,6 +6777,8 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
     else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
   (* the function values made so far: their types *)
   let taken : (ty * func) list ref = ref [] in
+  (* the module of the code being followed *)
+  let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
       let seen = Hashtbl.create 32 in
@@ -6835,6 +6840,7 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
         (match x.e with
+         | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          | Local v when (not direct) && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)
@@ -6898,14 +6904,20 @@ let check_init_order ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mo
           Hashtbl.replace seen (func_key f) ();
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
-          scoped who f.body
+          let saved = !reader in
+          reader := f.fmod;
+          scoped who f.body;
+          reader := saved
         end
       and meth (m : meth) =
         if not (Hashtbl.mem seen (meth_key m)) then begin
           Hashtbl.replace seen (meth_key m) ();
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
+          let saved = !reader in
+          reader := m.mcls.cmod;
           scoped who m.mbody;
+          reader := saved;
           (* a dataclass's generated __init__ runs its __post_init__ *)
           if is_dinit m then Option.iter meth (find_method m.mcls "__post_init__");
           (* a default __format__ is str(self), a default __str__ repr(self) *)
@@ -6959,11 +6971,14 @@ let flag_var (v : var) =
     f
 
 (* The initialisation's statements with each such variable's flag set where it is assigned:
-   after an assignment, at the start of a loop's body (its target), a with's body, a handler. *)
-let rec set_flags (b : stmt list) =
+   after an assignment, at the start of a loop's body (its target), a with's body, a handler.
+   [want]: the variables flagged (a variable a module of its import cycle may read before the
+   compound statement assigning it has run, PR 4c, has one too: Front.cycle_guards). *)
+let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
+  let set_flags = set_flags ~want in
   List.concat_map (fun (s : stmt) ->
       let set vs = List.filter_map (fun (v : var) ->
-          if v.vmaybe then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
+          if want v then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
       let s' = match s.s with
         | If (c, a, o) -> { s with s = If (c, set_flags a, set_flags o) }
         | While (c, body) -> { s with s = While (c, set_flags body) }
@@ -7225,7 +7240,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
         [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
       | _ -> [] in
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
-    if order_stmts <> [] then check_init_order ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] then check_init_order ~cyclic ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

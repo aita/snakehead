@@ -1,1 +1,0 @@
-get(), which this line runs, reads late_a.LIMIT while module late_a is still initialising

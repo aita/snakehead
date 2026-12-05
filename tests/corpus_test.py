@@ -154,6 +154,15 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
              for d, p in [("plain", "plain.py"), ("classes", "classes.py"), ("cyclepkg", "cyclepkg"), ("fncycle", "fncycle.py"),
                           ("rex", "rex.py"), ("selfimp", "selfimp.py"), ("infer", "infer.py"), ("three", "three.py"),
                           ("initpkg", "initpkg.py"), ("ownlate", "ownlate.py"), ("applyok", "applyok.py")]]
+# reads of a module still initialising, checked where they run (PR 4c): CPython's errors where
+# a name is not bound yet (a read at a top, through a call, a callback or a subclass's method),
+# caught in a package's modules, a variable copied by `from m import x` (D6), one assigned inside
+# an if before the import, a cycle entered by an import inside a function, a variable set through
+# `global` by another module's call, a copy made by an import inside a generator, and a read from
+# another module while only the read module is still initialising
+PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
+             for d in ("early", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
+                       "globalset", "fncopy", "solo", "threeway")]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]

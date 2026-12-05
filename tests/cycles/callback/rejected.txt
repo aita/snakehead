@@ -1,1 +1,0 @@
-show(), which this line runs, reads cb_b.K while module cb_b is still initialising (an import cycle): CPython may raise NameError

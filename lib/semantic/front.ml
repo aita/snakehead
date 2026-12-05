@@ -4,9 +4,8 @@
    A program is its first module (the file given, or a package's __main__.py) and the
    modules it imports from beside it, as CPython finds them with the first module's
    directory first on sys.path. Each becomes its own C++ module. Modules may import each
-   other in a cycle: a cycle's modules share one C++ unit (Cppgen.Cycle_unit); cpp and
-   build reject a cycle whose modules read each other's names before those may be bound, whose
-   run-time checks come later (cycle_reads). The loader:
+   other in a cycle: a cycle's modules share one C++ unit (Cppgen.Cycle_unit), and a read
+   of a name of a module still initialising is checked where it runs (cycle_guards). The loader:
 
    - finds and parses each module, depth first; an import of a module still being loaded
      closes a cycle, and a name of it that is not bound yet is resolved once the cycle is
@@ -370,6 +369,10 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
   still_loading st u absolute
   && List.for_all (fun (a : A.alias) -> a.aname <> "*" && find_file st (absolute ^ "." ^ a.aname) <> None) names
 
+(* The copies an import inside a function makes (D6): by the module and the import's
+   location, (the local name, the name bound for the checker) *)
+let fn_copies : (string * A.loc, (string * string) list) Hashtbl.t = Hashtbl.create 8
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -575,9 +578,11 @@ and load ?(again = false) st (u : unit_) =
                 bound_at s true local;
                 match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
                 | None -> None
-                | Some (Def (m, x) as t) when rebound st m x ->
-                  (* a variable a function of m rebinds (`global x`): the import copies its value
-                     at import time, as CPython's does, into a variable of this module *)
+                | Some (Def (m, x) as t) when rebound st m x || cycle_variable st u m x ->
+                  (* a variable a function of m rebinds (`global x`), or one of a module of this
+                     module's import cycle still initialising (its top may assign it again
+                     D6): the import copies its value at import time, as CPython's does, into a
+                     variable of this module *)
                   let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
                   let l = a.alias_loc in
                   let copy = { A.s = A.Assign ([ A.mk (A.Name local) l ], A.mk (A.Name key) l); sloc = s.sloc } in
@@ -692,6 +697,14 @@ and rebound st m x =
   | Some v -> Hashtbl.mem v.defs x && W.is_module_var (Hashtbl.find v.defs x) && List.mem x (W.rebound_globals v.ast.body)
   | None -> false
 
+(* Whether [x] of module [m] is a variable of a module still being loaded when [u] is: one of
+   [u]'s import cycle, whose top is still running where [u]'s runs (D6). *)
+and cycle_variable st (u : unit_) m x =
+  m <> u.pyname && List.mem m st.stack
+  && match Hashtbl.find_opt st.units m with
+  | Some v -> Hashtbl.mem v.defs x && W.with_module_body ~foreign:v.foreign v.ast.body (fun () -> W.is_module_var (Hashtbl.find v.defs x))
+  | None -> false
+
 (* What `from absolute import a` binds: a definition of the module (or one it re-exports), or
    a submodule. *)
 and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : target =
@@ -793,6 +806,14 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
         | Some (Def (m, x)) when rebound st m x ->
           error a.alias_loc "from %s import %s inside a function: some function of %s rebinds %s (global %s), and CPython's import copies the value it has when the import runs; not supported (a compile-time difference): read %s.%s, or import it at the module's top"
             absolute a.aname absolute x x absolute x
+        | Some (Def (m, x) as t) when cycle_variable st u m x ->
+          (* a variable of a module of this module's import cycle still initialising: the
+             import copies its value into a local, as CPython's does (D6) *)
+          let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
+          let k = (u.pyname, s.sloc) in
+          let l = Option.value ~default:[] (Hashtbl.find_opt fn_copies k) in
+          if not (List.mem_assoc local l) then Hashtbl.replace fn_copies k (l @ [ (local, key) ]);
+          [ (local, { bind = BLocal; since; top = false }) ]
         | Some (Def (m, x) as t) -> [ (local, { bind = BKey (bind_key u (m ^ "." ^ x) t a.alias_loc); since; top = false }) ]
         | Some (Mod m) -> [ (local, { bind = BMod m; since; top = false }) ]) names
   | _ -> []
@@ -999,10 +1020,13 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
       let body = in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> (
+            let copies = List.map (fun (local, key) ->
+                { st' with A.s = A.Assign ([ A.mk (A.Name local) st'.sloc ], A.mk (A.Name key) st'.sloc) })
+                (Option.value ~default:[] (Hashtbl.find_opt fn_copies (u.pyname, st'.sloc))) in
             match function_markers st st' ~need:(fun p -> ignore (require st u p st'.sloc))
                     (fun modname level -> from_module u st' modname level) with
-            | [] -> [ { st' with s = A.Pass } ]
-            | ms -> ms)
+            | [] when copies = [] -> [ { st' with s = A.Pass } ]
+            | ms -> ms @ copies)
           | _ -> [ rewrite_stmt st u inner ~fn_env:inner st' ]) f.body) in
       A.FunctionDef { f with fargs = rewrite_args st u env f.fargs; body; decorators = List.map r f.decorators;
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
@@ -1143,40 +1167,58 @@ let reach st (root : unit_) =
                 visit_stmt u s) u.ast.body)) st.order;
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
-(* -- reads of a module still initialising (PR 4b) ----------------------------- *)
+(* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
 
-(* A cycle whose modules may read a name of a module of the cycle that is not bound yet (one
-   still initialising, CPython's partly initialised module) needs the run-time checks
-   PR 4c. cpp and build reject such a program (Build), at the first such read: its file, place
-   and message. snakehead check accepts it. *)
-let needs_checks : (string * A.loc * string) option ref = ref None
+(* A read of a name of a module of an import cycle that may run while that module is still
+   initialising (CPython's partly initialised module) gets a run-time check (Guards), which
+   raises CPython's error where the name is not bound yet. What cpp and build still reject of a
+   cycle (Build): its file, place and message. snakehead check accepts it. *)
+let cycle_rejected : (string * A.loc * string) option ref = ref None
 
 type init_state = Running of int  (** at the top-level statement of this line *) | Finished
 
-(* The first read that needs a check, found by running the tops as CPython does, from the first
-   module's top (the import markers, depth first: a module not started runs its top in place, one
-   running or finished does nothing), and from each import inside a function of a module of a
-   cycle (the cycle entered there, its modules not started). At each top-level statement of a
-   module of a cycle, the modules of the cycle are running (at a statement), finished or not
-   started, and:
+(* The earliest state a module of a cycle was in where code ran while it was still initialising
+   (not started, at a statement, or never). *)
+type earliest = ENot | EAt of int | EDone
+
+let earlier a b =
+  match (a, b) with
+  | ENot, _ | _, ENot -> ENot
+  | EAt x, EAt y -> EAt (min x y)
+  | (EAt _ as w), EDone | EDone, (EAt _ as w) -> w
+  | EDone, EDone -> EDone
+
+(* A read a top-level statement makes itself: `m.x` (in the statement's HIR, or only in its
+   source: a class's bases, a def's decorators and defaults), or `from m import x`. *)
+type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the import's line *)
+
+(* Which reads need a check, found by running the tops as CPython does, from the first module's
+   top (the import markers, depth first: a module not started runs its top in place, one running
+   or finished does nothing), and from each import inside a function of a module of a cycle (the
+   cycle entered there, its modules not started). At each top-level statement of a module of a
+   cycle, the modules of the cycle are running (at a statement), finished or not started, and:
    - a read the statement makes itself of a name of a module of the cycle (`from m import x`,
      `m.x`, at its top, in a def's decorators and defaults, a class's bases, decorators and
-     body; not in annotations, which CPython 3.14 evaluates lazily) needs that module finished,
-     or running past the statement binding the name (a def, a class, a constant, an import, or
-     an assignment outside compound statements);
-   - `from m import x` of a variable that m's top assigns again later is CPython's copy (D6:
-     PR 4c);
+     body; not in annotations, which CPython 3.14 evaluates lazily) is checked unless that
+     module is finished, or running past the statement binding the name (a def, a class, a
+     constant, an import, or an assignment outside compound statements);
    - while another module of the cycle is not finished, the code the statement runs (the
-     functions and methods of the cycle's modules it calls or makes values of, every method of
-     the cycle's classes whose values it handles, and so on through their bodies) must read no
-     name of another module of the cycle that is not bound, and import none not started (that
-     import would run its top there). The code is followed into every module, not only the
-     cycle's (a function of another module may call back into the cycle), every class's methods
-     with those of its subclasses wherever they are, and a call of a value (a callback) may run
-     any function or class the program uses as a value. In that code (not in the statement
-     itself, the checker's: Check.check_init_order) the module's own names must be bound too. *)
-let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list) =
-  let found = ref None in
+     functions and methods it calls or makes values of, every method of the classes whose values
+     it handles, and so on through their bodies, into every module: a function of another
+     module may call back into the cycle, a class's methods with those of its subclasses, and a
+     call of a value may run any function or class the program uses as a value) is reached: a
+     read in it of a name of a module of a cycle is checked unless that module was finished, or
+     past the statement binding it, everywhere code ran while it was still initialising. The
+     module's own names count only there (in code its own top runs, they are the checker's:
+     Check.check_init_order).
+   An import inside that code of a module of a cycle (its top may run there, in an order the
+   simulation does not follow) makes the cycle dynamic: every read of its names in its tops and
+   in the code they reach is checked. A check costs a test where it runs; code the tops do not
+   reach (main() and what it calls, usually) has none.
+
+   `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
+   the names bound so far, which the program's names do not follow. *)
+let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list) =
   let scc = Hashtbl.create 16 in
   List.iter (fun (c : unit_ list) ->
       let names = List.map (fun (u : unit_) -> u.cname) c in
@@ -1187,7 +1229,6 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
   List.iter (fun ((u : unit_), (m : module_)) -> Hashtbl.replace hir_of u.cname m) checked;
   let init_name = Names.hidden "init" in
   let is_init (f : func) = f.name = init_name && f.extern = None in
-  let py c = match Hashtbl.find_opt by_cname c with Some u -> u.pyname | None -> c in
   let funcs_of = Hashtbl.create 16 in
   let module_funcs c =
     match Hashtbl.find_opt funcs_of c with
@@ -1198,6 +1239,7 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
         | None -> [] in
       Hashtbl.replace funcs_of c l;
       l in
+  let init_of c = List.find_opt is_init (module_funcs c) in
   (* whether [f] is a function of its module's top (by name, then identity) *)
   let by_name = Hashtbl.create 16 in
   let is_module_func (f : func) =
@@ -1228,9 +1270,6 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
         t in
     let b = Hashtbl.find_opt lines x in
     match (a, b) with Some a, Some b -> Some (min a b) | (Some _ as l), None | None, l -> l in
-  (* whether [u]'s top assigns [x] at or after the statement at [line] *)
-  let assigned_from (u : unit_) x line =
-    List.exists (fun (s : A.stmt) -> s.sloc.end_line >= line && Hashtbl.mem (W.assigned_names [ s ]) x) u.parsed.body in
   (* the markers of [u]'s imports at its top (not inside functions): their lines and modules *)
   let markers (u : unit_) =
     let acc = ref [] in
@@ -1240,8 +1279,8 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
       | None -> (match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter go) (W.blocks s)) in
     List.iter go u.ast.body;
     List.rev !acc in
-  (* -- the code a statement may run, summarised once per function and class (the state is
-     not needed: a statement checks the summaries of what it reaches against its state) -- *)
+  (* -- the code a statement may run (not the state: what it reaches is checked against the
+     earliest state its modules were in where code ran) -- *)
   (* whether a value of type [a] may be passed where [b] is expected, or the reverse: false
      only for shapes that cannot meet (an int and a str, a list and a dict...) *)
   let rec may_match (a : ty) (b : ty) =
@@ -1308,32 +1347,36 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
     match Hashtbl.find_opt ids_v k with
     | Some i -> i
     | None -> let i = !count in incr count; Hashtbl.replace ids_v k i; Hashtbl.replace node_of i (`V t); i in
+  (* the names of modules a read finds (module, name): a module variable, a constant, an enum,
+     a function of a module's top, a class *)
+  let reads_of (e : expr) =
+    match e.e with
+    | Local { vglobal = Some md; vname; _ } when vname <> "" && vname.[0] <> '$' -> [ (md, vname) ]
+    | Const k when k.kcls = None -> [ (k.kmod, k.kname) ]
+    | EnumMember (en, _) | Call (Builtin { bk = EnumOf en | EnumNamed en | EnumAll en; _ }, _, _) -> [ (en.emod, en.ename) ]
+    | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when (not (is_init f)) && is_module_func f -> [ (f.fmod, f.name) ]
+    | Call (Ctor (c, _), _, _) -> let g = generic_of c in [ (g.cmod, g.cname) ]
+    | TypeRef ty -> List.map (fun (c : cls) -> (c.cmod, c.cname)) (classes_in_ty [] ty)
+    | _ -> [] in
   (* what code reads and runs directly: the reads of names of modules of cycles (module,
-     name, who, CPython's error), the imports inside functions (module, who) and the nodes it
-     reaches; [top]: the statement itself (its own module's names are the checker's) *)
-  let scan ~top ~reader ~who (bodies : stmt list list) =
+     name), the imports inside functions of modules of cycles, and the nodes it reaches; [top]:
+     the statement itself (its own module's names are the checker's) *)
+  let scan ~top ~reader (bodies : stmt list list) =
     let reads = ref [] and imports = ref [] and succ = ref [] in
     let cls c = succ := id_c c :: !succ in
-    let named md x =
-      if Hashtbl.mem scc md && not (top && md = reader) then
-        reads := (md, x, who ^ " reads", if md = reader then "NameError" else "AttributeError") :: !reads in
     let rec expr (e : expr) =
       List.iter cls (classes_in_ty [] e.ty);
+      List.iter (fun ((md, _) as r) -> if Hashtbl.mem scc md && not (top && md = reader) then reads := r :: !reads) (reads_of e);
       (match e.e with
-       | Local { vglobal = Some md; vname; _ } when vname <> "" && vname.[0] <> '$' -> named md vname
-       | Const k when k.kcls = None -> named k.kmod k.kname
-       | EnumMember (en, _) | Call (Builtin { bk = EnumOf en | EnumNamed en | EnumAll en; _ }, _, _) -> named en.emod en.ename
        | Call (Func f, _, _) when is_init f ->
          (* an import inside a function: it runs a module's top that has not started there *)
-         if (not top) && Hashtbl.mem scc f.fmod then imports := (f.fmod, who) :: !imports
-       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) ->
-         if is_module_func f then named f.fmod f.name;
-         if f.extern = None then succ := id_f f :: !succ
+         if (not top) && Hashtbl.mem scc f.fmod then imports := f.fmod :: !imports
+       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> if f.extern = None then succ := id_f f :: !succ
        | Closure f -> succ := id_f f :: !succ
        | CallValue (c, _, _) -> succ := id_v c.ty :: !succ
-       | Call (Ctor (c, _), _, _) -> let g = generic_of c in named g.cmod g.cname; cls g
+       | Call (Ctor (c, _), _, _) -> cls (generic_of c)
        | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | BoundMethod (_, m) | Operator (_, _, m, _, _) -> cls m.mcls
-       | TypeRef ty -> List.iter (fun (c : cls) -> named c.cmod c.cname; cls c) (classes_in_ty [] ty)
+       | TypeRef ty -> List.iter cls (classes_in_ty [] ty)
        | Comp (b, _) -> body b
        | _ -> ());
       List.iter expr (Hir.children e)
@@ -1346,73 +1389,31 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
       List.iter expr (Hir.block_exprs b) in
     List.iter body bodies;
     (!reads, !imports, !succ) in
-  (* a node's direct reads, imports and successors *)
-  let direct i =
-    match Hashtbl.find node_of i with
-    | `F (f : func) ->
-      let r, im, s = scan ~top:false ~reader:f.fmod ~who:(f.name ^ "(), which this line runs,") [ f.body ] in
-      (r, im, s @ List.map (fun (_, g) -> id_f g) f.mono)
-    | `C (c : cls) ->
-      let r, im, s = List.fold_left (fun (r, im, s) (m : meth) ->
-          let r', im', s' = scan ~top:false ~reader:c.cmod ~who:(c.cname ^ "." ^ m.mname ^ "()") [ m.mbody ] in
-          (r' @ r, im' @ im, s' @ s)) ([], [], []) c.methods in
-      (r, im, s @ Option.to_list (Option.map id_c c.base) @ List.map id_c c.subclasses)
-    | `V t ->
-      (* a callback: a function used as a value whose type may match, or a class *)
-      let fs, cs = Lazy.force escaped in
-      let fs = match t with
-        | TFunc (args, r) -> List.filter (fun f -> func_matches f args r) fs
-        | _ -> fs in
-      let cs = match t with
-        | TFunc (_, r) -> List.filter (fun (c : cls) -> may_match (TClass c) r) cs
-        | _ -> cs in
-      ([], [], List.map id_f fs @ List.map id_c cs) in
-  (* each node's transitive reads and imports, once (Tarjan's components: a component shares
-     one summary) *)
-  let summary = Hashtbl.create 256 in
-  let index = Hashtbl.create 256 and low = Hashtbl.create 256 and on_stack = Hashtbl.create 256 in
-  let stack = ref [] and next = ref 0 in
+  (* a node's imports and successors, once *)
   let edges = Hashtbl.create 256 in
-  let rec visit i =
-    Hashtbl.replace index i !next;
-    Hashtbl.replace low i !next;
-    incr next;
-    stack := i :: !stack;
-    Hashtbl.replace on_stack i ();
-    let r, im, s = direct i in
-    Hashtbl.replace edges i (r, im, s);
-    List.iter (fun j ->
-        if not (Hashtbl.mem index j) then begin
-          visit j;
-          Hashtbl.replace low i (min (Hashtbl.find low i) (Hashtbl.find low j))
-        end
-        else if Hashtbl.mem on_stack j then Hashtbl.replace low i (min (Hashtbl.find low i) (Hashtbl.find index j))) s;
-    if Hashtbl.find low i = Hashtbl.find index i then begin
-      let rec pop acc = match !stack with
-        | j :: rest -> stack := rest; Hashtbl.remove on_stack j; if j = i then j :: acc else pop (j :: acc)
-        | [] -> acc in
-      let comp = pop [] in
-      let reads = Hashtbl.create 16 and imports = Hashtbl.create 4 in
-      (* per module, only the read bound last matters (none bound: never, until its top has
-         run): a state that allows it allows every other, so a summary has a read per module *)
-      let later a b = match (a, b) with None, _ -> b <> None | Some _, None -> false | Some l, Some l' -> l > l' in
-      let add_r ((md, x, _, _) as r) =
-        let b = bound_line (Hashtbl.find by_cname md) x in
-        match Hashtbl.find_opt reads md with
-        | Some (b', _) when not (later b b') -> ()
-        | _ -> Hashtbl.replace reads md (b, r) in
-      let add_i (md, w) = if not (Hashtbl.mem imports md) then Hashtbl.replace imports md w in
-      List.iter (fun j ->
-          let r, im, s = Hashtbl.find edges j in
-          List.iter add_r r;
-          List.iter add_i im;
-          List.iter (fun k -> match Hashtbl.find_opt summary k with
-              | Some (r', im') -> List.iter add_r r'; List.iter add_i im'
-              | None -> ()) s) comp;
-      let res = (Hashtbl.fold (fun _ (_, r) acc -> r :: acc) reads [],
-                 Hashtbl.fold (fun md w acc -> (md, w) :: acc) imports []) in
-      List.iter (fun j -> Hashtbl.replace summary j res; Hashtbl.remove edges j) comp
-    end in
+  let direct i =
+    match Hashtbl.find_opt edges i with
+    | Some r -> r
+    | None ->
+      let r = match Hashtbl.find node_of i with
+        | `F (f : func) ->
+          let _, im, s = scan ~top:false ~reader:f.fmod [ f.body ] in
+          (im, s @ List.map (fun (_, g) -> id_f g) f.mono)
+        | `C (c : cls) ->
+          let _, im, s = scan ~top:false ~reader:c.cmod (List.map (fun (m : meth) -> m.mbody) c.methods) in
+          (im, s @ Option.to_list (Option.map id_c c.base) @ List.map id_c c.subclasses)
+        | `V t ->
+          (* a callback: a function used as a value whose type may match, or a class *)
+          let fs, cs = Lazy.force escaped in
+          let fs = match t with
+            | TFunc (args, r) -> List.filter (fun f -> func_matches f args r) fs
+            | _ -> fs in
+          let cs = match t with
+            | TFunc (_, r) -> List.filter (fun (c : cls) -> may_match (TClass c) r) cs
+            | _ -> cs in
+          ([], List.map id_f fs @ List.map id_c cs) in
+      Hashtbl.replace edges i r;
+      r in
   (* the HIR of the top-level statement [t] of module [c]: its initialisation's statements on
      its lines (grouped once per module) *)
   let tops = Hashtbl.create 16 in
@@ -1421,25 +1422,37 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
       | Some h -> h
       | None ->
         let h = Hashtbl.create 64 in
-        (match List.find_opt is_init (module_funcs c) with
+        (match init_of c with
          | Some f -> List.iter (fun (s : stmt) -> Hashtbl.add h s.sloc.line s) f.body
          | None -> ());
         Hashtbl.replace tops c h;
         h in
     List.concat_map (fun l -> List.rev (Hashtbl.find_all by_line l)) (List.init (t.sloc.end_line - t.sloc.line + 1) (fun i -> t.sloc.line + i)) in
-  let summary_of i = if not (Hashtbl.mem summary i) then visit i; Hashtbl.find summary i in
-  let fail (u : unit_) loc msg = if !found = None then found := Some (u.display, loc, msg) in
-  let read_msg ~err who m x =
-    Printf.sprintf "%s %s.%s while module %s is still initialising (an import cycle): CPython may raise %s here; the run-time checks this needs come PR 4c, so cpp and build cannot compile it yet (snakehead check accepts it)"
-      who (py m) x (py m) err in
-  (* the statement [t] of [u]'s top, run with the modules in [state] *)
-  let check_stmt state (u : unit_) members (t : A.stmt) =
+  let reject (u : unit_) loc msg = if !cycle_rejected = None then cycle_rejected := Some (u.display, loc, msg) in
+  (* -- what the simulation finds -- *)
+  let earliest = Hashtbl.create 16 in
+  let lower md w = Hashtbl.replace earliest md (earlier w (Option.value (Hashtbl.find_opt earliest md) ~default:EDone)) in
+  let roots = ref [] in
+  (* where a module's top runs code while the other modules of its cycle are finished: the
+     earliest such statement's line; that code's reads of the module's names, from another
+     module's code, are CPython's AttributeError (the checker takes the module's own) *)
+  let solo = Hashtbl.create 8 in
+  (* the reads each top-level statement makes itself that need a check: (module, statement's
+     line) -> (module read, name, where) *)
+  let top_reads = Hashtbl.create 16 in
+  let add_top (u : unit_) (t : A.stmt) md x where =
+    let k = (u.cname, t.sloc.line) in
+    let l = Option.value ~default:[] (Hashtbl.find_opt top_reads k) in
+    if not (List.mem (md, x, where) l) then Hashtbl.replace top_reads k ((md, x, where) :: l) in
+  (* the statement [t] of [u]'s top, run with the modules in [state]; [force]: in any state *)
+  let check_stmt ~force state (u : unit_) members (t : A.stmt) =
     let mine c = List.mem c members in
-    let read ?(err = "AttributeError") ~who loc m x =
-      match Hashtbl.find_opt state m with
-      | Some Finished -> ()
-      | Some (Running at) when (match bound_line (Hashtbl.find by_cname m) x with Some l -> l < at | None -> false) -> ()
-      | _ -> fail u loc (read_msg ~err who m x) in
+    let unsafe m x =
+      force
+      || match Hashtbl.find_opt state m with
+      | Some Finished -> false
+      | Some (Running at) -> not (match bound_line (Hashtbl.find by_cname m) x with Some l -> l < at | None -> false)
+      | None -> true in
     let unit_of py = Hashtbl.find_opt st.units py in
     (* a dotted name naming a module of the cycle's name: m.x, pkg.m.x (the module found
        through the names the top's imports make usable) *)
@@ -1457,81 +1470,74 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
         (match longest (n - 1) with
          | Some (m, x) -> (
            match unit_of m with
-           | Some v when mine v.cname && resolve v x <> None -> read ~who:"this line reads" e.loc v.cname x; true
+           | Some v when mine v.cname && resolve v x <> None -> if unsafe v.cname x then add_top u t v.cname x (TSource e.loc); true
            | Some _ -> true
            | None -> true)
          | None -> false)
       | _ -> false in
-    let others_open () = List.exists (fun c -> c <> u.cname && Hashtbl.find_opt state c <> Some Finished) members in
-    let rec expr ~def_time (e : A.expr) =
-      if not (dotted_read e) then begin
-        (match e.desc with
-         | A.Call ({ desc = A.Name f; _ }, _, _) when def_time && others_open ()
-                                                     && (Hashtbl.mem u.defs f
-                                                         || (match Hashtbl.find_opt u.names f with
-                                                             | Some (Def (m, _), _) -> (match unit_of m with Some v -> mine v.cname | None -> false)
-                                                             | _ -> false)) ->
-           fail u e.loc (Printf.sprintf "this definition calls %s where it runs, while a module of its import cycle is still initialising: the run-time checks this may need come PR 4c, so cpp and build cannot compile it yet (snakehead check accepts it)" f)
-         | _ -> ());
-        List.iter (expr ~def_time) (children e)
-      end in
-    let rec stmt ~def_time (s : A.stmt) =
+    let others_open () = force || List.exists (fun c -> c <> u.cname && Hashtbl.find_opt state c <> Some Finished) members in
+    let rec expr (e : A.expr) = if not (dotted_read e) then List.iter expr (children e) in
+    let rec stmt (s : A.stmt) =
       match s.s with
-      | A.FunctionDef f ->
-        List.iter (expr ~def_time:true) (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
+      | A.FunctionDef f -> List.iter expr (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
       | A.ClassDef c ->
-        List.iter (expr ~def_time:true) (c.cdecorators @ c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords);
-        List.iter (stmt ~def_time:true) c.cbody
+        List.iter expr (c.cdecorators @ c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords);
+        List.iter stmt c.cbody
       | A.ImportFrom (modname, names, level) -> (
         match unit_of (from_module u s modname level) with
         | Some v when mine v.cname ->
           List.iter (fun (a : A.alias) ->
               if a.aname = "*" then begin
-                if Hashtbl.find_opt state v.cname <> Some Finished then
-                  fail u s.sloc (Printf.sprintf "from %s import * reads every name of module %s while it is still initialising (an import cycle): CPython binds only those bound so far; the run-time checks this needs come PR 4c, so cpp and build cannot compile it yet (snakehead check accepts it)" v.pyname v.pyname)
+                if force || Hashtbl.find_opt state v.cname <> Some Finished then
+                  reject u s.sloc (Printf.sprintf "from %s import * while module %s is still initialising (an import cycle): CPython binds only the names %s has bound so far, which Snakehead does not follow; not supported (a compile-time difference): import the names one by one" v.pyname v.pyname v.pyname)
               end
-              else if resolve v a.aname <> None then begin
-                read ~err:"ImportError" ~who:"this line imports" a.alias_loc v.cname a.aname;
-                match Hashtbl.find_opt state v.cname with
-                | Some (Running at) when Hashtbl.mem v.defs a.aname
-                                         && W.with_module_body ~foreign:v.foreign v.ast.body (fun () -> W.is_module_var (Hashtbl.find v.defs a.aname))
-                                         && assigned_from v a.aname at ->
-                  fail u a.alias_loc
-                    (Printf.sprintf "this line imports variable %s of module %s, whose top (still running: an import cycle) assigns it again later: CPython's import copies the value it has now; that copy comes PR 4c, so cpp and build cannot compile it yet (snakehead check accepts it)"
-                       a.aname v.pyname)
-                | _ -> ()
-              end) names
+              else if resolve v a.aname <> None && unsafe v.cname a.aname then add_top u t v.cname a.aname (TImport s.sloc.line)) names
         | _ -> ())
       | _ ->
-        List.iter (expr ~def_time) (W.stmt_exprs s);
+        List.iter expr (W.stmt_exprs s);
         (* the defs, classes and from-imports in its blocks (their expressions are its own) *)
         let rec nested (b : A.stmt) =
           match b.s with
-          | A.FunctionDef _ | A.ClassDef _ | A.ImportFrom _ -> stmt ~def_time b
+          | A.FunctionDef _ | A.ClassDef _ | A.ImportFrom _ -> stmt b
           | _ -> List.iter (List.iter nested) (W.blocks b) in
         List.iter (List.iter nested) (W.blocks s) in
-    stmt ~def_time:false t;
-    (* the code the statement runs, while another module of the cycle is not finished; the
-       module's own names only while another is running (else the checker's, as without a
-       cycle: Check.check_init_order) *)
-    if !found = None && others_open () then begin
-      let other_running = List.exists (fun c -> c <> u.cname && (match Hashtbl.find_opt state c with Some (Running _) -> true | _ -> false)) members in
-      let loc = t.sloc in
-      let here = here_of u.cname t in
-      let r, _, s = scan ~top:true ~reader:u.cname ~who:"this line" [ here ] in
-      let done_ = Hashtbl.create 64 in
-      let check (reads, imports) =
-        List.iter (fun (md, x, who, err) ->
-            if mine md && (md <> u.cname || other_running) && not (Hashtbl.mem done_ (md, x)) then begin
-              Hashtbl.replace done_ (md, x) ();
-              read ~err ~who loc md x
-            end) reads;
-        List.iter (fun (md, who) ->
-            if mine md && not (Hashtbl.mem state md) then
-              fail u loc (Printf.sprintf "%s imports module %s, whose top (not started yet: the import cycle is entered there) the run-time checks PR 4c must guard, so cpp and build cannot compile it yet (snakehead check accepts it)"
-                            who (py md))) imports in
-      check (r, []);
-      List.iter (fun i -> if !found = None then check (summary_of i)) s
+    stmt t;
+    (* where the statement runs code: [u] is running; the other members each running (R),
+       finished (F) or not started (N). What records the reads of names that code makes:
+         others            the others' names         u's names
+         some R            lowered (R: EAt, F: EDone, N: ENot)
+                                                     lowered (EAt): read by any code
+         no R, some N      lowered (F: EDone, N: ENot)
+                                                     solo: read by another module's code
+                                                     (u's own code: the checker's)
+         all F             -                         solo
+       force (a dynamic cycle): every member lowered to ENot. *)
+    let solo_at () =
+      match Hashtbl.find_opt state u.cname with
+      | Some (Running at) ->
+        if not (match Hashtbl.find_opt solo u.cname with Some a -> a <= at | None -> false) then Hashtbl.replace solo u.cname at
+      | _ -> () in
+    (* the reads in the statement's HIR, and the code it runs, while another module of the
+       cycle is not finished *)
+    if others_open () then begin
+      let r, _, s = scan ~top:true ~reader:u.cname [ here_of u.cname t ] in
+      List.iter (fun (md, x) -> if mine md && unsafe md x then add_top u t md x (TRead t.sloc)) r;
+      if s <> [] then begin
+        roots := s @ !roots;
+        let other_running = force || List.exists (fun c -> c <> u.cname && (match Hashtbl.find_opt state c with Some (Running _) -> true | _ -> false)) members in
+        List.iter (fun c ->
+            if c <> u.cname || other_running then
+              lower c (if force then ENot else match Hashtbl.find_opt state c with
+                  | Some Finished -> EDone | Some (Running at) -> EAt at | None -> ENot)) members;
+        if not other_running then solo_at ()
+      end
+    end
+    else begin
+      let _, _, s = scan ~top:true ~reader:u.cname [ here_of u.cname t ] in
+      if s <> [] then begin
+        roots := s @ !roots;
+        solo_at ()
+      end
     end in
   (* [c]'s top, run where its import is *)
   let rec run state c =
@@ -1548,8 +1554,8 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
             Hashtbl.replace state c (Running t.sloc.line);
             take t.sloc.end_line;
             match Hashtbl.find_opt scc c with
-            | Some members when !found = None -> check_stmt state u members t
-            | _ -> ()) u.parsed.body;
+            | Some members -> check_stmt ~force:false state u members t
+            | None -> ()) u.parsed.body;
         take max_int;
         Hashtbl.replace state c Finished in
   (match List.rev st.order with
@@ -1568,8 +1574,218 @@ let cycle_reads st (cycles : unit_ list list) (checked : (unit_ * module_) list)
               match e.e with
               | Call (Func f, _, _) when is_init f && Hashtbl.mem scc f.fmod && not (List.mem f.fmod !entries) -> entries := f.fmod :: !entries
               | _ -> ())) (Hir.block_exprs b)) bodies) checked;
-  List.iter (fun c -> if !found = None then run (Hashtbl.create 16) c) (List.rev !entries);
-  !found
+  List.iter (fun c -> run (Hashtbl.create 16) c) (List.rev !entries);
+  (* the code reached while a module of a cycle is still initialising; an import of a module of
+     a cycle in it makes that cycle dynamic: each statement of its tops checked in any state *)
+  let reached = Hashtbl.create 256 and order = ref [] in
+  let dynamic = Hashtbl.create 4 in
+  let rec reach () =
+    match !roots with
+    | [] -> ()
+    | i :: rest ->
+      roots := rest;
+      if not (Hashtbl.mem reached i) then begin
+        Hashtbl.replace reached i ();
+        order := i :: !order;
+        let im, s = direct i in
+        roots := s @ !roots;
+        List.iter (fun md ->
+            let members = Hashtbl.find scc md in
+            let first = List.hd members in
+            (* only an import that may start the module changes the order: one of a module
+               every statement running code has seen started does not *)
+            let may_start = match Hashtbl.find_opt earliest md with Some (EAt _ | EDone) -> false | Some ENot | None -> true in
+            if may_start && not (Hashtbl.mem dynamic first) then begin
+              Hashtbl.replace dynamic first ();
+              List.iter (fun c ->
+                  match Hashtbl.find_opt by_cname c with
+                  | Some u -> List.iter (check_stmt ~force:true (Hashtbl.create 1) u members) u.parsed.body
+                  | None -> ()) members
+            end) im
+      end;
+      reach () in
+  reach ();
+  (* -- the checks -- *)
+  let shadowing (u : unit_) =
+    (* a top-level module or package in the first directory of the search path: CPython 3.13+
+       names it as a module that may hide a library *)
+    (not (String.contains u.pyname '.'))
+    && (match st.dirs with first :: _ -> find_file { st with dirs = [ first ] } u.pyname <> None | [] -> false) in
+  let attr_message (u : unit_) x =
+    if shadowing u then
+      Printf.sprintf "module '%s' has no attribute '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" u.pyname x u.rel
+    else Printf.sprintf "partially initialized module '%s' from '%s' has no attribute '%s' (most likely due to a circular import)" u.pyname u.rel x in
+  let import_message (u : unit_) x =
+    if shadowing u then
+      Printf.sprintf "cannot import name '%s' from '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" x u.pyname u.rel
+    else Printf.sprintf "cannot import name '%s' from partially initialized module '%s' (most likely due to a circular import) (%s)" x u.pyname u.rel in
+  (* each module's variables, by name (what its initialisation assigns) *)
+  let vars = Hashtbl.create 16 in
+  let var_of md x =
+    let t = match Hashtbl.find_opt vars md with
+      | Some t -> t
+      | None ->
+        let t = Hashtbl.create 32 in
+        let add (v : var) = if v.vglobal = Some md && not (Hashtbl.mem t v.vname) then Hashtbl.replace t v.vname v in
+        (match init_of md with
+         | Some f ->
+           List.iter (Hir.iter_stmt (fun (s : stmt) ->
+               match s.s with
+               | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> add v
+               | Unpack (vs, _) -> List.iter add vs
+               | With (_, Some v, _, _, _) -> add v
+               | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter add h.hvar) hs
+               | _ -> ())) f.body
+         | None -> ());
+        Hashtbl.replace vars md t;
+        t in
+    Hashtbl.find_opt t x in
+  (* the top-level statements of [u]'s top: their first and last lines, and the one holding a
+     line (once per module) *)
+  let spans (u : unit_) = List.map (fun (s : A.stmt) -> (s.sloc.line, s.sloc.end_line)) u.parsed.body in
+  let holders = Hashtbl.create 16 in
+  let holding (u : unit_) line =
+    let h = match Hashtbl.find_opt holders u.cname with
+      | Some h -> h
+      | None -> let h = Guards.holding (spans u) in Hashtbl.replace holders u.cname h; h in
+    h line in
+  let flagged = Hashtbl.create 8 in
+  let marked = Hashtbl.create 8 in
+  (* what says that [x] of [md] is bound *)
+  let bound md x : Guards.bound =
+    let u = Hashtbl.find by_cname md in
+    let flag () =
+      match var_of md x with
+      | Some v ->
+        if not v.vmaybe then Hashtbl.replace flagged (md, v.vid) v;
+        Some (Guards.Flag (Check.flag_var v))
+      | None -> None in
+    let b = match bound_line u x with
+      | _ when rebound st u.pyname x -> Option.value (flag ()) ~default:Guards.Finished
+      | Some l -> (
+        match holding u l with
+        | Some (a, _) when a = l -> Guards.Line l
+        | Some (a, _) -> Option.value (flag ()) ~default:(Guards.Line a)
+        | None -> Guards.Line l)
+      | None -> Option.value (flag ()) ~default:Guards.Finished in
+    (match b with Guards.Line _ | Guards.Finished -> Hashtbl.replace marked md () | Guards.Flag _ -> ());
+    b in
+  let read_of ~reader md x : Guards.read =
+    let u = Hashtbl.find by_cname md in
+    if md = reader then { md; bound = bound md x; err = "NameError"; message = Printf.sprintf "name '%s' is not defined" x }
+    else { md; bound = bound md x; err = "AttributeError"; message = attr_message u x } in
+  (* in the code reached: the reads of names of modules found still initialising there *)
+  let needs ~reader md x =
+    let late at = not (match bound_line (Hashtbl.find by_cname md) x with Some l -> l < at | None -> false) in
+    (match Hashtbl.find_opt earliest md with
+     | None | Some EDone -> false
+     | Some (EAt at) -> late at
+     | Some ENot -> true)
+    || (reader <> md && match Hashtbl.find_opt solo md with Some at -> late at | None -> false) in
+  let need reader (e : expr) =
+    List.filter_map (fun (md, x) -> if Hashtbl.mem scc md && needs ~reader md x then Some (read_of ~reader md x) else None) (reads_of e) in
+  (* the imports inside functions of names of modules of cycles: (module, the def's line) ->
+     (the import's line, module imported, name) *)
+  let fn_imports = Hashtbl.create 8 in
+  List.iter (fun (u : unit_) ->
+      let rec go ~def (s : A.stmt) =
+        match s.s with
+        | A.FunctionDef f -> List.iter (go ~def:(Some s.sloc.line)) f.body
+        | A.ClassDef c -> List.iter (go ~def) c.cbody
+        | A.ImportFrom (modname, names, level) when def <> None -> (
+          let k = (u.cname, Option.get def) in
+          match Hashtbl.find_opt st.units (from_module u s modname level) with
+          | Some v when Hashtbl.mem scc v.cname ->
+            List.iter (fun (a : A.alias) ->
+                if a.aname <> "*" && resolve v a.aname <> None then
+                  Hashtbl.replace fn_imports k ((s.sloc.line, v.cname, a.aname) :: Option.value ~default:[] (Hashtbl.find_opt fn_imports k))) names
+          | _ -> ())
+        | _ -> List.iter (List.iter (go ~def)) (W.blocks s) in
+      List.iter (go ~def:None) u.parsed.body) st.order;
+  let is_marker (s : stmt) = match s.s with ExprStmt { e = Call (Func f, _, _); _ } -> is_init f | _ -> false in
+  (* the checks of `from m import x` ([imports]: by the import's line) placed in [b] after the
+     markers of their line, or, where the line has none (m imported before, its marker left
+     out), before the first statement after it *)
+  let place_imports imports b =
+    if Hashtbl.length imports = 0 then b
+    else
+      let b = Guards.after_markers ~is_marker b ~take:(fun line ->
+          let gs = Hashtbl.find_opt imports line in
+          Hashtbl.remove imports line;
+          gs) in
+      Guards.before_lines (Hashtbl.fold (fun l gs acc -> (l, gs) :: acc) imports []) b in
+  (* a function's body with its reads checked, and its imports' `from m import x` after their
+     markers *)
+  let guard_fn reader (def : A.loc) (b : stmt list) =
+    let b = fst (Guards.guard_block ~need:(need reader) b) in
+    let imports = Hashtbl.create 4 in
+    List.iter (fun (line, md, x) ->
+        if needs ~reader md x then begin
+          let r = read_of ~reader md x in
+          let loc = { Syntax.Ast.line; col = 0; end_line = line; end_col = 0 } in
+          let g = Guards.guard { r with err = "ImportError"; message = import_message (Hashtbl.find by_cname md) x } loc in
+          Hashtbl.replace imports line (Option.value ~default:[] (Hashtbl.find_opt imports line) @ [ g ])
+        end) (List.rev (Option.value ~default:[] (Hashtbl.find_opt fn_imports (reader, def.line))));
+    place_imports imports b in
+  List.iter (fun i ->
+      match Hashtbl.find node_of i with
+      | `F (f : func) -> f.body <- guard_fn f.fmod f.floc_ f.body
+      | `C (c : cls) -> List.iter (fun (m : meth) -> m.mbody <- guard_fn c.cmod m.mloc m.mbody) c.methods
+      | `V _ -> ()) (List.rev !order);
+  (* in the tops: each statement's own reads *)
+  List.iter (fun (u : unit_) ->
+      match init_of u.cname with
+      | None -> ()   (* (a module of a cycle has one: its imports of the others run there) *)
+      | Some f ->
+        let reads_at line = Option.value ~default:[] (Hashtbl.find_opt top_reads (u.cname, line)) in
+        if List.exists (fun (t : A.stmt) -> reads_at t.sloc.line <> []) u.parsed.body then begin
+          (* the reads in the statement's HIR: each in a temporary after its check *)
+          let found = Hashtbl.create 8 in
+          let body = List.concat_map (fun (s : stmt) ->
+              match holding u s.sloc.line with
+              | None -> [ s ]
+              | Some (a, _) ->
+                let want = List.filter_map (fun (md, x, w) -> match w with TImport _ -> None | _ -> Some (md, x)) (reads_at a) in
+                if want = [] then [ s ]
+                else
+                  fst (Guards.guard_block ~need:(fun e ->
+                      List.filter_map (fun ((md, x) as r) ->
+                          if List.mem r want then (Hashtbl.replace found (a, md, x) (); Some (read_of ~reader:u.cname md x)) else None) (reads_of e)) [ s ])) f.body in
+          (* the reads only in the source (a class's bases, a def's decorators and defaults),
+             before the first statement at their line; each `from m import x` after the
+             markers of its line *)
+          let sources = ref [] and imports = Hashtbl.create 8 in
+          List.iter (fun (t : A.stmt) ->
+              List.iter (fun (md, x, w) ->
+                  match w with
+                  | TSource loc when not (Hashtbl.mem found (t.sloc.line, md, x)) ->
+                    Hashtbl.replace found (t.sloc.line, md, x) ();
+                    sources := (loc.line, [ Guards.guard (read_of ~reader:u.cname md x) loc ]) :: !sources
+                  | TImport line ->
+                    let r = read_of ~reader:u.cname md x in
+                    let loc = { t.sloc with line; end_line = line } in
+                    let g = Guards.guard { r with err = "ImportError"; message = import_message (Hashtbl.find by_cname md) x } loc in
+                    Hashtbl.replace imports line (Option.value ~default:[] (Hashtbl.find_opt imports line) @ [ g ])
+                  | _ -> ()) (List.rev (reads_at t.sloc.line))) u.parsed.body;
+          f.body <- place_imports imports (Guards.before_lines (List.rev !sources) body)
+        end) st.order;
+  (* the flags of the variables bound inside compound statements, and the progress marks *)
+  Hashtbl.iter (fun md () ->
+      match (init_of md, Hashtbl.find_opt by_cname md) with
+      | Some f, Some u -> f.body <- Guards.mark_progress md (spans u) f.body
+      | _ -> ()) marked;
+  let by_module = Hashtbl.create 8 in
+  Hashtbl.iter (fun (md, _) v -> Hashtbl.replace by_module md (v :: Option.value ~default:[] (Hashtbl.find_opt by_module md))) flagged;
+  (* set where the top assigns them, and where a function assigns them (`global x`) *)
+  Hashtbl.iter (fun md vs ->
+      let set b = Check.set_flags ~want:(fun v -> List.exists (fun (w : var) -> w.vid = v.vid) vs) b in
+      List.iter (fun (f : func) -> f.body <- set f.body) (module_funcs md);
+      match Hashtbl.find_opt hir_of md with
+      | Some m ->
+        List.iter (function IClass c -> List.iter (fun (mt : meth) -> mt.mbody <- set mt.mbody) c.methods | _ -> ()) m.items;
+        List.iter (fun ((f : func), _) -> f.body <- set f.body) m.closures;
+        List.iter (fun ((f : func), _) -> f.body <- set f.body) m.method_closures
+      | None -> ()) by_module
 
 (* -- the program ------------------------------------------------------------------ *)
 
@@ -1599,7 +1815,9 @@ let search_dirs ~(project : Project.t) source =
 let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
   closing := [];
-  needs_checks := None;
+  cycle_rejected := None;
+  Guards.reset ();
+  Hashtbl.reset fn_copies;
   Hashtbl.reset mod_private;
   Hashtbl.reset rebound_vars;
   Hashtbl.reset mod_pynames;
@@ -1758,7 +1976,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     with Syntax.Diag.Error (l, _) as ex ->
       if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
   let modules = Syntax.Timing.phase "check" attempt in
-  if cycles <> [] then needs_checks := cycle_reads st cycles (List.combine st.order modules);
+  if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);

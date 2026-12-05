@@ -1,4 +1,4 @@
-"""Import cycles (PR 4a, 4b): the programs of tests/cycles, each a directory whose modules
+"""Import cycles (PR 4a, 4b, 4c): the programs of tests/cycles, each a directory whose modules
 import each other, at their tops, inside a function, in a package (among its modules, or with its
 __init__.py), through a re-export, three in one cycle, a module importing itself, and inference
 across a cycle.
@@ -7,12 +7,13 @@ For each program P (tests/cycles/D/D.py, or the package tests/cycles/D/D run as 
 
 - `snakehead check P` accepts it (with `--show-inferred`, compared with D/inferred.txt when
   there is one);
-- `snakehead cpp P` writes its C++ (one unit per cycle, PR 4b), or, when D/rejected.txt is
-  there, rejects it with that text and PR 4c named: a module of the cycle reads a name of
-  another before it may be bound, which needs the run-time checks of 4c;
+- `snakehead cpp P` writes its C++ (one unit per cycle, PR 4b; a read of a module still
+  initialising checked where it runs, PR 4c), or, when D/rejected.txt is there, rejects it with
+  that text: what stays a compile-time rejection (a star import of a
+  module still initialising);
 - CPython prints D/expected.txt (CPython's order of initialisation, which corpus_test compares
   the compiled program with), when this Python is 3.14 or later, the program is not rejected
-  and has one (faults raises: corpus_test compares where).
+  and has one (the programs that raise have none: corpus_test compares where they raise).
 
     python tests/cycles_test.py [--snakehead PATH]
 """
@@ -63,7 +64,7 @@ def main() -> int:
             rejected = d / "rejected.txt"
             if rejected.exists():
                 want = rejected.read_text(encoding="utf-8").strip()
-                if r.returncode == 0 or want not in r.stderr or "PR 4c" not in r.stderr:
+                if r.returncode == 0 or want not in r.stderr:
                     print(f"FAIL {d.name} (snakehead cpp): expected the rejection\n  {want}\n  got: {r.stderr.strip()}")
                     failed += 1
                 continue

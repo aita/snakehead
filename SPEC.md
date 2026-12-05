@@ -113,7 +113,43 @@ snakehead/
   - Each module's top runs once, in CPython's import order.
   - **Import cycles are accepted**, initialised in CPython's order. This replaces the refusal in 7.3. Reading a name of a module that is not yet defined, during a cycle, raises CPython's error at run time: `ImportError: cannot import name ... (most likely due to a circular import)` for `from m import x`, `AttributeError` for `m.x`.
   - **`global`** in a function is allowed for the variables of the function's own module, as in CPython. It is taken out of the Out row of 3.4. `from m import x` copies the value at import time.
-  - Implemented so far (COMPILER.md, "Module variables"): module variables, statements at the module's top (loops, `if`, `try`, `with`, tuple and augmented assignments, a main guard with any body), a package's `__init__.py` run before its submodules, the order of initialisation without cycles, and `global` (a variable the module's top assigns; `from m import x` of one a function rebinds copies it). Import cycles: `snakehead check` accepts them (PR 4a), and `cpp` and `build` compile them as one C++ unit per cycle (4b, 7.3); a cycle where a module may read a name of another before it is bound is rejected when compiling until the run-time errors of such reads land (4c).
+  - Implemented so far (COMPILER.md, "Module variables"): module variables, statements at the module's top (loops, `if`, `try`, `with`, tuple and augmented assignments, a main guard with any body), a package's `__init__.py` run before its submodules, the order of initialisation without cycles, and `global` (a variable the module's top assigns; `from m import x` of one a function rebinds copies it). Import cycles: `snakehead check` accepts them (PR 4a), and `cpp` and `build` compile them as one C++ unit per cycle (4b, 7.3); a read of a member's name before it is bound raises CPython's error at run time (4c). The details are in "Modules" below.
+
+
+#### Modules
+
+What is supported: modules and packages as CPython has them, within the subset (3.4 above). Each module's top runs once, in CPython's import order. Module variables of any type are read by functions and by other modules. `global` works in functions. Import cycles are initialised in CPython's order. A read of a name that a module still initialising has not bound yet raises CPython's error, at run time:
+
+- `NameError: name 'x' is not defined` for a bare name of the running module, read from a function another member's top calls;
+- `AttributeError` for `m.x`, and `ImportError` for `from m import x`, in CPython 3.14's two forms:
+  - for an undotted module in the program's first directory, `cannot import name 'x' from 'm' (consider renaming 'm.py' if it has the same name as a library you intended to import)`, and `module 'm' has no attribute 'x' (consider renaming ...)`;
+  - otherwise `cannot import name 'x' from partially initialized module 'pkg.a' (most likely due to a circular import) (pkg/a.py)`, and `partially initialized module 'pkg.a' from 'pkg/a.py' has no attribute 'x' (most likely due to a circular import)`.
+
+These are run-time errors (`tests/expect/cycles`), and they can be caught.
+
+The decisions of the plan:
+
+- **D1** (provisional): a read the order of initialisation shows always fails raises at run time, like any other. It is not a compile-time error.
+- **D2** (provisional): the errors are catchable exceptions, not faults.
+- **D3**: the path in the messages is relative to the project, as tracebacks name it.
+- **D4** (provisional): a cycle's members share one C++ unit named `<first member>.cycle_`. Each member keeps a forwarding module of its own name.
+- **D5** (provisional, invisible): "bound" is a progress mark per module, plus a flag for a variable bound inside a compound statement.
+- **D6**: `from m import x` of a variable while `m` is still initialising copies the value, at a module's top and inside a function alike (the latter decided on the 4c review). A later rebinding is not seen.
+- **D7** (provisional): the program's first module imported by its own name is rejected when compiling. CPython would run it twice.
+- **D8** (invisible): a cycle closed only by a function-level import is still one unit.
+- **D9** (provisional): an unannotated variable typed from a member's variable that is not typed yet asks for a hint.
+
+Differences from CPython that remain:
+
+- **Compile-time.** These are rejected:
+  - `from m import *` of a member still initialising;
+  - the program's first module imported by its own name (D7);
+  - D9's variables.
+- **Run-time.**
+  - The message names the path relative to the project, not the absolute path (D3).
+  - A module named like a standard-library module that Snakehead does not provide gets the shadowing form, not CPython's third form (provisional).
+  - A function reads `m.x`, or a name bound by `from m import x` at its module's top. If it runs while that import statement has not finished in its own module, CPython raises `NameError` for the name not yet bound there. Here the check is the read module's own, so it raises `AttributeError` (or `ImportError`) for `m`, or finds the value bound (provisional; a check of the reader's own import would close it).
+  - Where a read's value cannot be taken into a temporary, its check stands before the whole statement. A call or other effect written earlier in that statement then does not run before the error.
 
 ### 3.5 Type inference
 

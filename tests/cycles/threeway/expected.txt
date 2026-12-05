@@ -1,0 +1,3 @@
+tw_a: AttributeError caught
+tw_a: end 1 2
+main 1

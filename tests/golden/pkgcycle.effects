@@ -1,0 +1,11 @@
+[pc/__init__.py]
+[pc/b.py]
+load: may raise ImportError, AttributeError; realtime
+read: may raise AttributeError; realtime
+$init: may raise AttributeError, ImportError; realtime
+[pc/a.py]
+$init: may raise AttributeError, ImportError; realtime
+[pkgcycle.py]
+main: may raise ImportError, AttributeError; realtime
+$init: may raise AttributeError, ImportError; realtime
+$start: may raise AttributeError, ImportError; realtime

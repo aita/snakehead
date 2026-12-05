@@ -1,0 +1,6 @@
+snakehead-interface 1
+module counter_b (counter_b.py)
+imports counter_a
+def current() -> int: realtime
+def $init() -> None: realtime
+cpp-interface d69b8a30a1fd56f2b22c9c6a6099d55b
