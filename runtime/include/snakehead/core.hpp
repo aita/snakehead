@@ -362,7 +362,7 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 
 // -- the collector -----------------------------------------------------------------------
 //
-// the engine's (snakehead::gc): incremental, non-moving mark-and-sweep. It runs only at an idle point
+// Snakehead's collector (snakehead::gc, gc/): incremental, non-moving mark-and-sweep. It runs only at an idle point
 // (script depth 0, no compiled frame live), so the C++ stack is never scanned: what the host
 // holds goes through a Handle or a root tracer.
 

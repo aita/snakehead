@@ -1,7 +1,8 @@
 /*
- * The engine's garbage collector:
- * one heap of collected objects, shared by the engine's C++ and by the game code
- * Snakehead compiles. Moved here from snakehead's runtime, which now uses it.
+ * Snakehead's garbage collector, snakehead::gc (Snakehead's library since
+ * L4 of docs/design/snakehead-layout.md): one heap of collected objects,
+ * which a host's C++ (an engine's) may share with the code Snakehead compiles.
+ * Moved here from snakehead's runtime, which now uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
  *   of one cell size each, in steps of `alignment` bytes; larger ones (large

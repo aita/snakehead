@@ -1,4 +1,4 @@
-"""Jobs (execution model v5; the engine's docs/design/jobs-0.2.md): ``submit(f, *args)`` runs
+"""Jobs (execution model v5; the design is docs/design/jobs-0.2.md): ``submit(f, *args)`` runs
 ``f(*args)`` on another thread and gives a :class:`Job`; ``job.result()`` waits for it and gives
 what ``f`` returned, or raises what left it.
 

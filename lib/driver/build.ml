@@ -310,7 +310,7 @@ let gc_source runtime = Filename.concat (gc_dir runtime) (Filename.concat "src" 
 (* snakehead::Class (snakehead/class, a header on the standard library: the identity and ancestry
    of classes), beside the runtime. Its headers' root (class/include, holding
    snakehead/class/class.hpp) is an include directory of every build too: host C++ includes it
-   (the engine's core classes derive from it), and the runtime will. *)
+   (an engine's class type may derive from it), and the runtime will. *)
 let class_root runtime =
   let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
   let dir = Filename.concat (Filename.concat (Filename.dirname runtime) "class") "include" in

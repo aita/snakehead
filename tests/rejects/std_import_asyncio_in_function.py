@@ -1,4 +1,4 @@
-# error: 6:12: import of asyncio: Snakehead does not support the module asyncio (use the engine's coroutine and job APIs)
+# error: 6:12: import of asyncio: Snakehead does not support the module asyncio (use snakehead.jobs, or async def and await of a host API's awaitables)
 """import asyncio inside a function: no asyncio or threading."""
 
 

@@ -237,7 +237,7 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
 bool is_int(const Any& v) { return v.type() == &int_type; }
 bool is_float(const Any& v) { return v.type() == &float_type; }
 
-// Store [v] into the field at p (of type t): strict (setattr), or converting as Prop.check does
+// Store [v] into the field at p (of type t): strict (setattr), or converting
 // (reflect.set: an int into a float field, a float into f32 by rounding). The store is the
 // field's own: the write barrier for references, the range check for fixed-width ints.
 Status write_value(const FieldType* t, char* p, const Any& v, bool convert)

@@ -4,15 +4,15 @@ a Fetch a str, a Task nothing); a nested await of a coroutine, which runs inside
 a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
 was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
 catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
-awaits inside larger expressions and in a finally clause; a generic coroutine.
+awaits inside larger expressions and in a finally clause; a generic coroutine; the host's
+exception classes raised by the script, and a subclass of one.
 
 The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 garbage made and the collector run between frames in its test mode: coroutines and what they
 wait on are held only by the scheduler's table and the coroutines' own fields."""
 from types import TracebackType
 
-from engine import TaskCancelled, TaskFailed
-from mockcore import Task, fetch, frame, sleep, spawn
+from mockcore import Task, TaskCancelled, TaskFailed, fetch, frame, sleep, spawn
 
 
 class Oops(Exception):
@@ -190,7 +190,31 @@ async def meddler(sc: Score) -> None:
     print("meddler set points", frame())
 
 
+class Lost(TaskFailed):
+    """A script's subclass of a host exception class."""
+
+    def __init__(self, code: int) -> None:
+        super().__init__()
+        self.code = code
+
+
+def host_exceptions() -> None:
+    """The host's exception classes made and raised by the script, a subclass of one caught by
+    the host's class, isinstance and type(e).__name__."""
+    try:
+        raise Lost(3)
+    except TaskFailed as e:
+        print("caught", type(e).__name__, isinstance(e, Lost), isinstance(e, TaskCancelled), isinstance(e, Exception))
+        if isinstance(e, Lost):
+            print("code", e.code)
+    try:
+        raise TaskCancelled()
+    except Exception as e:
+        print("caught", type(e).__name__, isinstance(e, TaskCancelled), isinstance(e, TaskFailed))
+
+
 def setup() -> None:
+    host_exceptions()
     spawn(walker())
     f = spawn(failing(7))
     spawn(waiter("w-fail", f))

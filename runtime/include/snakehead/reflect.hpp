@@ -336,7 +336,7 @@ SNAKEHEAD_INLINE void setattr(Object* o, const str& name, const Any& v)
         detail::fail(s, o, name);
 }
 
-// reflect.set(o, name, value): converts as the engine's Prop.check does (R4)
+// reflect.set(o, name, value): converts an int into a float field, a float into f32 (R4)
 SNAKEHEAD_INLINE void set(Object* o, const str& name, const Any& v)
 {
     const Status s = setattr_status(o, name, v, true);

@@ -531,7 +531,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     CPython's texts, the same on Linux and Windows: `timestamp out of range for platform time_t`
     for a float, `timestamp too large to convert to C PyTime_t` for an int, which is checked as
     one, not through a float: `sleep` is one `@cpp` function taking `int | float`, so a fault
-    is reported at the caller's line).
+    is reported at the caller's line). **For when WebAssembly builds of programs land** (
+    not implemented): `time.sleep` in a web build is to be a
+    compile-time error with a neutral message (naming no host), not a wait that a host provides.
   - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
     `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of
     `[value, order, ...]` entries, so equal values keep their iterables' order), and 3.14's
@@ -583,9 +585,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
-  (at the top or inside a function), or calling `open()`, is an error that names the engine API
-  to use instead (the engine's platform API for files and storage; the engine's coroutine and job
-  APIs). The loader and the checker know nothing of these modules; the driver replaces their
+  (at the top or inside a function), or calling `open()`, is an error that says what to use
+  instead: what Snakehead offers (`snakehead.jobs`, `async def` and `await` of a host API's
+  awaitables), or a host API, a stub named in snakehead.build, for files, storage and the
+  network. It names no host: Snakehead depends on none. The loader and the checker know nothing of these modules; the driver replaces their
   error at such an import with that one (`Stdmods.explain`). A module of the program named like
   one of them is an error too (CPython imports its own os and io before the program runs).
 
@@ -3300,8 +3303,8 @@ compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name
 `reflect.Kind`, `optional`, `metadata`; `cls` is a type value, step 2); `get(o, name, T)`,
 `get_optional(o, name, T)` read an annotated field as `T` (int, float, bool, str, a class, an
 Enum, a fixed-width type: a `type[T]` form; an int field read as a float converts); `set(o,
-name, v)` converts as the engine's `Prop.check` (an int into a float field, a float into `f32` by
-rounding, a range check for fixed-width ints); `tag(f, T)` and `tags(f, T)` give the field's
+name, v)` converts (an int into a float field, a float into `f32` by rounding, a range check
+for fixed-width ints); `tag(f, T)` and `tags(f, T)` give the field's
 `Annotated[...]` extras of type `T` exactly. Under CPython each checks what compiled code checks
 and raises the exception it faults with (P3): `tests/expect` files marked `# expect-cpython:`
 check that CPython stops with it at the same line.
@@ -3651,7 +3654,8 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
   has `__await__(self) -> Generator[None, None, T]`, which stubgen writes from its `result()`):
   if `w->ready()` is false the coroutine yields `w` and suspends; when resumed, a pending
   exception (cancel, throw) leaves it, `snakehead::await_failed(w)` raises `w->error` (set by the
-  host: what the waited task raised, TaskFailed when it faulted, TaskCancelled), and otherwise
+  host: what the waited task raised, or an exception of the host's own, such as the mock's
+  TaskFailed when the task faulted and TaskCancelled), and otherwise
   the result is `w->result()` (a str result, the host's `std::string_view`, is copied). The
   core carries no script values: the result stays in the awaitable.
 - **What the host does** (tests/hosts/tasks/mockcore.cppm): it keeps each task's coroutine in
@@ -3659,7 +3663,21 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
   (waiting on `w`, done, failed with the exception it took, or faulted), and stores what a
   waiter gets in the Task, which is itself awaitable. Cancel is deferred to the end of the tasks
   stage, where TaskCancelled is raised where the task waits (a task that has not started ends
-  at once). `TaskFailed` and `TaskCancelled` are the engine's (`from engine import TaskFailed`; the runtime defines them until the engine's binding can).
+  at once). `TaskFailed` and `TaskCancelled` are the mock host's own exception classes
+  (`from mockcore import TaskFailed`): Snakehead knows neither by name.
+- **A host's exception classes**: a host declares its own as host classes whose base is a
+  built-in exception. In C++ a class derives from the runtime's class (`struct TaskCancelled :
+  snakehead::Exception`) with its `gc_type` and its `descriptor` (`describe<C,
+  snakehead::BaseException, snakehead::Exception>("TaskCancelled", "mockcore")`, its `__module__`
+  the stub's module); stubgen writes it as `class TaskCancelled(Exception)` (and with
+  `descriptors=True` defines both, the built-in ancestors included) when the C++ base is spelled
+  `snakehead::Exception` (qualified: stubgen reads the base as written, so a base named through a
+  using-directive is not recognised); a stub may also name the built-in base by hand. Scripts
+  make and raise it (`raise TaskCancelled()`, as in CPython), subclass it, catch it, test it
+  with `isinstance` and let it propagate as any exception; the host raises it too (`raise()`,
+  `Awaitable::error`). An `await` of a host awaitable raises what a generator may raise plus the
+  exception classes the program's stubs declare (every loaded stub's, not only the awaitable's
+  host's).
 - **The collector**: coroutine frames are generators, traced from when they are made and
   rescanned at a mark's end, with the awaitable and the inner coroutine they hold in fields.
   `tests/hosts/tasks` runs the tasks one frame at a time with the collector in its test mode,
@@ -3670,7 +3688,7 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
 
 ## Jobs
 
-`from snakehead import jobs` (execution model v5; the plan and its slices are in the engine's
+`from snakehead import jobs` (execution model v5; the plan and its slices are in
 docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap of its own.
 
 - **`jobs.submit(f, *args)`** gives a `jobs.Job[R]`, `R` being what `f` returns. `f` is a
@@ -4117,7 +4135,7 @@ The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
 and the nan sort until Q1, since resolved: CPython's sort, `listsort.hpp`; generators alive at a normal program end are closed; `dict`, `set`,
-`list` and `str` move to the engine). The tasks E1, E3 and C1 to C3 follow it; "What
+`list` and `str` move to the engine; replaced, : they are Snakehead's, in `snakehead/`, SPEC 5). The tasks E1, E3 and C1 to C3 follow it; "What
 each task takes" at the end says how. Section numbers are SPEC.md's. The file names
 `errors.hpp`, `errors.cpp`, `report.cpp` and `generators.hpp` are those task A0 gives
 the parts of `core.hpp` and `core.cpp`.
@@ -4421,7 +4439,7 @@ cost of the test after a user method in a real container operation (only the loo
   reaches into the lowering, since some raising operations return a reference or are operators
   ("The forms" below). Under (a) none of that work exists. It is several tasks' worth, spread
   over files that tracks Q and C own, and with the containers moving to the engine (5,
-  decided) the part of it in `list.hpp`, `dict.hpp` and `str.hpp` is no longer a
+  decided; replaced, : they are Snakehead's, in `snakehead/`, SPEC 5) the part of it in `list.hpp`, `dict.hpp` and `str.hpp` is no longer a
   mechanical edit of Snakehead's headers but part of how the core's containers report a failure
   (plan Q0).
 - **A test left out is silent in a release build** (the code runs on with the unused value),
@@ -4786,7 +4804,7 @@ implementation calls a raising operation there, the exception stays pending, the
 runs on with the unused value, and the generated test after the call raises it at the call's
 line: it is not lost, but the host ran on. Debug builds catch it (`expect_clear()` in the next
 operation). The sound cure is not a count but the containers' own interface: with `dict`,
-`set`, `list` and `str` in the engine (5), the operations the core offers its own C++ should
+`set`, `list` and `str` in the engine (5, they are Snakehead's, in `snakehead/`, SPEC 5), the operations the core offers its own C++ should
 be the ones that report a failure in their result and never raise (the fused forms above are
 exactly that), with Snakehead's layer turning a miss into the exception; then host code has no
 raising operation to call. That is for the containers' design (Q0), not decided here.
@@ -5232,7 +5250,7 @@ settled but put to the maintainer (points 14 to 18, and wider points 2, 3, 5, 6,
 are given; a game-shaped program, code size and what `@noalloc` would accept are measured;
 and the task split is set against file ownership. Decided since the first version and
 taken in: one build of the core, with the collector, under CPython too, and the
-containers as `engine::Array`, `Map`, `Set`, `String` in `the engine's containers/`.
+containers as `engine::Array`, `Map`, `Set`, `String` in `the engine's containers/` (the engine's for now, not built on 0.2, folded into Snakehead's containers after 0.2).
 
 The choices, one line each:
 
@@ -5984,7 +6002,7 @@ key's tag (and each value's, for `dict[K, int]`).
 confirm). This design supports option (a) there and gives it a reason that does not expire:
 
 - The core's containers (`engine::Array`, `Map`, `Set`, `String` in `the engine's containers/`,
-  decided) are templates over what they store, and their trace calls a trait of the
+  decided; the engine's for now, not built on 0.2, folded into Snakehead's containers after 0.2) are templates over what they store, and their trace calls a trait of the
   stored type. They are the same objects under both hosts since the maintainer chose one build of
   the core, with the collector, under CPython too: a fixed-width array of `int32_t`
   is what the CPython binding and a script both hand to the engine. Snakehead instantiates

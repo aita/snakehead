@@ -21,6 +21,8 @@ Score.__init__: not realtime: line 155 allocates a list
 twice: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 158 is a generator, whose call allocates its frame
 scorer: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 164 is a generator, whose call allocates its frame
 meddler: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 187 is a generator, whose call allocates its frame
-setup: may raise Exception; not realtime: line 194 creates a generator, which allocates its frame
-churn: not realtime: line 216 allocates a list
+Lost.__init__: realtime
+host_exceptions: not realtime: line 207 allocates a str
+setup: may raise Exception; not realtime: line 217 calls host_exceptions, which allocates a str (line 207)
+churn: not realtime: line 240 allocates a list
 Counter_tick: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 40 is a generator, whose call allocates its frame

@@ -10,7 +10,8 @@
 // a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
 // was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
 // catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
-// awaits inside larger expressions and in a finally clause; a generic coroutine.
+// awaits inside larger expressions and in a finally clause; a generic coroutine; the host's
+// exception classes raised by the script, and a subclass of one.
 //
 // The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 // garbage made and the collector run between frames in its test mode: coroutines and what they
@@ -80,6 +81,19 @@ struct Score : snakehead::Object {
 
     // L153: def __init__(self) -> None:
     void init_();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L193: class Lost(TaskFailed):
+// A script's subclass of a host exception class.
+struct Lost : mockcore::TaskFailed {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int code{};
+
+    // L196: def __init__(self, code: int) -> None:
+    void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -569,10 +583,15 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L193: def setup() -> None:
+// L201: def host_exceptions() -> None:
+// The host's exception classes made and raised by the script, a subclass of one caught by
+// the host's class, isinstance and type(e).__name__.
+void host_exceptions();
+
+// L216: def setup() -> None:
 void setup();
 
-// L214: def churn(r: int) -> int:
+// L238: def churn(r: int) -> int:
 // Garbage between frames.
 snakehead::Int churn(snakehead::Int r);
 

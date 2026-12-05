@@ -571,7 +571,7 @@ and lguard fx sx (s : stmt) =
       (* a tail guard returns after it anyway: its return flag needs no clearing *)
       let cancel = if is_tail then [] else cancel_jumps fx sx b in
       let excepts = List.map (fun h ->
-          let name c = if c.cbuiltin then "snakehead::" ^ c.cname else cls_cpp c in
+          let name c = desc_owner c in   (* a host exception class is its C++ class *)
           let ts = match h.hclasses with [ _ ] -> [ name h.htype ] | cs -> name h.htype :: List.map name cs in
           (ts, Option.map (fun v -> v.cname_) h.hvar, cancel @ body_of h.hbody)) hs in
       (* `else` runs only when the body ran to its end: not after it left by

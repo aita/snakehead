@@ -1,6 +1,7 @@
 # snakehead::gc
 
-The collector Snakehead's runtime and the engine's core share: an incremental, non-moving,
+Snakehead's collector, which its runtime and a host's C++ may share (the engine's core
+does): an incremental, non-moving,
 tri-colour mark-and-sweep collector over heaps of typed objects. It is a static library in plain
 C++20 on the standard library alone: no exceptions, no RTTI, every function `noexcept`, failures
 returned as a `Status` (`docs/design/snakehead-layout.md` in the engine's repository, section 4).

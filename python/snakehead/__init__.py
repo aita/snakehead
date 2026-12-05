@@ -23,15 +23,15 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
 - `third_party_notices()`: the third-party notices a program carries, for a credits screen.
   Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
   program (the runtime's and the standard modules' notices, then what the program's hosts
-  added, such as the engine's); here, under CPython, the Snakehead part alone (the copy
+  added); here, under CPython, the Snakehead part alone (the copy
   beside this file).
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
 - C functions of a library ("snakehead.ffi"): a static subset of cffi's API mode; under
   CPython, the real cffi (COMPILER.md, "snakehead.ffi"). There is no module of this package for it.
 
-The tasks' exceptions, `TaskFailed` and `TaskCancelled` (specification 9.4 C6), are the engine's:
-`from engine import TaskFailed`.
+A host's own types, its exception classes included, come from that host's stub (`from host
+import Name`), not from this package.
 """
 from __future__ import annotations
 

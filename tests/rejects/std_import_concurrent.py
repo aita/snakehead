@@ -1,4 +1,4 @@
-# error: 3:8: import of concurrent.futures: Snakehead does not support the module concurrent (use the engine's coroutine and job APIs)
+# error: 3:8: import of concurrent.futures: Snakehead does not support the module concurrent (use snakehead.jobs, or async def and await of a host API's awaitables)
 """import concurrent.futures: no threads or processes."""
 import concurrent.futures
 

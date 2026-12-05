@@ -2,7 +2,7 @@
    compiler in snakehead/stdlib/, found by the loader as the program's own modules are (their
    directory is the last of the search path, Project) and compiled with the program, so the
    build cache keys them as it keys those; and the CPython modules Snakehead does not support,
-   whose import is an error naming the engine API to use instead. *)
+   whose import is an error saying what to use instead. *)
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
@@ -138,15 +138,16 @@ let trivial_abstract_body (body : A.stmt list) =
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 
 (* The CPython modules Snakehead does not support, with what to use instead (no OS, file
-   or network modules; no asyncio or threading). *)
-let files = "use the engine's platform API for files and storage"
-let jobs = "use the engine's coroutine and job APIs"
+   or network modules; no asyncio or threading): what Snakehead offers, or a host API (a stub
+   named in snakehead.build), naming no host. *)
+let files = "files and storage come from a host API, a stub named in snakehead.build"
+let jobs = "use snakehead.jobs, or async def and await of a host API's awaitables"
 
 let unsupported = [
   ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
   ("subprocess", "a program does not start processes; " ^ files);
-  ("socket", "use the engine's platform API for the network");
-  ("signal", "the engine owns the process and its signals");
+  ("socket", "the network comes from a host API, a stub named in snakehead.build");
+  ("signal", "a compiled program does not handle signals");
   ("asyncio", jobs); ("threading", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
   ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
 ]

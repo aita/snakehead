@@ -6402,22 +6402,12 @@ let import_module menv ~stub_for (names : A.alias list) =
           else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
-(* The tasks' exceptions are the engine's (`from engine import TaskFailed`), where the host
-   stub of the engine, if any, does not declare them. *)
-let engine_exception modname name =
-  match (modname, name) with
-  | "engine", "TaskFailed" -> Some (GClass task_failed)
-  | "engine", "TaskCancelled" -> Some (GClass task_cancelled)
-  | _ -> None
-
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
 let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
   let sglobals, origin = Stubs.load ~signature:(fun ~loc -> signature ~const:const_expr ~loc) spec in
   List.iter (fun (a : A.alias) ->
       match Hashtbl.find_opt sglobals a.aname with
       | Some g -> Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) g
-      | None when engine_exception modname a.aname <> None ->
-        Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (Option.get (engine_exception modname a.aname))
       | None -> (
         match Hashtbl.find_opt Stubs.unusable (modname ^ "." ^ a.aname) with
         | Some why -> error a.alias_loc "%s.%s cannot be used yet: %s" modname a.aname why
@@ -6443,14 +6433,12 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
 
-(* `from m import x` of the typing names, dataclasses, enum, collections.abc, types, Snakehead
-   (`snakehead`) and the tasks' exceptions of the engine. *)
+(* `from m import x` of the typing names, dataclasses, enum, collections.abc, types and Snakehead
+   (`snakehead`). *)
 let import_names menv modname (names : A.alias list) =
   let lang = modname = "snakehead" in
   List.iter (fun (a : A.alias) ->
-      if modname = "snakehead" && engine_exception "engine" a.aname <> None then
-        error a.alias_loc "%s is the engine's: write `from engine import %s`" a.aname a.aname;
-      let ok = engine_exception modname a.aname <> None || match (modname, a.aname) with
+      let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
@@ -6474,10 +6462,7 @@ let import_names menv modname (names : A.alias list) =
         if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;
-      Hashtbl.replace menv.globals a.aname
-        (match engine_exception modname a.aname with
-         | Some g -> g
-         | None -> GTyping a.aname)) names
+      Hashtbl.replace menv.globals a.aname (GTyping a.aname)) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it
@@ -6603,7 +6588,6 @@ let check_type_ids () =
     | _ -> Hashtbl.replace seen id (md ^ "." ^ n) in
   List.iter (note "builtins")
     ([ "int"; "float"; "bool"; "str"; "NoneType"; "list"; "dict"; "set"; "tuple" ] @ List.map fst Exceptions.classes);
-  List.iter (note "engine") [ "TaskFailed"; "TaskCancelled" ];
   List.iter (fun (c : cls) -> note (py_module_of c) c.cname) !all_classes
 
 (* -- the module's initialisation ---------------------------------------------------- *)

@@ -1,18 +1,25 @@
 """The CPython twin of mockcore.cppm (mockcore.pyi describes both): the same scheduler, which
 drives the coroutines with send() and throw(), without asyncio. A waiter of a task that faulted
-gets TaskFailed with the original exception as its cause (decision D6)."""
+gets TaskFailed with the original exception as its cause (decision D6). TaskFailed and
+TaskCancelled are this host's own exceptions, as in mockcore.cppm."""
 from __future__ import annotations
 
 from collections.abc import Coroutine, Generator
 from typing import Any
-
-from engine import TaskCancelled, TaskFailed
 
 # what compiled code reports as faults (SPEC.md 4.1)
 FAULTS = (IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, RecursionError,
           MemoryError, ValueError, TypeError, RuntimeError)
 
 _now = 0
+
+
+class TaskFailed(Exception):
+    """What a waiter gets at its suspension when the task it waits on faulted."""
+
+
+class TaskCancelled(Exception):
+    """What a cancelled task gets where it waits, and what its waiters get."""
 
 
 class _Awaitable:

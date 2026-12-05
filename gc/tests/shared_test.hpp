@@ -5,8 +5,8 @@
  * a region to make them in (a heap, its "locals" as roots), module-level
  * slots, and a whole shared cycle driven on one thread.
  */
-#ifndef ENGINE_TESTS_SHARED_TEST_HPP
-#define ENGINE_TESTS_SHARED_TEST_HPP
+#ifndef SNAKEHEAD_GC_TESTS_SHARED_TEST_HPP
+#define SNAKEHEAD_GC_TESTS_SHARED_TEST_HPP
 
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/shared.hpp"

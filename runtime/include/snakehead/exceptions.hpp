@@ -151,13 +151,10 @@ SNAKEHEAD_EXCEPTION_CLASS(SyntaxWarning, Warning)
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeWarning, Warning)
 SNAKEHEAD_EXCEPTION_CLASS(UserWarning, Warning)
 
-// What a waiter gets at its suspension when the task it waits on faulted (SPEC.md 9.4 C6,
-// decision D6), and when it was cancelled. Offered to scripts as the engine's
-// (`from engine import TaskFailed`, their __module__); the host raises them through
-// Awaitable::error. They stay defined in the runtime until the engine's binding can. (C4
-// moves TaskCancelled under BaseException and removes TaskFailed.)
-SNAKEHEAD_EXCEPTION_CLASS(TaskFailed, Exception)
-SNAKEHEAD_EXCEPTION_CLASS(TaskCancelled, Exception)
+// A host's own exception classes (a scheduler's cancellation, say) are the host's: it derives
+// them from one of these, defines their gc_type and descriptor (describe<C, BaseException,
+// Exception, ...>(name, its stub's module)), declares them in its stub, and raises them
+// through Awaitable::error or raise().
 
 #undef SNAKEHEAD_EXCEPTION_CLASS
 

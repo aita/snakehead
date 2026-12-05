@@ -10,7 +10,8 @@
 // a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
 // was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
 // catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
-// awaits inside larger expressions and in a finally clause; a generic coroutine.
+// awaits inside larger expressions and in a finally clause; a generic coroutine; the host's
+// exception classes raised by the script, and a subclass of one.
 //
 // The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 // garbage made and the collector run between frames in its test mode: coroutines and what they
@@ -119,6 +120,29 @@ const snakehead::Descriptor Score::descriptor{"Score", nullptr, &Score::gc_type,
                                               snakehead::type_id("__main__", "Score"),
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Score>};
+
+// L196: def __init__(self, code: int) -> None:
+void Lost::init_(snakehead::Int code)
+{
+    this->code = code;
+}
+
+void Lost::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace_base<mockcore::TaskFailed>(this, t);
+    snakehead::trace(t, this->code);
+}
+
+const snakehead::GcType Lost::gc_type{sizeof(Lost), &snakehead::trace_object<Lost>,
+                                      mockcore::TaskFailed::gc_type.finalize, false, 0,
+                                      &Lost::descriptor};
+const snakehead::Descriptor Lost::descriptor{"Lost", &mockcore::TaskFailed::descriptor,
+                                             &Lost::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Lost"),
+                                             snakehead::Kind::Class, snakehead::DescFlags::host,
+                                             snakehead::object_offset_of<Lost>, 3,
+                                             snakehead::ancestors<snakehead::BaseException,
+                                             snakehead::Exception, mockcore::TaskFailed>};
 
 nap::nap(snakehead::Int n) : n(n) {}
 
@@ -732,7 +756,7 @@ bool waiter::next(snakehead::Awaitable*& out)
                 return false;
             }
             snakehead::print(name, "saw Oops", tmp_1, frame_2);
-        } else if (snakehead::raised_is<snakehead::TaskFailed>()) {
+        } else if (snakehead::raised_is<mockcore::TaskFailed>()) {
             // L100: except TaskFailed:
             snakehead::take_raised();
             // L101: print(name, "saw TaskFailed", frame())
@@ -742,7 +766,7 @@ bool waiter::next(snakehead::Awaitable*& out)
                 return false;
             }
             snakehead::print(name, "saw TaskFailed", frame_3);
-        } else if (snakehead::raised_is<snakehead::TaskCancelled>()) {
+        } else if (snakehead::raised_is<mockcore::TaskCancelled>()) {
             // L102: except TaskCancelled:
             snakehead::take_raised();
             // L103: print(name, "saw TaskCancelled", frame())
@@ -1008,7 +1032,7 @@ bool stubborn::next(snakehead::Awaitable*& out)
             state = 1;
             return true;
         }
-        if (snakehead::raised_is<snakehead::TaskCancelled>()) {
+        if (snakehead::raised_is<mockcore::TaskCancelled>()) {
             // L125: except TaskCancelled:
             snakehead::take_raised();
             // L126: print("stubborn ignores the cancel", frame())
@@ -1122,7 +1146,7 @@ bool bad_fetch::next(snakehead::Awaitable*& out)
             state = 1;
             return true;
         }
-        if (snakehead::raised_is<snakehead::TaskFailed>()) {
+        if (snakehead::raised_is<mockcore::TaskFailed>()) {
             // L135: except TaskFailed:
             snakehead::take_raised();
             // L136: print("fetch failed", frame())
@@ -1693,9 +1717,41 @@ snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
     return snakehead::make<::tasks::Counter_tick>(this, n);
 }
 
-// L193: def setup() -> None:
+// L201: def host_exceptions() -> None:
+// The host's exception classes made and raised by the script, a subclass of one caught by
+// the host's class, isinstance and type(e).__name__.
+void host_exceptions()
+{
+    snakehead::try_(
+        [&] {
+            // L205: raise Lost(3)
+            snakehead::raise(snakehead::init(snakehead::make<Lost>(), 3));
+        },
+        snakehead::except<mockcore::TaskFailed>([&](mockcore::TaskFailed* e) {
+            snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)),
+                             snakehead::is<Lost>(e), false, true);
+            if (snakehead::is<Lost>(e)) {
+                snakehead::print("code", static_cast<Lost*>(e)->code);
+            }
+        }));
+    snakehead::onward_if_raised();
+    snakehead::try_(
+        [&] {
+            // L211: raise TaskCancelled()
+            snakehead::raise(snakehead::make<mockcore::TaskCancelled>());
+        },
+        snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
+            snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)),
+                             snakehead::is<mockcore::TaskCancelled>(e),
+                             snakehead::is<mockcore::TaskFailed>(e));
+        }));
+    snakehead::onward_if_raised();
+}
+
+// L216: def setup() -> None:
 void setup()
 {
+    ::tasks::host_exceptions();
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::walker>());
     if (snakehead::raised())
         return;
@@ -1758,7 +1814,7 @@ void setup()
         return;
 }
 
-// L214: def churn(r: int) -> int:
+// L238: def churn(r: int) -> int:
 // Garbage between frames.
 snakehead::Int churn(snakehead::Int r)
 {

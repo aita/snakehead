@@ -1,4 +1,4 @@
-# error: 6:10: open() is not supported: use the engine's platform API for files and storage
+# error: 6:10: open() is not supported: files and storage come from a host API, a stub named in snakehead.build
 """open(): no files."""
 
 

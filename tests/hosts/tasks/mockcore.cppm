@@ -5,8 +5,10 @@
 // (typed per awaitable: Sleep gives an int, Fetch a str, Task nothing). The core carries no
 // script values: the coroutine yields the awaitable, and the result stays in it. A waiter of a
 // task that failed gets its exception; of one that faulted, TaskFailed (decision D6); of one
-// that was cancelled, TaskCancelled. Cancel is deferred to the end of the tasks stage. The
-// scheduler keeps its tasks in a table the collector reaches through a root tracer.
+// that was cancelled, TaskCancelled. Both are this host's own exception classes, declared in
+// its stub as any host class is (Snakehead knows neither by name). Cancel is deferred to the
+// end of the tasks stage. The scheduler keeps its tasks in a table the collector reaches
+// through a root tracer.
 module;
 
 #include <cstddef>
@@ -19,6 +21,18 @@ export module mockcore;
 import snakehead;
 
 export namespace mockcore {
+
+// What a waiter gets at its suspension when the task it waits on faulted (decision D6).
+struct TaskFailed : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+};
+
+// What a cancelled task gets where it waits, and what its waiters get.
+struct TaskCancelled : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+};
 
 // Wakes at a frame: ready once the scheduler reaches it; its result is that frame.
 struct Sleep : snakehead::Awaitable {
@@ -139,7 +153,7 @@ void resume(std::size_t i, bool cancelling)
     snakehead::Coroutine<snakehead::NoneType>* coroutine = entries[i].coroutine;
     if (cancelling && coroutine->state == 0) {
         coroutine->state = -1;
-        finish(i, 4, snakehead::make<snakehead::TaskCancelled>(), nullptr);
+        finish(i, 4, snakehead::make<mockcore::TaskCancelled>(), nullptr);
         return;
     }
     snakehead::Awaitable* waits = nullptr;
@@ -147,18 +161,18 @@ void resume(std::size_t i, bool cancelling)
     snakehead::BaseException* failed = nullptr;
     const bool faulted = snakehead::guarded_call([&] {
         if (cancelling)
-            snakehead::raise(snakehead::make<snakehead::TaskCancelled>());
+            snakehead::raise(snakehead::make<mockcore::TaskCancelled>());
         suspended = coroutine->next(waits);
         if (!suspended && snakehead::raised())
             failed = snakehead::take_raised();
     });
     if (faulted) {
         // dead: neither resumed nor closed again (its cleanups ran during the unwind)
-        finish(i, 3, snakehead::make<snakehead::TaskFailed>(), snakehead::fault_name());
+        finish(i, 3, snakehead::make<mockcore::TaskFailed>(), snakehead::fault_name());
     } else if (suspended) {
         entries[i].waiting = snakehead::shaded(waits);
     } else if (failed != nullptr) {
-        if (snakehead::is_instance(failed, &snakehead::TaskCancelled::descriptor))
+        if (snakehead::is_instance(failed, &mockcore::TaskCancelled::descriptor))
             finish(i, 4, failed, nullptr);
         else
             finish(i, 2, failed, snakehead::type_of(failed)->name);
@@ -169,6 +183,12 @@ void resume(std::size_t i, bool cancelling)
 
 }  // namespace
 
+const snakehead::GcType mockcore::TaskFailed::gc_type = snakehead::heap_type<mockcore::TaskFailed>();
+const snakehead::Descriptor mockcore::TaskFailed::descriptor =
+    snakehead::describe<mockcore::TaskFailed, snakehead::BaseException, snakehead::Exception>("TaskFailed", "mockcore");
+const snakehead::GcType mockcore::TaskCancelled::gc_type = snakehead::heap_type<mockcore::TaskCancelled>();
+const snakehead::Descriptor mockcore::TaskCancelled::descriptor =
+    snakehead::describe<mockcore::TaskCancelled, snakehead::BaseException, snakehead::Exception>("TaskCancelled", "mockcore");
 const snakehead::GcType mockcore::Sleep::gc_type = snakehead::heap_type<mockcore::Sleep>();
 const snakehead::Descriptor mockcore::Sleep::descriptor = snakehead::describe<mockcore::Sleep>("Sleep");
 const snakehead::GcType mockcore::Fetch::gc_type = snakehead::heap_type<mockcore::Fetch>();
@@ -199,7 +219,7 @@ mockcore::Fetch* mockcore::fetch(std::string_view name) noexcept
     Fetch* f = snakehead::make<Fetch>();
     f->due = now + static_cast<std::int64_t>(name.size());
     if (name.empty()) {
-        f->error = snakehead::shaded(static_cast<snakehead::BaseException*>(snakehead::make<snakehead::TaskFailed>()));
+        f->error = snakehead::shaded(static_cast<snakehead::BaseException*>(snakehead::make<mockcore::TaskFailed>()));
         return f;
     }
     for (char c : name) {

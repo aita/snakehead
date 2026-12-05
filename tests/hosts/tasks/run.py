@@ -1,13 +1,8 @@
 """The program's driver under CPython (tasks_run.cpp is the compiled one): setup(), then one
 frame at a time the scheduler's tasks stage, with garbage made between frames; CPython's own
-collector runs as it likes. The engine, whose exceptions the tasks use, is engine/'s stand-in."""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent / "engine"))
-
-from mockcore import install, run_frame  # type: ignore[attr-defined]  # noqa: E402  # the driver's side: not in the stub
-from tasks import churn, setup  # noqa: E402
+collector runs as it likes."""
+from mockcore import install, run_frame  # type: ignore[attr-defined]  # the driver's side: not in the stub
+from tasks import churn, setup
 
 
 def main() -> None:

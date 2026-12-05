@@ -57,15 +57,13 @@ def main() -> int:
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.glob("*.py")), d, [d, *stubs]))
-    # (a host test's engine/ stands for the engine's Python package: tests/hosts/tasks)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
-        engine = [d / "engine"] if (d / "engine").is_dir() else []
-        groups.append((f"{d.relative_to(ROOT).as_posix()} (script)", scripts, d, [d, *engine]))
+        groups.append((f"{d.relative_to(ROOT).as_posix()} (script)", scripts, d, [d]))
         for t in sorted(twins):
             if t.exists():
-                groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, engine))
+                groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
     failed = 0
     for name, files, cwd, extra in groups:
         ok, out = mypy(files, cwd, extra)

@@ -1,4 +1,4 @@
-# error: 6:5: import of threading: Snakehead does not support the module threading (use the engine's coroutine and job APIs)
+# error: 6:5: import of threading: Snakehead does not support the module threading (use snakehead.jobs, or async def and await of a host API's awaitables)
 """from threading import Thread inside a function."""
 
 

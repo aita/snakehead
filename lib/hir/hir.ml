@@ -600,12 +600,12 @@ let is_host_accessor (m : meth) =
 
 
 (* A class's __module__, as its descriptor has it and its type id is made from: the
-   program's first module is __main__; built-in exceptions are builtins' (the tasks' exceptions,
-   TaskFailed and TaskCancelled, the engine's); a host class is its stub's module's. *)
+   program's first module is __main__; built-in exceptions are builtins'; a host class, an
+   exception class a host declares included, is its stub's module's. *)
 let py_module_of (c : cls) =
   match c.chost with
   | Some q -> Option.value (Hashtbl.find_opt host_pymods q) ~default:""
-  | None when c.cbuiltin -> if c.cname = "TaskFailed" || c.cname = "TaskCancelled" then "engine" else "builtins"
+  | None when c.cbuiltin -> "builtins"
   | None -> Option.value (Hashtbl.find_opt mod_pynames c.cmod) ~default:"__main__"
 
 (* A type id as the runtime makes it (snakehead::type_id): FNV-1a, 64 bits, of "module.name". *)

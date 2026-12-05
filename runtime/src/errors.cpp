@@ -364,10 +364,6 @@ SNAKEHEAD_DESCRIBE(RuntimeWarning, BaseException, Exception, Warning)
 SNAKEHEAD_DESCRIBE(SyntaxWarning, BaseException, Exception, Warning)
 SNAKEHEAD_DESCRIBE(UnicodeWarning, BaseException, Exception, Warning)
 SNAKEHEAD_DESCRIBE(UserWarning, BaseException, Exception, Warning)
-const GcType TaskFailed::gc_type = heap_type<TaskFailed>();
-const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "engine", 0);
-const GcType TaskCancelled::gc_type = heap_type<TaskCancelled>();
-const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "engine", 0);
 
 #undef SNAKEHEAD_DESCRIBE
 

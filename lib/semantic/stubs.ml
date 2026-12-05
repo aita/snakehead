@@ -93,11 +93,19 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
       match s.s with
       | A.ClassDef c ->
         let cls = match Hashtbl.find globals c.cname with GClass k -> k | _ -> assert false in
+        (* its base: a class of the stub, or a built-in exception (an exception class of the
+           host's own, such as a scheduler's cancellation: its C++ derives from the runtime's
+           class of that name, and scripts catch it as any exception) *)
         (match c.bases with
          | [ { desc = A.Name b; loc } ] -> (
            match Hashtbl.find_opt globals b with
            | Some (GClass bc) -> cls.base <- Some bc
-           | _ -> error loc "unknown base class %s in %s" b file)
+           | _ -> (
+             match List.assoc_opt b Exceptions.classes with
+             | Some bc -> cls.base <- Some bc
+             | None ->
+               error A.no_loc "%s:%d: %s: unknown base class %s (neither a class of this stub nor a built-in exception)"
+                 (Filename.basename file) loc.line c.cname b))
          | _ -> ());
         let bad (st : A.stmt) fmt =
           Printf.ksprintf (fun why -> error A.no_loc "%s:%d: %s" (Filename.basename file) st.sloc.line why) fmt in

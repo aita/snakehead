@@ -1,5 +1,5 @@
 // Jobs (jobs.hpp): the pool of worker threads, its queue, the deterministic mode (no threads), and
-// the wait for jobs at exit. The design is in the engine's docs/design/jobs-0.2.md (slice 2).
+// the wait for jobs at exit. The design is in docs/design/jobs-0.2.md (slice 2).
 //
 // - The pool starts with the first job submitted and grows by one worker each time a job is queued
 //   while no worker waits, up to job_threads(). A program that submits one job starts one thread.

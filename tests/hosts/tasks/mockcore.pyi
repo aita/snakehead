@@ -7,6 +7,16 @@ from snakehead import allocates, cpp, reenters, virtual
 __cpp_module__: Final = "mockcore"
 
 
+@cpp("mockcore::TaskFailed")
+class TaskFailed(Exception):
+    ...
+
+
+@cpp("mockcore::TaskCancelled")
+class TaskCancelled(Exception):
+    ...
+
+
 @cpp("mockcore::Sleep")
 class Sleep:
     def __await__(self) -> Generator[None, None, int]: ...

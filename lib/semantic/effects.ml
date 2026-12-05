@@ -127,6 +127,11 @@ let base_init_runs (m : meth) = if is_dinit m then find_method m.mcls "__post_in
    generator of the program raises (their union, kept by the fixed point of [run]). *)
 let any_generator_raises : cls list ref = ref []
 
+(* The exception classes the program's hosts declare in their stubs (a host class deriving from
+   BaseException): what a host may give a waiter besides what the waited task raised. *)
+let host_exceptions () =
+  List.filter (fun (c : cls) -> c.chost <> None && subclass c Exceptions.base_exc) (List.rev !all_classes)
+
 (* What a job's result() may raise: what any function the program submits as a job raises
    (their union, kept by the fixed point of [run] with the generators' set). *)
 let job_raises : cls list ref = ref []
@@ -417,9 +422,9 @@ and stmt_raises (s : stmt) =
   | Await (w, _) -> (
     match w.ty with
     | TCoro _ -> union own (resumed_raises w)
-    (* a host awaitable: the error of the wait, which is what the task waited on raised, or
-       TaskFailed, or TaskCancelled *)
-    | _ -> union own (union !any_generator_raises [ Exceptions.task_failed; Exceptions.task_cancelled ]))
+    (* a host awaitable: the error of the wait, which is what the task waited on raised, or an
+       exception class of the host's own (host_exceptions), such as a scheduler's cancellation *)
+    | _ -> union own (union !any_generator_raises (host_exceptions ())))
   | Try (b, hs, o, f) ->
     let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])

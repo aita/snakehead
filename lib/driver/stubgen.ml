@@ -32,6 +32,20 @@ let fixed_width = [
 
 let last_name q = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q
 
+(* A base class that is a built-in exception of the runtime's (snakehead::Exception, ...): its
+   Python name. A host's own exception class derives from one. *)
+let runtime_exception bq =
+  let s = strip bq in
+  let pre = "snakehead::" in
+  let k = String.length pre in
+  if String.length s > k && String.sub s 0 k = pre && List.mem_assoc (String.sub s k (String.length s - k)) Semantic.Exceptions.classes
+  then Some (String.sub s k (String.length s - k)) else None
+
+(* A built-in exception's ancestors and itself, root first, as the runtime's C++ classes. *)
+let runtime_exception_chain name =
+  let rec up (c : Hir.cls) = (match c.base with Some b -> up b | None -> []) @ [ "snakehead::" ^ c.cname ] in
+  up (List.assoc name Semantic.Exceptions.classes)
+
 (* A class of this API by its qualified or unqualified spelling (clang prints a type as it
    was written): its Python name. *)
 let api_class ~(classes : (string * string) list) (base : string) =
@@ -503,7 +517,10 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         match List.find_map (function Class k when k.qname = b -> Some k | _ -> None) decls with
         | Some k -> ancestors k @ [ k.qname ]
         | None -> [ b ])
-      | None -> [] in
+      | None -> (
+        match List.find_map runtime_exception c.bases with
+        | Some n -> runtime_exception_chain n
+        | None -> []) in
     List.iter (function
         | Class c when left_out c = None ->
           let finalize = List.exists (fun m -> m.m_name = "finalize" && List.length m.m_params = 1) c.methods in
@@ -517,11 +534,13 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       | Class c when left_out c <> None ->
         skipped := Printf.sprintf "%s (%s)" c.qname (Option.get (left_out c)) :: !skipped
       | Class c ->
+        (* its base: a class of this API, or a built-in exception of the runtime's (an exception
+           class of the host's own, deriving from snakehead::Exception or another) *)
         let base = match List.find_map (fun bq ->
             let s = strip bq in
             List.find_map (fun (q, n) -> if q = s || n = s then Some n else None) classes) c.bases with
           | Some n -> "(" ^ n ^ ")"
-          | None -> "" in
+          | None -> (match List.find_map runtime_exception c.bases with Some n -> "(" ^ n ^ ")" | None -> "") in
         Printf.bprintf body "\n\n@cpp(%S)\nclass %s%s:\n" c.qname c.name base;
         (* an awaitable (deriving from snakehead::Awaitable, SPEC.md 9.4 C6): `await x` gives what
            its result() returns; ready() and result() are what generated code calls *)

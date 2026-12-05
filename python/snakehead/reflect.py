@@ -9,8 +9,7 @@ both sides:
 - `get(o, name, T)`, `get_optional(o, name, T)`: a field read as a `T` (or `T | None`). `T` is
   int, float, bool, str, a class, an Enum or a fixed-width type; an int field read as a float
   converts, as `float(x)` does.
-- `set(o, name, value)`: a field written, converted as the engine's Prop.check converts (an int
-  into a float field, a float into an f32 by rounding, a range check for fixed-width ints).
+- `set(o, name, value)`: a field written, converted (an int into a float field, a float into an f32 by rounding, a range check for fixed-width ints).
 - `tag(f, T)`, `tags(f, T)`: the field's `Annotated[...]` extras of type `T` (exactly: a bool
   is not an int here). Extras and `field(metadata=...)` values are constants (N5).
 - `Kind`: what kind of value a field holds, one member per `snakehead::Kind`.
@@ -278,7 +277,7 @@ def get_optional(o: object, name: str, t: type[T]) -> T | None:
 
 
 def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's name)
-    """Field [name] of o written, converted as the engine's Prop.check converts."""
+    """Field [name] of o written, converted: an int into a float field, a float into an f32."""
     if _is_dunder(name):
         raise TypeError(f"the dunder name '{name}' is not read or written by name in compiled code (R12)")
     cls = type(o)

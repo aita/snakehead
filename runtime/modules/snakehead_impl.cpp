@@ -48,7 +48,7 @@ module;
 #include <dbghelp.h>
 #include <malloc.h>
 #endif
-// the engine's collector, as in the interface (snakehead.cppm): in the global module fragment
+// The collector (snakehead::gc), as in the interface (snakehead.cppm): in the global module fragment
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
