@@ -143,7 +143,8 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 ## Programs of several modules
 
 A program is its first module, the file given (or a package directory's `__main__.py`, which
-CPython runs as `python -m package`), and the modules it imports from beside it, found as
+CPython runs as `python -m package`: the package's `__init__.py` runs first, as that command
+imports the package before it runs `__main__.py`, without binding a name), and the modules it imports from beside it, found as
 CPython finds them with the first module's directory first on `sys.path` (a package's
 `__init__.py` before a module of the same name; a directory without one is a namespace
 package). `import m`, `import pkg.m`, `import pkg.m as m`, `from m import x`, `from pkg import
@@ -3719,7 +3720,6 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
-    - running a package's `__init__.py` before its `__main__.py` (`python -m pkg`).
   - Rejected:
     - a module as a value (only `m.name`);
     - another module's private names;

@@ -100,6 +100,8 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
+    # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
+    ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
     ("vecbench", "tests/modules/vecbench/vecbench.py", "tests/modules/vecbench/vecbench.py", ["1000"]),

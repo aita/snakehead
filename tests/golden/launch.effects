@@ -1,0 +1,9 @@
+[launch/__init__.py]
+$init: not realtime: line 5 allocates a list
+[launch/parts.py]
+describe: not realtime: line 6 allocates a str
+$init: realtime
+[launch/__main__.py]
+main: not realtime: line 7 calls $init, which allocates a list (line 5)
+$init: not realtime: line 1 calls $init, which allocates a list (line 5)
+$start: not realtime: line 6 calls $init, which calls $init, which allocates a list (line 5)

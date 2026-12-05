@@ -526,6 +526,18 @@ and load st (u : unit_) =
             subs () @ copies
         end
       | _ -> [ s ]) ast.body in
+  (* `python -m pkg` imports pkg (its __init__.py, and the packages above it) before it runs
+     pkg/__main__.py: the program's first module, when it is a package's __main__, runs the
+     package's initialisation first, without binding a name *)
+  let body = match u.package with
+    | Some p when u.pyname = st.root_py && u.pyname = p ^ ".__main__" ->
+      let at : A.stmt = { s = A.Pass; sloc = { Syntax.Ast.line = 1; col = 0; end_line = 1; end_col = 0 } } in
+      let markers = List.map (fun q -> ignore (require st u q at.sloc); marker at q) (parent_packages st (p ^ ".__main__")) in
+      (* after the docstring, which stays the module's *)
+      (match body with
+       | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: markers @ rest
+       | _ -> markers @ body)
+    | _ -> body in
   u.ast <- { body };
   (* __name__ assigned at the top: rejected, a compile-time difference (the loader takes each
      module's __name__ as a constant, for m.__name__ and the main guard) *)

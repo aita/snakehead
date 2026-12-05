@@ -27,7 +27,8 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py",
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
-               "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py"])
+               "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py",
+               "tests/modules/mainpkg/launch"])
 
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables
